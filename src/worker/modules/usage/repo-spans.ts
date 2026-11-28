@@ -28,11 +28,15 @@ function toSpan(row: SpanRow): LiveSpan {
 }
 
 /** A pass's spans, oldest first. */
-export async function spansOfPass(db: D1Database, passId: string): Promise<LiveSpan[]> {
+export async function spansOfPass(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<LiveSpan[]> {
   const rows = await all<SpanRow>(
     db,
-    'SELECT * FROM pass_live_spans WHERE pass_id = ? ORDER BY live_from, id',
-    [passId],
+    'SELECT * FROM pass_live_spans WHERE org_id = ? AND pass_id = ? ORDER BY live_from, id',
+    [orgId, passId],
   );
   return rows.map(toSpan);
 }

@@ -18,7 +18,6 @@ CREATE TABLE pass_live_spans (
   last_used_at INTEGER NOT NULL,
   CHECK ((live_to IS NULL) = (end_reason IS NULL))
 );
-CREATE INDEX pass_live_spans_pass ON pass_live_spans (pass_id) WHERE live_to IS NULL;
 CREATE INDEX pass_live_spans_org ON pass_live_spans (org_id, live_from);
 CREATE UNIQUE INDEX pass_live_spans_one_open ON pass_live_spans (pass_id) WHERE live_to IS NULL;
 
@@ -51,7 +50,7 @@ BEGIN
 
   -- The replacement of a move takes over the old pass's open span.
   UPDATE pass_live_spans
-  SET pass_id = NEW.pass_id, expires_at = COALESCE((SELECT (CASE WHEN json_valid(v.pass_json) THEN CAST(strftime('%s', json_extract(v.pass_json, '$.expirationDate')) AS INTEGER) * 1000 END) FROM pass_versions v WHERE v.pass_id = NEW.pass_id ORDER BY v.version DESC LIMIT 1), expires_at)
+  SET pass_id = NEW.pass_id, expires_at = CASE WHEN EXISTS (SELECT 1 FROM pass_versions v WHERE v.pass_id = NEW.pass_id AND json_valid(v.pass_json)) THEN (SELECT CAST(strftime('%s', json_extract(v.pass_json, '$.expirationDate')) AS INTEGER) * 1000 FROM pass_versions v WHERE v.pass_id = NEW.pass_id AND json_valid(v.pass_json) ORDER BY v.version DESC LIMIT 1) ELSE expires_at END
   WHERE live_to IS NULL AND NEW.kind IN ('device.registered', 'wallet.saved', 'pass.printed', 'scan.checked_in', 'scan.redeemed', 'scan.checked_out', 'scan.adjusted')
     AND pass_id = (SELECT m.old_pass_id FROM pass_moves m WHERE m.new_pass_id = NEW.pass_id)
     AND NOT EXISTS (SELECT 1 FROM pass_live_spans o WHERE o.pass_id = NEW.pass_id AND o.live_to IS NULL);
@@ -63,7 +62,7 @@ BEGIN
         THEN json_extract(NEW.data, '$.provider')
       WHEN NEW.kind = 'wallet.saved' THEN 'google'
       ELSE 'web' END,
-    NEW.at, (SELECT (CASE WHEN json_valid(v.pass_json) THEN CAST(strftime('%s', json_extract(v.pass_json, '$.expirationDate')) AS INTEGER) * 1000 END) FROM pass_versions v WHERE v.pass_id = NEW.pass_id ORDER BY v.version DESC LIMIT 1), NEW.at
+    NEW.at, (SELECT CAST(strftime('%s', json_extract(v.pass_json, '$.expirationDate')) AS INTEGER) * 1000 FROM pass_versions v WHERE v.pass_id = NEW.pass_id AND json_valid(v.pass_json) ORDER BY v.version DESC LIMIT 1), NEW.at
   WHERE NEW.kind IN ('device.registered', 'wallet.saved', 'pass.printed', 'scan.checked_in', 'scan.redeemed', 'scan.checked_out', 'scan.adjusted')
     AND NOT EXISTS (SELECT 1 FROM pass_live_spans o WHERE o.live_to IS NULL AND o.pass_id IN (NEW.pass_id, COALESCE((SELECT m.new_pass_id FROM pass_moves m WHERE m.old_pass_id = NEW.pass_id), NEW.pass_id), COALESCE((SELECT m.old_pass_id FROM pass_moves m WHERE m.new_pass_id = NEW.pass_id), NEW.pass_id)));
 
@@ -91,7 +90,7 @@ END;
 CREATE TRIGGER pass_live_spans_expiry AFTER INSERT ON pass_versions
 WHEN json_valid(NEW.pass_json)
 BEGIN
-  UPDATE pass_live_spans SET expires_at = (CASE WHEN json_valid(NEW.pass_json) THEN CAST(strftime('%s', json_extract(NEW.pass_json, '$.expirationDate')) AS INTEGER) * 1000 END)
+  UPDATE pass_live_spans SET expires_at = CAST(strftime('%s', json_extract(NEW.pass_json, '$.expirationDate')) AS INTEGER) * 1000
   WHERE pass_id = NEW.pass_id AND live_to IS NULL;
 END;
 
@@ -99,7 +98,8 @@ CREATE TRIGGER pass_live_spans_void AFTER UPDATE OF status, removed_at, deleted_
 WHEN NEW.status = 'voided' AND OLD.status IS NOT 'voided'
 BEGIN
   -- Carried to the replacement of a move, not ended.
-  UPDATE pass_live_spans SET pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL)
+  UPDATE pass_live_spans SET pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL),
+    expires_at = CASE WHEN EXISTS (SELECT 1 FROM pass_versions v WHERE v.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) AND json_valid(v.pass_json)) THEN (SELECT CAST(strftime('%s', json_extract(v.pass_json, '$.expirationDate')) AS INTEGER) * 1000 FROM pass_versions v WHERE v.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) AND json_valid(v.pass_json) ORDER BY v.version DESC LIMIT 1) ELSE expires_at END
   WHERE pass_id = NEW.id AND live_to IS NULL AND (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM pass_live_spans o WHERE o.live_to IS NULL AND o.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL));
   UPDATE pass_live_spans SET live_to = MAX(live_from, NEW.modified_at), end_reason = 'void'
@@ -110,7 +110,8 @@ CREATE TRIGGER pass_live_spans_removed AFTER UPDATE OF status, removed_at, delet
 WHEN NEW.removed_at IS NOT NULL AND OLD.removed_at IS NULL
 BEGIN
   -- Carried to the replacement of a move, not ended.
-  UPDATE pass_live_spans SET pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL)
+  UPDATE pass_live_spans SET pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL),
+    expires_at = CASE WHEN EXISTS (SELECT 1 FROM pass_versions v WHERE v.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) AND json_valid(v.pass_json)) THEN (SELECT CAST(strftime('%s', json_extract(v.pass_json, '$.expirationDate')) AS INTEGER) * 1000 FROM pass_versions v WHERE v.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) AND json_valid(v.pass_json) ORDER BY v.version DESC LIMIT 1) ELSE expires_at END
   WHERE pass_id = NEW.id AND live_to IS NULL AND (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM pass_live_spans o WHERE o.live_to IS NULL AND o.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL));
   UPDATE pass_live_spans SET live_to = MAX(live_from, NEW.removed_at), end_reason = 'removal'
@@ -121,7 +122,8 @@ CREATE TRIGGER pass_live_spans_deleted AFTER UPDATE OF status, removed_at, delet
 WHEN NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL
 BEGIN
   -- Carried to the replacement of a move, not ended.
-  UPDATE pass_live_spans SET pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL)
+  UPDATE pass_live_spans SET pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL),
+    expires_at = CASE WHEN EXISTS (SELECT 1 FROM pass_versions v WHERE v.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) AND json_valid(v.pass_json)) THEN (SELECT CAST(strftime('%s', json_extract(v.pass_json, '$.expirationDate')) AS INTEGER) * 1000 FROM pass_versions v WHERE v.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) AND json_valid(v.pass_json) ORDER BY v.version DESC LIMIT 1) ELSE expires_at END
   WHERE pass_id = NEW.id AND live_to IS NULL AND (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL) IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM pass_live_spans o WHERE o.live_to IS NULL AND o.pass_id = (SELECT m.new_pass_id FROM pass_moves m JOIN passes n ON n.id = m.new_pass_id WHERE m.old_pass_id = NEW.id AND m.state IN ('registered', 'voided') AND n.status = 'active' AND n.deleted_at IS NULL AND n.removed_at IS NULL));
   UPDATE pass_live_spans SET live_to = MAX(live_from, NEW.deleted_at), end_reason = 'deletion'

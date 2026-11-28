@@ -53,7 +53,7 @@ describe('span start', () => {
   it.each(starts)('%s %j starts a %s span', async (kind, data, platform) => {
     const pass = await kit.pass();
     await ev(pass, kind, T0, data);
-    const [span] = await spansOfPass(kit.env.DB, pass.id);
+    const [span] = await spansOfPass(kit.env.DB, pass.orgId, pass.id);
     expect(span).toMatchObject({ platform, liveFrom: T0, liveTo: null, lastUsedAt: T0 });
     const usage = await first<{ first_taken_at: number }>(
       kit.env.DB,
@@ -68,8 +68,8 @@ describe('span start', () => {
     await ev(test, 'device.registered', T0);
     const live = await kit.pass();
     await ev(live, 'device.registered', T0, {}, 'test');
-    expect(await spansOfPass(kit.env.DB, test.id)).toEqual([]);
-    expect(await spansOfPass(kit.env.DB, live.id)).toEqual([]);
+    expect(await spansOfPass(kit.env.DB, test.orgId, test.id)).toEqual([]);
+    expect(await spansOfPass(kit.env.DB, live.orgId, live.id)).toEqual([]);
   });
 
   it('does not start on a fetch or a non-taken kind, but a fetch extends', async () => {
@@ -77,10 +77,10 @@ describe('span start', () => {
     await ev(pass, 'device.fetched', T0);
     await ev(pass, 'pass.updated', T0);
     await ev(pass, 'page.opened', T0);
-    expect(await spansOfPass(kit.env.DB, pass.id)).toEqual([]);
+    expect(await spansOfPass(kit.env.DB, pass.orgId, pass.id)).toEqual([]);
     await ev(pass, 'device.registered', T0 + 1);
     await ev(pass, 'device.fetched', T0 + 5 * DAY);
-    const spans = await spansOfPass(kit.env.DB, pass.id);
+    const spans = await spansOfPass(kit.env.DB, pass.orgId, pass.id);
     expect(spans).toHaveLength(1);
     expect(spans[0]?.lastUsedAt).toBe(T0 + 5 * DAY);
   });
@@ -89,7 +89,7 @@ describe('span start', () => {
     const pass = await kit.pass();
     await ev(pass, 'scan.checked_in', T0);
     await ev(pass, 'device.registered', T0 + 1);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]?.platform).toBe('apple');
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.platform).toBe('apple');
   });
 });
 
@@ -98,7 +98,7 @@ describe('span end', () => {
     const pass = await kit.pass();
     await ev(pass, 'device.registered', T0);
     await voidIt(pass, T0 + DAY);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]).toMatchObject({
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
       liveTo: T0 + DAY,
       endReason: 'void',
     });
@@ -108,7 +108,7 @@ describe('span end', () => {
     const pass = await kit.pass();
     await ev(pass, 'wallet.saved', T0, { provider: 'google' });
     await sql('UPDATE passes SET removed_at = ? WHERE id = ?', [T0 + 2 * DAY, pass.id]);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]).toMatchObject({
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
       liveTo: T0 + 2 * DAY,
       endReason: 'removal',
     });
@@ -118,16 +118,16 @@ describe('span end', () => {
     const pass = await kit.pass();
     await ev(pass, 'device.registered', T0);
     await sql('UPDATE passes SET removed_at = ? WHERE id = ?', [T0 + DAY, pass.id]);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]?.endReason).toBe('removal');
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.endReason).toBe('removal');
     await sql('UPDATE passes SET removed_at = NULL WHERE id = ?', [pass.id]);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]).toMatchObject({
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
       liveTo: null,
       endReason: null,
     });
     await voidIt(pass, T0 + 2 * DAY);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]?.endReason).toBe('void');
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.endReason).toBe('void');
     await sql("UPDATE passes SET status = 'active' WHERE id = ?", [pass.id]);
-    const spans = await spansOfPass(kit.env.DB, pass.id);
+    const spans = await spansOfPass(kit.env.DB, pass.orgId, pass.id);
     expect(spans).toHaveLength(1);
     expect(spans[0]).toMatchObject({ liveTo: null, endReason: null });
   });
@@ -136,10 +136,34 @@ describe('span end', () => {
     const pass = await kit.pass();
     await ev(pass, 'pass.printed', T0);
     await sql('UPDATE passes SET deleted_at = ? WHERE id = ?', [T0 + 3 * DAY, pass.id]);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]).toMatchObject({
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
       liveTo: T0 + 3 * DAY,
       endReason: 'deletion',
     });
+  });
+
+  it('hard delete ends the span at its last use', async () => {
+    const pass = await kit.pass();
+    await ev(pass, 'pass.printed', T0);
+    await ev(pass, 'device.fetched', T0 + DAY);
+    await sql('DELETE FROM passes WHERE id = ?', [pass.id]);
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
+      liveTo: T0 + DAY,
+      endReason: 'deletion',
+    });
+  });
+
+  it('a void ends a Google or Samsung span', async () => {
+    for (const provider of ['google', 'samsung']) {
+      const pass = await kit.pass();
+      await ev(pass, 'wallet.saved', T0, { provider });
+      await voidIt(pass, T0 + 2 * DAY);
+      expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
+        platform: provider,
+        liveTo: T0 + 2 * DAY,
+        endReason: 'void',
+      });
+    }
   });
 
   it('the last Apple device unregistering ends the span, an earlier one does not', async () => {
@@ -149,10 +173,10 @@ describe('span end', () => {
     await ev(pass, 'device.registered', T0);
     await sql('DELETE FROM registrations WHERE device_id = ?', ['device-one']);
     await ev(pass, 'device.unregistered', T0 + DAY);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]?.liveTo).toBeNull();
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.liveTo).toBeNull();
     await sql('DELETE FROM registrations WHERE device_id = ?', ['device-two']);
     await ev(pass, 'device.unregistered', T0 + 2 * DAY);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]).toMatchObject({
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
       liveTo: T0 + 2 * DAY,
       endReason: 'unregistered',
     });
@@ -163,7 +187,7 @@ describe('span end', () => {
       const pass = await kit.pass();
       await ev(pass, 'wallet.saved', T0, { provider });
       await ev(pass, 'device.unregistered', T0 + DAY);
-      expect((await spansOfPass(kit.env.DB, pass.id))[0]?.liveTo).toBeNull();
+      expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.liveTo).toBeNull();
     }
   });
 
@@ -171,7 +195,7 @@ describe('span end', () => {
     const pass = await kit.pass();
     await ev(pass, 'wallet.saved', T0, { provider: 'google' });
     await setExpiry(pass, 90, new Date(T0 + 10 * DAY).toISOString());
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]?.expiresAt).toBe(T0 + 10 * DAY);
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.expiresAt).toBe(T0 + 10 * DAY);
     const effective = () =>
       first<{ effective_to: number; effective_reason: string }>(
         kit.env.DB,
@@ -181,11 +205,23 @@ describe('span end', () => {
     expect(await effective()).toEqual({ effective_to: T0 + 10 * DAY, effective_reason: 'expiry' });
     kit.clock.set(T0 + 11 * DAY);
     await dailyCloseSpans(kit.ctx);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]).toMatchObject({
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
       liveTo: T0 + 10 * DAY,
       endReason: 'expiry',
     });
     await setExpiry(pass, 91, null);
+  });
+
+  it('a version without pass_json does not clear the expiry, at start or later', async () => {
+    const pass = await kit.pass();
+    await setExpiry(pass, 90, new Date(T0 + 4 * DAY).toISOString());
+    await sql(
+      `INSERT INTO pass_versions (pass_id, version, template_version, personalization, pass_json, cause, created_at)
+       VALUES (?, 91, '1', '{}', NULL, 'admin', ?)`,
+      [pass.id, T0],
+    );
+    await ev(pass, 'wallet.saved', T0, { provider: 'google' });
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.expiresAt).toBe(T0 + 4 * DAY);
   });
 
   it('removing the date clears the expiry', async () => {
@@ -193,7 +229,7 @@ describe('span end', () => {
     await setExpiry(pass, 90, new Date(T0 + DAY).toISOString());
     await ev(pass, 'wallet.saved', T0, { provider: 'google' });
     await setExpiry(pass, 91, null);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]?.expiresAt).toBeNull();
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.expiresAt).toBeNull();
   });
 
   it('idle: 90 days without use, read by the gauge before the job and stamped by it', async () => {
@@ -208,9 +244,9 @@ describe('span end', () => {
     );
     expect(row).toEqual({ effective_to: end, effective_reason: 'idle' });
     await closeEndedSpans(kit.env.DB, end - 1, 1000);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]?.liveTo).toBeNull();
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]?.liveTo).toBeNull();
     await closeEndedSpans(kit.env.DB, end, 1000);
-    expect((await spansOfPass(kit.env.DB, pass.id))[0]).toMatchObject({
+    expect((await spansOfPass(kit.env.DB, pass.orgId, pass.id))[0]).toMatchObject({
       liveTo: end,
       endReason: 'idle',
     });
@@ -221,7 +257,7 @@ describe('span end', () => {
     await ev(pass, 'device.registered', T0);
     const later = T0 + 200 * DAY;
     await ev(pass, 'device.registered', later);
-    const spans = await spansOfPass(kit.env.DB, pass.id);
+    const spans = await spansOfPass(kit.env.DB, pass.orgId, pass.id);
     expect(spans).toHaveLength(2);
     expect(spans[0]).toMatchObject({ liveTo: T0 + SPAN_IDLE_MS, endReason: 'idle' });
     expect(spans[1]).toMatchObject({ liveFrom: later, liveTo: null });
@@ -229,22 +265,46 @@ describe('span end', () => {
 });
 
 describe('identity move', () => {
+  it.each([
+    ['void', (p: PassRef, at: number) => voidIt(p, at)],
+    [
+      'removal',
+      (p: PassRef, at: number) => sql('UPDATE passes SET removed_at = ? WHERE id = ?', [at, p.id]),
+    ],
+    [
+      'deletion',
+      (p: PassRef, at: number) => sql('UPDATE passes SET deleted_at = ? WHERE id = ?', [at, p.id]),
+    ],
+  ])('a %s of the old pass carries the span with the replacement’s expiry', async (_n, end) => {
+    const old = await kit.pass();
+    const next = await kit.pass();
+    await setExpiry(old, 90, new Date(T0 + 10 * DAY).toISOString());
+    await setExpiry(next, 90, new Date(T0 + 5 * DAY).toISOString());
+    await ev(old, 'device.registered', T0);
+    await move(old, next);
+    await end(old, T0 + DAY);
+    expect((await spansOfPass(kit.env.DB, next.orgId, next.id))[0]).toMatchObject({
+      liveTo: null,
+      expiresAt: T0 + 5 * DAY,
+    });
+  });
+
   it('keeps one continuous span across the replacement and its void of the old pass', async () => {
     const old = await kit.pass();
     const next = await kit.pass();
     await ev(old, 'device.registered', T0);
     await move(old, next);
     await ev(next, 'device.registered', T0 + DAY);
-    const carried = await spansOfPass(kit.env.DB, next.id);
+    const carried = await spansOfPass(kit.env.DB, next.orgId, next.id);
     expect(carried).toHaveLength(1);
     expect(carried[0]).toMatchObject({ liveFrom: T0, liveTo: null });
-    expect(await spansOfPass(kit.env.DB, old.id)).toEqual([]);
+    expect(await spansOfPass(kit.env.DB, old.orgId, old.id)).toEqual([]);
     await voidIt(old, T0 + 2 * DAY);
-    expect((await spansOfPass(kit.env.DB, next.id))[0]?.liveTo).toBeNull();
+    expect((await spansOfPass(kit.env.DB, next.orgId, next.id))[0]?.liveTo).toBeNull();
     await ev(old, 'device.fetched', T0 + 3 * DAY);
-    expect((await spansOfPass(kit.env.DB, next.id))[0]?.lastUsedAt).toBe(T0 + 3 * DAY);
+    expect((await spansOfPass(kit.env.DB, next.orgId, next.id))[0]?.lastUsedAt).toBe(T0 + 3 * DAY);
     await voidIt(next, T0 + 4 * DAY);
-    expect((await spansOfPass(kit.env.DB, next.id))[0]).toMatchObject({
+    expect((await spansOfPass(kit.env.DB, next.orgId, next.id))[0]).toMatchObject({
       liveFrom: T0,
       liveTo: T0 + 4 * DAY,
       endReason: 'void',
@@ -257,7 +317,7 @@ describe('identity move', () => {
     await ev(old, 'device.registered', T0);
     await move(old, next);
     await voidIt(old, T0 + DAY);
-    const [span] = await spansOfPass(kit.env.DB, next.id);
+    const [span] = await spansOfPass(kit.env.DB, next.orgId, next.id);
     expect(span).toMatchObject({ liveFrom: T0, liveTo: null });
   });
 });
