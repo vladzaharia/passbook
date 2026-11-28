@@ -5,8 +5,8 @@ import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
 import { ACTION_ICON } from '../../lib/action-icons.ts';
 import { archiveConfirm, deleteConfirm } from '../../lib/confirms.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
+import { CreatedCallout } from '../../ui/created-callout.tsx';
 import { Button, Callout, ConfirmDialog, DropdownMenuItem, toast } from '../../ui/index.ts';
-import { CreatedCallout } from '../passes/created.tsx';
 import { useTemplateActions } from './api.ts';
 
 type Template = z.infer<typeof TemplateDetailSchema>;

@@ -146,7 +146,7 @@
   }
 }
 
-/* Celebrate: six foil sparks fly out once (ui/celebrate.tsx). */
+/* Sparks: six foil sparks fly out once (ui/sparks.tsx). */
 .wl-sparks {
   position: absolute;
   inset: 50% auto auto 50%;

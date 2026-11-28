@@ -273,6 +273,18 @@ const RETIRED: readonly Retired[] = [
     replacement: 'StateView (ui/state-view.tsx); the adapter goes in U-R1',
     pending: ['ui/index.ts', 'workbench/states/states.tsx'],
   },
+  {
+    path: 'admin/passes/created',
+    symbols: [],
+    replacement: 'ui/created-callout.tsx',
+    pending: [],
+  },
+  {
+    path: 'ui/celebrate',
+    symbols: ['Celebrate'],
+    replacement: 'Sparks (ui/sparks.tsx) or DoneView (ui/done-view.tsx)',
+    pending: [],
+  },
 ];
 
 const WEB = join(process.cwd(), 'src/web');

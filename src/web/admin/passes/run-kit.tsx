@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react';
 import { type ReactNode, useRef } from 'react';
 import { cn } from '../../lib/cn.ts';
-import { Buddy, Card, CardBody, Celebrate, CountUp } from '../../ui/index.ts';
+import { Buddy, Card, CardBody, CountUp, Sparks } from '../../ui/index.ts';
 
 /** The run's bar moved to the kit (ui/operation/run-bar.tsx); pages keep this name. */
 export { RunBar as RunProgress } from '../../ui/operation/run-bar.tsx';
@@ -65,7 +65,7 @@ export function RunDone({
           size="sm"
         />
       ) : null}
-      <Celebrate
+      <Sparks
         when={celebrated.current}
         at={buddy ? 'buddy' : 'center'}
         delay={buddy ? 440 : 0}
