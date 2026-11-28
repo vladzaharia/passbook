@@ -23,7 +23,8 @@ export const ORG_SLICE = 50;
 
 /**
  * Orgs with work due: no period yet, no next period although this one ends within the lead, day bounds that
- * stop short of the horizon, or a period whose recount window is due to close. Settled orgs match nothing.
+ * stop short of the horizon, or a period whose recount window is due to close. A closed org gets no new
+ * periods; its ended periods are due until their recount windows are closed. Settled orgs match nothing.
  */
 export async function orgsDue(
   db: D1Database,
@@ -35,13 +36,16 @@ export async function orgsDue(
   const rows = await all<{ id: string }>(
     db,
     `SELECT o.id FROM orgs o
-     WHERE o.purged_at IS NULL AND o.closed_at IS NULL AND (
-       NOT EXISTS (SELECT 1 FROM usage_periods p WHERE p.org_id = o.id)
-       OR EXISTS (SELECT 1 FROM usage_periods p WHERE p.org_id = o.id AND (
-         (p.end_ms <= ?1 + ?4 AND NOT EXISTS (SELECT 1 FROM usage_periods n WHERE n.org_id = p.org_id AND n.start_ms = p.end_ms))
-         OR (p.end_ms > ?1 AND p.start_ms <= ?1 + ?2 AND p.covered_to < MIN(p.end_ms, ?1 + ?2))
-         OR (p.recount_closed_at IS NULL AND EXISTS (SELECT 1 FROM usage_periods n
-             WHERE n.org_id = p.org_id AND n.start_ms = p.end_ms AND n.end_ms <= ?1)))))
+     WHERE o.purged_at IS NULL AND (
+       (o.closed_at IS NOT NULL AND EXISTS (SELECT 1 FROM usage_periods p
+         WHERE p.org_id = o.id AND p.recount_closed_at IS NULL AND p.end_ms <= ?1))
+       OR (o.closed_at IS NULL AND (
+         NOT EXISTS (SELECT 1 FROM usage_periods p WHERE p.org_id = o.id)
+         OR EXISTS (SELECT 1 FROM usage_periods p WHERE p.org_id = o.id AND (
+           (p.end_ms <= ?1 + ?4 AND NOT EXISTS (SELECT 1 FROM usage_periods n WHERE n.org_id = p.org_id AND n.start_ms = p.end_ms))
+           OR (p.end_ms > ?1 AND p.start_ms <= ?1 + ?2 AND p.covered_to < MIN(p.end_ms, ?1 + ?2))
+           OR (p.recount_closed_at IS NULL AND EXISTS (SELECT 1 FROM usage_periods n
+               WHERE n.org_id = p.org_id AND n.start_ms = p.end_ms AND n.end_ms <= ?1)))))))
      ORDER BY o.id LIMIT ?3`,
     [now, horizonMs, limit, leadMs],
   );
@@ -120,6 +124,30 @@ export async function closeRecounts(db: D1Database, orgId: string, now: number):
     `UPDATE usage_periods SET recount_closed_at = ?
      WHERE org_id = ? AND recount_closed_at IS NULL AND EXISTS (SELECT 1 FROM usage_periods n
        WHERE n.org_id = usage_periods.org_id AND n.start_ms = usage_periods.end_ms AND n.end_ms <= ?)`,
+    [now, orgId, now],
+  );
+  return changes;
+}
+
+/** True when the org is closed: it makes no new periods, and its ended ones get their final recount. */
+export async function orgIsClosed(db: D1Database, orgId: string): Promise<boolean> {
+  const row = await first<{ closed_at: number | null }>(
+    db,
+    'SELECT closed_at FROM orgs WHERE id = ?',
+    [orgId],
+  );
+  return row?.closed_at != null;
+}
+
+/** Closes the recount window of every ended period: a closed org meters nothing more to recount. */
+export async function closeEndedRecounts(
+  db: D1Database,
+  orgId: string,
+  now: number,
+): Promise<number> {
+  const { changes } = await run(
+    db,
+    'UPDATE usage_periods SET recount_closed_at = ? WHERE org_id = ? AND recount_closed_at IS NULL AND end_ms <= ?',
     [now, orgId, now],
   );
   return changes;

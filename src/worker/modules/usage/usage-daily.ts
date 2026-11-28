@@ -3,10 +3,12 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { daysBetween, followingPeriod, type Period, periodAt, validZone } from './periods.ts';
 import {
+  closeEndedRecounts,
   closeRecounts,
   insertDays,
   insertPeriod,
   latestPeriod,
+  orgIsClosed,
   PERIOD_LEAD_MS,
   type PeriodRow,
   periodRowsBetween,
@@ -29,11 +31,15 @@ const asPeriod = (r: PeriodRow): Period => ({
  * Brings one org's periods up to date: the period holding now and the next one when it is within the horizon,
  * the local-day bounds for both, and the recount windows that have closed. A new period takes the org's zone as
  * it stands just before it starts, so a zone change applies from the next month; an unusable zone falls back to
- * the default zone, flagged.
+ * the default zone, flagged. A closed org only has the recount windows of its ended periods closed.
  */
 export async function syncOrgUsage(ctx: ServiceContext, orgId: string): Promise<void> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
+  if (await orgIsClosed(db, orgId)) {
+    await closeEndedRecounts(db, orgId, now);
+    return;
+  }
   const setting = (await getOrgSettings(ctx, orgId))['org.timeZone'];
   const wanted = resolveOrgTimeZone(setting);
   const usable = validZone(wanted);

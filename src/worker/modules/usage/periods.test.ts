@@ -66,4 +66,16 @@ describe('periods', () => {
     const days = daysBetween(p, LA, p.startMs + 3_600_000, p.startMs + 26 * 3_600_000);
     expect(days.map((d) => d.localDay)).toEqual(['2026-11-01', '2026-11-02']);
   });
+
+  it('keeps day bounds valid after a zone change of more than a day', () => {
+    const prev = periodOf('2026-11', 'Etc/GMT+12');
+    const next = followingPeriod(prev, 'Pacific/Kiritimati');
+    // Day 2 of December starts at 10:00Z in Kiritimati, before this period (12:00Z) does.
+    const days = daysBetween(next, 'Pacific/Kiritimati', next.startMs, next.endMs);
+    expect(days.every((d) => d.endMs > d.startMs)).toBe(true);
+    expect(days[0]).toMatchObject({ localDay: '2026-12-02', startMs: next.startMs });
+    for (let i = 1; i < days.length; i++)
+      expect(days[i]?.startMs).toBe((days[i - 1] as (typeof days)[0]).endMs);
+    expect(days[days.length - 1]?.endMs).toBe(next.endMs);
+  });
 });

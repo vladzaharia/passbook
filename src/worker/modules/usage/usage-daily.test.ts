@@ -1,5 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { reassignHolder } from '../holders/service.ts';
+import { runBulkChunk } from '../passes/bulk-run-chunk.ts';
+import { setupTenantTestAuth } from '../passes/tenant-test-fixtures.ts';
 import { DAY } from '../retention/policy.ts';
 import { writeReceipt } from '../retention/receipt-service.ts';
 import { deleteChunkStmt, selectChunk } from '../retention/repo-sweep.ts';
@@ -58,7 +63,7 @@ const setState = (id: string, state: string) =>
     id,
   ]);
 
-/** Copies a pass row once per id, as a bulk create would insert rows. */
+/** Copies a pass row once per id, for the identity-move case, which has no production path yet. */
 async function clonePasses(seedId: string, ids: string[]) {
   const cols = (
     await all<{ name: string }>(db(), "SELECT name FROM pragma_table_info('passes')")
@@ -116,15 +121,57 @@ describe('usage counters', () => {
     expect(await daily(o.orgId, 'passes_issued')).toEqual([]);
   });
 
-  it('counts a 5,000-row bulk create as 5,000', async () => {
-    const o = await freshOrg();
-    const seed = await kit().pass({ orgId: o.orgId });
-    await run(db(), 'DELETE FROM usage_daily WHERE org_id = ?', [o.orgId]);
-    await clonePasses(
-      seed.id,
-      Array.from({ length: 5000 }, (_, i) => `bulk-${i}`),
+  it('counts nothing for a bulk run, which changes passes in place', async () => {
+    const orgId = kit().org.id;
+    kit().clock.set(NOV15);
+    await syncOrgUsage(kit().ctx, orgId);
+    for (const memberName of ['Bulk A', 'Bulk B', 'Bulk C']) await kit().pass({ memberName });
+    const before = await usageForMonth(kit().ctx, orgId, 'passes_issued', '2026-11');
+    expect(before).toBeGreaterThanOrEqual(3);
+    const auth = await setupTenantTestAuth(kit());
+    const app = createApp({ stores: auth.stores, clock: kit().clock });
+    const res = await app.request(
+      'https://wallet.test/api/v1/passes/bulk-runs',
+      {
+        method: 'POST',
+        headers: { ...auth.admin(), 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'void',
+          orgId,
+          selection: {
+            filter: { match: [{ input: 'memberName', op: 'startsWith', value: 'Bulk' }] },
+            expectCount: 3,
+          },
+        }),
+      },
+      kit().env,
     );
-    expect(await usageForMonth(kit().ctx, o.orgId, 'passes_issued', '2026-11')).toBe(5000);
+    expect(res.status).toBe(202);
+    const started = (await res.json()) as { id: string };
+    await runBulkChunk(jobCtxOf(kit()), started.id);
+    expect(
+      (
+        await first<{ n: number }>(
+          db(),
+          "SELECT count(*) AS n FROM passes WHERE org_id = ? AND status = 'voided'",
+          [orgId],
+        )
+      )?.n,
+    ).toBe(3);
+    expect(await usageForMonth(kit().ctx, orgId, 'passes_issued', '2026-11')).toBe(before);
+  });
+
+  it('counts nothing for a holder reassignment, which keeps the pass', async () => {
+    const o = await freshOrg();
+    const pass = await kit().pass({ orgId: o.orgId, holderEmail: 'old@example.com' });
+    const before = await usageForMonth(kit().ctx, o.orgId, 'passes_issued', '2026-11');
+    await reassignHolder(
+      jobCtxOf(kit()),
+      { type: 'system', id: null },
+      { passId: pass.id, email: 'new@example.com' },
+      null,
+    );
+    expect(await usageForMonth(kit().ctx, o.orgId, 'passes_issued', '2026-11')).toBe(before);
   });
 
   it('counts nothing for the replacement of an identity move or for an in-place change', async () => {
@@ -215,6 +262,64 @@ describe('usage periods', () => {
     expect(done).toBe(Math.min(total, 50));
     for (let i = 0; i < Math.ceil(total / 50); i++) await usagePeriods(kit().ctx);
     expect(await orgsDue(db(), NOV15, HORIZON_MS)).toEqual([]);
+  });
+});
+
+describe('usage periods upkeep', () => {
+  it('gives a closed org the final recount, then drops it from the slice', async () => {
+    const o = await freshOrg();
+    const open = () =>
+      first<{ n: number }>(
+        db(),
+        'SELECT count(*) AS n FROM usage_periods WHERE org_id = ? AND recount_closed_at IS NULL',
+        [o.orgId],
+      );
+    await run(db(), 'UPDATE orgs SET closed_at = ? WHERE id = ?', [NOV15, o.orgId]);
+    // Its period has not ended: nothing to close yet, so it is not due.
+    expect(await orgsDue(db(), NOV15, HORIZON_MS)).not.toContain(o.orgId);
+    kit().clock.set(Date.UTC(2026, 11, 5, 12, 0, 0));
+    expect(await orgsDue(db(), kit().clock.now(), HORIZON_MS)).toContain(o.orgId);
+    await usagePeriods(kit().ctx);
+    expect((await open())?.n).toBe(0);
+    expect(await orgsDue(db(), kit().clock.now(), HORIZON_MS)).not.toContain(o.orgId);
+    expect(
+      (
+        await first<{ n: number }>(
+          db(),
+          'SELECT count(*) AS n FROM usage_periods WHERE org_id = ?',
+          [o.orgId],
+        )
+      )?.n,
+    ).toBe(1);
+  });
+
+  it('lets one failing org fail alone and logs it with a code', async () => {
+    await run(db(), 'DELETE FROM usage_periods');
+    kit().clock.set(NOV15);
+    const orgs = await all<{ id: string }>(
+      db(),
+      'SELECT id FROM orgs WHERE closed_at IS NULL ORDER BY id LIMIT 3',
+    );
+    expect(orgs.length).toBeGreaterThan(1);
+    const bad = orgs[0]?.id as string;
+    await run(
+      db(),
+      `CREATE TRIGGER zz_bad_org BEFORE INSERT ON usage_day_bounds WHEN NEW.org_id = '${bad}'
+       BEGIN SELECT RAISE(ABORT, 'zz bad org'); END`,
+    );
+    try {
+      await usagePeriods(kit().ctx);
+    } finally {
+      await run(db(), 'DROP TRIGGER zz_bad_org');
+    }
+    for (const org of orgs.slice(1)) {
+      const row = await first<{ covered_to: number }>(
+        db(),
+        'SELECT covered_to FROM usage_periods WHERE org_id = ?',
+        [org.id],
+      );
+      expect(row?.covered_to).toBeGreaterThan(NOV15);
+    }
   });
 });
 

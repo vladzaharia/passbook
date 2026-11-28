@@ -135,9 +135,13 @@ export function daysBetween(
   const count = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const out: DayBounds[] = [];
   for (let d = 1; d <= count; d++) {
-    const startMs = d === 1 ? period.startMs : localMidnight(y, m, d, zone);
-    const endMs = d === count ? period.endMs : localMidnight(y, m, d + 1, zone);
-    if (endMs > fromMs && startMs < toMs) {
+    // After a zone change of more than a day, local midnights of the first days can fall before the period
+    // starts: clamp to the period and skip a day it leaves empty.
+    const startMs =
+      d === 1 ? period.startMs : Math.max(period.startMs, localMidnight(y, m, d, zone));
+    const endMs =
+      d === count ? period.endMs : Math.min(period.endMs, localMidnight(y, m, d + 1, zone));
+    if (endMs > startMs && endMs > fromMs && startMs < toMs) {
       out.push({ localDay: `${period.month}-${pad(d)}`, startMs, endMs });
     }
   }
