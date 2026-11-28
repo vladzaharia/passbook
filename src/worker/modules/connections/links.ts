@@ -25,6 +25,10 @@ type Query = z.infer<typeof LinkListQuerySchema>;
 type Page = { items: LinkDto[]; nextCursor: string | null };
 
 const linkNotFound = () => new NotFoundError('Link not found.', 'LINK_NOT_FOUND');
+const unknownPass = () =>
+  new ValidationError('The pass does not belong to this organization.', [
+    { path: 'localId', message: 'Unknown pass', code: 'custom' },
+  ]);
 const linkTaken = () =>
   new ConflictError('That upstream object or pass is already linked.', 'LINK_EXISTS');
 
@@ -62,10 +66,7 @@ export async function bindLink(
   authority: ConnectionAuthority,
 ): Promise<LinkDto> {
   const conn = await requireConnection(ctx, connectionId);
-  if (!(await livePassInOrg(ctx, conn.orgId, input.localId)))
-    throw new ValidationError('The pass does not belong to this organization.', [
-      { path: 'localId', message: 'Unknown pass', code: 'custom' },
-    ]);
+  if (!(await livePassInOrg(ctx, conn.orgId, input.localId))) throw unknownPass();
   const now = ctx.clock.now();
   const row: LinkRow = {
     id: ctx.ids.id(),
@@ -80,8 +81,10 @@ export async function bindLink(
     updated_at: now,
   };
   try {
-    if (!(await insertLink(ctx, { orgId: conn.orgId, authority }, row)))
+    if (!(await insertLink(ctx, { orgId: conn.orgId, authority }, row))) {
+      if (!(await livePassInOrg(ctx, conn.orgId, input.localId))) throw unknownPass();
       throw new ConflictError('The connection changed. Retry.', 'CONNECTION_CONFLICT');
+    }
   } catch (error) {
     if (error instanceof Error && /UNIQUE constraint failed: connection_links/.test(error.message))
       throw linkTaken();

@@ -5,6 +5,7 @@ import { denyAllStores } from '../../platform/auth.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { insertLink } from './repo-links.ts';
 import { seedPass } from './repo-test-pass-fixtures.ts';
 import { addMembership, createDemo, type Kit, linkedPass, makeKit } from './test-kit.ts';
 
@@ -81,6 +82,53 @@ describe('links', () => {
     expect(((await sameExternal.json()) as { code: string }).code).toBe('LINK_EXISTS');
     expect((await post({ ...body, externalId: 'm-2' })).status).toBe(409);
     expect((await post({ ...body, objectType: 'plan' })).status).toBe(201);
+  });
+
+  it('refuses a deleted, voided or removed pass, and one that goes away before the insert', async () => {
+    const body = (localId: string, n: number) => ({
+      objectType: 'membership',
+      externalId: `m-${n}`,
+      localId,
+    });
+    const states = ['deleted_at = 5, modified_at = 5', "status = 'voided'", 'removed_at = 5'];
+    for (const [n, set] of states.entries()) {
+      const p = (await seedPass(kit, kit.org.id, 'live')).id;
+      await run(kit.env.DB, `UPDATE passes SET ${set} WHERE id = ?`, [p]);
+      expect((await post(body(p, n))).status).toBe(422);
+    }
+    // The pass check is part of the insert: a pass that is gone after a read still yields no link.
+    const gone = (await seedPass(kit, kit.org.id, 'live')).id;
+    await run(kit.env.DB, 'DELETE FROM passes WHERE id = ?', [gone]);
+    const inserted = await insertLink(
+      kit.sctx,
+      { orgId: kit.org.id },
+      {
+        id: 'l-gone',
+        org_id: kit.org.id,
+        connection_id: id,
+        object_type: 'membership',
+        external_id: 'm-gone',
+        local_id: gone,
+        role: 'secondary',
+        state: 'active',
+        created_at: 1,
+        updated_at: 1,
+      },
+    );
+    expect(inserted).toBe(false);
+    expect(await links(id)).toEqual([]);
+  });
+
+  it('mirrors primary links of Live passes only, matching the Live-only API', async () => {
+    await seedPass(kit, kit.org.id, 'test', undefined, { connectionId: id, ref: 't-1' });
+    expect(await links(id)).toEqual([]);
+    const t = (await seedPass(kit, kit.org.id, 'test')).id;
+    await run(kit.env.DB, 'UPDATE passes SET connection_id = ?, external_ref = ? WHERE id = ?', [
+      id,
+      't-2',
+      t,
+    ]);
+    expect(await links(id)).toEqual([]);
   });
 
   it('keeps the reserved record type and primary links out of the API', async () => {

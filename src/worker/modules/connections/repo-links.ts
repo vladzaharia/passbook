@@ -1,4 +1,6 @@
 import type { LinkDto } from '../../../shared/contracts/connections-links.ts';
+import { exists } from '../../platform/authority-cond.ts';
+import { ne } from '../../platform/authority-expr.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
@@ -81,7 +83,7 @@ export function getLink(
   );
 }
 
-/** A live pass of the org, the only local object a link can name today. */
+/** A Live pass of the org that is not deleted, voided or removed: the only local object a link can name. */
 export async function livePassInOrg(
   ctx: ServiceContext,
   orgId: string,
@@ -89,13 +91,16 @@ export async function livePassInOrg(
 ): Promise<boolean> {
   const row = await first<{ id: string }>(
     ctx.env.DB,
-    "SELECT id FROM passes WHERE id = ? AND org_id = ? AND mode = 'live'",
+    "SELECT id FROM passes WHERE id = ? AND org_id = ? AND mode = 'live' AND deleted_at IS NULL AND removed_at IS NULL AND status != 'voided'",
     [passId, orgId],
   );
   return row !== null;
 }
 
-/** Inserts a secondary link, fenced on the connection still existing in the actor's org. */
+/**
+ * Inserts a secondary link, fenced on the connection still existing in the actor's org and, in the same
+ * statement, on the pass still being a linkable one (the grant's own mode keeps it Live).
+ */
 export async function insertLink(
   ctx: ServiceContext,
   actor: ConnectionActor,
@@ -108,7 +113,7 @@ export async function insertLink(
     [connectionIs({ id: row.connection_id })],
     row.id,
   );
-  g.insertSelect(
+  const ins = g.insertSelect(
     'connection_links',
     [
       'id',
@@ -132,8 +137,20 @@ export async function insertLink(
       row.created_at,
       row.updated_at,
     ],
+    {
+      returning: ['id'],
+      when: [
+        exists('passes', {
+          id: row.local_id,
+          deleted_at: null,
+          removed_at: null,
+          status: ne('voided'),
+        }),
+      ],
+    },
   );
-  return (await commitOrNull(g, actor)) !== null;
+  const results = await commitOrNull(g, actor);
+  return results !== null && (results[g.indexOf(ins)]?.results.length ?? 0) === 1;
 }
 
 /** Deletes a secondary link; a primary link goes only with the pass's binding. */
