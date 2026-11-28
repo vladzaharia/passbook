@@ -65,7 +65,7 @@ async function finish(reveal = true) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('finish beat', () => {
-  it('ticks the last marker before the result takes the dialog, which seats a happy buddy', async () => {
+  it('ticks the last marker before the result takes the dialog, which shows a DoneView with the body as children', async () => {
     motion(false);
     await finish();
     const held = screen.getByRole('dialog', { name: 'New thing' });
@@ -73,7 +73,7 @@ describe('finish beat', () => {
     expect(held.querySelector('.wl-buddy')).toBeNull();
     const reveal = await screen.findByRole('dialog', { name: /Copy it/ });
     expect(reveal.querySelectorAll('.wl-buddy')).toHaveLength(1);
-    expect(reveal.querySelector('.wl-buddy')?.closest('[data-dialog-body]')).toBeNull();
+    expect(reveal.querySelectorAll('[data-done-view]')).toHaveLength(1);
   });
 
   it('renders a DoneView md when the result has no body', async () => {

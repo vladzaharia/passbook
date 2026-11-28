@@ -27,7 +27,21 @@ describe('DoneView', () => {
     first.unmount();
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     const reduced = render(<DoneView title="Saved" />);
+
+    await vi.dynamicImportSettled();
     expect(reduced.container.querySelectorAll('.wl-spark')).toHaveLength(0);
+  });
+
+  it('shows children under the line and a sorry buddy without sparks', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const { container } = render(
+      <DoneView title="Failed" mood="sad" scene="sorry" sparks={false}>
+        <p>Report</p>
+      </DoneView>,
+    );
+    expect(screen.getByText('Report')).toBeInTheDocument();
+    await vi.dynamicImportSettled();
+    expect(container.querySelectorAll('.wl-spark')).toHaveLength(0);
   });
 
   it('puts the ring slot beside Done and can hide the title for a dialog that has one', () => {

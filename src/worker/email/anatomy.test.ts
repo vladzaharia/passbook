@@ -121,7 +121,7 @@ describe('email anatomy', () => {
         visible(html)
           .match(/<a [^>]*>/g)
           ?.filter(isButton) ?? [];
-      expect(buttons).toHaveLength(Math.min(buttons.length, 1));
+      expect(buttons.length).toBeLessThanOrEqual(1);
     });
 
     it('draws the buddy at 96 px, or not at all', () => {
