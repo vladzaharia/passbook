@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Callout, IconButton } from '../../ui/index.ts';
+import { Callout } from './callout.tsx';
+import { IconButton } from './icon-button.tsx';
 
 const marks = new Map<string, unknown>();
 

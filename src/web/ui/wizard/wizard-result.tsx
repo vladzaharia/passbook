@@ -2,6 +2,7 @@ import { type ReactNode, useRef } from 'react';
 import { Buddy } from '../art/buddy.tsx';
 import { Button } from '../button.tsx';
 import { DialogContent } from '../dialog.tsx';
+import { DoneView } from '../done-view.tsx';
 
 /** What a finish hands over: the dialog shows the title and icon in its header and the body under it. */
 export interface ResultSpec {
@@ -9,8 +10,10 @@ export interface ResultSpec {
   title: string;
   /** The entity's glyph doing its verb; it plays its done motion once. */
   icon?: ReactNode;
-  /** A reveal (secret, link, QR, pairing) or a report. */
-  body: ReactNode;
+  /** A reveal (secret, link, QR, pairing) or a report. Without one the result is a DoneView. */
+  body?: ReactNode;
+  /** DoneView's consequence line, when there is no body. */
+  line?: ReactNode;
   /** A Done button under the body. Leave it out when the body has its own gate (SecretReveal). */
   onDone?: () => void;
 }
@@ -42,11 +45,12 @@ export function ResultDialogContent({
   onCloseAutoFocus?: () => void;
 }) {
   const title = useRef<HTMLSpanElement>(null);
+  const done = result.body === undefined;
   return (
     <DialogContent
       size="md"
       closeButton={false}
-      crest={<Buddy size="sm" mood="happy" at="end" />}
+      crest={done ? undefined : <Buddy size="sm" mood="happy" at="end" />}
       onCloseAutoFocus={onCloseAutoFocus}
       onOpenAutoFocus={(e) => {
         e.preventDefault();
@@ -60,14 +64,23 @@ export function ResultDialogContent({
       onInteractOutside={(e) => e.preventDefault()}
       onEscapeKeyDown={(e) => e.preventDefault()}
     >
-      <div className="flex flex-col gap-4">
-        {result.body}
-        {result.onDone ? (
-          <div className="flex justify-end">
-            <Button onClick={result.onDone}>Done</Button>
-          </div>
-        ) : null}
-      </div>
+      {done ? (
+        <DoneView
+          title={result.title}
+          line={result.line}
+          onDone={result.onDone}
+          showTitle={false}
+        />
+      ) : (
+        <div className="flex flex-col gap-4">
+          {result.body}
+          {result.onDone ? (
+            <div className="flex justify-end">
+              <Button onClick={result.onDone}>Done</Button>
+            </div>
+          ) : null}
+        </div>
+      )}
     </DialogContent>
   );
 }

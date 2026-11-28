@@ -3,15 +3,7 @@ import { ChevronRight, Link2, Plus, Upload, X } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useState } from 'react';
 import type { MetricsOverview } from '@/shared/contracts/metrics.ts';
 import { cn } from '@/web/lib/cn.ts';
-import {
-  Buddy,
-  Button,
-  Celebrate,
-  IconButton,
-  Skeleton,
-  StepMarker,
-  Tick,
-} from '@/web/ui/index.ts';
+import { Buddy, Button, IconButton, Skeleton, Sparks, StepMarker, Tick } from '@/web/ui/index.ts';
 import { useTemplate, useTemplates } from '../templates/api.ts';
 import { nextAction } from '../templates/releases/next-action.ts';
 import { BrandRow } from './first-pass-brand.tsx';
@@ -248,7 +240,7 @@ export function NextRow({
           className="relative mx-auto mb-3 w-fit text-center text-lg font-semibold text-fg-strong"
         >
           First pass is live
-          <Celebrate when={from !== null} radius={90} />
+          <Sparks when={from !== null} radius={90} />
         </h2>
         <ul className="m-0 mb-5 flex list-none flex-wrap justify-center gap-x-5 gap-y-1 p-0 text-sm text-fg-muted">
           {PATH_STEPS.filter((step) => stepDone(setup, step.id)).map((step) => (

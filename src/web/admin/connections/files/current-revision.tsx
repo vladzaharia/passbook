@@ -8,8 +8,8 @@ import {
   Card,
   CardBody,
   CardHeader,
-  Celebrate,
   KeyValue,
+  Sparks,
   StepList,
 } from '../../../ui/index.ts';
 import { ExplorerBuddy } from '../rest/explorer-buddy.tsx';
@@ -73,7 +73,7 @@ function Applied({ revision, fresh }: { revision: Revision; fresh: boolean }) {
     );
   return (
     <div className="relative">
-      <Celebrate when />
+      <Sparks when />
       <ExplorerBuddy mood="happy">
         <p role="status" className="text-sm font-medium text-fg-strong">
           Applied

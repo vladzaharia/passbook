@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { isApiError } from '../../lib/errors.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
+import { markCreated } from '../../ui/created-callout.tsx';
 import {
   ErrorState,
   PageHeader,
@@ -12,7 +13,6 @@ import {
 } from '../../ui/index.ts';
 import { fromRows, type MappingRow } from '../mapping/mapping.ts';
 import { targetsOf } from '../mapping/mapping-editor.tsx';
-import { markCreated } from '../passes/created.tsx';
 import { describeSchema, flatFields } from '../passes/schema-form/index.ts';
 import { useTemplate } from '../templates/api.ts';
 import { useConnector, useConnectors } from './api.ts';
