@@ -10,8 +10,12 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
     reason:
       'caller-built, parenthesized scan predicates (scan-predicate.ts); each write is pinned by its own id, state and at, and binds only the id',
     exprs: ['AMBIGUOUS_SCAN', 'extra.sql', 'original.sql', 'guard.sql'],
-    via: ['src/worker/platform/authority-statements.ts', 'src/worker/platform/authority-insert.ts'],
-    hash: '84d23ef0e76f',
+    via: [
+      'src/worker/platform/authority-statements.ts',
+      'src/worker/platform/authority-insert.ts',
+      'src/worker/modules/scan/race-tags.ts',
+    ],
+    hash: '5b8255c297bc',
   },
   'src/worker/modules/scan/repo-act-claim.ts': {
     reason:
@@ -42,8 +46,9 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-statements.ts',
       'src/worker/platform/authority-insert.ts',
       'src/worker/modules/scan/outcome-bucket.ts',
+      'src/worker/platform/race-tag.ts',
     ],
-    hash: 'fa72c597e439',
+    hash: '56b4578d806e',
   },
   'src/worker/modules/events/repo.ts': {
     reason:
@@ -86,7 +91,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/scan-conjunction.ts',
       'src/worker/platform/race-tag.ts',
     ],
-    hash: '1e40166ca95a',
+    hash: '64800c5ce32e',
   },
   'src/worker/modules/webhooks/repo-retention.ts': {
     reason:

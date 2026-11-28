@@ -12,6 +12,7 @@ import { createApp } from '../../app.ts';
 import type { AuthStores } from '../../platform/auth.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
+import { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { removePass } from '../passes/remove.ts';
@@ -49,8 +50,7 @@ async function withInterruption<T>(
   >();
   let passReads = 0;
   let intercepted = 0;
-  const isCas = (sql: string) =>
-    /^\s*UPDATE\s+passes\s+SET\b/i.test(sql) && /RETURNING\s+version/i.test(sql);
+  const isCas = (sql: string) => sql.includes(RACE_PASS_PUBLISH);
   const before = async (sql: string) => {
     if (boundary === 'pass-cas' && intercepted === 0 && isCas(sql)) {
       intercepted++;

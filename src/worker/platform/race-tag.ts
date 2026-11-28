@@ -7,6 +7,9 @@ export const RACE_KEYSET_INSERT = '/* race:keyset-insert */';
 /** Inert SQL comment on the pass row insert. */
 export const RACE_PASS_INSERT = '/* race:pass-insert */';
 
+/** Inert SQL comment on the pass row publish (version CAS). */
+export const RACE_PASS_PUBLISH = '/* race:pass-publish */';
+
 /** Inert SQL comment on the fixed-window counter increment (`bump`). */
 export const RACE_COUNTER_BUMP = '/* race:counter-bump */';
 

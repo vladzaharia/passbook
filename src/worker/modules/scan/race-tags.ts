@@ -67,4 +67,4 @@ export const RACE_TEMPLATE_APPROVAL_INSERT = '/* race:template-approval-insert *
 export const RACE_TEMPLATE_RELEASE_INSERT = '/* race:template-release-insert */';
 export const RACE_TEMPLATE_ASSIGN = '/* race:template-assign */';
 export const RACE_TEMPLATE_STATUS = '/* race:template-status */';
-export const RACE_PASS_PUBLISH = '/* race:pass-publish */';
+export { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
