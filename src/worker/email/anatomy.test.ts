@@ -121,8 +121,7 @@ describe('email anatomy', () => {
         visible(html)
           .match(/<a [^>]*>/g)
           ?.filter(isButton) ?? [];
-      // The bundle's per-pass Add links are row actions in a list (see bundle.test.ts).
-      expect(buttons.length - (_name === 'bundle' ? 2 : 0)).toBeLessThanOrEqual(1);
+      expect(buttons).toHaveLength(Math.min(buttons.length, 1));
     });
 
     it('draws the buddy at 96 px, or not at all', () => {
