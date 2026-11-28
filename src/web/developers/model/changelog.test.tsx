@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -9,6 +10,12 @@ import { buildSite } from './site.ts';
 
 const root = resolve(import.meta.dirname, '../../../..');
 const site = buildSite(loadInputs(root));
+const versionDates = (
+  JSON.parse(readFileSync(resolve(root, 'docs/api/versions.json'), 'utf8')) as {
+    versions: { date: string }[];
+  }
+).versions.map((v) => v.date);
+const latest = [...versionDates].sort().at(-1);
 const ORIGIN = 'https://passbook.mobile';
 
 describe('changelog model', () => {
@@ -40,8 +47,9 @@ describe('changelog model', () => {
     expect(site.changelog.length).toBeGreaterThan(10);
     const d12 = site.changelog.find((e) => e.breaking);
     expect(d12?.version).toBe('2026-11-20');
-    expect(site.versions[0]?.date).toBe('2026-11-22');
-    expect(site.version).toBe('2026-11-22');
+    expect(versionDates[0]).toBe('2026-11-20');
+    expect(site.versions[0]?.date).toBe(latest);
+    expect(site.version).toBe(latest);
   });
 
   it('badges the operation a changelog entry names', () => {
@@ -99,6 +107,6 @@ describe('changelog page', () => {
     expect(html).toContain('data-breaking="1"');
   });
   it('shows the version in the footer chip', () => {
-    expect(renderToStaticMarkup(<Footer site={site} />)).toContain('#version-2026-11-22');
+    expect(renderToStaticMarkup(<Footer site={site} />)).toContain(`#version-${latest}`);
   });
 });
