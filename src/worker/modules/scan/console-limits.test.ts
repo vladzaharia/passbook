@@ -69,11 +69,11 @@ limitSuite('scan zones', async () => ({
     count('SELECT COUNT(*) AS n FROM scan_zones WHERE org_id = ? AND archived_at IS NULL'),
 }));
 
-const makeScanner = (settings: Record<string, unknown> = {}) =>
+const makeScanner = (settings: Record<string, unknown> = {}, mode: 'live' | 'test' = 'live') =>
   createScanner(
     kit.ctx,
     'admin-1',
-    'live',
+    mode,
     CreateScannerSchema.parse({
       orgId: kit.org.id,
       name: `Door ${++n}`,
@@ -83,7 +83,7 @@ const makeScanner = (settings: Record<string, unknown> = {}) =>
       settings,
     }),
     ORIGIN,
-    authority,
+    mode === 'test' ? ({ ...authority, mode: 'test' } as TenantPassWrite) : authority,
   );
 
 const setDesk = (value: 0 | 1) =>
@@ -163,7 +163,7 @@ describe('scanning.desk', () => {
   });
 
   it('is waived in Test where the route opts in', async () => {
-    const door = await makeScanner();
+    const door = await makeScanner({}, 'test');
     await setDesk(0);
     expect(await refusedWhen(() => setSurface(door.id, 'test', 'operator'))).toBeNull();
     expect(await storedSurface(door.id)).toBe('operator');
