@@ -68,14 +68,14 @@ test('New organization: Basics, Plan, Review, then the org opens', async ({ page
   await dialog.getByRole('button', { name: 'Next' }).click();
 
   await expect(dialog.getByRole('heading', { name: 'Pick a plan' })).toBeVisible();
-  await expect(dialog.getByRole('radio', { name: 'Standard' })).toBeChecked();
-  await dialog.getByRole('radio', { name: 'Premium' }).check({ force: true });
+  await expect(dialog.getByRole('radio', { name: 'Season Pass' })).toBeChecked();
+  await dialog.getByRole('radio', { name: 'All Access' }).check({ force: true });
   await look(page, 'org-2-plan');
   await dialog.getByRole('button', { name: 'Next' }).click();
 
   await expect(dialog.getByRole('heading', { name: 'Check and create' })).toBeVisible();
   await expect(dialog.getByRole('region', { name: 'Basics' }).getByText(name)).toBeVisible();
-  await expect(dialog.getByRole('region', { name: 'Plan' }).getByText('Premium')).toBeVisible();
+  await expect(dialog.getByRole('region', { name: 'Plan' }).getByText('All Access')).toBeVisible();
   await look(page, 'org-3-review');
   await dialog.getByRole('button', { name: 'Create organization' }).click();
   await page.waitForURL((u) => /\/admin\/platform\/orgs\/[0-9a-f-]+$/.test(u.pathname));

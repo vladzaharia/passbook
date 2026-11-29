@@ -1296,6 +1296,15 @@ POST /api/v1/connections/:id/files/:fileId/apply
 POST /api/v1/connections/:id/files/:fileId/apply
 DELETE /api/v1/connections/:id/files/:fileId
 DELETE /api/v1/connections/:id/files/:fileId
+GET /api/v1/connections/:id/links
+GET /api/v1/connections/:id/links
+GET /api/v1/connections/:id/links
+POST /api/v1/connections/:id/links
+POST /api/v1/connections/:id/links
+POST /api/v1/connections/:id/links
+POST /api/v1/connections/:id/links
+DELETE /api/v1/connections/:id/links/:linkId
+DELETE /api/v1/connections/:id/links/:linkId
 POST /api/v1/connections/:id/probe
 POST /api/v1/connections/probe
 POST /api/v1/connections/probe
@@ -1333,6 +1342,9 @@ POST /api/v1/connections/:id/webhook-secret
 POST /api/v1/connections/:id/webhook-secret
 DELETE /api/v1/connections/:id/webhook-secret/previous
 DELETE /api/v1/connections/:id/webhook-secret/previous
+ALL /api/v1/links/*
+GET /api/v1/links
+GET /api/v1/links
 ALL /api/v1/connectors/*
 ALL /api/v1/connectors/*
 GET /api/v1/connectors
