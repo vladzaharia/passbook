@@ -77,11 +77,11 @@ export function useHelp(o: UseHelpOptions): {
     const ac = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const next = () => {
-      const wait = store.pollDelay();
       timer = setTimeout(async () => {
-        if (wait !== null) await store.poll(ac.signal);
+        // The hub may have come back while the timer ran.
+        if (store.pollDelay() !== null) await store.poll(ac.signal);
         if (!ac.signal.aborted) next();
-      }, wait ?? 5000);
+      }, store.pollDelay() ?? 5000);
     };
     next();
     return () => {
