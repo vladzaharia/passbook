@@ -110,8 +110,6 @@ export interface PassPageProps {
   device: DeviceInfo;
   /** Org support contacts, already validated; omitted when the org has none. */
   support?: HolderSupport;
-  /** When a voided or expired pass stopped working, formatted for the visitor. */
-  endedOn?: string | null;
   /** The code changed and the holder has no email to hear it: a line above the add block. */
   notice?: string;
   /** Send it again: set when the pass has a holder email. */
@@ -177,7 +175,6 @@ function PassBody(props: PassPageProps) {
           printHref={props.printHref}
           publicUrl={props.publicUrl}
           support={props.support}
-          endedOn={props.endedOn ?? null}
           {...(props.resend && props.portalHref
             ? { resend: props.resend, portalHref: props.portalHref }
             : {})}

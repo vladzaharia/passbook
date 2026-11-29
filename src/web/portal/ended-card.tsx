@@ -18,12 +18,15 @@ const BTN = 'w-full sm:w-auto';
  */
 export function EndedCard({
   state,
+  title,
   orgName,
   message,
   myPassesHref,
   signin,
 }: {
   state: 'voided' | 'expired' | 'removed';
+  /** A bundle names its passes in the plural. */
+  title?: string;
   orgName: string;
   /** The org's note with a removal. */
   message?: string | null | undefined;
@@ -61,7 +64,7 @@ export function EndedCard({
       <StateView
         size="inline"
         {...ENDED_STATE}
-        title={HOLDER_COPY.endedPassTitle[state]}
+        title={title ?? HOLDER_COPY.endedPassTitle[state]}
         line={
           <>
             {HOLDER_COPY.askForNew(orgName)}

@@ -41,10 +41,9 @@ const support = { email: 'desk@northwind.test', url: null };
 
 describe('the ended card on /p', () => {
   it('voided: the shared title, one line, and Email me my passes alone', () => {
-    const html = page({ voided: true, endedOn: 'Nov 18, 2026', support });
+    const html = page({ voided: true, support });
     expect(html).toContain('Pass voided');
     expect(text(html)).toContain('Ask Northwind for a new pass.');
-    expect(text(html)).not.toContain('Nov 18, 2026');
     expect(html).not.toContain('Contact Northwind');
     expect(html).toMatch(/<form (?=[^>]*method="post")(?=[^>]*action="\/p\/t\/sign-in")/);
   });
@@ -54,8 +53,7 @@ describe('the ended card on /p', () => {
       { ...json, expirationDate: '2020-01-01T00:00:00Z' } as unknown as PassJson,
       { assets, now: NOW },
     );
-    const expired = page({ view, endedOn: 'Sep 30, 2025' });
-    expect(text(expired)).not.toContain('Sep 30, 2025');
+    const expired = page({ view });
     expect(expired).toContain('Email me my passes');
     expect(expired).toContain('Pass expired');
   });

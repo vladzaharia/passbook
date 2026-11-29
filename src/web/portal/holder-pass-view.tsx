@@ -63,8 +63,6 @@ export interface HolderPassViewProps {
   onAdd?: () => void;
   /** Deal the side column in after the card (a deep link). */
   rise?: boolean;
-  /** When a voided or expired pass stopped working, formatted. */
-  endedOn?: string | null;
   /** Something the holder must know before they go: the code changed. */
   notice?: string;
   /** /p: Send it again posts here; the portal has it in its menu instead. */
