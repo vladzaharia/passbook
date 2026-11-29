@@ -43,6 +43,7 @@ CREATE TABLE scan_help_requests (
 );
 CREATE INDEX scan_help_session_state ON scan_help_requests (org_id, mode, session_id, state, raised_at);
 CREATE INDEX scan_help_requester_state ON scan_help_requests (requester_scanner_id, state);
+CREATE INDEX scan_help_lapsed ON scan_help_requests (state, expires_at);
 
 ALTER TABLE scans ADD COLUMN help_request_id TEXT;
 -- Whether a session lets devices ask another device's staff to approve (default on).
