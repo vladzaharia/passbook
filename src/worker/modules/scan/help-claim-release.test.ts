@@ -9,7 +9,8 @@ import {
   raised,
   setupActionFixture,
 } from './help-raise-test-fixtures.ts';
-import { getScanner, unbindStaff } from './repo-device.ts';
+import { getScanner } from './repo-device.ts';
+import { unbindStaff } from './repo-device-staff.ts';
 import { STAFF_IDLE_MS } from './staff-binding.ts';
 
 beforeAll(setupActionFixture);

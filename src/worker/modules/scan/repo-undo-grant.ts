@@ -3,6 +3,7 @@ import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts'
 import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
 import { bumpRev } from './occupancy/repo.ts';
 import { RACE_SCAN_UNDO } from './race-tags.ts';
+import { redeemCheck, redeemSpentPart } from './redeem-grant.ts';
 import { ACCESS_GATE } from './repo-access.ts';
 import { includeSystemRetentionProof } from './repo-scan-retention-part.ts';
 import type { ScanRow } from './repo-scans.ts';
@@ -61,13 +62,19 @@ export function openUndoGrant(
     purpose: 'org_mode.scan.undo',
     principal: scanPrincipal(actor),
     target: target.id,
-    tables: [...SCAN_COMMIT_TABLES, 'passes'],
-    codes: (extra.codes ?? UNDO_CODES) as typeof UNDO_CODES,
+    tables: [...SCAN_COMMIT_TABLES, 'passes', ...(approver?.redeem ? ['scan_help_requests'] : [])],
+    codes: {
+      ...(extra.codes ?? UNDO_CODES),
+      ...(approver?.redeem ? { staff: 'APPROVAL_GRANT_INVALID' } : {}),
+    } as typeof UNDO_CODES,
     checks: [
       ...scanActorChecks(actor, { now, event, templateId: target.templateId ?? undefined }),
       ...notQuarantined(target),
       currentHolder(target),
       ...(extra.checks ?? []),
+      ...(approver?.redeem
+        ? [redeemCheck(actor.orgId, actor.mode, approver, approver.redeem, now)]
+        : []),
       ...(approver
         ? [
             rowIs(
@@ -285,5 +292,6 @@ export function addUndoWrites(g: Grant, c: UndoCommit): Grant {
     if (key.scope.startsWith('event:')) bumpRev(g, key.scope, []);
   }
   if (c.retention) includeSystemRetentionProof(g, c.retention);
+  if (approver?.redeem) g.include(redeemSpentPart(approver.redeem, now));
   return g;
 }

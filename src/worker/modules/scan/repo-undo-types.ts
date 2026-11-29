@@ -3,6 +3,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import type { OccupancyRow } from './occupancy/repo.ts';
 import type { OccZone } from './occupancy/rules.ts';
+import type { ScanRedeem } from './redeem-grant.ts';
 import type { ScanRow } from './repo-scans.ts';
 import type { ScanEventRow } from './repo-scope.ts';
 import type { PreparedScanRetentionProof } from './scan-retention-proof.ts';
@@ -53,7 +54,7 @@ export interface UndoCommit {
   occupancy?: OccupancyUndo | null;
   event: ScanEventRow | null;
   /** The manager whose PIN was verified: still enabled, still a manager, same `auth_epoch`. */
-  approver: { id: string; authEpoch: number } | null;
+  approver: { id: string; authEpoch: number; redeem?: ScanRedeem } | null;
   id: string;
   key: string;
   /** The undo's signed proof, made at the clock its rows use (`prepareUndoRetention`). */
