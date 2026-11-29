@@ -12719,6 +12719,21 @@
                   },
                   "showPhoto": {
                     "type": "boolean"
+                  },
+                  "monitorAudience": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "staff"
+                    ]
+                  },
+                  "appearance": {
+                    "type": "string",
+                    "enum": [
+                      "system",
+                      "light",
+                      "dark"
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -12728,6 +12743,12 @@
               },
               "capabilities": {
                 "$ref": "#/components/schemas/ScanDeviceCapabilities"
+              },
+              "nfcReader": {
+                "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "nfcReaderStatus": {
+                "$ref": "#/components/schemas/NfcReaderStatus"
               },
               "reportedAt": {
                 "type": [
@@ -13113,6 +13134,21 @@
                     ]
                   }
                 }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
               },
               "customer": {
                 "type": "object",
@@ -13561,6 +13597,21 @@
                 ]
               }
             }
+          },
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "system",
+              "light",
+              "dark"
+            ]
+          },
+          "monitorAudience": {
+            "type": "string",
+            "enum": [
+              "public",
+              "staff"
+            ]
           }
         },
         "required": [
@@ -13856,6 +13907,7 @@
                     "camera",
                     "barcode",
                     "nfc",
+                    "nfc-reader",
                     "keyboard",
                     "usb",
                     "hid",
@@ -13901,6 +13953,138 @@
             },
             "maxItems": 16
           },
+          "nfcReader": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "ready",
+                  "connecting",
+                  "disconnected",
+                  "standby",
+                  "error",
+                  "keyboard"
+                ]
+              },
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "acr1555u",
+                  "acr1552u",
+                  "ccid",
+                  null
+                ]
+              },
+              "transport": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "usb",
+                  "bluetooth",
+                  "web-bluetooth",
+                  "keyboard",
+                  null
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "pinnedBy": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "staffMenu"
+                ]
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 40,
+                "pattern": "^[\\x20-\\x7E]*$"
+              },
+              "firmware": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 32,
+                "pattern": "^[\\x20-\\x7E]*$"
+              },
+              "battery": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "percent": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "low": {
+                    "type": "boolean"
+                  },
+                  "charging": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "percent",
+                  "low",
+                  "charging"
+                ],
+                "additionalProperties": false
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "READER_NOT_FOUND",
+                  "READER_PERMISSION",
+                  "READER_BT_OFF",
+                  "READER_DISCONNECTED",
+                  "READER_NOT_PAIRED",
+                  "READER_AUTH_MODE",
+                  "READER_LOCKED",
+                  "READER_UNSUPPORTED",
+                  "READER_UNENCRYPTED",
+                  "READER_BUSY",
+                  "APDU_REFUSED",
+                  "CARD_LOST",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "model",
+              "transport",
+              "pinned",
+              "pinnedBy",
+              "label",
+              "firmware",
+              "battery",
+              "code"
+            ],
+            "additionalProperties": false
+          },
           "draftFailures": {
             "type": "integer",
             "minimum": 1,
@@ -13935,6 +14119,177 @@
           "nativeBarcode",
           "surfaces",
           "preferred"
+        ],
+        "additionalProperties": false
+      },
+      "NfcReaderSettings": {
+        "type": "object",
+        "properties": {
+          "use": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "any",
+              "acr1555u",
+              "acr1552u"
+            ]
+          },
+          "connection": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "usb",
+              "bluetooth",
+              "keyboard"
+            ]
+          }
+        },
+        "required": [
+          "use",
+          "model",
+          "connection"
+        ],
+        "additionalProperties": false
+      },
+      "NfcReaderStatus": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "none",
+              "ready",
+              "connecting",
+              "disconnected",
+              "standby",
+              "error",
+              "keyboard"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "acr1555u",
+              "acr1552u",
+              "ccid",
+              null
+            ]
+          },
+          "transport": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "usb",
+              "bluetooth",
+              "web-bluetooth",
+              "keyboard",
+              null
+            ]
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "pinnedBy": {
+            "type": "string",
+            "enum": [
+              "device",
+              "staffMenu"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40,
+            "pattern": "^[\\x20-\\x7E]*$"
+          },
+          "firmware": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 32,
+            "pattern": "^[\\x20-\\x7E]*$"
+          },
+          "battery": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "percent": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100
+              },
+              "low": {
+                "type": "boolean"
+              },
+              "charging": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "percent",
+              "low",
+              "charging"
+            ],
+            "additionalProperties": false
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "READER_NOT_FOUND",
+              "READER_PERMISSION",
+              "READER_BT_OFF",
+              "READER_DISCONNECTED",
+              "READER_NOT_PAIRED",
+              "READER_AUTH_MODE",
+              "READER_LOCKED",
+              "READER_UNSUPPORTED",
+              "READER_UNENCRYPTED",
+              "READER_BUSY",
+              "APDU_REFUSED",
+              "CARD_LOST",
+              null
+            ]
+          },
+          "reportedAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "state",
+          "model",
+          "transport",
+          "pinned",
+          "pinnedBy",
+          "label",
+          "firmware",
+          "battery",
+          "code",
+          "reportedAt"
         ],
         "additionalProperties": false
       },
@@ -20745,6 +21100,21 @@
                             }
                           }
                         },
+                        "appearance": {
+                          "type": "string",
+                          "enum": [
+                            "system",
+                            "light",
+                            "dark"
+                          ]
+                        },
+                        "monitorAudience": {
+                          "type": "string",
+                          "enum": [
+                            "public",
+                            "staff"
+                          ]
+                        },
                         "customer": {
                           "type": "object",
                           "properties": {
@@ -20826,6 +21196,21 @@
                               },
                               "showPhoto": {
                                 "type": "boolean"
+                              },
+                              "monitorAudience": {
+                                "type": "string",
+                                "enum": [
+                                  "public",
+                                  "staff"
+                                ]
+                              },
+                              "appearance": {
+                                "type": "string",
+                                "enum": [
+                                  "system",
+                                  "light",
+                                  "dark"
+                                ]
                               },
                               "follows": {
                                 "type": "array",
@@ -21414,6 +21799,21 @@
                   }
                 }
               },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
               "customer": {
                 "type": "object",
                 "properties": {
@@ -21942,6 +22342,21 @@
               "showPhoto": {
                 "type": "boolean"
               },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
               "follows": {
                 "type": "array",
                 "items": {
@@ -21960,6 +22375,12 @@
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
+          },
+          "nfcReader": {
+            "$ref": "#/components/schemas/NfcReaderSettings"
+          },
+          "nfcReaderStatus": {
+            "$ref": "#/components/schemas/NfcReaderStatus"
           },
           "reportedAt": {
             "type": [
@@ -22150,6 +22571,21 @@
               "showPhoto": {
                 "type": "boolean"
               },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
               "follows": {
                 "type": "array",
                 "items": {
@@ -22168,6 +22604,12 @@
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
+          },
+          "nfcReader": {
+            "$ref": "#/components/schemas/NfcReaderSettings"
+          },
+          "nfcReaderStatus": {
+            "$ref": "#/components/schemas/NfcReaderStatus"
           },
           "reportedAt": {
             "type": [
@@ -75238,7 +75680,9 @@
                 "type": "string",
                 "enum": [
                   "native",
-                  "webnfc"
+                  "webnfc",
+                  "reader",
+                  "keyboard"
                 ]
               }
             },
@@ -75400,7 +75844,9 @@
                         "type": "string",
                         "enum": [
                           "native",
-                          "webnfc"
+                          "webnfc",
+                          "reader",
+                          "keyboard"
                         ]
                       }
                     },
@@ -75582,7 +76028,9 @@
                         "type": "string",
                         "enum": [
                           "native",
-                          "webnfc"
+                          "webnfc",
+                          "reader",
+                          "keyboard"
                         ]
                       }
                     },
@@ -76117,6 +76565,21 @@
                     ]
                   }
                 }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
               }
             }
           }
@@ -76406,6 +76869,21 @@
                     ]
                   }
                 }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
               }
             }
           },
@@ -77126,6 +77604,21 @@
                     ]
                   }
                 }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
               }
             }
           },
@@ -78043,6 +78536,21 @@
                     ]
                   }
                 }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
               }
             }
           },
@@ -79065,6 +79573,21 @@
                         }
                       }
                     },
+                    "appearance": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "light",
+                        "dark"
+                      ]
+                    },
+                    "monitorAudience": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "staff"
+                      ]
+                    },
                     "customer": {
                       "type": "object",
                       "properties": {
@@ -79425,6 +79948,21 @@
                     ]
                   }
                 }
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
               },
               "customer": {
                 "type": "object",
@@ -79843,6 +80381,21 @@
                   }
                 }
               },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
               "customer": {
                 "type": "object",
                 "properties": {
@@ -80136,6 +80689,21 @@
               "showPhoto": {
                 "type": "boolean"
               },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
               "follows": {
                 "type": "array",
                 "items": {
@@ -80255,6 +80823,21 @@
               },
               "showPhoto": {
                 "type": "boolean"
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
               },
               "follows": {
                 "type": "array",
@@ -155654,6 +156237,8 @@
                           ],
                           "confirmBasic": "staff"
                         },
+                        "appearance": "system",
+                        "monitorAudience": "public",
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -155709,7 +156294,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -155773,6 +156360,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -155837,7 +156439,9 @@
                           "scan"
                         ],
                         "confirmBasic": "staff"
-                      }
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public"
                     }
                   },
                   "admin": {
@@ -156094,6 +156698,8 @@
                           ],
                           "confirmBasic": "staff"
                         },
+                        "appearance": "system",
+                        "monitorAudience": "public",
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -156149,7 +156755,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -156213,6 +156821,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -156277,7 +156900,9 @@
                           "scan"
                         ],
                         "confirmBasic": "staff"
-                      }
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public"
                     }
                   },
                   "admin": {
@@ -156618,6 +157243,8 @@
                           ],
                           "confirmBasic": "staff"
                         },
+                        "appearance": "system",
+                        "monitorAudience": "public",
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -156673,7 +157300,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -156737,6 +157366,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -156801,7 +157445,9 @@
                           "scan"
                         ],
                         "confirmBasic": "staff"
-                      }
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public"
                     }
                   },
                   "admin": {
@@ -156995,6 +157641,8 @@
                           ],
                           "confirmBasic": "staff"
                         },
+                        "appearance": "system",
+                        "monitorAudience": "public",
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -157050,7 +157698,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -157114,6 +157764,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -157178,7 +157843,9 @@
                           "scan"
                         ],
                         "confirmBasic": "staff"
-                      }
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public"
                     }
                   },
                   "admin": {
@@ -157384,6 +158051,8 @@
                             ],
                             "confirmBasic": "staff"
                           },
+                          "appearance": "system",
+                          "monitorAudience": "public",
                           "customer": {
                             "welcome": "Welcome to Northwind",
                             "refusedLine": "Please see the front desk",
@@ -157439,7 +158108,9 @@
                               "generic"
                             ],
                             "confirmBasic": "staff"
-                          }
+                          },
+                          "appearance": "system",
+                          "monitorAudience": "public"
                         },
                         "capabilities": {
                           "width": 320,
@@ -157503,6 +158174,21 @@
                               "state": "active"
                             }
                           ],
+                          "nfcReader": {
+                            "state": "ready",
+                            "model": "acr1555u",
+                            "transport": "usb",
+                            "pinned": false,
+                            "pinnedBy": "device",
+                            "label": "Front desk",
+                            "firmware": "1.3.1",
+                            "battery": {
+                              "percent": 4,
+                              "low": false,
+                              "charging": false
+                            },
+                            "code": "READER_NOT_FOUND"
+                          },
                           "draftFailures": 1,
                           "surfaces": [
                             "phone"
@@ -157567,7 +158253,9 @@
                             "scan"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       }
                     },
                     "admin": {
@@ -160809,6 +161497,8 @@
                           ],
                           "confirmBasic": "staff"
                         },
+                        "appearance": "system",
+                        "monitorAudience": "public",
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -160864,7 +161554,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -160928,6 +161620,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -160992,7 +161699,9 @@
                           "scan"
                         ],
                         "confirmBasic": "staff"
-                      }
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public"
                     }
                   },
                   "admin": {
@@ -161378,7 +162087,9 @@
                         "type": "string",
                         "enum": [
                           "native",
-                          "webnfc"
+                          "webnfc",
+                          "reader",
+                          "keyboard"
                         ]
                       }
                     },
@@ -161618,7 +162329,9 @@
                         "type": "string",
                         "enum": [
                           "native",
-                          "webnfc"
+                          "webnfc",
+                          "reader",
+                          "keyboard"
                         ]
                       }
                     },
@@ -162481,7 +163194,9 @@
                         "type": "string",
                         "enum": [
                           "native",
-                          "webnfc"
+                          "webnfc",
+                          "reader",
+                          "keyboard"
                         ]
                       }
                     },
@@ -164820,6 +165535,7 @@
                                 "camera",
                                 "barcode",
                                 "nfc",
+                                "nfc-reader",
                                 "keyboard",
                                 "usb",
                                 "hid",
@@ -164864,6 +165580,138 @@
                           "additionalProperties": false
                         },
                         "maxItems": 16
+                      },
+                      "nfcReader": {
+                        "type": "object",
+                        "properties": {
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "ready",
+                              "connecting",
+                              "disconnected",
+                              "standby",
+                              "error",
+                              "keyboard"
+                            ]
+                          },
+                          "model": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "acr1555u",
+                              "acr1552u",
+                              "ccid",
+                              null
+                            ]
+                          },
+                          "transport": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "usb",
+                              "bluetooth",
+                              "web-bluetooth",
+                              "keyboard",
+                              null
+                            ]
+                          },
+                          "pinned": {
+                            "type": "boolean"
+                          },
+                          "pinnedBy": {
+                            "type": "string",
+                            "enum": [
+                              "device",
+                              "staffMenu"
+                            ]
+                          },
+                          "label": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 40,
+                            "pattern": "^[\\x20-\\x7E]*$"
+                          },
+                          "firmware": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 32,
+                            "pattern": "^[\\x20-\\x7E]*$"
+                          },
+                          "battery": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "percent": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "low": {
+                                "type": "boolean"
+                              },
+                              "charging": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "percent",
+                              "low",
+                              "charging"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "code": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "READER_NOT_FOUND",
+                              "READER_PERMISSION",
+                              "READER_BT_OFF",
+                              "READER_DISCONNECTED",
+                              "READER_NOT_PAIRED",
+                              "READER_AUTH_MODE",
+                              "READER_LOCKED",
+                              "READER_UNSUPPORTED",
+                              "READER_UNENCRYPTED",
+                              "READER_BUSY",
+                              "APDU_REFUSED",
+                              "CARD_LOST",
+                              null
+                            ]
+                          }
+                        },
+                        "required": [
+                          "state",
+                          "model",
+                          "transport",
+                          "pinned",
+                          "pinnedBy",
+                          "label",
+                          "firmware",
+                          "battery",
+                          "code"
+                        ],
+                        "additionalProperties": false
                       },
                       "draftFailures": {
                         "type": "integer",
@@ -165066,6 +165914,8 @@
                         ],
                         "confirmBasic": "staff"
                       },
+                      "appearance": "system",
+                      "monitorAudience": "public",
                       "customer": {
                         "welcome": "Welcome to Northwind",
                         "refusedLine": "Please see the front desk",
@@ -165121,7 +165971,9 @@
                           "generic"
                         ],
                         "confirmBasic": "staff"
-                      }
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public"
                     },
                     "capabilities": {
                       "width": 320,
@@ -165185,6 +166037,21 @@
                           "state": "active"
                         }
                       ],
+                      "nfcReader": {
+                        "state": "ready",
+                        "model": "acr1555u",
+                        "transport": "usb",
+                        "pinned": false,
+                        "pinnedBy": "device",
+                        "label": "Front desk",
+                        "firmware": "1.3.1",
+                        "battery": {
+                          "percent": 4,
+                          "low": false,
+                          "charging": false
+                        },
+                        "code": "READER_NOT_FOUND"
+                      },
                       "draftFailures": 1,
                       "surfaces": [
                         "phone"
@@ -167123,7 +167990,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -167264,7 +168133,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -167399,7 +168270,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -167546,7 +168419,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -167696,7 +168571,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -167896,7 +168773,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -168312,7 +169191,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -168613,7 +169494,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -168779,7 +169662,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -169078,7 +169963,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -169249,7 +170136,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -169647,6 +170536,8 @@
                           ],
                           "confirmBasic": "staff"
                         },
+                        "appearance": "system",
+                        "monitorAudience": "public",
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -169800,6 +170691,8 @@
                       ],
                       "confirmBasic": "staff"
                     },
+                    "appearance": "system",
+                    "monitorAudience": "public",
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -169855,7 +170748,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -169919,6 +170814,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -170082,6 +170992,8 @@
                       ],
                       "confirmBasic": "staff"
                     },
+                    "appearance": "system",
+                    "monitorAudience": "public",
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -170137,7 +171049,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -170201,6 +171115,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -170352,6 +171281,8 @@
                       ],
                       "confirmBasic": "staff"
                     },
+                    "appearance": "system",
+                    "monitorAudience": "public",
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -170407,7 +171338,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -170471,6 +171404,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -170645,6 +171593,8 @@
                       ],
                       "confirmBasic": "staff"
                     },
+                    "appearance": "system",
+                    "monitorAudience": "public",
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -170703,7 +171653,9 @@
                             "generic"
                           ],
                           "confirmBasic": "staff"
-                        }
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public"
                       },
                       "capabilities": {
                         "width": 320,
@@ -170767,6 +171719,21 @@
                             "state": "active"
                           }
                         ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -170929,7 +171896,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "capabilities": {
                     "width": 320,
@@ -170993,6 +171962,21 @@
                         "state": "active"
                       }
                     ],
+                    "nfcReader": {
+                      "state": "ready",
+                      "model": "acr1555u",
+                      "transport": "usb",
+                      "pinned": false,
+                      "pinnedBy": "device",
+                      "label": "Front desk",
+                      "firmware": "1.3.1",
+                      "battery": {
+                        "percent": 4,
+                        "low": false,
+                        "charging": false
+                      },
+                      "code": "READER_NOT_FOUND"
+                    },
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
@@ -171150,7 +172134,9 @@
                         "generic"
                       ],
                       "confirmBasic": "staff"
-                    }
+                    },
+                    "appearance": "system",
+                    "monitorAudience": "public"
                   },
                   "capabilities": {
                     "width": 320,
@@ -171214,6 +172200,21 @@
                         "state": "active"
                       }
                     ],
+                    "nfcReader": {
+                      "state": "ready",
+                      "model": "acr1555u",
+                      "transport": "usb",
+                      "pinned": false,
+                      "pinnedBy": "device",
+                      "label": "Front desk",
+                      "firmware": "1.3.1",
+                      "battery": {
+                        "percent": 4,
+                        "low": false,
+                        "charging": false
+                      },
+                      "code": "READER_NOT_FOUND"
+                    },
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
