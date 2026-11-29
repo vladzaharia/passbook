@@ -143,27 +143,7 @@ export async function listTurns(db: D1Database, orgId: string, runId: string): P
 }
 
 /** The roles of a membership, for the auth the tools run as. Null when the membership is gone. */
-export async function membershipRoles(
-  db: D1Database,
-  orgId: string,
-  membershipId: string,
-): Promise<string[] | null> {
-  const row = await first<{ roles: string }>(
-    db,
-    'SELECT roles FROM org_memberships WHERE org_id = ? AND id = ? AND revoked_at IS NULL',
-    [orgId, membershipId],
-  );
-  return row ? (JSON.parse(row.roles) as string[]) : null;
-}
-
 export async function orgName(db: D1Database, orgId: string): Promise<string | null> {
   const row = await first<{ name: string }>(db, 'SELECT name FROM orgs WHERE id = ?', [orgId]);
   return row?.name ?? null;
-}
-
-export async function keyScopes(db: D1Database, keyId: string): Promise<string[] | null> {
-  const row = await first<{ scopes: string }>(db, 'SELECT scopes FROM api_keys WHERE id = ?', [
-    keyId,
-  ]);
-  return row ? (JSON.parse(row.scopes) as string[]) : null;
 }

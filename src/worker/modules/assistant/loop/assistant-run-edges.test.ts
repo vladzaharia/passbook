@@ -3,7 +3,6 @@ import { all, first } from '../../../platform/db.ts';
 import type { Kit } from '../../passes/pass-test-fixtures.ts';
 import { getRun } from '../repo-runs.ts';
 import {
-  demoteToOperator,
   drive,
   fakeModel,
   fakeTools,
@@ -16,6 +15,8 @@ import {
   setPlatform,
   setupLoop,
   sleeps,
+  startedBy,
+  startedByOther,
   stepper,
   text,
   upstream,
@@ -113,12 +114,46 @@ describe('assistant run edges', () => {
     const fn = apply();
     model.script(message([use('a', 'check_draft', {})]));
     const stepped = stepper(async (name) => {
-      if (name === 'tools-1') await demoteToOperator(kit, s);
+      if (name === 'tools-1') await startedBy(kit, s, 'pass_operator');
     });
     await drive(kit, s, { createTools: fakeTools().createTools, apply: fn }, stepped);
     expect(await row(s)).toMatchObject({ status: 'failed', creditsCharged: 0 });
     expect(fn).not.toHaveBeenCalled();
     expect(model.calls()).toBe(1);
+  });
+
+  it('a template author who is not an org admin runs a real tool step', async () => {
+    const s = await seedRun(kit, 'create');
+    await startedBy(kit, s, 'template_author');
+    model.script(
+      message([use('a', 'get_blueprint', { id: 'missing' })]),
+      message([use('b', 'finish', { outcome: 'cannot', summary: 'No fit.' })]),
+    );
+    await drive(kit, s, {});
+    expect(await row(s)).toMatchObject({ status: 'done' });
+    expect(model.calls()).toBe(2);
+  });
+
+  it('a key starter fails closed before the model is called', async () => {
+    const s = await seedRun(kit, 'create');
+    await startedByOther(kit, s, {
+      kind: 'api_key',
+      keyId: 'k',
+      keyOrgId: s.orgId,
+      mode: 'test',
+      orgAccessRevision: 1,
+    });
+    await drive(kit, s, { createTools: fakeTools().createTools });
+    expect(await row(s)).toMatchObject({ status: 'failed', creditsCharged: 0 });
+    expect(model.calls()).toBe(0);
+  });
+
+  it('a platform starter fails closed before the model is called', async () => {
+    const s = await seedRun(kit, 'create');
+    await startedByOther(kit, s, { kind: 'platform', userId: 'u', userAccessRevision: 0 });
+    await drive(kit, s, { createTools: fakeTools().createTools });
+    expect(await row(s)).toMatchObject({ status: 'failed', creditsCharged: 0 });
+    expect(model.calls()).toBe(0);
   });
 
   it('a starter revoked before the first step never calls the model', async () => {

@@ -202,11 +202,8 @@ export const revokeMember = (kit: Kit, s: Seeded) =>
     s.membershipId,
   ]);
 
-/**
- * The run's principal becomes a live passes:operate member who cannot author templates: it still proves
- * `passes:operate`, which is all the old per-step check asked.
- */
-export async function demoteToOperator(kit: Kit, s: Seeded) {
+/** The run's principal becomes a live member holding only `role` (never an org admin). */
+export async function startedBy(kit: Kit, s: Seeded, role: 'pass_operator' | 'template_author') {
   const db = kit.env.DB;
   const now = kit.clock.now();
   const user = await makeUser(kit.fx);
@@ -215,14 +212,23 @@ export async function demoteToOperator(kit: Kit, s: Seeded) {
   await run(
     db,
     `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
-     VALUES (?, ?, ?, '["pass_operator"]', ?, ?, ?, ?)`,
-    [invitationId, s.orgId, user.primaryEmail, kit.fx.ids.token(), now, now + 3600_000, now],
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      invitationId,
+      s.orgId,
+      user.primaryEmail,
+      JSON.stringify([role]),
+      kit.fx.ids.token(),
+      now,
+      now + 3600_000,
+      now,
+    ],
   );
   await run(
     db,
     `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
-     VALUES (?, ?, ?, ?, '["pass_operator"]', ?)`,
-    [membershipId, s.orgId, user.id, invitationId, now],
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [membershipId, s.orgId, user.id, invitationId, JSON.stringify([role]), now],
   );
   const org = await first<{ access_revision: number }>(
     db,
@@ -240,6 +246,13 @@ export async function demoteToOperator(kit: Kit, s: Seeded) {
     s.runId,
   ]);
 }
+
+/** The run's principal becomes a key or a platform admin, which a run never accepts. */
+export const startedByOther = (kit: Kit, s: Seeded, principal: object) =>
+  run(kit.env.DB, 'UPDATE ai_runs SET principal = ? WHERE id = ?', [
+    JSON.stringify(principal),
+    s.runId,
+  ]);
 
 /** Runs the workflow body with `step.do` executing its callback directly, and records the step names. */
 export function stepper(onStep?: (name: string) => Promise<void> | void) {
