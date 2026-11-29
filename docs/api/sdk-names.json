@@ -2926,5 +2926,47 @@
   "connections.getLinks": {
     "resource": "connections.links",
     "method": "search"
+  },
+  "scan.getScanHelp": {
+    "resource": "terminal.help",
+    "method": "listHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanHelpById": {
+    "resource": "terminal.help",
+    "method": "getHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelp": {
+    "resource": "terminal.help",
+    "method": "raiseHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdCancel": {
+    "resource": "terminal.help",
+    "method": "cancelHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdClaim": {
+    "resource": "terminal.help",
+    "method": "claimHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdRelease": {
+    "resource": "terminal.help",
+    "method": "releaseHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdResolve": {
+    "resource": "terminal.help",
+    "method": "resolveHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   }
 }
