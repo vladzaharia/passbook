@@ -6,7 +6,7 @@ describe('help store', () => {
   it('rings once for a doorbell and a poll of the same request', async () => {
     const { api, store, onRing, tick } = setup();
     store.setResponder(true);
-    api.listHelp.mockResolvedValue({ items: [req()] });
+    api.listHelp.mockResolvedValue({ items: [req()], nextCursor: null });
     await store.doorbell('h1', 'normal');
     await store.refreshOpen();
     expect(onRing).toHaveBeenCalledTimes(1);
@@ -22,6 +22,7 @@ describe('help store', () => {
     store.setResponder(true);
     api.listHelp.mockResolvedValue({
       items: [req(), req({ id: 'h2', state: 'claimed', version: 1 })],
+      nextCursor: null,
     });
     await store.refreshOpen();
     expect(onRing).toHaveBeenCalledTimes(1);
@@ -32,7 +33,10 @@ describe('help store', () => {
   it('does not ring a doorbell for a request that is no longer open', async () => {
     const { api, store, onRing } = setup();
     store.setResponder(true);
-    api.listHelp.mockResolvedValue({ items: [req({ state: 'claimed', version: 1 })] });
+    api.listHelp.mockResolvedValue({
+      items: [req({ state: 'claimed', version: 1 })],
+      nextCursor: null,
+    });
     await store.doorbell('h1', 'normal');
     expect(onRing).not.toHaveBeenCalled();
   });
@@ -40,9 +44,12 @@ describe('help store', () => {
   it('keeps the newer version when an older read arrives late', async () => {
     const { api, store } = setup();
     store.setResponder(true);
-    api.listHelp.mockResolvedValue({ items: [req({ state: 'claimed', version: 3 })] });
+    api.listHelp.mockResolvedValue({
+      items: [req({ state: 'claimed', version: 3 })],
+      nextCursor: null,
+    });
     await store.refreshOpen();
-    api.listHelp.mockResolvedValue({ items: [req({ version: 1 })] });
+    api.listHelp.mockResolvedValue({ items: [req({ version: 1 })], nextCursor: null });
     await store.refreshOpen();
     expect(store.getSnapshot().open[0]?.state).toBe('claimed');
   });
@@ -144,7 +151,7 @@ describe('help store', () => {
   it('drops a request the server no longer has', async () => {
     const { api, store } = setup();
     store.setResponder(true);
-    api.listHelp.mockResolvedValue({ items: [req()] });
+    api.listHelp.mockResolvedValue({ items: [req()], nextCursor: null });
     await store.refreshOpen();
     api.helpDetail.mockRejectedValue(Object.assign(new Error('nf'), { status: 404 }));
     await store.refreshOne('h1');

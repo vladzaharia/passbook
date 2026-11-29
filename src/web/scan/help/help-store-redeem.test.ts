@@ -16,7 +16,7 @@ describe('help store redeem', () => {
     store.setResponder(true);
     await raiseAct(store);
     const a = approved();
-    api.listHelp.mockResolvedValue({ items: [a] });
+    api.listHelp.mockResolvedValue({ items: [a], nextCursor: null });
     api.helpDetail.mockResolvedValue({ request: a, card });
     await Promise.all([store.refreshMine(), store.doorbell('h1', 'normal'), store.poll()]);
     await flush();
@@ -26,7 +26,7 @@ describe('help store redeem', () => {
   it('never redeems a request that is not ours', async () => {
     const { api, store } = setup();
     store.setResponder(true);
-    api.listHelp.mockResolvedValue({ items: [approved()] });
+    api.listHelp.mockResolvedValue({ items: [approved()], nextCursor: null });
     await store.refreshOpen();
     await store.stateChanged('h1');
     await flush();
@@ -37,7 +37,7 @@ describe('help store redeem', () => {
   it('never redeems our request that has no hold, as after a reload', async () => {
     // Holds are memory-only (they carry pass data), so a reload leaves the approval unredeemed.
     const { api, store, onRedeemed } = setup();
-    api.listHelp.mockResolvedValue({ items: [approved()] });
+    api.listHelp.mockResolvedValue({ items: [approved()], nextCursor: null });
     await store.refreshMine();
     await store.stateChanged('h1');
     await flush();
