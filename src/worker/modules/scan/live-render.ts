@@ -11,6 +11,7 @@ import {
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { LiveRecipient } from './live-auth.ts';
+import { isPublicMonitor, publicMonitorRow } from './live-render-audience.ts';
 import { type LiveRingRow, livePhotoUrl, redactedRow } from './live-ring.ts';
 import { liveRowsStmt } from './repo-live-render.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
@@ -171,15 +172,8 @@ function visibleRow(
     actor.settings.showPhoto !== false &&
     entry.photoRoles.includes(role) &&
     (entry.validUntil === null || now <= entry.validUntil);
-  const letIn =
-    entry.overridable &&
-    entry.scanId &&
-    actor.scanner?.deviceRole === 'monitor' &&
-    actor.settings.deskActions &&
-    actor.role !== null;
   return {
     ...visible,
-    ...(letIn && entry.scanId ? { scanId: entry.scanId } : {}),
     holder,
     photoUrl: photo && row.passId ? livePhotoUrl(actor, row.passId, row.id) : null,
   };
@@ -236,6 +230,7 @@ export async function liveRowsFor(
 ): Promise<ScanLiveRow[]> {
   const actor = recipient.actor;
   const customer = actor.scanner?.deviceRole === 'customer';
+  const publicOnly = isPublicMonitor(recipient);
   const start = ctx.clock.now();
   const entries = inputs.filter(
     (entry) =>
@@ -257,11 +252,11 @@ export async function liveRowsFor(
       return;
     }
     const role = actor.role ?? (flag.staff_ok === 1 ? entry.sourceRole : null);
-    out.push(
-      live
-        ? visibleRow(recipient, entry, now, flag.pass_ok === 2, flag.staff_ok === 1)
-        : { ...redactedRow(entry.row, false), ...monitorExtras(entry.row, role) },
-    );
+    const body = live
+      ? visibleRow(recipient, entry, now, flag.pass_ok === 2, flag.staff_ok === 1)
+      : { ...redactedRow(entry.row, false), ...monitorExtras(entry.row, role) };
+    const shown = publicOnly ? publicMonitorRow(body) : body;
+    if (shown) out.push(shown);
   });
   return out;
 }

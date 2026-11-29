@@ -207,7 +207,6 @@ export const SCAN_COPY = {
     checkOut: 'Check out',
     markAsOut: 'Mark as out',
     letIn: 'Let in',
-    signInToAct: 'Sign in to act',
     addAnyway: 'Add anyway',
     managerPin: 'Manager PIN',
     askManager: 'Ask a manager',

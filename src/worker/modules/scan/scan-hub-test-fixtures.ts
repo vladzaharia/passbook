@@ -88,7 +88,7 @@ export async function screen(
     deviceRole: role,
     templateIds: access.templateIds ?? [],
     ...(access.eventId ? { eventId: access.eventId } : {}),
-    settings,
+    settings: role === 'monitor' ? { monitorAudience: 'staff', ...settings } : settings,
   });
   await setSetupWatchStmt(kit.env.DB, kit.org.id, device.id, { scannerIds: ids, allOrg }).run();
   const row = await getScanner(kit.env.DB, device.id);

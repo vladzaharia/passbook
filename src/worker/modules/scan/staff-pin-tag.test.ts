@@ -192,25 +192,6 @@ describe('the PIN tag', () => {
       await problem(await getPin(scanner.headers), 409, 'STAFF_PIN_RESET_NOT_REQUIRED');
     });
 
-    it('works from a desk monitor', async () => {
-      const { kit, signIn } = fixture;
-      const person = await makeScanStaff(kit.fx, {
-        orgId: kit.org.id,
-        role: 'desk',
-        pin: '381732',
-      });
-      await run(kit.env.DB, 'UPDATE scan_staff SET pin_reset_required = 1 WHERE id = ?', [
-        person.id,
-      ]);
-      const monitor = await kit.scanner({
-        deviceRole: 'monitor',
-        templateIds: [fixture.deskTemplate],
-        settings: { staffSignIn: true, deskActions: true },
-      });
-      await signIn(monitor.headers, person);
-      await issued(await getPin(monitor.headers));
-    });
-
     it('keeps a flagged person off every other route until they take the PIN', async () => {
       const { problem, call } = fixture;
       const { scanner } = await flagged('381733');

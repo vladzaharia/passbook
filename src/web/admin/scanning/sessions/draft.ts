@@ -15,8 +15,6 @@ export type SessionDraft = ScannerDraft & {
   whenOffline: OfflineMode;
   /** Zones this session checks. Absent while the server has not said (a list row). */
   zoneIds?: string[];
-  /** The session already stores Desk actions, so Off is sent rather than left out. */
-  deskActionsSaved?: boolean;
   customer?: SessionCustomerSettings;
   /** Open only at set hours, in the time zone above. */
   hoursOn: boolean;
@@ -61,8 +59,6 @@ export function sessionDraft(s: ScanningSession): SessionDraft {
     direction: s.settings.direction ?? 'pass',
     showPhoto: s.settings.showPhoto ?? true,
     zoneIds: s.zoneIds,
-    deskActions: s.settings.deskActions ?? false,
-    deskActionsSaved: s.settings.deskActions !== undefined,
     customer: s.settings.customer,
     hoursOn: Boolean(s.hours),
     ...(s.hours ? { hours: weekOf(s.hours) } : {}),
@@ -80,7 +76,6 @@ export const sessionBody = (d: SessionDraft) => ({
     ...settingsOf(d),
     whenOffline: d.whenOffline,
     offline: d.whenOffline === 'list',
-    ...(d.deskActions || d.deskActionsSaved ? { deskActions: d.deskActions } : {}),
     ...(d.customer === undefined ? {} : { customer: cleanCustomer(d.customer) }),
   },
   // Events check in once: a session on one holds no zones.

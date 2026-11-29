@@ -30,8 +30,7 @@ export function useNow(active: boolean): number {
 
 /**
  * Who's in: the places and their counts, the search, the list longest first. The desk sheet, the
- * monitor and roll call share it. `trailing` is the row's action (Mark as out by default; a monitor
- * without Desk actions passes none), `header` a banner above, `footer` a strip below.
+ * monitor and roll call share it. `trailing` is the row's action (Mark as out by default), `header` a banner above, `footer` a strip below.
  */
 export function InsidePanel({
   active,

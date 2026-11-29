@@ -11,9 +11,10 @@ import {
 import type { AppBindings } from '../../platform/context.ts';
 import { run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
+import { beforeBatch } from './batch-interceptor-test-support.ts';
 import { createGuardHarness, get, scannerCsrf } from './guard-test-fixtures.ts';
 import { pairedSession } from './pairing-session.ts';
-import { RACE_EVENT_BY_ID } from './race-tags.ts';
+import { RACE_EVENT_BY_ID, RACE_EVENT_SCOPE_PIN } from './race-tags.ts';
 import { readScannerScope, readValidEventScope } from './repo-scope.ts';
 
 const harness = createGuardHarness();
@@ -239,4 +240,20 @@ describe('requireScanActor: scope: pinned events', () => {
       }
     },
   );
+
+  it('denies an event archived between the event read and its templates read', async () => {
+    const t = makeTemplate({ id: f.ids.id(), orgId });
+    await persistApprovedTemplate(t);
+    const ev = await makeScanEvent(f, { orgId, templateIds: [t.resolved.id] });
+    const { result, fired } = await beforeBatch(
+      env,
+      RACE_EVENT_SCOPE_PIN,
+      async (db) => {
+        await run(db, 'UPDATE scan_events SET archived_at = 1 WHERE id = ?', [ev.id]);
+      },
+      () => readValidEventScope(env.DB, orgId, 'live', ev.id),
+    );
+    expect(fired).toBe(true);
+    expect(result).toBeNull();
+  });
 });
