@@ -39,7 +39,9 @@ export const redeemCheck = (
       AND s.id = ${b.bind(approver.id)} AND s.disabled_at IS NULL
       AND s.auth_epoch = h.decided_auth_epoch AND s.auth_epoch = ${b.bind(approver.authEpoch)}
       AND (s.role = 'manager' OR (h.needs = 'desk' AND s.role = 'desk'))
-      AND d.revoked_at IS NULL AND d.token_hash IS NOT NULL)`,
+      AND d.revoked_at IS NULL AND d.token_hash IS NOT NULL
+      AND EXISTS (SELECT 1 FROM scanning_devices sd WHERE sd.scanner_id = h.requester_scanner_id
+        AND sd.session_id = h.session_id AND sd.org_id = h.org_id AND sd.mode = h.mode))`,
 });
 
 /** The grant is spent in the scan's own batch: a second redemption finds it `used` and the whole batch refuses. */

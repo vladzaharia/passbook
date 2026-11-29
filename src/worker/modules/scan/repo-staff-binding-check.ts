@@ -1,6 +1,6 @@
 import type { Check } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
-import { STAFF_MAX_MS } from './staff-binding.ts';
+import { STAFF_MAX_MS } from './staff-limits.ts';
 
 /** The binding has not ended: its `staff_until`, else 12 hours after sign-in. */
 export const bindingNotEnded = (scannerId: string, now: number): Check =>

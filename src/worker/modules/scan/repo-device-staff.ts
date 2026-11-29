@@ -1,13 +1,15 @@
 import { grant } from '../../platform/authority.ts';
 import { type Check, epochIs, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
-import { inList, maxNow } from '../../platform/authority-expr.ts';
+import { gt, inList, maxNow } from '../../platform/authority-expr.ts';
 import { run } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { RACE_STAFF_BIND, RACE_STAFF_UNBIND } from './race-tags.ts';
 import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
+import { bindingNotEnded } from './repo-staff-binding-check.ts';
+import { STAFF_IDLE_MS } from './staff-limits.ts';
 
 type Db = D1Database;
 
@@ -152,10 +154,22 @@ export async function touchStaff(
 export async function confirmStaff(
   ctx: ServiceContext,
   scanner: ScannerRow,
+  staff: { id: string; authEpoch: number },
   until?: number,
 ): Promise<boolean> {
+  const now = ctx.clock.now();
   const g = grant(ctx, {
     purpose: 'org_mode.scan.staff.confirm',
+    checks: [
+      rowIs('scan_staff', staff.id, { auth_epoch: staff.authEpoch, disabled_at: null }, 'staff'),
+      exactlyOne(
+        'scanners',
+        { id: scanner.id, staff_id: staff.id, staff_seen_at: gt(now - STAFF_IDLE_MS - 1) },
+        undefined,
+        'staff',
+      ),
+      bindingNotEnded(scanner.id, now),
+    ],
     principal: {
       kind: 'scanner',
       scannerId: scanner.id,
@@ -165,7 +179,7 @@ export async function confirmStaff(
   });
   g.update('scanners', {
     set: {
-      staff_confirmed_at: ctx.clock.now(),
+      staff_confirmed_at: now,
       ...(until === undefined ? {} : { staff_until: until }),
     },
     where: {

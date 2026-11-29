@@ -36,7 +36,14 @@ export async function extendStaff(
   const staff = await getStaff(ctx.env.DB, scanner.orgId, scanner.staffId);
   if (!staff || staff.disabledAt !== null) throw notBound();
   await verifyNamedPin(ctx, scanner, staff, staff.id, pin);
-  if (!(await confirmStaff(ctx, scanner, Math.min(end + STAFF_EXTEND_BY_MS, cap))))
+  if (
+    !(await confirmStaff(
+      ctx,
+      scanner,
+      { id: staff.id, authEpoch: staff.authEpoch ?? 0 },
+      Math.min(end + STAFF_EXTEND_BY_MS, cap),
+    ))
+  )
     throw new ConflictError('The sign-in changed. Try again.', 'SCAN_STAFF_CHANGED');
   return staffSession(ctx, actor);
 }
