@@ -7,6 +7,7 @@ import { reportUnsupportedPatterns } from './platform/pattern-report.ts';
 import { createAuthStores } from './stores.ts';
 
 export { ScanHub } from './modules/scan/scan-hub.ts';
+export { AssistantRun } from './workflows/assistant-run.ts';
 export { Broadcast } from './workflows/broadcast.ts';
 export { BulkReissue } from './workflows/bulk-reissue.ts';
 export { ChannelApply } from './workflows/channel-apply.ts';
