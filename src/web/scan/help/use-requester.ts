@@ -36,6 +36,7 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
   const [askId, setAskId] = useState<string | null>(null);
   const [redeem, setRedeem] = useState<RedeemResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [rang, setRang] = useState<number | null>(null);
   const alerts = useRef(o.alerts);
   alerts.current = o.alerts;
   const ring = useRef<ReturnType<typeof createRingCadence> | null>(null);
@@ -58,7 +59,7 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
   });
   useEffect(() => () => ring.current?.stopAll(), []);
   const request = snapshot.mine.find((r) => r.id === askId) ?? null;
-  const stage = stageOf(request, redeem, request ? snapshot.lastResponders : null);
+  const stage = stageOf(request, redeem, rang);
 
   // A new scan or an idle reset ends the ask; nothing of it carries over.
   const live = useRef<{ id: string | null; open: boolean }>({ id: null, open: false });
@@ -70,6 +71,7 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
       if (id && open) void store.cancel(id).catch(() => undefined);
       setAskId(null);
       setRedeem(null);
+      setRang(null);
     };
   }, [o.holdKey, store]);
 
@@ -89,7 +91,10 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
     setRedeem(null);
     store
       .raise({ ...body, idempotencyKey: scanId() })
-      .then((r) => setAskId(r.id))
+      .then((r) => {
+        setAskId(r.id);
+        setRang(store.getSnapshot().lastResponders);
+      })
       .catch(() => undefined)
       .finally(() => setBusy(false));
   }, [raise, store]);

@@ -19,7 +19,9 @@ export function stageOf(
   redeem: RedeemResult | null,
   responders: number | null,
 ): AskStage {
-  if (!request) return responders === 0 ? { s: 'none' } : { s: 'idle' };
+  if (!request) return { s: 'idle' };
+  // Nobody was rung: the request waits on the server, and the tray offers the PIN (SDA §8).
+  if (request.state === 'open' && responders === 0) return { s: 'none' };
   if (redeem && 'lapsed' in redeem) return { s: 'expired' };
   switch (request.state) {
     case 'open':

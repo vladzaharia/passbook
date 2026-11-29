@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
 import type { ScanApi } from './api/scan-api.ts';
+import type { AskStage } from './help/requester.ts';
 import { LookupSheet } from './lookup/lookup-sheet.tsx';
 import { FIXTURE_NOW } from './machine/fixture-data.test-support.ts';
 import { fixtureCard, fixtureOutcome } from './machine/fixtures.test-support.ts';
@@ -26,6 +27,15 @@ export const TRAY_CASES = [
   'pin-code',
   'pin-nobody',
   'pin-approved',
+  'ask',
+  'ask-waiting',
+  'ask-claimed',
+  'ask-redeeming',
+  'ask-approved',
+  'ask-denied',
+  'ask-expired',
+  'ask-cancelled',
+  'ask-none',
   'menu',
 ] as const;
 export type TrayCase = (typeof TRAY_CASES)[number];
@@ -132,6 +142,18 @@ function DemoSteps({ tray }: { tray: TrayCase }) {
   return null;
 }
 
+const ASK_STAGES: Record<string, AskStage> = {
+  ask: { s: 'idle' },
+  'ask-waiting': { s: 'waiting' },
+  'ask-claimed': { s: 'claimed' },
+  'ask-redeeming': { s: 'redeeming' },
+  'ask-approved': { s: 'approved' },
+  'ask-denied': { s: 'denied', reason: 'see_desk' },
+  'ask-expired': { s: 'expired' },
+  'ask-cancelled': { s: 'cancelled' },
+  'ask-none': { s: 'none' },
+};
+
 export function TrayVisual({ tray }: { tray: TrayCase }) {
   const base = SCAN_VISUAL_CASES[0]?.outcome;
   const handheld = useMediaQuery(PHONE);
@@ -156,6 +178,16 @@ export function TrayVisual({ tray }: { tray: TrayCase }) {
           ? { locked: true, retryAfterMs: 240_000 }
           : undefined,
     onApprove: () => undefined,
+    ...(ASK_STAGES[tray]
+      ? {
+          help: {
+            stage: ASK_STAGES[tray],
+            busy: false,
+            ask: () => undefined,
+            cancel: () => undefined,
+          },
+        }
+      : {}),
   };
   const enter = tray.startsWith('enter');
   const approved = tray === 'pin-approved';
@@ -170,6 +202,21 @@ export function TrayVisual({ tray }: { tray: TrayCase }) {
       look={lookFromUrl()}
       menu={tray === 'menu' ? <OpenMenu /> : <MenuTrigger />}
       approval={handheld ? approval : undefined}
+      {...(!handheld && ASK_STAGES[tray]
+        ? {
+            desk: {
+              picker: null,
+              onAmount: () => undefined,
+              onValue: () => undefined,
+              onConfirm: () => undefined,
+              onCancel: () => undefined,
+              managers: MANAGERS,
+              approvals: 'managers' as const,
+              onApprove: () => undefined,
+              help: approval.help,
+            },
+          }
+        : {})}
     >
       <DemoSteps tray={tray} />
       {enter ? (
