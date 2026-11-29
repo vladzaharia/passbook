@@ -204,7 +204,8 @@ export async function writeVersion(
       RACE_TEMPLATE_VERSION_INSERT,
     ),
   );
-  // The head moves with every save, a deduplicated one too. An ops edit moves it only from its base.
+  // The head moves with every save, a deduplicated one too, but only onto stored content equal to the
+  // incoming one: a commit refused for different content leaves it. An ops edit moves it only from its base.
   const headIndex = insertIndex + 1;
   if (!plan.isNew)
     writer.update('templates', {
@@ -212,8 +213,9 @@ export async function writeVersion(
       where: { id: plan.templateId, ...(args.freshAfter ? { head_version: args.freshAfter } : {}) },
       when: [
         tenantSql(
-          'EXISTS (SELECT 1 FROM template_versions v WHERE v.template_id = {row}.id AND v.version = ?)',
-          [body.version],
+          `EXISTS (SELECT 1 FROM template_versions v WHERE v.template_id = {row}.id AND v.version = ?
+             AND v.manifest = ? AND v.pass_json = ? AND v.assets = ? AND v.report = ?)`,
+          [body.version, ...content],
         ),
       ],
       returning: ['id'],

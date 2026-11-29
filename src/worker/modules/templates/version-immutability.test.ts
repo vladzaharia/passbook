@@ -17,6 +17,7 @@ import { basicPackage, zipOf } from './package/fixtures.ts';
 import { type CommitArgs, commitVersion, type VersionBody } from './persist.ts';
 import { activeRelease, approveCandidate, createCandidate, publishRelease } from './releases.ts';
 import { getTemplate, insertVersionStmts, type NewVersion } from './repo.ts';
+import { headVersionOf } from './repo-persist.ts';
 import { generatedSource, syncBakedTemplates } from './sync.ts';
 import {
   bakedFrom,
@@ -107,6 +108,8 @@ async function restoreHead() {
     original.template_id,
   ]);
 }
+
+const headOf = () => headVersionOf(env.DB, original.template_id);
 
 async function snapshot(): Promise<Snapshot> {
   const id = original.template_id;
@@ -499,6 +502,8 @@ describe('commitVersion', () => {
       templateId: original.template_id,
       versionCreated: false,
     });
+    expect(await headOf()).toBe(body.version);
+    await restoreHead();
     const [retry] = await env.DB.batch(insertVersionStmts(env.DB, newVersion(body)));
     expect(retry?.meta.changes).toBe(0);
     await expect(
@@ -507,6 +512,7 @@ describe('commitVersion', () => {
         body: { ...body, report: changed('report').body.report },
       }),
     ).rejects.toMatchObject({ status: 409, code: 'TEMPLATE_VERSION_CONFLICT' });
+    expect(await headOf()).toBe(original.version);
     expect(
       await first(env.DB, 'SELECT * FROM template_versions WHERE template_id = ? AND version = ?', [
         original.template_id,
@@ -519,7 +525,6 @@ describe('commitVersion', () => {
         body.version,
       ]),
     ).toEqual({ changes: 1 });
-    await restoreHead();
     expect(await snapshot()).toEqual(baseline);
   });
 
@@ -543,6 +548,7 @@ describe('commitVersion', () => {
       templateId: original.template_id,
       versionCreated: false,
     });
+    expect(await headOf()).toBe(body.version);
     expect(await activeRelease(ctx, original.template_id, orgId, 'live', 'apple')).toEqual({
       ...release,
       createdByName: undefined,
@@ -557,6 +563,7 @@ describe('commitVersion', () => {
       status: 409,
       code: 'TEMPLATE_VERSION_CONFLICT',
     });
+    expect(await headOf()).toBe(body.version);
     await restoreHead();
     expect(await snapshot()).toEqual(baseline);
   });

@@ -156,6 +156,23 @@ describe('templates.head_version', () => {
     expect(await head(m)).toBe('moved');
   });
 
+  it('a commit refused for different content leaves the head where it was', async () => {
+    const m = await made(`Head Conflict ${++seq}`);
+    clock.advance(1000);
+    await commitVersion(ctx, commitOf(m, 'a', m.v0));
+    const other = commitOf(m, 'a', versionOf(m, 'a'));
+    other.body = { ...other.body, manifest: { ...other.body.manifest, description: 'changed' } };
+    await expectRejectsCode(commitVersion(ctx, other), 'TEMPLATE_VERSION_CONFLICT');
+    expect(await head(m)).toBe(versionOf(m, 'a'));
+    // A refused commit on another head still cannot move it.
+    await run(env.DB, 'UPDATE templates SET head_version = ? WHERE id = ?', [m.v0, m.templateId]);
+    await expectRejectsCode(
+      commitVersion(ctx, { ...other, freshAfter: m.v0 }),
+      'TEMPLATE_VERSION_CONFLICT',
+    );
+    expect(await head(m)).toBe(m.v0);
+  });
+
   it('lets exactly one of two commits on the same base win', async () => {
     const m = await made(`Head Race ${++seq}`);
     const before = (await versionCount(m)) ?? 0;
