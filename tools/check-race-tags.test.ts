@@ -90,13 +90,32 @@ describe('tagProblems', () => {
 });
 
 describe('reachedTags', () => {
-  it('counts reaching positions, not imports, exports or bare mentions', () => {
-    expect([
-      ...reachedTags("import { RACE_A } from './t.ts';\nexport { RACE_B } from './t.ts';"),
-    ]).toEqual([]);
-    expect([...reachedTags('RACE_A;')]).toEqual([]);
-    expect(
-      [...reachedTags('f({ tag: RACE_A }); ' + tpl('RACE_B') + ' const c = RACE_C;')].sort(),
-    ).toEqual(['RACE_A', 'RACE_B', 'RACE_C']);
+  const imports = "import { RACE_A } from './t.ts';\nexport { RACE_B } from './t.ts';";
+
+  it('ignores imports, exports and bare mentions', () => {
+    for (const test of [false, true]) {
+      expect([...reachedTags(imports, test)]).toEqual([]);
+      expect([...reachedTags('RACE_A;', test)]).toEqual([]);
+    }
+  });
+
+  it('rejects expect(RACE_X) and log(RACE_X) in source and tests', () => {
+    for (const test of [false, true]) {
+      expect([...reachedTags('expect(RACE_A).toBeDefined(); log(RACE_B);', test)]).toEqual([]);
+      expect([...reachedTags(tpl('RACE_A').replace('prepare', 'log'), test)]).toEqual([]);
+    }
+  });
+
+  it('counts builder arguments and templates in source', () => {
+    const text = `f({ at: RACE_A }); ${tpl('RACE_B')} const c = RACE_C; update(db, { tag: RACE_D });`;
+    expect([...reachedTags(text, false)].sort()).toEqual(['RACE_B', 'RACE_D']);
+    expect([...reachedTags('const t = RACE_A; writePart(sql, [], t);', false)]).toEqual(['RACE_A']);
+  });
+
+  it('counts interceptor helper arguments, objects and aliases in tests', () => {
+    const text =
+      'beforeBatch(env, RACE_A, h); raceGate({ at: RACE_B }); const c = RACE_C; hook(c);';
+    expect([...reachedTags(text, true)].sort()).toEqual(['RACE_A', 'RACE_B', 'RACE_C']);
+    expect([...reachedTags('prepare(RACE_A)', true)]).toEqual([]);
   });
 });
