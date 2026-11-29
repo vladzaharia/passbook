@@ -38,7 +38,7 @@
       ]
     },
     {
-      "code": "AI_APPLY_PENDING",
+      "code": "AI_APPLY_REFUSED",
       "statuses": [
         409
       ],
@@ -71,6 +71,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "AI_DRAFT_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
       ]
     },
     {
@@ -7307,6 +7316,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },

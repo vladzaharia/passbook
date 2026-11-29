@@ -1,4 +1,5 @@
 import type { DraftAsset } from '../../../../shared/designer-ops/doc.ts';
+import { writePart } from '../../../platform/authority-include.ts';
 import { first, run } from '../../../platform/db.ts';
 
 export type DraftBase = { blueprintId: string } | { templateId: string; version: string };
@@ -56,3 +57,12 @@ export async function countTemplates(db: D1Database, orgId: string): Promise<num
   );
   return row?.n ?? 0;
 }
+
+/** The thread's result, written in the same batch as the run's template (the part carries `{grant}`). */
+export const threadResultPart = (templateId: string, runId: string) =>
+  writePart(
+    `UPDATE ai_threads SET result_template_id = ?
+     WHERE id = (SELECT thread_id FROM ai_runs WHERE id = ? AND org_id = {org})
+       AND org_id = {org} AND result_template_id IS NULL AND {grant}`,
+    [templateId, runId],
+  );

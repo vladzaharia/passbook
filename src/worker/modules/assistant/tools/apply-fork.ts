@@ -2,7 +2,6 @@ import type { TemplateManifest } from '../../../../passkit/types.ts';
 import type { Json } from '../../../../shared/contracts/index.ts';
 import { assetsPayload } from '../../../../shared/designer-ops/images.ts';
 import { versionBody } from '../../../../shared/designer-ops/version-doc.ts';
-import { writePart } from '../../../platform/authority-include.ts';
 import { ConflictError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import type { DeferredMemberAuthority, TemplateCapability } from '../../templates/access.ts';
@@ -16,6 +15,7 @@ import { checkVersion } from '../../templates/version-check.ts';
 import { requireCapability } from './authority.ts';
 import type { BuiltDraft } from './draft-build.ts';
 import { loadOwned } from './read.ts';
+import { threadResultPart } from './repo-draft.ts';
 import type { ToolScope } from './types.ts';
 
 /** The run's member as a template authority for one capability: proved again by every write it fences. */
@@ -120,14 +120,7 @@ export async function forkIntoOrg(
     },
     also: {
       tables: ['ai_threads'],
-      parts: [
-        writePart(
-          `UPDATE ai_threads SET result_template_id = ?
-         WHERE id = (SELECT thread_id FROM ai_runs WHERE id = ? AND org_id = {org})
-           AND org_id = {org} AND result_template_id IS NULL AND {grant}`,
-          [templateId, scope.runId],
-        ),
-      ],
+      parts: [threadResultPart(templateId, scope.runId)],
     },
     body: {
       version: analysis.version,
