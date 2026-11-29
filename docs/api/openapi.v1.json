@@ -23383,6 +23383,7 @@
                     "webhooks.endpoints",
                     "identity.own",
                     "identity.managed",
+                    "bundles",
                     "connections",
                     "connectors"
                   ]
@@ -23508,6 +23509,7 @@
                     "webhooks.endpoints",
                     "identity.own",
                     "identity.managed",
+                    "bundles",
                     "connections",
                     "connectors"
                   ]
@@ -33965,6 +33967,7 @@
                     "webhooks.endpoints",
                     "identity.own",
                     "identity.managed",
+                    "bundles",
                     "connections",
                     "connectors"
                   ]
@@ -34252,6 +34255,7 @@
                     "webhooks.endpoints",
                     "identity.own",
                     "identity.managed",
+                    "bundles",
                     "connections",
                     "connectors"
                   ]
@@ -134254,6 +134258,10 @@
         ]
       },
       "post": {
+        "x-feature": {
+          "key": "bundles",
+          "testWaived": true
+        },
         "summary": "Create a bundle of up to 10 passes",
         "tags": [
           "bundles"
