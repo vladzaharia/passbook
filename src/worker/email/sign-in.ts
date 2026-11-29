@@ -59,7 +59,7 @@ function chipHtml(code: string, lead: boolean): string {
 }
 
 const orLine = (line: string) =>
-  `<p class="e-muted" style="margin:0 0 8px;${type('sm')};color:${c.muted}">${line}</p>`;
+  `<p class="e-muted e-or" style="margin:0 0 8px;${type('sm')};color:${c.muted}">${line}</p>`;
 
 export function renderSignInEmail(input: SignInEmailInput): RenderedEmail {
   const verify = input.purpose === 'verify_email';

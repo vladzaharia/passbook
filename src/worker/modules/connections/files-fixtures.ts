@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import { z } from 'zod';
+import { connectorDefinitions } from '../../../generated/connectors.ts';
 import demo from '../../connectors/demo/index.ts';
 import { connectors, defineRegistry } from '../../connectors/registry.ts';
 import { type AnyConnector, declareCapabilities } from '../../connectors/types.ts';
@@ -7,23 +8,23 @@ import * as service from './service.ts';
 import type { Kit } from './test-kit.ts';
 
 /** The demo connector with the upload capability and an ID column, standing in for file-upload. */
-export const uploadConnector: AnyConnector = defineRegistry([
-  {
-    ...demo,
-    capabilities: declareCapabilities({
-      read: { ...demo.capabilities.read, upload: true },
-      auth: 'none',
-    }),
-    configSchema: z.object({ idColumn: z.string(), sheet: z.string().optional() }) as never,
-  },
-]).list()[0] as AnyConnector;
+const uploadDemo: AnyConnector = {
+  ...demo,
+  capabilities: declareCapabilities({
+    read: { ...demo.capabilities.read, upload: true },
+    auth: 'none',
+  }),
+  configSchema: z.object({ idColumn: z.string(), sheet: z.string().optional() }) as never,
+};
 
-/** Makes `connectors.get('demo')` the upload connector until the spy is restored. */
+/** Every built-in, validated by `defineRegistry`, with `demo` replaced by the upload connector. */
+const uploadRegistry = defineRegistry(
+  connectorDefinitions.map((d) => (d.type === 'demo' ? uploadDemo : d)),
+);
+
+/** Serves `connectors.get` from the upload registry until the spy is restored. */
 export function useUploadConnector(): void {
-  const original = connectors.get.bind(connectors);
-  vi.spyOn(connectors, 'get').mockImplementation((type) =>
-    type === 'demo' ? uploadConnector : original(type),
-  );
+  vi.spyOn(connectors, 'get').mockImplementation((type) => uploadRegistry.get(type));
 }
 
 export const csvBody = (rows: string[][], name = 'members.csv') => ({

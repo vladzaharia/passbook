@@ -140380,7 +140380,7 @@
         "security": [
           {
             "apiKey": [
-              "templates:read"
+              "org:read"
             ]
           },
           {
