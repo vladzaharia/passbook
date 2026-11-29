@@ -28,6 +28,10 @@ const status = async (headers = auth.admin()) => {
   return { res, body: (await res.json()) as Record<string, any> };
 };
 
+const DENIED = 403;
+/** 2026-07-01 00:00 in Pacific/Auckland (UTC+12), the end of the June period. */
+const PERIOD_END = 1782820800000;
+
 const setting = async (scope: string, key: string, value: unknown) => {
   await run(
     kit.env.DB,
@@ -80,8 +84,37 @@ describe('GET /assistant/status', () => {
   });
 
   it('is not for a caller without access to the org', async () => {
-    const { res } = await status(auth.user());
-    expect(res.status).toBeGreaterThanOrEqual(403);
+    const { res, body } = await status(auth.user());
+    expect(res.status).toBe(DENIED);
+    expect(body.code).toBe('FORBIDDEN');
+  });
+
+  it('is visible to a key that can see the Plan page, without templates:read', async () => {
+    const headers = await auth.apiKey({ scopes: ['org:read'] });
+    const { res, body } = await status(headers);
+    expect(res.status).toBe(200);
+    expect(body.available).toBe(true);
+    expect(
+      (
+        await app.request(
+          `https://wallet.test/api/v1/orgs/${kit.org.id}/plan`,
+          { headers },
+          kit.env,
+        )
+      ).status,
+    ).toBe(200);
+  });
+
+  it('is refused to a key without org:read', async () => {
+    const headers = await auth.apiKey({ scopes: ['templates:read'] });
+    expect((await status(headers)).res.status).toBe(DENIED);
+  });
+
+  it('ends the period in the org time zone, not UTC', async () => {
+    await setting(`org:${kit.org.id}`, 'org.timeZone', 'Pacific/Auckland');
+    const { body } = await status();
+    expect(body.credits.timeZone).toBe('Pacific/Auckland');
+    expect(body.credits.resetsAt).toBe(PERIOD_END);
   });
 });
 
