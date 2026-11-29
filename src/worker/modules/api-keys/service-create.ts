@@ -15,6 +15,7 @@ import { orgIsActive } from '../orgs/repo.ts';
 import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId, delegableScopes } from './access.ts';
 import { attenuate } from './attenuate.ts';
+import { assertIpAllowEntitled } from './ip-allow-gate.ts';
 import { assertPlatformKey } from './platform-key.ts';
 import { countOpenChildren, getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';
@@ -236,6 +237,7 @@ export async function createApiKey(
   if (scans && orgId === null)
     throw new ValidationError('A platform key cannot scan.', [], 'API_KEY_SCAN_ORG_REQUIRED');
   const ipAllow = checkKindRules(kind, input, now);
+  if (ipAllow.length > 0 && orgId !== null) await assertIpAllowEntitled(ctx, orgId);
   if (scans !== terminalIds.length > 0)
     throw new ValidationError(
       scans ? 'Pick at least one terminal.' : 'Terminals need the scan scope.',
