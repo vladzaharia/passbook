@@ -72,9 +72,9 @@ test('Overview carries no plan card, and Plan lists limits, features and the foo
 
   await page.getByRole('link', { name: 'Plan', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/o/${id}/plan$`));
-  await expect(page.getByRole('heading', { name: 'Standard' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Season Pass' })).toBeVisible();
   const limits = page.getByRole('region', { name: 'Limits' });
-  await expect(limits.getByText('0 of 5,000')).toBeVisible();
+  await expect(limits.getByText('0 of 250')).toBeVisible();
   const features = page.getByRole('region', { name: 'Features' });
   await expect(features.getByText('Apple', { exact: true })).toBeVisible();
   await shoot(page, 'plan-standard');
@@ -96,18 +96,18 @@ test('Overview names a limit at 80% or more and links to Plan', async ({ page })
   await shoot(page, 'plan-trial-at-limit');
 });
 
-test('the plan picker shows five equal tiles, compares and confirms', async ({ page }) => {
+test('the plan picker shows seven equal tiles, compares and confirms', async ({ page }) => {
   const id = await newOrg('standard');
   await page.goto(`/admin/platform/orgs/${id}?tab=features`);
   const group = page.getByRole('radiogroup', { name: 'Plan' });
   await expect(group).toBeVisible();
-  await expect(group.getByRole('radio')).toHaveCount(5);
+  await expect(group.getByRole('radio')).toHaveCount(7);
   await expect(page.getByText('Current')).toHaveCount(1);
   await page.waitForTimeout(800);
   await shoot(page, 'picker');
 
-  await page.getByRole('radio', { name: 'Premium' }).check({ force: true });
-  await expect(page.getByText('Premium instead of Standard').first()).toBeVisible();
+  await page.getByRole('radio', { name: 'All Access' }).check({ force: true });
+  await expect(page.getByText('All Access instead of Season Pass').first()).toBeVisible();
   await shoot(page, 'picker-picked');
 
   await page.getByRole('button', { name: 'Compare' }).click();
@@ -118,7 +118,7 @@ test('the plan picker shows five equal tiles, compares and confirms', async ({ p
   await shoot(page, 'picker-compare', [WIDTHS[0], WIDTHS[3]]);
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: 'Apply Premium' }).click();
+  await page.getByRole('button', { name: 'Apply All Access' }).click();
   const confirm = page.getByRole('alertdialog');
   await expect(confirm).toBeVisible();
   await page.waitForTimeout(400);
