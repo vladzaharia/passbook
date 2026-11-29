@@ -169,6 +169,7 @@
 @media (min-width: 1024px) {
   .scan-result {
     flex-direction: row;
+    flex-wrap: wrap;
     border-radius: 32px;
   }
   .scan-result:not(:has(.scan-result-body:not(:empty))) {
@@ -336,6 +337,9 @@
 }
 .scan-verdict-actions > * {
   flex: 1 1 8rem;
+}
+.scan-result > .scan-verdict-actions {
+  flex: 0 0 100%;
 }
 .scan-result[data-size="inline"] .scan-verdict-actions {
   padding: 8px 12px 12px;
