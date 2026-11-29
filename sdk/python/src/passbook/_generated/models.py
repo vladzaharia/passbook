@@ -1984,6 +1984,8 @@ __all__ = [
     "ScannersSetModeBody",
     "ScannersSetModeParams",
     "ScannersSetModeResult",
+    "ScannersSignOutParams",
+    "ScannersSignOutResponse",
     "ScannersUpdateBody",
     "ScannersUpdateParams",
     "ScannersUpdateParamsAccepts1",
@@ -14159,6 +14161,14 @@ class ScannersRotateTokenResponse(_Model):
 class ScannersSetModeParams(_Model):
     mode: _Literal["live", "test"] | str
     detachEvent: bool | None = None
+
+class ScannersSignOutParams(_Model):
+    pin: str | None = None
+
+class ScannersSignOutResponse(_Model):
+    scannerId: str
+    endedAt: int
+    claimsReopened: int
 
 class ScannersUpdateParams(_Model):
     name: str | None = None

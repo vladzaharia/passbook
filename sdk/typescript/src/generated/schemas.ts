@@ -12659,6 +12659,16 @@ export type ScannersSetModeParams = {
   detachEvent?: boolean;
 };
 
+export type ScannersSignOutParams = {
+  pin?: string;
+};
+
+export type ScannersSignOutResponse = {
+  scannerId: string;
+  endedAt: number;
+  claimsReopened: number;
+};
+
 export type ScannersUpdateParams = {
   name?: string;
   accepts?: {

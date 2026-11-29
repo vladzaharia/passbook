@@ -1,10 +1,12 @@
 import { Lock, type LucideIcon } from 'lucide-react';
+import { SCAN_REACH_ACTIONS } from './actions-scan-reach.ts';
 import type { Tone } from './status.ts';
 
 const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone });
 
-/** Staff PIN limits and sign-in by PIN alone. */
+/** Staff PIN limits and sign-in by PIN alone, and what one device did to another. */
 export const SCAN_PIN_ACTIONS = {
+  ...SCAN_REACH_ACTIONS,
   'scan_staff.pin_locked': a('PIN locked after 5 tries', Lock, 'warning'),
   'scanner.pin_flood': a('Scanner PINs locked after 20 tries', Lock, 'warning'),
   'scan_staff.pin_shared': a('PIN shared with another person', Lock, 'warning'),

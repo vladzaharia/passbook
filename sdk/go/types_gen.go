@@ -14486,6 +14486,16 @@ type ScannersSetModeParams struct {
 
 type ScannersSetModeResult = Scanner
 
+type ScannersSignOutParams struct {
+	PIN *string `json:"pin,omitempty"`
+}
+
+type ScannersSignOutResponse struct {
+	ScannerID      string `json:"scannerId"`
+	EndedAt        int64  `json:"endedAt"`
+	ClaimsReopened int64  `json:"claimsReopened"`
+}
+
 type ScannersUpdateBody = ScannersUpdateParams
 
 type ScannersUpdateParams struct {

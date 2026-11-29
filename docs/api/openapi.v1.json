@@ -77300,6 +77300,39 @@
           "templateId"
         ]
       },
+      "ScannersSignOutParams": {
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScannersSignOutResponse": {
+        "type": "object",
+        "properties": {
+          "scannerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "endedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "claimsReopened": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "scannerId",
+          "endedAt",
+          "claimsReopened"
+        ]
+      },
       "ScanSetupsListResponse": {
         "type": "object",
         "properties": {
@@ -157955,6 +157988,10 @@
                     "role": "door",
                     "pinResetRequired": true
                   },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
                   "staffList": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-ae4fecd916d9",
@@ -158412,6 +158449,10 @@
                     "name": "Sam Rivera",
                     "role": "door",
                     "pinResetRequired": true
+                  },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
                   },
                   "staffList": [
                     {
@@ -158955,6 +158996,10 @@
                     "role": "door",
                     "pinResetRequired": true
                   },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
                   "staffList": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-a7fd7ced21dd",
@@ -159349,6 +159394,10 @@
                     "name": "Sam Rivera",
                     "role": "door",
                     "pinResetRequired": true
+                  },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
                   },
                   "staffList": [
                     {
@@ -159756,6 +159805,10 @@
                       "name": "Sam Rivera",
                       "role": "door",
                       "pinResetRequired": true
+                    },
+                    "staffEnded": {
+                      "by": "Sam Rivera",
+                      "at": 1795570500000
                     },
                     "staffList": [
                       {
@@ -160176,6 +160229,10 @@
                     "name": "Sam Rivera",
                     "role": "door",
                     "pinResetRequired": true
+                  },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
                   },
                   "staffList": [
                     {
@@ -163623,6 +163680,10 @@
                     "name": "Sam Rivera",
                     "role": "door",
                     "pinResetRequired": true
+                  },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
                   },
                   "staffList": [
                     {
@@ -170164,6 +170225,9 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "example": {
+                "pin": "755829"
               }
             }
           }
@@ -170195,6 +170259,11 @@
                     "endedAt",
                     "claimsReopened"
                   ]
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                  "endedAt": 1795570500000,
+                  "claimsReopened": 34
                 }
               }
             }
@@ -170211,6 +170280,12 @@
           }
         },
         "operationId": "scan.postScanDevicesByIdSignOut",
+        "x-sdk": {
+          "resource": "terminal.devices",
+          "method": "signOut",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -174573,14 +174648,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "pin": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
-                  }
-                },
-                "additionalProperties": false
+                "$ref": "#/components/schemas/ScannersSignOutParams"
+              },
+              "example": {
+                "pin": "165400"
               }
             }
           }
@@ -174591,27 +174662,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "scannerId": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "endedAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "claimsReopened": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "scannerId",
-                    "endedAt",
-                    "claimsReopened"
-                  ]
+                  "$ref": "#/components/schemas/ScannersSignOutResponse"
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                  "endedAt": 1795570500000,
+                  "claimsReopened": 34
                 }
               }
             }
@@ -174628,6 +174684,10 @@
           }
         },
         "operationId": "scanners.postScannersByIdSignOut",
+        "x-sdk": {
+          "resource": "scanners",
+          "method": "signOut"
+        },
         "security": [
           {
             "session": []

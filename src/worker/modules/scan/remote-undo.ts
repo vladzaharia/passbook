@@ -3,6 +3,7 @@ import { auditStmt } from '../audit/repo.ts';
 import { scopeSessionId } from './actor.ts';
 import type { ScanActor } from './guard.ts';
 import { requireFreshReach } from './reach-fresh.ts';
+import { isSessionDevice } from './repo-device-staff.ts';
 import type { ScanRow } from './repo-scans.ts';
 
 /** Whether the device that wrote a scan is a device of this actor's own scanning session. */
@@ -13,12 +14,7 @@ export async function inActorSession(
 ): Promise<boolean> {
   const session = scopeSessionId(actor);
   if (!session || !scannerId) return false;
-  const row = await ctx.env.DB.prepare(
-    'SELECT 1 AS ok FROM scanning_devices WHERE scanner_id = ? AND session_id = ? AND org_id = ? AND mode = ?',
-  )
-    .bind(scannerId, session, actor.orgId, actor.mode)
-    .first();
-  return row !== null;
+  return isSessionDevice(ctx.env.DB, scannerId, session, actor.orgId, actor.mode);
 }
 
 /**

@@ -15,6 +15,7 @@ import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { undoWindowMinutes } from './outcome.ts';
+import { readStaffEnded } from './repo-device-staff.ts';
 import { scanAuthorizedStmt, scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import {
   orgBrandingStmt,
@@ -246,16 +247,4 @@ async function sessionFor(
     undoWindowMinutes: undoWindow,
     counts: read.counts,
   };
-}
-
-/** Who ended this device's binding from elsewhere (D28), until the next sign-in clears it. */
-async function readStaffEnded(
-  db: D1Database,
-  scannerId: string,
-): Promise<{ by: string; at: number } | null> {
-  const row = await db
-    .prepare('SELECT staff_ended_by AS by, staff_ended_at AS at FROM scanners WHERE id = ?')
-    .bind(scannerId)
-    .first<{ by: string | null; at: number | null }>();
-  return row?.by != null && row.at != null ? { by: row.by, at: row.at } : null;
 }
