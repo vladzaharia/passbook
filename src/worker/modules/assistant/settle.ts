@@ -28,6 +28,14 @@ export async function settleRun(ctx: ServiceContext, input: SettleInput): Promis
   });
   const row = closed ?? (await getRun(db, input.orgId, input.runId));
   if (!row) throw new NotFoundError('Run not found.');
+  if (closed && row.costMicros > row.reservedCredits * 10_000)
+    ctx.log.error('ai.run.over_reservation', {
+      orgId: row.orgId,
+      runId: row.id,
+      code: 'AI_OVER_RESERVATION',
+      costMicros: row.costMicros,
+      reservedCredits: row.reservedCredits,
+    });
   if (closed)
     ctx.log.info('ai.run.settle', {
       orgId: row.orgId,

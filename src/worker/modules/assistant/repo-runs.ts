@@ -138,7 +138,9 @@ export async function insertRunIfAllowed(db: D1Database, i: ReserveInput): Promi
        reserved_credits, free_bucket, platform_month, started_at, updated_at)
      SELECT ${p(i.id)}, ${org}, ${p(i.thread.id)}, ${p(i.kind)}, 'queued', ${p(i.principal)}, ${p(i.idempotencyKey)},
        ${p(i.operationId)}, ${credits}, ${p(i.freeBucket ? 1 : 0)}, ${p(i.platformMonth)}, ${p(i.now)}, ${p(i.now)}
-     WHERE ${checks.join('\n       AND ')}`,
+     WHERE ${checks.join('\n       AND ')}
+       AND NOT EXISTS (SELECT 1 FROM ai_threads t WHERE t.id = ${p(i.thread.id)}
+         AND (t.org_id <> ${org} OR t.created_by <> ${p(i.userId)}))`,
     params,
   );
   const thread = stmt(
@@ -151,6 +153,21 @@ export async function insertRunIfAllowed(db: D1Database, i: ReserveInput): Promi
   );
   const [inserted] = await batch(db, [insert, thread]);
   return inserted?.meta.changes ?? 0;
+}
+
+/** A thread that exists for another org or another creator: no run may attach to it. */
+export async function threadIsForeign(
+  db: D1Database,
+  orgId: string,
+  userId: string,
+  threadId: string,
+): Promise<boolean> {
+  const row = await first<{ org_id: string; created_by: string }>(
+    db,
+    'SELECT org_id, created_by FROM ai_threads WHERE id = ?',
+    [threadId],
+  );
+  return row !== null && (row.org_id !== orgId || row.created_by !== userId);
 }
 
 export async function getRun(db: D1Database, orgId: string, id: string): Promise<RunRow | null> {

@@ -211,11 +211,21 @@ describe('settle and refunds', () => {
     ['crashed', false],
   ])('%s charges the org: %s, and the platform books the cost', async (outcome, charged) => {
     const o = await org('legacy');
-    const { row } = await runAndSettle(o, outcome, COST);
+    const { row } = await runAndSettle(o, outcome, COST, 'create');
     expect(credits).toBe(33);
     expect(row.creditsCharged).toBe(charged ? credits : 0);
     expect(row.costMicros).toBe(323_457);
     expect(await ledger(o)).toBe(charged ? credits : 0);
+    expect((await platformMonthSums(db(), PM)).totalMicros).toBe(323_457);
+  });
+
+  it('never charges the org more than the run reserved, and still books the real cost', async () => {
+    const o = await org('legacy');
+    const { row, reservedCredits } = await runAndSettle(o, 'done', COST);
+    expect(reservedCredits).toBe(RUN_CAP.modify);
+    expect(row.creditsCharged).toBe(reservedCredits);
+    expect(row.costMicros).toBe(323_457);
+    expect(await ledger(o)).toBe(reservedCredits);
     expect((await platformMonthSums(db(), PM)).totalMicros).toBe(323_457);
   });
 
@@ -283,9 +293,14 @@ describe('ledger', () => {
       const outcome = outcomes[next(outcomes.length)] as RunOutcome;
       const costs = Array.from({ length: 1 + next(4) }, () => 1 + next(400_000));
       await syncOrgUsage(kit.ctx, o);
-      await runAndSettle(o, outcome, costs);
+      const settled = await runAndSettle(o, outcome, costs);
+      expect(settled.row.creditsCharged).toBeLessThanOrEqual(settled.reservedCredits);
       if (outcome !== 'refused' && outcome !== 'failed')
-        expected.set(o, (expected.get(o) ?? 0) + creditsOf(costs.reduce((a, b) => a + b, 0)));
+        expected.set(
+          o,
+          (expected.get(o) ?? 0) +
+            Math.min(settled.reservedCredits, creditsOf(costs.reduce((a, b) => a + b, 0))),
+        );
     }
     for (const o of orgs) expect(await ledger(o)).toBe(expected.get(o) ?? 0);
     const total = [...expected.values()].reduce((a, b) => a + b, 0);
@@ -309,8 +324,8 @@ describe('ledger', () => {
       kit.clock.set(NOV30_2330_LOCAL);
       const fits = await org('starter', ZONE);
       const over = await org('starter', ZONE);
-      await runAndSettle(fits, 'done', [1_440_000]);
-      await runAndSettle(over, 'done', [1_450_000]);
+      await seedUsage(fits, '2026-11-30', 144);
+      await seedUsage(over, '2026-11-30', 145);
       expect(await ledger(fits)).toBe(144);
       expect(await ledger(over)).toBe(145);
       kit.clock.set(NOV30_2330_LOCAL + 60_000);

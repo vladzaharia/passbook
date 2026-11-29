@@ -9,6 +9,8 @@ export interface PurgeStep {
   where: string;
   /** Deleted in slices of 1000 rows by rowid (a table that can be large; none of these is WITHOUT ROWID). */
   slices?: true;
+  /** Rows stay and these columns are set (`col = NULL, ...`); `where` must skip rows already scrubbed. */
+  scrub?: string;
 }
 
 const inOrg = (table: string): PurgeStep => ({ table, where: 'org_id = ?1' });
@@ -90,8 +92,14 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('usage_day_bounds'),
   inOrg('usage_daily'),
   inOrg('ai_run_messages'),
-  inOrg('ai_run_turns'),
-  inOrg('ai_runs'),
+  // The ledger is the platform's record of real spend; only what identifies the org's work goes.
+  {
+    table: 'ai_runs',
+    where:
+      'org_id = ?1 AND (principal IS NOT NULL OR idempotency_key IS NOT NULL OR operation_id IS NOT NULL OR draft IS NOT NULL OR proposal IS NOT NULL)',
+    scrub:
+      'principal = NULL, idempotency_key = NULL, operation_id = NULL, draft = NULL, proposal = NULL',
+  },
   inOrg('ai_threads'),
   inOrg('wallet_org_cards'),
   inOrg('idempotency_keys'),
@@ -158,6 +166,9 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
   retention_holds: 'a hold cannot be deleted while its org exists; released before a purge starts',
   pass_credential_tombstones: 'revocation evidence: refs only, no personal data',
   identity_handles: 'a handle is reserved forever: no reuse after a purge',
+  ai_runs:
+    'assistant run ledger: cost and usage the platform budget counts, scrubbed of draft, proposal and keys',
+  ai_run_turns: 'assistant call ledger: usage and cost only',
   wallet_google_issuers:
     'an issuer claim is permanent: no reuse after a purge without proof of ownership',
   org_entitlements:

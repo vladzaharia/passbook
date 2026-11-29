@@ -71,7 +71,7 @@ const SUM = (col: string, states = ''): string =>
 /**
  * Closes an open run in one batch. Turns still `calling` become `crashed` and hold the worst case of the
  * call as their cost: unknown usage is charged to the platform budget, never to the org. The org charge is
- * the ceil of the known turns' cost when `charge` is set. Returns the closed row, or null when the run was
+ * the ceil of the known turns' cost when `charge` is set, never more than the run reserved. Returns the closed row, or null when the run was
  * not open (a replayed settle changes nothing).
  */
 export async function closeRun(
@@ -95,7 +95,7 @@ export async function closeRun(
   );
   const known = " AND t.state IN ('ok', 'error')";
   const charged = close.charge
-    ? `(${SUM('cost_micros', known)} + ${MICROS_PER_CREDIT - 1}) / ${MICROS_PER_CREDIT}`
+    ? `MIN(reserved_credits, (${SUM('cost_micros', known)} + ${MICROS_PER_CREDIT - 1}) / ${MICROS_PER_CREDIT})`
     : '0';
   const update = stmt(
     db,

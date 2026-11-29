@@ -1,5 +1,6 @@
 import { DEFAULT_TIME_ZONE, resolveOrgTimeZone } from '../../../shared/time-zone.ts';
 import { classifyD1Error } from '../../platform/db.ts';
+import { NotFoundError } from '../../platform/errors.ts';
 import {
   AiBudgetPausedError,
   AiCreditsExhaustedError,
@@ -12,7 +13,12 @@ import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { localDate, periodAt, validZone } from '../usage/periods.ts';
 import { latestPeriod } from '../usage/repo-daily.ts';
 import { orgCredits, platformMonthSums } from './repo-facts.ts';
-import { insertRunIfAllowed, type ReserveInput, type RunKind } from './repo-runs.ts';
+import {
+  insertRunIfAllowed,
+  type ReserveInput,
+  type RunKind,
+  threadIsForeign,
+} from './repo-runs.ts';
 
 /** Run cap (the reservation) and the floor below which a run is refused before any call. */
 export const RUN_CAP: Record<RunKind, number> = { create: 40, modify: 15 };
@@ -60,6 +66,8 @@ async function orgClock(ctx: ServiceContext, orgId: string, now: number) {
  */
 export async function reserveRun(ctx: ServiceContext, req: ReserveRequest): Promise<Reservation> {
   const db = ctx.env.DB;
+  if (await threadIsForeign(db, req.orgId, req.userId, req.thread.id))
+    throw new NotFoundError('Thread not found.', 'AI_THREAD_NOT_FOUND');
   const now = ctx.clock.now();
   const platform = await getPlatformSettings(ctx);
   const platformMonth = periodAt(now, DEFAULT_TIME_ZONE).month;
