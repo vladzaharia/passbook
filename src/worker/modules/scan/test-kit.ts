@@ -73,6 +73,8 @@ export interface ScanKit extends Kit {
   post(headers: Hdrs, path: string, body: unknown, ec?: ExecutionContext): Promise<Response>;
   get(headers: Record<string, string>, path: string): Promise<Response>;
   admin(): Record<string, string>;
+  /** A console session of one user, with only the `user` platform role. */
+  session(userId: string): Record<string, string>;
 }
 
 let sequence = 0;
@@ -311,6 +313,7 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
     get: (headers, path) =>
       Promise.resolve(app.request(`${ORIGIN}/api/v1/scan${path}`, { headers }, kit.env)),
     admin: () => fake.admin(),
+    session: (userId) => fake.session({ userId, roles: ['user'] }),
   };
 }
 

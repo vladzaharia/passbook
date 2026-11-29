@@ -18,22 +18,14 @@ export interface Responder {
 }
 
 /**
- * Only a Staff device (a Handheld or Console) or an admin answers. A kiosk, Customer screen or Monitor
- * token gets `HELP_RESPONDER_DEVICE`, whatever binding it holds.
+ * Only a signed-in person on a Staff device (a Handheld or Console) answers. An admin web session, an API
+ * key, and a kiosk, Customer screen or Monitor token never do (§10.2).
  */
 export function responderOf(actor: ScanActor): Responder {
   const device = actor.scanner;
-  if (device && device.deviceRole !== 'scan')
+  if (actor.principal !== 'scanner' || actor.apiKeyId || !device || device.deviceRole !== 'scan')
     throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can answer.');
-  if (actor.principal === 'admin')
-    return {
-      staffId: null,
-      userId: actor.actor.id,
-      scannerId: device?.id ?? null,
-      role: 'manager',
-    };
-  if (!device || !actor.staff || !actor.role)
-    throw helpError('STAFF_NOT_BOUND', 'Sign in to answer.');
+  if (!actor.staff || !actor.role) throw helpError('STAFF_NOT_BOUND', 'Sign in to answer.');
   return { staffId: actor.staff.id, userId: null, scannerId: device.id, role: actor.role };
 }
 
@@ -45,8 +37,7 @@ export async function helpInReach(
 ): Promise<HelpRow> {
   const row = await helpById(ctx.env.DB, actor.orgId, actor.mode, id);
   const session = scopeSessionId(actor);
-  if (!row || (actor.principal === 'scanner' && row.session_id !== session))
-    throw new NotFoundError('Request not found.');
+  if (!row || !session || row.session_id !== session) throw new NotFoundError('Request not found.');
   return expireIfLapsed(ctx, row);
 }
 
