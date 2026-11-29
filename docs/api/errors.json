@@ -83,6 +83,15 @@
       ]
     },
     {
+      "code": "AI_APPLY_REFUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
       "code": "AI_BUDGET_PAUSED",
       "statuses": [
         503
@@ -110,6 +119,42 @@
       ]
     },
     {
+      "code": "AI_DRAFT_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_KEY_RUN_UNSUPPORTED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_PRINCIPAL_REVOKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_PRINCIPAL_UNSUPPORTED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
       "code": "AI_PROPOSAL_STALE",
       "statuses": [
         409
@@ -125,6 +170,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "AI_THREAD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "assistant"
       ]
     },
     {
@@ -4134,6 +4188,33 @@
       ]
     },
     {
+      "code": "OPS_FAILED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
+      "code": "OPS_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
+      "code": "OP_FAILED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
       "code": "ORG_ACCESS_CHANGED",
       "statuses": [
         403
@@ -7035,11 +7116,21 @@
       ]
     },
     {
+      "code": "TEMPLATE_BASE_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
       "code": "TEMPLATE_BLUEPRINT_INACTIVE",
       "statuses": [
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -7095,6 +7186,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -7150,6 +7242,7 @@
         404
       ],
       "modules": [
+        "assistant",
         "broadcasts",
         "channels",
         "connections",
@@ -7305,6 +7398,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },

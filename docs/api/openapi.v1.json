@@ -160211,7 +160211,7 @@
         "operationId": "scan.postScanStaffExtend",
         "x-sdk": {
           "resource": "terminal.staff",
-          "method": "extendSignIn",
+          "method": "renewSignIn",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
@@ -167687,6 +167687,26 @@
             "required": false,
             "name": "mine",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
           }
         ],
         "responses": {
@@ -167987,10 +168007,17 @@
                         ]
                       },
                       "maxItems": 100
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
-                    "items"
+                    "items",
+                    "nextCursor"
                   ]
                 },
                 "example": {
