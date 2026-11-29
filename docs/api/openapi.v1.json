@@ -170142,6 +170142,10 @@
                     "publicKey",
                     "subscribed"
                   ]
+                },
+                "example": {
+                  "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                  "subscribed": false
                 }
               }
             }
@@ -170158,6 +170162,12 @@
           }
         },
         "operationId": "scan.getScanPush",
+        "x-sdk": {
+          "resource": "terminal.push",
+          "method": "retrievePush",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -170212,6 +170222,13 @@
                   "endpoint",
                   "keys"
                 ]
+              },
+              "example": {
+                "endpoint": "https://push.example.net/send/northwind-device",
+                "keys": {
+                  "p256dh": "northwind",
+                  "auth": "northwind"
+                }
               }
             }
           }
@@ -170238,6 +170255,10 @@
                     "publicKey",
                     "subscribed"
                   ]
+                },
+                "example": {
+                  "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                  "subscribed": false
                 }
               }
             }
@@ -170254,6 +170275,12 @@
           }
         },
         "operationId": "scan.putScanPush",
+        "x-sdk": {
+          "resource": "terminal.push",
+          "method": "savePush",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -170294,6 +170321,10 @@
                     "publicKey",
                     "subscribed"
                   ]
+                },
+                "example": {
+                  "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                  "subscribed": false
                 }
               }
             }
@@ -170310,6 +170341,12 @@
           }
         },
         "operationId": "scan.deleteScanPush",
+        "x-sdk": {
+          "resource": "terminal.push",
+          "method": "removePush",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []

@@ -5289,26 +5289,26 @@
   },
   "scan.getScanPush": {
     "response": {
-      "publicKey": "publicKey",
+      "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
       "subscribed": false
     }
   },
   "scan.putScanPush": {
     "request": {
-      "endpoint": "endpoint",
+      "endpoint": "https://push.example.net/send/northwind-device",
       "keys": {
         "p256dh": "northwind",
         "auth": "northwind"
       }
     },
     "response": {
-      "publicKey": "publicKey",
+      "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
       "subscribed": false
     }
   },
   "scan.deleteScanPush": {
     "response": {
-      "publicKey": "publicKey",
+      "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
       "subscribed": false
     }
   }
