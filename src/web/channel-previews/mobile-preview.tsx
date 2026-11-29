@@ -10,7 +10,7 @@ import { passHeading } from '../portal/add/heading.ts';
 import { HolderHeading } from '../portal/holder-heading.tsx';
 import { HolderPassView } from '../portal/holder-pass-view.tsx';
 import { PassDetails } from '../portal/pass-details.tsx';
-import { ErrorState } from '../ui/error-state.tsx';
+import { QueryFailed } from '../ui/query-failed.tsx';
 import { PhoneFrame } from './phone-frame.tsx';
 import type { PreviewSource } from './types.ts';
 
@@ -46,7 +46,7 @@ export function MobilePreview({
   };
   const on = (c: 'google' | 'samsung' | 'paper' | 'mobile') => channels?.[c].on !== false;
   const offers = (['google', 'samsung'] as const).filter(on).map(OFFER);
-  if (!view) return <ErrorState inline title={PREVIEW_COPY.failed} />;
+  if (!view) return <QueryFailed compact error={undefined} subject="the preview" />;
   const heading = passHeading(view.description, [view.organizationName], view.organizationName);
   return (
     <div className="flex w-full flex-col items-center gap-3" data-testid="mobile-preview">

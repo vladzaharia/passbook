@@ -21,7 +21,6 @@ export const PREVIEW_COPY = {
   walletOff: '{wallet} is off for this template.',
   blocked: '{wallet} cannot show this pass.',
   loading: 'Loading preview',
-  failed: 'This preview cannot be built. See the issues.',
   sampleValues: 'Sample values. Each pass shows its own.',
   mobileFrame: 'Mobile ticket preview',
   allPreviews: 'All previews',

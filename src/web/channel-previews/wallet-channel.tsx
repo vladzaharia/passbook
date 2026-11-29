@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { PREVIEW_COPY, walletName } from '@/shared/copy/previews.ts';
 import { WALLETS_COPY } from '@/shared/copy/wallets.ts';
 import { Callout } from '../ui/callout.tsx';
-import { ErrorState } from '../ui/error-state.tsx';
+import { QueryFailed } from '../ui/query-failed.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
 import { StateView } from '../ui/state-view.tsx';
 import { GoogleCard } from '../wallet-previews/google/google-card.tsx';
@@ -45,7 +45,8 @@ export function WalletChannel({
         <Skeleton className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl" />
       </div>
     );
-  if (previews.state === 'error') return <ErrorState inline title={PREVIEW_COPY.failed} />;
+  if (previews.state === 'error')
+    return <QueryFailed compact error={undefined} subject="the preview" />;
   const { compiled, report } = previews.out[target];
   if (compiled.type === 'off')
     return (
