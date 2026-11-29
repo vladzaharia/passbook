@@ -16,7 +16,13 @@ import { releaseTemplate } from '../../templates/release-flow.ts';
 import { useBlueprint as forkFromBlueprint } from '../../templates/use-blueprint.ts';
 import { buildDraft } from './draft-build.ts';
 import { loadOwned } from './read.ts';
-import { countTemplates, loadDraft, type StoredDraft, saveDraft } from './repo-draft.ts';
+import {
+  countTemplates,
+  findRunTemplate,
+  loadDraft,
+  type StoredDraft,
+  saveDraft,
+} from './repo-draft.ts';
 import type { ApplyResult, ToolScope } from './types.ts';
 
 /**
@@ -40,8 +46,8 @@ function testAuth(auth: AuthContext): AuthContext {
 /**
  * Makes the template, releases it to Test alone and makes one sample pass. No model is involved. Progress is
  * kept on the run's draft, so a replayed step resumes where it stopped, and the pass is made under the key
- * `ai:<runId>:apply`, so it is never made twice. (A crash between the template write and the progress write
- * leaves one orphan template; the next replay makes another.)
+ * `ai:<runId>:apply`, so it is never made twice. A crash between the template write and the progress write
+ * leaves the template without its progress; the replay finds it for this run and adopts it.
  */
 export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promise<ApplyResult> {
   const { orgId, runId } = scope;
@@ -55,6 +61,20 @@ export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promis
     saveDraft(ctx.env.DB, orgId, runId, { ...draft, applied: progress }, ctx.clock.now());
 
   const built = await buildDraft(ctx, scope, draft);
+  if (!progress.templateId) {
+    const found = await findRunTemplate(
+      ctx.env.DB,
+      orgId,
+      runId,
+      draft.base.blueprintId,
+      built.name,
+      auth.kind === 'session' ? auth.userId : null,
+    );
+    if (found) {
+      progress.templateId = found;
+      await persist();
+    }
+  }
   if (!progress.templateId) {
     const body = versionBody(built.doc, {});
     const made = await forkFromBlueprint(ctx, auth, draft.base.blueprintId, {

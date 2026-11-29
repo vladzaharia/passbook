@@ -59,6 +59,21 @@ describe('applyCreate', () => {
     ).toBe(1);
   });
 
+  it('adopts the template of a crash between the template write and the progress write', async () => {
+    const s = await t.start({ draft, orgId: await fresh() });
+    const first = await applyCreate(t.ctx, s.scope);
+    // The crash: the template exists, the run's progress was never written.
+    await run(t.kit.env.DB, 'UPDATE ai_runs SET draft = ? WHERE id = ?', [
+      JSON.stringify(draft),
+      s.scope.runId,
+    ]);
+    const again = await applyCreate(t.ctx, s.scope);
+    expect(again.templateId).toBe(first.templateId);
+    expect(await count('SELECT COUNT(*) AS n FROM templates WHERE org_id = ?', s.scope.orgId)).toBe(
+      1,
+    );
+  });
+
   it('does not make a second pass when only the pass step is replayed', async () => {
     const s = await t.start({ draft, orgId: await fresh() });
     const first = await applyCreate(t.ctx, s.scope);
