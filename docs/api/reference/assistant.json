@@ -14,13 +14,14 @@
     }
   },
   "assistant.postAssistantRuns": {
+    "description": "Starts a run that creates a template or proposes edits to one. Returns the run id and the tracked operation. Send an `Idempotency-Key` to retry safely.",
     "request": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "target": {
         "kind": "new"
       },
       "threadId": "0193a1b2-7c00-7000-8000-f33abac5eeb6",
-      "message": "Apple passes sign with PassBook's shared ID.",
+      "message": "icon@2x.png derived from the @3x image.",
       "imageAssetIds": ["0193a1b2-7c00-7000-8000-12073ac03eac"]
     },
     "response": {
@@ -29,6 +30,7 @@
     }
   },
   "assistant.getAssistantRunsById": {
+    "description": "One run: its status, phase, credits, and the proposal or template it made. Only the member who started it can read it.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-18ab92c0ab34",
       "threadId": "0193a1b2-7c00-7000-8000-00f83aac3c50",
@@ -36,8 +38,8 @@
       "status": "done",
       "operationId": "0193a1b2-7c00-7000-8000-e01d7c313b97",
       "phase": "ready",
-      "phaseDetail": "phaseDetail",
-      "interim": "interim",
+      "phaseDetail": "Reading the template.",
+      "interim": "Choosing a layout for the stamp card.",
       "credits": {
         "reserved": 35,
         "charged": 3
@@ -57,6 +59,7 @@
     }
   },
   "assistant.postAssistantRunsByIdCancel": {
+    "description": "Stops a running run and refunds unused credits. Returns the run.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-99a2c856e791",
       "threadId": "0193a1b2-7c00-7000-8000-c285a619ebb0",
@@ -64,8 +67,8 @@
       "status": "done",
       "operationId": "0193a1b2-7c00-7000-8000-29c89fcc490c",
       "phase": "ready",
-      "phaseDetail": "phaseDetail",
-      "interim": "interim",
+      "phaseDetail": "Reading the template.",
+      "interim": "Choosing a layout for the stamp card.",
       "credits": {
         "reserved": 35,
         "charged": 3
@@ -85,15 +88,17 @@
     }
   },
   "assistant.postAssistantRunsByIdApply": {
+    "description": "Saves a finished modify run's proposal as a new template version. Fails if the template moved on since the run began or a plan limit is reached.",
     "response": {
       "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
       "version": "3"
     }
   },
   "assistant.getAssistantThreadsById": {
+    "description": "A thread and its turns. Only the member who started it can read it.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-e69bb9126c57",
-      "title": "MISSING",
+      "title": "Day pass",
       "targetKind": "new",
       "targetId": "0193a1b2-7c00-7000-8000-6037de5f6f47",
       "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
@@ -109,12 +114,13 @@
         {
           "runId": "0193a1b2-7c00-7000-8000-000000000023",
           "role": "user",
-          "text": "MISSING"
+          "text": "Make a day pass with a stamp for each visit."
         }
       ]
     }
   },
   "assistant.deleteAssistantThreadsById": {
+    "description": "Deletes a thread and its turns.",
     "response": {
       "ok": true
     }

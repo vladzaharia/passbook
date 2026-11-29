@@ -46,6 +46,26 @@ __all__ = [
     "AssistantRetrieveStatusResponse",
     "AssistantRetrieveStatusResponseCredits",
     "AssistantRetrieveStatusResult",
+    "AssistantRunsApplyResponse",
+    "AssistantRunsApplyResult",
+    "AssistantRunsCancelResponse",
+    "AssistantRunsCancelResponseCredits",
+    "AssistantRunsCancelResult",
+    "AssistantRunsRetrieveResponse",
+    "AssistantRunsRetrieveResponseCredits",
+    "AssistantRunsRetrieveResult",
+    "AssistantRunsStartBody",
+    "AssistantRunsStartParams",
+    "AssistantRunsStartParamsTarget1",
+    "AssistantRunsStartParamsTarget2",
+    "AssistantRunsStartResponse",
+    "AssistantRunsStartResult",
+    "AssistantThreadsDeleteResponse",
+    "AssistantThreadsDeleteResult",
+    "AssistantThreadsRetrieveResponse",
+    "AssistantThreadsRetrieveResponseMessagesItem",
+    "AssistantThreadsRetrieveResponseRunsItem",
+    "AssistantThreadsRetrieveResult",
     "AuditEntriesListItem",
     "AuditEntriesListResponse",
     "AuditEntriesListResponseItemsItem",
@@ -2711,6 +2731,89 @@ class AssistantRetrieveStatusResponseCredits(_Model):
     limit: int | None
     resetsAt: int
     timeZone: str
+
+class AssistantRunsApplyResponse(_Model):
+    templateId: str
+    version: str
+
+class AssistantRunsCancelResponse(_Model):
+    id: str
+    threadId: str
+    kind: _Literal["create", "modify"] | str
+    status: _Literal["queued", "running", "done", "proposal", "question", "cancelled", "capped", "refused", "upstream_error", "failed", "killed", "crashed"] | str
+    operationId: str | None
+    phase: _Literal["reading", "choosing", "drafting", "checking", "making", "ready", None] | str
+    phaseDetail: str | None
+    interim: str | None
+    credits: AssistantRunsCancelResponseCredits
+    proposal: _Dict[str, _Any] | None
+    resultTemplateId: str | None
+    startedAt: int
+    endedAt: int | None
+
+class AssistantRunsCancelResponseCredits(_Model):
+    reserved: int
+    charged: int
+
+class AssistantRunsRetrieveResponse(_Model):
+    id: str
+    threadId: str
+    kind: _Literal["create", "modify"] | str
+    status: _Literal["queued", "running", "done", "proposal", "question", "cancelled", "capped", "refused", "upstream_error", "failed", "killed", "crashed"] | str
+    operationId: str | None
+    phase: _Literal["reading", "choosing", "drafting", "checking", "making", "ready", None] | str
+    phaseDetail: str | None
+    interim: str | None
+    credits: AssistantRunsRetrieveResponseCredits
+    proposal: _Dict[str, _Any] | None
+    resultTemplateId: str | None
+    startedAt: int
+    endedAt: int | None
+
+class AssistantRunsRetrieveResponseCredits(_Model):
+    reserved: int
+    charged: int
+
+class AssistantRunsStartParams(_Model):
+    orgId: str | None = None
+    target: AssistantRunsStartParamsTarget1 | AssistantRunsStartParamsTarget2
+    threadId: str | None = None
+    message: str
+    imageAssetIds: _List[str] | None = None
+
+class AssistantRunsStartParamsTarget1(_Model):
+    kind: _Literal["new"] | str
+
+class AssistantRunsStartParamsTarget2(_Model):
+    kind: _Literal["template"] | str
+    id: str
+
+class AssistantRunsStartResponse(_Model):
+    runId: str
+    operationId: str
+
+class AssistantThreadsDeleteResponse(_Model):
+    ok: _Literal[True]
+
+class AssistantThreadsRetrieveResponse(_Model):
+    id: str
+    title: str | None
+    targetKind: _Literal["new", "template", "pass"] | str
+    targetId: str | None
+    resultTemplateId: str | None
+    createdAt: int
+    lastActivityAt: int
+    runs: _List[AssistantThreadsRetrieveResponseRunsItem]
+    messages: _List[AssistantThreadsRetrieveResponseMessagesItem]
+
+class AssistantThreadsRetrieveResponseMessagesItem(_Model):
+    runId: str
+    role: _Literal["user", "assistant"] | str
+    text: str
+
+class AssistantThreadsRetrieveResponseRunsItem(_Model):
+    id: str
+    status: _Literal["queued", "running", "done", "proposal", "question", "cancelled", "capped", "refused", "upstream_error", "failed", "killed", "crashed"] | str
 
 class AuditEntriesListItem(_Model):
     id: int
@@ -16860,6 +16963,20 @@ ApiKeysRotateCurrentResult = ApiKeyRotation
 ApiKeysRotateResult = ApiKeyRotation
 
 AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
+
+AssistantRunsApplyResult = AssistantRunsApplyResponse
+
+AssistantRunsCancelResult = AssistantRunsCancelResponse
+
+AssistantRunsRetrieveResult = AssistantRunsRetrieveResponse
+
+AssistantRunsStartBody = AssistantRunsStartParams
+
+AssistantRunsStartResult = AssistantRunsStartResponse
+
+AssistantThreadsDeleteResult = AssistantThreadsDeleteResponse
+
+AssistantThreadsRetrieveResult = AssistantThreadsRetrieveResponse
 
 AuditEntriesListResult = AuditEntriesListResponse
 

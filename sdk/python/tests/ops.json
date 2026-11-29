@@ -324,6 +324,138 @@
   }
  },
  {
+  "id": "assistant.postAssistantRuns",
+  "call": "assistant_runs.start",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/assistant/runs",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "target": {
+    "kind": "new"
+   },
+   "message": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "operationId": "x"
+  }
+ },
+ {
+  "id": "assistant.getAssistantRunsById",
+  "call": "assistant_runs.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/assistant/runs/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "threadId": "x",
+   "kind": "create",
+   "status": "queued",
+   "operationId": "x",
+   "phase": "reading",
+   "phaseDetail": "x",
+   "interim": "x",
+   "credits": {
+    "reserved": 0,
+    "charged": 0
+   },
+   "proposal": {
+    "templateId": "x",
+    "baseVersion": "x",
+    "ops": [
+     {}
+    ]
+   },
+   "resultTemplateId": "x",
+   "startedAt": 0,
+   "endedAt": 0
+  }
+ },
+ {
+  "id": "assistant.postAssistantRunsByIdApply",
+  "call": "assistant_runs.apply",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/assistant/runs/{id}/apply",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "templateId": "x",
+   "version": "x"
+  }
+ },
+ {
+  "id": "assistant.postAssistantRunsByIdCancel",
+  "call": "assistant_runs.cancel",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/assistant/runs/{id}/cancel",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "threadId": "x",
+   "kind": "create",
+   "status": "queued",
+   "operationId": "x",
+   "phase": "reading",
+   "phaseDetail": "x",
+   "interim": "x",
+   "credits": {
+    "reserved": 0,
+    "charged": 0
+   },
+   "proposal": {
+    "templateId": "x",
+    "baseVersion": "x",
+    "ops": [
+     {}
+    ]
+   },
+   "resultTemplateId": "x",
+   "startedAt": 0,
+   "endedAt": 0
+  }
+ },
+ {
   "id": "assistant.getAssistantStatus",
   "call": "assistant.retrieve_status",
   "published": true,
@@ -345,6 +477,69 @@
     "timeZone": "x"
    },
    "paused": false
+  }
+ },
+ {
+  "id": "assistant.getAssistantThreadsById",
+  "call": "assistant_threads.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/assistant/threads/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "title": "x",
+   "targetKind": "new",
+   "targetId": "x",
+   "resultTemplateId": "x",
+   "createdAt": 0,
+   "lastActivityAt": 0,
+   "runs": [
+    {
+     "id": "x",
+     "status": "queued"
+    }
+   ],
+   "messages": [
+    {
+     "runId": "x",
+     "role": "user",
+     "text": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "assistant.deleteAssistantThreadsById",
+  "call": "assistant_threads.delete",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/assistant/threads/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
   }
  },
  {

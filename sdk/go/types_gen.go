@@ -336,6 +336,116 @@ type AssistantRetrieveStatusResponseCredits struct {
 
 type AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
 
+type AssistantRunsApplyResponse struct {
+	TemplateID string `json:"templateId"`
+	Version    string `json:"version"`
+}
+
+type AssistantRunsApplyResult = AssistantRunsApplyResponse
+
+type AssistantRunsCancelResponse struct {
+	ID               string                             `json:"id"`
+	ThreadID         string                             `json:"threadId"`
+	Kind             string                             `json:"kind"`
+	Status           string                             `json:"status"`
+	OperationID      *string                            `json:"operationId"`
+	Phase            *string                            `json:"phase"`
+	PhaseDetail      *string                            `json:"phaseDetail"`
+	Interim          *string                            `json:"interim"`
+	Credits          AssistantRunsCancelResponseCredits `json:"credits"`
+	Proposal         map[string]any                     `json:"proposal"`
+	ResultTemplateID *string                            `json:"resultTemplateId"`
+	StartedAt        int64                              `json:"startedAt"`
+	EndedAt          *int64                             `json:"endedAt"`
+}
+
+type AssistantRunsCancelResponseCredits struct {
+	Reserved int64 `json:"reserved"`
+	Charged  int64 `json:"charged"`
+}
+
+type AssistantRunsCancelResult = AssistantRunsCancelResponse
+
+type AssistantRunsRetrieveResponse struct {
+	ID               string                               `json:"id"`
+	ThreadID         string                               `json:"threadId"`
+	Kind             string                               `json:"kind"`
+	Status           string                               `json:"status"`
+	OperationID      *string                              `json:"operationId"`
+	Phase            *string                              `json:"phase"`
+	PhaseDetail      *string                              `json:"phaseDetail"`
+	Interim          *string                              `json:"interim"`
+	Credits          AssistantRunsRetrieveResponseCredits `json:"credits"`
+	Proposal         map[string]any                       `json:"proposal"`
+	ResultTemplateID *string                              `json:"resultTemplateId"`
+	StartedAt        int64                                `json:"startedAt"`
+	EndedAt          *int64                               `json:"endedAt"`
+}
+
+type AssistantRunsRetrieveResponseCredits struct {
+	Reserved int64 `json:"reserved"`
+	Charged  int64 `json:"charged"`
+}
+
+type AssistantRunsRetrieveResult = AssistantRunsRetrieveResponse
+
+type AssistantRunsStartBody = AssistantRunsStartParams
+
+type AssistantRunsStartParams struct {
+	OrgID         *string  `json:"orgId,omitempty"`
+	Target        any      `json:"target"`
+	ThreadID      *string  `json:"threadId,omitempty"`
+	Message       string   `json:"message"`
+	ImageAssetIds []string `json:"imageAssetIds,omitempty"`
+}
+
+type AssistantRunsStartParamsTarget1 struct {
+	Kind string `json:"kind"`
+}
+
+type AssistantRunsStartParamsTarget2 struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type AssistantRunsStartResponse struct {
+	RunID       string `json:"runId"`
+	OperationID string `json:"operationId"`
+}
+
+type AssistantRunsStartResult = AssistantRunsStartResponse
+
+type AssistantThreadsDeleteResponse struct {
+	Ok bool `json:"ok"`
+}
+
+type AssistantThreadsDeleteResult = AssistantThreadsDeleteResponse
+
+type AssistantThreadsRetrieveResponse struct {
+	ID               string                                         `json:"id"`
+	Title            *string                                        `json:"title"`
+	TargetKind       string                                         `json:"targetKind"`
+	TargetID         *string                                        `json:"targetId"`
+	ResultTemplateID *string                                        `json:"resultTemplateId"`
+	CreatedAt        int64                                          `json:"createdAt"`
+	LastActivityAt   int64                                          `json:"lastActivityAt"`
+	Runs             []AssistantThreadsRetrieveResponseRunsItem     `json:"runs"`
+	Messages         []AssistantThreadsRetrieveResponseMessagesItem `json:"messages"`
+}
+
+type AssistantThreadsRetrieveResponseMessagesItem struct {
+	RunID string `json:"runId"`
+	Role  string `json:"role"`
+	Text  string `json:"text"`
+}
+
+type AssistantThreadsRetrieveResponseRunsItem struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+}
+
+type AssistantThreadsRetrieveResult = AssistantThreadsRetrieveResponse
+
 type AuditEntriesExportQuery struct {
 	ActorID       *string `json:"actorId,omitempty"`
 	Action        *string `json:"action,omitempty"`

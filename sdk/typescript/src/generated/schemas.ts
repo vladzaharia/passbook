@@ -259,6 +259,98 @@ export type AssistantRetrieveStatusResponse = {
   paused: boolean;
 };
 
+export type AssistantRunsApplyResponse = {
+  templateId: string;
+  version: string;
+};
+
+export type AssistantRunsCancelResponse = {
+  id: string;
+  threadId: string;
+  kind: "create" | "modify";
+  status: "queued" | "running" | "done" | "proposal" | "question" | "cancelled" | "capped" | "refused" | "upstream_error" | "failed" | "killed" | "crashed";
+  operationId: string | null;
+  phase: "reading" | "choosing" | "drafting" | "checking" | "making" | "ready" | null;
+  phaseDetail: string | null;
+  interim: string | null;
+  credits: {
+    reserved: number;
+    charged: number;
+  };
+  proposal: {
+    templateId: string;
+    baseVersion: string;
+    ops: Array<Record<string, unknown>>;
+  } | null;
+  resultTemplateId: string | null;
+  startedAt: number;
+  endedAt: number | null;
+};
+
+export type AssistantRunsRetrieveResponse = {
+  id: string;
+  threadId: string;
+  kind: "create" | "modify";
+  status: "queued" | "running" | "done" | "proposal" | "question" | "cancelled" | "capped" | "refused" | "upstream_error" | "failed" | "killed" | "crashed";
+  operationId: string | null;
+  phase: "reading" | "choosing" | "drafting" | "checking" | "making" | "ready" | null;
+  phaseDetail: string | null;
+  interim: string | null;
+  credits: {
+    reserved: number;
+    charged: number;
+  };
+  proposal: {
+    templateId: string;
+    baseVersion: string;
+    ops: Array<Record<string, unknown>>;
+  } | null;
+  resultTemplateId: string | null;
+  startedAt: number;
+  endedAt: number | null;
+};
+
+export type AssistantRunsStartParams = {
+  orgId?: string;
+  target: {
+    kind: "new";
+  } | {
+    kind: "template";
+    id: string;
+  };
+  threadId?: string;
+  message: string;
+  imageAssetIds?: Array<string>;
+};
+
+export type AssistantRunsStartResponse = {
+  runId: string;
+  operationId: string;
+};
+
+export type AssistantThreadsDeleteResponse = {
+  ok: true;
+};
+
+export type AssistantThreadsRetrieveResponse = {
+  id: string;
+  title: string | null;
+  targetKind: "new" | "template" | "pass";
+  targetId: string | null;
+  resultTemplateId: string | null;
+  createdAt: number;
+  lastActivityAt: number;
+  runs: Array<{
+    id: string;
+    status: "queued" | "running" | "done" | "proposal" | "question" | "cancelled" | "capped" | "refused" | "upstream_error" | "failed" | "killed" | "crashed";
+  }>;
+  messages: Array<{
+    runId: string;
+    role: "user" | "assistant";
+    text: string;
+  }>;
+};
+
 export type AuditEntriesListResponse = {
   items: Array<{
     id: number;

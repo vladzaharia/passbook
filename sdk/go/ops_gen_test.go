@@ -88,10 +88,56 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"assistantRuns.start", "POST", "/api/v1/assistant/runs", false,
+		`{"target":{"kind":"new"},"message":"x"}`, `{"runId":"x","operationId":"x"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b AssistantRunsStartBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.AssistantRuns.Start(ctx, &b)
+		},
+	},
+	{
+		"assistantRuns.retrieve", "GET", "/api/v1/assistant/runs/id1", false,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"resultTemplateId":"x","startedAt":0,"endedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.AssistantRuns.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"assistantRuns.apply", "POST", "/api/v1/assistant/runs/id1/apply", false,
+		"", `{"templateId":"x","version":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.AssistantRuns.Apply(ctx, "id1")
+		},
+	},
+	{
+		"assistantRuns.cancel", "POST", "/api/v1/assistant/runs/id1/cancel", false,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"resultTemplateId":"x","startedAt":0,"endedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.AssistantRuns.Cancel(ctx, "id1")
+		},
+	},
+	{
 		"assistant.retrieveStatus", "GET", "/api/v1/assistant/status", false,
 		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"paused":false}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Assistant.RetrieveStatus(ctx)
+		},
+	},
+	{
+		"assistantThreads.retrieve", "GET", "/api/v1/assistant/threads/id1", false,
+		"", `{"id":"x","title":"x","targetKind":"new","targetId":"x","resultTemplateId":"x","createdAt":0,"lastActivityAt":0,"runs":[{"id":"x","status":"queued"}],"messages":[{"runId":"x","role":"user","text":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.AssistantThreads.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"assistantThreads.delete", "DELETE", "/api/v1/assistant/threads/id1", false,
+		"", `{"ok":true}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.AssistantThreads.Delete(ctx, "id1")
 		},
 	},
 	{

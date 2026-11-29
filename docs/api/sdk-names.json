@@ -73,15 +73,11 @@
   },
   "assistant.deleteAssistantThreadsById": {
     "resource": "assistantThreads",
-    "method": "delete",
-    "sdk": false,
-    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+    "method": "delete"
   },
   "assistant.getAssistantRunsById": {
     "resource": "assistantRuns",
-    "method": "retrieve",
-    "sdk": false,
-    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+    "method": "retrieve"
   },
   "assistant.getAssistantStatus": {
     "resource": "assistant",
@@ -89,27 +85,19 @@
   },
   "assistant.getAssistantThreadsById": {
     "resource": "assistantThreads",
-    "method": "retrieve",
-    "sdk": false,
-    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+    "method": "retrieve"
   },
   "assistant.postAssistantRuns": {
     "resource": "assistantRuns",
-    "method": "start",
-    "sdk": false,
-    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+    "method": "start"
   },
   "assistant.postAssistantRunsByIdApply": {
     "resource": "assistantRuns",
-    "method": "apply",
-    "sdk": false,
-    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+    "method": "apply"
   },
   "assistant.postAssistantRunsByIdCancel": {
     "resource": "assistantRuns",
-    "method": "cancel",
-    "sdk": false,
-    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+    "method": "cancel"
   },
   "audit.getAudit": {
     "resource": "auditEntries",
