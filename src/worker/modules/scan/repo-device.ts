@@ -18,7 +18,7 @@ export interface ScannerRow {
   orgId: string;
   mode: Mode;
   kind: 'device' | 'terminal' | 'display';
-  deviceRole: 'scan' | 'customer' | 'monitor';
+  deviceRole: 'scan' | 'customer' | 'monitor' | 'kiosk';
   name: string;
   eventId: string | null;
   settings: string;
@@ -48,7 +48,7 @@ interface Raw {
   org_id: string;
   mode: Mode;
   kind: 'device' | 'terminal' | 'display';
-  device_role: 'scan' | 'customer' | 'monitor';
+  device_role: 'scan' | 'customer' | 'monitor' | 'kiosk';
   name: string;
   event_id: string | null;
   settings: string;

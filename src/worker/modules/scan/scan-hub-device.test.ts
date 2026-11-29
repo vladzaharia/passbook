@@ -62,6 +62,20 @@ describe('the device socket', () => {
     expect(await asScreen.json()).toMatchObject({ code: 'SCREEN_REQUIRED' });
   });
 
+  it('refuses a kiosk on a screen socket', async () => {
+    const device = await f.kit.scanner({ deviceRole: 'kiosk' });
+    const row = await getScanner(f.kit.env.DB, device.id);
+    if (!row) throw new Error('Missing kiosk.');
+    const scope = await readScannerScope(f.kit.env.DB, row, row.staffId);
+    const actor = scannerActor(f.kit.ctx, row, row.mode, 'cookie', scope);
+    await bindScanningSession(f.kit.ctx, actor);
+    withRole(actor, null);
+    const proofed = await proofedScanActor(f.kit.ctx, actor);
+    expect(() => liveAttachment(f.kit.ctx, proofed)).toThrow(
+      expect.objectContaining({ code: 'SCREEN_REQUIRED' }),
+    );
+  });
+
   it('opens for a door too, so an override can reach the refusing door', async () => {
     const door = await f.device('door');
     const socket = await f.connect(door.id);

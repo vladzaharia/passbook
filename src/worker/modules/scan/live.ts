@@ -12,7 +12,7 @@ import type { LiveAttachment } from './live-auth.ts';
 import { passDetail } from './live-pass-detail.ts';
 import { receiptOf } from './live-receipt.ts';
 import type { LiveRingRow } from './live-ring.ts';
-import { isOverridable } from './outcome.ts';
+import { feedOfferKind, isOverridable } from './outcome.ts';
 import { CREDENTIAL_REF_PREFIX } from './repo-credential-tombstones.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
@@ -76,7 +76,7 @@ export function liveAttachment(
       throw new ForbiddenError('Only a scanner opens a device connection.', 'DEVICE_REQUIRED');
     role = 'device';
   } else {
-    if (row.deviceRole === 'scan')
+    if (row.deviceRole !== 'customer' && row.deviceRole !== 'monitor')
       throw new ForbiddenError('Choose a screen view in Scanning.', 'SCREEN_REQUIRED');
     role = row.deviceRole;
   }
@@ -234,10 +234,7 @@ export function publishScan(
         {
           outcome: out,
           overridable:
-            !undo &&
-            out.scanId !== null &&
-            (out.kind === 'heads_up' || out.kind === 'refused') &&
-            isOverridable(out.reason),
+            !undo && out.scanId !== null && feedOfferKind(out.kind) && isOverridable(out.reason),
         },
       );
       // An evaluated pass that cannot be shown is withheld, not published as a refusal.
