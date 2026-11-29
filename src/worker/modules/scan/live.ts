@@ -76,7 +76,7 @@ export function liveAttachment(
       throw new ForbiddenError('Only a scanner opens a device connection.', 'DEVICE_REQUIRED');
     role = 'device';
   } else {
-    if (row.deviceRole === 'scan' || row.deviceRole === 'kiosk')
+    if (row.deviceRole !== 'customer' && row.deviceRole !== 'monitor')
       throw new ForbiddenError('Choose a screen view in Scanning.', 'SCREEN_REQUIRED');
     role = row.deviceRole;
   }
