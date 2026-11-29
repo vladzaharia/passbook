@@ -10,6 +10,7 @@ import { validateInput } from '../../../passkit/build.ts';
 import { signWebhook } from '../../connectors/lib/hmac.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { RACE_PASS_INSERT } from '../../platform/race-tag.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
@@ -273,7 +274,7 @@ describe('connection sync through the real pass seams', () => {
               };
             if (property === 'batch')
               return async (batch: D1PreparedStatement[]) => {
-                if (batch.some((st) => /^\s*INSERT\s+INTO\s+passes\b/i.test(sqlOf.get(st) ?? ''))) {
+                if (batch.some((st) => (sqlOf.get(st) ?? '').includes(RACE_PASS_INSERT))) {
                   inserts += 1;
                   fetchedAtInsert = requests.length;
                   await run(db, 'UPDATE connections SET mode = ? WHERE id = ?', [
