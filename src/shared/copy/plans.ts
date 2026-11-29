@@ -82,6 +82,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'passes.beacons', label: 'Beacon alerts', kind: 'flag' },
       { key: 'templates', label: 'Templates', kind: 'limit' },
       { key: 'templates.uploads', label: 'Template uploads', kind: 'flag' },
+      { key: 'bundles', label: 'Pass bundles', kind: 'flag' },
     ],
   },
   {
@@ -124,7 +125,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
   },
   {
     group: 'Identity',
-    rows: [{ key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'flag' }],
+    rows: [{ key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' }],
   },
   { group: 'Branding', rows: [{ key: 'brand.mark', label: 'PassBook footer', kind: 'footer' }] },
 ];

@@ -25,4 +25,20 @@ describe('api.ipAllow', () => {
     });
     expect(await refusedBy(await create(session, keyBody(org.id)))).toBeNull();
   });
+
+  it('lets a key that holds a list mint a child after a downgrade, and refuses a new list on a child', async () => {
+    await setLimit(h.env.DB, org.id, 'api.ipAllow', 1);
+    const parent = (await (
+      await create(session, { ...withIps(), scopes: ['api-keys:write', 'passes:read'] })
+    ).json()) as { secret: string };
+    await setLimit(h.env.DB, org.id, 'api.ipAllow', 0);
+    const mint = (body: object) =>
+      h.call('/api/v1/api-keys', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${parent.secret}`, 'cf-connecting-ip': '198.51.100.7' },
+        json: { orgId: org.id, name: 'Child', scopes: ['passes:read'], ...body },
+      });
+    expect(await refusedBy(await mint({}))).toBeNull();
+    expect(await refusedBy(await mint({ ipAllow: ['198.51.100.8/32'] }))).toBeNull();
+  });
 });

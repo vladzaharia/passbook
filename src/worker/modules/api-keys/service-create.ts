@@ -165,7 +165,7 @@ async function childInput(
   ctx: ServiceContext,
   authority: Extract<ApiKeyAuthority, { kind: 'api_key' }>,
   input: z.infer<typeof CreateApiKeySchema>,
-): Promise<z.infer<typeof CreateApiKeySchema>> {
+): Promise<{ input: z.infer<typeof CreateApiKeySchema>; parentHasIps: boolean }> {
   const parent = await getKey(ctx.env.DB, authority.keyId, authority.orgId);
   if (
     !parent ||
@@ -194,7 +194,10 @@ async function childInput(
       .map((r) => r.value) as Resources['passStyles'],
   };
   const child = attenuate(parent, held, input);
-  return { ...input, ...child, mode: parent.mode } as z.infer<typeof CreateApiKeySchema>;
+  return {
+    input: { ...input, ...child, mode: parent.mode } as z.infer<typeof CreateApiKeySchema>,
+    parentHasIps: Boolean(parent.ip_allow && JSON.parse(parent.ip_allow).length > 0),
+  };
 }
 
 export async function createApiKey(
@@ -228,7 +231,8 @@ export async function createApiKey(
       'A key cannot hold scopes beyond your own access.',
       'API_KEY_SCOPE_EXCEEDS_CREATOR',
     );
-  const input = authority.kind === 'api_key' ? await childInput(ctx, authority, given) : given;
+  const child = authority.kind === 'api_key' ? await childInput(ctx, authority, given) : null;
+  const input = child ? child.input : given;
   const scans = input.scopes.includes('scans:write');
   const terminalIds = [...new Set(input.terminalIds ?? [])];
   const templateIds = [...new Set(input.templateIds ?? [])];
@@ -237,7 +241,9 @@ export async function createApiKey(
   if (scans && orgId === null)
     throw new ValidationError('A platform key cannot scan.', [], 'API_KEY_SCAN_ORG_REQUIRED');
   const ipAllow = checkKindRules(kind, input, now);
-  if (ipAllow.length > 0 && orgId !== null) await assertIpAllowEntitled(ctx, orgId);
+  // A child of a key that already holds a list inherits or narrows it: nothing new is granted.
+  if (ipAllow.length > 0 && orgId !== null && !child?.parentHasIps)
+    await assertIpAllowEntitled(ctx, orgId);
   if (scans !== terminalIds.length > 0)
     throw new ValidationError(
       scans ? 'Pick at least one terminal.' : 'Terminals need the scan scope.',

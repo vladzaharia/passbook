@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { deviceToken } from '../../../../test/helpers/index.ts';
 import { PassDevicesSchema } from '../../../shared/contracts/events.ts';
 import { createApp } from '../../app.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { ALL_TYPES, feedOf, seedEndpoint } from '../webhooks/webhooks-test-fixtures.ts';
-import { recordPassEvent } from './record.ts';
+import { hashDevice, recordPassEvent } from './record.ts';
 import { type EventAuth, eventAuth, eventStores } from './test-auth-fixtures.ts';
 
 let kit: Kit;
@@ -30,14 +31,28 @@ describe.each(['google', 'samsung'])('wallet.saved from %s', (provider) => {
     expect((await feedOf(kit.env.DB, pass.id)).map((r) => r.type)).toEqual(['pass.issued']);
   });
 
-  it('leaves the Apple device list empty', async () => {
+  it('leaves an Apple device row unchanged', async () => {
     const pass = await kit.pass();
+    const device = `${provider}-device`;
+    const registered = await app.request(
+      `https://wallet.test/wallet/v1/devices/${device}/registrations/pass.im.plrs.wallet/${pass.serial}`,
+      {
+        method: 'POST',
+        headers: {
+          authorization: `ApplePass ${deviceToken(pass)}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ pushToken: 'a'.repeat(64) }),
+      },
+      kit.env,
+    );
+    expect(registered.status).toBe(201);
     await recordPassEvent(kit.ctx, {
       orgId: pass.orgId,
       passId: pass.id,
       mode: pass.mode,
       kind: 'wallet.saved',
-      device: `${provider}-device`,
+      device,
       data: { provider },
     });
     const res = await app.request(
@@ -45,6 +60,8 @@ describe.each(['google', 'samsung'])('wallet.saved from %s', (provider) => {
       { headers: credentials.member.session.headers },
       kit.env,
     );
-    expect(PassDevicesSchema.parse(await res.json()).devices).toEqual([]);
+    expect(PassDevicesSchema.parse(await res.json()).devices).toMatchObject([
+      { device: await hashDevice(device), status: 'current', lastFetch: null, lastPush: null },
+    ]);
   });
 });

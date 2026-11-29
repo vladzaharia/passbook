@@ -25,6 +25,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'passes.beacons',
       'templates',
       'templates.uploads',
+      'bundles',
       'templates.stylesBlocked',
       'join.perDay',
       'messages.perDay',

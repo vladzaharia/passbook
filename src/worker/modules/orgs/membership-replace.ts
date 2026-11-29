@@ -43,6 +43,7 @@ export async function resendOrgInvitation(
   keyRoleGuard(actor, storedRoles(old.roles));
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: old.email }, true);
   const roles = parseRoles(old.roles);
+  await assertRolesEntitled(ctx, orgId, roles);
   const token = ctx.ids.token(32);
   const row = {
     id: ctx.ids.id(),

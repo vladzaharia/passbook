@@ -11,7 +11,7 @@ import {
 import { run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { createSessionStore } from '../auth/sessions.ts';
-import { changeOrgMemberRoles } from './membership-replace.ts';
+import { changeOrgMemberRoles, resendOrgInvitation } from './membership-replace.ts';
 import { inviteOrgMember } from './membership-service.ts';
 
 async function addMember(f: ReturnType<typeof fixtures>, orgId: string, roles: string[]) {
@@ -84,5 +84,17 @@ describe('roles.advanced', () => {
     expect(kept.roles).toEqual(['template_author']);
     const down = await changeOrgMemberRoles(t.ctx, t.auth, t.org.id, m.membership, ['read_only']);
     expect(down.roles).toEqual(['read_only']);
+  });
+
+  it('refuses to resend an advanced-role invitation below the plan', async () => {
+    const t = await setup();
+    const sent = await inviteOrgMember(t.ctx, t.auth, t.org.id, {
+      email: `r-${t.f.ids.token(8).toLowerCase()}@example.com`,
+      roles: ['template_author'],
+    });
+    await setLimit(t.f.env.DB, t.org.id, 'roles.advanced', 0);
+    expect(
+      await refusedWhen(() => resendOrgInvitation(t.ctx, t.auth, t.org.id, sent.id)),
+    ).toMatchObject({ code: 'FEATURE_NOT_INCLUDED', feature: 'roles.advanced' });
   });
 });
