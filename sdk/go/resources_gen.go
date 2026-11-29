@@ -127,6 +127,25 @@ func (r *ApiKeysResource) RotateCurrent(ctx context.Context, body *ApiKeysRotate
 	return &out, nil
 }
 
+type AssistantResource struct {
+	c *core
+}
+
+func newAssistantResource(c *core) *AssistantResource {
+	return &AssistantResource{
+		c: c,
+	}
+}
+
+// RetrieveStatus Whether the pass assistant is available to the organization, and its credits `GET /api/v1/assistant/status`
+func (r *AssistantResource) RetrieveStatus(ctx context.Context, opts ...RequestOption) (*AssistantRetrieveStatusResult, error) {
+	var out AssistantRetrieveStatusResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/assistant/status"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type AuditEntriesResource struct {
 	c *core
 }
@@ -4471,6 +4490,7 @@ func (r *WebhookEndpointsResource) Update(ctx context.Context, id string, body *
 // Resources are every resource, named as in docs/api/sdk-names.json.
 type Resources struct {
 	APIKeys              *ApiKeysResource
+	Assistant            *AssistantResource
 	AuditEntries         *AuditEntriesResource
 	Platform             *PlatformResource
 	Brand                *BrandResource
@@ -4516,6 +4536,7 @@ type Resources struct {
 func newResources(c *core) Resources {
 	return Resources{
 		APIKeys:              newApiKeysResource(c),
+		Assistant:            newAssistantResource(c),
 		AuditEntries:         newAuditEntriesResource(c),
 		Platform:             newPlatformResource(c),
 		Brand:                newBrandResource(c),

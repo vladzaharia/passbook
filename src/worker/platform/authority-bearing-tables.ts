@@ -70,6 +70,12 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_bulk_locks',
   'pass_views',
   'operations',
+  // Usage metering (0250, 0251): written by the periods job, never by a grant.
+  'pass_live_spans',
+  'pass_usage',
+  'usage_daily',
+  'usage_day_bounds',
+  'usage_periods',
 ]);
 export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'broadcasts',

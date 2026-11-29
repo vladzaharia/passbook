@@ -24,8 +24,9 @@ export const PASS_EMAIL_MOOD: EmailMood = 'happy';
  * shadow sit in the card's first row, over the foil. The feet reach past the art's box (it draws
  * with overflow visible), so the legs slice runs below it.
  *
- * Two tiers (motion-and-expression.md, The buddy): L in the sign-in email, PassBook's own band; M
- * in the pass email, where the org's mark and name lead and need the room at 390 px. `face`: the
+ * Two tiers (motion-and-expression.md, The buddy): every email draws the buddy in the 96 px M box.
+ * M art exists for the happy mood (sign-in link, pass); the curious mood (confirm email, org and
+ * admin notices) draws the L art scaled to that box (4/3 smaller). `face`: the
  * face's centre above the card, where the band's name lines up. `clear`: the transparent columns
  * right of the pocket's ink. `moods`: the ones its email uses.
  */

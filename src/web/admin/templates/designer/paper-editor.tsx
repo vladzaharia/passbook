@@ -12,6 +12,7 @@ import {
 import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
 import { PRINT_SIZE_COPY } from '@/shared/copy/print-sizes.ts';
+import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import {
   Button,
   Callout,
@@ -22,7 +23,6 @@ import {
   Select,
   SwitchRow,
 } from '../../../ui/index.ts';
-import type { PaperPatch } from './ops-paper.ts';
 
 const BARCODES = [
   { value: 'qr', label: 'QR' },

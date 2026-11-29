@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyOp } from './apply.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { ownParts, setBrandPart } from '@/shared/designer-ops/apply-brand.ts';
 import { sampleDoc } from './fixtures.ts';
-import { ownParts, setBrandPart } from './ops-brand.ts';
 
 describe('brand block ops', () => {
   it('a template starts following the organization, with no block', () => {

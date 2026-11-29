@@ -62,6 +62,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
     title: 'Brand and identity',
     keys: ['brand.mark', 'domains', 'identity.own', 'identity.managed'],
   },
+  { title: 'Pass assistant', keys: ['ai.credits'] },
 ];
 
 /** How a value reads: On and Off, a level's name, a count or No limit, a list's entries. */

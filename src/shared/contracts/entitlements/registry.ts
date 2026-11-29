@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AREA_ACCOUNT } from './area-account.ts';
+import { AREA_AI } from './area-ai.ts';
 import { AREA_API } from './area-api.ts';
 import { AREA_AUDIT } from './area-audit.ts';
 import { AREA_BRAND } from './area-brand.ts';
@@ -36,6 +37,7 @@ export const ENTITLEMENTS = {
   ...AREA_IDENTITY,
   ...AREA_BUNDLES,
   ...AREA_CONNECTIONS,
+  ...AREA_AI,
 } as const satisfies Record<string, EntitlementDef>;
 
 export type EntitlementKey = keyof typeof ENTITLEMENTS;

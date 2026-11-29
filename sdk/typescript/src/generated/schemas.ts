@@ -247,6 +247,18 @@ export type ApiKeysRotateParams = {
   overlapHours?: number;
 };
 
+export type AssistantRetrieveStatusResponse = {
+  available: boolean;
+  reason: "no_key" | "platform_off" | "org_off" | null;
+  credits: {
+    used: number;
+    limit: number | null;
+    resetsAt: number;
+    timeZone: string;
+  };
+  paused: boolean;
+};
+
 export type AuditEntriesListResponse = {
   items: Array<{
     id: number;
@@ -2212,10 +2224,14 @@ export type CreatedScanningDevice = {
     direction?: "in" | "out" | "both";
     lookup?: boolean;
     showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
   settings: ScannerSettings;
   capabilities: ScanDeviceCapabilities;
+  nfcReader?: NfcReaderSettings;
+  nfcReaderStatus?: NfcReaderStatus;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -4167,6 +4183,29 @@ export type NfcKeysetsRotateResponse = {
   }>;
 };
 
+export type NfcReaderSettings = {
+  use: boolean;
+  model: "any" | "acr1555u" | "acr1552u";
+  connection: "auto" | "usb" | "bluetooth" | "keyboard";
+};
+
+export type NfcReaderStatus = {
+  state: "none" | "ready" | "connecting" | "disconnected" | "standby" | "error" | "keyboard";
+  model: "acr1555u" | "acr1552u" | "ccid" | null;
+  transport: "usb" | "bluetooth" | "web-bluetooth" | "keyboard" | null;
+  pinned: boolean;
+  pinnedBy: "device" | "staffMenu";
+  label: string | null;
+  firmware: string | null;
+  battery: {
+    percent: number | null;
+    low: boolean;
+    charging: boolean | null;
+  } | null;
+  code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+  reportedAt: number;
+} | null;
+
 export type NfcTagTypesArchiveParams = {
   version: number;
 };
@@ -5035,7 +5074,7 @@ export type OrgsEntitlementsRetrieveResponse = {
   preset: string | null;
   label: string | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     source: "preset" | "override";
   }>;
@@ -5047,7 +5086,7 @@ export type OrgsPlanRetrieveResponse = {
   preset: string | null;
   label: string | null;
   limits: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors" | "ai.credits";
     limit: number | null;
     used: number | null;
   }>;
@@ -8595,7 +8634,7 @@ export type PlatformOrgsEntitlementsRetrieveResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -8627,7 +8666,7 @@ export type PlatformOrgsEntitlementsUpdateResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -10843,12 +10882,27 @@ export type ScanDeviceCapabilities = {
     };
   };
   hardware?: Array<{
-    kind: "camera" | "barcode" | "nfc" | "keyboard" | "usb" | "hid" | "serial" | "bluetooth" | "display";
+    kind: "camera" | "barcode" | "nfc" | "nfc-reader" | "keyboard" | "usb" | "hid" | "serial" | "bluetooth" | "display";
     count: number;
     builtIn: boolean;
     connected: boolean | null;
     state: "ready" | "active" | "off" | "needs-permission" | "unavailable" | "error";
   }>;
+  nfcReader?: {
+    state: "none" | "ready" | "connecting" | "disconnected" | "standby" | "error" | "keyboard";
+    model: "acr1555u" | "acr1552u" | "ccid" | null;
+    transport: "usb" | "bluetooth" | "web-bluetooth" | "keyboard" | null;
+    pinned: boolean;
+    pinnedBy: "device" | "staffMenu";
+    label: string | null;
+    firmware: string | null;
+    battery: {
+      percent: number | null;
+      low: boolean;
+      charging: boolean | null;
+    } | null;
+    code: "READER_NOT_FOUND" | "READER_PERMISSION" | "READER_BT_OFF" | "READER_DISCONNECTED" | "READER_NOT_PAIRED" | "READER_AUTH_MODE" | "READER_LOCKED" | "READER_UNSUPPORTED" | "READER_UNENCRYPTED" | "READER_BUSY" | "APDU_REFUSED" | "CARD_LOST" | null;
+  };
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
   preferred: "phone" | "operator";
@@ -11590,6 +11644,8 @@ export type ScanSetupAnswer = {
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
       };
+      appearance?: "system" | "light" | "dark";
+      monitorAudience?: "public" | "staff";
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -11608,6 +11664,8 @@ export type ScanSetupAnswer = {
         direction?: "in" | "out" | "both";
         lookup?: boolean;
         showPhoto?: boolean;
+        monitorAudience?: "public" | "staff";
+        appearance?: "system" | "light" | "dark";
         follows?: Array<string>;
       };
       role: "scan" | "customer" | "monitor";
@@ -11690,6 +11748,8 @@ export type ScanSetupsCreateParams = {
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
     };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
   };
   timeZone: string;
   watch?: {
@@ -11883,6 +11943,8 @@ export type ScanSetupsUpdateParams = {
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
     };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -12068,9 +12130,13 @@ export type ScanWorkspace = {
       direction?: "in" | "out" | "both";
       lookup?: boolean;
       showPhoto?: boolean;
+      monitorAudience?: "public" | "staff";
+      appearance?: "system" | "light" | "dark";
     };
     settings: ScannerSettings;
     capabilities: ScanDeviceCapabilities;
+    nfcReader?: NfcReaderSettings;
+    nfcReaderStatus?: NfcReaderStatus;
     reportedAt: number | null;
     paired: boolean;
     online: boolean;
@@ -12365,6 +12431,8 @@ export type ScannerSettings = {
     types?: Array<string | "standard">;
     confirmBasic?: "none" | "staff" | "manager";
   };
+  appearance?: "system" | "light" | "dark";
+  monitorAudience?: "public" | "staff";
 };
 
 export type ScannersCreateParams = {
@@ -12409,6 +12477,8 @@ export type ScannersCreateParams = {
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
     };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
   };
   timeZone: string;
 };
@@ -12487,6 +12557,8 @@ export type ScannersUpdateParams = {
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
     };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
   };
 };
 
@@ -12508,10 +12580,14 @@ export type ScanningDevice = {
     direction?: "in" | "out" | "both";
     lookup?: boolean;
     showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
   settings: ScannerSettings;
   capabilities: ScanDeviceCapabilities;
+  nfcReader?: NfcReaderSettings;
+  nfcReaderStatus?: NfcReaderStatus;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -12571,6 +12647,8 @@ export type ScanningSession = {
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
     };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -12657,6 +12735,8 @@ export type ScanningSessionDetail = {
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
     };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -12757,6 +12837,8 @@ export type ScanningSessionsCreateParams = {
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
     };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -12793,6 +12875,8 @@ export type ScanningSessionsDevicesCreateParams = {
     direction?: "in" | "out" | "both";
     lookup?: boolean;
     showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
 };
@@ -12811,6 +12895,8 @@ export type ScanningSessionsDevicesUpdateParams = {
     direction?: "in" | "out" | "both";
     lookup?: boolean;
     showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
   revision?: number;
@@ -12933,6 +13019,8 @@ export type ScanningSessionsSetupParams = {
         types?: Array<string | "standard">;
         confirmBasic?: "none" | "staff" | "manager";
       };
+      appearance?: "system" | "light" | "dark";
+      monitorAudience?: "public" | "staff";
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -12988,6 +13076,8 @@ export type ScanningSessionsUpdateParams = {
       types?: Array<string | "standard">;
       confirmBasic?: "none" | "staff" | "manager";
     };
+    appearance?: "system" | "light" | "dark";
+    monitorAudience?: "public" | "staff";
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14284,7 +14374,7 @@ export type TerminalActParams = {
         type: "U" | "T";
         value: string;
       };
-      source: "native" | "webnfc";
+      source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
@@ -14334,7 +14424,7 @@ export type TerminalResolveParams = {
         type: "U" | "T";
         value: string;
       };
-      source: "native" | "webnfc";
+      source: "native" | "webnfc" | "reader" | "keyboard";
     };
     method: "nfc";
     passId?: string;
@@ -14380,7 +14470,7 @@ export type TerminalSignOutEverywhereParams = {
       type: "U" | "T";
       value: string;
     };
-    source: "native" | "webnfc";
+    source: "native" | "webnfc" | "reader" | "keyboard";
   };
   tag?: "returned" | "not_returned" | "none";
 };

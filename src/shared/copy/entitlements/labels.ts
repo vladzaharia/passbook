@@ -1,5 +1,6 @@
 import type { EntitlementKey } from '../../contracts/entitlements.ts';
 import { LABEL_ACCOUNT } from './area-account.ts';
+import { LABEL_AI } from './area-ai.ts';
 import { LABEL_API, LEVEL_LABEL_API } from './area-api.ts';
 import { LABEL_AUDIT } from './area-audit.ts';
 import { LABEL_BRAND, LEVEL_LABEL_BRAND } from './area-brand.ts';
@@ -29,6 +30,7 @@ export const ENTITLEMENT_LABEL: Record<EntitlementKey, string> = {
   ...LABEL_IDENTITY,
   ...LABEL_BUNDLES,
   ...LABEL_CONNECTIONS,
+  ...LABEL_AI,
 };
 
 /** Level values by key; every level of the registry has a label. */

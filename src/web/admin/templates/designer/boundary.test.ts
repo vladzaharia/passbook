@@ -40,7 +40,7 @@ const core = sources(ROOT).filter((file) => !file.startsWith(`${HOST_DIR}/`));
 
 describe('designer core boundary', () => {
   it('has a core to check', () => {
-    expect(core.length).toBeGreaterThan(150);
+    expect(core.length).toBeGreaterThan(120);
   });
 
   it('reaches admin scope, the router and the session client only through the admin host', () => {

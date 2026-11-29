@@ -1,8 +1,8 @@
 import { z } from 'zod';
+import { ART_SLOTS, type ArtSlot } from '@/shared/designer-ops/apply-stamps.ts';
+import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { toBase64 } from '@/shared/designer-ops/images.ts';
 import type { DesignerHost } from './host.tsx';
-import { toBase64 } from './images.ts';
-import type { DraftAsset } from './model.ts';
-import { ART_SLOTS, type ArtSlot } from './stamps.ts';
 
 const STAMP_CARD = encodeURIComponent('baked:starter-stamp-card');
 const Active = z.object({ activeVersion: z.string().nullable() });

@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { PASS_STYLES } from '@/passkit/types.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import {
+  type DesignDoc,
+  fieldsOf,
+  hasBothFaces,
+  keyOf,
+  legacyStyleOf,
+} from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { resolveStyles } from '../../../../passkit/schema/validate-top.ts';
-import { applyOp, type Op } from './apply.ts';
 import { sampleDoc } from './fixtures.ts';
-import { type DesignDoc, fieldsOf, hasBothFaces, keyOf, legacyStyleOf } from './model.ts';
 
 const run = (doc: DesignDoc, ...ops: Op[]) => ops.reduce(applyOp, doc);
 const codes = (doc: DesignDoc): string[] => {

@@ -1,7 +1,7 @@
 import { currencyOf, isCurrencyInput } from '@/passkit/template/scan-actions.ts';
 import type { ScanAction } from '@/passkit/types.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 import { minorDigits } from '@/shared/money.ts';
-import { type DesignDoc, isRecord } from '../../model.ts';
 
 /** The currency's minor digits when the action moves a money input, else null. */
 export function moneyDigits(doc: DesignDoc, action: ScanAction): number | null {

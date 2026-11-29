@@ -1,0 +1,1082 @@
+{
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "meta"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "style"
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "generic",
+            "posterGeneric",
+            "storeCard",
+            "coupon",
+            "eventTicket",
+            "boardingPass"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "style"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "display"
+        },
+        "part": {
+          "type": "string",
+          "enum": [
+            "title",
+            "subtitle"
+          ]
+        },
+        "expr": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "part",
+        "expr"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "barcode"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "format": {
+              "type": "string"
+            },
+            "message": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "altText": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "staticMessage": {
+              "type": "string"
+            },
+            "staticAlt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "enabled",
+            "format",
+            "message",
+            "altText",
+            "staticMessage",
+            "staticAlt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "image"
+        },
+        "slot": {
+          "type": "string"
+        },
+        "asset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema1"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slot",
+        "asset"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "brand"
+        },
+        "part": {
+          "type": "string",
+          "enum": [
+            "colors",
+            "logo",
+            "icon"
+          ]
+        },
+        "own": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op",
+        "part",
+        "own"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-add"
+        },
+        "group": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "key": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "group"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-remove"
+        },
+        "key": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "key"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-move"
+        },
+        "key": {
+          "type": "string"
+        },
+        "group": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "index": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "key",
+        "group",
+        "index"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-nudge"
+        },
+        "key": {
+          "type": "string"
+        },
+        "delta": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": -1
+            },
+            {
+              "type": "number",
+              "const": 1
+            }
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "key",
+        "delta"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-set"
+        },
+        "key": {
+          "type": "string"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "textAlignment": {
+              "type": "string",
+              "enum": [
+                "PKTextAlignmentLeft",
+                "PKTextAlignmentCenter",
+                "PKTextAlignmentRight"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      "required": [
+        "op",
+        "key",
+        "patch"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-value"
+        },
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "key",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-key"
+        },
+        "key": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "key",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-source"
+        },
+        "key": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "optional": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op",
+        "key",
+        "source",
+        "optional"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "field-link"
+        },
+        "key": {
+          "type": "string"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "optional": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op",
+        "key",
+        "on",
+        "optional"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "input-add"
+        },
+        "spec": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "label": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "type": {
+              "$ref": "#/$defs/__schema5"
+            },
+            "required": {
+              "$ref": "#/$defs/__schema6"
+            },
+            "default": {
+              "$ref": "#/$defs/__schema7"
+            },
+            "sample": {
+              "$ref": "#/$defs/__schema8"
+            },
+            "options": {
+              "$ref": "#/$defs/__schema9"
+            }
+          },
+          "required": [
+            "name",
+            "label",
+            "type",
+            "required",
+            "default",
+            "sample"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "spec"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "input-set"
+        },
+        "name": {
+          "type": "string"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "label": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "type": {
+              "$ref": "#/$defs/__schema5"
+            },
+            "required": {
+              "$ref": "#/$defs/__schema6"
+            },
+            "default": {
+              "$ref": "#/$defs/__schema7"
+            },
+            "sample": {
+              "$ref": "#/$defs/__schema8"
+            },
+            "options": {
+              "$ref": "#/$defs/__schema9"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "patch"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "input-remove"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "input-move"
+        },
+        "name": {
+          "type": "string"
+        },
+        "to": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "name",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "stamps-add"
+        },
+        "art": {
+          "type": "object",
+          "properties": {
+            "filled": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "empty": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "reward": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "rewardEarned": {
+              "$ref": "#/$defs/__schema1"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      "required": [
+        "op",
+        "art"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "stamps-goal"
+        },
+        "goal": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "op",
+        "goal"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "stamps-set"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "tilt": {
+              "type": "boolean"
+            },
+            "keepReady": {
+              "type": "boolean"
+            },
+            "maximum": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      "required": [
+        "op",
+        "patch"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "stamps-art"
+        },
+        "slot": {
+          "type": "string",
+          "enum": [
+            "filled",
+            "empty",
+            "reward",
+            "rewardEarned"
+          ]
+        },
+        "asset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema1"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "slot",
+        "asset"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "stamps-input"
+        },
+        "input": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "counter-add"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "counter-set"
+        },
+        "id": {
+          "type": "string"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "size": {
+              "type": "number"
+            },
+            "input": {
+              "type": "string"
+            },
+            "tilt": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "patch"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "counter-remove"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "counter-scan"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "use",
+            "refill"
+          ]
+        },
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "kind",
+        "on"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "scan-enable"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "scan-action-add"
+        },
+        "kind": {
+          "$ref": "#/$defs/__schema10"
+        }
+      },
+      "required": [
+        "op",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "scan-action-set"
+        },
+        "id": {
+          "type": "string"
+        },
+        "patch": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "check_in",
+                "add",
+                "take",
+                "set",
+                "use_up"
+              ]
+            },
+            "input": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "repeat": {
+              "type": "string",
+              "enum": [
+                "once",
+                "daily",
+                "cooldown",
+                "always"
+              ]
+            },
+            "confirm": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "patch"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "scan-action-kind"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/__schema10"
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "scan-action-remove"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "scan-action-move"
+        },
+        "id": {
+          "type": "string"
+        },
+        "to": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "id",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "wallets-omit"
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "google",
+            "samsung"
+          ]
+        },
+        "entry": {
+          "type": "string"
+        },
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "entry",
+        "on"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "static"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "input"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "expr"
+            },
+            "expr": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "expr"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "scanCode"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema1": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "__schema2": {
+      "type": "string",
+      "enum": [
+        "headerFields",
+        "primaryFields",
+        "secondaryFields",
+        "auxiliaryFields",
+        "additionalInfoFields",
+        "footerFields",
+        "backFields"
+      ]
+    },
+    "__schema3": {
+      "type": "string"
+    },
+    "__schema4": {
+      "type": "string"
+    },
+    "__schema5": {
+      "type": "string",
+      "enum": [
+        "text",
+        "textarea",
+        "number",
+        "boolean",
+        "datetime",
+        "email",
+        "url",
+        "choice",
+        "list"
+      ]
+    },
+    "__schema6": {
+      "type": "boolean"
+    },
+    "__schema7": {
+      "type": "string"
+    },
+    "__schema8": {
+      "type": "string"
+    },
+    "__schema9": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema10": {
+      "type": "string",
+      "enum": [
+        "check_in",
+        "add",
+        "take",
+        "set",
+        "use_up"
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { MoreHorizontal } from 'lucide-react';
 import type { FidelityReportDto } from '@/shared/contracts/wallet-fidelity.ts';
 import { capabilityLabel, WALLETS_COPY } from '@/shared/copy/wallets.ts';
+import type { GroupId } from '@/shared/designer-ops/doc.ts';
 import { ACTION_ICON as I } from '../../../../lib/action-icons.ts';
 import { removeWithTransition } from '../../../../lib/motion.ts';
 import {
@@ -10,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
-import type { GroupId } from '../model.ts';
 import { selectionFor } from './blocked-fixes.ts';
 import type { WalletEnv } from './wallets-env.ts';
 import { targetBlock } from './wallets-env.ts';

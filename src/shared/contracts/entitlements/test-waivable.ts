@@ -79,6 +79,8 @@ export const NOT_TEST_WAIVABLE: readonly string[] = [
   'account.orgs',
   'account.orgApi',
   'account.staging',
+  // org-wide; spends real money in Test
+  'ai.credits',
 ];
 
 const WAIVABLE = new Set(TEST_WAIVABLE);

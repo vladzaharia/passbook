@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import type { ScanAction } from '@/passkit/types.ts';
+import type { ActionPatch } from '@/shared/designer-ops/apply-scan-actions.ts';
 import { digitsMessage } from '@/shared/money.ts';
 import { SegmentedControl } from '../../../../../ui/index.ts';
 import { useDesigner } from '../../context.tsx';
 import { ListEdit, MoneyEdit, NumEdit, parseAmount } from './fields.tsx';
-import type { ActionPatch } from './ops.ts';
 
 type Staff = { max: number; presets?: number[]; default?: number };
 const DEFAULT_MAX = 10;

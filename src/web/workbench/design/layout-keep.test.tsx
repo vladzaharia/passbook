@@ -10,6 +10,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WB_DESIGN } from '@/shared/copy/workbench-design.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { templateDetail } from '../../admin/passes/test-fixtures.ts';
 import { Designer } from '../../admin/templates/designer/designer.tsx';
 import { DesignerHostProvider } from '../../admin/templates/designer/host.tsx';
@@ -17,7 +18,6 @@ import {
   useWorkbenchDesignerHost,
   type WorkbenchClient,
 } from '../../admin/templates/designer/hosts.tsx';
-import type { DesignDoc } from '../../admin/templates/designer/model.ts';
 import { forgetStageMemory } from '../../admin/templates/designer/scan/scan-stage-memory.ts';
 import type { Template } from '../../admin/templates/versions.ts';
 import { ApiError } from '../../lib/errors.ts';
