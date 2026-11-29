@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { callCost, MAX_TOKENS, maxTokensFor, PRICES, priceOf, worstCase } from './pricing.ts';
+import {
+  callCost,
+  HIGHEST,
+  MAX_HOPS,
+  MAX_TOKENS,
+  maxTokensFor,
+  PRICES,
+  priceOf,
+  worstCase,
+} from './pricing.ts';
 
 describe('pricing', () => {
   it('prices Sonnet 5.5 per MTok: 2.00 in, 2.50 cache write, 0.10 cache read, 10.00 out', () => {
@@ -57,25 +66,58 @@ describe('pricing', () => {
   });
 });
 
+describe('iterations', () => {
+  it('sums every attempt by its own model, a declined hop included', () => {
+    const usage = {
+      input_tokens: 1,
+      output_tokens: 1,
+      iterations: [
+        { model: 'claude-sonnet-5-5', input_tokens: 1000, output_tokens: 500 },
+        { model: 'claude-opus-5-5', input_tokens: 1000, output_tokens: 500 },
+      ],
+    };
+    const sonnet = callCost('claude-sonnet-5-5', { input_tokens: 1000, output_tokens: 500 });
+    const opus = callCost('claude-opus-5-5', { input_tokens: 1000, output_tokens: 500 });
+    expect(callCost('claude-opus-5-5', usage)).toBe(sonnet + opus);
+  });
+
+  it('prices an iteration with no model by the answering model, and falls back to top-level usage', () => {
+    const flat = { input_tokens: 1000, output_tokens: 500 };
+    expect(callCost('claude-opus-5-5', { iterations: [flat] })).toBe(
+      callCost('claude-opus-5-5', flat),
+    );
+    expect(callCost('claude-opus-5-5', { ...flat, iterations: [] })).toBe(
+      callCost('claude-opus-5-5', flat),
+    );
+  });
+});
+
 describe('worst case and max_tokens', () => {
-  it('worst case is est_input * 2.50 + max_tokens * 10.00', () => {
-    expect(worstCase(10_000, 8000)).toBe(25_000 + 80_000);
+  const hops = MAX_HOPS;
+  const perHop = (est: number, max: number) =>
+    (est * HIGHEST.cacheWrite + max * HIGHEST.output) / 100;
+
+  it('worst case prices every hop at the highest known rate', () => {
+    expect(worstCase(10_000, 8000)).toBe(hops * perHop(10_000, 8000));
+    expect(worstCase(10_000, 8000)).toBeGreaterThan(
+      callCost('claude-sonnet-5-5', { cache_creation_input_tokens: 10_000, output_tokens: 8000 }),
+    );
   });
 
   it('keeps 8,000 when the reservation is ample', () => {
-    expect(maxTokensFor(400_000, 10_000)).toBe(MAX_TOKENS);
+    expect(maxTokensFor(1_000_000, 10_000)).toBe(MAX_TOKENS);
   });
 
   it('lowers max_tokens so the worst case fits the remaining reservation', () => {
-    const tokens = maxTokensFor(60_000, 10_000);
-    expect(tokens).toBe(3500);
-    expect(worstCase(10_000, tokens as number)).toBeLessThanOrEqual(60_000);
-    expect(worstCase(10_000, (tokens as number) + 1)).toBeGreaterThan(60_000);
+    const tokens = maxTokensFor(500_000, 10_000);
+    expect(tokens).toBe(4166);
+    expect(worstCase(10_000, tokens as number)).toBeLessThanOrEqual(500_000);
+    expect(worstCase(10_000, (tokens as number) + 1)).toBeGreaterThan(500_000);
   });
 
   it('stops (null) when fewer than 1,500 tokens fit, and allows exactly 1,500', () => {
-    expect(maxTokensFor(39_999, 10_000)).toBeNull();
-    expect(maxTokensFor(40_000, 10_000)).toBe(1500);
+    expect(maxTokensFor(299_999, 10_000)).toBeNull();
+    expect(maxTokensFor(300_000, 10_000)).toBe(1500);
     expect(maxTokensFor(0, 0)).toBeNull();
     expect(maxTokensFor(10_000, 100_000)).toBeNull();
   });

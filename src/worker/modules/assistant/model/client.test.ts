@@ -38,6 +38,22 @@ afterEach(() => {
 });
 
 describe('model client', () => {
+  it('reports every attempt, the failed ones with their status', async () => {
+    fetchMock
+      .mockResolvedValueOnce(failure(529, 'overloaded_error'))
+      .mockResolvedValueOnce(reply(200, ok));
+    const seen: unknown[] = [];
+    const c = createModelClient(
+      { ANTHROPIC_API_KEY: 'test-key-not-real' },
+      { sleep, onAttempt: (a) => seen.push({ n: a.n, status: a.status, got: a.message !== null }) },
+    );
+    await c.create(params);
+    expect(seen).toEqual([
+      { n: 1, status: 529, got: false },
+      { n: 2, status: 200, got: true },
+    ]);
+  });
+
   it('posts the request to the beta messages endpoint with the fallback beta', async () => {
     fetchMock.mockResolvedValueOnce(reply(200, ok));
     const message = await client().create(params);

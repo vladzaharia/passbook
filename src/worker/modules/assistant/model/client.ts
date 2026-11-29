@@ -16,6 +16,8 @@ export interface ModelClientOptions {
   /** Injected so tests do not wait. */
   sleep?: (ms: number) => Promise<void>;
   log?: Pick<Logger, 'warn'>;
+  /** Called after every attempt, success or failure, so the caller can record each one it paid for. */
+  onAttempt?: (attempt: { n: number; status: number | null; message: Message | null }) => void;
 }
 
 const defaultSleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -43,8 +45,15 @@ export function createModelClient(
     async create(params) {
       for (let attempt = 0; ; attempt++) {
         try {
-          return await sdk.beta.messages.create(params);
+          const message = await sdk.beta.messages.create(params);
+          options.onAttempt?.({ n: attempt + 1, status: 200, message });
+          return message;
         } catch (error) {
+          options.onAttempt?.({
+            n: attempt + 1,
+            status: error instanceof APIError ? (error.status ?? null) : null,
+            message: null,
+          });
           const delay = RETRY_DELAYS_MS[attempt];
           if (delay === undefined || !retryable(error)) throw error;
           options.log?.warn('ai.model.retry', {

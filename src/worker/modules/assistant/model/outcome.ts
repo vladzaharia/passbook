@@ -34,7 +34,11 @@ export function classify(message: Response, opts: { continued: boolean }): Outco
   if (message.stop_reason === 'max_tokens') {
     return opts.continued ? { kind: 'truncated' } : { kind: 'continue' };
   }
-  const calls = message.content.flatMap((b) =>
+  // Output before the last `fallback` block came from a model that declined: its tool calls are void.
+  const served = message.content.slice(
+    message.content.findLastIndex((b) => b.type === 'fallback') + 1,
+  );
+  const calls = served.flatMap((b) =>
     b.type === 'tool_use' ? [{ id: b.id, name: b.name, input: b.input }] : [],
   );
   if (calls.length > 0) return { kind: 'tools', calls };
