@@ -1,11 +1,11 @@
 import type { IdentityRunDto } from '../../../shared/contracts/identities.ts';
 import type { Actor } from '../../platform/context.ts';
-import { requireEntitled } from '../../platform/entitlements.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
 import { getOrgRow } from '../orgs/repo.ts';
 import { RESERVED_HANDLES } from './handles.ts';
+import { requireManagedSlot } from './identity-gates.ts';
 import type { PlatformSlot } from './provision-platform.ts';
 import { managedIdentityOf } from './repo-provision.ts';
 import { cancelRunRow, getRun, pageRuns, type RunRow } from './repo-runs.ts';
@@ -65,12 +65,12 @@ export async function listRuns(
 async function assertCanProvision(ctx: ServiceContext, orgId: string): Promise<void> {
   const org = await getOrgRow(ctx.env.DB, orgId);
   if (org?.status !== 'active') throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  await requireEntitled(ctx, orgId, 'identity.managed');
   if ((await managedIdentityOf(ctx.env.DB, orgId))?.cert_pem)
     throw new ConflictError(
       'This organization already has a managed identity.',
       'IDENTITY_ALREADY_PROVISIONED',
     );
+  await requireManagedSlot(ctx, orgId);
 }
 
 /** Starts the managed identity of an org, or returns the run already open for it. */

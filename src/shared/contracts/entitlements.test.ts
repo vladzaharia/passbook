@@ -63,10 +63,7 @@ describe('entitlement registry', () => {
     for (const [i, higher] of ladder.entries()) {
       const lower = ladder[i - 1];
       if (!lower) continue;
-      // identity.managed is owned by E11 and is off on Backstage by design (Appendix A).
-      const { 'identity.managed': _a, ...below } = presetValues(lower);
-      const { 'identity.managed': _b, ...above } = presetValues(higher);
-      const { counts } = entitlementImpact(below, above);
+      const { counts } = entitlementImpact(presetValues(lower), presetValues(higher));
       expect({
         step: `${lower} -> ${higher}`,
         off: counts.off,
