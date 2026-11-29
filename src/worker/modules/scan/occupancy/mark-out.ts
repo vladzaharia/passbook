@@ -90,7 +90,7 @@ export async function markOut(
           // Membership, not a list: no page limit.
           Number.POSITIVE_INFINITY,
         )
-      : await sessionInsideScope(db, actor, { place: req.place, max: Number.POSITIVE_INFINITY });
+      : await sessionInsideScope(db, actor, { max: Number.POSITIVE_INFINITY });
   const place = scope.places.find((p) => p.place === req.place);
   const pass = place ? await getPass(db, req.passId, actor.orgId) : null;
   if (!place || !pass || pass.mode !== actor.mode) throw invalid();
@@ -189,12 +189,7 @@ export async function markOut(
       detail: {
         place: req.place,
         scanId,
-        via:
-          actor.principal === 'admin'
-            ? 'console'
-            : actor.scanner?.deviceRole === 'monitor'
-              ? 'monitor'
-              : 'scanner',
+        via: actor.principal === 'admin' ? 'console' : 'scanner',
         ...(actor.staff ? { staffId: actor.staff.id } : {}),
         ...(actor.apiKeyId ? { viaKeyId: actor.apiKeyId } : {}),
       },

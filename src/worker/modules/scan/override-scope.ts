@@ -1,52 +1,30 @@
-// Who may let in whose refusal (SA §20.6). The device that refused may; a monitor may for its own session
-// or event; an admin for any device of the org. Everyone else gets the answer of an unknown id.
+// Who may let in whose refusal (SA §20.6). The device that refused may; an admin for a session-less scan.
+// Everyone else gets the answer of an unknown id. Held scans reach other devices through Requests (SD1).
 import { classifyD1Error } from '../../platform/db.ts';
 import type { ScanActor } from './guard.ts';
-import { type CoveredRow, watchCovers, watchCoversSql } from './repo-watch-cover.ts';
+import type { CoveredRow } from './repo-watch-cover.ts';
 
-/** The monitor's live window: a refusal older than this can no longer be let through (SA 10 widens to 15). */
+/** The live window: a refusal older than this can no longer be let through (SA 10 widens to 15). */
 export const OVERRIDE_WINDOW_MS = 15 * 60_000;
 
 export interface OverrideTarget extends CoveredRow {
   actorKey: string;
 }
 
-/** Whether the actor's own scope reaches beyond its own scans: a monitor's watch, or an admin. */
-export const actsForOthers = (actor: ScanActor): boolean =>
-  actor.principal === 'admin' || actor.scanner?.deviceRole === 'monitor';
-
 export function mayOverrideScan(actor: ScanActor, target: OverrideTarget): boolean {
   if (target.actorKey === actor.actorKey) return true;
   // Act evaluates at the actor's own session and places, so only scans of that session can be let in there.
-  if (actor.principal === 'admin') return !target.sessionId;
-  if (actor.scanner?.deviceRole !== 'monitor') return false;
-  return (
-    (!!actor.scanningSession && target.sessionId === actor.scanningSession.id) ||
-    (!!actor.overrideScope && watchCovers(actor.watchCover, target))
-  );
+  return actor.principal === 'admin' && !target.sessionId;
 }
 
-/** The same rule in SQL over `scans q`: own scans, a monitor's own session, an admin's session-less scans. */
-export function overrideScopeSql(
-  actor: ScanActor,
-  viaWatch: boolean,
-): {
+/** The same rule in SQL over `scans q`: own scans, an admin's session-less scans. */
+export function overrideScopeSql(actor: ScanActor): {
   sql: string;
   params: (string | number | null)[];
 } {
-  const monitor = actor.scanner?.deviceRole === 'monitor';
-  const session = monitor ? (actor.scanningSession?.id ?? null) : null;
-  const watch = watchCoversSql(monitor && viaWatch ? actor.watchCover : null);
-  return {
-    sql: `(q.actor_key = ? OR (? = 1 AND q.session_id IS NULL) OR (? IS NOT NULL AND q.session_id = ?) OR ${watch.sql})`,
-    params: [
-      actor.actorKey,
-      actor.principal === 'admin' ? 1 : 0,
-      session,
-      session,
-      ...watch.params,
-    ],
-  };
+  if (actor.principal === 'admin')
+    return { sql: '(q.actor_key = ? OR q.session_id IS NULL)', params: [actor.actorKey] };
+  return { sql: 'q.actor_key = ?', params: [actor.actorKey] };
 }
 
 /** The one device told that its refusal was let in: the refusing one, and never the device that did it. */

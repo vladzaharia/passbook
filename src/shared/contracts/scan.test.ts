@@ -427,13 +427,6 @@ describe('occupancy fields on an outcome', () => {
         .success,
     ).toBe(false);
   });
-  it('desk actions are optional on scanner settings', () => {
-    expect(ScannerSettingsSchema.parse(settings).deskActions).toBeUndefined();
-    expect(ScannerSettingsSchema.parse({ ...settings, deskActions: true }).deskActions).toBe(true);
-    expect(ScannerSettingsSchema.safeParse({ ...settings, deskActions: 'yes' }).success).toBe(
-      false,
-    );
-  });
 });
 
 describe('ScannerSettings appearance and monitorAudience', () => {

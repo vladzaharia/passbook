@@ -190,6 +190,14 @@ describe('staff binding grants', () => {
     },
   );
 
+  it('refuses to bind a person to a monitor', async () => {
+    const device = await makeScanner(f, { orgId, deviceRole: 'monitor' });
+    const person = await makeScanStaff(f, { orgId });
+    const { scanner, staff } = await snapshot(device.id, person.id);
+    expect(await tryBind(scanner, staff)).not.toBe('ok');
+    expect((await getScanner(f.env.DB, device.id))?.staffId).toBeNull();
+  });
+
   it('a volatile scanner change (revision, name, last seen) does not refuse a bind', async () => {
     const device = await makeScanner(f, { orgId, settings: { staffSignIn: true } });
     const person = await makeScanStaff(f, { orgId });

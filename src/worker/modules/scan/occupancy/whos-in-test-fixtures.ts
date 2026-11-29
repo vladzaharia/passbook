@@ -49,7 +49,6 @@ export async function station(
   zoneIds: string[],
   o: {
     deviceRole?: 'scan' | 'monitor' | 'customer';
-    deskActions?: boolean;
     role?: 'door' | 'desk';
     staffSignIn?: boolean;
     /** Sign a desk staff member in on the device (a monitor acts for a person). */
@@ -62,7 +61,6 @@ export async function station(
     deviceRole: o.deviceRole ?? 'scan',
     settings: {
       roleWithoutSignIn: o.role ?? 'desk',
-      ...(o.deskActions === undefined ? {} : { deskActions: o.deskActions }),
       ...(o.staffSignIn === undefined ? {} : { staffSignIn: o.staffSignIn }),
     },
   });
