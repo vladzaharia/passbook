@@ -14,7 +14,7 @@ register(
   'assistant',
   {
     method: 'get',
-    auth: { scope: 'templates:read', capability: 'templates:read' },
+    auth: { scope: 'org:read', capability: 'org:read' },
     path: '/status',
     summary: 'Whether the pass assistant is available to the organization, and its credits',
     query: AssistantStatusQuerySchema,
@@ -24,7 +24,7 @@ register(
     const ctx = svc(c);
     const auth = authOf(c);
     const orgId = orgIdOf(auth, c.req.valid('query').orgId);
-    await tenantAuthorityOf(ctx, auth, orgId, 'templates:read');
+    await tenantAuthorityOf(ctx, auth, orgId, 'org:read');
     return c.json(await assistantStatus(ctx, orgId));
   },
 );

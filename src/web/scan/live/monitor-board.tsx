@@ -8,7 +8,6 @@ import {
   TriangleAlert,
   Undo2,
 } from 'lucide-react';
-import { type ReactNode, useEffect, useRef } from 'react';
 import type { ScanPlaceRev } from '../../../shared/contracts/scan-occupancy.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
@@ -19,16 +18,7 @@ import { fill } from '../ui/copy.ts';
 import './monitor-board.css';
 import { sessionTime } from '../ui/session-time.ts';
 import type { MonitorBeat } from './monitor-beat.ts';
-import { LetInButton, type OverrideNote, WhyChips } from './monitor-desk.tsx';
-import {
-  countsOf,
-  type Fill,
-  heroOf,
-  type LetIn,
-  resolvedOf,
-  type Trend,
-  trendOf,
-} from './monitor-model.ts';
+import { countsOf, type Fill, heroOf, resolvedOf, type Trend, trendOf } from './monitor-model.ts';
 
 const ROW_ICON = {
   ok: LogIn,
@@ -54,13 +44,6 @@ function Trendline({ trend, noted }: { trend: Trend; noted: boolean }) {
   );
 }
 
-const WHY_MS = 2 * 60_000;
-function whyOf(done: LetIn | undefined, now: number, pick: (n: OverrideNote) => void) {
-  if (!done) return null;
-  if (done.note) return <WhyChips note={done.note} onPick={pick} />;
-  return now - done.at < WHY_MS ? <WhyChips note={null} onPick={pick} /> : null;
-}
-
 /** The staff monitor: a compact occupancy header, then who just scanned, as the server allows. */
 export function MonitorBoard({
   rows,
@@ -68,36 +51,14 @@ export function MonitorBoard({
   now,
   timeZone,
   beat,
-  inside,
-  onLetIn,
-  letInDone,
-  onWhy,
 }: {
   rows: ScanLiveRow[];
   places: ScanPlaceRev[];
   now: number;
   timeZone?: string;
   beat?: MonitorBeat;
-  /** The staff inside list; with it the recent scans become the side column. */
-  inside?: ReactNode;
-  onLetIn?: (row: ScanLiveRow) => void;
-  /** Scans this monitor let in itself, before the feed says so. */
-  letInDone?: ReadonlyMap<string, LetIn>;
-  onWhy?: (scanId: string, note: OverrideNote) => void;
 }) {
-  const resolved = resolvedOf(rows, letInDone);
-  // A new let-in brings its Why? chips mid-screen, clear of the Undo toast at the bottom.
-  const lastDone = useRef(letInDone?.size ?? 0);
-  useEffect(() => {
-    const size = letInDone?.size ?? 0;
-    if (size > lastDone.current && letInDone) {
-      const newest = [...letInDone.entries()].sort((a, b) => b[1].at - a[1].at)[0];
-      document
-        .querySelector(`[data-scan="${newest?.[0]}"]`)
-        ?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-    }
-    lastDone.current = size;
-  }, [letInDone]);
+  const resolved = resolvedOf(rows);
   const counts = countsOf(places, rows);
   const hero = heroOf(counts);
   const trend = trendOf(rows, now);
@@ -154,8 +115,7 @@ export function MonitorBoard({
           )}
         </div>
       </section>
-      <div className="mon-main" data-inside={inside ? '' : undefined}>
-        {inside}
+      <div className="mon-main">
         <section aria-label="Recent scans" className="mon-recent">
           <h2>Recent scans</h2>
           {rows.length ? (
@@ -193,13 +153,7 @@ export function MonitorBoard({
                             : 'Resolved'}
                         </span>
                       ) : null}
-                      {row.scanId && onWhy && letInDone?.get(row.scanId)?.id
-                        ? whyOf(letInDone.get(row.scanId), now, (n) => onWhy(row.scanId ?? '', n))
-                        : null}
                     </span>
-                    {row.scanId && onLetIn && !resolved.has(row.scanId) ? (
-                      <LetInButton row={row} onLetIn={() => onLetIn(row)} />
-                    ) : null}
                     <span className="mon-row-icon" aria-hidden>
                       <Icon />
                     </span>

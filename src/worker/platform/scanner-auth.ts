@@ -15,5 +15,5 @@ export interface ScannerAuth {
   /** `scanners.kind`: a display never scans, a terminal always does. */
   scannerKind: 'device' | 'terminal' | 'display';
   /** `scanners.device_role`: what the device does now. Only `scan` reaches the scan routes. */
-  deviceRole: 'scan' | 'customer' | 'monitor';
+  deviceRole: 'scan' | 'customer' | 'monitor' | 'kiosk';
 }

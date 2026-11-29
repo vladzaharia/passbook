@@ -169,12 +169,10 @@ export async function findCandidates(
 }
 
 export const accepts = (actor: ScanActor, pass: Pass) =>
-  actor.overrideScope?.templateId
-    ? actor.overrideScope.templateId === pass.templateId
-    : actor.templateIds.length === 0
-      ? (actor.principal === 'admin' && actor.scanner === null) ||
-        actor.settings.acceptAllTemplates === true
-      : actor.templateIds.includes(pass.templateId);
+  actor.templateIds.length === 0
+    ? (actor.principal === 'admin' && actor.scanner === null) ||
+      actor.settings.acceptAllTemplates === true
+    : actor.templateIds.includes(pass.templateId);
 
 export { eventAcceptsPass, matchesEvent } from './admits.ts';
 

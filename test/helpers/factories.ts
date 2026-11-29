@@ -642,7 +642,7 @@ export async function makeScanner(
     orgId: string;
     mode?: 'live' | 'test';
     kind?: 'device' | 'terminal' | 'display';
-    deviceRole?: 'scan' | 'customer' | 'monitor';
+    deviceRole?: 'scan' | 'customer' | 'monitor' | 'kiosk';
     eventId?: string | null;
     templateIds?: string[];
     settings?: Record<string, unknown>;

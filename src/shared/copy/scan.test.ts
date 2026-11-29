@@ -91,7 +91,6 @@ describe('SCAN_COPY', () => {
       checkOut: 'Check out',
       markAsOut: 'Mark as out',
       letIn: 'Let in',
-      signInToAct: 'Sign in to act',
     });
     expect(SCAN_OCCUPANCY_COPY.zoneFull?.headline).toBe('{zone} full');
     expect(SCAN_OCCUPANCY_COPY.parentNotIn?.sub).toBe('Tap in at {zone} first.');

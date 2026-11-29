@@ -182,7 +182,7 @@ function sessionOf(): ScanSession {
           name: 'Front desk',
           orgName: 'Northside Gym',
           timeZone: 'America/New_York',
-          settings: { ...scanner.settings, lookup: true, deskActions: true },
+          settings: { ...scanner.settings, lookup: true },
         }
       : null,
     workspace: {

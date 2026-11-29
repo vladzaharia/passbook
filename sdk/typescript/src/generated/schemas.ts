@@ -11634,7 +11634,6 @@ export type ScanSetupAnswer = {
       offline?: boolean;
       whenOffline?: "stop" | "decide" | "list";
       dailyAmount?: number | null;
-      deskActions?: boolean;
       hardLimit?: boolean;
       approvals?: "managers" | "desk";
       tags?: {
@@ -11738,7 +11737,6 @@ export type ScanSetupsCreateParams = {
     offline?: boolean;
     whenOffline?: "stop" | "decide" | "list";
     dailyAmount?: number | null;
-    deskActions?: boolean;
     hardLimit?: boolean;
     approvals?: "managers" | "desk";
     tags?: {
@@ -11933,7 +11931,6 @@ export type ScanSetupsUpdateParams = {
     offline?: boolean;
     whenOffline?: "stop" | "decide" | "list";
     dailyAmount?: number | null;
-    deskActions?: boolean;
     hardLimit?: boolean;
     approvals?: "managers" | "desk";
     tags?: {
@@ -12421,7 +12418,6 @@ export type ScannerSettings = {
   offline: boolean;
   whenOffline?: "stop" | "decide" | "list";
   dailyAmount: number | null;
-  deskActions?: boolean;
   hardLimit?: boolean;
   approvals?: "managers" | "desk";
   tags?: {
@@ -12467,7 +12463,6 @@ export type ScannersCreateParams = {
     offline?: boolean;
     whenOffline?: "stop" | "decide" | "list";
     dailyAmount?: number | null;
-    deskActions?: boolean;
     hardLimit?: boolean;
     approvals?: "managers" | "desk";
     tags?: {
@@ -12547,7 +12542,6 @@ export type ScannersUpdateParams = {
     offline?: boolean;
     whenOffline?: "stop" | "decide" | "list";
     dailyAmount?: number | null;
-    deskActions?: boolean;
     hardLimit?: boolean;
     approvals?: "managers" | "desk";
     tags?: {
@@ -12637,7 +12631,6 @@ export type ScanningSession = {
     offline: boolean;
     whenOffline?: "stop" | "decide" | "list";
     dailyAmount: number | null;
-    deskActions?: boolean;
     hardLimit?: boolean;
     approvals?: "managers" | "desk";
     tags?: {
@@ -12725,7 +12718,6 @@ export type ScanningSessionDetail = {
     offline: boolean;
     whenOffline?: "stop" | "decide" | "list";
     dailyAmount: number | null;
-    deskActions?: boolean;
     hardLimit?: boolean;
     approvals?: "managers" | "desk";
     tags?: {
@@ -12827,7 +12819,6 @@ export type ScanningSessionsCreateParams = {
     offline?: boolean;
     whenOffline?: "stop" | "decide" | "list";
     dailyAmount?: number | null;
-    deskActions?: boolean;
     hardLimit?: boolean;
     approvals?: "managers" | "desk";
     tags?: {
@@ -13009,7 +13000,6 @@ export type ScanningSessionsSetupParams = {
       offline?: boolean;
       whenOffline?: "stop" | "decide" | "list";
       dailyAmount?: number | null;
-      deskActions?: boolean;
       hardLimit?: boolean;
       approvals?: "managers" | "desk";
       tags?: {
@@ -13066,7 +13056,6 @@ export type ScanningSessionsUpdateParams = {
     offline?: boolean;
     whenOffline?: "stop" | "decide" | "list";
     dailyAmount?: number | null;
-    deskActions?: boolean;
     hardLimit?: boolean;
     approvals?: "managers" | "desk";
     tags?: {

@@ -91,11 +91,7 @@ describe('desk mark-out proof', () => {
     expect(await verifyStored(db(), env(), consoleScan)).toBe(true);
 
     const b = await personInside(tpl, 'By Staff', [place]);
-    const s = await station([tpl], [gym.id], {
-      deviceRole: 'monitor',
-      deskActions: true,
-      signedIn: true,
-    });
+    const s = await station([tpl], [gym.id], { signedIn: true });
     expect((await deskMarkOut(s.headers, b.id, place)).status).toBe(200);
     const staffScan = await scanOf(b.id);
     expect(

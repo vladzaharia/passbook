@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { PlaceKeySchema, ScanPlaceRevSchema } from './scan-occupancy.ts';
 
-/** `GET /scan/live/inside`: Who's in, for a Desk-role scanner or a monitor with Desk actions. */
+/** `GET /scan/live/inside`: Who's in, for a Desk-role scanner. */
 export const ScanWhosInQuerySchema = z.object({
   /** One place of the session's scope; omitted: every tracked place it checks. */
   place: PlaceKeySchema.optional(),

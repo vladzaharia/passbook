@@ -41,7 +41,7 @@ describe('session pickers', () => {
     return { dialog, writes, user: userEvent.setup() };
   }
 
-  it('sends zones, direction, Desk actions and customer lines from the Access tabs', async () => {
+  it('sends zones, direction and customer lines from the Access tabs', async () => {
     const { dialog, writes, user } = await openNew();
     await user.type(
       await within(dialog).findByRole('textbox', { name: 'Session name' }),
@@ -62,8 +62,6 @@ describe('session pickers', () => {
     expect(within(dialog).getByText(/2 of 8\./)).toBeInTheDocument();
     expect(within(dialog).getByText(/Counts people in Pool · 25 inside now\./)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('radio', { name: /^Out/ }));
-    await user.click(within(dialog).getByRole('switch', { name: 'Desk actions' }));
-    expect(within(dialog).getByText(/signed by the staff member/)).toBeInTheDocument();
     await reachStep(user, dialog, 'Set the customer screen');
     await user.type(within(dialog).getByRole('textbox', { name: 'Welcome' }), 'Tap to enter');
     await user.click(within(dialog).getByRole('switch', { name: 'Greet by first name' }));
@@ -74,7 +72,6 @@ describe('session pickers', () => {
       zoneIds: ['z-pool', 'z-sauna'],
       settings: {
         direction: 'out',
-        deskActions: true,
         customer: { welcome: 'Tap to enter', greet: false },
       },
     });
@@ -149,12 +146,11 @@ describe('session pickers', () => {
         within(dialog).queryByRole('button', { name: 'Choose zones' }),
       ).not.toBeInTheDocument(),
     );
-    expect(within(dialog).getByRole('switch', { name: 'Desk actions' })).toBeInTheDocument();
   });
 });
 
 describe('monitor watch', () => {
-  it('watches by zone: sends zoneIds and Desk actions', async () => {
+  it('watches by zone: sends zoneIds', async () => {
     const saved: Record<string, unknown>[] = [];
     const monitor = scannerFixture({
       deviceRole: 'monitor',
@@ -183,12 +179,10 @@ describe('monitor watch', () => {
     await user.click(await screen.findByRole('button', { name: 'Choose zones' }));
     await user.click(await screen.findByRole('checkbox', { name: 'Pool' }));
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('switch', { name: 'Desk actions' }));
     await user.click(await screen.findByRole('button', { name: /Save/ }));
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0]).toMatchObject({
       watch: { scannerIds: [], allOrg: false, zoneIds: ['z-pool'] },
-      settings: { deskActions: true },
     });
   });
 });
