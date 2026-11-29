@@ -1,4 +1,20 @@
 import {
+  above,
+  addonsFor,
+  isSelfServe,
+  keyIncludedOn,
+  ladderPlans,
+  nextPlan,
+  planOf,
+} from './offers.ts';
+import {
+  addonPriceNeverRises,
+  addonRequiresMet,
+  addonsMapUp,
+  notSoldWhereIncluded,
+  scanAddonsEveryPlanBelow,
+} from './rules-addons.ts';
+import {
   BILLED_METERS,
   type Catalog,
   type CatalogPlan,
@@ -8,6 +24,8 @@ import {
   type PricingRow,
 } from './types.ts';
 
+export { nextPlan };
+
 export const RULE_IDS = [
   'extras-never-rise',
   'no-footer-removal-on-admit-one',
@@ -16,11 +34,35 @@ export const RULE_IDS = [
   'annual-ten-times',
   'features-add-up',
   'auto-up-plans',
+  'addon-price-never-rises',
+  'addon-requires-met',
+  'not-sold-where-included',
+  'scan-addons-every-plan-below',
+  'addons-map-up',
 ] as const;
 export type RuleId = (typeof RULE_IDS)[number];
 
+/** Only errors block a publish. */
+export type Severity = 'error' | 'warning';
+
+export const RULE_SEVERITY: Record<RuleId, Severity> = {
+  'extras-never-rise': 'error',
+  'no-footer-removal-on-admit-one': 'error',
+  'packs-on-paid-plans': 'error',
+  'addon-below-next-step': 'warning',
+  'annual-ten-times': 'warning',
+  'features-add-up': 'error',
+  'auto-up-plans': 'error',
+  'addon-price-never-rises': 'warning',
+  'addon-requires-met': 'error',
+  'not-sold-where-included': 'error',
+  'scan-addons-every-plan-below': 'warning',
+  'addons-map-up': 'error',
+};
+
 export interface RuleViolation {
   rule: RuleId;
+  severity: Severity;
   message: string;
 }
 
@@ -39,28 +81,6 @@ export const COUNTABLE_LIMITS = [
 
 const PACK_EXEMPT: Partial<Record<PlanId, readonly string[]>> = {
   starter: ['members.developers'],
-};
-
-const planOf = (c: Catalog, id: PlanId): CatalogPlan | undefined =>
-  c.plans.find((p) => p.id === id);
-
-const ladderPlans = (c: Catalog): CatalogPlan[] =>
-  c.plans
-    .filter((p): p is CatalogPlan & { rank: number } => p.rank !== null)
-    .sort((a, b) => a.rank - b.rank);
-
-const isSelfServe = (p: CatalogPlan): boolean => p.billable && p.sellable && !p.quoted;
-
-const above = (c: Catalog, id: PlanId): CatalogPlan | null => {
-  const rank = planOf(c, id)?.rank;
-  if (rank === null || rank === undefined) return null;
-  return ladderPlans(c).find((p) => (p.rank ?? -1) > rank) ?? null;
-};
-
-/** The plan one step up, when it is bought without a quote. */
-export const nextPlan = (c: Catalog, id: PlanId): CatalogPlan | null => {
-  const next = above(c, id);
-  return next && isSelfServe(next) ? next : null;
 };
 
 /** The default overage cap: the next plan's monthly price, or the plan's own at the top. */
@@ -106,7 +126,7 @@ const extrasNeverRise: Rule = (c) =>
 
 const noFooterRemovalOnAdmitOne: Rule = (c) =>
   c.addons
-    .filter((a) => a.grant?.key === 'brand.mark' && a.plans.starter)
+    .filter((a) => a.grants.some((g) => g.key === 'brand.mark') && a.plans.starter)
     .map((a) => `${a.id} is offered on starter`);
 
 const packsOnPaidPlans: Rule = (c) =>
@@ -117,7 +137,10 @@ const packsOnPaidPlans: Rule = (c) =>
         .filter(
           (key) =>
             !c.addons.some(
-              (a) => a.kind === 'pack' && a.grant?.key === key && 'add' in a.grant && a.plans[p.id],
+              (a) =>
+                a.kind === 'pack' &&
+                a.grants.some((g) => g.key === key && 'add' in g) &&
+                a.plans[p.id],
             ),
         )
         .map((key) => `${p.id} has no pack for ${key}`),
@@ -128,9 +151,12 @@ const addonBelowNextStep: Rule = (c) =>
     Object.entries(a.plans).flatMap(([id, offer]) => {
       const p = planOf(c, id as PlanId);
       const step = p ? stepMinor(c, p) : null;
-      return step !== null && offer && offer.priceMinor >= step
-        ? [`${a.id} on ${id} costs as much as the step up`]
-        : [];
+      if (step === null || !offer) return [];
+      const needed = a.requires.reduce((n, key) => {
+        if (keyIncludedOn(c, id as PlanId, key)) return n;
+        return n + (addonsFor(c, id as PlanId, key)?.totalMinor ?? 0);
+      }, offer.priceMinor);
+      return needed >= step ? [`${a.id} on ${id} costs as much as the step up`] : [];
     }),
   );
 
@@ -149,7 +175,7 @@ const rank = (
     case 'no':
       return { cls: 0 };
     case 'addon':
-      return { cls: 1 };
+      return cell.base ? rank(c, plan, cell.base) : { cls: 1 };
     case 'yes':
     case 'unlimited':
     case 'agreed':
@@ -203,7 +229,14 @@ export const RULES: Record<RuleId, Rule> = {
   'annual-ten-times': annualTenTimes,
   'features-add-up': featuresAddUp,
   'auto-up-plans': autoUpPlans,
+  'addon-price-never-rises': addonPriceNeverRises,
+  'addon-requires-met': addonRequiresMet,
+  'not-sold-where-included': notSoldWhereIncluded,
+  'scan-addons-every-plan-below': scanAddonsEveryPlanBelow,
+  'addons-map-up': addonsMapUp,
 };
 
 export const checkCatalog = (c: Catalog): RuleViolation[] =>
-  RULE_IDS.flatMap((rule) => RULES[rule](c).map((message) => ({ rule, message })));
+  RULE_IDS.flatMap((rule) =>
+    RULES[rule](c).map((message) => ({ rule, severity: RULE_SEVERITY[rule], message })),
+  );
