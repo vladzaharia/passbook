@@ -25,6 +25,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   { table: 'pass_transfer_asset_recoveries', where: passesOf },
   inOrg('pass_notes'),
   { ...inOrg('scans'), slices: true },
+  inOrg('scan_help_requests'),
   inOrg('scan_events'),
   inOrg('scan_place_revs'),
   inOrg('scan_offline_reads'),

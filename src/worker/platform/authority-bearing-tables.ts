@@ -64,6 +64,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'org_exports',
   'scan_group_members',
   'scan_offline_reads',
+  'scan_help_requests',
   'scan_offline_state',
   'scan_session_changes',
   'pass_bulk_runs',
@@ -100,6 +101,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_holder_reissue_required',
   'request_log',
   'scan_offline_reads',
+  'scan_help_requests',
   'scan_session_changes',
   'pass_bulk_runs',
   'pass_bulk_locks',
@@ -133,5 +135,6 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_token_seals',
   'pass_auth_seals',
   'scan_offline_reads',
+  'scan_help_requests',
   'pass_boundaries',
 ]);
