@@ -1,11 +1,12 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { OrgInvitation, OrgMember } from '@/shared/contracts/org-membership.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { revokeAccessConfirm } from '@/web/lib/confirms.ts';
 import { removeMemberConfirm } from '@/web/lib/confirms-members.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { errorMessage, requestIdOf } from '@/web/lib/errors.ts';
 import { useSession } from '@/web/lib/session.ts';
-import { Button, ConfirmDialog, FailedView, StateView, toast } from '@/web/ui/index.ts';
+import { Button, ConfirmDialog, StateView, toast } from '@/web/ui/index.ts';
 import { ChangeRolesDialog } from './change-roles-dialog.tsx';
 import { InvitationList, pendingInvitations } from './invitation-list.tsx';
 import { MemberInviteWizard } from './member-invite.tsx';
@@ -54,7 +55,15 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
   return (
     <div className="flex flex-col gap-6">
       {members.isError ? (
-        <FailedView subject="members" error={members.error} onRetry={() => members.refetch()} />
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Members did not load."
+          reference={requestIdOf(members.error)}
+          onRetry={() => members.refetch()}
+        />
       ) : (
         <MemberTable
           members={active}
@@ -66,9 +75,13 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
         />
       )}
       {invitations.isError ? (
-        <FailedView
-          subject="invitations"
-          error={invitations.error}
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Invitations did not load."
+          reference={requestIdOf(invitations.error)}
           onRetry={() => invitations.refetch()}
         />
       ) : (

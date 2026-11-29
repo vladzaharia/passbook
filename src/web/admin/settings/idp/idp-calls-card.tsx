@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CALL_PHASE } from '@/shared/copy/idp-platform.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { humanizeStatus } from '@/web/lib/status.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
@@ -8,7 +10,6 @@ import {
   Card,
   CardHeader,
   DataTable,
-  FailedView,
   LoadMore,
   Select,
   StateView,
@@ -110,10 +111,13 @@ export function IdpCallsCard() {
       {open ? (
         calls.isError && rows.length === 0 ? (
           <div className="p-4">
-            <FailedView
-              inline
-              subject="calls"
-              error={calls.error}
+            <StateView
+              size="inline"
+              state="failed"
+              alert
+              title={STATE_COPY.errorTitle}
+              line="Calls did not load."
+              reference={requestIdOf(calls.error)}
               onRetry={() => calls.refetch()}
             />
           </div>

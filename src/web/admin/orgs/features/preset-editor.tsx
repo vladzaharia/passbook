@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { type EntitlementValues, entitlementImpact } from '@/shared/entitlement-impact.ts';
 import { editPresetConfirm } from '@/web/lib/confirms-features.ts';
-import { UserMessageError } from '@/web/lib/errors.ts';
+import { requestIdOf, UserMessageError } from '@/web/lib/errors.ts';
 import {
   Button,
   Callout,
   ConfirmDialog,
-  FailedView,
   FormDialog,
   FormField,
   Select,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import { usePresets, useSetPreset } from './preset-queries.ts';
@@ -98,7 +99,15 @@ function PresetDialog({ current, onClose }: { current: string; onClose: () => vo
         {query.isPending ? (
           <SkeletonRows label="Loading presets" />
         ) : !preset || !edit ? (
-          <FailedView inline error={query.error} onRetry={() => void query.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Presets did not load."
+            reference={requestIdOf(query.error)}
+            onRetry={() => void query.refetch()}
+          />
         ) : (
           <>
             <FormField label="Preset">

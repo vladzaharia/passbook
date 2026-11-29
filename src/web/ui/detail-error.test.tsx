@@ -52,7 +52,7 @@ describe('ErrorState in a card', () => {
     const alert = await screen.findByRole('alert');
     const card = alert.closest('div.rounded-lg');
     expect(card).not.toBeNull();
-    expect(alert).toHaveTextContent('Something went wrong. Try again.');
+    expect(alert).toHaveTextContent('Emails did not load.');
     expect(card?.querySelector('[data-buddy]')).toBeNull();
   });
 });

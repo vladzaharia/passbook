@@ -1,13 +1,7 @@
 import { useState } from 'react';
-import {
-  Card,
-  CardHeader,
-  FailedView,
-  PageHeader,
-  SkeletonRows,
-  StateView,
-  toast,
-} from '@/web/ui/index.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
+import { Card, CardHeader, PageHeader, SkeletonRows, StateView, toast } from '@/web/ui/index.ts';
 import { useOrgList } from '../orgs/queries.ts';
 import { ComponentRow } from './component-row.tsx';
 import { dataItems } from './data-items.ts';
@@ -36,7 +30,15 @@ export function StatusPage() {
       {status.isPending ? (
         <SkeletonRows label="Loading status" />
       ) : status.isError || !data ? (
-        <FailedView error={status.error} onRetry={() => status.refetch()} />
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Status did not load."
+          reference={requestIdOf(status.error)}
+          onRetry={() => status.refetch()}
+        />
       ) : (
         <div className="flex flex-col gap-6">
           <Summary

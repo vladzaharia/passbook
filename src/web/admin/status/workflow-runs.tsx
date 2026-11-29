@@ -1,11 +1,12 @@
 import type { z } from 'zod';
 import type { WorkflowRunSchema } from '@/shared/contracts/status.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import {
   Card,
   CardBody,
   CardHeader,
   DataTable,
-  FailedView,
   RowLink,
   SkeletonRows,
   StateView,
@@ -43,7 +44,15 @@ export function WorkflowRuns({ orgName }: { orgName: (id: string | null) => stri
         </CardBody>
       ) : runs.isError ? (
         <CardBody>
-          <FailedView inline error={runs.error} onRetry={() => runs.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Runs did not load."
+            reference={requestIdOf(runs.error)}
+            onRetry={() => runs.refetch()}
+          />
         </CardBody>
       ) : (
         <DataTable

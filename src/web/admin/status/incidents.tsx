@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import {
   Badge,
@@ -6,7 +8,6 @@ import {
   Card,
   CardBody,
   CardHeader,
-  FailedView,
   FormDialog,
   FormField,
   Input,
@@ -145,7 +146,15 @@ export function Incidents() {
         </CardBody>
       ) : list.isError ? (
         <CardBody>
-          <FailedView inline error={list.error} onRetry={() => list.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Incidents did not load."
+            reference={requestIdOf(list.error)}
+            onRetry={() => list.refetch()}
+          />
         </CardBody>
       ) : list.data.items.length === 0 ? (
         <StateView size="inline" art="pulse" title="No incident notes" />

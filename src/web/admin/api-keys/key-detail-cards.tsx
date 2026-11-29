@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { actionOf } from '@/web/lib/actions.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime, formatDay, pluralize } from '@/web/lib/format.ts';
 import { CopyButton } from '@/web/ui/copy-button.tsx';
 import {
@@ -7,11 +9,11 @@ import {
   Card,
   CardBody,
   CardHeader,
-  FailedView,
   KeyValue,
   type KeyValueItem,
   RelTime,
   SkeletonRows,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { ROLE_LABELS } from '../orgs/org-roles.ts';
@@ -170,7 +172,15 @@ export function ChildrenCard({
       {loading ? (
         <SkeletonRows label="Loading child keys" />
       ) : error ? (
-        <FailedView inline subject="child keys" error={error} onRetry={onRetry} />
+        <StateView
+          size="inline"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Child keys did not load."
+          reference={requestIdOf(error)}
+          onRetry={onRetry}
+        />
       ) : (
         <ul className="divide-y divide-border">
           {(rows ?? []).map((child) => {
@@ -217,7 +227,15 @@ export function ActivityCard({
       {loading ? (
         <SkeletonRows label="Loading activity" />
       ) : error || !data ? (
-        <FailedView inline subject="activity" error={error} onRetry={onRetry} />
+        <StateView
+          size="inline"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Activity did not load."
+          reference={requestIdOf(error)}
+          onRetry={onRetry}
+        />
       ) : data.recent.length === 0 ? (
         <Empty>No calls recorded.</Empty>
       ) : (

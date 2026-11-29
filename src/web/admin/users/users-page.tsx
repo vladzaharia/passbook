@@ -2,16 +2,17 @@ import { UserPlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { UserSummarySchema } from '@/shared/contracts/users.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { useDebouncedCommit } from '@/web/lib/debounce.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDateTime } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   Button,
   DataTable,
   EntityAvatar,
-  FailedView,
   FilterBar,
   LoadMore,
   MetaLink,
@@ -151,7 +152,15 @@ export function UsersPage({
       />
       {connected ? <PlatformInviteWizard open={inviting} onOpenChange={setInviting} /> : null}
       {list.isError && rows.length === 0 ? (
-        <FailedView error={list.error} onRetry={() => list.refetch()} />
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Users did not load."
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
+        />
       ) : (
         <DataTable
           caption="Users"

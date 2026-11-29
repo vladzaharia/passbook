@@ -1,4 +1,6 @@
 import { useMemo, useRef } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { BELOW_MD, useMediaQuery } from '@/web/lib/media.ts';
 import { useArrival } from '@/web/lib/motion.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
@@ -8,7 +10,6 @@ import {
   Card,
   CardHeader,
   DataTable,
-  FailedView,
   LoadMore,
   SkeletonRows,
   StateView,
@@ -134,8 +135,13 @@ export function AuditTable({
         actions={log.isPlaceholderData ? <Badge>Updating</Badge> : null}
       />
       {log.isError && rows.length === 0 ? (
-        <FailedView
-          error={log.error}
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="The log did not load."
+          reference={requestIdOf(log.error)}
           onRetry={() => log.refetch()}
           className="rounded-none border-0 bg-transparent shadow-none"
         />

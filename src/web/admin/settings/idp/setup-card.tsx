@@ -1,9 +1,10 @@
 import { FlaskConical, KeyRound, Play } from 'lucide-react';
 import { useState } from 'react';
 import { SETUP_ACTIONS, type SetupItem } from '@/shared/contracts/idp-setup.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { applySetupConfirm, rotateScimConfirm } from '@/web/lib/confirms-idp.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { errorMessage, requestIdOf } from '@/web/lib/errors.ts';
 import { formatTime } from '@/web/lib/format.ts';
 import { isStepUp } from '@/web/lib/step-up.ts';
 import {
@@ -13,10 +14,10 @@ import {
   CardHeader,
   ConfirmDialog,
   DropdownMenuItem,
-  FailedView,
   ListRows,
   MoreMenu,
   SkeletonRows,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
@@ -104,7 +105,15 @@ export function SetupCard({
         {setup.isPending ? (
           <SkeletonRows label="Loading set up" />
         ) : setup.isError ? (
-          <FailedView inline subject="set up" error={setup.error} onRetry={() => setup.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Set up did not load."
+            reference={requestIdOf(setup.error)}
+            onRetry={() => setup.refetch()}
+          />
         ) : (
           <>
             <ListRows label="Set up" className="wl-stagger">

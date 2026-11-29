@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { Plus, Table2 } from 'lucide-react';
 import { useState } from 'react';
 import type { OrgActivity } from '@/shared/contracts/metrics.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { canSeeOrgOverview } from '@/web/lib/guards.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useArrival } from '@/web/lib/motion.ts';
@@ -12,7 +14,6 @@ import {
   Card,
   CardBody,
   CardHeader,
-  FailedView,
   LoadingRail,
   PageHeader,
   Select,
@@ -165,7 +166,15 @@ export function OrgOverviewPage({
         {activity.isPending ? (
           <OrgSkeleton />
         ) : activity.isError || !data ? (
-          <FailedView error={activity.error} onRetry={() => activity.refetch()} />
+          <StateView
+            size="panel"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Activity did not load."
+            reference={requestIdOf(activity.error)}
+            onRetry={() => activity.refetch()}
+          />
         ) : empty ? (
           // The path is the page's empty state while it is up; the box returns once it is gone.
           (path ??

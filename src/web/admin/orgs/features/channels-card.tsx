@@ -6,15 +6,17 @@ import type { PassSetup, SetupChannel } from '@/shared/contracts/pass-setup.ts';
 import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
 import { channelStatusLine, PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import { PASS_FIX_COPY } from '@/shared/copy/pass-setup-fix.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { cn } from '@/web/lib/cn.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import {
   Badge,
   Button,
   Card,
   CardBody,
   CardHeader,
-  FailedView,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import { usePassSetup } from '../../brand/api.ts';
@@ -187,7 +189,15 @@ export function PlatformChannels({
         ) : setup.data ? (
           <Rows view={setup.data} orgName={orgName} onInclude={onInclude} />
         ) : (
-          <FailedView inline error={setup.error} onRetry={() => void setup.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Setup did not load."
+            reference={requestIdOf(setup.error)}
+            onRetry={() => void setup.refetch()}
+          />
         )}
       </CardBody>
     </Card>

@@ -1,14 +1,14 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Ban, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { backTo, notFoundTitle } from '@/shared/copy/states.ts';
+import { backTo, notFoundTitle, STATE_COPY } from '@/shared/copy/states.ts';
 import { revokeKeyConfirm } from '@/web/lib/confirms.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { orgPath, platformPath } from '@/web/lib/scope.ts';
 import {
   Button,
   ConfirmDialog,
   detailError,
-  FailedView,
   SkeletonDetail,
   SkeletonRows,
   StateView,
@@ -30,9 +30,29 @@ import type { KeyAccess } from './use-key-access.ts';
 export function KeyDetailView({ access, keyId }: { access: KeyAccess; keyId: string }) {
   if (access.state === 'loading') return <SkeletonRows label="Loading organization access" />;
   if (access.state === 'session-error')
-    return <FailedView subject="session" error={access.error} onRetry={access.retry} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Session did not load."
+        reference={requestIdOf(access.error)}
+        onRetry={access.retry}
+      />
+    );
   if (access.state === 'org-error')
-    return <FailedView subject="organization access" error={access.error} onRetry={access.retry} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Organization access did not load."
+        reference={requestIdOf(access.error)}
+        onRetry={access.retry}
+      />
+    );
   if (access.state === 'denied')
     return <StateView state="no-access" heading art="lock" title="You do not have access" />;
   return (
