@@ -206,7 +206,7 @@ describe('the Live plan is enforced in the write', () => {
         get(t, p) {
           if (p === 'prepare')
             return (sql: string) => {
-              if (sql.includes('INSERT INTO template_candidates')) writing = true;
+              if (sql.includes('INSERT INTO template_candidates')) writing = true; // sql-shape
               return t.prepare(sql);
             };
           if (p === 'batch')
