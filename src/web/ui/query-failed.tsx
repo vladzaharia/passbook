@@ -57,6 +57,12 @@ function isOffline(error: unknown): boolean {
   return error instanceof TypeError && /fetch|network/i.test(error.message);
 }
 
+/** A failure with a state of its own (plan-gated, 403, 404, offline, 429, 503). */
+export function isClassified(error: unknown): boolean {
+  const status = isApiError(error) ? error.status : 0;
+  return !!gatedFeature(error) || [403, 404, 429, 503].includes(status) || isOffline(error);
+}
+
 /** The StateView props for one failure; the plan-gated page is IncludedFromView (QueryFailed). */
 export function stateForError(error: unknown, subject: string): StateViewProps {
   const status = isApiError(error) ? error.status : 0;

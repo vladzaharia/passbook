@@ -3,8 +3,6 @@ import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { MySessionListSchema } from '@/shared/contracts/me.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { prefersReducedMotion, removeWithTransition } from '../lib/motion.ts';
 import { endSession, leaveSignedOut, useSession } from '../lib/session.ts';
 import {
@@ -13,9 +11,9 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
+  QueryFailed,
   SessionList,
   SkeletonRows,
-  StateView,
   toast,
 } from '../ui/index.ts';
 import { mySessionsKey, mySessionsQuery, revokeSession } from './api.ts';
@@ -68,14 +66,11 @@ export function SessionsSection() {
       <CardBody>
         {query.isPending ? <SkeletonRows rows={2} /> : null}
         {query.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Sessions did not load."
-            reference={requestIdOf(query.error)}
-            onRetry={() => void query.refetch()}
+          <QueryFailed
+            error={query.error}
+            subject="sessions"
+            onRetry={() => query.refetch()}
+            compact
           />
         ) : null}
         {query.data ? (

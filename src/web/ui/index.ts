@@ -52,6 +52,7 @@ export * from './pagination.tsx';
 export * from './pass-toggles.tsx';
 export * from './popover.tsx';
 export * from './progress-bar.tsx';
+export * from './query-failed.tsx';
 export * from './radio-group.tsx';
 export * from './rel-time.tsx';
 export * from './row-link.tsx';
