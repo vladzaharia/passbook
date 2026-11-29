@@ -49,3 +49,11 @@ p.scan-ask {
     animation: none;
   }
 }
+.scan-dock-row:has(> .scan-ask) {
+  flex-wrap: wrap;
+  height: auto;
+}
+.scan-dock-row > .scan-ask {
+  flex: 1 1 100%;
+  order: 3;
+}
