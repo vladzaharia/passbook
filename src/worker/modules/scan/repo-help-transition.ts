@@ -77,8 +77,17 @@ export async function decideHelp(
   audit: ((applied: { sql: string; params: SqlValue[] }) => D1PreparedStatement) | null,
 ): Promise<boolean> {
   const applied = {
-    sql: 'EXISTS (SELECT 1 FROM scan_help_requests WHERE id=? AND org_id=? AND version=? AND state=?)',
-    params: [at.id, at.orgId, at.version + 1, set.state] as SqlValue[],
+    sql: `EXISTS (SELECT 1 FROM scan_help_requests WHERE id=? AND org_id=? AND version=? AND state=?
+      AND decided_by_scanner_id IS ? AND decided_by_staff_id IS ? AND decided_at IS ?)`,
+    params: [
+      at.id,
+      at.orgId,
+      at.version + 1,
+      set.state,
+      set.decided_by_scanner_id ?? null,
+      set.decided_by_staff_id ?? null,
+      set.decided_at ?? null,
+    ] as SqlValue[],
   };
   const statements = [transitionStmt(db, at, set, cap)];
   if (audit) statements.push(audit(applied));
