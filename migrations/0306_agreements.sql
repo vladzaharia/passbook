@@ -44,6 +44,14 @@ WHEN OLD.published_at IS NOT NULL
     OR NEW.agreement_id IS NOT OLD.agreement_id)
 BEGIN SELECT RAISE(ABORT, 'agreement_version_published'); END;
 
+-- A published version cannot be deleted on its own. Deleting its agreement or its org (a cascade) leaves no
+-- parent row by the time the version goes, and the org purge deletes it while the org is in purge: both pass.
+CREATE TRIGGER scan_agreement_versions_no_delete BEFORE DELETE ON scan_agreement_versions
+WHEN OLD.published_at IS NOT NULL
+  AND EXISTS (SELECT 1 FROM scan_agreements a WHERE a.id = OLD.agreement_id)
+  AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = OLD.org_id AND NOT (o.status = 'deleted' AND o.purge_started_at IS NOT NULL))
+BEGIN SELECT RAISE(ABORT, 'agreement_version_published'); END;
+
 CREATE TABLE scan_agreement_acceptances (
   id TEXT PRIMARY KEY,
   org_id TEXT NOT NULL REFERENCES orgs (id) ON DELETE CASCADE,
