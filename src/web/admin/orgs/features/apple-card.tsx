@@ -85,7 +85,7 @@ export function PlatformAppleCard({ orgId }: { orgId: string }) {
             title={STATE_COPY.errorTitle}
             line="Setup did not load."
             reference={requestIdOf(setup.error)}
-            onRetry={() => void setup.refetch()}
+            onRetry={() => setup.refetch()}
           />
         ) : (
           <div className="flex flex-wrap items-center gap-3">

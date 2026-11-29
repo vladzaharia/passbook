@@ -196,7 +196,7 @@ function KeyDetail({
             now={now}
             loading={activity.isPending}
             error={activity.error}
-            onRetry={() => void activity.refetch()}
+            onRetry={() => activity.refetch()}
           />
         ) : null}
         {host?.aside?.(key.id)}
@@ -208,7 +208,7 @@ function KeyDetail({
               orgId={orgId}
               loading={children.isPending}
               error={children.error}
-              onRetry={() => void children.refetch()}
+              onRetry={() => children.refetch()}
             />
           </div>
         ) : null}

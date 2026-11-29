@@ -196,7 +196,7 @@ export function PlatformChannels({
             title={STATE_COPY.errorTitle}
             line="Setup did not load."
             reference={requestIdOf(setup.error)}
-            onRetry={() => void setup.refetch()}
+            onRetry={() => setup.refetch()}
           />
         )}
       </CardBody>
