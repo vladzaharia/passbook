@@ -41,5 +41,7 @@ export async function adminApproverOf(
      WHERE m.org_id = ? AND m.user_id = ? AND m.revoked_at IS NULL AND u.status = 'active'`,
     [orgId, userId],
   );
-  return row ? { membershipId: row.id, userAccessRevision: row.ua, orgAccessRevision: row.oa } : null;
+  return row
+    ? { membershipId: row.id, userAccessRevision: row.ua, orgAccessRevision: row.oa }
+    : null;
 }

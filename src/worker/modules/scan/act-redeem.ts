@@ -41,7 +41,13 @@ export async function loadRedeem(
     (row.needs === 'desk' && !deskOk)
   )
     throw invalid();
-  const redeem = { requestId, requesterScannerId: scannerId, requestHash, passId, needs: row.needs };
+  const redeem = {
+    requestId,
+    requesterScannerId: scannerId,
+    requestHash,
+    passId,
+    needs: row.needs,
+  };
   if (row.decided_by_user_id !== null) {
     const admin = await adminApproverOf(ctx.env.DB, actor.orgId, row.decided_by_user_id);
     if (!admin) throw invalid();

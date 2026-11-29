@@ -68,6 +68,35 @@ describe('a console session never answers (§10.2)', () => {
     expect(() => responderOf(actor)).toThrow(/Only a staff device/);
   });
 
+  it('an admin web session has no device and is refused', () => {
+    const actor = fake({
+      principal: 'admin',
+      role: 'manager',
+      scanner: null,
+      staff: null,
+      actor: { type: 'user', id: 'u1' },
+      tenantAuthority: { kind: 'session' },
+    });
+    expect(() => responderOf(actor)).toThrow(/Only a staff device/);
+  });
+
+  it('an admin joined to a staff device answers as themselves, with their own role', () => {
+    const actor = fake({
+      principal: 'admin',
+      role: 'desk',
+      scanner: device('scan'),
+      staff: null,
+      actor: { type: 'user', id: 'u1' },
+      tenantAuthority: { kind: 'session' },
+    });
+    expect(responderOf(actor)).toMatchObject({
+      staffId: null,
+      userId: 'u1',
+      scannerId: 'dev-1',
+      role: 'desk',
+    });
+  });
+
   it('an API key is refused, whatever the terminal holds', () => {
     const actor = fake({
       principal: 'scanner',
