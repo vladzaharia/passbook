@@ -57,3 +57,36 @@ p.scan-ask {
   flex: 1 1 100%;
   order: 3;
 }
+/* Waiting: status and Cancel share a row, wrapping when narrow; pinned to the foot of a scrolling body so the control is never out of reach. */
+.scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.scan-result-body .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: 0.25rem;
+  background: var(--scan-card);
+}
+.scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > p {
+  flex: 1 1 auto;
+}
+.scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > button {
+  flex: 1 1 10rem;
+}
+/* The dock grows upward for the ask row instead of clipping it. */
+.scan-dock:has(.scan-ask) {
+  height: auto;
+  min-height: calc(var(--scan-dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px));
+}
+@media (min-width: 1024px) {
+  .scan-dock:has(.scan-ask) {
+    min-height: calc(var(--scan-dock-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+.scan-dock-row > .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > button {
+  flex: 0 0 auto;
+  min-width: 10rem;
+}
