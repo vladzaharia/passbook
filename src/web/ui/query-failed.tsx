@@ -5,6 +5,7 @@ import { errorMessage, isApiError } from '../lib/errors.ts';
 import { useOnline } from '../lib/online.ts';
 import { StateArt } from './art/state-art.tsx';
 import { ErrorState } from './error-state.tsx';
+import { gatedFeature, isOffline } from './query-failure.ts';
 import { StateView, type StateViewProps } from './state-view.tsx';
 
 export interface QueryFailedProps {
@@ -17,33 +18,14 @@ export interface QueryFailedProps {
   compact?: boolean;
 }
 
+export { gatedFeature, isClassified } from './query-failure.ts';
+
 const cap = (s: string): string => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 
 /** The plan view and the entitlement tables behind it load only for a plan-gated refusal. */
 const IncludedGate = lazy(() =>
   import('./included-gate.tsx').then((m) => ({ default: m.IncludedGate })),
 );
-
-/** The entitlement key a plan-gated refusal names. */
-export function gatedFeature(error: unknown): string | undefined {
-  if (!isApiError(error)) return undefined;
-  const key = error.feature;
-  if (error.code !== 'FEATURE_NOT_INCLUDED' && !key) return undefined;
-  return key || undefined;
-}
-
-/** True when the browser or the request says there is no network. */
-function isOffline(error: unknown): boolean {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
-  if (isApiError(error)) return error.status === 0;
-  return error instanceof TypeError && /fetch|network/i.test(error.message);
-}
-
-/** A failure the Workbench's own copy does not cover: plan-gated, not found, unavailable. */
-export function isClassified(error: unknown): boolean {
-  const status = isApiError(error) ? error.status : 0;
-  return !!gatedFeature(error) || status === 404 || status === 503;
-}
 
 /** The StateView props for one failure; the plan-gated page is IncludedFromView (QueryFailed). */
 export function stateForError(error: unknown, subject: string): StateViewProps {

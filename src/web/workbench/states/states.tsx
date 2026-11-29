@@ -13,7 +13,8 @@ import { Button } from '../../ui/button.tsx';
 import { EmptyState, STAGE_SURFACE } from '../../ui/empty-state.tsx';
 import { ErrorState } from '../../ui/error-state.tsx';
 import { NoAccessState } from '../../ui/no-access-state.tsx';
-import { isClassified, QueryFailed } from '../../ui/query-failed.tsx';
+import { QueryFailedLazy } from '../../ui/query-failed-lazy.tsx';
+import { isClassified } from '../../ui/query-failure.ts';
 import { Skeleton } from '../../ui/skeleton.tsx';
 import { adminLink } from '../host/tool-host.tsx';
 import { AREA_ICON } from '../shell/nav-model.ts';
@@ -208,7 +209,7 @@ export function ToolFailed({
   onRetry: () => unknown;
 }) {
   if (isClassified(error)) {
-    return <QueryFailed error={error} subject="data" onRetry={async () => onRetry()} />;
+    return <QueryFailedLazy error={error} subject="data" onRetry={async () => onRetry()} />;
   }
   return (
     <ErrorState
