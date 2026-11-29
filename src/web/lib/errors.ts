@@ -106,11 +106,6 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
   });
 }
 
-/** The request id a failed call carries, for a failed state's `reference`. */
-export function requestIdOf(error: unknown): string | undefined {
-  return isApiError(error) ? error.requestId : undefined;
-}
-
 /**
  * One sentence for the UI. Never exposes raw server text for 5xx. A string is taken as a message
  * already written for people, so passing one through again never wraps it twice.
