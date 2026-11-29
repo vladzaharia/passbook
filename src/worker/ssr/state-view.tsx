@@ -8,11 +8,13 @@
 import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
+import { ENDED_STATE } from '../../shared/state-presets.ts';
 import { ART_CSS, STATE_SCENE_CSS } from '../../web/ui/art/css.ts';
 import { StateArt, type StateArtName } from '../../web/ui/art/state-art.tsx';
 import { UnpluggedArt } from '../../web/ui/art/unplugged.tsx';
+import { HOURGLASS } from '../../web/ui/art/wallet-states.tsx';
 import stateViewCss from '../../web/ui/state-view.css?raw';
-import { type StateKind, StateView } from '../../web/ui/state-view.tsx';
+import { StateView } from '../../web/ui/state-view.tsx';
 import { appPageHead, documentStart, type PageTheme } from './head.ts';
 import { orgLogoHtml, orgMarkHtml } from './org-bar.tsx';
 import { brandCss, ORG_SHELL_CSS } from './org-brand-css.ts';
@@ -53,25 +55,30 @@ const OPEN = String.fromCharCode(0xe000);
 const CLOSE = String.fromCharCode(0xe001);
 const SLOT = `${OPEN}action${CLOSE}`;
 
-const KIND: Record<PageState, StateKind> = {
-  'not-found': 'not-found',
-  ended: 'not-found',
-  'no-access': 'no-access',
-  failed: 'failed',
-  throttled: 'failed',
-};
-
 /** Each page state's StateView props: the art and scene that go with it. */
 export function stateProps(state: PageState): Partial<ComponentProps<typeof StateView>> {
   if (state === 'no-access') return { state: 'no-access', art: 'lock' };
   if (state === 'failed') {
     return { state: 'failed', picture: <UnpluggedArt size="sm" />, scene: 'plug', alert: true };
   }
+  if (state === 'throttled') {
+    return {
+      state: 'failed',
+      art: 'wallet',
+      artState: 'login',
+      aside: HOURGLASS,
+      scene: 'beat',
+      alert: true,
+    };
+  }
   if (state === 'not-found') return { state: 'not-found', art: 'wallet', artState: 'lost' };
-  return { state: KIND[state], art: 'wallet', artState: 'expired', scene: 'beat' };
+  return ENDED_STATE;
 }
 
-/** The StateView's static markup, `action` swapped in. */
+/**
+ * The StateView's static markup, `action` swapped in. The action's slot is the last sentinel: the
+ * title and line come before it in the markup, so a sentinel in an org name cannot take its place.
+ */
 export function stateViewHtml(input: Pick<StatePageInput, 'state' | 'title' | 'line' | 'action'>) {
   const html = renderToStaticMarkup(
     <StateView
@@ -83,7 +90,9 @@ export function stateViewHtml(input: Pick<StatePageInput, 'state' | 'title' | 'l
       {...stateProps(input.state)}
     />,
   );
-  return html.replace(SLOT, input.action ?? '');
+  const at = html.lastIndexOf(SLOT);
+  if (at < 0) return html;
+  return html.slice(0, at) + (input.action ?? '') + html.slice(at + SLOT.length);
 }
 
 const PAGE_CSS = `.sv-bar{display:flex;align-items:center;min-height:3.5rem}

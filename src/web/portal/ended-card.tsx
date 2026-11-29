@@ -1,5 +1,6 @@
 import { WalletCards } from 'lucide-react';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
+import { ENDED_STATE } from '../../shared/state-presets.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { StateView } from '../ui/state-view.tsx';
 
@@ -59,9 +60,7 @@ export function EndedCard({
     <div role="status">
       <StateView
         size="inline"
-        state="not-found"
-        art="wallet"
-        artState="expired"
+        {...ENDED_STATE}
         title={HOLDER_COPY.endedPassTitle[state]}
         line={
           <>
