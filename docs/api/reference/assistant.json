@@ -1,0 +1,16 @@
+{
+  "assistant.getAssistantStatus": {
+    "description": "Whether the pass assistant can be used by the organization, why not if it cannot, and the credits used this period.",
+    "response": {
+      "available": false,
+      "reason": null,
+      "credits": {
+        "used": 128,
+        "limit": 25,
+        "resetsAt": 1795570500000,
+        "timeZone": "America/Los_Angeles"
+      },
+      "paused": false
+    }
+  }
+}

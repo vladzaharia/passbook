@@ -18,6 +18,8 @@ export interface AppEnv
   APNS?: Fetcher;
   /** Only for a registered Pocket ID client; a CIMD client id (oidc-cimd.ts) has no secret. */
   OIDC_CLIENT_SECRET?: string;
+  /** Pass assistant provider key (secret). Absent: the assistant is unavailable. */
+  ANTHROPIC_API_KEY?: string;
   /** SHA-256 of the break-glass token. Unset turns the route off. */
   BREAKGLASS_TOKEN_SHA256?: string;
   /** Bearer token Polaris ID presents to the SCIM receiver (`/scim/v2`). Unset turns the receiver off. */
@@ -83,6 +85,7 @@ export const RATE_LIMITS = [
   'RL_SANDBOX_DELIVERY',
   'RL_CLI_START',
   'RL_CLI_POLL',
+  'RL_AI_RUN',
 ] as const satisfies readonly RateLimitName[];
 
 /**
