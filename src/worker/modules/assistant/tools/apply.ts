@@ -4,7 +4,6 @@ import type { ReleaseResult } from '../../../../shared/contracts/template-releas
 import { assetsPayload } from '../../../../shared/designer-ops/images.ts';
 import { versionBody } from '../../../../shared/designer-ops/version-doc.ts';
 import type { AuthContext } from '../../../platform/auth.ts';
-import { first } from '../../../platform/db.ts';
 import { entitlementsOf } from '../../../platform/entitlements.ts';
 import { ConflictError, FeatureLimitError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
@@ -28,12 +27,7 @@ export async function assertTemplateSlot(ctx: ServiceContext, orgId: string): Pr
   const value = (await entitlementsOf(ctx, orgId)).templates;
   const limit = typeof value === 'number' ? value : value === null ? null : 0;
   if (limit === null) return;
-  const row = await first<{ n: number }>(
-    ctx.env.DB,
-    "SELECT COUNT(*) AS n FROM templates WHERE org_id = ? AND status <> 'deleted'",
-    [orgId],
-  );
-  const used = row?.n ?? 0;
+  const used = await countTemplates(ctx.env.DB, orgId);
   if (used >= limit) throw new FeatureLimitError({ key: 'templates', limit, used });
 }
 

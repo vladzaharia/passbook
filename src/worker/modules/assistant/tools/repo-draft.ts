@@ -46,3 +46,13 @@ export async function saveDraft(
     runId,
   ]);
 }
+
+/** Live templates of an org: the count the template limit is checked against. */
+export async function countTemplates(db: D1Database, orgId: string): Promise<number> {
+  const row = await first<{ n: number }>(
+    db,
+    "SELECT COUNT(*) AS n FROM templates WHERE org_id = ? AND status <> 'deleted'",
+    [orgId],
+  );
+  return row?.n ?? 0;
+}
