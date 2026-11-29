@@ -1,14 +1,8 @@
 import { ShieldPlus } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-} from '@/web/ui/index.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
+import { Button, Card, CardBody, CardHeader, Skeleton, StateView } from '@/web/ui/index.ts';
 import { PlatformCard } from './platform-card.tsx';
 import { MakeDefaultDialog } from './platform-default.tsx';
 import { MovePassesDialog } from './platform-move.tsx';
@@ -29,7 +23,18 @@ export function PlatformSection() {
   const [movedOrg, setMovedOrg] = useState<string>();
   const now = Date.now();
   if (list.isPending) return <Skeleton className="mb-6 h-48 w-full" />;
-  if (list.isError) return <ErrorState error={list.error} onRetry={() => list.refetch()} />;
+  if (list.isError)
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Platform identities did not load."
+        reference={requestIdOf(list.error)}
+        onRetry={() => list.refetch()}
+      />
+    );
   const { items, openRuns } = list.data;
   const rows = [...items].sort((a, b) => ORDER(a) - ORDER(b));
   const open = new Set(openRuns.map((r) => r.slot));
@@ -52,7 +57,7 @@ export function PlatformSection() {
         ) : null}
       </div>
       {rows.length === 0 && openRuns.length === 0 ? (
-        <EmptyState inline art="certificate" title="No platform identities" />
+        <StateView size="inline" art="certificate" title="No platform identities" />
       ) : null}
       <div className="wl-deal grid gap-6 @container md:grid-cols-2 xl:grid-cols-3">
         {rows.map((row, i) => (

@@ -4,6 +4,8 @@ import type {
   IdentityCertificateSchema,
   IdentityRunSchema,
 } from '@/shared/contracts/identities.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDay } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -12,9 +14,8 @@ import {
   CardBody,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
   RelTime,
+  StateView,
   StatusPill,
   TypedConfirmDialog,
   toast,
@@ -134,7 +135,17 @@ export function RunsTable({
     [canCancel, now],
   );
   if (query.isError)
-    return <ErrorState subject="runs" error={query.error} onRetry={() => query.refetch()} />;
+    return (
+      <StateView
+        size="inline"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Runs did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
+      />
+    );
   return (
     <DataTable
       caption="Runs"
@@ -142,7 +153,7 @@ export function RunsTable({
       loading={query.isPending}
       data={query.data?.items ?? []}
       getRowId={(r) => r.id}
-      empty={<EmptyState inline art="certificate" title="No runs" />}
+      empty={<StateView size="inline" art="certificate" title="No runs" />}
       columns={columns}
     />
   );
@@ -197,7 +208,15 @@ export function CertificatesTable({
   );
   if (query.isError)
     return (
-      <ErrorState subject="certificates" error={query.error} onRetry={() => query.refetch()} />
+      <StateView
+        size="inline"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Certificates did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
+      />
     );
   return (
     <>
@@ -207,7 +226,7 @@ export function CertificatesTable({
         loading={query.isPending}
         data={query.data?.items ?? []}
         getRowId={(c) => c.id}
-        empty={<EmptyState inline art="certificate" title="No certificates" />}
+        empty={<StateView size="inline" art="certificate" title="No certificates" />}
         columns={columns}
       />
       <TypedConfirmDialog

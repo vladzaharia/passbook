@@ -3,8 +3,10 @@ import { Pencil, Plus, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ClaimsView, UpdateClaims } from '@/shared/contracts/idp-access.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { plural } from '@/shared/plural.ts';
 import { removeClaimConfirm } from '@/web/lib/confirms-idp.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { requestStepUp } from '@/web/lib/step-up.ts';
 import {
   Button,
@@ -12,12 +14,11 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   RowActions,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import { CLAIM_TYPE_LABEL, ClaimDialog } from './claim-dialog.tsx';
@@ -73,10 +74,10 @@ export function ClaimsCard({
       />
       <CardBody>
         {access === 'breakglass' ? (
-          <EmptyState inline art="log" title={IDP_COPY.claimsBreakGlass} />
+          <StateView size="inline" art="log" title={IDP_COPY.claimsBreakGlass} />
         ) : access === 'stale' ? (
-          <EmptyState
-            inline
+          <StateView
+            size="inline"
             art="log"
             title={IDP_COPY.claimsStale}
             action={
@@ -88,14 +89,17 @@ export function ClaimsCard({
         ) : query.isPending ? (
           <SkeletonRows rows={2} label="Loading claims" />
         ) : query.isError ? (
-          <ErrorState
-            inline
-            subject="claims"
-            error={query.error}
-            onRetry={() => void query.refetch()}
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Claims did not load."
+            reference={requestIdOf(query.error)}
+            onRetry={() => query.refetch()}
           />
         ) : entries.length === 0 ? (
-          <EmptyState inline art="log" title={IDP_COPY.noClaims} />
+          <StateView size="inline" art="log" title={IDP_COPY.noClaims} />
         ) : (
           <ListRows label="Claims">
             {entries.map(([key, claim]) => (

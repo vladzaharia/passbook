@@ -3,17 +3,10 @@ import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { Group } from '@/shared/contracts/idp-access.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
-import {
-  Button,
-  Card,
-  CardBody,
-  DataTable,
-  EmptyState,
-  ErrorState,
-  PageHeader,
-  toast,
-} from '@/web/ui/index.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
+import { Button, Card, CardBody, DataTable, PageHeader, StateView, toast } from '@/web/ui/index.ts';
 import { useIdpStatus } from '../../idp/status-queries.ts';
 import { groupColumns } from './group-columns.tsx';
 import { DeleteGroupDialog, RenameGroupDialog } from './group-dialogs.tsx';
@@ -33,7 +26,7 @@ function GroupsOff() {
   return (
     <>
       <PageHeader title="Groups" breadcrumbs={[{ label: 'Platform' }, { label: 'Groups' }]} />
-      <EmptyState art={ENTITY.group.art} title="Polaris ID is not connected" />
+      <StateView size="panel" art={ENTITY.group.art} title="Polaris ID is not connected" />
     </>
   );
 }
@@ -82,7 +75,15 @@ function GroupsList() {
         }
       />
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} subject="groups" onRetry={() => list.refetch()} />
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Groups did not load."
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
+        />
       ) : (
         <div className="flex flex-col gap-6">
           <DataTable
@@ -92,13 +93,13 @@ function GroupsList() {
             data={rows}
             getRowId={(g) => g.key}
             columns={columns}
-            empty={<EmptyState art={ENTITY.group.art} title={IDP_COPY.noGroups} />}
+            empty={<StateView size="panel" art={ENTITY.group.art} title={IDP_COPY.noGroups} />}
           />
           {list.isSuccess && !hasCustom ? (
             <Card>
               <CardBody>
-                <EmptyState
-                  inline
+                <StateView
+                  size="inline"
                   art={ENTITY.group.art}
                   title={IDP_COPY.noGroups}
                   action={

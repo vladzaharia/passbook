@@ -1,4 +1,15 @@
-import { type ComponentType, lazy, type ReactNode, type Ref, Suspense, useMemo } from 'react';
+import { RefreshCw } from 'lucide-react';
+import {
+  type ComponentType,
+  lazy,
+  type ReactNode,
+  type Ref,
+  Suspense,
+  useMemo,
+  useState,
+} from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { copyText } from '../lib/clipboard.ts';
 import { cn } from '../lib/cn.ts';
 import {
   type ArtName,
@@ -10,6 +21,8 @@ import {
   type WalletState,
 } from './art/index.ts';
 import { ACTED_STATES, type ActedState } from './art/state-acts.ts';
+import { UnpluggedArt } from './art/unplugged.tsx';
+import { Button } from './button.tsx';
 import './state-view.css';
 
 /** Where it sits: a card or feed row, a page panel, a centred stage, a hosted card. */
@@ -93,6 +106,14 @@ export interface StateViewProps {
   line?: ReactNode;
   /** The one primary action. */
   action?: ReactNode;
+  /**
+   * Failed: the `Try again` outline button. It shows the kit button's busy state while the returned
+   * promise runs, and sends the buddy back to the plug. Ignored when `action` is set.
+   */
+  onRetry?: (() => unknown) | undefined;
+  retryLabel?: string;
+  /** Failed: the request id, one small `Ref {id}` line that copies on press. No code, no stack. */
+  reference?: string | undefined;
   /** An optional link beside it. */
   secondary?: ReactNode;
   /** The title is the page h1 (not found, forbidden). */
@@ -129,6 +150,9 @@ export function StateView({
   title,
   line,
   action,
+  onRetry,
+  retryLabel = STATE_COPY.retry,
+  reference,
   secondary,
   heading = false,
   alert = false,
@@ -138,12 +162,46 @@ export function StateView({
   className,
 }: StateViewProps) {
   const tone = TONE[state];
+  const [retrying, setRetrying] = useState(false);
+  const [tries, setTries] = useState(0);
   const filtered = state === 'filtered';
   const inline = size === 'inline';
   const Title = heading ? 'h1' : 'p';
   const Loaded = useMemo(() => (artLoader ? lazy(artLoader) : null), [artLoader]);
   const acted = filtered ? undefined : actedOf(art, artState);
-  const scene = sceneProp ?? (acted ? ACTED_STATES[acted].scene : sceneFor(art, filtered));
+  const failed = state === 'failed';
+  const plug = failed && !picture && !artLoader;
+  const scene =
+    sceneProp ??
+    (plug
+      ? ACTED_STATES.broken.scene
+      : acted
+        ? ACTED_STATES[acted].scene
+        : sceneFor(art, filtered));
+
+  async function retry() {
+    setTries((n) => n + 1);
+    setRetrying(true);
+    try {
+      await onRetry?.();
+    } finally {
+      setRetrying(false);
+    }
+  }
+  const retryButton =
+    failed && onRetry && !action ? (
+      <Button
+        variant="outline"
+        size="sm"
+        loading={retrying}
+        busy="spin"
+        iconStart={<RefreshCw aria-hidden />}
+        onClick={() => void retry()}
+      >
+        {retryLabel}
+      </Button>
+    ) : null;
+  const primary = action ?? retryButton;
 
   const root = cn(
     'wl-state relative flex flex-col items-center text-center',
@@ -173,7 +231,10 @@ export function StateView({
       <Loaded />
     </Suspense>
   ) : (
-    (picture ?? (
+    (picture ??
+    (plug ? (
+      <UnpluggedArt size="sm" />
+    ) : (
       <>
         <EntityArt
           name={art}
@@ -190,7 +251,7 @@ export function StateView({
           />
         ) : null}
       </>
-    ))
+    )))
   );
 
   return (
@@ -204,11 +265,11 @@ export function StateView({
         <div ref={artRef} aria-hidden className={cn('relative mb-1 h-0 w-full', BUDDY_ROOM[size])}>
           <Buddy
             size={BUDDY_SIZE[size]}
-            mood={acted || state === 'failed' ? 'sad' : (mood ?? (heading ? 'sad' : 'curious'))}
+            mood={acted || failed ? 'sad' : (mood ?? (heading ? 'sad' : 'curious'))}
             still={still}
             scene={scene}
-            {...(replay === undefined ? {} : { replay })}
-            {...(art === 'wallet' && !picture && !Loaded
+            {...(replay === undefined && !tries ? {} : { replay: (replay ?? 0) + tries })}
+            {...(art === 'wallet' && !picture && !Loaded && !plug
               ? { state: artState ?? 'empty' }
               : { prop: <span className="relative block">{picked}</span> })}
           />
@@ -240,7 +301,7 @@ export function StateView({
           </p>
         ) : null}
       </div>
-      {action || secondary ? (
+      {primary || secondary ? (
         // Below sm every action is the row's width, so two states line up.
         <div
           className={cn(
@@ -248,9 +309,18 @@ export function StateView({
             inline ? 'mt-1' : 'mt-2',
           )}
         >
-          {action}
+          {primary}
           {secondary}
         </div>
+      ) : null}
+      {reference ? (
+        <button
+          type="button"
+          onClick={() => void copyText(reference, 'reference')}
+          className="min-h-8 cursor-pointer rounded-sm px-1 font-mono text-xs text-(--pk-slate-fg) opacity-80 hover:opacity-100 pointer-coarse:min-h-11"
+        >
+          Ref {reference}
+        </button>
       ) : null}
       {children}
     </div>

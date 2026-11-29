@@ -173,7 +173,7 @@ describe('Scanning staff', () => {
         '/api/v1/scan-staff': () => json({ items: [{ ...person(), locked: undefined }] }),
       },
     });
-    expect(await screen.findByText('Could not load staff.')).toBeInTheDocument();
+    expect(await screen.findByText('Could not read the response. Reload.')).toBeInTheDocument();
     expect(screen.queryByText('Sam K.')).not.toBeInTheDocument();
     expect(screen.queryByText('No staff yet')).not.toBeInTheDocument();
   });

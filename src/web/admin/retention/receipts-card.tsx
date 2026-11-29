@@ -2,7 +2,9 @@ import { Download } from 'lucide-react';
 import type { z } from 'zod';
 import type { ReceiptSchema } from '@/shared/contracts/retention.ts';
 import { CLASS_RECEIPT_LABEL, RETENTION_COPY } from '@/shared/copy/retention.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { DATA_CLASSES, isRetentionClass } from '@/shared/privacy/data-classes.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDateTime } from '@/web/lib/format.ts';
 import { modeHeaders } from '@/web/lib/mode.ts';
 import { saveFromApi } from '@/web/lib/save-file.ts';
@@ -12,12 +14,11 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   LoadMore,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import { type RetentionScope, retentionBase, useReceipts } from './queries.ts';
@@ -60,9 +61,17 @@ export function ReceiptsCard({
         {query.isPending ? (
           <SkeletonRows rows={3} label="Loading receipts" />
         ) : query.isError ? (
-          <ErrorState subject="receipts" error={query.error} onRetry={() => query.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Receipts did not load."
+            reference={requestIdOf(query.error)}
+            onRetry={() => query.refetch()}
+          />
         ) : items.length === 0 ? (
-          <EmptyState inline art="log" mood="flat" title={RETENTION_COPY.noReceipts} />
+          <StateView size="inline" art="log" mood="flat" title={RETENTION_COPY.noReceipts} />
         ) : (
           <ListRows label="Retention receipts">
             {items.map((r) => (

@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import type { WalletHealth } from '@/shared/contracts/wallet-health.ts';
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { cn } from '@/web/lib/cn.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatFullIn } from '@/web/lib/format.ts';
 import { formatRecentDateTimeIn } from '@/web/lib/format-recent.ts';
 import type { Tone } from '@/web/lib/status.ts';
 import {
   Button,
   Callout,
-  ErrorState,
   Skeleton,
+  StateView,
   StatusPill,
   toast,
   WalletArt,
@@ -101,7 +103,15 @@ export function WalletHealthPanel({
   if (health.isError)
     return (
       <div className="border-t border-border pt-4">
-        <ErrorState title={HEALTH.loadError} onRetry={() => void health.refetch()} />
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line={HEALTH.loadError}
+          reference={requestIdOf(health.error)}
+          onRetry={() => health.refetch()}
+        />
       </div>
     );
   if (!item) return null;

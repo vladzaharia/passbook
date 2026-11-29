@@ -1,6 +1,8 @@
 import type { Mode } from '@/shared/contracts/common.ts';
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
-import { Card, CardBody, CardHeader, ErrorState, SkeletonRows } from '@/web/ui/index.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
+import { Card, CardBody, CardHeader, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { PROVIDER_NAME, releaseLine, releaseSummary } from './copy.ts';
 import { CredentialRow } from './credential-row.tsx';
 import { EnrolmentTable } from './enrolment-table.tsx';
@@ -29,9 +31,13 @@ export function ProviderTab({ provider }: { provider: WalletProvider }) {
           {credentials.isPending ? (
             <SkeletonRows rows={2} label="Loading credentials" />
           ) : credentials.isError ? (
-            <ErrorState
-              subject="credentials"
-              error={credentials.error}
+            <StateView
+              size="inline"
+              state="failed"
+              alert
+              title={STATE_COPY.errorTitle}
+              line="Credentials did not load."
+              reference={requestIdOf(credentials.error)}
               onRetry={() => credentials.refetch()}
             />
           ) : (

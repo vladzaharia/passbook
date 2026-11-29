@@ -3,14 +3,15 @@ import type {
   PlatformWalletEnrolment,
   WalletProvider,
 } from '@/shared/contracts/wallet-providers.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   Button,
   DataTable,
-  EmptyState,
-  ErrorState,
   LoadMore,
   RowLink,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
@@ -122,7 +123,17 @@ export function EnrolmentTable({ provider }: { provider: WalletProvider }) {
   ];
   const rows = list.data?.pages.flatMap((p) => p.items) ?? [];
   if (list.isError && rows.length === 0)
-    return <ErrorState error={list.error} onRetry={() => list.refetch()} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Enrolments did not load."
+        reference={requestIdOf(list.error)}
+        onRetry={() => list.refetch()}
+      />
+    );
   return (
     <>
       <DataTable
@@ -131,7 +142,7 @@ export function EnrolmentTable({ provider }: { provider: WalletProvider }) {
         fetching={list.isFetching && !list.isPending && !list.isFetchingNextPage}
         data={rows}
         getRowId={(e) => `${e.orgId}:${e.mode}`}
-        empty={<EmptyState art="wallet" title={COPY.empty} />}
+        empty={<StateView size="panel" art="wallet" title={COPY.empty} />}
         footer={<LoadMore query={list} shown={rows.length} noun={['enrolment', 'enrolments']} />}
         columns={columns}
       />
