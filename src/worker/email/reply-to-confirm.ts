@@ -15,10 +15,10 @@ export function renderReplyToConfirm(input: ReplyToConfirmInput) {
   const link = safeUrl(input.link) ?? '';
   const body = `${titleHtml(escapeHtml(title), '0 0 16px')}
 <p class="e-text" style="margin:0 0 24px;${type('sm')};color:${c.text}">${escapeHtml(note)}</p>
-${link ? buttonHtml(link, 'Confirm address', true) : ''}`;
+${link ? buttonHtml(link, 'Confirm address', true, 0) : ''}`;
   return {
     subject,
-    html: emailShell({ lang: 'en', title: subject, header: 'PassBook', body }),
+    html: emailShell({ lang: 'en', title: subject, header: input.orgName, body }),
     text: [title, note, `Confirm address: ${link}`].join('\n\n'),
   };
 }

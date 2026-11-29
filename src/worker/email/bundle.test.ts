@@ -115,4 +115,22 @@ describe('renderBundleEmail', () => {
     expect(on.text).toContain('  Add to Google Wallet: https://w.test/b/t/p1/wallet/google');
     expect(render().html).not.toContain('Google');
   });
+
+  it('keeps one title, one button and a 96 px buddy; every row Add is a plain link', () => {
+    const { html } = render({ buddyBase: 'https://w.test' });
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    const visible = html.replace(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/g, '');
+    const anchors = visible.match(/<a [^>]*>/g) ?? [];
+    expect(anchors.filter((a) => /class="e-(btn|block)"/.test(a))).toHaveLength(1);
+    expect(anchors.filter((a) => /border:1px solid/.test(a))).toHaveLength(0);
+    const imgs = html.match(/<img [^>]*\/email\/buddy-[^>]*>/g) ?? [];
+    expect(imgs).toHaveLength(2);
+    for (const img of imgs) expect(img).toContain('width="96"');
+  });
+
+  it('keeps one line under the title', () => {
+    const { html } = render();
+    const lines = html.match(/<p class="e-muted"[^>]*font-size:14px[^>]*>/g) ?? [];
+    expect(lines).toHaveLength(1);
+  });
 });
