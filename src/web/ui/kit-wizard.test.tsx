@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../lib/test-utils.tsx';
-import { Celebrate } from './celebrate.tsx';
 import { Checklist } from './checklist.tsx';
 import { OptionTile } from './option-tile.tsx';
+import { Sparks } from './sparks.tsx';
 import { toast } from './toaster.tsx';
 import { TwoPane } from './two-pane.tsx';
 import { Wizard } from './wizard.tsx';
@@ -15,15 +15,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('Celebrate and Checklist', () => {
+describe('Sparks and Checklist', () => {
   it('flies six sparks once, and none under reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    const { container, rerender } = render(<Celebrate when={false} />);
+    const { container, rerender } = render(<Sparks when={false} />);
     expect(container.querySelectorAll('.wl-spark')).toHaveLength(0);
-    rerender(<Celebrate when />);
+    rerender(<Sparks when />);
     expect(container.querySelectorAll('.wl-spark')).toHaveLength(6);
     vi.unstubAllGlobals();
-    const reduced = render(<Celebrate when />);
+    const reduced = render(<Sparks when />);
     expect(reduced.container.querySelectorAll('.wl-spark')).toHaveLength(0);
   });
 

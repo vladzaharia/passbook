@@ -11,10 +11,10 @@ import {
   Card,
   CardBody,
   CardHeader,
-  Celebrate,
   DataTable,
   EmptyState,
   KeyValue,
+  Sparks,
   Tooltip,
 } from '../../ui/index.ts';
 import { healthSentence, overdue } from './health-text.ts';
@@ -138,7 +138,7 @@ export function HealthPanel({
                 Retry now
               </Button>
             ) : null}
-            <Celebrate when={firstSync} />
+            <Sparks when={firstSync} />
           </div>
           {c.lastErrorCode ? (
             <Callout tone={failing ? 'danger' : 'warning'} title="Last error">

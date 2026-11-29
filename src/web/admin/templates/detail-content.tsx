@@ -6,6 +6,7 @@ import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
 import { useMode } from '../../lib/mode.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useSession } from '../../lib/session.ts';
+import { useCreated } from '../../ui/created-callout.tsx';
 import {
   type Crumb,
   JsonViewer,
@@ -14,7 +15,6 @@ import {
   TabsList,
   TabsTrigger,
 } from '../../ui/index.ts';
-import { useCreated } from '../passes/created.tsx';
 import { PreviewLayout } from '../passes/preview-layout.tsx';
 import { TemplateChannelsPanel } from './channels/channels-panel.tsx';
 import { useChannelDraft } from './channels/use-channel-draft.ts';

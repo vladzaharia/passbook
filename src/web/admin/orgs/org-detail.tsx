@@ -31,7 +31,7 @@ import {
   TypedConfirmDialog,
   toast,
 } from '@/web/ui/index.ts';
-import { CreatedCallout, useCreated } from '../passes/created.tsx';
+import { CreatedCallout, useCreated } from '../../ui/created-callout.tsx';
 import { HoldsCard } from '../retention/holds-card.tsx';
 import { ReceiptsCard } from '../retention/receipts-card.tsx';
 import { FeaturesTab } from './features/features-tab.tsx';

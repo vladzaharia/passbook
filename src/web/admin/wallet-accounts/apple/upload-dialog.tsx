@@ -1,8 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useWizard, WizardDialog } from '@/web/ui/index.ts';
+import { markCreated } from '../../../ui/created-callout.tsx';
 import { useOrgList } from '../../orgs/queries.ts';
-import { markCreated } from '../../passes/created.tsx';
 import { useUploadIdentity } from './queries.ts';
 import {
   buildUploadBody,

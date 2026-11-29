@@ -14,7 +14,7 @@ const STEPS = [
   { id: 'review', title: 'Review', heading: 'Check it' },
 ] as const;
 
-function Harness() {
+function Harness({ reveal = true }: { reveal?: boolean }) {
   const [done, setDone] = useState(false);
   const w = useWizard<Id>({
     open: true,
@@ -30,7 +30,13 @@ function Harness() {
       title="New thing"
       wizard={w}
       finishLabel="Create thing"
-      result={done ? { title: 'Copy it', body: <p>The secret</p> } : undefined}
+      result={
+        done
+          ? reveal
+            ? { title: 'Copy it', body: <p>The secret</p> }
+            : { title: 'Thing created', line: 'It is live.', onDone: () => undefined }
+          : undefined
+      }
     >
       <p>{w.id}</p>
     </WizardDialog>
@@ -48,9 +54,9 @@ const motion = (reduce: boolean) =>
       }) as unknown as MediaQueryList,
   );
 
-async function finish() {
+async function finish(reveal = true) {
   const user = userEvent.setup();
-  render(<Harness />);
+  render(<Harness reveal={reveal} />);
   const dialog = screen.getByRole('dialog');
   await user.click(within(dialog).getByRole('button', { name: 'Next' }));
   await user.click(await within(dialog).findByRole('button', { name: 'Create thing' }));
@@ -59,7 +65,7 @@ async function finish() {
 afterEach(() => vi.restoreAllMocks());
 
 describe('finish beat', () => {
-  it('ticks the last marker before the result takes the dialog, which seats a happy buddy', async () => {
+  it('ticks the last marker before the result takes the dialog, which shows a DoneView with the body as children', async () => {
     motion(false);
     await finish();
     const held = screen.getByRole('dialog', { name: 'New thing' });
@@ -67,7 +73,17 @@ describe('finish beat', () => {
     expect(held.querySelector('.wl-buddy')).toBeNull();
     const reveal = await screen.findByRole('dialog', { name: /Copy it/ });
     expect(reveal.querySelectorAll('.wl-buddy')).toHaveLength(1);
-    expect(reveal.querySelector('.wl-buddy')?.closest('[data-dialog-body]')).toBeNull();
+    expect(reveal.querySelectorAll('[data-done-view]')).toHaveLength(1);
+  });
+
+  it('renders a DoneView md when the result has no body', async () => {
+    motion(false);
+    await finish(false);
+    const done = await screen.findByRole('dialog', { name: /Thing created/ });
+    expect(done.querySelector('[data-done-view]')).not.toBeNull();
+    expect(done.querySelectorAll('.wl-buddy')).toHaveLength(1);
+    expect(within(done).getByText('It is live.')).toBeInTheDocument();
+    expect(within(done).getByRole('button', { name: 'Done' })).toBeInTheDocument();
   });
 
   it('skips the beat under reduced motion', async () => {

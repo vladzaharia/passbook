@@ -42,13 +42,15 @@ describe('renderBundleEmail', () => {
     expect(html).not.toContain('javascript:');
   });
 
-  it('marks every bordered cell for dark clients and gives the links a 44 px row', () => {
+  it('marks every bordered cell for dark clients and styles the row actions as plain links', () => {
     const { html } = render();
     const cells = html.match(/<td[^>]*border-top:1px solid[^>]*>/g) ?? [];
     expect(cells).toHaveLength(4);
     for (const cell of cells) expect(cell).toContain('e-line');
     expect(html).toContain('.e-link{color:');
-    expect(html).toMatch(/class="e-link"[^>]*padding:11px 16px;border:1px solid/);
+    const add = html.match(/<a class="e-link"[^>]*>Add<\/a>/)?.[0] ?? '';
+    expect(add).toContain('text-decoration:underline');
+    expect(add).not.toMatch(/border|padding/);
   });
 
   it('counts the passes beside the name and shares the support footer', () => {
