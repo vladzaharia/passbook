@@ -17,7 +17,7 @@ import {
 // registers `scanning.approvals` itself, as E6 will.
 const registry = ENTITLEMENTS as Record<string, unknown>;
 beforeAll(() => {
-  registry['scanning.approvals'] = flag([0, 0, 1, 1, 1, 0]);
+  registry['scanning.approvals'] = flag([0, 0, 1, 1, 1, 1, 1, 0]);
   (ENTITLEMENT_KEYS as string[]).push('scanning.approvals');
 });
 afterAll(() => {
