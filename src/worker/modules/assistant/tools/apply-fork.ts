@@ -50,7 +50,10 @@ export async function forkIntoOrg(
   const slug = slugify(built.name);
   const plan = await planTemplate(ctx, scope.orgId, slug);
   if (!plan.isNew)
-    throw new ConflictError('A template with this name exists. Pick another name.', 'TEMPLATE_EXISTS');
+    throw new ConflictError(
+      'A template with this name exists. Pick another name.',
+      'TEMPLATE_EXISTS',
+    );
   const { row } = await loadOwned(
     ctx,
     scope,
@@ -115,15 +118,17 @@ export async function forkIntoOrg(
         },
       ],
     },
-    also: [
-      writePart(
-        `UPDATE ai_threads SET result_template_id = ?
-         WHERE id = (SELECT thread_id FROM ai_runs WHERE id = ? AND org_id = ?)
+    also: {
+      tables: ['ai_threads'],
+      parts: [
+        writePart(
+          `UPDATE ai_threads SET result_template_id = ?
+         WHERE id = (SELECT thread_id FROM ai_runs WHERE id = ? AND org_id = {org})
            AND org_id = {org} AND result_template_id IS NULL AND {grant}`,
-        [templateId, scope.runId, scope.orgId],
-        'ai_thread_result',
-      ),
-    ],
+          [templateId, scope.runId],
+        ),
+      ],
+    },
     body: {
       version: analysis.version,
       manifest: analysis.manifest as TemplateManifest,

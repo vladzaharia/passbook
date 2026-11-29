@@ -90,7 +90,7 @@ export interface CommitArgs {
   /** Queued work (an import): the authority needs no live session (owner answer 2). */
   deferred?: boolean;
   /** Writes that must land with the version or not at all (the assistant's `result_template_id`). */
-  also?: GrantPart[];
+  also?: { parts: GrantPart[]; tables: string[] };
   /** Upload record whose immutable identity must still match this import. */
   importSource?: { uploadId: string; orgId: string | null; objectKey: string; createdBy: string };
 }

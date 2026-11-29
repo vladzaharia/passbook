@@ -1,15 +1,11 @@
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { DeferredMemberAuthority, TemplateCapability } from './access.ts';
+import { approveCandidateAs, createCandidateAs, publishReleaseAs } from './releases.ts';
 import { approvalMatches } from './releases-candidate.ts';
 import { writable } from './releases-domain.ts';
-import { approveCandidateAs, createCandidateAs, publishReleaseAs } from './releases.ts';
 import { getTemplate } from './repo.ts';
-import {
-  getActiveRelease,
-  getCandidate,
-  listApprovals,
-} from './repo-releases.ts';
+import { getActiveRelease, getCandidate, listApprovals } from './repo-releases.ts';
 
 /**
  * A Test release for work with no session (the pass assistant's apply), alone: the author approves their
@@ -38,24 +34,35 @@ export async function releaseTestDeferred(
   });
   const candidate = await getCandidate(db, id);
   if (!candidate)
-    throw new ConflictError('The template release changed. Reload and retry.', 'TEMPLATE_RELEASE_CONFLICT');
+    throw new ConflictError(
+      'The template release changed. Reload and retry.',
+      'TEMPLATE_RELEASE_CONFLICT',
+    );
   const { userId } = as('templates:review');
   const approved = (await listApprovals(db, id)).find(
     (a) => a.kind === 'test' && a.reviewerId === userId && approvalMatches(a, candidate),
   );
   const approvalId =
     approved?.id ??
-    (await approveCandidateAs(ctx, as('templates:review'), templateId, id, {
+    (
+      await approveCandidateAs(ctx, as('templates:review'), templateId, id, {
+        ...scope,
+        candidateHash,
+        alone: true,
+      })
+    ).id;
+  const released = await publishReleaseAs(
+    ctx,
+    as('templates:publish'),
+    template.status,
+    templateId,
+    {
       ...scope,
+      candidateId: id,
+      approvalId,
       candidateHash,
-      alone: true,
-    })).id;
-  const released = await publishReleaseAs(ctx, as('templates:publish'), template.status, templateId, {
-    ...scope,
-    candidateId: id,
-    approvalId,
-    candidateHash,
-    expectedGeneration: head?.generation ?? 0,
-  });
+      expectedGeneration: head?.generation ?? 0,
+    },
+  );
   return { releaseId: released.id, generation: released.generation };
 }

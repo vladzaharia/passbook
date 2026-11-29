@@ -38,6 +38,8 @@ export interface TemplateGrantOptions {
    * the import job, valid while the user is active.
    */
   deferred?: boolean;
+  /** Tables the caller's own included parts write, beyond the template tables. */
+  alsoTables?: readonly string[];
 }
 
 export function templatePrincipal(authority: TemplateAuthority, deferred: boolean): Principal {
@@ -79,7 +81,7 @@ export function templateGrant(
   const shared = {
     ...(options.target === undefined ? {} : { target: options.target }),
     ...(options.codes ? { codes: options.codes } : {}),
-    tables: TEMPLATE_TABLES,
+    tables: [...TEMPLATE_TABLES, ...(options.alsoTables ?? [])],
   };
   const extra = options.checks ?? [];
   if (authority.kind === 'api_key')

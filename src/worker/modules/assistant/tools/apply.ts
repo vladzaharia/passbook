@@ -1,5 +1,5 @@
-import { entitlementsOf } from '../../../platform/entitlements.ts';
 import type { Personalization } from '../../../../passkit/types.ts';
+import { entitlementsOf } from '../../../platform/entitlements.ts';
 import { AppError, ConflictError, FeatureLimitError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { createPassIdempotent } from '../../passes/create.ts';
@@ -35,7 +35,8 @@ export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promis
   await requireCapability(ctx, orgId, authority);
   const draft = await loadDraft(ctx.env.DB, orgId, runId);
   if (!draft) throw new ConflictError('The run has no draft to apply.', 'AI_DRAFT_MISSING');
-  const applied = (draft.applied ??= {});
+  const applied = draft.applied ?? {};
+  draft.applied = applied;
   const persist = () => saveDraft(ctx.env.DB, orgId, runId, draft, ctx.clock.now());
   if (!applied.templateId) {
     applied.templateId = ctx.ids.id();
@@ -44,13 +45,19 @@ export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promis
   const templateId = applied.templateId;
   let template = await getTemplate(ctx.env.DB, templateId);
   if (template && template.orgId !== orgId)
-    throw new ConflictError('The template changed. Start the run again.', 'TEMPLATE_VERSION_CONFLICT');
+    throw new ConflictError(
+      'The template changed. Start the run again.',
+      'TEMPLATE_VERSION_CONFLICT',
+    );
   if (!template) {
     await forkIntoOrg(ctx, scope, await buildDraft(ctx, scope, draft), templateId);
     template = await getTemplate(ctx.env.DB, templateId);
   }
   if (!template?.headVersion)
-    throw new ConflictError('The template was not saved. Start the run again.', 'TEMPLATE_VERSION_CONFLICT');
+    throw new ConflictError(
+      'The template was not saved. Start the run again.',
+      'TEMPLATE_VERSION_CONFLICT',
+    );
   const ended = { templateId, releaseId: null, passId: null };
   if (
     !(await holdsCapability(ctx, orgId, authority, 'templates:review')) ||
@@ -73,7 +80,9 @@ export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promis
   }
   const releaseId = applied.releaseId;
   if (applied.passId === undefined) {
-    applied.passId = draft.testInput ? await testPass(ctx, scope, draft, template.headVersion) : null;
+    applied.passId = draft.testInput
+      ? await testPass(ctx, scope, draft, template.headVersion)
+      : null;
     await persist();
   }
   return { templateId, releaseId, passId: applied.passId ?? null };

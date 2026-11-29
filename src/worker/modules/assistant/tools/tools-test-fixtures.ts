@@ -15,7 +15,14 @@ export interface ToolKit {
   /** A run row in `orgId` with an optional stored draft, and the scope for the member who started it. */
   start(opts?: {
     orgId?: string;
-    roles?: ('org_admin' | 'read_only' | 'template_author' | 'pass_operator')[];
+    roles?: (
+      | 'org_admin'
+      | 'read_only'
+      | 'template_author'
+      | 'template_reviewer'
+      | 'template_publisher'
+      | 'pass_operator'
+    )[];
     draft?: StoredDraft;
   }): Promise<{
     scope: ToolScope;
@@ -44,11 +51,18 @@ export async function toolKit(): Promise<ToolKit> {
       );
       await run(
         kit.env.DB,
+        `INSERT INTO ai_threads (id, org_id, created_by, target_kind, created_at, last_activity_at)
+         VALUES (?, ?, ?, 'new', ?, ?)`,
+        [`th-${runId}`, orgId, member.userId, kit.clock.now(), kit.clock.now()],
+      );
+      await run(
+        kit.env.DB,
         `INSERT INTO ai_runs (id, org_id, thread_id, kind, status, reserved_credits, platform_month, draft,
-           started_at, updated_at) VALUES (?, ?, 't', 'create', 'running', 6, '2026-11', ?, ?, ?)`,
+           started_at, updated_at) VALUES (?, ?, ?, 'create', 'running', 6, '2026-11', ?, ?, ?)`,
         [
           runId,
           orgId,
+          `th-${runId}`,
           opts.draft ? JSON.stringify(opts.draft) : null,
           kit.clock.now(),
           kit.clock.now(),
