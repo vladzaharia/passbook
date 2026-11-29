@@ -175,7 +175,6 @@ const RETIRED: readonly Retired[] = [
       'admin/settings/idp/idp-drift-card.tsx',
       'admin/settings/idp/setup-card.tsx',
       'admin/settings/org-settings-page.tsx',
-      'admin/settings/settings-form.tsx',
       'admin/status/incidents.tsx',
       'admin/status/status-page.tsx',
       'admin/status/workflow-runs.tsx',

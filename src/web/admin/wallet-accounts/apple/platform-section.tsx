@@ -30,7 +30,7 @@ export function PlatformSection() {
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line="Identities did not load."
+        line="Platform identities did not load."
         reference={requestIdOf(list.error)}
         onRetry={() => list.refetch()}
       />

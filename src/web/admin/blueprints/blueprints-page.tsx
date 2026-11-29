@@ -70,7 +70,7 @@ export function BlueprintsPage() {
           state="failed"
           alert
           title={STATE_COPY.errorTitle}
-          line="Could not load blueprints"
+          line="Blueprints did not load."
           reference={requestIdOf(list.error)}
           onRetry={() => list.refetch()}
         />
