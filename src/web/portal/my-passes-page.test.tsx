@@ -149,6 +149,37 @@ describe('my passes', () => {
     expect(document.querySelector('[data-art="wallet"][data-state="empty"]')).not.toBeNull();
   });
 
+  it.each([
+    ['voided', { status: 'voided' as const }, 'Pass voided'],
+    ['removed', { removedAt: 1_700_000_000_000 }, 'Pass removed'],
+  ])(
+    'a %s pass in the URL shows the ended state, one way back, no Try again',
+    async (_n, over, title) => {
+      // Wide: /passes/:id is My passes with that pass in front.
+      vi.spyOn(window, 'matchMedia').mockImplementation(
+        (q) =>
+          ({
+            matches: q.includes('min-width: 768px') || q.includes('prefers-reduced-motion: reduce'),
+            media: q,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }) as unknown as MediaQueryList,
+      );
+      await renderApp('/passes/b', {
+        handlers: {
+          '/api/v1/me/passes': () =>
+            list(passFixture({ id: 'a' }), passFixture({ id: 'b', ...over })),
+        },
+      });
+      expect(await screen.findByText(title)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: HOLDER_COPY.goToMyPasses })).toHaveAttribute(
+        'href',
+        '/',
+      );
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    },
+  );
+
   it('shows an error with retry', async () => {
     let calls = 0;
     await renderApp('/', {

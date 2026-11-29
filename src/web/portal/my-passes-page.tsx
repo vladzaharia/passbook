@@ -15,19 +15,20 @@ import {
   Buddy,
   type BuddyScene,
   Button,
-  EmptyState,
   LoadMore,
   PageHeader,
   QueryFailed,
   Skeleton,
+  StateView,
   type WalletMood,
 } from '../ui/index.ts';
 import { myPassesQuery } from './api.ts';
 import { browserDevice } from './device.ts';
+import { EndedCard } from './ended-card.tsx';
 import { MyPassesStack, type StackItem } from './my-passes-stack.tsx';
 import { PassDetailPage } from './pass-detail-page.tsx';
 import { PassNotices } from './pass-notices.tsx';
-import { type MyPass, toView } from './pass-view.ts';
+import { holderState, type MyPass, toView } from './pass-view.ts';
 import { pickWithTransition, stackNavigation } from './stack-motion.ts';
 import { frontOf, groupPasses } from './stack-order.ts';
 import { StackPanel } from './stack-panel.tsx';
@@ -135,6 +136,19 @@ export function MyPassesPage({ selectedId }: { selectedId?: string }) {
     return <PassDetailPage passId={selectedId} />;
   }
 
+  // The URL selects a voided, expired or removed pass: the shared ended state, one way back.
+  if (selectedId && front?.pass.id === selectedId) {
+    const ended = holderState(front.pass, front.view);
+    if (ended !== 'active') {
+      return (
+        <>
+          <SelectedTitle actions={null} />
+          <EndedCard state={ended} orgName={front.pass.orgName} myPassesHref="/" />
+        </>
+      );
+    }
+  }
+
   const pick = (id: string) => {
     if (wide) {
       void navigate({
@@ -176,7 +190,8 @@ export function MyPassesPage({ selectedId }: { selectedId?: string }) {
     body = <QueryFailed error={query.error} subject="passes" onRetry={() => query.refetch()} />;
   } else if (passes.length === 0) {
     body = (
-      <EmptyState
+      <StateView
+        state="empty"
         art="wallet"
         artState="empty"
         title="No passes"

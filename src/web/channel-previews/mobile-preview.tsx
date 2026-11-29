@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { EffectiveChannels } from '@/shared/contracts/channels.ts';
 import type { WalletOffer } from '@/shared/contracts/me.ts';
 import { PREVIEW_COPY } from '@/shared/copy/previews.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import type { DeviceInfo } from '@/shared/device.ts';
 import '../wallet-previews/wallet-previews.css';
 import { usePassView } from '../admin/passes/pass-preview.tsx';
@@ -11,7 +10,7 @@ import { passHeading } from '../portal/add/heading.ts';
 import { HolderHeading } from '../portal/holder-heading.tsx';
 import { HolderPassView } from '../portal/holder-pass-view.tsx';
 import { PassDetails } from '../portal/pass-details.tsx';
-import { StateView } from '../ui/state-view.tsx';
+import { ErrorState } from '../ui/error-state.tsx';
 import { PhoneFrame } from './phone-frame.tsx';
 import type { PreviewSource } from './types.ts';
 
@@ -47,16 +46,7 @@ export function MobilePreview({
   };
   const on = (c: 'google' | 'samsung' | 'paper' | 'mobile') => channels?.[c].on !== false;
   const offers = (['google', 'samsung'] as const).filter(on).map(OFFER);
-  if (!view)
-    return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line={PREVIEW_COPY.failed}
-      />
-    );
+  if (!view) return <ErrorState inline title={PREVIEW_COPY.failed} />;
   const heading = passHeading(view.description, [view.organizationName], view.organizationName);
   return (
     <div className="flex w-full flex-col items-center gap-3" data-testid="mobile-preview">
