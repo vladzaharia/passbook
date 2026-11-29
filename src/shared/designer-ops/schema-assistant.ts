@@ -125,23 +125,63 @@ export const GroupedAssistantOpSchema = z.union(
     .map(union),
 );
 
-/** Strict tools want `required` on every object. */
-function strictify(node: unknown): void {
-  if (Array.isArray(node)) {
-    for (const item of node) strictify(item);
-    return;
+/** Keywords strict tools accept; anything else is dropped (the full `OpSchema` still enforces it server-side). */
+export const STRICT_KEYWORDS = [
+  'type',
+  'properties',
+  'required',
+  'additionalProperties',
+  'items',
+  'enum',
+  'const',
+  'anyOf',
+  'allOf',
+  '$ref',
+  '$defs',
+  'description',
+  'default',
+  'format',
+] as const;
+export const STRICT_FORMATS = [
+  'date-time',
+  'time',
+  'date',
+  'duration',
+  'email',
+  'hostname',
+  'uri',
+  'ipv4',
+  'ipv6',
+  'uuid',
+] as const;
+const KEYWORDS = new Set<string>(STRICT_KEYWORDS);
+const FORMATS = new Set<string>(STRICT_FORMATS);
+
+/**
+ * Rewrites a schema node for strict tools: `oneOf` becomes `anyOf`, unsupported keywords and formats
+ * are dropped. `required` lists only non-optional keys and optionals stay optional, which strict mode accepts.
+ */
+function strictify(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(strictify);
+  if (node === null || typeof node !== 'object') return node;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(node)) {
+    const name = key === 'oneOf' ? 'anyOf' : key;
+    if (!KEYWORDS.has(name)) continue;
+    if (name === 'format' && !FORMATS.has(String(value))) continue;
+    if (name === 'properties' || name === '$defs') {
+      out[name] = Object.fromEntries(
+        Object.entries(value as object).map(([k, v]) => [k, strictify(v)]),
+      );
+    } else if (name === 'enum' || name === 'const' || name === 'default') out[name] = value;
+    else out[name] = strictify(value);
   }
-  if (node === null || typeof node !== 'object') return;
-  const obj = node as Record<string, unknown>;
-  if (obj.type === 'object' && obj.properties && !obj.required) obj.required = [];
-  for (const value of Object.values(obj)) strictify(value);
+  if (out.type === 'object' && out.properties && !out.required) out.required = [];
+  return out;
 }
 
 function toJson(schema: z.ZodType): Record<string, unknown> {
-  const json = z.toJSONSchema(schema, { reused: 'ref' }) as Record<string, unknown>;
-  delete json.$schema;
-  strictify(json);
-  return json;
+  return strictify(z.toJSONSchema(schema, { reused: 'ref' })) as Record<string, unknown>;
 }
 
 export const assistantOpJsonSchema = () => toJson(AssistantOpSchema);

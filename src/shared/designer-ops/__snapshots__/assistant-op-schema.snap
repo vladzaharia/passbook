@@ -1,5 +1,5 @@
 {
-  "oneOf": [
+  "anyOf": [
     {
       "type": "object",
       "properties": {
@@ -220,9 +220,7 @@
           "$ref": "#/$defs/__schema2"
         },
         "index": {
-          "type": "integer",
-          "minimum": -9007199254740991,
-          "maximum": 9007199254740991
+          "type": "integer"
         }
       },
       "required": [
@@ -517,9 +515,7 @@
           "type": "string"
         },
         "to": {
-          "type": "integer",
-          "minimum": -9007199254740991,
-          "maximum": 9007199254740991
+          "type": "integer"
         }
       },
       "required": [
@@ -895,9 +891,7 @@
           "type": "string"
         },
         "to": {
-          "type": "integer",
-          "minimum": -9007199254740991,
-          "maximum": 9007199254740991
+          "type": "integer"
         }
       },
       "required": [
@@ -939,7 +933,7 @@
   ],
   "$defs": {
     "__schema0": {
-      "oneOf": [
+      "anyOf": [
         {
           "type": "object",
           "properties": {

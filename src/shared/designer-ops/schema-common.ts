@@ -7,12 +7,12 @@ import {
   PAPER_SHEETS,
   PAPER_SIZES,
 } from '@/passkit/template/paper.ts';
-import { PASS_STYLES } from '@/passkit/types.ts';
+import { PASS_STYLES, type PassStyle } from '@/passkit/types.ts';
 
 /** A JSON object whose members the op does not constrain; the document validators run after the op. */
 export const Dict = z.record(z.string(), z.unknown());
 
-export const PassStyleSchema = z.enum(PASS_STYLES as [string, ...string[]]);
+export const PassStyleSchema = z.enum(PASS_STYLES as unknown as [PassStyle, ...PassStyle[]]);
 export const TargetSchema = z.enum(['legacy', 'poster']);
 export const GroupIdSchema = z.enum([
   'headerFields',
