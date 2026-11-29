@@ -1,11 +1,16 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { type ScannerRow, touchStaff, unbindStaff } from './repo-device.ts';
+import type { ScannerRow } from './repo-device.ts';
+import { touchStaff, unbindStaff } from './repo-device-staff.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 
 export const STAFF_IDLE_MS = 15 * 60_000;
 export const STAFF_MAX_MS = 12 * 3_600_000;
 export const STAFF_TOUCH_EVERY_MS = 60_000;
+/** An extended binding stops this long after the sign-in at the latest. */
+export const STAFF_HARD_MAX_MS = 14 * 3_600_000;
+/** What one extend adds. */
+export const STAFF_EXTEND_BY_MS = 3_600_000;
 
 export interface BoundStaff {
   id: string;
@@ -17,10 +22,13 @@ export interface BoundStaff {
   pinResetRequired: boolean;
 }
 
-/** True when a signed-in person's binding ran out: 15 minutes idle or 12 hours. */
+/** When a binding ends: its `staffUntil`, else 12 hours after sign-in. */
+export const bindingEnd = (scanner: ScannerRow): number =>
+  scanner.staffUntil ?? (scanner.staffSince ?? 0) + STAFF_MAX_MS;
+
+/** True when a signed-in person's binding ran out: 15 minutes idle or its end. */
 export const bindingExpired = (scanner: ScannerRow, now: number): boolean =>
-  now - (scanner.staffSeenAt ?? 0) > STAFF_IDLE_MS ||
-  now - (scanner.staffSince ?? 0) > STAFF_MAX_MS;
+  now - (scanner.staffSeenAt ?? 0) > STAFF_IDLE_MS || now > bindingEnd(scanner);
 
 /**
  * The staff member signed in on a scanner, or null. `staff` is the row read for `scanner.staffId`
