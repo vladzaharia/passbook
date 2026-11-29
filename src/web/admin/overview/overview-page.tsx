@@ -2,9 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { MetricsOverviewSchema } from '@/shared/contracts/metrics.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { api } from '@/web/lib/api.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useArrival } from '@/web/lib/motion.ts';
@@ -19,7 +17,6 @@ import {
   PageHeader,
   Select,
   Skeleton,
-  StateView,
   useDelayed,
 } from '@/web/ui/index.ts';
 import { useOrgPages } from '../orgs/org-pages.ts';
@@ -251,15 +248,7 @@ export function OverviewPage({
         {metrics.isPending ? (
           <MetricsSkeleton />
         ) : metrics.isError || !data ? (
-          <StateView
-            size="panel"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Metrics did not load."
-            reference={requestIdOf(metrics.error)}
-            onRetry={() => metrics.refetch()}
-          />
+          <QueryFailed error={metrics.error} subject="Metrics" onRetry={() => metrics.refetch()} />
         ) : (
           <>
             {metrics.isPlaceholderData ? (

@@ -1,11 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { actionOf } from '@/web/lib/actions.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { entityLabel } from '@/web/lib/entity-label.ts';
 import { entryLabel } from '@/web/lib/entry-label.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import {
   Button,
   Card,
@@ -93,15 +91,7 @@ function RecentCard({
         {log.isPending ? (
           <SkeletonRows rows={6} label="Loading activity" />
         ) : log.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Activity did not load."
-            reference={requestIdOf(log.error)}
-            onRetry={() => log.refetch()}
-          />
+          <QueryFailed error={log.error} subject="Activity" onRetry={() => log.refetch()} compact />
         ) : items.length === 0 ? (
           <StateView
             size="inline"

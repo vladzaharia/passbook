@@ -1,8 +1,6 @@
 import type { TagBinding } from '@/shared/contracts/nfc-tags.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
-import { ListRow, ListRows, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { ListRow, ListRows, SkeletonRows } from '@/web/ui/index.ts';
 import { useTagHistory } from './tags-extra-api.ts';
 import { worksWithLabel } from './words.ts';
 
@@ -38,15 +36,7 @@ export function TagHistory({ tagId }: { tagId: string }) {
   if (query.isPending) return <SkeletonRows rows={2} label="Loading history" />;
   if (query.isError)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="History did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
+      <QueryFailed error={query.error} subject="History" onRetry={() => query.refetch()} compact />
     );
   const events = query.data.events;
   if (query.data.items.length === 0 && events.length === 0) return null;

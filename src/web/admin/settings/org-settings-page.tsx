@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { zoneLabel } from '@/web/lib/timezones.ts';
-import { Card, CardBody, CardHeader, KeyValue, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { Card, CardBody, CardHeader, KeyValue, SkeletonRows } from '@/web/ui/index.ts';
 import { useOrgPlan } from '../plan/queries.ts';
 import { ORG_FIELDS } from './fields-org.ts';
 import { useSettings } from './queries.ts';
@@ -42,14 +40,11 @@ function ReadOnlySettings({ orgId }: { orgId: string }) {
         {query.isPending ? (
           <SkeletonRows rows={3} label="Loading settings" />
         ) : query.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Settings did not load."
-            reference={requestIdOf(query.error)}
+          <QueryFailed
+            error={query.error}
+            subject="Settings"
             onRetry={() => query.refetch()}
+            compact
           />
         ) : (
           <KeyValue items={[{ label: 'Time zone', value: zoneValue() }]} />

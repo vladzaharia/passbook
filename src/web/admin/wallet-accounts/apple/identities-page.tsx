@@ -2,10 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { WalletIdentitySchema } from '@/shared/contracts/identities.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ACTION_ICON } from '@/web/lib/action-icons.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDay } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -200,15 +198,7 @@ export function IdentitiesPanel() {
         }}
       />
       {list.isError && rows.length === 0 ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Identities did not load."
-          reference={requestIdOf(list.error)}
-          onRetry={() => list.refetch()}
-        />
+        <QueryFailed error={list.error} subject="Identities" onRetry={() => list.refetch()} />
       ) : (
         <DataTable
           caption="Apple identities"

@@ -2,9 +2,7 @@ import { Timer } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { IdentityMoveSchema } from '@/shared/contracts/identity-moves.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { armMoveConfirm } from '@/web/lib/confirms-wallet.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatStampIn } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -119,15 +117,7 @@ export function PlatformMoves({ orgId, operationId }: { orgId: string; operation
     <Card data-platform-moves="">
       <CardHeader title={`Moves: ${orgName}`} />
       {list.isError && rows.length === 0 ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Moves did not load."
-          reference={requestIdOf(list.error)}
-          onRetry={() => list.refetch()}
-        />
+        <QueryFailed error={list.error} subject="Moves" onRetry={() => list.refetch()} compact />
       ) : (
         <DataTable
           caption="Moves"

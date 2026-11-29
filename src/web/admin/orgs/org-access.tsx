@@ -1,10 +1,9 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import type { OrgInvitation, OrgMember } from '@/shared/contracts/org-membership.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { revokeAccessConfirm } from '@/web/lib/confirms.ts';
 import { removeMemberConfirm } from '@/web/lib/confirms-members.ts';
-import { errorMessage, requestIdOf } from '@/web/lib/errors.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
 import { useSession } from '@/web/lib/session.ts';
 import { Button, ConfirmDialog, StateView, toast } from '@/web/ui/index.ts';
 import { ChangeRolesDialog } from './change-roles-dialog.tsx';
@@ -55,15 +54,7 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
   return (
     <div className="flex flex-col gap-6">
       {members.isError ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Members did not load."
-          reference={requestIdOf(members.error)}
-          onRetry={() => members.refetch()}
-        />
+        <QueryFailed error={members.error} subject="Members" onRetry={() => members.refetch()} />
       ) : (
         <MemberTable
           members={active}
@@ -75,13 +66,9 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
         />
       )}
       {invitations.isError ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Invitations did not load."
-          reference={requestIdOf(invitations.error)}
+        <QueryFailed
+          error={invitations.error}
+          subject="Invitations"
           onRetry={() => invitations.refetch()}
         />
       ) : (

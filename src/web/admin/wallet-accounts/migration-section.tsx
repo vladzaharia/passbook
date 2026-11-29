@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { WalletMigrationItemSchema } from '@/shared/contracts/wallet-providers.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { type MigrationAction, walletMigrationConfirm } from '@/web/lib/confirms-wallet.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -123,17 +121,7 @@ export function MigrationSection() {
   ];
 
   if (report.isError && rows.length === 0)
-    return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="The report did not load."
-        reference={requestIdOf(report.error)}
-        onRetry={() => report.refetch()}
-      />
-    );
+    return <QueryFailed error={report.error} subject="report" onRetry={() => report.refetch()} />;
   return (
     <div className="flex flex-col gap-4">
       <Callout
