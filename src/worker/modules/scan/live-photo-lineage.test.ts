@@ -43,6 +43,13 @@ describe('live photo lineage', () => {
     );
   });
 
+  it("never serves a photo to a public monitor, even by a staff screen's URL", async () => {
+    const fixture = await photoFixture();
+    expect((await kit.get(fixture.monitor.headers, fixture.path)).status).toBe(200);
+    const pub = await screen('monitor', [fixture.source.id], false, { monitorAudience: 'public' });
+    await expectProblem(await kit.get(pub.headers, fixture.path), 404, 'ASSET_NOT_FOUND');
+  });
+
   it('binds a live photo to its retained event, its pass and a watched source', async () => {
     const fixture = await photoFixture();
     const otherSource = await kit.scanner({ templateIds: [template] });

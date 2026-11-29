@@ -19,7 +19,7 @@ export interface ScannerRow {
   orgId: string;
   mode: Mode;
   kind: 'device' | 'terminal' | 'display';
-  deviceRole: 'scan' | 'customer' | 'monitor';
+  deviceRole: 'scan' | 'customer' | 'monitor' | 'kiosk';
   name: string;
   eventId: string | null;
   settings: string;
@@ -49,7 +49,7 @@ interface Raw {
   org_id: string;
   mode: Mode;
   kind: 'device' | 'terminal' | 'display';
-  device_role: 'scan' | 'customer' | 'monitor';
+  device_role: 'scan' | 'customer' | 'monitor' | 'kiosk';
   name: string;
   event_id: string | null;
   settings: string;
@@ -237,8 +237,7 @@ export async function bindStaff(
       'scanners',
       {
         id: scanner.id,
-        // A monitor signs a person in only with Desk actions on (staff-session.ts).
-        device_role: inList(['scan', 'monitor']),
+        device_role: inList(['scan']),
         kind: inList(['device', 'display']),
         revoked_at: null,
       },

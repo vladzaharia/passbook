@@ -34,7 +34,10 @@ beforeAll(async () => {
 
 async function setup() {
   const source = await kit.scanner({ templateIds: [template] });
-  const monitor = await kit.scanner({ deviceRole: 'monitor' });
+  const monitor = await kit.scanner({
+    deviceRole: 'monitor',
+    settings: { monitorAudience: 'staff' }, // a public Monitor gets no holder or photo (U-SC1)
+  });
   await setSetupWatchStmt(kit.env.DB, kit.org.id, monitor.id, {
     scannerIds: [source.id],
     allOrg: false,

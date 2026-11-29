@@ -37,10 +37,7 @@ export function SessionReview({
         {
           id: 'access',
           title: 'Access',
-          items: [
-            { label: 'Direction', value: DIRECTION[draft.direction] },
-            { label: 'Desk actions', value: yes(draft.deskActions) },
-          ],
+          items: [{ label: 'Direction', value: DIRECTION[draft.direction] }],
         },
         {
           id: 'customer',

@@ -31,7 +31,7 @@ describe('applyPreset: the new presets fill exactly', () => {
       scanners: { by: 'staff' },
       devices: [{ layout: 'operator' }, { layout: 'phone' }],
       hours: { every: ['08:00-18:00'] },
-      more: { checkIn: { mode: 'daily' }, lookup: true, showPhoto: true, deskActions: true },
+      more: { checkIn: { mode: 'daily' }, lookup: true, showPhoto: true },
     });
   });
 
@@ -51,7 +51,6 @@ describe('applyPreset: the new presets fill exactly', () => {
         checkIn: { mode: 'unlimited' },
         flow: 'choose',
         lookup: true,
-        deskActions: true,
         customer: { greet: true, showReady: true },
       },
     });
@@ -61,7 +60,7 @@ describe('applyPreset: the new presets fill exactly', () => {
     expect(filled('pickup')).toMatchObject({
       scanners: { by: 'staff' },
       devices: [{ layout: 'operator' }],
-      more: { checkIn: { mode: 'single' }, lookup: true, deskActions: true },
+      more: { checkIn: { mode: 'single' }, lookup: true },
     });
   });
 
@@ -86,7 +85,7 @@ describe('applyPreset: the new presets fill exactly', () => {
     expect(door).toMatchObject({
       hours: 'always',
       scanners: { by: 'anyone', as: 'desk' },
-      more: { checkIn: { mode: 'single' }, lookup: false, deskActions: true },
+      more: { checkIn: { mode: 'single' }, lookup: false },
     });
   });
 

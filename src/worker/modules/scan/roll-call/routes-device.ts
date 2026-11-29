@@ -16,9 +16,9 @@ import { deviceCaller } from './caller.ts';
 import { markRollCall } from './marks.ts';
 import { currentRollCall, endRollCall, readRollCall, startRollCall } from './service.ts';
 
-/** A device's roll call: `/scan/roll-call`. Desk and above, as Who's in; a monitor needs Desk actions on. */
+/** A device's roll call: `/scan/roll-call`. Desk and above, as Who's in. */
 export function registerDeviceRollCallRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
-  const actor = requireScanActor({ capability: 'passes:operate', screenActions: true });
+  const actor = requireScanActor({ capability: 'passes:operate' });
   for (const path of ['/roll-call', '/roll-call/*']) scanRoutes.use(path, actor);
   const caller = (c: Parameters<typeof scanActorOf>[0]) => {
     const who = cloneObservedScanActor(scanActorOf(c));

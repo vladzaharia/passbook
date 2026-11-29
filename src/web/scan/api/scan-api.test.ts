@@ -285,7 +285,6 @@ describe('createScanApi', () => {
         'notes',
         'openNow',
         'override',
-        'overrideNote',
         'pair',
         'pairPreview',
         'recent',

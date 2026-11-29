@@ -19,11 +19,11 @@ import { registerDeviceRollCallRoutes } from './roll-call/routes-device.ts';
 import { capturingContext } from './scan-capture.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 
-/** Occupancy actions on the device API: a Desk-actions monitor may call them too. */
+/** Occupancy actions on the device API. */
 export function registerScanOccupancyRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
   registerDeviceRollCallRoutes(scanRoutes);
-  // Overrides need a signed-in person (no `staffOptional`) and, on a monitor, Desk actions on.
-  const actor = requireScanActor({ capability: 'passes:operate', screenActions: true });
+  // Overrides need a signed-in person (no `staffOptional`).
+  const actor = requireScanActor({ capability: 'passes:operate' });
   for (const path of ['/mark-out', '/overrides', '/overrides/*']) scanRoutes.use(path, actor);
   register(
     scanRoutes,
