@@ -2935,13 +2935,13 @@
   },
   "scan.getScanHelpById": {
     "resource": "terminal.help",
-    "method": "getHelp",
+    "method": "retrieveHelp",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
   "scan.postScanHelp": {
     "resource": "terminal.help",
-    "method": "raiseHelp",
+    "method": "requestHelp",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2953,7 +2953,7 @@
   },
   "scan.postScanHelpByIdClaim": {
     "resource": "terminal.help",
-    "method": "claimHelp",
+    "method": "acceptHelp",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
