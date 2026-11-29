@@ -1,8 +1,6 @@
-import { makeSession } from '../../../../../test/helpers/index.ts';
-import type { SessionAuth } from '../../../platform/auth.ts';
-import { run } from '../../../platform/db.ts';
-import { sha256Hex } from '../../../platform/ids.ts';
+import { first, run } from '../../../platform/db.ts';
 import { createServiceContext } from '../../../platform/service-context.ts';
+import { loadUserAccessRevision } from '../../passes/repo-access-revision.ts';
 import { type BlueprintKit, blueprintKit } from '../../templates/blueprint-test-fixtures.ts';
 import { createToolRunner } from './index.ts';
 import { loadDraft, type StoredDraft } from './repo-draft.ts';
@@ -17,11 +15,12 @@ export interface ToolKit {
   /** A run row in `orgId` with an optional stored draft, and the scope for the member who started it. */
   start(opts?: {
     orgId?: string;
-    roles?: ('org_admin' | 'read_only' | 'org_member')[];
+    roles?: ('org_admin' | 'read_only' | 'template_author' | 'pass_operator')[];
     draft?: StoredDraft;
   }): Promise<{
     scope: ToolScope;
     userId: string;
+    membershipId: string;
     use: (name: string, input: unknown) => ReturnType<ReturnType<typeof createToolRunner>>;
   }>;
   draftOf(scope: ToolScope): Promise<StoredDraft | null>;
@@ -43,7 +42,6 @@ export async function toolKit(): Promise<ToolKit> {
         "UPDATE ai_runs SET status = 'done' WHERE org_id = ? AND status = 'running'",
         [orgId],
       );
-      const session = await makeSession(kit.f, { userId: member.userId });
       await run(
         kit.env.DB,
         `INSERT INTO ai_runs (id, org_id, thread_id, kind, status, reserved_credits, platform_month, draft,
@@ -56,20 +54,37 @@ export async function toolKit(): Promise<ToolKit> {
           kit.clock.now(),
         ],
       );
-      const auth: SessionAuth = {
-        kind: 'session',
-        userId: member.userId,
-        sessionId: await sha256Hex(session.cookieValue),
-        roles: ['user'],
-        csrfSecret: 'x',
-        amr: 'oidc',
-        mode: 'live',
+      const membership = await first<{ id: string }>(
+        kit.env.DB,
+        'SELECT id FROM org_memberships WHERE org_id = ? AND user_id = ? AND revoked_at IS NULL',
+        [orgId, member.userId],
+      );
+      const org = await first<{ access_revision: number }>(
+        kit.env.DB,
+        'SELECT access_revision FROM orgs WHERE id = ?',
+        [orgId],
+      );
+      const membershipId = membership?.id as string;
+      const scope: ToolScope = {
+        runId,
+        orgId,
+        authority: {
+          kind: 'deferred',
+          membershipId,
+          userId: member.userId,
+          userAccessRevision: (await loadUserAccessRevision(kit.env.DB, member.userId)) ?? 0,
+          orgAccessRevision: org?.access_revision ?? 1,
+          capability: 'templates:author',
+          mode: 'test',
+        },
+        kind: 'create',
+        templateId: null,
       };
-      const scope: ToolScope = { runId, orgId, auth, kind: 'create', templateId: null };
       const runner = createToolRunner(ctx, scope);
       return {
         scope,
         userId: member.userId,
+        membershipId,
         use: (name, input) => runner({ id: `u-${++seq}`, name, input } as ToolUse),
       };
     },

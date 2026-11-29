@@ -1,5 +1,5 @@
-import type { AuthContext } from '../../../platform/auth.ts';
 import type { RunKind } from '../repo-runs.ts';
+import type { RunAuthority } from './authority.ts';
 
 /** A tool call as the model sent it. `input` is unchecked until the tool parses it. */
 export interface ToolUse {
@@ -27,8 +27,8 @@ export interface ToolResult {
 export interface ToolScope {
   runId: string;
   orgId: string;
-  /** The captured principal, re-validated at every tool step and at apply. */
-  auth: AuthContext;
+  /** The captured principal, re-validated at every tool step and at apply. Never a session. */
+  authority: RunAuthority;
   kind: RunKind;
   /** The run's target template, or null for a new template. */
   templateId: string | null;

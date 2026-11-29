@@ -1,14 +1,17 @@
 import { NotFoundError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
-import { getVersion } from '../../templates/repo.ts';
-import { loadTemplate } from '../../templates/service.ts';
+import { getTemplate as getTemplateRow, getVersion } from '../../templates/repo.ts';
+import { templateVisibleToOrg } from '../../templates/repo-list.ts';
+import { syncBakedTemplates } from '../../templates/sync.ts';
+import { requireCapability } from './authority.ts';
 import { toolData } from './results.ts';
 import type { ToolResult, ToolScope } from './types.ts';
 
 const notFound = () => new NotFoundError('Template not found.', 'TEMPLATE_NOT_FOUND');
 
 /**
- * The template row and its newest version, for the caller's org. A row outside the org (another tenant's,
+ * The template row and its newest version, read for the run's org under its deferred authority (no session
+ * exists). The capability is proved first. A row outside the org (another tenant's, one not offered to it,
  * or a blueprint where a template is wanted) is "not found", never "forbidden": ids are not probeable.
  */
 export async function loadOwned(
@@ -18,8 +21,13 @@ export async function loadOwned(
   want: 'template' | 'blueprint',
   pinned?: string,
 ) {
-  const row = await loadTemplate(ctx, scope.auth, id, scope.orgId);
+  await requireCapability(ctx, scope.orgId, scope.authority);
+  await syncBakedTemplates(ctx);
+  const row = await getTemplateRow(ctx.env.DB, id);
+  if (!row || row.status === 'deleted') throw notFound();
   if (want === 'blueprint' ? !row.blueprint : row.blueprint || row.orgId !== scope.orgId)
+    throw notFound();
+  if (row.orgId !== scope.orgId && !(await templateVisibleToOrg(ctx.env.DB, row.id, scope.orgId)))
     throw notFound();
   const version = pinned ?? row.activeVersion ?? row.headVersion;
   const v = version ? await getVersion(ctx.env.DB, row.id, version) : null;

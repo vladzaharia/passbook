@@ -3,10 +3,12 @@ import { type DesignDoc, styleOf } from '../../../../shared/designer-ops/doc.ts'
 import { assetsPayload } from '../../../../shared/designer-ops/images.ts';
 import { docOfVersion, versionBody } from '../../../../shared/designer-ops/version-doc.ts';
 import { requireEntitled } from '../../../platform/entitlements.ts';
+import { ConflictError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { asTemplate } from '../../templates/fork.ts';
 import { imagesFromBinding } from '../../templates/images-binding.ts';
 import { applyAll, parseOps, withBytes } from '../../templates/ops-service.ts';
-import { checkBlueprintDraft } from '../../templates/use-blueprint.ts';
+import { planTemplate, slugify } from '../../templates/persist.ts';
 import {
   checkVersion,
   refusedResponse,
@@ -68,16 +70,40 @@ export async function validateDraft(
     manifest: body.manifest as Record<string, Json>,
     assets: assetsPayload(built.doc.assets),
   };
-  if (built.blueprint)
-    return checkBlueprintDraft(
-      ctx,
-      scope.auth,
-      built.sourceId,
-      { orgId: scope.orgId, name: built.name, version, baseVersion: built.baseVersion },
-      images,
+  const { row } = await loadOwned(
+    ctx,
+    scope,
+    built.sourceId,
+    built.blueprint ? 'blueprint' : 'template',
+    built.baseVersion,
+  );
+  if (!built.blueprint) {
+    const checked = await checkVersion(ctx, row, row.orgId, version, images, { dryRun: true });
+    if ('refused' in checked) return refusedResponse(true, checked.refused);
+    return { ...checked.base, saved: false, created: false, displayOnly: false, template: null };
+  }
+  // A blueprint draft is checked as the org's new template.
+  if (row.status !== 'active')
+    throw new ConflictError(
+      'This blueprint is no longer offered. Pick another.',
+      'TEMPLATE_BLUEPRINT_INACTIVE',
     );
-  const { row } = await loadOwned(ctx, scope, built.sourceId, 'template', built.baseVersion);
-  const checked = await checkVersion(ctx, row, row.orgId, version, images, { dryRun: true });
+  if (!(await planTemplate(ctx, scope.orgId, slugify(built.name))).isNew)
+    throw new ConflictError(
+      'A template with this name exists. Pick another name.',
+      'TEMPLATE_EXISTS',
+    );
+  const checked = await checkVersion(
+    ctx,
+    row,
+    scope.orgId,
+    asTemplate(version, built.name),
+    images,
+    {
+      dryRun: true,
+      carry: false,
+    },
+  );
   if ('refused' in checked) return refusedResponse(true, checked.refused);
-  return { ...checked.base, saved: false, created: false, displayOnly: false, template: null };
+  return { ...checked.base, saved: false, created: true, displayOnly: false, template: null };
 }

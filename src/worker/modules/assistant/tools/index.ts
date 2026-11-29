@@ -1,7 +1,6 @@
 import { AppError } from '../../../platform/errors-core.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
-import { requireOrgCapability } from '../../orgs/access.ts';
-import { authorizeTemplateWrite } from '../../templates/access.ts';
+import { requireCapability } from './authority.ts';
 import { checkDraft, setTestInput } from './draft.ts';
 import {
   CheckDraftInput,
@@ -15,6 +14,7 @@ import { describeError, toolError } from './results.ts';
 import type { ToolResult, ToolRunner, ToolScope, ToolUse } from './types.ts';
 
 export { applyCreate } from './apply.ts';
+export * from './authority.ts';
 export type * from './types.ts';
 
 function parse<T>(
@@ -74,18 +74,9 @@ async function dispatch(ctx: ServiceContext, scope: ToolScope, use: ToolUse): Pr
   }
 }
 
-/**
- * The run's own capability (architecture 3b): templates author for create and modify, proved afresh. A
- * person is proved by the live membership alone, because the run outlives any console session; a key is
- * proved by the full template authority.
- */
-export async function proveRunAuthority(ctx: ServiceContext, scope: ToolScope): Promise<void> {
-  if (scope.auth.kind === 'session') {
-    await requireOrgCapability(ctx, scope.auth.userId, scope.orgId, 'templates:author');
-    return;
-  }
-  await authorizeTemplateWrite(ctx, scope.auth, scope.orgId, 'templates:author');
-}
+/** The run's own capability (architecture 3b), proved afresh against the live membership and its captured revisions. */
+export const proveRunAuthority = (ctx: ServiceContext, scope: ToolScope) =>
+  requireCapability(ctx, scope.orgId, scope.authority);
 
 /**
  * Runs one tool use for a run. The captured principal is re-proved first, every time: a demoted or removed

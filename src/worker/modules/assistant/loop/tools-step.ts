@@ -55,7 +55,7 @@ export async function runTools(
   const stored = rows.find((m) => m.seq === replySeq(turn));
   if (stored) return afterReply(run.kind, uses, JSON.parse(stored.content));
 
-  const scope = await scopeOf(ctx, p.orgId, p.runId, run);
+  const scope = scopeOf(ctx, p.orgId, p.runId, run);
   if (!scope) return end({ outcome: 'failed', stopReason: 'principal' });
   const runner = (deps.createTools ?? createToolRunner)(ctx, scope);
   const results: Array<{

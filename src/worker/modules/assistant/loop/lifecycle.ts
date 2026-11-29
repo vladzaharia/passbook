@@ -47,7 +47,7 @@ export async function runApply(
   if (run.kind !== 'create') return { next: 'end', end: ending };
   if (!(await principalLive(ctx, p.orgId, p.runId, run)))
     return { next: 'end', end: { outcome: 'failed', stopReason: 'principal' } };
-  const scope = await scopeOf(ctx, p.orgId, p.runId, run);
+  const scope = scopeOf(ctx, p.orgId, p.runId, run);
   if (!scope) return { next: 'end', end: { outcome: 'failed', stopReason: 'principal' } };
   await recordPhase(ctx, p.runId, 'making');
   try {
