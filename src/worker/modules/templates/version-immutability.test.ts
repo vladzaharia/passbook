@@ -17,6 +17,7 @@ import { basicPackage, zipOf } from './package/fixtures.ts';
 import { type CommitArgs, commitVersion, type VersionBody } from './persist.ts';
 import { activeRelease, approveCandidate, createCandidate, publishRelease } from './releases.ts';
 import { getTemplate, insertVersionStmts, type NewVersion } from './repo.ts';
+import { headVersionOf } from './repo-persist.ts';
 import { generatedSource, syncBakedTemplates } from './sync.ts';
 import {
   bakedFrom,
@@ -99,6 +100,16 @@ async function reviewerAndPublisher() {
 async function ownRows(db: D1Database, sql: string, params: SqlValue[] = []) {
   return { changes: (await all(db, `${sql} RETURNING 1`, params)).length };
 }
+
+/** A commit moves the edit base (`head_version`) on purpose; tests that commit drafts put it back before comparing. */
+async function restoreHead() {
+  await run(env.DB, 'UPDATE templates SET head_version = ? WHERE id = ?', [
+    original.version,
+    original.template_id,
+  ]);
+}
+
+const headOf = () => headVersionOf(env.DB, original.template_id);
 
 async function snapshot(): Promise<Snapshot> {
   const id = original.template_id;
@@ -491,6 +502,8 @@ describe('commitVersion', () => {
       templateId: original.template_id,
       versionCreated: false,
     });
+    expect(await headOf()).toBe(body.version);
+    await restoreHead();
     const [retry] = await env.DB.batch(insertVersionStmts(env.DB, newVersion(body)));
     expect(retry?.meta.changes).toBe(0);
     await expect(
@@ -499,6 +512,7 @@ describe('commitVersion', () => {
         body: { ...body, report: changed('report').body.report },
       }),
     ).rejects.toMatchObject({ status: 409, code: 'TEMPLATE_VERSION_CONFLICT' });
+    expect(await headOf()).toBe(original.version);
     expect(
       await first(env.DB, 'SELECT * FROM template_versions WHERE template_id = ? AND version = ?', [
         original.template_id,
@@ -534,6 +548,7 @@ describe('commitVersion', () => {
       templateId: original.template_id,
       versionCreated: false,
     });
+    expect(await headOf()).toBe(body.version);
     expect(await activeRelease(ctx, original.template_id, orgId, 'live', 'apple')).toEqual({
       ...release,
       createdByName: undefined,
@@ -548,6 +563,8 @@ describe('commitVersion', () => {
       status: 409,
       code: 'TEMPLATE_VERSION_CONFLICT',
     });
+    expect(await headOf()).toBe(body.version);
+    await restoreHead();
     expect(await snapshot()).toEqual(baseline);
   });
 

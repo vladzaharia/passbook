@@ -5,6 +5,7 @@ import type {
   TemplateManifest,
   ValidationReport,
 } from '../../../passkit/types.ts';
+import type { GrantPart } from '../../platform/authority-include.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -12,7 +13,14 @@ import type { TemplateAuthority } from './access.ts';
 import { buildKey } from './package/hash.ts';
 import { findTemplateBySlug, type TemplateRow, versionContentMatches } from './repo.ts';
 import type { ForkLineage } from './repo-forks.ts';
-import { versionIsRetired, writeVersion } from './repo-persist.ts';
+import { headVersionOf, versionIsRetired, writeVersion } from './repo-persist.ts';
+
+export const staleBase = (headVersion: string | null) =>
+  new ConflictError(
+    'The template has a newer version. Reload it and apply the ops again.',
+    'TEMPLATE_BASE_STALE',
+    headVersion ? { headVersion } : {},
+  );
 
 export function slugify(name: string): string {
   const slug = name
@@ -62,6 +70,8 @@ export interface CommitArgs {
   body: VersionBody;
   /** Guard candidate insertion against concurrent organization or status changes. */
   guardActive?: boolean;
+  /** The edit's base: refused (TEMPLATE_BASE_STALE) unless it is the template's head version. */
+  freshAfter?: string;
   /** A key already calculated for the same body, for callers which also need to compare it. */
   buildKey?: string;
   /** Every commit is fenced by the request's captured write authorities. */
@@ -79,6 +89,8 @@ export interface CommitArgs {
   lineage?: ForkLineage;
   /** Queued work (an import): the authority needs no live session (owner answer 2). */
   deferred?: boolean;
+  /** Writes that must land with the version or not at all (the assistant's `result_template_id`). */
+  also?: { parts: GrantPart[]; tables: string[] };
   /** Upload record whose immutable identity must still match this import. */
   importSource?: { uploadId: string; orgId: string | null; objectKey: string; createdBy: string };
 }
@@ -91,7 +103,9 @@ export async function commitVersion(
   if (
     !args.authorities?.length ||
     args.authorities.some(
-      (authority) => authority.kind === 'session' && authority.capability !== 'templates:author',
+      (authority) =>
+        (authority.kind === 'session' || authority.kind === 'deferred') &&
+        authority.capability !== 'templates:author',
     )
   ) {
     throw new ForbiddenError();
@@ -124,12 +138,19 @@ export async function commitVersion(
         'A template with this name was created meanwhile. Retry.',
         'TEMPLATE_SLUG_CONFLICT',
       );
-    // The version was retired after the check: its base row has nothing to refer to.
-    if (args.lineage && classifyD1Error(error)?.kind === 'foreign_key')
+    // The version was not inserted: the head left its base (stale), or the version was retired.
+    if (args.lineage && classifyD1Error(error)?.kind === 'foreign_key') {
+      const head = args.freshAfter ? await headVersionOf(ctx.env.DB, plan.templateId) : null;
+      if (args.freshAfter && head !== args.freshAfter) throw staleBase(head);
       throw new ConflictError('This template version is retired.', 'TEMPLATE_VERSION_CONFLICT');
+    }
     throw error;
   }
-  const { created: versionCreated, stored } = written;
+  const { created: versionCreated, headMoved, stored } = written;
+  if (args.freshAfter && !headMoved) {
+    const head = await headVersionOf(ctx.env.DB, plan.templateId);
+    if (head !== args.freshAfter) throw staleBase(head);
+  }
   if (
     !stored ||
     stored.version === null ||

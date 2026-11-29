@@ -4,8 +4,8 @@ import { ConflictError } from '../../platform/errors.ts';
 import { getScanner } from './repo-device.ts';
 import { staffSessionFixture } from './staff-session-test-fixtures.ts';
 
-vi.mock('./repo-device.ts', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./repo-device.ts')>()),
+vi.mock('./repo-device-staff.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./repo-device-staff.ts')>()),
   bindStaff: vi.fn(async () => {
     throw new ConflictError('changed', 'SCAN_STAFF_CHANGED');
   }),

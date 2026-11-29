@@ -18,6 +18,8 @@ export interface TemplateRow {
   description: string | null;
   origin: 'baked' | 'uploaded';
   activeVersion: string | null;
+  /** The version edits start from (the newest save, or a rollback's target); see migration 0311. */
+  headVersion: string | null;
   status: 'active' | 'archived' | 'deleted';
   styles: PassStyle[];
   /** A platform design to start from; never issues passes. */
@@ -51,6 +53,7 @@ export interface TemplateSql {
   description: string | null;
   origin: 'baked' | 'uploaded';
   active_version: string | null;
+  head_version: string | null;
   status: 'active' | 'archived' | 'deleted';
   styles: string;
   blueprint: number;
@@ -74,7 +77,7 @@ interface VersionSql {
 }
 
 export const TEMPLATE_COLUMNS =
-  'id, org_id, slug, name, description, origin, active_version, status, styles, blueprint, shared, source_blueprint, created_by, created_at, updated_at';
+  'id, org_id, slug, name, description, origin, active_version, head_version, status, styles, blueprint, shared, source_blueprint, created_by, created_at, updated_at';
 
 export function templateRow(row: TemplateSql): TemplateRow {
   return {
@@ -85,6 +88,7 @@ export function templateRow(row: TemplateSql): TemplateRow {
     description: row.description,
     origin: row.origin,
     activeVersion: row.active_version,
+    headVersion: row.head_version,
     status: row.status,
     styles: JSON.parse(row.styles) as PassStyle[],
     blueprint: row.blueprint === 1,

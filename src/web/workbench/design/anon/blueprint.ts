@@ -42,6 +42,7 @@ export function anonBlueprint(b: BlueprintPreview): AnonBlueprint {
       origin: 'baked',
       status: 'active',
       activeVersion: '1',
+      headVersion: '1',
       styles: [],
       blueprint: true,
       shared: false,

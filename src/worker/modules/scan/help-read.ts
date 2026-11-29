@@ -43,15 +43,20 @@ export async function listHelpFor(
   ctx: ServiceContext,
   actor: ScanActor,
   query: ListQuery,
-): Promise<{ items: ScanHelpRequest[] }> {
+): Promise<{ items: ScanHelpRequest[]; nextCursor: string | null }> {
   const mine = isScreen(actor) || (!!actor.scanner && query.mine === '1');
   if (!mine) assertDesk(actor);
   const rows = await listHelp(ctx.env.DB, actor.orgId, actor.mode, scopeSessionId(actor) ?? '', {
     open: query.open === '1',
     requesterScannerId: mine ? actor.scanner?.id : undefined,
+    cursor: query.cursor,
+    limit: query.limit + 1,
   });
-  const live = await Promise.all(rows.map((r) => expireIfLapsed(ctx, r)));
+  const more = rows.length > query.limit;
+  const page = rows.slice(0, query.limit);
+  const live = await Promise.all(page.map((r) => expireIfLapsed(ctx, r)));
   return {
+    nextCursor: more ? (page.at(-1)?.id ?? null) : null,
     items: live
       .filter((r) => query.open !== '1' || r.state === 'open' || r.state === 'claimed')
       .map(helpOf),

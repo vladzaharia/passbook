@@ -21,7 +21,7 @@ import {
   rollbackProjectionRelease,
 } from '../wallet-providers/projection-service.ts';
 import { queueSystemProjections } from '../wallet-providers/projection-system-queue.ts';
-import { authorizeTemplateWrite, keysApplyOnly } from './access.ts';
+import { authorizeTemplateWrite, keysApplyOnly, type TemplateAuthority } from './access.ts';
 import { activeAppleRelease } from './releases-active.ts';
 import { approvalMatches, scopedCandidate } from './releases-candidate.ts';
 import { commitRelease } from './releases-commit.ts';
@@ -52,7 +52,7 @@ import { isPlatformAdmin } from './service-access.ts';
 import { approvalKind, soleAuditDetail } from './sole-reviewer.ts';
 
 export type { TemplateRelease } from '../../../shared/contracts/template-releases.ts';
-export { createCandidate } from './releases-create.ts';
+export { createCandidate, createCandidateAs } from './releases-create.ts';
 
 export async function listCandidates(
   ctx: ServiceContext,
@@ -92,6 +92,17 @@ export async function approveCandidate(
   const template = await scopedTemplate(ctx, auth, templateId, body);
   writable(template, body);
   const authority = await authorizeTemplateWrite(ctx, auth, body.orgId, 'templates:review');
+  return approveCandidateAs(ctx, authority, templateId, candidateId, body);
+}
+
+/** The approval once the caller is authorized: the entry the assistant's deferred release shares. */
+export async function approveCandidateAs(
+  ctx: ServiceContext,
+  authority: TemplateAuthority,
+  templateId: string,
+  candidateId: string,
+  body: ApproveTemplateCandidate,
+): Promise<TemplateApproval> {
   const candidate = await scopedCandidate(ctx, templateId, candidateId, body, body.candidateHash);
   const kind = await approvalKind(ctx, {
     orgId: body.orgId,
@@ -196,6 +207,17 @@ export async function publishRelease(
   const template = await scopedTemplate(ctx, auth, templateId, body);
   writable(template, body, body.mode === 'live' && template.orgId === body.orgId);
   const authority = await authorizeTemplateWrite(ctx, auth, body.orgId, 'templates:publish');
+  return publishReleaseAs(ctx, authority, template.status, templateId, body);
+}
+
+/** The release once the caller is authorized: the entry the assistant's deferred release shares. */
+export async function publishReleaseAs(
+  ctx: ServiceContext,
+  authority: TemplateAuthority,
+  templateStatus: string,
+  templateId: string,
+  body: PublishTemplateRelease,
+): Promise<TemplateRelease> {
   const candidate = await scopedCandidate(
     ctx,
     templateId,
@@ -214,7 +236,7 @@ export async function publishRelease(
     body.expectedGeneration,
     'release',
     null,
-    template.status === 'archived' ? 'archived' : 'active',
+    templateStatus === 'archived' ? 'archived' : 'active',
     null,
   );
   await queueSystemProjections(ctx, released);

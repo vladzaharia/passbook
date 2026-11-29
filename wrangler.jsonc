@@ -142,6 +142,7 @@
       "binding": "TEMPLATE_IMPORT",
       "class_name": "TemplateImport"
     },
+    { "name": "wallet-assistant-run", "binding": "AI_ASSIST", "class_name": "AssistantRun" },
     { "name": "wallet-bulk-reissue", "binding": "BULK_REISSUE", "class_name": "BulkReissue" },
     { "name": "wallet-broadcast", "binding": "BROADCAST", "class_name": "Broadcast" },
     { "name": "wallet-pass-import", "binding": "PASS_IMPORT", "class_name": "PassImport" },

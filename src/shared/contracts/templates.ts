@@ -92,6 +92,8 @@ export const TemplateVersionDetailSchema = TemplateVersionSchema.extend({
 export const TemplateInputSchemaSchema = z.record(z.string(), JsonSchema);
 
 export const TemplateDetailSchema = TemplateSummarySchema.extend({
+  /** The version an ops call starts from: send it as `baseVersion`. Null for a built-in template. */
+  headVersion: z.string().nullable(),
   /** JSON Schema (with x-label, x-group, x-order, x-widget, x-enumLabels) for the active version. */
   inputSchema: JsonSchema,
   sample: z.record(z.string(), JsonSchema),

@@ -3010,5 +3010,9 @@
     "method": "resolveHelp",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "templates.postTemplatesByIdOps": {
+    "resource": "templates",
+    "method": "applyOps"
   }
 }

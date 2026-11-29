@@ -48,3 +48,13 @@ CREATE INDEX scan_help_lapsed ON scan_help_requests (state, expires_at);
 ALTER TABLE scans ADD COLUMN help_request_id TEXT;
 -- Whether a session lets devices ask another device's staff to approve (default on).
 ALTER TABLE scanning_sessions ADD COLUMN remote_approvals INTEGER NOT NULL DEFAULT 1 CHECK (remote_approvals IN (0, 1));
+
+CREATE TRIGGER scan_help_requests_developer_no_live BEFORE INSERT ON scan_help_requests
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
+
+-- Turning remote approvals off changes who may approve, so it moves the session's config epoch.
+DROP TRIGGER scanning_sessions_config_epoch;
+CREATE TRIGGER scanning_sessions_config_epoch AFTER UPDATE OF status, accepts, settings, time_zone, org_id, mode, hours, hold, remote_approvals ON scanning_sessions
+WHEN NEW.config_epoch = OLD.config_epoch AND (NEW.status IS NOT OLD.status OR NEW.accepts IS NOT OLD.accepts OR NEW.settings IS NOT OLD.settings OR NEW.time_zone IS NOT OLD.time_zone OR NEW.org_id IS NOT OLD.org_id OR NEW.mode IS NOT OLD.mode OR NEW.hours IS NOT OLD.hours OR NEW.hold IS NOT OLD.hold OR NEW.remote_approvals IS NOT OLD.remote_approvals)
+BEGIN UPDATE scanning_sessions SET config_epoch = config_epoch + 1 WHERE rowid = NEW.rowid; END;

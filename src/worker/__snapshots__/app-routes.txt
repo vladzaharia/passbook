@@ -806,6 +806,11 @@ POST /api/v1/templates/:id/versions
 POST /api/v1/templates/:id/versions
 POST /api/v1/templates/:id/versions
 POST /api/v1/templates/:id/versions
+POST /api/v1/templates/:id/ops
+POST /api/v1/templates/:id/ops
+POST /api/v1/templates/:id/ops
+POST /api/v1/templates/:id/ops
+POST /api/v1/templates/:id/ops
 GET /api/v1/templates/:id/stamps-impact
 GET /api/v1/templates/:id/stamps-impact
 GET /api/v1/templates/:id/stamps-impact

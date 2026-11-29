@@ -5,6 +5,7 @@ import type { ServiceContext } from '../platform/service-context.ts';
 
 /** Every table a fork update writes. The version row and its hashes are parts; the rest are typed. */
 export const TEMPLATE_MERGE_TABLES = [
+  'templates',
   'template_versions',
   'template_version_hashes',
   'template_candidates',

@@ -215,6 +215,7 @@ export const EPOCH_TABLES: EpochTable[] = [
         'mode',
         'hours',
         'hold',
+        'remote_approvals',
       ],
     },
     volatile: ['name', 'updated_at', 'hours_next_at', 'setup_template_id'],

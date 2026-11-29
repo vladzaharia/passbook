@@ -177,7 +177,7 @@ export function listHelp(
   orgId: string,
   mode: Mode,
   sessionId: string,
-  filter: { open?: boolean; requesterScannerId?: string },
+  filter: { open?: boolean; requesterScannerId?: string; cursor?: string; limit?: number },
 ): Promise<HelpRow[]> {
   const where = ['h.org_id=?', 'h.mode=?', 'h.session_id=?'];
   const params: SqlValue[] = [orgId, mode, sessionId];
@@ -186,9 +186,16 @@ export function listHelp(
     where.push('h.requester_scanner_id=?');
     params.push(filter.requesterScannerId);
   }
+  if (filter.cursor) {
+    where.push(
+      '(h.raised_at, h.id) < (SELECT c.raised_at, c.id FROM scan_help_requests c WHERE c.id=? AND c.org_id=?)',
+    );
+    params.push(filter.cursor, orgId);
+  }
+  params.push(filter.limit ?? 100);
   return all<HelpRow>(
     db,
-    `${SELECT} WHERE ${where.join(' AND ')} ORDER BY h.raised_at DESC, h.id DESC LIMIT 100`,
+    `${SELECT} WHERE ${where.join(' AND ')} ORDER BY h.raised_at DESC, h.id DESC LIMIT ?`,
     params,
   );
 }

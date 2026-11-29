@@ -4396,5 +4396,29 @@
     "when": "The link mirrors the pass binding and cannot be removed here.",
     "fix": "Change or remove the binding with PUT /api/v1/passes/{id}/connection.",
     "retryable": false
+  },
+  "OPS_FAILED": {
+    "title": "Op could not be applied",
+    "when": "An op does not fit the template it was applied to.",
+    "fix": "Check the op against the template and send it again.",
+    "retryable": false
+  },
+  "OPS_INVALID": {
+    "title": "Ops are invalid",
+    "when": "An op fails the designer op schema, or names a file the template does not have.",
+    "fix": "Fix the ops named in issues and send them again.",
+    "retryable": false
+  },
+  "OP_FAILED": {
+    "title": "Op could not be applied",
+    "when": "An op does not fit the template it was applied to.",
+    "fix": "Check the op against the template and send it again.",
+    "retryable": false
+  },
+  "TEMPLATE_BASE_STALE": {
+    "title": "Template has a newer version",
+    "when": "The template got a newer version than the baseVersion the ops were written against.",
+    "fix": "Fetch the newest version, rewrite the ops against it and send them again.",
+    "retryable": false
   }
 }
