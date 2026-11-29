@@ -228,6 +228,7 @@ export async function writeVersion(
       : undefined;
   if (lineage)
     writeLineage(writer, { templateId: plan.templateId, version: body.version, lineage, now });
+  for (const part of args.also ?? []) writer.include(part);
   const results = (await grantedBatch(ctx.env.DB, all)).at(-1) ?? [];
   const stored = await first<CommittedVersion>(
     ctx.env.DB,

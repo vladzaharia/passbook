@@ -39,6 +39,7 @@ export type ToolRunner = (use: ToolUse) => Promise<ToolResult>;
 /** What `applyCreate` made. `passId` is null when the principal lacks `passes:operate`. */
 export interface ApplyResult {
   templateId: string;
-  releaseId: string;
+  /** Null when the member cannot review and publish: the run ends at the template. */
+  releaseId: string | null;
   passId: string | null;
 }
