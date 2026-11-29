@@ -3,7 +3,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import type { OccupancyRow } from './occupancy/repo.ts';
 import type { OccZone } from './occupancy/rules.ts';
-import type { ScanRedeem } from './redeem-grant.ts';
+import type { ScanRedeem } from './repo-redeem-grant.ts';
 import type { ScanRow } from './repo-scans.ts';
 import type { ScanEventRow } from './repo-scope.ts';
 import type { PreparedScanRetentionProof } from './scan-retention-proof.ts';

@@ -6271,6 +6271,7 @@
   "roll-calls get /": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6336,6 +6337,7 @@
   "roll-calls get /{id}": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6402,6 +6404,7 @@
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "API_VERSION_UNKNOWN",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6469,6 +6472,7 @@
   "roll-calls post /{id}/end": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6534,6 +6538,7 @@
   "roll-calls post /{id}/marks": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6807,6 +6812,7 @@
   "scan get /roll-call": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6873,6 +6879,7 @@
   "scan get /roll-call/{id}": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7406,6 +7413,7 @@
   "scan post /roll-call": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7474,6 +7482,7 @@
   "scan post /roll-call/{id}/end": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7540,6 +7549,7 @@
   "scan post /roll-call/{id}/marks": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7607,6 +7617,7 @@
   "scan post /scans/{scanId}/undo": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "APPROVE_AS_NOT_ALLOWED",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",

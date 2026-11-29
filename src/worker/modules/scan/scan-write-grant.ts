@@ -6,7 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import type { ScanActor } from './guard.ts';
-import { redeemCheck, redeemSpentPart, type ScanRedeem } from './redeem-grant.ts';
+import { redeemCheck, redeemSpentPart, type ScanRedeem } from './repo-redeem-grant.ts';
 import { credentialRefChecks } from './repo-scan-checks.ts';
 import type { ScanEventRow } from './repo-scope.ts';
 import { onlyApproverCheck } from './repo-staff.ts';

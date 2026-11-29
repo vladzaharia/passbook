@@ -4820,6 +4820,15 @@
       ]
     },
     {
+      "code": "REACH_CONFIRM_REQUIRED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "RECEIPT_NOT_FOUND",
       "statuses": [
         404

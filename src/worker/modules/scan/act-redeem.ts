@@ -1,8 +1,8 @@
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';
-import type { ScanRedeem } from './redeem-grant.ts';
 import { helpById, helpStaff } from './repo-help.ts';
+import type { ScanRedeem } from './repo-redeem-grant.ts';
 
 export interface RedeemSnapshot {
   approver: { id: string; role: 'desk' | 'manager'; authEpoch: number };

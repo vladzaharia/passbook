@@ -3,8 +3,8 @@ import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts'
 import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
 import { bumpRev } from './occupancy/repo.ts';
 import { RACE_SCAN_UNDO } from './race-tags.ts';
-import { redeemCheck, redeemSpentPart } from './redeem-grant.ts';
 import { ACCESS_GATE } from './repo-access.ts';
+import { redeemCheck, redeemSpentPart } from './repo-redeem-grant.ts';
 import { includeSystemRetentionProof } from './repo-scan-retention-part.ts';
 import type { ScanRow } from './repo-scans.ts';
 import { undoAccessGate } from './repo-undo-access.ts';
