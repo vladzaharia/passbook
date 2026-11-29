@@ -179,7 +179,9 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         options.rateNamespace === 'draft' ? `d:${auth.scannerId}` : undefined,
       );
       const actsFromMonitor = !!options.screenActions && auth.deviceRole === 'monitor';
-      if (auth.deviceRole !== 'scan' && !options.screens && !actsFromMonitor) {
+      const screensMayPass =
+        !!options.screens && (auth.deviceRole === 'monitor' || auth.deviceRole === 'customer');
+      if (auth.deviceRole !== 'scan' && !screensMayPass && !actsFromMonitor) {
         reportDenied(c, 'FORBIDDEN', auth);
         throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
       }
@@ -283,7 +285,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         const boundBefore = scanner.staffId;
         const previousWorkspace = captureObservedScanningSession(actor);
         if (!actor.terminal) withRole(actor, await boundStaff(ctx, scanner, pendingStaff));
-        if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx.env.DB, scanner);
+        if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx, scanner);
         if (scanner.staffId !== boundBefore) {
           actor.staff = null;
           // Clearing a binding is a volatile write: it moves no epoch, so the workspace stays

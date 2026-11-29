@@ -17,7 +17,13 @@ test('a customer screen follows only the door it is bound to', async ({ browser 
     });
     const devices = `/api/v1/scanning-sessions/${session.id}/devices`;
     const add = (name: string, surface: 'phone' | 'customer', overrides = {}) =>
-      api.send('POST', devices, { name: uid(name), surface, overrides });
+      api.send(
+        'POST',
+        devices,
+        surface === 'customer'
+          ? { name: uid(name), deviceRole: 'customer', overrides }
+          : { name: uid(name), surface, overrides },
+      );
     const north = await add('North door', 'phone');
     const south = await add('South door', 'phone');
     const northScreen = await add('North screen', 'customer', { follows: [north.id] });
@@ -88,7 +94,7 @@ test('the admin picks the scanners a customer screen follows', async ({ browser 
     const south = await api.send('POST', devices, { name: uid('South door'), surface: 'phone' });
     const screen = await api.send('POST', devices, {
       name: uid('Door screen'),
-      surface: 'customer',
+      deviceRole: 'customer',
     });
     await page.goto(`/admin/o/${orgId}/scanning/sessions/${session.id}`);
     await page

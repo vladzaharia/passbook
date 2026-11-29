@@ -56,10 +56,10 @@ const TITLE = 'Your passes';
 const OPEN_LABEL = 'Open your passes';
 const PRIVATE_LINE = 'Keep this email private. Its links open your passes.';
 
-/** A 44 px row: the link carries the padding, so the whole line is its hit area. */
+/** A plain text link per row: the cell carries the padding, the email keeps one button. */
 const row = (p: BundleEmailInput['passes'][number]) => {
   const edge = `border-top:1px solid ${c.line}`;
-  const link = `display:inline-block;padding:11px 16px;border:1px solid ${c.accent};border-radius:8px;color:${c.accent};text-decoration:none;font-weight:500`;
+  const link = `color:${c.accent};text-decoration:underline;font-weight:500`;
   const detail = p.detail
     ? `<br><span class="e-muted" style="font-weight:400;color:${c.muted}">${escapeHtml(p.detail)}</span>`
     : '';
@@ -74,10 +74,10 @@ const row = (p: BundleEmailInput['passes'][number]) => {
       ];
     })
     .join('');
-  return `<tr><td class="e-strong e-line" valign="middle" style="padding:12px 12px 12px 0;${edge};${type('sm')};font-weight:500;color:${c.strong};word-break:break-word">${escapeHtml(p.title)}${detail}${wallets}</td><td class="e-line" align="right" valign="middle" style="padding:0;${edge};${type('sm')};white-space:nowrap">${
+  return `<tr><td class="e-strong e-line" valign="middle" style="padding:12px 12px 12px 0;${edge};${type('sm')};font-weight:500;color:${c.strong};word-break:break-word">${escapeHtml(p.title)}${detail}${wallets}</td><td class="e-line" align="right" valign="middle" style="padding:12px 0 12px 12px;${edge};${type('sm')};white-space:nowrap">${
     p.addUrl
       ? `<a class="e-link" href="${escapeHtml(p.addUrl)}" style="${link}">Add</a>`
-      : `<span class="e-muted" style="display:inline-block;padding:12px 0 12px 12px;color:${c.muted}">${p.off ? '' : 'Voided'}</span>`
+      : `<span class="e-muted" style="color:${c.muted}">${p.off ? '' : 'Voided'}</span>`
   }</td></tr>`;
 };
 
@@ -133,7 +133,7 @@ ${footer.html}`;
     header: input.orgName,
     ...(mark ? { headerMark: mark } : {}),
     ...(input.brand ? { brand: input.brand } : {}),
-    ...(buddyBase ? { buddy: { base: buddyBase, mood: PASS_EMAIL_MOOD, tier: 'm' } } : {}),
+    ...(buddyBase ? { buddy: { base: buddyBase, mood: PASS_EMAIL_MOOD } } : {}),
     body,
   });
   const sender = input.senderName?.trim();
