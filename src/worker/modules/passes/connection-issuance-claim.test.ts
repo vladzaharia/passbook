@@ -4,6 +4,7 @@ import { normalizeEmail } from '../../../shared/email.ts';
 import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
+import { RACE_PASS_INSERT } from '../../platform/race-tag.ts';
 import {
   claimSnapshot,
   startExistingItem,
@@ -169,7 +170,7 @@ async function beforePassInsert<T>(
         return async (items: D1PreparedStatement[]) => {
           if (
             !intercepted &&
-            items.some((item) => /^\s*INSERT INTO passes\b/i.test(statements.get(item)?.sql ?? ''))
+            items.some((item) => (statements.get(item)?.sql ?? '').includes(RACE_PASS_INSERT))
           ) {
             intercepted = true;
             await change(db);
