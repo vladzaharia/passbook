@@ -1,7 +1,7 @@
-import { type ChoiceOption, seedOptions } from './choice-model.ts';
-import { type Dict, isRecord } from './model.ts';
+import { type ChoiceOption, seedOptions } from '@/shared/designer-ops/choice-model.ts';
+import { type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
 
-export type { ChoiceOption } from './choice-model.ts';
+export type { ChoiceOption } from '@/shared/designer-ops/choice-model.ts';
 
 export const INPUT_TYPES = [
   { value: 'text', label: 'Text' },

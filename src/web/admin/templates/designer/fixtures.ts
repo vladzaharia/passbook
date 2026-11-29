@@ -1,4 +1,4 @@
-import type { DesignDoc } from './model.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 
 /** A small generic template: one input bound to a primary field, a barcode on the input. */
 export function sampleDoc(): DesignDoc {

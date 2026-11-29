@@ -1,9 +1,15 @@
 import { PASS_STYLES, type PassStyle } from '@/passkit/types.ts';
+import { hasPoster } from '@/shared/designer-ops/apply-pass.ts';
+import {
+  dictOf,
+  hasBothFaces,
+  legacyStyleOf,
+  STYLE_LABEL,
+  type Target,
+} from '@/shared/designer-ops/doc.ts';
 import { SegmentedControl, SwitchRow } from '../../../ui/index.ts';
 import { useDesigner } from './context.tsx';
 import { Group, PickEdit, TextEdit } from './controls.tsx';
-import { dictOf, hasBothFaces, legacyStyleOf, STYLE_LABEL, type Target } from './model.ts';
-import { hasPoster } from './ops-pass.ts';
 
 const TRANSIT = [
   ['PKTransitTypeGeneric', 'Generic'],

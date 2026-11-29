@@ -1,8 +1,8 @@
 import { ArrowDown, ArrowUp, ChevronRight, Copy, Trash2 } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useId } from 'react';
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { IconButton, toast } from '../../../../ui/index.ts';
-import type { DesignDoc } from '../model.ts';
 import { type ScanSelectionAction, scanSelectionAction } from './scan-outline-model.ts';
 
 export type Editor = {

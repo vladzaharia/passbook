@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { Dict } from '../../admin/templates/designer/model.ts';
+import type { Dict } from '@/shared/designer-ops/doc.ts';
 import { Skeleton } from '../../ui/skeleton.tsx';
 
 const CodePanels = lazy(() => import('./code-panels.tsx'));

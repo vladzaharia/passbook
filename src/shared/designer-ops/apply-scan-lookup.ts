@@ -1,6 +1,6 @@
-import { DEFAULT_SCAN_ACTION } from '../../../../../shared/scan-defaults.ts';
-import { type DesignDoc, type Dict, isRecord } from '../model.ts';
-import { copy } from '../ops-pass.ts';
+import { copy } from '@/shared/designer-ops/apply-pass.ts';
+import { type DesignDoc, type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
+import { DEFAULT_SCAN_ACTION } from '@/shared/scan-defaults.ts';
 
 export function lookupInput(manifest: Dict): string {
   const scan = isRecord(manifest.scan) ? manifest.scan : {};

@@ -1,13 +1,13 @@
 import { type KeyboardEvent, type ReactNode, useCallback, useRef, useState } from 'react';
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import type { ScanDisplay } from '@/shared/contracts/scan-display.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { PHONE, useMediaQuery } from '../../../../lib/media.ts';
 import { useToolMode } from '../../../../lib/tool-api.tsx';
 import { ConfirmDialog, toast } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { DesignerLayout } from '../layout.tsx';
-import { isRecord } from '../model.ts';
 import { scanDisplayOf } from './display-of.ts';
 import { ScanOutline } from './scan-outline.tsx';
 import { scanSelectionAction } from './scan-outline-model.ts';

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { AccessManifest, ValidationIssue } from '@/passkit/types.ts';
+import { textInputs } from '@/shared/designer-ops/access-model.ts';
 import { CheckboxField, FormField, Input, NumberField, SwitchRow } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { PickEdit } from '../controls.tsx';
-import { textInputs } from './model.ts';
 
 const NEVER = '__never';
 const GAP_DEFAULT = 120;

@@ -1,17 +1,21 @@
-import type { BrandPartName } from '@/passkit/template/brand.ts';
 import { renameIn } from '@/passkit/template/merge/renames.ts';
-import type { Json, PassStyle, TemplateManifest } from '@/passkit/types.ts';
-import { type AccessOp, applyAccessOp } from './access/ops.ts';
-import type { Source } from './bindings.ts';
-import { applyCounterOp, type CounterOp } from './counters.ts';
-import { setSlotImage } from './images.ts';
-import type { InputSpec } from './inputs.ts';
-import type { DesignDoc, DraftAsset, GroupId, Target } from './model.ts';
-import { setBrandPart } from './ops-brand.ts';
+import type { Json, TemplateManifest } from '@/passkit/types.ts';
+import { applyAccessOp } from '@/shared/designer-ops/apply-access.ts';
+import { setBrandPart } from '@/shared/designer-ops/apply-brand.ts';
+import { applyCounterOp } from '@/shared/designer-ops/apply-counters.ts';
+import {
+  addField,
+  moveField,
+  nudgeField,
+  removeField,
+  renameField,
+  setFieldLink,
+  setFieldSource,
+  setFieldValue,
+  updateField,
+} from '@/shared/designer-ops/apply-fields.ts';
 import {
   addInput,
-  type BarcodeSettings,
-  type ListKey,
   moveInput,
   removeInput,
   setBarcode,
@@ -19,80 +23,31 @@ import {
   setList,
   setMeta,
   updateInput,
-} from './ops-more.ts';
-import { type PaperPatch, setPaper } from './ops-paper.ts';
+} from '@/shared/designer-ops/apply-more.ts';
+import { setPaper } from '@/shared/designer-ops/apply-paper.ts';
 import {
-  addField,
   addGenericLayout,
-  moveField,
-  nudgeField,
-  removeField,
-  renameField,
   setDictProp,
-  setFieldLink,
-  setFieldSource,
-  setFieldValue,
   setPassProp,
   setPoster,
   setStyle,
   setTarget,
-  updateField,
-} from './ops-pass.ts';
-import { type ActionsOp, applyActionsOp } from './scan/actions/ops.ts';
-import { setLookupInput } from './scan/lookup.ts';
-import { applyScanOp, type ScanOp } from './scan/ops-scan.ts';
+} from '@/shared/designer-ops/apply-pass.ts';
+import { applyActionsOp } from '@/shared/designer-ops/apply-scan-actions.ts';
+import { applyScanOp } from '@/shared/designer-ops/apply-scan-display.ts';
+import { setLookupInput } from '@/shared/designer-ops/apply-scan-lookup.ts';
 import {
-  type ArtSlot,
   addStamps,
   renameStampsInput,
   setArt,
   setGoal,
   setStampsInput,
   setStampsProp,
-} from './stamps.ts';
-import { applyWalletsOp, type WalletsOp } from './wallets/ops-wallets.ts';
-
-/** Every edit the designer makes. Plain data, so the history can replay and tests can read it. */
-export type Op =
-  | { op: 'meta'; name?: string; description?: string }
-  | { op: 'style'; style: PassStyle }
-  | { op: 'poster'; on: boolean }
-  | { op: 'target'; target: Target }
-  | { op: 'poster-repair' }
-  | { op: 'pass-prop'; key: string; value: unknown }
-  | { op: 'dict-prop'; key: string; value: unknown }
-  | { op: 'field-add'; group: GroupId; key?: string }
-  | { op: 'field-remove'; key: string }
-  | { op: 'field-move'; key: string; group: GroupId; index: number }
-  | { op: 'field-nudge'; key: string; delta: -1 | 1 }
-  | { op: 'field-set'; key: string; patch: Record<string, unknown> }
-  | { op: 'field-value'; key: string; value: string }
-  | { op: 'field-key'; key: string; to: string }
-  | { op: 'field-source'; key: string; source: Source; optional: boolean }
-  | { op: 'field-link'; key: string; on: boolean; optional: boolean }
-  | { op: 'input-add'; spec: InputSpec }
-  | { op: 'input-set'; name: string; patch: Partial<InputSpec> }
-  | { op: 'input-remove'; name: string }
-  /** Replaces the whole sample input (the Workbench's JSON view of it). */
-  | { op: 'sample-set'; sample: Record<string, unknown> }
-  | { op: 'input-move'; name: string; to: number }
-  | { op: 'display'; part: 'title' | 'subtitle'; expr: string }
-  | { op: 'barcode'; settings: BarcodeSettings }
-  | { op: 'scan-lookup'; input: string }
-  | { op: 'list'; key: ListKey; items: Record<string, unknown>[] }
-  | { op: 'paper'; patch: PaperPatch }
-  | { op: 'image'; slot: string; asset: DraftAsset | null }
-  | { op: 'brand'; part: BrandPartName; own: boolean }
-  | { op: 'stamps-add'; art: Partial<Record<ArtSlot, DraftAsset>> }
-  | { op: 'stamps-goal'; goal: number }
-  | { op: 'stamps-set'; patch: { tilt?: boolean; keepReady?: boolean; maximum?: number } }
-  | { op: 'stamps-art'; slot: ArtSlot; asset: DraftAsset | null }
-  | { op: 'stamps-input'; input: string }
-  | CounterOp
-  | ScanOp
-  | ActionsOp
-  | AccessOp
-  | WalletsOp;
+} from '@/shared/designer-ops/apply-stamps.ts';
+import { applyWalletsOp } from '@/shared/designer-ops/apply-wallets.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import { setSlotImage } from '@/shared/designer-ops/images.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 
 /** Rewrites every reference left to a renamed input, with the merge engine's own walk. */
 function renameReferences(doc: DesignDoc, from: string, to: string): DesignDoc {

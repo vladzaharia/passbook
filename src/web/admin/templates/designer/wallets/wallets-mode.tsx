@@ -1,13 +1,13 @@
 import { useEffect, useMemo } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
 import { PREVIEW_COPY } from '@/shared/copy/previews.ts';
+import { readWallets } from '@/shared/designer-ops/apply-wallets.ts';
+import { type Dict, legacyStyleOf, previewTargetOf } from '@/shared/designer-ops/doc.ts';
 import { PHONE, useMediaQuery } from '../../../../lib/media.ts';
 import { Button, Callout, Skeleton } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { useDesignerHost } from '../host.tsx';
-import { type Dict, legacyStyleOf, previewTargetOf } from '../model.ts';
 import { DesignerPreview } from '../preview.tsx';
-import { readWallets } from './ops-wallets.ts';
 import { roleRows, type WalletName } from './roles-model.ts';
 import type { WalletChannels } from './use-wallet-channels.ts';
 import { useWalletsCompile } from './use-wallets-compile.ts';

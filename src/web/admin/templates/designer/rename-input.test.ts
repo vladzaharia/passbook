@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { applyOp, type Op } from './apply.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { readActions } from '@/shared/designer-ops/scan-actions-model.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { sampleDoc } from './fixtures.ts';
-import { readActions } from './scan/actions/model.ts';
 import { docWithInputs } from './scan/actions/test-fixtures.ts';
 
 describe('renaming an input', () => {

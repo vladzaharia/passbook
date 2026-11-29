@@ -1,5 +1,5 @@
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 import { DRAFT_PREFIX as PREFIX } from '../../../lib/local-drafts.ts';
-import { type DesignDoc, isRecord } from './model.ts';
 
 /** One draft per person, organisation and template. */
 export const draftKey = (userId: string, orgId: string | null, key: string): string =>

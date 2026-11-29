@@ -1,4 +1,4 @@
-import { type Dict, isRecord } from './model.ts';
+import { type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
 
 /** How a value is filled: typed into the template, one input, or an expression of inputs. */
 export type Source =

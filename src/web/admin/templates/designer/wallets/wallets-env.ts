@@ -1,6 +1,6 @@
+import type { Dict } from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import type { WalletOut } from '../../../../channel-previews/wallet-kit.ts';
-import type { Op } from '../apply.ts';
-import type { Dict } from '../model.ts';
 import type { WalletName } from './roles-model.ts';
 
 /** What every section of the Wallets inspector reads for the focused wallet. */

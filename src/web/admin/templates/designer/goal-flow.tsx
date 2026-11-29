@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { Op } from './apply.ts';
+import { readStamps } from '@/shared/designer-ops/apply-stamps.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { GoalChangeDialog, type GoalChoice } from './goal-change.tsx';
-import type { DesignDoc } from './model.ts';
 import type { DesignerState } from './reducer.ts';
-import { readStamps } from './stamps.ts';
 
 /**
  * Save for a stamp card. A new goal on a template with live passes asks first (who is alerted,

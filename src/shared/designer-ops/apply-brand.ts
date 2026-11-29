@@ -1,6 +1,6 @@
 import type { BrandPartName } from '@/passkit/template/brand.ts';
-import type { DesignDoc, Dict } from './model.ts';
-import { isRecord } from './model.ts';
+import type { DesignDoc, Dict } from '@/shared/designer-ops/doc.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 
 /** The brand parts this draft keeps its own of: the manifest's `brand` block, `template` entries. */
 export function ownParts(doc: DesignDoc): BrandPartName[] {

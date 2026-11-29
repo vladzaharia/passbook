@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import {
+  applyWalletsOp,
+  normalizeWallets,
+  readWallets,
+  type WalletsOp,
+} from '@/shared/designer-ops/apply-wallets.ts';
+import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
 import { sampleDoc } from '../fixtures.ts';
-import type { DraftAsset } from '../model.ts';
 import { designerReducer, initialState } from '../reducer.ts';
-import { applyWalletsOp, normalizeWallets, readWallets, type WalletsOp } from './ops-wallets.ts';
 
 const art = (name = ''): DraftAsset => ({
   name,
