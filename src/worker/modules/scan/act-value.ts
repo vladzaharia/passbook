@@ -105,6 +105,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     stopAuthority: i.stopAuthority,
     facts: i.facts,
     approvedBy,
+    helpRequestId: i.approver?.redeem?.requestId ?? null,
     eventId: event?.id ?? null,
   };
   // Set by the publish's attempt that commits; closures cannot narrow a plain `let`.

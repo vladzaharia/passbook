@@ -10,9 +10,10 @@ import type { ScanRow } from './repo-scans.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 
 type UndoBody = z.infer<typeof ScanUndoRequestSchema>;
-/** The PIN form only: `pinApprovalOnly` turns the other forms away until SD2. */
+/** `approval` is the PIN form; `redeem` is the id of an approved help request (`approvalOf` splits the two). */
 export type UndoRequest = Omit<UndoBody, 'approval'> & {
   approval?: Extract<NonNullable<UndoBody['approval']>, { pin: string }> | undefined;
+  redeem?: string | undefined;
 };
 
 /** The outcome of an undo that committed earlier: current counts and the pass the live view re-renders. */

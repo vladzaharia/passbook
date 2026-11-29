@@ -82,14 +82,20 @@ describe('extend a shift', () => {
   it('clamps to 14 hours after sign-in, then refuses', async () => {
     const { kit, problem, session } = fixture;
     const { staff, scanner } = await bound();
-    const since = (await row(scanner.id))?.staff_since ?? 0;
-    kit.clock.advance(14 * HOUR - 30 * MIN);
+    const since = (await row(scanner.id))?.staff_since as number;
+    kit.clock.advance(11 * HOUR);
     const now = kit.clock.now();
     await run(kit.env.DB, 'UPDATE scanners SET staff_seen_at = ? WHERE id = ?', [now, scanner.id]);
     await setUntil(scanner.id, now + 5 * MIN);
-    await session(await extend(scanner.headers, staff.pin), staff.pin);
+    const dbg = await extend(scanner.headers, staff.pin);
+    if (dbg.status !== 200) throw new Error(`DBG ${await dbg.clone().text()}`);
+    await session(dbg, staff.pin);
     expect((await row(scanner.id))?.staff_until).toBe(since + 14 * HOUR);
     kit.clock.advance(25 * MIN);
+    await run(kit.env.DB, 'UPDATE scanners SET staff_seen_at = ? WHERE id = ?', [
+      kit.clock.now(),
+      scanner.id,
+    ]);
     await problem(await extend(scanner.headers, staff.pin), 409, 'STAFF_EXTEND_LIMIT', staff.pin);
   });
 
