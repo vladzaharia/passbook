@@ -83,6 +83,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'templates', label: 'Templates', kind: 'limit' },
       { key: 'templates.uploads', label: 'Template uploads', kind: 'flag' },
       { key: 'bundles', label: 'Pass bundles', kind: 'flag' },
+      { key: 'passes.issuedPerMonth', label: 'Passes issued per month', kind: 'limit' },
     ],
   },
   {
@@ -114,6 +115,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
     group: 'Sending',
     rows: [
       { key: 'email.perDay', label: 'Emails per day', kind: 'limit' },
+      { key: 'email.perMonth', label: 'Emails per month', kind: 'limit' },
       { key: 'messages.perDay', label: 'Broadcasts per day', kind: 'limit' },
       { key: 'messages.scheduled', label: 'Scheduled messages', kind: 'flag' },
       { key: 'messages.rules', label: 'Automatic messages', kind: 'limit' },
@@ -166,6 +168,7 @@ export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   'scanning.selfCheckIn': 'not built',
   'scanning.kioskWalkIn': 'not built',
   'ai.credits': 'not shown on plans yet',
+  'passes.issuePaused': 'set by the overage cap, not a plan feature',
 };
 
 export const CONNECTORS_ALL = 'All';

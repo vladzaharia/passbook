@@ -31,6 +31,8 @@ export interface QueueRate {
   platformCap: number;
   /** When the outbox row becomes due: 0, or the window where this address still has room. */
   platformAvailableAt: number;
+  /** Live mail only: the instant that picks the org's billing month for `email.perMonth`. */
+  monthAt?: number;
 }
 
 /** Who queues the mail: callers holding live requests, or a durable actor captured earlier. */
@@ -48,6 +50,14 @@ export type QueueResult = 'queued' | 'limited' | 'stale' | 'org' | 'actor' | 'de
 const RATE_LIMITED = 'EMAIL_RATE_LIMITED';
 const CODES = { ...DELIVERY_CODES, stale: RATE_LIMITED };
 
+/** Emails sent in the org's open billing month (its period; the UTC month before it has one), `org` being `{org}` or `?`. */
+export const emailsThisMonthSql = (org: string): string =>
+  `SELECT COALESCE(SUM(d.quantity), 0) FROM usage_daily d
+    WHERE d.org_id = ${org} AND d.meter = 'emails'
+      AND substr(d.local_day, 1, 7) = COALESCE(
+        (SELECT p.month FROM usage_periods p WHERE p.org_id = ${org} AND p.start_ms <= ? AND p.end_ms > ?),
+        strftime('%Y-%m', ? / 1000, 'unixepoch'))`;
+
 /** The org's counters are under their cap when the batch runs (a concurrent queue can still lose). */
 export function rateChecks(r: QueueRate): Check[] {
   const under = (key: string, window: number, cap: number) =>
@@ -56,9 +66,24 @@ export function rateChecks(r: QueueRate): Check[] {
       'COALESCE((SELECT count FROM counters WHERE key = ? AND window_start = ?), 0) < ?',
       [key, window, cap],
     );
+  const month =
+    r.monthAt === undefined
+      ? []
+      : [
+          // The plan's `email.perMonth`, over the emails sent this month: `null` has no cap.
+          tenantCheck(
+            'stale',
+            `(${emailsThisMonthSql('{org}')})
+              < COALESCE((SELECT CASE json_type(v.value) WHEN 'null' THEN 9007199254740991
+                  WHEN 'integer' THEN CAST(v.value AS INTEGER) END
+                FROM org_entitlement_values v WHERE v.org_id = {org} AND v.key = 'email.perMonth'), 0)`,
+            [r.monthAt, r.monthAt, r.monthAt],
+          ),
+        ];
   return [
     under(r.recipientKey, r.recipientWindow, r.recipientCap),
     under(r.orgKey, r.orgWindow, r.orgCap),
+    ...month,
     // The plan's `email.perDay`, read in the grant: `null` has no cap, a missing value none left.
     tenantCheck(
       'stale',

@@ -4342,6 +4342,15 @@
       ]
     },
     {
+      "code": "OVERAGE_CAP_REACHED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "PAIRING_INVALID",
       "statuses": [
         400

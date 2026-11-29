@@ -45,6 +45,8 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
     keys: [
       'passes.live',
       'passes.test',
+      'passes.issuedPerMonth',
+      'passes.issuePaused',
       'passes.locations',
       'passes.beacons',
       'templates',
@@ -57,6 +59,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'messages.rules',
       'passes.changesPerDay',
       'email.perDay',
+      'email.perMonth',
       'members',
       'members.developers',
       'roles.advanced',
