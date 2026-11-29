@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { type EntitlementValues, entitlementImpact } from '@/shared/entitlement-impact.ts';
 import { editPresetConfirm } from '@/web/lib/confirms-features.ts';
 import { UserMessageError } from '@/web/lib/errors.ts';
