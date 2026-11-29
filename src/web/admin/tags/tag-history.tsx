@@ -1,6 +1,7 @@
 import type { TagBinding } from '@/shared/contracts/nfc-tags.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { ListRow, ListRows, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useTagHistory } from './tags-extra-api.ts';
 import { worksWithLabel } from './words.ts';
 

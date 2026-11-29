@@ -14,6 +14,7 @@ import {
   StateView,
   useNow,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useDrift } from './idp-queries.ts';
 
 /** Where Polaris ID and PassBook disagree. Empty is a good state, so the buddy shows it. */

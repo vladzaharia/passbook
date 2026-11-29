@@ -8,6 +8,7 @@ import { channelStatusLine, PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts'
 import { PASS_FIX_COPY } from '@/shared/copy/pass-setup-fix.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { Badge, Button, Card, CardBody, CardHeader, SkeletonRows, toast } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePassSetup } from '../../brand/api.ts';
 import { ChainBadge, LockPill } from '../../brand/chain-badge.tsx';
 import { CHANNEL_ICON } from '../../brand/channel-row.tsx';

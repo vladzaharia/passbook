@@ -3,6 +3,7 @@ import { ShieldX, Trash2, Undo2 } from 'lucide-react';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { Button, KeyValue, Sheet, SheetContent, SkeletonKeyValue } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useTag } from './api.ts';
 import { KindPill } from './enroll-result.tsx';
 import { useTagActions } from './tag-actions.tsx';

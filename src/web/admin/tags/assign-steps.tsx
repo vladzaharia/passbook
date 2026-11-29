@@ -1,6 +1,7 @@
 import type { Mode } from '@/shared/contracts/common.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { Callout, FormField, SegmentedControl, Select, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { type AssignMethod, SparePanel, TypePanel } from './assign-manual.tsx';
 import type { Enrollment } from './enroll-api.ts';
 import { EnrollArt } from './enroll-art.tsx';

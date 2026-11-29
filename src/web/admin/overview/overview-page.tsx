@@ -19,6 +19,7 @@ import {
   Skeleton,
   useDelayed,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgPages } from '../orgs/org-pages.ts';
 import { useOrgNames } from '../orgs/queries.ts';
 import { ChartsCard } from './charts-card.tsx';

@@ -12,6 +12,7 @@ import {
   Select,
   StateView,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useCalls } from './idp-queries.ts';
 
 interface Call {

@@ -15,6 +15,7 @@ import {
   StateView,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import type { ScanningSearch } from '../scanning/search.ts';
 import { useTagList } from './api.ts';
 import { KindPill } from './enroll-result.tsx';

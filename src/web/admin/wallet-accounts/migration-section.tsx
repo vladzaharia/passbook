@@ -14,6 +14,7 @@ import {
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgNames } from '../orgs/queries.ts';
 import { MIGRATION_REASON, PROVIDER_NAME, safeError } from './copy.ts';
 import { actionsFor } from './migration-actions.ts';

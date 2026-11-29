@@ -4,6 +4,7 @@ import type { AppleCallSchema } from '@/shared/contracts/identities.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { DataTable, RelTime, StateView, StatusPill } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useAppleCalls } from './managed-queries.ts';
 
 type Call = z.infer<typeof AppleCallSchema>;

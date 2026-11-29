@@ -9,6 +9,7 @@ import {
   SkeletonRows,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { formatDateTime } from '../../lib/format.ts';
 import { componentLink, headline, pillStatus, problems, summaryLine } from '../status/groups.ts';
 import { COMPONENT_ICON } from '../status/icons.ts';

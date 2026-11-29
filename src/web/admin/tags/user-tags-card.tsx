@@ -13,6 +13,7 @@ import {
   SkeletonRows,
   StateView,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePass } from '../passes/api.ts';
 import { AddTagDialog } from './add-tag-dialog.tsx';
 import { useTagActions } from './tag-actions.tsx';

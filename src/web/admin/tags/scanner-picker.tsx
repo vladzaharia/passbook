@@ -7,6 +7,7 @@ import type { TagScannerSchema } from '@/shared/contracts/nfc-tag-enrollments.ts
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { formatAgo } from '@/web/lib/format.ts';
 import { Badge, Button, RadioGroup, SkeletonRows, StateView, useNow } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useTagScanners } from './enroll-api.ts';
 
 type Scanner = z.infer<typeof TagScannerSchema>;

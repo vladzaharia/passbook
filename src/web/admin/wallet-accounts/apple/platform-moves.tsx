@@ -15,6 +15,7 @@ import {
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgNames } from '../../orgs/queries.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useArmMove, useMoves } from './platform-queries.ts';

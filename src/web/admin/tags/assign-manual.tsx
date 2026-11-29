@@ -1,5 +1,6 @@
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { FormField, Input, RadioGroup, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useTagList } from './api.ts';
 import { tagName } from './words.ts';
 

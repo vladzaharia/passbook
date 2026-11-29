@@ -14,6 +14,7 @@ import {
   useSavedToast,
   useUnsavedChangesGuard,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { publishUnsaved } from './drafts.ts';
 import { changedValues, type Draft, type SettingField, toDraft } from './fields.ts';
 import { currentValues, type SaveGuard } from './form-values.ts';

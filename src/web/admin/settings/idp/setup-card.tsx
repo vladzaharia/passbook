@@ -19,6 +19,7 @@ import {
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { isUnavailable, useSetupActions, useSetupStatus } from './setup-queries.tsx';
 import { SetupRow } from './setup-rows.tsx';
 

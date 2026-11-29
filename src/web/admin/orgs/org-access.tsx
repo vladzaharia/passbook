@@ -6,6 +6,7 @@ import { removeMemberConfirm } from '@/web/lib/confirms-members.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { useSession } from '@/web/lib/session.ts';
 import { Button, ConfirmDialog, StateView, toast } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { ChangeRolesDialog } from './change-roles-dialog.tsx';
 import { InvitationList, pendingInvitations } from './invitation-list.tsx';
 import { MemberInviteWizard } from './member-invite.tsx';

@@ -18,6 +18,7 @@ import {
   TypedConfirmDialog,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import {
   useIdentityCertificates,
   useIdentityRuns,

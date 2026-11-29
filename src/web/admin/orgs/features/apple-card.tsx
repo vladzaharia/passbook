@@ -15,6 +15,7 @@ import {
   MoreMenu,
   SkeletonRows,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePassSetup } from '../../brand/api.ts';
 import { CertificatesTable } from '../../wallet-accounts/apple/identity-history.tsx';
 import {

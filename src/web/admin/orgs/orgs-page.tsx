@@ -19,6 +19,7 @@ import {
   StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { CreateOrgDialog } from './create-org-dialog.tsx';
 import { planIcon } from './features/plan-icons.ts';
 import { type SandboxFilter, useOrgPages } from './org-pages.ts';

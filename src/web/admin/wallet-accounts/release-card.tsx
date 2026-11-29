@@ -1,5 +1,6 @@
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
 import { Card, CardBody, CardHeader, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useWalletRelease } from './queries.ts';
 import { RELEASE_COPY } from './release-copy.ts';
 import { ReleaseMode } from './release-mode.tsx';

@@ -1,6 +1,7 @@
 import { ShieldPlus } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
 import { Button, Card, CardBody, CardHeader, Skeleton, StateView } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { PlatformCard } from './platform-card.tsx';
 import { MakeDefaultDialog } from './platform-default.tsx';
 import { MovePassesDialog } from './platform-move.tsx';

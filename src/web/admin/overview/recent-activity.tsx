@@ -17,6 +17,7 @@ import {
   StateView,
   useNow,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { TONE_TEXT } from '../audit/audit-rows.tsx';
 import { targetRef } from '../audit/labels.ts';
 import { usePlatformAuditLog, useTenantAuditLog } from '../audit/queries.ts';

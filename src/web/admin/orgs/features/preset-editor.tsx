@@ -14,6 +14,7 @@ import {
   SkeletonRows,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePresets, useSetPreset } from './preset-queries.ts';
 import { draftOf, type ValueDraft, ValueField, valueFromDraft } from './value-field.tsx';
 import { FEATURE_GROUPS, formatValue } from './values.ts';

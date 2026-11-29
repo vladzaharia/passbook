@@ -19,6 +19,7 @@ import {
   StateView,
   useDelayed,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { LineChart } from './chart.tsx';
 import { FirstPassCard, NextRow, useNextRowDismissed } from './first-pass.tsx';
 import { currentStep } from './first-pass-state.ts';

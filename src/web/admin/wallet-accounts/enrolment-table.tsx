@@ -13,6 +13,7 @@ import {
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { COPY, safeError } from './copy.ts';
 import { HoldDialog } from './hold-dialog.tsx';
 import { usePlatformEnrolments, useWalletActions } from './queries.ts';

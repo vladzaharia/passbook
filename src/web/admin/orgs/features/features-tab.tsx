@@ -7,6 +7,7 @@ import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { overrideConfirm, resetOverrideConfirm } from '@/web/lib/confirms-features.ts';
 import { useArrivalMode } from '@/web/lib/motion.ts';
 import { ConfirmDialog, SkeletonRows, toast } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { PlatformAppleCard } from './apple-card.tsx';
 import { PlatformChannels } from './channels-card.tsx';
 import { EmptyFeatures } from './empty-features.tsx';

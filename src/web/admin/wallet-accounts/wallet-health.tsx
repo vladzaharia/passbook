@@ -6,6 +6,7 @@ import { formatFullIn } from '@/web/lib/format.ts';
 import { formatRecentDateTimeIn } from '@/web/lib/format-recent.ts';
 import type { Tone } from '@/web/lib/status.ts';
 import { Button, Callout, Skeleton, StatusPill, toast, WalletArt } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { HEALTH, safeError } from './copy.ts';
 import { useOrgWalletHealth, useWalletRecheck } from './health-queries.ts';

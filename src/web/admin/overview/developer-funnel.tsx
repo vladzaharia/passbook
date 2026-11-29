@@ -3,6 +3,7 @@ import { type DeveloperFunnel, DeveloperFunnelSchema } from '@/shared/contracts/
 import { api } from '@/web/lib/api.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import { Card, CardBody, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 /** Page view to first pass reads in the unit that fits: seconds, minutes or hours. */
 export function formatSpan(ms: number | null): string {
