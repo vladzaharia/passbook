@@ -1,20 +1,10 @@
 import { useParams } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
-import { ENTITLEMENT_PRESETS } from '@/shared/contracts/entitlements/presets.ts';
-import {
-  ENTITLEMENT_KEYS,
-  type EntitlementKey,
-  entitledValue,
-  entitlementDef,
-} from '@/shared/contracts/entitlements/registry.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements/labels.ts';
-import { PRESET_LABEL } from '@/shared/copy/entitlements/text.ts';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { notFoundTitle, STATE_COPY } from '@/shared/copy/states.ts';
 import { errorMessage, isApiError } from '../lib/errors.ts';
 import { useOnline } from '../lib/online.ts';
 import { StateArt } from './art/state-art.tsx';
 import { ErrorState } from './error-state.tsx';
-import { IncludedFromView } from './included-from.tsx';
 import { StateView, type StateViewProps } from './state-view.tsx';
 
 export interface QueryFailedProps {
@@ -28,26 +18,18 @@ export interface QueryFailedProps {
 }
 
 const cap = (s: string): string => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
-const isKey = (k: string): k is EntitlementKey => (ENTITLEMENT_KEYS as string[]).includes(k);
+
+/** The plan view and the entitlement tables behind it load only for a plan-gated refusal. */
+const IncludedGate = lazy(() =>
+  import('./included-gate.tsx').then((m) => ({ default: m.IncludedGate })),
+);
 
 /** The entitlement key a plan-gated refusal names. */
-export function gatedFeature(error: unknown): EntitlementKey | undefined {
+export function gatedFeature(error: unknown): string | undefined {
   if (!isApiError(error)) return undefined;
   const key = error.feature;
   if (error.code !== 'FEATURE_NOT_INCLUDED' && !key) return undefined;
-  return key && isKey(key) ? key : undefined;
-}
-
-/** The first plan on the ladder that includes the feature. */
-function firstPlan(key: EntitlementKey): { id: string; name: string } | undefined {
-  const def = entitlementDef(key);
-  for (const id of ENTITLEMENT_PRESETS) {
-    if (id === 'legacy' || id === 'developer') continue;
-    const value = def.presets[id];
-    const on = def.kind === 'flag' || def.kind === 'limit' ? entitledValue(key, value) : !!value;
-    if (on) return { id, name: PRESET_LABEL[id] };
-  }
-  return undefined;
+  return key || undefined;
 }
 
 /** True when the browser or the request says there is no network. */
@@ -67,15 +49,7 @@ export function isClassified(error: unknown): boolean {
 export function stateForError(error: unknown, subject: string): StateViewProps {
   const status = isApiError(error) ? error.status : 0;
   const gated = gatedFeature(error);
-  if (gated) {
-    const plan = firstPlan(gated);
-    return {
-      state: 'empty',
-      title: plan ? `Included from ${plan.name}` : STATE_COPY.forbidden,
-      line: ENTITLEMENT_LABEL[gated],
-      picture: <StateArt name="plan-ticket" plan={plan?.id ?? 'trial'} size="sm" />,
-    };
-  }
+  if (gated) return { state: 'no-access', art: 'lock', title: STATE_COPY.forbidden, alert: true };
   if (status === 403) {
     return { state: 'no-access', art: 'lock', title: STATE_COPY.forbidden, alert: true };
   }
@@ -151,20 +125,16 @@ export function QueryFailed({ error, subject, onRetry, compact }: QueryFailedPro
   }, [offline, online, retry]);
 
   const gated = gatedFeature(error);
-  const plan = gated ? firstPlan(gated) : undefined;
-  if (gated && plan) {
+  if (gated) {
     return (
-      <IncludedFromView
-        plan={plan}
-        line={ENTITLEMENT_LABEL[gated]}
-        canManage={false}
-        planHref={orgId ? `/admin/o/${orgId}/plan` : '/admin'}
-      />
+      <Suspense fallback={null}>
+        <IncludedGate feature={gated} orgId={orgId} />
+      </Suspense>
     );
   }
   const props = stateForError(error, subject);
   const status = isApiError(error) ? error.status : 0;
-  const canRetry = !gated && status !== 403 && status !== 404 && !offline && !waiting;
+  const canRetry = status !== 403 && status !== 404 && !offline && !waiting;
   if (props.state === 'failed' && !props.picture && !offline && status !== 429 && status !== 503) {
     return (
       <ErrorState
