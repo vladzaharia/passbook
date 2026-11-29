@@ -1,6 +1,7 @@
 // Scan history by plan (billing E6). Each org keeps scans for the days its plan gave when the scan was
 // written (`retention_epochs`), so a lower plan never deletes older history. The org's own retention value can
-// only shorten that; a floor or a hold still binds. Orgs with epochs leave the platform pass.
+// only shorten that; a floor or a hold still binds. Orgs with epochs leave the platform pass. The sweep runs
+// as a minute hook over a few orgs a tick (`minuteScanRetention`).
 import { DATA_CLASSES } from '../../../shared/privacy/data-classes.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgRetention } from '../retention/plan.ts';
@@ -20,6 +21,9 @@ export const SCAN_EPOCH_KEY = 'scans.retentionDays';
 const CURSOR = 'retention.cursor:scan_epochs';
 const TABLES: SweepTable[] = ['scans', 'scan_offline', 'pass_notes'];
 
+/** Orgs one minute tick sweeps: the whole tick stays far inside D1's 1,000 queries. */
+export const EPOCH_ORGS_PER_TICK = 2;
+
 const BOUNDS = { floor: DATA_CLASSES.scans.floor, ceiling: DATA_CLASSES.scans.ceiling };
 
 /** Opens an epoch for each org whose plan value changed; cheap enough to run every minute. */
@@ -34,11 +38,13 @@ export const scanEpochOrgs = (ctx: ServiceContext): Promise<string[]> =>
 export async function sweepScanEpochs(
   ctx: ServiceContext,
   orgIds: readonly string[],
+  limit = EPOCH_ORGS_PER_TICK,
 ): Promise<number> {
   const stored = await readSystemValue(ctx.env.DB, CURSOR);
   const next = nextBatch(
     orgIds.map((orgId) => ({ orgId, days: 0, cutoff: 0 })),
     typeof stored === 'string' ? stored : null,
+    limit,
   );
   let removed = 0;
   for (const { orgId } of next.batch) {
@@ -55,4 +61,11 @@ export async function sweepScanEpochs(
   }
   await writeSystemValue(ctx.env.DB, CURSOR, next.cursor, ctx.clock.now());
   return removed;
+}
+
+/** Minute `scan.retention`: opens missing epochs, then sweeps the next few epoch orgs from a rotating cursor. */
+export async function minuteScanRetention(ctx: ServiceContext): Promise<void> {
+  await syncScanEpochs(ctx);
+  const epochs = await sweepScanEpochs(ctx, await scanEpochOrgs(ctx));
+  if (epochs > 0) ctx.log.info('scan.retention', { epochs });
 }

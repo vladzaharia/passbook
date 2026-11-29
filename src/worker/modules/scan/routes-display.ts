@@ -2,6 +2,7 @@ import {
   ScanDisplayPreviewQuerySchema,
   ScanDisplayPreviewSchema,
 } from '../../../shared/contracts/scan-display-preview.ts';
+import { entitled, requireEntitled } from '../../platform/entitlements.ts';
 import {
   ForbiddenError,
   NotFoundError,
@@ -59,6 +60,8 @@ register(
     // Deny an unauthorized org before attempting any credential-keyset bootstrap.
     const membership = await getOrgAccess(ctx, auth.userId, orgId);
     if (!membership) throw notFound();
+    // Custom scan screens ride the plan; a Test session is waived (billing E6), and the grant checks it again.
+    if (mode === 'live') await requireEntitled(ctx, orgId, 'scanning.displayCustom');
     const previewCapability = membership.capabilities.includes('templates:read')
       ? 'templates:read'
       : 'scanning:read';
@@ -84,7 +87,10 @@ register(
       scanReadAuthority(actor, {
         now: ctx.clock.now(),
         templateId,
-        extraChecks: capabilityChecks(previewAuthority),
+        extraChecks: [
+          ...capabilityChecks(previewAuthority),
+          entitled('scanning.displayCustom', undefined, { testWaived: true }),
+        ],
       }),
     ).first<{ authorized: number }>();
     if (viewer?.authorized !== 1) throw new ForbiddenError();
@@ -185,7 +191,10 @@ register(
         scanReadAuthority(actor, {
           now: ctx.clock.now(),
           templateId,
-          extraChecks: capabilityChecks(previewAuthority),
+          extraChecks: [
+            ...capabilityChecks(previewAuthority),
+            entitled('scanning.displayCustom', undefined, { testWaived: true }),
+          ],
         }),
         candidate,
       );

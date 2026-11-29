@@ -12,7 +12,7 @@ import { readSystemValue } from '../settings/repo.ts';
 import { getPlatformSettings } from '../settings/service.ts';
 import { lookupHashOf } from './codes.ts';
 import { scanCredentialKeys } from './credential-input.ts';
-import { scanEpochOrgs, sweepScanEpochs, syncScanEpochs } from './jobs-epochs.ts';
+import { scanEpochOrgs, syncScanEpochs } from './jobs-epochs.ts';
 import { dailyPinDigest } from './pin-digest.ts';
 import { recoverScans } from './recover.ts';
 import {
@@ -214,7 +214,10 @@ async function commitAll(
   return refused;
 }
 
-/** Daily: purge live scans by the retention plan and test scans by the sandbox window. */
+/**
+ * Daily (`scan.purge`): purge live scans of orgs on the platform value and test scans by the sandbox window.
+ * Orgs with retention epochs are swept by the minute hook `scan.retention` (`minuteScanRetention`).
+ */
 export async function dailyScans(ctx: ServiceContext): Promise<void> {
   const settings = await getPlatformSettings(ctx);
   const now = ctx.clock.now();
@@ -224,7 +227,6 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
   const live = await sweepClass(ctx, 'scans', undefined, 'scans', byEpoch);
   const offline = await sweepClass(ctx, 'scans', undefined, 'scan_offline', byEpoch);
   const notes = await sweepClass(ctx, 'scans', undefined, 'pass_notes', byEpoch);
-  const epochs = await sweepScanEpochs(ctx, byEpoch);
   const test = await deleteScansBefore(
     ctx.env.DB,
     'test',
@@ -235,7 +237,7 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
     'test',
     now - settings['sandbox.purgeDays'] * DAY,
   );
-  ctx.log.info('scan.retention', { live, test, offline, notes, testNotes, epochs });
+  ctx.log.info('scan.retention', { live, test, offline, notes, testNotes });
   await sweepEnrollments(ctx);
   await dailyPinDigest(ctx);
 }
