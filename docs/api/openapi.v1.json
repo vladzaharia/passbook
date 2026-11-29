@@ -13063,9 +13063,6 @@
                 "minimum": 1,
                 "maximum": 10000000
               },
-              "deskActions": {
-                "type": "boolean"
-              },
               "hardLimit": {
                 "type": "boolean"
               },
@@ -13525,9 +13522,6 @@
             ],
             "minimum": 1,
             "maximum": 10000000
-          },
-          "deskActions": {
-            "type": "boolean"
           },
           "hardLimit": {
             "type": "boolean"
@@ -21028,9 +21022,6 @@
                           "minimum": 1,
                           "maximum": 10000000
                         },
-                        "deskActions": {
-                          "type": "boolean"
-                        },
                         "hardLimit": {
                           "type": "boolean"
                         },
@@ -21726,9 +21717,6 @@
                 ],
                 "minimum": 1,
                 "maximum": 10000000
-              },
-              "deskActions": {
-                "type": "boolean"
               },
               "hardLimit": {
                 "type": "boolean"
@@ -76245,9 +76233,6 @@
                 "minimum": 1,
                 "maximum": 10000000
               },
-              "deskActions": {
-                "type": "boolean"
-              },
               "hardLimit": {
                 "type": "boolean"
               },
@@ -76548,9 +76533,6 @@
                 ],
                 "minimum": 1,
                 "maximum": 10000000
-              },
-              "deskActions": {
-                "type": "boolean"
               },
               "hardLimit": {
                 "type": "boolean"
@@ -77283,9 +77265,6 @@
                 ],
                 "minimum": 1,
                 "maximum": 10000000
-              },
-              "deskActions": {
-                "type": "boolean"
               },
               "hardLimit": {
                 "type": "boolean"
@@ -78215,9 +78194,6 @@
                 ],
                 "minimum": 1,
                 "maximum": 10000000
-              },
-              "deskActions": {
-                "type": "boolean"
               },
               "hardLimit": {
                 "type": "boolean"
@@ -79252,9 +79228,6 @@
                       "minimum": 1,
                       "maximum": 10000000
                     },
-                    "deskActions": {
-                      "type": "boolean"
-                    },
                     "hardLimit": {
                       "type": "boolean"
                     },
@@ -79627,9 +79600,6 @@
                 ],
                 "minimum": 1,
                 "maximum": 10000000
-              },
-              "deskActions": {
-                "type": "boolean"
               },
               "hardLimit": {
                 "type": "boolean"
@@ -80059,9 +80029,6 @@
                 ],
                 "minimum": 1,
                 "maximum": 10000000
-              },
-              "deskActions": {
-                "type": "boolean"
               },
               "hardLimit": {
                 "type": "boolean"

@@ -13074,7 +13074,6 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None = None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanSetupAnswer2SessionsItemSettingsTags | None = None
@@ -13166,7 +13165,6 @@ class ScanSetupsCreateParamsSettings(_Model):
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None = None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanSetupsCreateParamsSettingsTags | None = None
@@ -13358,7 +13356,6 @@ class ScanSetupsUpdateParamsSettings(_Model):
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None = None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanSetupsUpdateParamsSettingsTags | None = None
@@ -13815,7 +13812,6 @@ class ScannerSettings(_Model):
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScannerSettingsTags | None = None
@@ -13867,7 +13863,6 @@ class ScannersCreateParamsSettings(_Model):
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None = None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScannersCreateParamsSettingsTags | None = None
@@ -13941,7 +13936,6 @@ class ScannersUpdateParamsSettings(_Model):
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None = None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScannersUpdateParamsSettingsTags | None = None
@@ -14096,7 +14090,6 @@ class ScanningSessionDetailSettings(_Model):
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionDetailSettingsTags | None = None
@@ -14148,7 +14141,6 @@ class ScanningSessionSettings(_Model):
     offline: bool
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionSettingsTags | None = None
@@ -14219,7 +14211,6 @@ class ScanningSessionsCreateParamsSettings(_Model):
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None = None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionsCreateParamsSettingsTags | None = None
@@ -14366,7 +14357,6 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None = None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionsSetupParamsDoorsItemMoreTags | None = None
@@ -14474,7 +14464,6 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     offline: bool | None = None
     whenOffline: _Literal["stop", "decide", "list"] | str | None = None
     dailyAmount: int | None = None
-    deskActions: bool | None = None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionsUpdateParamsSettingsTags | None = None

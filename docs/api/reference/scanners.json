@@ -107,7 +107,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -162,7 +161,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -221,7 +219,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -285,7 +282,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -368,7 +364,6 @@
             "offline": false,
             "whenOffline": "stop",
             "dailyAmount": 30,
-            "deskActions": false,
             "hardLimit": false,
             "approvals": "managers",
             "tags": {
@@ -437,7 +432,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -505,7 +499,6 @@
             "offline": false,
             "whenOffline": "stop",
             "dailyAmount": 30,
-            "deskActions": false,
             "hardLimit": false,
             "approvals": "managers",
             "tags": {
@@ -568,7 +561,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -622,7 +614,6 @@
             "offline": false,
             "whenOffline": "stop",
             "dailyAmount": 30,
-            "deskActions": false,
             "hardLimit": false,
             "approvals": "managers",
             "tags": {
@@ -760,7 +751,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -814,7 +804,6 @@
             "offline": false,
             "whenOffline": "stop",
             "dailyAmount": 30,
-            "deskActions": false,
             "hardLimit": false,
             "approvals": "managers",
             "tags": {
@@ -953,7 +942,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -1010,7 +998,6 @@
             "offline": false,
             "whenOffline": "stop",
             "dailyAmount": 30,
-            "deskActions": false,
             "hardLimit": false,
             "approvals": "managers",
             "tags": {
@@ -1145,7 +1132,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -1279,7 +1265,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -1416,7 +1401,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -1472,7 +1456,6 @@
             "offline": false,
             "whenOffline": "stop",
             "dailyAmount": 30,
-            "deskActions": false,
             "hardLimit": false,
             "approvals": "managers",
             "tags": {
@@ -1545,7 +1528,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -1618,7 +1600,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -1700,7 +1681,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {
@@ -1754,7 +1734,6 @@
             "offline": false,
             "whenOffline": "stop",
             "dailyAmount": 30,
-            "deskActions": false,
             "hardLimit": false,
             "approvals": "managers",
             "tags": {
@@ -2021,7 +2000,6 @@
         "offline": false,
         "whenOffline": "stop",
         "dailyAmount": 30,
-        "deskActions": false,
         "hardLimit": false,
         "approvals": "managers",
         "tags": {

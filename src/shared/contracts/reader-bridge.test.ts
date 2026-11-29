@@ -173,8 +173,8 @@ describe('APDU allow-list: read', () => {
   });
 
   it('pins Lc per pass-through command and refuses trailing bytes', () => {
-    expect(read('FF0000000C60' + '00'.repeat(11))).toBe(false);
-    expect(read('FF0000000C60' + '0A'.repeat(11))).toBe(false);
+    expect(read(`FF0000000C60${'00'.repeat(11)}`)).toBe(false);
+    expect(read(`FF0000000C60${'0A'.repeat(11)}`)).toBe(false);
     expect(read('FF000000026004')).toBe(false);
     expect(read('FF000000016000')).toBe(false);
     expect(read('FF00000001' + '60' + '00')).toBe(false);
@@ -183,7 +183,7 @@ describe('APDU allow-list: read', () => {
     expect(read('FF000000033A040800')).toBe(false);
     expect(read('FF0000000130')).toBe(false);
     expect(read('FF000000033C0000')).toBe(false);
-    expect(read('FF000000FF60' + '00'.repeat(255))).toBe(false);
+    expect(read(`FF000000FF60${'00'.repeat(255)}`)).toBe(false);
   });
 
   it('allows ISO select and read binary, nothing else on class 00', () => {

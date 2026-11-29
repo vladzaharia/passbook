@@ -79,7 +79,6 @@ export const ScannerSettingsSchema = z.object({
   offline: z.boolean(),
   whenOffline: z.enum(['stop', 'decide', 'list']).optional(),
   dailyAmount: z.number().int().min(1).max(10_000_000).nullable(),
-  deskActions: z.boolean().optional(), // Deprecated: the acting monitor. SD12 removes it.
   /** A full place refuses every role: `capacity_full` is never overridable at this door. */
   hardLimit: z.boolean().optional(),
   /** Whose PIN approves a risky action. Managers when absent; `set` and hard refusals never relax. */

@@ -76,8 +76,6 @@ export const sessionBody = (d: SessionDraft) => ({
     ...settingsOf(d),
     whenOffline: d.whenOffline,
     offline: d.whenOffline === 'list',
-    // The server still honours a stored value until SD12 drops it, so every save clears it.
-    deskActions: false,
     ...(d.customer === undefined ? {} : { customer: cleanCustomer(d.customer) }),
   },
   // Events check in once: a session on one holds no zones.

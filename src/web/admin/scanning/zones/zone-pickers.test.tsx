@@ -146,7 +146,6 @@ describe('session pickers', () => {
         within(dialog).queryByRole('button', { name: 'Choose zones' }),
       ).not.toBeInTheDocument(),
     );
-    expect(within(dialog).queryByRole('switch', { name: 'Desk actions' })).not.toBeInTheDocument();
   });
 });
 

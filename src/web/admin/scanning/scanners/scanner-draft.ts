@@ -152,6 +152,4 @@ export const settingsOf = (d: ScannerDraft) => ({
   checkIn: d.checkIn,
   direction: d.direction === 'pass' ? undefined : d.direction,
   showPhoto: d.showPhoto,
-  // The server still honours a stored value until SD12 drops it, so every save clears it.
-  deskActions: false,
 });
