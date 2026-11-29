@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { errorMessage, isApiError } from '../lib/errors.ts';
 import { useChangeCount } from '../lib/motion.ts';
 import { useInCard } from './in-card.ts';
@@ -24,6 +25,12 @@ export interface ErrorStateProps {
   /** Replaces the sentence's type (the Workbench sets one scale for its states). */
   titleClassName?: string;
   className?: string;
+}
+
+/** The generic failure reads "Passes did not load."; a message of the error's own (403, unavailable) stays. */
+function failedLine(subject: string, message: string): string {
+  if (message !== STATE_COPY.error) return message;
+  return `${subject.charAt(0).toUpperCase()}${subject.slice(1)} did not load.`;
 }
 
 /** A dynamic import that failed: offline, or a deploy replaced the chunk. */
@@ -68,8 +75,8 @@ export function ErrorState({
       state="failed"
       artRef={art}
       alert
-      title={subject ? `Could not load ${subject}.` : (title ?? errorMessage(error))}
-      line={subject ? (title ?? errorMessage(error)) : undefined}
+      title={subject ? STATE_COPY.errorTitle : (title ?? errorMessage(error))}
+      line={subject ? failedLine(subject, title ?? errorMessage(error)) : undefined}
       {...(onRetry ? { onRetry } : {})}
       {...(retryLabel ? { retryLabel } : {})}
       {...(reference ? { reference } : {})}

@@ -312,7 +312,7 @@ describe('states', () => {
       />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Could not load messages.Something went wrong. Try again.',
+      'Something went wrongMessages did not load.',
     );
     expect(screen.queryByText(/server_error/)).toBeNull();
   });
