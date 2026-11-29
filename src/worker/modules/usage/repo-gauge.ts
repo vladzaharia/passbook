@@ -87,12 +87,3 @@ export const writeGauge = (db: D1Database, orgId: string, since: number, now: nu
        WHERE usage_gauge_daily.final = 0`,
     [orgId, since, now, SETTLE_MS],
   );
-
-/** The gauge rows of a period (`YYYY-MM`), oldest day first. */
-export const gaugeForMonth = (db: D1Database, orgId: string, month: string) =>
-  all<{ local_day: string; value: number; final: number }>(
-    db,
-    `SELECT local_day, value, final FROM usage_gauge_daily
-     WHERE org_id = ? AND meter = 'live_passes' AND local_day >= ? AND local_day < ? ORDER BY local_day`,
-    [orgId, `${month}-01`, `${month}-32`],
-  );

@@ -98,24 +98,25 @@ const LA = (day: number, hour = 0) => Date.UTC(2026, 10, day, 8 + hour);
 async function fixtureOrg() {
   const o = await freshOrg();
   const id = o.orgId;
+  const n = ++seq;
   // Open, idle only far in the future.
-  await addSpan(id, { pass: 'a', from: LA(3, 5), lastUsed: LA(14) });
+  await addSpan(id, { pass: `a${n}`, from: LA(3, 5), lastUsed: LA(14) });
   // Open but expired on the 5th: the tidy-up job has not closed it.
-  await addSpan(id, { pass: 'b', from: LA(3, 2), expires: LA(5, 12) });
+  await addSpan(id, { pass: `b${n}`, from: LA(3, 2), expires: LA(5, 12) });
   // Open and idle for 90 days on the 8th at 08:00 local.
-  await addSpan(id, { pass: 'c', from: LA(8) - IDLE, lastUsed: LA(8) - IDLE });
+  await addSpan(id, { pass: `c${n}`, from: LA(8) - IDLE, lastUsed: LA(8) - IDLE });
   // Closed span over three days.
-  await addSpan(id, { pass: 'd', from: LA(10, 3), to: LA(12, 1) });
+  await addSpan(id, { pass: `d${n}`, from: LA(10, 3), to: LA(12, 1) });
   // Zero length span on the 14th.
-  await addSpan(id, { pass: 'e', from: LA(14, 10), to: LA(14, 10) });
+  await addSpan(id, { pass: `e${n}`, from: LA(14, 10), to: LA(14, 10) });
   // One pass, two spans on one day: counted once.
-  await addSpan(id, { pass: 'f', from: LA(4, 1), to: LA(4, 2) });
-  await addSpan(id, { pass: 'f', from: LA(4, 5), to: LA(4, 6) });
+  await addSpan(id, { pass: `f${n}`, from: LA(4, 1), to: LA(4, 2) });
+  await addSpan(id, { pass: `f${n}`, from: LA(4, 5), to: LA(4, 6) });
   // A span ending exactly at midnight does not touch the next day.
-  await addSpan(id, { pass: 'g', from: LA(6, 20), to: LA(7) });
+  await addSpan(id, { pass: `g${n}`, from: LA(6, 20), to: LA(7) });
   // Another org's span never counts.
   const other = await freshOrg();
-  await addSpan(other.orgId, { pass: 'z', from: LA(2), lastUsed: LA(14) });
+  await addSpan(other.orgId, { pass: `z${n}`, from: LA(2), lastUsed: LA(14) });
   return id;
 }
 
@@ -125,9 +126,9 @@ describe('live-passes gauge', () => {
     expect(await closeDays(kit().ctx, orgId)).toBe(true);
     const lagging = await gauge(orgId);
     expect(lagging).toEqual(await bruteForce(orgId, NOV15));
-    expect(lagging.find((d) => d.local_day === '2026-11-05')?.value).toBe(4);
+    expect(lagging.find((d) => d.local_day === '2026-11-05')?.value).toBe(3);
     expect(lagging.find((d) => d.local_day === '2026-11-06')?.value).toBe(3);
-    // 'b' ended on the 5th, 'c' on the 8th, 'g' at midnight of the 7th.
+    // 'b' ended on the 5th, 'c' at the start of the 8th, 'g' at midnight of the 7th.
     expect(lagging.find((d) => d.local_day === '2026-11-07')?.value).toBe(2);
     expect(lagging.find((d) => d.local_day === '2026-11-09')?.value).toBe(1);
     expect(lagging.find((d) => d.local_day === '2026-11-14')?.value).toBe(2);
@@ -148,8 +149,8 @@ describe('live-passes gauge', () => {
     await closeDays(kit().ctx, orgId);
     expect(await gauge(orgId)).toEqual(first);
     // A span that appears later for a final day does not change it; today's provisional row follows.
-    await addSpan(orgId, { pass: 'late', from: LA(3, 3), to: LA(3, 4) });
-    await addSpan(orgId, { pass: 'now', from: LA(15, 1), to: LA(15, 2) });
+    await addSpan(orgId, { pass: `late${seq}`, from: LA(3, 3), to: LA(3, 4) });
+    await addSpan(orgId, { pass: `now${seq}`, from: LA(15, 1), to: LA(15, 2) });
     await closeDays(kit().ctx, orgId);
     const after = await gauge(orgId);
     expect(after.find((d) => d.local_day === '2026-11-03')).toEqual(

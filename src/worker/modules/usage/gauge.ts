@@ -1,6 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { claimOrg, earliestOpenDay, releaseOrg, writeGauge } from './repo-gauge.ts';
-import { rollupApiCalls, rollupSoftMeters } from './soft-meters.ts';
+import { rollupSoftMeters } from './repo-gauge-soft.ts';
+import { rollupApiCalls } from './soft-meters.ts';
 
 /**
  * Job `usage.close_day` for one org: stores the live-passes gauge for every local day that is not final (a
