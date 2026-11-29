@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { act, kit, out } from './act-test-fixtures.ts';
+import { beforeBatch } from './batch-interceptor-test-support.ts';
 import {
   body,
   code,
@@ -159,6 +160,20 @@ describe('redeeming an approved request', () => {
     const res = await redeem();
     expect(res.status).toBe(409);
     expect(await code(res)).toBe('APPROVAL_GRANT_INVALID');
+  });
+
+  it('a demotion between the pre-check and the commit is refused by the SQL role floor alone', async () => {
+    const { boss, request, redeem } = await approved();
+    const { result, fired } = await beforeBatch(
+      kit.env,
+      "SET state = 'used'",
+      (db) => run(db, "UPDATE scan_staff SET role = 'door' WHERE id = ?", [boss.id]),
+      () => redeem(),
+    );
+    expect(fired).toBe(true);
+    expect(result.status).toBe(409);
+    expect(await code(result)).toBe('APPROVAL_GRANT_INVALID');
+    expect((await helpRow(request.id))?.state).toBe('approved');
   });
 
   it('a disabled approver voids it', async () => {

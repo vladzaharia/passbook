@@ -52,8 +52,10 @@ const OVERRIDE_KIND = {
 const notFound = () => helpError('HELP_NOT_NEEDED', 'That scan is not here. Scan again.');
 const MANAGER_ONLY = new Set(['cooldown_override', 'access_override', 'tag_confirm', 'undo']);
 
-function needsOf(kind: string, actor: ScanActor, action: { kind: string }, overMax = false) {
-  if (MANAGER_ONLY.has(kind) || action.kind === 'set') return 'manager';
+/** A tag type that asks for a Manager is never answered by a Desk, whatever the session lets Desks approve. */
+export function needsOf(kind: string, actor: ScanActor, action: { kind: string }, overMax = false) {
+  if (MANAGER_ONLY.has(kind) || action.kind === 'set' || actor.tag?.confirm === 'manager')
+    return 'manager';
   return deskMayApprove(actor.settings, action, overMax) ? 'desk' : 'manager';
 }
 

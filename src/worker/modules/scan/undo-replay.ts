@@ -14,6 +14,8 @@ type UndoBody = z.infer<typeof ScanUndoRequestSchema>;
 export type UndoRequest = Omit<UndoBody, 'approval'> & {
   approval?: Extract<NonNullable<UndoBody['approval']>, { pin: string }> | undefined;
   redeem?: string | undefined;
+  /** A group undo spends one request for every member: the request names `scanId` and its pass; `keep` leaves it unspent. */
+  redeemGroup?: { scanId: string; passId: string; keep: boolean } | undefined;
 };
 
 /** The outcome of an undo that committed earlier: current counts and the pass the live view re-renders. */

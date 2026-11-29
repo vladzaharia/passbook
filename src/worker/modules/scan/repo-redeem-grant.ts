@@ -11,6 +11,8 @@ export interface ScanRedeem {
   needs: 'manager' | 'desk';
   /** The scan that spends it. */
   scanId: string;
+  /** A group undo's earlier members check the grant and leave it for the last one to spend. */
+  keep?: boolean;
 }
 
 /**

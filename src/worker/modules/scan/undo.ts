@@ -127,8 +127,8 @@ async function run(
         ctx,
         actor,
         req.redeem,
-        await sha256Hex(JSON.stringify([target.id, 'undo'])),
-        target.passId,
+        await sha256Hex(JSON.stringify([req.redeemGroup?.scanId ?? target.id, 'undo'])),
+        req.redeemGroup?.passId ?? target.passId,
         false,
       );
       approver = { id: redeemed.approver.id, authEpoch: redeemed.approver.authEpoch };
@@ -175,7 +175,11 @@ async function run(
     ? await readOccupancyUndo(ctx.env.DB, actor.orgId, target.passId, read.group)
     : null;
   const id = ctx.ids.ordered();
-  if (approver && redeemed) approver = { ...approver, redeem: { ...redeemed.redeem, scanId: id } };
+  if (approver && redeemed)
+    approver = {
+      ...approver,
+      redeem: { ...redeemed.redeem, scanId: id, ...(req.redeemGroup?.keep ? { keep: true } : {}) },
+    };
   const answer = planUndoAnswer(ctx, actor, target.passId);
   let after: D1Result[];
   try {
