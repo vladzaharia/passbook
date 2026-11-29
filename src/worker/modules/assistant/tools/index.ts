@@ -1,5 +1,6 @@
 import { AppError } from '../../../platform/errors-core.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { requireOrgCapability } from '../../orgs/access.ts';
 import { authorizeTemplateWrite } from '../../templates/access.ts';
 import { checkDraft, setTestInput } from './draft.ts';
 import {
@@ -74,13 +75,26 @@ async function dispatch(ctx: ServiceContext, scope: ToolScope, use: ToolUse): Pr
 }
 
 /**
+ * The run's own capability (architecture 3b): templates author for create and modify, proved afresh. A
+ * person is proved by the live membership alone, because the run outlives any console session; a key is
+ * proved by the full template authority.
+ */
+export async function proveRunAuthority(ctx: ServiceContext, scope: ToolScope): Promise<void> {
+  if (scope.auth.kind === 'session') {
+    await requireOrgCapability(ctx, scope.auth.userId, scope.orgId, 'templates:author');
+    return;
+  }
+  await authorizeTemplateWrite(ctx, scope.auth, scope.orgId, 'templates:author');
+}
+
+/**
  * Runs one tool use for a run. The captured principal is re-proved first, every time: a demoted or removed
  * member fails the run (the error propagates, 0 credits). Failures inside a tool go back to the model as
  * typed `isError` results.
  */
 export function createToolRunner(ctx: ServiceContext, scope: ToolScope): ToolRunner {
   return async (use) => {
-    await authorizeTemplateWrite(ctx, scope.auth, scope.orgId, 'templates:author');
+    await proveRunAuthority(ctx, scope);
     try {
       return await dispatch(ctx, scope, use);
     } catch (error) {

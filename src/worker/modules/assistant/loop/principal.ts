@@ -1,7 +1,8 @@
 import type { ApiKeyAuth, ApiScope, SessionAuth } from '../../../platform/auth-types.ts';
+import { AppError } from '../../../platform/errors-core.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { type ReissuePrincipal, reissuePrincipalValid } from '../../passes/repo-bulk-principal.ts';
-import type { ToolScope } from '../tools/index.ts';
+import { proveRunAuthority, type ToolScope } from '../tools/index.ts';
 import { keyScopes, type LoopRun, membershipRoles } from './repo-loop.ts';
 
 /** The principal captured when the run started, or null when none was stored or it does not parse. */
@@ -21,7 +22,8 @@ export function principalOf(
 
 /**
  * The starter still holds what it started with (architecture 3b): an unrevoked membership or live key at
- * its captured revisions. Checked at the start of every step; a missing principal fails closed.
+ * its captured revisions, and still holds the run's own capability (templates:author), the same proof the
+ * tools run. Checked at the start of every step; a missing principal fails closed.
  */
 export async function principalLive(
   ctx: ServiceContext,
@@ -31,7 +33,8 @@ export async function principalLive(
 ): Promise<boolean> {
   const principal = principalOf(ctx, run, runId);
   if (!principal) return false;
-  const live = await reissuePrincipalValid(ctx.env.DB, orgId, principal, ctx.clock.now());
+  let live = await reissuePrincipalValid(ctx.env.DB, orgId, principal, ctx.clock.now());
+  if (live) live = await holdsAuthority(ctx, orgId, runId, run);
   if (!live)
     ctx.log.warn('ai.run.principal_revoked', { orgId, runId, code: 'AI_PRINCIPAL_REVOKED' });
   return live;
@@ -82,4 +85,21 @@ export async function scopeOf(
     kind: run.kind,
     templateId: run.targetKind === 'template' ? run.targetId : null,
   };
+}
+
+async function holdsAuthority(
+  ctx: ServiceContext,
+  orgId: string,
+  runId: string,
+  run: LoopRun,
+): Promise<boolean> {
+  const scope = await scopeOf(ctx, orgId, runId, run);
+  if (!scope) return false;
+  try {
+    await proveRunAuthority(ctx, scope);
+    return true;
+  } catch (error) {
+    if (error instanceof AppError && error.status < 500) return false;
+    throw error;
+  }
 }

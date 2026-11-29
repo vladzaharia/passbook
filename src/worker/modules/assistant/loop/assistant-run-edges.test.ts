@@ -3,6 +3,7 @@ import { all, first } from '../../../platform/db.ts';
 import type { Kit } from '../../passes/pass-test-fixtures.ts';
 import { getRun } from '../repo-runs.ts';
 import {
+  demoteToOperator,
   drive,
   fakeModel,
   fakeTools,
@@ -100,6 +101,19 @@ describe('assistant run edges', () => {
     model.script(message([use('a', 'check_draft', {})]));
     const stepped = stepper(async (name) => {
       if (name === 'tools-1') await revokeMember(kit, s);
+    });
+    await drive(kit, s, { createTools: fakeTools().createTools, apply: fn }, stepped);
+    expect(await row(s)).toMatchObject({ status: 'failed', creditsCharged: 0 });
+    expect(fn).not.toHaveBeenCalled();
+    expect(model.calls()).toBe(1);
+  });
+
+  it('a principal left holding only passes:operate stops at the next step, charges 0', async () => {
+    const s = await seedRun(kit, 'modify');
+    const fn = apply();
+    model.script(message([use('a', 'check_draft', {})]));
+    const stepped = stepper(async (name) => {
+      if (name === 'tools-1') await demoteToOperator(kit, s);
     });
     await drive(kit, s, { createTools: fakeTools().createTools, apply: fn }, stepped);
     expect(await row(s)).toMatchObject({ status: 'failed', creditsCharged: 0 });

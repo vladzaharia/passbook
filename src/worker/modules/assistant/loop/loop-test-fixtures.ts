@@ -202,6 +202,45 @@ export const revokeMember = (kit: Kit, s: Seeded) =>
     s.membershipId,
   ]);
 
+/**
+ * The run's principal becomes a live passes:operate member who cannot author templates: it still proves
+ * `passes:operate`, which is all the old per-step check asked.
+ */
+export async function demoteToOperator(kit: Kit, s: Seeded) {
+  const db = kit.env.DB;
+  const now = kit.clock.now();
+  const user = await makeUser(kit.fx);
+  const invitationId = kit.fx.ids.id();
+  const membershipId = kit.fx.ids.id();
+  await run(
+    db,
+    `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+     VALUES (?, ?, ?, '["pass_operator"]', ?, ?, ?, ?)`,
+    [invitationId, s.orgId, user.primaryEmail, kit.fx.ids.token(), now, now + 3600_000, now],
+  );
+  await run(
+    db,
+    `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
+     VALUES (?, ?, ?, ?, '["pass_operator"]', ?)`,
+    [membershipId, s.orgId, user.id, invitationId, now],
+  );
+  const org = await first<{ access_revision: number }>(
+    db,
+    'SELECT access_revision FROM orgs WHERE id = ?',
+    [s.orgId],
+  );
+  await run(db, 'UPDATE ai_runs SET principal = ? WHERE id = ?', [
+    JSON.stringify({
+      kind: 'membership',
+      membershipId,
+      userId: user.id,
+      userAccessRevision: (await loadUserAccessRevision(db, user.id)) ?? 0,
+      orgAccessRevision: org?.access_revision ?? 1,
+    }),
+    s.runId,
+  ]);
+}
+
 /** Runs the workflow body with `step.do` executing its callback directly, and records the step names. */
 export function stepper(onStep?: (name: string) => Promise<void> | void) {
   const names: string[] = [];
