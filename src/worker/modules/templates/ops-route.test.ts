@@ -3,7 +3,7 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { applyOp } from '../../../shared/designer-ops/apply.ts';
 import { OpSchema } from '../../../shared/designer-ops/schema.ts';
 import { docOfVersion, versionBody } from '../../../shared/designer-ops/version-doc.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { type BlueprintKit, blueprintKit } from './blueprint-test-fixtures.ts';
 import { generatedSource } from './sync.ts';
 
@@ -114,20 +114,60 @@ describe('POST /templates/{id}/ops', () => {
     expect(JSON.stringify(await image.json())).toContain('ops.0.asset');
   });
 
-  it('resolves an image name to the template’s own file', async () => {
+  it('reuses a file in another slot under that slot’s name and saves', async () => {
     const t = await use('baked:starter-stamp-card', 'Image Card');
     const detail = await detailOf(t.id, t.activeVersion);
-    const png = detail.assets.find((a) => a.name.endsWith('.png') && !a.name.includes('/'));
-    expect(png).toBeDefined();
-    const res = await ops(
-      t.id,
-      {
-        baseVersion: t.activeVersion,
-        ops: [{ op: 'image', slot: png?.slot, asset: { name: png?.name } }],
-      },
-      '?dryRun=true',
-    );
+    const source = detail.assets.find((a) => a.name === 'icon@3x.png');
+    expect(source).toBeDefined();
+    const res = await ops(t.id, {
+      baseVersion: t.activeVersion,
+      ops: [{ op: 'image', slot: 'logo', asset: { name: 'icon@3x.png' } }],
+    });
+    const body = (await res.json()) as { saved: boolean; version: string };
     expect(res.status).toBe(200);
+    expect(body.saved).toBe(true);
+    const after = await detailOf(t.id, body.version);
+    const names = after.assets.map((a) => a.name);
+    expect(names.filter((n) => n === 'icon@3x.png')).toHaveLength(1);
+    expect(names.filter((n) => n === 'logo@3x.png')).toHaveLength(1);
+    const logo = after.assets.find((a) => a.name === 'logo@3x.png');
+    expect(logo?.slot).toBe('logo');
+    expect(logo?.sha1).toBe(source?.sha1);
+  });
+
+  it('reuses a file as stamp art and saves', async () => {
+    const t = await use('baked:starter-stamp-card', 'Art Card');
+    const detail = await detailOf(t.id, t.activeVersion);
+    const filled = detail.assets.find((a) => a.name === 'stamps/filled.png');
+    expect(filled).toBeDefined();
+    const res = await ops(t.id, {
+      baseVersion: t.activeVersion,
+      ops: [{ op: 'stamps-art', slot: 'empty', asset: { name: 'stamps/filled.png' } }],
+    });
+    const body = (await res.json()) as { saved: boolean; version: string };
+    expect(res.status).toBe(200);
+    expect(body.saved).toBe(true);
+    const empty = (await detailOf(t.id, body.version)).assets.find(
+      (a) => a.name === 'stamps/empty.png',
+    );
+    expect(empty?.sha1).toBe(filled?.sha1);
+  });
+
+  it('refuses a style the plan blocks', async () => {
+    const t = await use(STORE, 'Style Card');
+    await run(
+      kit.env.DB,
+      `INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, ?, ?, ?)`,
+      [kit.org.id, 'templates.stylesBlocked', '["boardingPass"]', kit.clock.now()],
+    );
+    await expectProblem(
+      await ops(t.id, {
+        baseVersion: t.activeVersion,
+        ops: [{ op: 'style', style: 'boardingPass' }],
+      }),
+      403,
+      'FEATURE_NOT_INCLUDED',
+    );
   });
 
   it('is invisible across tenants', async () => {

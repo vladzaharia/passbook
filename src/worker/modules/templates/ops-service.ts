@@ -1,15 +1,18 @@
 import type { z } from 'zod';
 import type { ApplyOpsResponse, ApplyOpsSchema, Json } from '../../../shared/contracts/index.ts';
 import { applyOp } from '../../../shared/designer-ops/apply.ts';
-import type { DesignDoc, DraftAsset } from '../../../shared/designer-ops/doc.ts';
+import { type DesignDoc, type DraftAsset, styleOf } from '../../../shared/designer-ops/doc.ts';
+import { assetName, toBase64 } from '../../../shared/designer-ops/images.ts';
 import { OpSchema } from '../../../shared/designer-ops/schema.ts';
 import type { Op } from '../../../shared/designer-ops/types.ts';
 import { docOfVersion, versionBody } from '../../../shared/designer-ops/version-doc.ts';
 import type { AuthContext } from '../../platform/auth.ts';
+import { requireEntitled } from '../../platform/entitlements.ts';
 import type { FieldIssue } from '../../platform/errors.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { authorizeTemplateWrite } from './access.ts';
+import { createTemplateRegistry } from './registry.ts';
 import { getVersion, latestVersionName } from './repo.ts';
 import { loadTemplate } from './service.ts';
 import { saveVersion } from './versions.ts';
@@ -22,6 +25,48 @@ const isRef = (v: unknown): v is { name: string } =>
   v !== null &&
   Object.keys(v).length === 1 &&
   typeof (v as { name?: unknown }).name === 'string';
+
+/** The names the ops point at with `{ name }`. */
+function refNames(raw: readonly Raw[]): Set<string> {
+  const names = new Set<string>();
+  const add = (v: unknown) => {
+    if (isRef(v)) names.add(v.name);
+  };
+  for (const op of raw) {
+    add(op.asset);
+    if (typeof op.art === 'object' && op.art !== null) Object.values(op.art).forEach(add);
+  }
+  return names;
+}
+
+/**
+ * The template's files with their bytes for every name an op uses. A reused file is placed under
+ * a new name or slot, so it travels as an upload; a `{ name, sha1 }` entry could not be renamed.
+ */
+async function withBytes(
+  ctx: ServiceContext,
+  id: string,
+  version: string,
+  assets: readonly DraftAsset[],
+  raw: readonly Raw[],
+): Promise<DraftAsset[]> {
+  const names = refNames(raw);
+  if (names.size === 0) return [...assets];
+  const registry = createTemplateRegistry(ctx.env, { ctx });
+  const template = await registry.resolve(id, version);
+  return Promise.all(
+    assets.map(async (a) => {
+      if (!names.has(a.name)) return a;
+      const bytes = new Uint8Array(
+        await new Response(await registry.openAsset(template, a.name)).arrayBuffer(),
+      );
+      return { ...a, sha1: undefined, upload: toBase64(bytes) };
+    }),
+  );
+}
+
+const isDraft = (v: unknown): v is DraftAsset =>
+  typeof v === 'object' && v !== null && 'scale' in v && 'slot' in v;
 
 /** Swaps `{ name }` for the template's file of that name; the full schema then sees a `DraftAsset`. */
 function resolveRefs(
@@ -42,7 +87,13 @@ function resolveRefs(
     return ref;
   };
   switch (op.op) {
-    case 'image':
+    case 'image': {
+      if (!('asset' in op)) return op;
+      const asset = find(op.asset, 'asset');
+      return isRef(op.asset) && typeof op.slot === 'string' && isDraft(asset)
+        ? { ...op, asset: { ...asset, slot: op.slot, name: assetName(op.slot, asset.scale) } }
+        : { ...op, asset };
+    }
     case 'stamps-art':
     case 'wallets-image':
       return 'asset' in op ? { ...op, asset: find(op.asset, 'asset') } : op;
@@ -126,7 +177,11 @@ export async function applyTemplateOps(
   const base = await getVersion(ctx.env.DB, id, body.baseVersion);
   if (!base) throw new NotFoundError('Template version not found.', 'TEMPLATE_VERSION_NOT_FOUND');
   const doc = docOfVersion(base);
-  const next = applyAll(doc, parseOps(body.ops, doc.assets));
+  const assets = await withBytes(ctx, id, body.baseVersion, doc.assets, body.ops);
+  const next = applyAll(doc, parseOps(body.ops, assets));
+  const style = styleOf(next.passJson, next.target);
+  if (row.orgId && style !== styleOf(doc.passJson, doc.target))
+    await requireEntitled(ctx, row.orgId, 'templates.stylesBlocked', style);
   const draft = versionBody(next, { dryRun });
   return saveVersion(ctx, auth, id, {
     ...draft,
