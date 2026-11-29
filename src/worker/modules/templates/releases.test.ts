@@ -1639,19 +1639,21 @@ describe('template release API', () => {
     const templateState = () =>
       first<{
         active_version: string | null;
+        head_version: string | null;
         name: string;
         description: string | null;
         styles: string;
         updated_at: number;
       }>(
         env.DB,
-        'SELECT active_version, name, description, styles, updated_at FROM templates WHERE id = ?',
+        'SELECT active_version, head_version, name, description, styles, updated_at FROM templates WHERE id = ?',
         [v1.id],
       );
     const initialTemplate = await templateState();
     if (!initialTemplate) throw new Error('Expected template before release');
     expect(initialTemplate).toMatchObject({
       active_version: null,
+      head_version: v2.version,
       name: 'Release History Card',
       description: null,
     });
@@ -1676,6 +1678,8 @@ describe('template release API', () => {
     if (!afterFirstRelease) throw new Error('Expected template after first release');
     expect(afterFirstRelease).toMatchObject({
       active_version: v1.version,
+      // A release does not move the edit base.
+      head_version: v2.version,
       name: 'Release History Card',
       description: null,
     });
@@ -1755,6 +1759,8 @@ describe('template release API', () => {
     if (!afterRollback) throw new Error('Expected template after rollback');
     expect(afterRollback).toMatchObject({
       active_version: v1.version,
+      // A rollback moves the edit base to the restored version.
+      head_version: v1.version,
       name: 'Release History Card',
       description: null,
     });

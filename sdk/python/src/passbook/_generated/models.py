@@ -2124,6 +2124,12 @@ __all__ = [
     "TemplateRolloutFailedItem",
     "TemplateRolloutUpdatingItem",
     "TemplateSummary",
+    "TemplatesApplyOpsParams",
+    "TemplatesApplyOpsResponse",
+    "TemplatesApplyOpsResponseAssetsItem",
+    "TemplatesApplyOpsResponseReport",
+    "TemplatesApplyOpsResponseReportIssuesItem",
+    "TemplatesApplyOpsResponseReportIssuesItemFix",
     "TemplatesCandidatesApproveBody",
     "TemplatesCandidatesApproveParams",
     "TemplatesCandidatesApproveResponse",
@@ -12201,6 +12207,7 @@ class Problem(_Model):
     used: int | None = None
     signInUrl: str | None = None
     operationId: str | None = None
+    headVersion: str | None = None
 
 class ProblemIssuesItem(_Model):
     path: str
@@ -14883,6 +14890,7 @@ class TemplateDetail(_Model):
     passCount: int
     createdAt: int
     updatedAt: int
+    headVersion: str | None
     inputSchema: _Any | None = None
     sample: _Dict[str, _Any]
     manifest: _Any | None = None
@@ -15090,6 +15098,47 @@ class TemplateSummary(_Model):
     passCount: int
     createdAt: int
     updatedAt: int
+
+class TemplatesApplyOpsParams(_Model):
+    baseVersion: str
+    ops: _List[_Dict[str, _Any]]
+
+class TemplatesApplyOpsResponse(_Model):
+    saved: bool
+    version: str | None
+    created: bool
+    displayOnly: bool
+    behindTip: bool | None = None
+    report: TemplatesApplyOpsResponseReport
+    assets: _List[TemplatesApplyOpsResponseAssetsItem]
+    passJson: _Dict[str, _Any] | None
+    template: TemplateDetail | None
+
+class TemplatesApplyOpsResponseAssetsItem(_Model):
+    name: str
+    slot: str
+    scale: _Literal[1] | _Literal[2] | _Literal[3]
+    locale: str | None = None
+    size: int
+    sha1: str
+    crc32: int
+    width: int | None = None
+    height: int | None = None
+
+class TemplatesApplyOpsResponseReport(_Model):
+    ok: bool
+    issues: _List[TemplatesApplyOpsResponseReportIssuesItem]
+
+class TemplatesApplyOpsResponseReportIssuesItem(_Model):
+    severity: _Literal["error", "warning", "info"] | str
+    code: str
+    message: str
+    path: str | None = None
+    params: _Dict[str, str] | None = None
+    fix: TemplatesApplyOpsResponseReportIssuesItemFix | None = None
+
+class TemplatesApplyOpsResponseReportIssuesItemFix(_Model):
+    action: _Literal["upload_logo", "upload_icon"] | str
 
 class TemplatesCandidatesApproveParams(_Model):
     orgId: str

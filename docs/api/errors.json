@@ -128,6 +128,15 @@
       ]
     },
     {
+      "code": "AI_THREAD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
       "code": "AI_UNAVAILABLE",
       "statuses": [
         503
@@ -4134,6 +4143,33 @@
       ]
     },
     {
+      "code": "OPS_FAILED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
+      "code": "OPS_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
+      "code": "OP_FAILED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
       "code": "ORG_ACCESS_CHANGED",
       "statuses": [
         403
@@ -7029,6 +7065,15 @@
       "code": "TEMPLATE_BAKED",
       "statuses": [
         403
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
+      "code": "TEMPLATE_BASE_STALE",
+      "statuses": [
+        409
       ],
       "modules": [
         "templates"

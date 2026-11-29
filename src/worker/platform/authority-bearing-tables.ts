@@ -81,6 +81,11 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_agreements',
   'scan_agreement_versions',
   'scan_agreement_acceptances',
+  // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
+  'ai_threads',
+  'ai_runs',
+  'ai_run_turns',
+  'ai_run_messages',
 ]);
 export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'broadcasts',

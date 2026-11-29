@@ -177,6 +177,7 @@ export async function detail(
         fromBlueprint: source ? { id: source.id, name: source.name } : null,
       },
     ),
+    headVersion: row.headVersion,
     inputSchema: display.manifest.inputs as Json,
     sample: display.manifest.sample,
     manifest: display.manifest as unknown as Json,
