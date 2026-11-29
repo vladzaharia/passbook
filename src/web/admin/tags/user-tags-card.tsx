@@ -1,8 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { errorMessage, requestIdOf } from '@/web/lib/errors.ts';
 import { useInsertHighlight } from '@/web/lib/motion.ts';
 import {
   Button,
@@ -15,6 +13,7 @@ import {
   SkeletonRows,
   StateView,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePass } from '../passes/api.ts';
 import { AddTagDialog } from './add-tag-dialog.tsx';
 import { useTagActions } from './tag-actions.tsx';
@@ -87,15 +86,7 @@ export function UserTagsCard({
         {isPending ? (
           <SkeletonRows rows={2} label="Loading tags" />
         ) : isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Tags did not load."
-            reference={requestIdOf(error)}
-            onRetry={() => query.refetch()}
-          />
+          <QueryFailed error={error} subject="Tags" onRetry={() => query.refetch()} compact />
         ) : tags.length === 0 ? (
           <StateView size="inline" art="badge" title={TAG_COPY.empty} />
         ) : (
@@ -148,15 +139,7 @@ function AssignToPerson({
       <Dialog open onOpenChange={close}>
         <DialogContent title={TAG_COPY.dialog.title}>
           {pass.isError ? (
-            <StateView
-              size="inline"
-              state="failed"
-              alert
-              title={STATE_COPY.errorTitle}
-              line={errorMessage(pass.error)}
-              reference={requestIdOf(pass.error)}
-              onRetry={() => pass.refetch()}
-            />
+            <QueryFailed error={pass.error} subject="Tag" onRetry={() => pass.refetch()} compact />
           ) : (
             <SkeletonRows rows={2} label="Loading" />
           )}
@@ -183,7 +166,7 @@ function AssignToPerson({
               onChange: setOrg,
               ready: Boolean(pass.data),
               error: pass.isError ? pass.error : undefined,
-              onRetry: () => void pass.refetch(),
+              onRetry: () => pass.refetch(),
             },
           }
         : {})}

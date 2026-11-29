@@ -1,15 +1,7 @@
 import type { Mode } from '@/shared/contracts/common.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
-import {
-  Callout,
-  FormField,
-  SegmentedControl,
-  Select,
-  SkeletonRows,
-  StateView,
-} from '@/web/ui/index.ts';
+import { Callout, FormField, SegmentedControl, Select, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { type AssignMethod, SparePanel, TypePanel } from './assign-manual.tsx';
 import type { Enrollment } from './enroll-api.ts';
 import { EnrollArt } from './enroll-art.tsx';
@@ -25,7 +17,7 @@ export interface OrgChoice {
   /** The chosen organization's pass has loaded. */
   ready: boolean;
   error?: unknown;
-  onRetry?: () => void;
+  onRetry?: () => Promise<unknown>;
 }
 
 export function OrgStep({ org, error }: { org: OrgChoice; error: string | undefined }) {
@@ -43,15 +35,7 @@ export function OrgStep({ org, error }: { org: OrgChoice; error: string | undefi
         )}
       </FormField>
       {org.error ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Organizations did not load."
-          reference={requestIdOf(org.error)}
-          onRetry={org.onRetry}
-        />
+        <QueryFailed error={org.error} subject="Organizations" onRetry={org.onRetry} compact />
       ) : null}
       {org.value && !org.ready && !org.error ? <SkeletonRows rows={1} label="Loading" /> : null}
     </div>

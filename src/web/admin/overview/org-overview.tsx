@@ -2,8 +2,6 @@ import { Link } from '@tanstack/react-router';
 import { Plus, Table2 } from 'lucide-react';
 import { useState } from 'react';
 import type { OrgActivity } from '@/shared/contracts/metrics.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { canSeeOrgOverview } from '@/web/lib/guards.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useArrival } from '@/web/lib/motion.ts';
@@ -21,6 +19,7 @@ import {
   StateView,
   useDelayed,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { LineChart } from './chart.tsx';
 import { FirstPassCard, NextRow, useNextRowDismissed } from './first-pass.tsx';
 import { currentStep } from './first-pass-state.ts';
@@ -166,13 +165,9 @@ export function OrgOverviewPage({
         {activity.isPending ? (
           <OrgSkeleton />
         ) : activity.isError || !data ? (
-          <StateView
-            size="panel"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Activity did not load."
-            reference={requestIdOf(activity.error)}
+          <QueryFailed
+            error={activity.error}
+            subject="Activity"
             onRetry={() => activity.refetch()}
           />
         ) : empty ? (

@@ -1,7 +1,6 @@
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { FormField, Input, RadioGroup, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useTagList } from './api.ts';
 import { tagName } from './words.ts';
 
@@ -53,15 +52,7 @@ export function SparePanel({
   if (query.isPending) return <SkeletonRows rows={3} label="Loading tags" />;
   if (query.isError)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Tags did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
+      <QueryFailed error={query.error} subject="Tags" onRetry={() => query.refetch()} compact />
     );
   if (items.length === 0)
     return <StateView size="inline" art="badge" title={TAG_COPY.spare.empty} />;

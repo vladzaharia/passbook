@@ -1,8 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { DRIFT_KIND } from '@/shared/copy/idp-platform.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { humanizeStatus } from '@/web/lib/status.ts';
 import {
   Card,
@@ -16,6 +14,7 @@ import {
   StateView,
   useNow,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useDrift } from './idp-queries.ts';
 
 /** Where Polaris ID and PassBook disagree. Empty is a good state, so the buddy shows it. */
@@ -42,14 +41,11 @@ export function IdpDriftCard({ buddy }: { buddy: boolean }) {
         {drift.isPending ? (
           <SkeletonRows label="Loading differences" />
         ) : drift.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Differences did not load."
-            reference={requestIdOf(drift.error)}
+          <QueryFailed
+            error={drift.error}
+            subject="Differences"
             onRetry={() => drift.refetch()}
+            compact
           />
         ) : (
           <ListRows label="Differences">

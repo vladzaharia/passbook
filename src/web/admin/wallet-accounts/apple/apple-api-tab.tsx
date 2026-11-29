@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 import type { z } from 'zod';
 import type { AppleCallSchema } from '@/shared/contracts/identities.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { DataTable, RelTime, StateView, StatusPill } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useAppleCalls } from './managed-queries.ts';
 
 type Call = z.infer<typeof AppleCallSchema>;
@@ -58,17 +57,7 @@ export function AppleApiPanel() {
     [now],
   );
   if (query.isError)
-    return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Calls did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
-    );
+    return <QueryFailed error={query.error} subject="Calls" onRetry={() => query.refetch()} />;
   if (query.data && !query.data.available)
     return <StateView size="panel" art="certificate" title="Provisioner not connected" />;
   return (

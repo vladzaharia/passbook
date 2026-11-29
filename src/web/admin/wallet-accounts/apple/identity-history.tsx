@@ -4,8 +4,6 @@ import type {
   IdentityCertificateSchema,
   IdentityRunSchema,
 } from '@/shared/contracts/identities.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDay } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -20,6 +18,7 @@ import {
   TypedConfirmDialog,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import {
   useIdentityCertificates,
   useIdentityRuns,
@@ -136,15 +135,7 @@ export function RunsTable({
   );
   if (query.isError)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Runs did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
+      <QueryFailed error={query.error} subject="Runs" onRetry={() => query.refetch()} compact />
     );
   return (
     <DataTable
@@ -208,14 +199,11 @@ export function CertificatesTable({
   );
   if (query.isError)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Certificates did not load."
-        reference={requestIdOf(query.error)}
+      <QueryFailed
+        error={query.error}
+        subject="Certificates"
         onRetry={() => query.refetch()}
+        compact
       />
     );
   return (

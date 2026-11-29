@@ -1,10 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useState } from 'react';
 import type { Tag } from '@/shared/contracts/nfc-tags.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
@@ -17,6 +15,7 @@ import {
   StateView,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import type { ScanningSearch } from '../scanning/search.ts';
 import { useTagList } from './api.ts';
 import { KindPill } from './enroll-result.tsx';
@@ -154,17 +153,7 @@ function Inventory({
     },
   ];
   if (query.isError && !query.isFetchNextPageError) {
-    return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Tags did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
-    );
+    return <QueryFailed error={query.error} subject="Tags" onRetry={() => query.refetch()} />;
   }
   const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
   const filtered = Boolean(state || search.tagQ);

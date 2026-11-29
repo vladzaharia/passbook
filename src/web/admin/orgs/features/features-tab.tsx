@@ -2,13 +2,12 @@ import { useState } from 'react';
 import type { OrgEntitlementsDto } from '@/shared/contracts/entitlement-admin.ts';
 import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { type EntitlementValues, entitlementImpact } from '@/shared/entitlement-impact.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { overrideConfirm, resetOverrideConfirm } from '@/web/lib/confirms-features.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { useArrivalMode } from '@/web/lib/motion.ts';
-import { ConfirmDialog, SkeletonRows, StateView, toast } from '@/web/ui/index.ts';
+import { ConfirmDialog, SkeletonRows, toast } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { PlatformAppleCard } from './apple-card.tsx';
 import { PlatformChannels } from './channels-card.tsx';
 import { EmptyFeatures } from './empty-features.tsx';
@@ -31,15 +30,7 @@ export function FeaturesTab({ orgId, orgName }: { orgId: string; orgName: string
   if (query.isPending) return <SkeletonRows label="Loading features" />;
   if (!query.data)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Features did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => void query.refetch()}
-      />
+      <QueryFailed error={query.error} subject="Features" onRetry={() => query.refetch()} compact />
     );
   return <FeaturesBody orgId={orgId} orgName={orgName} state={query.data} arrival={arrival} />;
 }

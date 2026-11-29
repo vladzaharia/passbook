@@ -3,8 +3,6 @@ import type {
   PlatformWalletEnrolment,
   WalletProvider,
 } from '@/shared/contracts/wallet-providers.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   Button,
@@ -15,6 +13,7 @@ import {
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { COPY, safeError } from './copy.ts';
 import { HoldDialog } from './hold-dialog.tsx';
 import { usePlatformEnrolments, useWalletActions } from './queries.ts';
@@ -123,17 +122,7 @@ export function EnrolmentTable({ provider }: { provider: WalletProvider }) {
   ];
   const rows = list.data?.pages.flatMap((p) => p.items) ?? [];
   if (list.isError && rows.length === 0)
-    return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Enrolments did not load."
-        reference={requestIdOf(list.error)}
-        onRetry={() => list.refetch()}
-      />
-    );
+    return <QueryFailed error={list.error} subject="Enrolments" onRetry={() => list.refetch()} />;
   return (
     <>
       <DataTable

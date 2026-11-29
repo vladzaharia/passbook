@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { plural } from '@/shared/plural.ts';
-import { isApiError, requestIdOf } from '@/web/lib/errors.ts';
+import { isApiError } from '@/web/lib/errors.ts';
 import { handleStaleSave } from '@/web/lib/stale-save.ts';
 import {
   ConfirmDialog,
@@ -9,13 +8,13 @@ import {
   SaveBar,
   type SaveResult,
   SkeletonRows,
-  StateView,
   toast,
   UnsavedChangesDialog,
   useFormErrors,
   useSavedToast,
   useUnsavedChangesGuard,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { publishUnsaved } from './drafts.ts';
 import { changedValues, type Draft, type SettingField, toDraft } from './fields.ts';
 import { currentValues, type SaveGuard } from './form-values.ts';
@@ -87,15 +86,7 @@ export function SettingsForm({ scope, fields, guard, aside, columns }: SettingsF
     return <SkeletonRows rows={Math.min(4, fields.length)} label="Loading settings" />;
   if (query.isError || !query.data || !initial || !changed)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Settings did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
+      <QueryFailed error={query.error} subject="Settings" onRetry={() => query.refetch()} compact />
     );
 
   const entries = query.data.items;

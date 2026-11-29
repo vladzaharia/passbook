@@ -2,9 +2,7 @@ import { Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { PERSONAL_ORG_COPY } from '@/shared/copy/personal-org.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { useDebouncedCommit } from '@/web/lib/debounce.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDay } from '@/web/lib/format.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
@@ -21,6 +19,7 @@ import {
   StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { CreateOrgDialog } from './create-org-dialog.tsx';
 import { planIcon } from './features/plan-icons.ts';
 import { type SandboxFilter, useOrgPages } from './org-pages.ts';
@@ -191,15 +190,7 @@ export function OrgsPage({
         actions={empty ? undefined : create('primary')}
       />
       {list.isError && rows.length === 0 ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Organizations did not load."
-          reference={requestIdOf(list.error)}
-          onRetry={() => list.refetch()}
-        />
+        <QueryFailed error={list.error} subject="Organizations" onRetry={() => list.refetch()} />
       ) : (
         <DataTable
           caption="Organizations"

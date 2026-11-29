@@ -4,7 +4,7 @@ import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { type EntitlementValues, entitlementImpact } from '@/shared/entitlement-impact.ts';
 import { editPresetConfirm } from '@/web/lib/confirms-features.ts';
-import { requestIdOf, UserMessageError } from '@/web/lib/errors.ts';
+import { UserMessageError } from '@/web/lib/errors.ts';
 import {
   Button,
   Callout,
@@ -13,9 +13,9 @@ import {
   FormField,
   Select,
   SkeletonRows,
-  StateView,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePresets, useSetPreset } from './preset-queries.ts';
 import { draftOf, type ValueDraft, ValueField, valueFromDraft } from './value-field.tsx';
 import { FEATURE_GROUPS, formatValue } from './values.ts';
@@ -99,14 +99,11 @@ function PresetDialog({ current, onClose }: { current: string; onClose: () => vo
         {query.isPending ? (
           <SkeletonRows label="Loading presets" />
         ) : !preset || !edit ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Presets did not load."
-            reference={requestIdOf(query.error)}
-            onRetry={() => void query.refetch()}
+          <QueryFailed
+            error={query.error}
+            subject="Presets"
+            onRetry={() => query.refetch()}
+            compact
           />
         ) : (
           <>

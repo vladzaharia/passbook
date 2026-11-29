@@ -1,8 +1,7 @@
 import { ShieldPlus } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { Button, Card, CardBody, CardHeader, Skeleton, StateView } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { PlatformCard } from './platform-card.tsx';
 import { MakeDefaultDialog } from './platform-default.tsx';
 import { MovePassesDialog } from './platform-move.tsx';
@@ -25,13 +24,9 @@ export function PlatformSection() {
   if (list.isPending) return <Skeleton className="mb-6 h-48 w-full" />;
   if (list.isError)
     return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Platform identities did not load."
-        reference={requestIdOf(list.error)}
+      <QueryFailed
+        error={list.error}
+        subject="Platform identities"
         onRetry={() => list.refetch()}
       />
     );
