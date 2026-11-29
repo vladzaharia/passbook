@@ -1,0 +1,48 @@
+import type { DraftAsset } from '../../../../shared/designer-ops/doc.ts';
+import { first, run } from '../../../platform/db.ts';
+
+export type DraftBase = { blueprintId: string } | { templateId: string; version: string };
+
+/** What a run keeps in `ai_runs.draft`: the base and ops (not the built files), so apply can rebuild them. */
+export interface StoredDraft {
+  base: DraftBase;
+  ops: Record<string, unknown>[];
+  /** The run's own images (D13), written when the run starts. Ops point at them by name. */
+  assets?: DraftAsset[];
+  testInput?: Record<string, unknown>;
+  /** Apply progress, so a replayed step resumes instead of making a second template. */
+  applied?: {
+    templateId?: string;
+    releaseId?: string;
+    releaseGeneration?: number;
+    passId?: string | null;
+  };
+}
+
+export async function loadDraft(
+  db: D1Database,
+  orgId: string,
+  runId: string,
+): Promise<StoredDraft | null> {
+  const row = await first<{ draft: string | null }>(
+    db,
+    'SELECT draft FROM ai_runs WHERE org_id = ? AND id = ?',
+    [orgId, runId],
+  );
+  return row?.draft ? (JSON.parse(row.draft) as StoredDraft) : null;
+}
+
+export async function saveDraft(
+  db: D1Database,
+  orgId: string,
+  runId: string,
+  draft: StoredDraft,
+  now: number,
+): Promise<void> {
+  await run(db, 'UPDATE ai_runs SET draft = ?, updated_at = ? WHERE org_id = ? AND id = ?', [
+    JSON.stringify(draft),
+    now,
+    orgId,
+    runId,
+  ]);
+}
