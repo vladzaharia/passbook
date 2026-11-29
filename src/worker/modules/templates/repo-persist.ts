@@ -1,5 +1,6 @@
 import { grantedBatch } from '../../platform/authority.ts';
 import { type Check, rowIs } from '../../platform/authority-checks.ts';
+import { tenantSql } from '../../platform/authority-cond.ts';
 import { writePart } from '../../platform/authority-include.ts';
 import { first, type SqlValue } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
@@ -35,6 +36,16 @@ export async function versionIsRetired(
   return !!row;
 }
 
+/** The version edits start from (`templates.head_version`). */
+export async function headVersionOf(db: D1Database, templateId: string): Promise<string | null> {
+  const row = await first<{ head_version: string | null }>(
+    db,
+    'SELECT head_version FROM templates WHERE id = ?',
+    [templateId],
+  );
+  return row?.head_version ?? null;
+}
+
 async function versionExists(db: D1Database, templateId: string, version: string) {
   return !!(await first(
     db,
@@ -63,7 +74,7 @@ export async function writeVersion(
   args: CommitArgs,
   key: string,
   now: number,
-): Promise<{ created: boolean; stored: CommittedVersion | undefined }> {
+): Promise<{ created: boolean; headMoved: boolean; stored: CommittedVersion | undefined }> {
   const { plan, body } = args;
   const [authority, ...others] = args.authorities;
   if (!authority) throw new ForbiddenError();
@@ -133,6 +144,7 @@ export async function writeVersion(
         'description',
         'origin',
         'active_version',
+        'head_version',
         'status',
         'styles',
         'created_by',
@@ -148,6 +160,7 @@ export async function writeVersion(
         args.description,
         'uploaded',
         null,
+        body.version,
         'active',
         JSON.stringify(body.styles),
         args.createdBy,
@@ -171,6 +184,7 @@ export async function writeVersion(
        WHERE EXISTS (SELECT 1 FROM templates WHERE id = ?)
          AND NOT EXISTS (SELECT 1 FROM template_versions WHERE template_id = ? AND version = ?)
          AND NOT EXISTS (SELECT 1 FROM template_version_tombstones WHERE template_id = ? AND version = ?)
+         ${args.freshAfter ? 'AND EXISTS (SELECT 1 FROM templates WHERE id = ? AND head_version = ?)' : ''}
          AND {grant}
        RETURNING version`,
       [
@@ -185,10 +199,27 @@ export async function writeVersion(
         body.version,
         plan.templateId,
         body.version,
+        ...(args.freshAfter ? [plan.templateId, args.freshAfter] : []),
       ],
       RACE_TEMPLATE_VERSION_INSERT,
     ),
   );
+  // The head moves with every save, a deduplicated one too, but only onto stored content equal to the
+  // incoming one: a commit refused for different content leaves it. An ops edit moves it only from its base.
+  const headIndex = insertIndex + 1;
+  if (!plan.isNew)
+    writer.update('templates', {
+      set: { head_version: body.version },
+      where: { id: plan.templateId, ...(args.freshAfter ? { head_version: args.freshAfter } : {}) },
+      when: [
+        tenantSql(
+          `EXISTS (SELECT 1 FROM template_versions v WHERE v.template_id = {row}.id AND v.version = ?
+             AND v.manifest = ? AND v.pass_json = ? AND v.assets = ? AND v.report = ?)`,
+          [body.version, ...content],
+        ),
+      ],
+      returning: ['id'],
+    });
   // An edit's base belongs to the version it created; a version that already existed keeps its own.
   const lineage =
     args.lineage &&
@@ -206,6 +237,7 @@ export async function writeVersion(
   );
   return {
     created: (results[insertIndex]?.results.length ?? 0) > 0,
+    headMoved: plan.isNew || (results[headIndex]?.results.length ?? 0) > 0,
     stored: stored ?? undefined,
   };
 }

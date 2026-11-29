@@ -2930,5 +2930,9 @@
   "connections.getLinks": {
     "resource": "connections.links",
     "method": "search"
+  },
+  "templates.postTemplatesByIdOps": {
+    "resource": "templates",
+    "method": "applyOps"
   }
 }

@@ -1,0 +1,69 @@
+import Anthropic, { APIError } from '@anthropic-ai/sdk';
+import type { AppEnv } from '../../../platform/env.ts';
+import type { Logger } from '../../../platform/log.ts';
+
+export type Message = Anthropic.Beta.Messages.BetaMessage;
+export type CreateParams = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
+
+/** Waits before the first and second retry of a 429 or 529. */
+export const RETRY_DELAYS_MS = [2000, 8000] as const;
+
+export interface ModelClient {
+  create(params: CreateParams): Promise<Message>;
+}
+
+export interface ModelClientOptions {
+  /** Injected so tests do not wait. */
+  sleep?: (ms: number) => Promise<void>;
+  log?: Pick<Logger, 'warn'>;
+  /** Called after every attempt, success or failure, so the caller can record each one it paid for. */
+  onAttempt?: (attempt: { n: number; status: number | null; message: Message | null }) => void;
+}
+
+const defaultSleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+const retryable = (error: unknown): error is APIError =>
+  error instanceof APIError && (error.status === 429 || error.status === 529);
+
+/**
+ * The SDK retries nothing (`maxRetries: 0`): this client retries 429 and 529 twice, at 2 s and 8 s,
+ * because the loop must know about every call it paid for. `fetch` is looked up per call so the
+ * Worker's global (and a test's stub) is used.
+ */
+export function createModelClient(
+  env: Pick<AppEnv, 'ANTHROPIC_API_KEY'>,
+  options: ModelClientOptions = {},
+): ModelClient {
+  const apiKey = env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set');
+  const sdk = new Anthropic({
+    apiKey,
+    maxRetries: 0,
+    fetch: (input, init) => globalThis.fetch(input, init),
+  });
+  const sleep = options.sleep ?? defaultSleep;
+  return {
+    async create(params) {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const message = await sdk.beta.messages.create(params);
+          options.onAttempt?.({ n: attempt + 1, status: 200, message });
+          return message;
+        } catch (error) {
+          options.onAttempt?.({
+            n: attempt + 1,
+            status: error instanceof APIError ? (error.status ?? null) : null,
+            message: null,
+          });
+          const delay = RETRY_DELAYS_MS[attempt];
+          if (delay === undefined || !retryable(error)) throw error;
+          options.log?.warn('ai.model.retry', {
+            code: 'AI_MODEL_RETRY',
+            status: error.status,
+            attempt: attempt + 1,
+          });
+          await sleep(delay);
+        }
+      }
+    },
+  };
+}

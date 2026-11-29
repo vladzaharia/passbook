@@ -4348,6 +4348,14 @@
     "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
   },
   {
+    "key": "GET /api/v1/templates/{id} 200.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesById",
+    "op": "GET /api/v1/templates/{id}",
+    "change": "200.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
+  },
+  {
     "key": "GET /api/v1/templates/{id} 200.openReview: field added",
     "class": "additive",
     "operationId": "templates.getTemplatesById",
@@ -6289,6 +6297,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.surface: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/templates/{id} 200.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.patchTemplatesById",
+    "op": "PATCH /api/v1/templates/{id}",
+    "change": "200.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
   },
   {
     "key": "PATCH /api/v1/templates/{id} 200.openReview: field added",
@@ -12108,6 +12124,14 @@
     "note": "Resolves an incident note; it stays on the page for 14 days."
   },
   {
+    "key": "POST /api/v1/templates/{id}/archive 200.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdArchive",
+    "op": "POST /api/v1/templates/{id}/archive",
+    "change": "200.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
+  },
+  {
     "key": "POST /api/v1/templates/{id}/archive 200.openReview: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdArchive",
@@ -12156,6 +12180,14 @@
     "note": "Resets passes with their own channel choice to the template, a page per call; repeat while remaining is above 0."
   },
   {
+    "key": "POST /api/v1/templates/{id}/clone 201.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdClone",
+    "op": "POST /api/v1/templates/{id}/clone",
+    "change": "201.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
+  },
+  {
     "key": "POST /api/v1/templates/{id}/clone 201.openReview: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdClone",
@@ -12178,6 +12210,14 @@
     "op": "POST /api/v1/templates/{id}/clone",
     "change": "201.versions[].report.issues[].fix: field added",
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/ops new operation",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdOps",
+    "op": "POST /api/v1/templates/{id}/ops",
+    "change": "new operation",
+    "note": "Apply designer ops to a template server-side; dryRun=true validates and builds without saving, a stale baseVersion answers 409 TEMPLATE_BASE_STALE."
   },
   {
     "key": "POST /api/v1/templates/{id}/preview 200.warnings[].fix: field added",
@@ -12218,6 +12258,14 @@
     "op": "POST /api/v1/templates/{id}/releases/rollback",
     "change": "201.googleReview: field added",
     "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/restore 200.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdRestore",
+    "op": "POST /api/v1/templates/{id}/restore",
+    "change": "200.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
   },
   {
     "key": "POST /api/v1/templates/{id}/restore 200.openReview: field added",
@@ -12276,6 +12324,14 @@
     "note": "A key bound to another org finds no such org, as on every scanning route."
   },
   {
+    "key": "POST /api/v1/templates/{id}/share 200.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdShare",
+    "op": "POST /api/v1/templates/{id}/share",
+    "change": "200.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
+  },
+  {
     "key": "POST /api/v1/templates/{id}/share 200.openReview: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdShare",
@@ -12298,6 +12354,14 @@
     "op": "POST /api/v1/templates/{id}/share",
     "change": "200.versions[].report.issues[].fix: field added",
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/use 201.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdUse",
+    "op": "POST /api/v1/templates/{id}/use",
+    "change": "201.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
   },
   {
     "key": "POST /api/v1/templates/{id}/use 201.openReview: field added",
@@ -12332,6 +12396,14 @@
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
   },
   {
+    "key": "POST /api/v1/templates/{id}/use/check 200.template.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdUseCheck",
+    "op": "POST /api/v1/templates/{id}/use/check",
+    "change": "200.template.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
+  },
+  {
     "key": "POST /api/v1/templates/{id}/use/check 200.template.openReview: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdUseCheck",
@@ -12362,6 +12434,14 @@
     "op": "POST /api/v1/templates/{id}/versions",
     "change": "200.report.issues[].fix: field added",
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/versions 200.template.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdVersions",
+    "op": "POST /api/v1/templates/{id}/versions",
+    "change": "200.template.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
   },
   {
     "key": "POST /api/v1/templates/{id}/versions 200.template.openReview: field added",
@@ -12947,6 +13027,14 @@
     "op": "PUT /api/v1/templates/{id}/channels",
     "change": "200.overrides: field added",
     "note": "overrides counts the template's passes with their own choice, per channel."
+  },
+  {
+    "key": "PUT /api/v1/templates/{id}/manifest 200.headVersion: field added",
+    "class": "additive",
+    "operationId": "templates.putTemplatesByIdManifest",
+    "op": "PUT /api/v1/templates/{id}/manifest",
+    "change": "200.headVersion: field added",
+    "note": "Template detail carries headVersion, the version ops and saves start from (baseVersion)."
   },
   {
     "key": "PUT /api/v1/templates/{id}/manifest 200.openReview: field added",

@@ -1,5 +1,5 @@
 import type { Grant } from '../../platform/authority.ts';
-import { notExists } from '../../platform/authority-cond.ts';
+import { notExists, tenantSql } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
 
 /** An upstream version a fork version incorporates. */
@@ -104,4 +104,25 @@ export async function hasForks(db: D1Database, templateId: string): Promise<bool
     'SELECT 1 AS found FROM template_forks WHERE upstream_id = ? LIMIT 1',
     [templateId],
   ));
+}
+
+/**
+ * The merged version becomes the edit base: ops still on the version the merge read are stale. An
+ * earlier unaccepted merge on the same tip may hold the head, and this one replaces it. No match fails
+ * the batch as stale.
+ */
+export function moveHeadToMerge(writer: Grant, templateId: string, merged: string, ours: string) {
+  writer.update('templates', {
+    set: { head_version: merged },
+    where: { id: templateId },
+    when: [
+      tenantSql(
+        `({row}.head_version = ? OR {row}.head_version IN (SELECT b.version FROM template_version_bases b
+           WHERE b.template_id = {row}.id AND b.via = 'merge' AND b.parent_version = ?))`,
+        [ours, ours],
+      ),
+    ],
+    require: 'one',
+    returning: ['id'],
+  });
 }
