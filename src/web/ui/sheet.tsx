@@ -68,7 +68,11 @@ export interface SheetContentProps
  * Touch drag to close: the sheet follows the finger (touch-action pan-y keeps vertical scrolling),
  * the overlay fades with it; past 40% of the width or 0.5 px/ms it closes, else springs back.
  */
-function useDragToClose(side: 'left' | 'right' | 'bottom') {
+function useDragToClose(
+  side: 'left' | 'right' | 'bottom',
+  guard?: boolean,
+  onBlocked?: () => void,
+) {
   const close = useContext(SheetClose);
   const content = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
@@ -122,9 +126,14 @@ function useDragToClose(side: 'left' | 'right' | 'bottom') {
         drag.current = null;
         if (!d?.on || !el) return;
         const speed = Math.abs(d.dx) / Math.max(1, e.timeStamp - d.t);
-        if (Math.abs(d.dx) > (vertical ? el.offsetHeight : el.offsetWidth) * 0.4 || speed > 0.5)
-          close?.();
-        else reset(el);
+        const past =
+          Math.abs(d.dx) > (vertical ? el.offsetHeight : el.offsetWidth) * 0.4 || speed > 0.5;
+        if (past && !guard) close?.();
+        else {
+          // A guarded sheet (an uncopied secret) springs back like Esc and a tap outside, and says so.
+          if (past) onBlocked?.();
+          reset(el);
+        }
       },
       onPointerCancel: () => {
         drag.current = null;
@@ -152,7 +161,7 @@ export function SheetContent({
   ...props
 }: SheetContentProps) {
   const opener = useContext(SheetOpener);
-  const { content, overlay, handlers } = useDragToClose(side);
+  const { content, overlay, handlers } = useDragToClose(side, guard, onBlocked);
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay ref={overlay} />

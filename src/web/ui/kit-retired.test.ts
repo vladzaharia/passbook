@@ -203,6 +203,29 @@ const RETIRED: readonly Retired[] = [
     replacement: 'Sparks (ui/sparks.tsx) or DoneView (ui/done-view.tsx)',
     pending: [],
   },
+  {
+    path: 'ui/wizard',
+    symbols: ['Wizard', 'WizardBar'],
+    replacement: 'WizardFrame (ui/wizard/wizard-frame.tsx) or WizardDialog',
+    pending: [
+      'admin/blueprints/use-page.tsx',
+      'admin/connections/create-wizard.tsx',
+      'admin/connections/provider-wizard.tsx',
+      'admin/connections/webhooks/outbound-flow.tsx',
+      'admin/passes/change/change-page.tsx',
+      'admin/passes/import/import-wizard.tsx',
+      'admin/passes/new-pass-wizard-view.tsx',
+      'admin/scanning/setup/setup-wizard.tsx',
+      'ui/index.ts',
+      'ui/webhook-setup/story.tsx',
+    ],
+  },
+  {
+    path: 'developers/ui/sdk-badge',
+    symbols: [],
+    replacement: 'SdkBadge (ui/badge-facts.tsx)',
+    pending: ['developers/ui/code-header.tsx', 'developers/ui/code.tsx'],
+  },
 ];
 
 const WEB = join(process.cwd(), 'src/web');

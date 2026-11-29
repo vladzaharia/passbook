@@ -1,7 +1,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { Plus } from 'lucide-react';
+import { type ComponentProps, useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { useWizard } from './use-wizard.ts';
 import { WizardFrame } from './wizard-frame.tsx';
@@ -12,7 +13,15 @@ const STEPS = [
   { id: 'review', title: 'Review', heading: 'Check it' },
 ] as const;
 
-function Harness({ reveal = false, onCancel = () => undefined }) {
+function Harness({
+  reveal = false,
+  onCancel = () => undefined,
+  extra = {},
+}: {
+  reveal?: boolean;
+  onCancel?: () => void;
+  extra?: Partial<ComponentProps<typeof WizardFrame<Id>>>;
+}) {
   const [done, setDone] = useState(false);
   const w = useWizard<Id>({
     open: true,
@@ -27,6 +36,7 @@ function Harness({ reveal = false, onCancel = () => undefined }) {
       wizard={w}
       finishLabel="Create thing"
       onCancel={onCancel}
+      {...extra}
       review={{
         step: 'review',
         sections: [{ id: 'one', title: 'Basics', items: [{ label: 'Name', value: 'CI' }] }],
@@ -44,6 +54,8 @@ function Harness({ reveal = false, onCancel = () => undefined }) {
     </WizardFrame>
   );
 }
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('WizardFrame', () => {
   it('puts the title in the h1, shows the rail from 43.5rem by container query and Cancel in the page', async () => {
@@ -94,5 +106,58 @@ describe('WizardFrame', () => {
       return el;
     });
     expect(within(done).getByText('The secret')).toBeInTheDocument();
+  });
+
+  it('moves focus to the step heading when the step changes', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 2, name: 'Check it' })).toHaveFocus(),
+    );
+    await user.click(screen.getByRole('button', { name: 'Edit basics' }));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 2, name: 'Name it' })).toHaveFocus(),
+    );
+  });
+
+  it('focuses the result title when the result arrives', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Create thing' }));
+    const h1 = await screen.findByRole('heading', { level: 1, name: /Thing created/ });
+    expect(h1).toHaveAttribute('tabindex', '-1');
+    await waitFor(() => expect(h1).toHaveFocus());
+  });
+
+  it('shows the aside as a stage at 1024 and up only', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(min-width: 1024px)',
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const { container } = render(
+      <Harness extra={{ aside: <p>Live view</p>, asideLabel: 'Pass' }} />,
+    );
+    expect(screen.getByRole('complementary', { name: 'Pass' })).toHaveTextContent('Live view');
+    expect(container.querySelector('[data-staged]')).not.toBeNull();
+  });
+
+  it('hides the aside below 1024', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    render(<Harness extra={{ aside: <p>Live view</p> }} />);
+    expect(screen.queryByText('Live view')).toBeNull();
+  });
+
+  it('puts barMenu actions beside Back and Next', async () => {
+    const onSelect = vi.fn();
+    render(<Harness extra={{ barMenu: [{ label: 'Skip for now', icon: Plus, onSelect }] }} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Skip for now' }));
+    expect(onSelect).toHaveBeenCalled();
   });
 });

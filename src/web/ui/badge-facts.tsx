@@ -1,4 +1,3 @@
-import { FlaskConical } from 'lucide-react';
 import { CODE_COPY } from '../../shared/copy/developers-code.ts';
 import { cn } from '../lib/cn.ts';
 import { Badge } from './badge.tsx';
@@ -26,6 +25,7 @@ export function SdkBadge({ lang, className }: { lang?: string; className?: strin
       className={className}
     >
       {CODE_COPY.sdkPreview}
+      <span className="sr-only">. {CODE_COPY.sdkTip}</span>
     </Badge>
   );
 }
@@ -48,12 +48,4 @@ export function PlanBadge({
   );
 }
 
-/** Marks sandbox data and screens. */
-export function TestBadge({ className }: { className?: string }) {
-  return (
-    <Badge tone="warning" data-badge="test" className={className}>
-      <FlaskConical aria-hidden />
-      Test
-    </Badge>
-  );
-}
+export { TestBadge } from './test-badge.tsx';

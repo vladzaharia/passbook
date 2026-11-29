@@ -56,6 +56,23 @@ describe('Sheet drag to close', () => {
     expect(sheet.style.transform).toBe('');
   });
 
+  it('does not close a guarded sheet on a swipe; it springs back and calls onBlocked', () => {
+    const onOpenChange = vi.fn();
+    const onBlocked = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange}>
+        <SheetContent title="Key" side="right" guard onBlocked={onBlocked}>
+          <p>Body</p>
+        </SheetContent>
+      </Sheet>,
+    );
+    const sheet = screen.getByRole('dialog');
+    drag(sheet, 250, 100);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onBlocked).toHaveBeenCalledTimes(1);
+    expect(sheet.style.transform).toBe('');
+  });
+
   it('ignores a mouse drag', () => {
     const { onOpenChange, sheet } = open();
     drag(sheet, 250, 100, 'mouse');
