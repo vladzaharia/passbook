@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react';
 import { type ReactNode, useRef } from 'react';
 import { cn } from '../../lib/cn.ts';
-import { Buddy, Card, CardBody, Celebrate, CountUp } from '../../ui/index.ts';
+import { Card, CardBody, CountUp, DoneView } from '../../ui/index.ts';
 
 /** The run's bar moved to the kit (ui/operation/run-bar.tsx); pages keep this name. */
 export { RunBar as RunProgress } from '../../ui/operation/run-bar.tsx';
@@ -57,42 +57,35 @@ export function RunDone({
 }) {
   const celebrated = useRef(clean && !undone);
   return (
-    <Card data-art-host="" className="wl-buddy-room relative">
-      {buddy ? (
-        <Buddy
-          scene={undone ? 'peek' : clean ? 'cheer' : 'sorry'}
+    <Card>
+      <CardBody className="p-6">
+        <DoneView
+          title={title}
+          titleIcon={
+            <span
+              className={cn(
+                'wl-step-done inline-flex size-6 items-center justify-center rounded-full text-accent-on',
+                failed ? 'bg-danger' : 'bg-success',
+              )}
+            >
+              {failed ? (
+                <X aria-hidden className="size-4" />
+              ) : (
+                <Check aria-hidden className="size-4" />
+              )}
+            </span>
+          }
           mood={undone || clean ? 'happy' : 'sad'}
-          size="sm"
-        />
-      ) : null}
-      <Celebrate
-        when={celebrated.current}
-        at={buddy ? 'buddy' : 'center'}
-        delay={buddy ? 440 : 0}
-        size={buddy ? 'lg' : 'sm'}
-      />
-      <CardBody className="flex flex-col gap-5 p-6">
-        <p className="flex items-center gap-2 text-base font-semibold text-fg-strong">
-          <span
-            className={cn(
-              'wl-step-done inline-flex size-6 items-center justify-center rounded-full text-accent-on',
-              failed ? 'bg-danger' : 'bg-success',
-            )}
-          >
-            {failed ? (
-              <X aria-hidden className="size-4" />
-            ) : (
-              <Check aria-hidden className="size-4" />
-            )}
-          </span>
-          {title}
-        </p>
-        {children}
+          scene={undone ? 'peek' : clean ? 'cheer' : 'sorry'}
+          sparks={celebrated.current}
+          buddy={buddy}
+        >
+          {children}
+        </DoneView>
       </CardBody>
     </Card>
   );
 }
-
 /** The undo window's frame: a lead (ring, deadline) and its actions. */
 export function UndoPanel({
   lead,

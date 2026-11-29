@@ -176,6 +176,17 @@ describe('ConfirmDialog', () => {
     await waitFor(() => expect(dialog).toHaveFocus());
   });
 
+  it('is a bottom sheet under 640 px with the primary on top at 44 px', async () => {
+    render(<Harness onConfirm={() => {}} />);
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog.className).toMatch(/max-sm:inset-x-0/);
+    expect(dialog.className).toMatch(/max-sm:bottom-0/);
+    const actions = screen.getByRole('button', { name: 'Cancel' }).parentElement as HTMLElement;
+    expect(actions.className).toMatch(/max-sm:flex-col-reverse/);
+    expect(actions.className).toMatch(/max-sm:\[&>\*\]:min-h-11/);
+    expect([...actions.children].map((c) => c.textContent)).toEqual(['Cancel', 'Delete']);
+  });
+
   it('does not close on outside click but closes on Escape', async () => {
     const user = userEvent.setup();
     render(<Harness onConfirm={() => {}} />);

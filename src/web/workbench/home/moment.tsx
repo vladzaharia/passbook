@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Celebrate } from '../../ui/celebrate.tsx';
+import { Sparks } from '../../ui/sparks.tsx';
 import { toast } from '../../ui/toaster.tsx';
 
 /**
@@ -13,5 +13,5 @@ export default function Moment({ text, view, go }: { text: string; view: string;
     fired.current = true;
     toast.action(text, { label: view, onClick: go });
   }, [text, view, go]);
-  return <Celebrate when size="lg" />;
+  return <Sparks when size="lg" />;
 }
