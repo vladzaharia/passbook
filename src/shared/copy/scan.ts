@@ -169,7 +169,6 @@ export const SCAN_COPY = {
   readers: SCAN_READER_COPY,
   verdict: {
     checkedIn: 'Checked in',
-    checking: 'Checking…',
     /** The word of an `already_done` headline: a check-in is `checked in`, any other action `done`. */
     already: { checkIn: 'checked in', other: 'done' },
     checkedOut: 'Checked out',
@@ -220,8 +219,6 @@ export const SCAN_COPY = {
     redeemReward: 'Redeem reward',
     lookUp: 'Look up',
     tryAgain: 'Try again',
-    turnAway: 'Turn away',
-    dismiss: 'Dismiss',
     startScanning: 'Start scanning',
     pair: 'Pair',
     join: 'Join',

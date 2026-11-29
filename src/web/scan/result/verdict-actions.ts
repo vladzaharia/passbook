@@ -1,4 +1,5 @@
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
+import { SCAN_VERDICT_COPY } from '../../../shared/copy/scan-verdict.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 
 export type VerdictActionId = 'letIn' | 'askManager' | 'turnAway' | 'dismiss' | 'tryAgain';
@@ -6,8 +7,8 @@ export type VerdictActionId = 'letIn' | 'askManager' | 'turnAway' | 'dismiss' | 
 const LABELS: Record<VerdictActionId, string> = {
   letIn: SCAN_COPY.actions.letIn,
   askManager: SCAN_COPY.actions.askManager,
-  turnAway: SCAN_COPY.actions.turnAway,
-  dismiss: SCAN_COPY.actions.dismiss,
+  turnAway: SCAN_VERDICT_COPY.turnAway,
+  dismiss: SCAN_VERDICT_COPY.dismiss,
   tryAgain: SCAN_COPY.actions.tryAgain,
 };
 

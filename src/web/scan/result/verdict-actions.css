@@ -1,0 +1,15 @@
+.scan-verdict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px 16px;
+}
+.scan-verdict-actions > * {
+  flex: 1 1 8rem;
+}
+.scan-result > .scan-verdict-actions {
+  flex: 0 0 100%;
+}
+.scan-result[data-size="inline"] .scan-verdict-actions {
+  padding: 8px 12px 12px;
+}

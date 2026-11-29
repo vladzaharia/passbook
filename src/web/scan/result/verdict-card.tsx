@@ -4,6 +4,7 @@ import type { ScanCard } from '../../../shared/contracts/scan.ts';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
+import { SCAN_VERDICT_COPY } from '../../../shared/copy/scan-verdict.ts';
 import { Button } from '../../ui/button.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { TagFlag } from '../assign/tag-flag.tsx';
@@ -21,6 +22,7 @@ import { type VerdictActionId, verdictActions } from './verdict-actions.ts';
 import { VerdictHead } from './verdict-head.tsx';
 import { verdictView } from './verdict-view.ts';
 import './result.css';
+import './verdict-actions.css';
 import './identity.css';
 import './motion.css';
 import './result-glance.css';
@@ -133,7 +135,7 @@ export function VerdictCard({
     >
       {checking ? (
         <h1 className="scan-ready-heading" id="scan-result-heading" tabIndex={-1}>
-          {SCAN_COPY.verdict.checking}
+          {SCAN_VERDICT_COPY.checking}
         </h1>
       ) : !ready ? (
         <VerdictHead
