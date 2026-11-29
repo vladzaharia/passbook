@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import source from '../main.tsx?raw';
 import {
   applyAppearance,
   bootAppearance,
@@ -57,9 +58,19 @@ describe('bootAppearance', () => {
     applyAppearance('dark');
     expect(bootAppearance(false)).toBe('dark');
   });
-  it('applies before render: data-theme is set when main.tsx renders', () => {
-    applyAppearance(bootAppearance(true));
-    expect(root.dataset.theme).toBe('light');
+  it('uses the stored device choice on the customer URL too', () => {
+    applyAppearance('dark');
+    expect(bootAppearance(true)).toBe('dark');
+  });
+  it('never touches the site-wide theme cookie or key', () => {
+    applyAppearance('dark');
+    expect(document.cookie).not.toContain('wallet-theme');
+    expect(localStorage.getItem('wallet-theme')).toBeNull();
+  });
+  it('main.tsx applies the appearance before it renders', () => {
+    const apply = source.indexOf('applyAppearance(bootAppearance(');
+    expect(apply).toBeGreaterThan(-1);
+    expect(apply).toBeLessThan(source.indexOf('createRoot(root).render'));
   });
 });
 

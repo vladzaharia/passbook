@@ -1,5 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { applyPref, readPref, type ThemePref, writePref } from '../../lib/theme.tsx';
+import { applyPref, type ThemePref } from '../../lib/theme.tsx';
+
+const DEVICE_KEY = 'scan-appearance';
 
 const ROLE_DEFAULT = {
   scan: 'system',
@@ -14,14 +16,31 @@ export function resolveAppearance(role: Role, setting?: ThemePref): ThemePref {
   return setting ?? ROLE_DEFAULT[role];
 }
 
-/** Saved with the theme cookie, which theme-init.js reads before the next first paint. */
+const isPref = (value: unknown): value is ThemePref =>
+  value === 'system' || value === 'light' || value === 'dark';
+
+function readDevicePref(): ThemePref | null {
+  try {
+    const value = localStorage.getItem(DEVICE_KEY);
+    return isPref(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Kept under a scan-only key: the site-wide personal theme cookie is the user's own. */
 export const applyAppearance = (pref: ThemePref): void => {
-  writePref(pref);
+  try {
+    localStorage.setItem(DEVICE_KEY, pref);
+  } catch {
+    // storage blocked: the theme still applies for this page
+  }
   applyPref(pref);
 };
 
-/** Before first paint: the customer screen, else the choice the last config left in the cookie. */
-export const bootAppearance = (customer: boolean): ThemePref => (customer ? 'light' : readPref());
+/** Before first paint: the device's last config choice, else the role's boot default. */
+export const bootAppearance = (customer: boolean): ThemePref =>
+  readDevicePref() ?? (customer ? 'light' : 'system');
 
 /** Re-applies when the session config arrives. */
 export function followAppearance(client: QueryClient): () => void {
