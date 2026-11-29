@@ -93,13 +93,20 @@ const get = (query: string, headers: Record<string, string>) =>
   app.request(`/api/v1/metrics/activity${query}`, { headers }, base);
 
 describe('organization activity', () => {
-  it('is a Backstage report: Season Pass is refused', async () => {
+  it('the 30 day report is Backstage: Season Pass is refused', async () => {
     const s = await setup();
-    const q = `?orgId=${s.org.id}&range=24h`;
+    const q = `?orgId=${s.org.id}&range=30d`;
     const setPlan = (preset: string) =>
       run(env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [preset, s.org.id]);
     await setPlan('standard');
     await expectProblem(await get(q, fake.user(s.reader.id)), 403, 'FEATURE_NOT_INCLUDED');
+    for (const range of ['24h', '7d'])
+      expect((await get(`?orgId=${s.org.id}&range=${range}`, fake.user(s.reader.id))).status).toBe(
+        200,
+      );
+    await setPlan('trial');
+    expect((await get(`?orgId=${s.org.id}&range=7d`, fake.user(s.reader.id))).status).toBe(200);
+    await setPlan('standard');
     await setPlan('business');
     expect((await get(q, fake.user(s.reader.id))).status).toBe(200);
   });
@@ -111,7 +118,7 @@ describe('organization activity', () => {
       s.org.id,
     ]);
     await expectProblem(
-      await get(`?orgId=${s.org.id}&range=24h`, {
+      await get(`?orgId=${s.org.id}&range=30d`, {
         ...fake.user(s.reader.id),
         'x-passbook-mode': 'test',
       }),

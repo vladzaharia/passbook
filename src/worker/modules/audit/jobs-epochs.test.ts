@@ -14,6 +14,7 @@ import {
   sweepAuditEpochs,
   syncAuditEpochs,
 } from './jobs.ts';
+import { NO_EPOCH_AUDIT_SQL, PLATFORM_AUDIT_SQL } from './repo-retention.ts';
 
 const DAY = 86_400_000;
 const T0 = 2000 * DAY;
@@ -138,6 +139,55 @@ describe('audit retention by plan', () => {
     expect(sizes[0]).toBeGreaterThan(0);
     expect(sizes[0]).toBeLessThan(5000);
     expect(sizes.at(-1)).toBe(0);
+  });
+
+  it('never cuts the first epoch below the platform setting, up to its 3,650 maximum', async () => {
+    const org = await orgOn('trial');
+    const now = T0 + 3500 * DAY;
+    await run(
+      env.DB,
+      "INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES ('platform', 'retention.auditDays', '3650', ?)",
+      [T0],
+    );
+    try {
+      await row(org.id, now - 3000 * DAY, 'seed.row');
+      await minuteAudit(ctxAt(now));
+      await minuteAudit(ctxAt(now + 60_000));
+      await minuteAudit(ctxAt(now + 120_000));
+      expect((await readEpochs(env.DB, org.id, AUDIT_EPOCH_KEY)).map((e) => e.days)).toEqual([
+        3650, 365,
+      ]);
+      expect(await left('seed.row')).toHaveLength(1);
+    } finally {
+      await run(
+        env.DB,
+        "DELETE FROM settings WHERE scope = 'platform' AND key = 'retention.auditDays'",
+      );
+    }
+  });
+
+  it('keeps a row exactly at the edge of its window and purges one ms past it', async () => {
+    const org = await orgOn('trial');
+    const now = T0 + 1000 * DAY;
+    await row(org.id, now - 365 * DAY, 'edge.row');
+    await row(org.id, now - 365 * DAY - 1, 'edge.row');
+    await row(null, now - 365 * DAY, 'edge.platform');
+    await row(null, now - 365 * DAY - 1, 'edge.platform');
+    await minuteAudit(ctxAt(now));
+    expect(await left('edge.row')).toEqual([now - 365 * DAY]);
+    expect(await left('edge.platform')).toEqual([now - 365 * DAY]);
+  });
+
+  it('the platform pass reads by index and never scans the table', async () => {
+    for (const [sql, binds] of [
+      [PLATFORM_AUDIT_SQL, [0, 1]],
+      [NO_EPOCH_AUDIT_SQL, [AUDIT_EPOCH_KEY, 0, 1]],
+    ] as const) {
+      const plan = await all<{ detail: string }>(env.DB, `EXPLAIN QUERY PLAN ${sql}`, [...binds]);
+      const details = plan.map((r) => r.detail);
+      expect(details.some((d) => /SCAN (audit_log|a)\b(?! USING)/.test(d))).toBe(false);
+      expect(details.join('\n')).toContain('audit_org');
+    }
   });
 
   it('stops starting work at the query cap and visits the org again', async () => {

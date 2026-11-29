@@ -86,7 +86,8 @@ register(
     const ctx = serviceContext(c);
     const query = c.req.valid('query');
     await requireMetricsReader(ctx, c.var.auth, query.orgId);
-    await requireEntitled(ctx, query.orgId, 'reports.full');
+    // The overview reads 24h and 7d on every plan; only the longer range is a full report.
+    if (query.range === '30d') await requireEntitled(ctx, query.orgId, 'reports.full');
     return c.json(await getOrgActivity(ctx, query, modeFromRequest(c)));
   },
 );
