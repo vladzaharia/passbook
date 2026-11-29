@@ -60,6 +60,8 @@ export function createHelpStore(d: HelpDeps) {
   const byId = new Map<string, ScanHelpRequest>();
   const mine = new Set<string>();
   const rung = new Map<string, number>();
+  /** Doorbells being read: the list read must not ring them a second time as a poll. */
+  const belling = new Set<string>();
   const listeners = new Set<() => void>();
   let responder = false;
   let hubUp = false;
@@ -122,7 +124,7 @@ export function createHelpStore(d: HelpDeps) {
     const ids = new Set(items.map((r) => r.id));
     for (const r of items) {
       merge(r);
-      if (!seen.has(r.id) && r.state === 'open' && !mine.has(r.id) && live(r))
+      if (!seen.has(r.id) && !belling.has(r.id) && r.state === 'open' && !mine.has(r.id) && live(r))
         ring(r.id, r.level, 'poll');
     }
     // Gone from the open list while we thought it open: it was answered or lapsed.
@@ -190,7 +192,12 @@ export function createHelpStore(d: HelpDeps) {
     resolve: (id: string, body: ScanHelpResolve) => change(() => d.api.resolveHelp(id, body)),
     /** The hub rang a responder: read the list, then ring if the request is still open. */
     async doorbell(id: string, level: HelpRing['level'], signal?: AbortSignal) {
-      await refreshOpen(signal);
+      belling.add(id);
+      try {
+        await refreshOpen(signal);
+      } finally {
+        belling.delete(id);
+      }
       const r = byId.get(id);
       if (r && r.state === 'open' && live(r)) ring(id, level, 'hub');
     },
