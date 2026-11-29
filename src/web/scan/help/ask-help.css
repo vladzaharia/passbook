@@ -63,13 +63,6 @@ p.scan-ask {
   flex-wrap: wrap;
   align-items: center;
 }
-.scan-result-body .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  padding-block: 0.25rem;
-  background: var(--scan-card);
-}
 .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > p {
   flex: 1 1 auto;
 }
@@ -89,4 +82,24 @@ p.scan-ask {
 .scan-dock-row > .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > button {
   flex: 0 0 auto;
   min-width: 10rem;
+}
+/* Controls in the card body keep one height and never shrink. */
+.scan-result-body > * {
+  flex-shrink: 0;
+}
+.scan-result-body > button,
+.scan-result-body .scan-ask > button {
+  min-height: 44px;
+}
+.scan-dock-row > .scan-ask > button {
+  min-height: var(--scan-row-h, 56px);
+}
+/* The dock grows for the ask row: the buddy leaves rather than cover a control. */
+.scan-shell:has(.scan-dock .scan-ask) > .scan-buddy-seat {
+  opacity: 0;
+}
+/* Short card: the ask row tightens the body so Cancel stays in view. */
+.scan-result-body:has(> .scan-ask) {
+  gap: 8px;
+  padding-block: 10px 8px;
 }
