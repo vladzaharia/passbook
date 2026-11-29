@@ -34,12 +34,14 @@ import savePhoneCss from '../../web/portal/save-phone.css?raw';
 import { doorPathOf } from '../../web/portal/save-phone.tsx';
 import artBase from '../../web/ui/art/art.css?raw';
 import artWallet from '../../web/ui/art/art-wallet.css?raw';
+import { STATE_SCENE_CSS } from '../../web/ui/art/css.ts';
 import common from '../../web/ui/art/scenes/common.css?raw';
 import nudge from '../../web/ui/art/scenes/nudge.css?raw';
 import rest from '../../web/ui/art/scenes/rest.css?raw';
 import tear from '../../web/ui/art/scenes/tear.css?raw';
 import tuck from '../../web/ui/art/scenes/tuck.css?raw';
 import walletStates from '../../web/ui/art/wallet-states.css?raw';
+import stateViewCss from '../../web/ui/state-view.css?raw';
 import { documentStart, type PageTheme } from './head.ts';
 import { actionHtml, type PageAction, REPLAY_SCRIPT } from './hosted.ts';
 import { OrgBar, OrgMark } from './org-bar.tsx';
@@ -57,7 +59,7 @@ import { THEME_CSS } from './theme.ts';
  * script, pressing the badge dips the card in CSS (the portal sets `dip`).
  */
 const ART = [artBase, artWallet, walletStates, rest, common, nudge, tear, tuck].join('\n');
-export const PAGE_CSS = `${THEME_CSS}${holderCss}${cardBase}\n${cardPoster}\n${cardText}\n${stageCss}\n${stageMotion}\n${stageSeg}\n${ART}\n${holderPassCss}\n${holderOthersCss}\n${savePhoneCss}\n${addCss}\n${RIBBON_CSS}
+export const PAGE_CSS = `${THEME_CSS}${holderCss}${cardBase}\n${cardPoster}\n${cardText}\n${stageCss}\n${stageMotion}\n${stageSeg}\n${ART}\n${STATE_SCENE_CSS}\n${stateViewCss}\n${holderPassCss}\n${holderOthersCss}\n${savePhoneCss}\n${addCss}\n${RIBBON_CSS}
 ${ORG_SHELL_CSS}
 body{padding:0}
 ${passPageCss}

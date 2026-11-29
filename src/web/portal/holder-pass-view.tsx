@@ -162,14 +162,8 @@ export function HolderPassView(props: HolderPassViewProps) {
           </div>
         ) : null}
         {state === 'active' ? null : (
-          // A pass that cannot be added: the buddy sits on the card's edge, sad (glad once the
-          // sign-in link is on its way).
+          // A pass that cannot be added: the ended state, with the way on.
           <div className="wl-add-seat">
-            {props.signin?.state === 'sent'
-              ? buddy({ size: 'sm', mood: 'happy', scene: 'cheer', at: 'end' })
-              : state === 'voided'
-                ? buddy({ size: 'sm', mood: 'sad', scene: 'tear', at: 'end' })
-                : buddy({ size: 'sm', mood: 'sad', state: 'expired', at: 'end' })}
             <EndedCard
               state={state}
               orgName={props.orgName}

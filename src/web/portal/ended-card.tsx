@@ -1,6 +1,7 @@
 import { Mail, WalletCards } from 'lucide-react';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
+import { StateView } from '../ui/state-view.tsx';
 import type { HolderSupport } from './holder-parts.tsx';
 
 /** /p: "Email me my passes" posts here; `state` is the answer the redirect carried. */
@@ -69,20 +70,33 @@ export function EndedCard({
       </form>
     )
   ) : null;
+  const askOrg = !contact && !mine;
+  const action =
+    contact || mine ? (
+      <>
+        {contact}
+        {mine}
+      </>
+    ) : undefined;
   return (
-    <div role="status" className="rounded-lg border border-border bg-surface-raised p-4 text-sm">
-      <p className="max-w-[65ch] text-fg-strong">{sentence}</p>
-      {state === 'removed' && message ? (
-        <p className="mt-1 max-w-[65ch] text-fg [overflow-wrap:anywhere]">{message}</p>
-      ) : null}
-      {contact || mine ? (
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          {contact}
-          {mine}
-        </div>
-      ) : (
-        <p className="mt-1 max-w-[65ch] text-fg">{HOLDER_COPY.askForNew(orgName)}</p>
-      )}
+    <div role="status">
+      <StateView
+        size="inline"
+        state="not-found"
+        art="wallet"
+        artState="expired"
+        title={HOLDER_COPY.endedPassTitle[state]}
+        line={
+          <>
+            {sentence}
+            {state === 'removed' && message ? (
+              <span className="block [overflow-wrap:anywhere]">{message}</span>
+            ) : null}
+            {askOrg ? <span className="block">{HOLDER_COPY.askForNew(orgName)}</span> : null}
+          </>
+        }
+        action={action}
+      />
     </div>
   );
 }

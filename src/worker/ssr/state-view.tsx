@@ -41,6 +41,8 @@ export interface StatePageInput {
   nonce: string;
   theme?: PageTheme | undefined;
   brand?: OrgBrand | undefined;
+  /** Extra markup for the head (a meta tag). */
+  head?: string;
   /** Markup after the page (a script). */
   after?: string;
   /** False leaves out the replay script. */
@@ -95,5 +97,5 @@ export function renderStatePage(input: StatePageInput): string {
   const sheet = brand ? `${ORG_SHELL_CSS}\n${brandCss(brand)}` : '';
   const suffix = brand ? brand.name : 'PassBook';
   const bar = brand ? orgLogoHtml(brand) : wordmarkHtml();
-  return `${documentStart(input.theme)}${appPageHead(input.title)}<title>${escapeHtml(input.title)} · ${escapeHtml(suffix)}</title><style nonce="${input.nonce}">${THEME_CSS}\n${WORDMARK_CSS}\n${STATE_VIEW_CSS}\n${PAGE_CSS}${sheet}</style></head><body><header class="sv-bar">${bar}</header><main class="sv-main">${stateViewHtml(input)}</main>${orgMarkHtml(brand)}${input.replay === false ? '' : REPLAY_SCRIPT}${input.after ?? ''}</body></html>`;
+  return `${documentStart(input.theme)}${appPageHead(input.title)}${input.head ?? ''}<title>${escapeHtml(input.title)} · ${escapeHtml(suffix)}</title><style nonce="${input.nonce}">${THEME_CSS}\n${WORDMARK_CSS}\n${STATE_VIEW_CSS}\n${PAGE_CSS}${sheet}</style></head><body><header class="sv-bar">${bar}</header><main class="sv-main">${stateViewHtml(input)}</main>${orgMarkHtml(brand)}${input.replay === false ? '' : REPLAY_SCRIPT}${input.after ?? ''}</body></html>`;
 }

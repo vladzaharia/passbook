@@ -32,6 +32,8 @@ export const HOLDER_COPY = {
   removedMany: 'These passes were removed.',
   endedMany: 'None of these passes can be added.',
   expired: 'This pass has expired.',
+  /** The ended state's title, in the app and on /p. */
+  endedPassTitle: { voided: 'Pass voided', expired: 'Pass expired', removed: 'Pass removed' },
   /** The org took the pass out of Wallet; its own note follows. */
   removedPlain: 'This pass was removed.',
   removed: 'Removed from Wallet. It stays in Expired passes until you delete it.',

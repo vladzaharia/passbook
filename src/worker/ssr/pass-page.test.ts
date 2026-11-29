@@ -234,9 +234,10 @@ describe('/p renders the portal HolderPassView', () => {
     expect(b).not.toContain('wl-sign');
   });
 
-  it('seats the buddy on a voided notice, sad; no badge, and no other ways', () => {
+  it('shows the ended state on a voided pass; no badge, and no other ways', () => {
     const b = body(page({ voided: true, resend: RESEND }));
-    expect(b).toMatch(/<div class="wl-add-seat"><span [^>]*data-scene="tear"/);
+    expect(b).toMatch(/<div class="wl-add-seat"><div role="status"><div data-testid="state-view"/);
+    expect(b).toContain('Pass voided');
     expect(b).not.toContain('data-awb');
     // The ended card's own action is the way back in.
     expect(b).not.toMatch(PORTAL_ROW);
