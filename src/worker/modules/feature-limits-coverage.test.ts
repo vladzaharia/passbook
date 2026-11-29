@@ -8,8 +8,8 @@ const sources = import.meta.glob<string>(['./**/*.ts', '!./**/*.test.ts', '!./**
   import: 'default',
 });
 
-/** `domains` joins when the custom-domain add path exists (MT9); `ai.credits` with the run reservation (AI3). */
-const LATER = new Set(['domains', 'ai.credits']);
+/** `domains` joins when the custom-domain add path exists (MT9). */
+const LATER = new Set(['domains']);
 
 describe('every create limit of the registry is enforced', () => {
   const limits = ENTITLEMENT_KEYS.filter((k) => entitlementDef(k).kind === 'limit');
