@@ -101,6 +101,39 @@ describe('redeeming an approved request', () => {
     expect(await code(res)).toBe('APPROVAL_GRANT_INVALID');
   });
 
+  it('race: two redeems at once spend it exactly once', async () => {
+    const { request, redeem } = await approved();
+    const both = await Promise.all([redeem(), redeem({ idempotencyKey: key() })]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    const scans = await first<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM scans WHERE help_request_id = ?',
+      [request.id],
+    );
+    expect(scans?.n).toBe(1);
+    expect((await helpRow(request.id))?.state).toBe('used');
+  });
+
+  it('race: expiry first refuses; a redeem in time spends it and a later expiry sweep leaves it used', async () => {
+    const { request, redeem } = await approved();
+    expect((await redeem()).status).toBe(200);
+    await run(
+      kit.env.DB,
+      "UPDATE scan_help_requests SET grant_expires_at = ? WHERE id = ? AND state = 'approved'",
+      [kit.clock.now() - 1, request.id],
+    );
+    expect((await helpRow(request.id))?.state).toBe('used');
+    const late = await approved();
+    await run(kit.env.DB, 'UPDATE scan_help_requests SET grant_expires_at = ? WHERE id = ?', [
+      kit.clock.now() - 1,
+      late.request.id,
+    ]);
+    const res = await late.redeem();
+    expect(res.status).toBe(409);
+    expect(await code(res)).toBe('APPROVAL_GRANT_INVALID');
+    expect((await helpRow(late.request.id))?.state).toBe('approved');
+  });
+
   it('the approver signing out does not void it', async () => {
     const { answerer, redeem } = await approved();
     await run(kit.env.DB, 'UPDATE scanners SET staff_id = NULL WHERE id = ?', [answerer.id]);
