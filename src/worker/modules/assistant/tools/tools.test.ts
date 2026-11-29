@@ -1,0 +1,150 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { run } from '../../../platform/db.ts';
+import { SAMPLE, STORE, type ToolKit, toolKit } from './tools-test-kit.ts';
+
+let t: ToolKit;
+beforeAll(async () => {
+  t = await toolKit();
+});
+
+const sample = { op: 'sample-set', sample: SAMPLE };
+const parsed = (content: string) =>
+  JSON.parse(content) as { source?: string; data?: unknown; ok?: boolean };
+
+describe('get_blueprint and get_template', () => {
+  it('returns a blueprint inside a data envelope', async () => {
+    const r = await (await t.start()).use('get_blueprint', { id: STORE });
+    expect(r.isError).toBe(false);
+    expect(parsed(r.content).source).toBeTruthy();
+  });
+
+  it('refuses a template id as a blueprint, and a blueprint id as a template', async () => {
+    const s = await t.start();
+    const made = await t.kit.post(`/${STORE}/use`, { orgId: t.kit.org.id, name: 'Mine' });
+    const { id } = (await made.json()) as { id: string };
+    expect((await s.use('get_blueprint', { id })).isError).toBe(true);
+    expect((await s.use('get_template', { id: STORE })).content).toContain('TEMPLATE_NOT_FOUND');
+  });
+
+  it("reads an own template and answers not found for another org's", async () => {
+    const made = await t.kit.post(`/${STORE}/use`, { orgId: t.kit.org.id, name: 'Own' });
+    const { id } = (await made.json()) as { id: string };
+    const own = await (await t.start()).use('get_template', { id });
+    expect(own.isError).toBe(false);
+    const foreign = await (await t.start({ orgId: t.kit.other.id })).use('get_template', { id });
+    expect(foreign).toMatchObject({ isError: true });
+    expect(foreign.content).toContain('TEMPLATE_NOT_FOUND');
+  });
+
+  it('refuses unknown input keys', async () => {
+    const r = await (await t.start()).use('get_template', { id: 'x', orgId: t.kit.other.id });
+    expect(r).toMatchObject({ isError: true });
+    expect(r.content).toContain('INPUT_INVALID');
+  });
+});
+
+describe('check_draft', () => {
+  it('stores a valid draft on the run', async () => {
+    const s = await t.start();
+    const r = await s.use('check_draft', { base: { blueprintId: STORE }, ops: [sample] });
+    expect(r.isError).toBe(false);
+    expect(parsed(r.content).ok).toBe(true);
+    expect((await t.draftOf(s.scope))?.ops).toEqual([sample]);
+  });
+
+  it('rejects a bad op as an error result and stores nothing', async () => {
+    const s = await t.start();
+    const r = await s.use('check_draft', { base: { blueprintId: STORE }, ops: [{ op: 'nope' }] });
+    expect(r.isError).toBe(true);
+    expect(await t.draftOf(s.scope)).toBeNull();
+  });
+
+  it('rejects an image name that is not on the run or the template', async () => {
+    const s = await t.start();
+    const r = await s.use('check_draft', {
+      base: { blueprintId: STORE },
+      ops: [{ op: 'image', slot: 'logo', asset: { name: 'missing.png' } }],
+    });
+    expect(r.isError).toBe(true);
+    expect(r.content).toMatch(/missing\.png/);
+  });
+
+  it('refuses a style the plan blocks', async () => {
+    await run(
+      t.kit.env.DB,
+      'INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, ?, ?, ?)',
+      [t.kit.org.id, 'templates.stylesBlocked', '["boardingPass"]', t.kit.clock.now()],
+    );
+    const s = await t.start();
+    const r = await s.use('check_draft', {
+      base: { blueprintId: STORE },
+      ops: [{ op: 'style', style: 'boardingPass' }],
+    });
+    expect(r.isError).toBe(true);
+    expect(r.content).toContain('FEATURE_NOT_INCLUDED');
+    expect(await t.draftOf(s.scope)).toBeNull();
+    await run(
+      t.kit.env.DB,
+      "DELETE FROM org_entitlement_overrides WHERE key = 'templates.stylesBlocked'",
+      [],
+    );
+  });
+
+  it("cannot reach another org's template as a base", async () => {
+    const made = await t.kit.post(`/${STORE}/use`, { orgId: t.kit.org.id, name: 'Theirs' });
+    const body = (await made.json()) as { id: string; versions: { version: string }[] };
+    const s = await t.start({ orgId: t.kit.other.id });
+    const r = await s.use('check_draft', {
+      base: { templateId: body.id, version: body.versions[0]?.version ?? '' },
+      ops: [],
+    });
+    expect(r.isError).toBe(true);
+    expect(r.content).toContain('TEMPLATE_NOT_FOUND');
+  });
+});
+
+describe('set_test_input', () => {
+  it('needs a draft first', async () => {
+    const r = await (await t.start()).use('set_test_input', { inputJson: JSON.stringify(SAMPLE) });
+    expect(r).toMatchObject({ isError: true });
+    expect(r.content).toContain('NO_DRAFT');
+  });
+
+  it('validates against the input schema and stores the input', async () => {
+    const s = await t.start({ draft: { base: { blueprintId: STORE }, ops: [sample] } });
+    const bad = await s.use('set_test_input', { inputJson: JSON.stringify({ holder: 'Ada' }) });
+    expect(bad.content).toContain('INPUT_INVALID');
+    const ok = await s.use('set_test_input', { inputJson: JSON.stringify(SAMPLE) });
+    expect(ok.isError).toBe(false);
+    expect((await t.draftOf(s.scope))?.testInput).toEqual(SAMPLE);
+    const notJson = await s.use('set_test_input', { inputJson: '{nope' });
+    expect(notJson.content).toContain('INPUT_JSON');
+  });
+});
+
+describe('finish and the principal', () => {
+  it('finish returns its input and ends the run', async () => {
+    const r = await (await t.start()).use('finish', { outcome: 'created', summary: 'Done.' });
+    expect(r.finish).toEqual({ outcome: 'created', summary: 'Done.' });
+    expect(r.isError).toBe(false);
+  });
+
+  it('a question needs its text', async () => {
+    const r = await (await t.start()).use('finish', { outcome: 'question', summary: 'Hm.' });
+    expect(r.isError).toBe(true);
+  });
+
+  it('an unknown tool is an error result', async () => {
+    expect((await (await t.start()).use('delete_everything', {})).isError).toBe(true);
+  });
+
+  it('refuses a principal demoted mid-run', async () => {
+    const s = await t.start();
+    expect((await s.use('get_blueprint', { id: STORE })).isError).toBe(false);
+    await run(t.kit.env.DB, 'UPDATE org_memberships SET revoked_at = ? WHERE user_id = ?', [
+      t.kit.clock.now(),
+      s.userId,
+    ]);
+    await expect(s.use('get_blueprint', { id: STORE })).rejects.toMatchObject({ status: 403 });
+  });
+});
