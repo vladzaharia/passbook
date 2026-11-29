@@ -320,6 +320,22 @@ type ApiKeysRotateParams struct {
 
 type ApiKeysRotateResult = ApiKeyRotation
 
+type AssistantRetrieveStatusResponse struct {
+	Available bool                                   `json:"available"`
+	Reason    *string                                `json:"reason"`
+	Credits   AssistantRetrieveStatusResponseCredits `json:"credits"`
+	Paused    bool                                   `json:"paused"`
+}
+
+type AssistantRetrieveStatusResponseCredits struct {
+	Used     int64  `json:"used"`
+	Limit    *int64 `json:"limit"`
+	ResetsAt int64  `json:"resetsAt"`
+	TimeZone string `json:"timeZone"`
+}
+
+type AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
+
 type AuditEntriesExportQuery struct {
 	ActorID       *string `json:"actorId,omitempty"`
 	Action        *string `json:"action,omitempty"`

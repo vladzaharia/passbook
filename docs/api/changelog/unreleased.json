@@ -505,6 +505,14 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
+    "key": "GET /api/v1/assistant/status new operation",
+    "class": "additive",
+    "operationId": "assistant.getAssistantStatus",
+    "op": "GET /api/v1/assistant/status",
+    "change": "new operation",
+    "note": "Reports whether the pass assistant is available to the organization, why not, and its monthly credits used, allowance and reset time."
+  },
+  {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
     "class": "additive",
     "operationId": "audit.getAudit",
@@ -2441,6 +2449,14 @@
     "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"ai.credits\" added",
+    "note": "A new entitlement key, ai.credits: the pass assistant credits an organization may use a month."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2504,6 +2520,14 @@
     "op": "GET /api/v1/orgs/{id}/memberships",
     "change": "403 API_KEY_RESTRICTED_ROUTE: template-limited keys refused",
     "note": "Keys limited to templates cannot list members or invitations (403 API_KEY_RESTRICTED_ROUTE), as on every route outside their limit."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"ai.credits\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"ai.credits\" added",
+    "note": "A new entitlement key, ai.credits: the pass assistant credits an organization may use a month."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" removed",
@@ -2993,6 +3017,14 @@
     "op": "GET /api/v1/platform/invitations",
     "change": "new operation",
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"ai.credits\" added",
+    "note": "A new entitlement key, ai.credits: the pass assistant credits an organization may use a month."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
@@ -8698,6 +8730,14 @@
     "op": "PUT /api/v1/platform/entitlement-presets",
     "change": "new operation",
     "note": "Platform admins change a preset; its organizations move 50 per call (repeat with no values to continue)."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"ai.credits\" added",
+    "note": "A new entitlement key, ai.credits: the pass assistant credits an organization may use a month."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",

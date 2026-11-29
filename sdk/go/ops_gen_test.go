@@ -88,6 +88,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"assistant.retrieveStatus", "GET", "/api/v1/assistant/status", false,
+		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"paused":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Assistant.RetrieveStatus(ctx)
+		},
+	},
+	{
 		"auditEntries.list", "GET", "/api/v1/audit", false,
 		"", `{"items":[{"id":0,"at":0,"orgId":"x","actorType":"user","actorId":"x","action":"x","targetType":"x","targetId":"x","requestId":"x"}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
