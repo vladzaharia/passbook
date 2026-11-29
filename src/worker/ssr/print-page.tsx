@@ -8,16 +8,16 @@ import { PAPER_CSS, pageRule } from '../../web/paper/css.ts';
 import { drawPaperCode } from '../../web/paper/drawing.ts';
 import { PaperTicket } from '../../web/paper/ticket.tsx';
 import { BuddyArt } from '../../web/ui/art/buddy-art.tsx';
-import { ART_CSS } from '../../web/ui/art/css.ts';
+import { ART_CSS, STATE_SCENE_CSS } from '../../web/ui/art/css.ts';
 import inspectCss from '../../web/ui/art/scenes/inspect.css?raw';
 import type { PrintAudience, PrintPageModel } from '../modules/prints/page.ts';
 import { hasUndrawable } from '../modules/prints/pdf-coverage.ts';
 import { documentStart, type PageTheme } from './head.ts';
 import { actionHtml, hostedPage } from './hosted.ts';
-import { HOSTED_ART_CSS, stateArtHtml } from './hosted-art.tsx';
 import { iconHtml } from './icon.ts';
 import { OrgBar, OrgMark } from './org-bar.tsx';
 import { brandCss, ORG_SHELL_CSS } from './org-brand-css.ts';
+import { stateArtHtml } from './state-view.tsx';
 import { RIBBON_CSS, TestRibbon } from './test-ribbon.tsx';
 import { escapeHtml, THEME_CSS } from './theme.ts';
 
@@ -49,7 +49,7 @@ ${PAPER_CSS}`;
 /** The org's page: its bar, then the ticket. No PassBook band; the footer line on the sheet is the only mention. */
 const HOLDER_CSS = `${THEME_CSS}${holderCss}
 ${ART_CSS}
-${HOSTED_ART_CSS}
+${STATE_SCENE_CSS}
 ${inspectCss}
 ${PAGE_CSS}
 body{padding:0}

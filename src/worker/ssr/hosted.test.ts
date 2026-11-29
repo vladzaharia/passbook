@@ -13,8 +13,7 @@ import {
 import { contentSecurityPolicy } from '../platform/security-headers.ts';
 import { renderErrorPage } from './error-page.tsx';
 import { HOSTED_CSS, REPLAY_SCRIPT } from './hosted.ts';
-import { HOSTED_ART_CSS } from './hosted-art.tsx';
-import { renderNotFoundPage } from './pass-page.tsx';
+import { STATE_VIEW_CSS } from './state-view.tsx';
 import { THEME_CSS, WORDMARK_CSS } from './theme.ts';
 
 const NONCE = 'n0nce';
@@ -61,7 +60,6 @@ describe('hosted auth pages', () => {
     ['confirm', confirmPage(NONCE, { token: TOKEN, email: 'a@b.co' }), ['ck']],
     ['expired', expiredPage(NONCE), []],
     ['break-glass', breakglassPage(NONCE, {}), ['key', 'kt']],
-    ['rate limit', renderErrorPage({ status: 429, nonce: NONCE }), ['hg']],
   ])('gives %s its own beat on the fanned wallet', (_state, html, parts) => {
     expect(html.match(/data-part="c[123]"/g)).toHaveLength(3);
     expect(html).toContain('data-fan=""');
@@ -71,7 +69,7 @@ describe('hosted auth pages', () => {
   });
 
   it('sizes the scene like /login and wears the kit controls', () => {
-    expect(HOSTED_CSS).toContain(HOSTED_ART_CSS);
+    expect(HOSTED_CSS).toContain(STATE_VIEW_CSS);
     // The controls themselves (16 px fields on touch) are generated: tools/ssr-parity.test.ts.
     expect(HOSTED_CSS.startsWith(THEME_CSS)).toBe(true);
   });
@@ -117,10 +115,6 @@ describe('hosted auth pages', () => {
     ['a missing session', refusal('SESSION_REQUIRED')],
     ['a disabled account', refusal('ACCOUNT_DISABLED')],
     ['a wrong break-glass token', breakglassPage(NONCE, { error: 'Wrong token.' })],
-    ['a dead pass link', renderNotFoundPage(NONCE)],
-    ['a 404', renderErrorPage({ status: 404, nonce: NONCE })],
-    ['a rate limit', renderErrorPage({ status: 429, nonce: NONCE })],
-    ['a server error', renderErrorPage({ status: 500, nonce: NONCE })],
   ])('makes the wallet sad on %s', (_case, html) => {
     expect(mood(html)).toBe('sad');
     expect(html).toContain('data-part="br"');
@@ -255,20 +249,15 @@ describe('hosted auth pages', () => {
     expect(html).toContain('&lt;b&gt;@x.y');
     expect(html).toContain('a&quot;b');
     const msg = renderErrorPage({ status: 500, nonce: NONCE, title: '<x>' });
-    expect(msg).toContain('<h1>&lt;x&gt;</h1>');
+    expect(msg).toMatch(/<h1[^>]*>&lt;x&gt;<\/h1>/);
   });
 });
 
 describe('click to replay the wallet', () => {
-  const pages = [
-    expiredPage(NONCE),
-    noAccessPage(NONCE),
-    renderErrorPage({ status: 404, nonce: NONCE }),
-    renderNotFoundPage(NONCE),
-  ];
+  const pages = [expiredPage(NONCE), noAccessPage(NONCE)];
 
   it('wraps the art in the replay hooks, decorative', () => {
-    for (const html of [expiredPage(NONCE), renderNotFoundPage(NONCE)]) {
+    for (const html of [expiredPage(NONCE)]) {
       expect(html).toMatch(
         /<div class="scene" aria-hidden="true"><span data-replay="" data-scene="hello"><svg data-art="wallet"/,
       );
@@ -277,20 +266,18 @@ describe('click to replay the wallet', () => {
   });
 
   // The app's compositions (state-art.test.tsx), played once on load with no script (F7).
-  it.each([
-    ['a server error', renderErrorPage({ status: 500, nonce: NONCE }), 'plug', 'unplugged'],
-    ['a 404', renderErrorPage({ status: 404, nonce: NONCE }), 'peek', null],
-    ['a refused form post', renderErrorPage({ status: 403, nonce: NONCE }), 'tug', 'lock'],
-    ['no access', noAccessPage(NONCE), 'tug', 'lock'],
-  ])('acts out %s, seated, with its prop', (_case, html, scene, prop) => {
-    expect(html).toMatch(
-      new RegExp(
-        `<div class="scene" aria-hidden="true"><span aria-hidden="true" data-buddy="" data-replay="" data-scene="${scene}"[^>]*data-run="load" class="wl-buddy">`,
-      ),
-    );
-    expect(act(html).prop).toBe(prop);
-    expect(mood(html)).toBe('sad');
-  });
+  it.each([['no access', noAccessPage(NONCE), 'tug', 'lock']])(
+    'acts out %s, seated, with its prop',
+    (_case, html, scene, prop) => {
+      expect(html).toMatch(
+        new RegExp(
+          `<div class="scene" aria-hidden="true"><span aria-hidden="true" data-buddy="" data-replay="" data-scene="${scene}"[^>]*data-run="load" class="wl-buddy">`,
+        ),
+      );
+      expect(act(html).prop).toBe(prop);
+      expect(mood(html)).toBe('sad');
+    },
+  );
 
   it('loads one same-origin deferred script the CSP already allows, nothing inline', () => {
     expect(REPLAY_SCRIPT).toBe('<script src="/buddy-replay.js" defer></script>');
@@ -301,42 +288,6 @@ describe('click to replay the wallet', () => {
       expect(html).not.toMatch(/<script(?![^>]*\ssrc="\/)/);
       expect(html).not.toMatch(/\son[a-z]+="/);
     }
-  });
-});
-
-describe('renderErrorPage', () => {
-  // The SPA's words and weights: not found leads to My passes, an error retries, all outline.
-  it.each([
-    [404, 'Page not found', '', '/', 'Go to My passes', 'lost'],
-    [403, 'You do not have access', '', '/', 'Go to My passes', 'login'],
-    [429, 'Too many requests', 'Try again in a minute.', '', 'Try again', 'login'],
-    [500, 'Something went wrong', '', '', 'Try again', 'login'],
-  ])(
-    'renders %i as a hosted card with one outline action',
-    (status, title, line, href, label, state) => {
-      const html = renderErrorPage({ status, nonce: NONCE });
-      expect(html).toContain('<section class="card"');
-      expect(html).toContain(`<h1>${title}</h1>`);
-      if (line) expect(html).toContain(`<p class="lede">${line}</p>`);
-      else expect(html).not.toContain('class="lede"');
-      expect(html).toContain(`data-art="wallet" data-size="xl" data-state="${state}"`);
-      expect(html.includes('data-part="hg"')).toBe(status === 429);
-      expect(primaries(html)).toBe(0);
-      expect(outline(html)).toEqual([[href, label]]);
-      // 403 carries the Switch account form, which save.js intercepts to clear saved passes.
-      expect(scripts(html)).toEqual(
-        status === 403
-          ? [REPLAY_SCRIPT, '<script src="/p/save.js" defer></script>']
-          : [REPLAY_SCRIPT],
-      );
-    },
-  );
-
-  it('says how long to wait from Retry-After', () => {
-    expect(renderErrorPage({ status: 429, nonce: NONCE })).toContain('Try again in a minute.');
-    expect(renderErrorPage({ status: 429, nonce: NONCE, retryAfter: 600 })).toContain(
-      'Try again in 10 minutes.',
-    );
   });
 });
 

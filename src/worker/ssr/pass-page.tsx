@@ -41,10 +41,11 @@ import tear from '../../web/ui/art/scenes/tear.css?raw';
 import tuck from '../../web/ui/art/scenes/tuck.css?raw';
 import walletStates from '../../web/ui/art/wallet-states.css?raw';
 import { documentStart, type PageTheme } from './head.ts';
-import { actionHtml, hostedPage, type PageAction, REPLAY_SCRIPT } from './hosted.ts';
+import { actionHtml, type PageAction, REPLAY_SCRIPT } from './hosted.ts';
 import { OrgBar, OrgMark } from './org-bar.tsx';
 import { brandCss, ORG_SHELL_CSS } from './org-brand-css.ts';
 import passPageCss from './pass-page.css?raw';
+import { renderStatePage } from './state-view.tsx';
 import { RIBBON_CSS, TestRibbon } from './test-ribbon.tsx';
 import { THEME_CSS } from './theme.ts';
 
@@ -257,13 +258,13 @@ export function renderNotFoundPage(
     drop = false,
   }: { what?: 'pass' | 'bundle'; replay?: boolean; drop?: boolean } = {},
 ): string {
-  return hostedPage({
+  return renderStatePage({
     nonce,
     theme,
+    state: 'not-found',
     title: HOLDER_COPY.deadLinkTitle(what),
-    art: 'expired',
-    lede: escapeHtml(HOLDER_COPY.deadLinkLine),
-    body: actionHtml(DEAD_LINK_ACTION),
+    line: HOLDER_COPY.deadLinkLine,
+    action: actionHtml(DEAD_LINK_ACTION),
     replay,
     // A retired /p link also retires this phone's saved copy of it (DROP_SCRIPT).
     ...(drop ? { after: `<script nonce="${nonce}">${DROP_SCRIPT}</script>` } : {}),
