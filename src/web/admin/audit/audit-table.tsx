@@ -1,4 +1,6 @@
 import { useMemo, useRef } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { BELOW_MD, useMediaQuery } from '@/web/lib/media.ts';
 import { useArrival } from '@/web/lib/motion.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
@@ -8,10 +10,9 @@ import {
   Card,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
   LoadMore,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { ActionButton, AuditRows } from './audit-rows.tsx';
@@ -112,12 +113,12 @@ export function AuditTable({
     [showOrganization, orgName],
   );
 
-  const empty = <EmptyState inline art="log" mood="flat" title="No entries" />;
+  const empty = <StateView size="inline" art="log" mood="flat" title="No entries" />;
   const emptyFiltered = (
-    <EmptyState
+    <StateView
       art="log"
-      inline
-      variant="filtered"
+      size="inline"
+      state="filtered"
       title="No entries match"
       action={
         <Button variant="ghost" onClick={onClear}>
@@ -134,8 +135,13 @@ export function AuditTable({
         actions={log.isPlaceholderData ? <Badge>Updating</Badge> : null}
       />
       {log.isError && rows.length === 0 ? (
-        <ErrorState
-          error={log.error}
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="The log did not load."
+          reference={requestIdOf(log.error)}
           onRetry={() => log.refetch()}
           className="rounded-none border-0 bg-transparent shadow-none"
         />

@@ -1,18 +1,19 @@
 import { AlertTriangle } from 'lucide-react';
 import { DRIFT_KIND } from '@/shared/copy/idp-platform.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { humanizeStatus } from '@/web/lib/status.ts';
 import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   MetaLink,
   RelTime,
   SkeletonRows,
+  StateView,
   useNow,
 } from '@/web/ui/index.ts';
 import { useDrift } from './idp-queries.ts';
@@ -24,12 +25,12 @@ export function IdpDriftCard({ buddy }: { buddy: boolean }) {
   const items = drift.data?.items ?? [];
   if (drift.isSuccess && items.length === 0) {
     return buddy ? (
-      <EmptyState art="pulse" title="No differences" />
+      <StateView art="pulse" title="No differences" />
     ) : (
       <Card>
         <CardHeader title="Differences" />
         <CardBody>
-          <EmptyState inline art="pulse" title="No differences" />
+          <StateView size="inline" art="pulse" title="No differences" />
         </CardBody>
       </Card>
     );
@@ -41,10 +42,13 @@ export function IdpDriftCard({ buddy }: { buddy: boolean }) {
         {drift.isPending ? (
           <SkeletonRows label="Loading differences" />
         ) : drift.isError ? (
-          <ErrorState
-            inline
-            subject="differences"
-            error={drift.error}
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Differences did not load."
+            reference={requestIdOf(drift.error)}
             onRetry={() => drift.refetch()}
           />
         ) : (

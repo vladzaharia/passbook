@@ -157,7 +157,7 @@ describe('my passes', () => {
           ++calls === 1 ? problem(500, 'server_error', 'x') : list(passFixture()),
       },
     });
-    expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument();
+    expect(await screen.findByText('Passes did not load.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { name: 'Gym membership' })).toBeInTheDocument();
   });

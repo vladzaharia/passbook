@@ -1,16 +1,17 @@
-import { Ban, RefreshCw } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { ArrowLeft, Ban, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
+import { backTo, notFoundTitle, STATE_COPY } from '@/shared/copy/states.ts';
 import { revokeKeyConfirm } from '@/web/lib/confirms.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { orgPath, platformPath } from '@/web/lib/scope.ts';
 import {
   Button,
   ConfirmDialog,
-  DetailNotFound,
   detailError,
-  EmptyState,
-  ErrorState,
   SkeletonDetail,
   SkeletonRows,
+  StateView,
   StatusPill,
   toast,
   useNow,
@@ -29,11 +30,31 @@ import type { KeyAccess } from './use-key-access.ts';
 export function KeyDetailView({ access, keyId }: { access: KeyAccess; keyId: string }) {
   if (access.state === 'loading') return <SkeletonRows label="Loading organization access" />;
   if (access.state === 'session-error')
-    return <ErrorState subject="session" error={access.error} onRetry={access.retry} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Session did not load."
+        reference={requestIdOf(access.error)}
+        onRetry={access.retry}
+      />
+    );
   if (access.state === 'org-error')
-    return <ErrorState subject="organization access" error={access.error} onRetry={access.retry} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Organization access did not load."
+        reference={requestIdOf(access.error)}
+        onRetry={access.retry}
+      />
+    );
   if (access.state === 'denied')
-    return <EmptyState heading art="lock" title="You do not have access" />;
+    return <StateView state="no-access" heading art="lock" title="You do not have access" />;
   return (
     <KeyDetail
       key={JSON.stringify([access.principal, access.orgId, keyId])}
@@ -89,7 +110,20 @@ function KeyDetail({
     return (
       <>
         <KeysHeader title="API key" breadcrumbs={crumbs} />
-        <DetailNotFound entity="apiKey" to={listPath} />
+        <StateView
+          state="not-found"
+          art="torn"
+          mood="sad"
+          title={notFoundTitle('API key')}
+          action={
+            <Button asChild variant="outline">
+              <Link to={listPath}>
+                <ArrowLeft aria-hidden />
+                {backTo('API keys')}
+              </Link>
+            </Button>
+          }
+        />
       </>
     );
   const state = keyState(key, now);

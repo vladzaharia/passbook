@@ -1,13 +1,15 @@
 import { Link } from '@tanstack/react-router';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { cn } from '@/web/lib/cn.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import {
   Button,
   Card,
   CardBody,
-  ErrorState,
   ListRow,
   ListRows,
   SkeletonRows,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { formatDateTime } from '../../lib/format.ts';
@@ -52,7 +54,15 @@ export function Health() {
           {status.isPending ? (
             <SkeletonRows rows={2} label="Loading health" />
           ) : status.isError || !status.data ? (
-            <ErrorState inline error={status.error} onRetry={() => status.refetch()} />
+            <StateView
+              size="inline"
+              state="failed"
+              alert
+              title={STATE_COPY.errorTitle}
+              line="Status did not load."
+              reference={requestIdOf(status.error)}
+              onRetry={() => status.refetch()}
+            />
           ) : (
             <div className={cn('flex flex-col gap-4', attention && 'border-t border-border pt-4')}>
               <div className="flex flex-wrap items-start gap-x-4 gap-y-3">

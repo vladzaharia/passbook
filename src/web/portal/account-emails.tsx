@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ACCOUNT_COPY } from '@/shared/copy/account.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { strictEmail } from '@/shared/email.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { removeWithTransition } from '../lib/motion.ts';
 import { sessionQuery, useInvalidateSession } from '../lib/session.ts';
@@ -11,8 +13,8 @@ import {
   CardHeader,
   ConfirmDialog,
   EmailList,
-  ErrorState,
   SkeletonRows,
+  StateView,
   toast,
 } from '../ui/index.ts';
 import {
@@ -141,7 +143,15 @@ export function EmailsSection({
         <div ref={root} className="wl-account-emails">
           {query.isPending ? <SkeletonRows rows={2} /> : null}
           {query.isError ? (
-            <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+            <StateView
+              size="inline"
+              state="failed"
+              alert
+              title={STATE_COPY.errorTitle}
+              line="Emails did not load."
+              reference={requestIdOf(query.error)}
+              onRetry={() => void query.refetch()}
+            />
           ) : null}
           {query.data ? (
             <EmailList

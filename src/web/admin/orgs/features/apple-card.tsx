@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import { PASS_FIX_COPY } from '@/shared/copy/pass-setup-fix.ts';
 import { scanLine } from '@/shared/copy/scan.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { cn } from '@/web/lib/cn.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDay } from '@/web/lib/format.ts';
 import {
   Card,
@@ -12,9 +14,9 @@ import {
   Dialog,
   DialogContent,
   DropdownMenuItem,
-  ErrorState,
   MoreMenu,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
 import { usePassSetup } from '../../brand/api.ts';
 import { CertificatesTable } from '../../wallet-accounts/apple/identity-history.tsx';
@@ -76,7 +78,15 @@ export function PlatformAppleCard({ orgId }: { orgId: string }) {
         {setup.isPending ? (
           <SkeletonRows rows={1} label="Loading Apple ID" />
         ) : !apple ? (
-          <ErrorState inline error={setup.error} onRetry={() => void setup.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Setup did not load."
+            reference={requestIdOf(setup.error)}
+            onRetry={() => void setup.refetch()}
+          />
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <span

@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { type DeveloperFunnel, DeveloperFunnelSchema } from '@/shared/contracts/developer.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { api } from '@/web/lib/api.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount } from '@/web/lib/format.ts';
-import { Card, CardBody, ErrorState, SkeletonRows } from '@/web/ui/index.ts';
+import { Card, CardBody, SkeletonRows, StateView } from '@/web/ui/index.ts';
 
 /** Page view to first pass reads in the unit that fits: seconds, minutes or hours. */
 export function formatSpan(ms: number | null): string {
@@ -47,7 +49,15 @@ export function DeveloperFunnelTile() {
           {funnel.isPending ? (
             <SkeletonRows rows={3} label="Loading developer funnel" />
           ) : funnel.isError || !f ? (
-            <ErrorState inline error={funnel.error} onRetry={() => funnel.refetch()} />
+            <StateView
+              size="inline"
+              state="failed"
+              alert
+              title={STATE_COPY.errorTitle}
+              line="Funnel did not load."
+              reference={requestIdOf(funnel.error)}
+              onRetry={() => funnel.refetch()}
+            />
           ) : (
             <div className="grid gap-x-10 gap-y-5 lg:grid-cols-[minmax(0,1fr)_auto]">
               <ol className="flex flex-col gap-2.5">

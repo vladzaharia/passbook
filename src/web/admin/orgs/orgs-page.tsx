@@ -2,7 +2,9 @@ import { Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { PERSONAL_ORG_COPY } from '@/shared/copy/personal-org.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { useDebouncedCommit } from '@/web/lib/debounce.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDay } from '@/web/lib/format.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
@@ -11,14 +13,12 @@ import {
   Button,
   CountLink,
   DataTable,
-  EmptyState,
   EntityAvatar,
-  ErrorState,
   FilterBar,
-  FilteredEmpty,
   LoadMore,
   PageHeader,
   RowLink,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { CreateOrgDialog } from './create-org-dialog.tsx';
@@ -191,7 +191,15 @@ export function OrgsPage({
         actions={empty ? undefined : create('primary')}
       />
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Organizations did not load."
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
+        />
       ) : (
         <DataTable
           caption="Organizations"
@@ -220,8 +228,19 @@ export function OrgsPage({
               onClear={clear}
             />
           }
-          emptyFiltered={<FilteredEmpty entity="org" onClear={clear} />}
-          empty={<EmptyState art="building" title="No organizations" action={create('primary')} />}
+          emptyFiltered={
+            <StateView
+              state="filtered"
+              art="building"
+              title="No organizations match"
+              action={
+                <Button variant="ghost" onClick={clear}>
+                  Clear filters
+                </Button>
+              }
+            />
+          }
+          empty={<StateView art="building" title="No organizations" action={create('primary')} />}
           footer={
             <LoadMore query={list} shown={rows.length} noun={['organization', 'organizations']} />
           }

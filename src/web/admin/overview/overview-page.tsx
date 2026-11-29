@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { MetricsOverviewSchema } from '@/shared/contracts/metrics.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { api } from '@/web/lib/api.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useArrival } from '@/web/lib/motion.ts';
@@ -13,11 +15,11 @@ import {
   Card,
   CardBody,
   Combobox,
-  ErrorState,
   Label,
   PageHeader,
   Select,
   Skeleton,
+  StateView,
   useDelayed,
 } from '@/web/ui/index.ts';
 import { useOrgPages } from '../orgs/org-pages.ts';
@@ -125,8 +127,8 @@ function GovernanceSummary({
     <section aria-label="Platform directories" className="grid gap-2 md:grid-cols-3 md:gap-3">
       {cards.map((card) => (
         <Card key={card.to}>
-          <CardBody className="flex h-full items-center gap-3 md:flex-col md:items-start md:gap-2">
-            <h2 className="min-w-0 flex-1 text-sm font-semibold text-fg-strong md:flex-none">
+          <CardBody className="flex h-full flex-wrap items-center gap-x-3 gap-y-1 md:flex-col md:flex-nowrap md:items-start md:gap-2">
+            <h2 className="min-w-32 flex-1 text-sm font-semibold text-fg-strong md:flex-none">
               {card.title}
             </h2>
             <CountText count={card.count} loading={loading} />
@@ -249,7 +251,15 @@ export function OverviewPage({
         {metrics.isPending ? (
           <MetricsSkeleton />
         ) : metrics.isError || !data ? (
-          <ErrorState error={metrics.error} onRetry={() => metrics.refetch()} />
+          <StateView
+            size="panel"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Metrics did not load."
+            reference={requestIdOf(metrics.error)}
+            onRetry={() => metrics.refetch()}
+          />
         ) : (
           <>
             {metrics.isPlaceholderData ? (

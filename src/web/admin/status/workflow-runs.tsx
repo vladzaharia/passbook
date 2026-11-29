@@ -1,14 +1,15 @@
 import type { z } from 'zod';
 import type { WorkflowRunSchema } from '@/shared/contracts/status.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import {
   Card,
   CardBody,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
   RowLink,
   SkeletonRows,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { formatDateTime } from '../../lib/format.ts';
@@ -43,7 +44,15 @@ export function WorkflowRuns({ orgName }: { orgName: (id: string | null) => stri
         </CardBody>
       ) : runs.isError ? (
         <CardBody>
-          <ErrorState inline error={runs.error} onRetry={() => runs.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Runs did not load."
+            reference={requestIdOf(runs.error)}
+            onRetry={() => runs.refetch()}
+          />
         </CardBody>
       ) : (
         <DataTable
@@ -52,7 +61,7 @@ export function WorkflowRuns({ orgName }: { orgName: (id: string | null) => stri
           className="[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4"
           data={runs.data.items}
           getRowId={(r) => r.instanceId}
-          empty={<EmptyState inline art="runs" title="No workflow runs" />}
+          empty={<StateView size="inline" art="runs" title="No workflow runs" />}
           columns={[
             {
               header: 'Workflow',

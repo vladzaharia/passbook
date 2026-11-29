@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CALL_PHASE } from '@/shared/copy/idp-platform.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { humanizeStatus } from '@/web/lib/status.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
@@ -8,10 +10,9 @@ import {
   Card,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
   LoadMore,
   Select,
+  StateView,
 } from '@/web/ui/index.ts';
 import { useCalls } from './idp-queries.ts';
 
@@ -110,10 +111,13 @@ export function IdpCallsCard() {
       {open ? (
         calls.isError && rows.length === 0 ? (
           <div className="p-4">
-            <ErrorState
-              inline
-              subject="calls"
-              error={calls.error}
+            <StateView
+              size="inline"
+              state="failed"
+              alert
+              title={STATE_COPY.errorTitle}
+              line="Calls did not load."
+              reference={requestIdOf(calls.error)}
               onRetry={() => calls.refetch()}
             />
           </div>
@@ -126,7 +130,7 @@ export function IdpCallsCard() {
             data={rows}
             getRowId={(c) => String(c.id)}
             columns={COLUMNS}
-            empty={<EmptyState inline art="log" title="No calls" />}
+            empty={<StateView size="inline" art="log" title="No calls" />}
             footer={<LoadMore query={calls} shown={rows.length} noun={['call', 'calls']} />}
           />
         )

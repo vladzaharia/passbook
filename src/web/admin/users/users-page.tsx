@@ -2,22 +2,23 @@ import { UserPlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { UserSummarySchema } from '@/shared/contracts/users.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { useDebouncedCommit } from '@/web/lib/debounce.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDateTime } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   Button,
   DataTable,
-  EmptyState,
   EntityAvatar,
-  ErrorState,
   FilterBar,
   LoadMore,
   MetaLink,
   PageHeader,
   RowLink,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { personLabel } from '../../lib/format.ts';
@@ -151,7 +152,15 @@ export function UsersPage({
       />
       {connected ? <PlatformInviteWizard open={inviting} onOpenChange={setInviting} /> : null}
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Users did not load."
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
+        />
       ) : (
         <DataTable
           caption="Users"
@@ -185,9 +194,9 @@ export function UsersPage({
             />
           }
           emptyFiltered={
-            <EmptyState art={ENTITY.user.art} variant="filtered" title="No users match" />
+            <StateView art={ENTITY.user.art} state="filtered" title="No users match" />
           }
-          empty={<EmptyState art="people" title="No users yet" />}
+          empty={<StateView art="people" title="No users yet" />}
           footer={<LoadMore query={list} shown={rows.length} noun={['user', 'users']} />}
           columns={COLUMNS}
         />

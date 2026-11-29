@@ -3,6 +3,8 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import type { MyPassListSchema } from '../../shared/contracts/me.ts';
 import { MY_PASSES_BUNDLE_PATH, MY_PASSES_BUNDLE_SIZE } from '../../shared/contracts/me.ts';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
@@ -16,10 +18,10 @@ import {
   type BuddyScene,
   Button,
   EmptyState,
-  ErrorState,
   LoadMore,
   PageHeader,
   Skeleton,
+  StateView,
   type WalletMood,
 } from '../ui/index.ts';
 import { myPassesQuery } from './api.ts';
@@ -173,7 +175,17 @@ export function MyPassesPage({ selectedId }: { selectedId?: string }) {
       </div>
     );
   } else if (query.isError) {
-    body = <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+    body = (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Passes did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => void query.refetch()}
+      />
+    );
   } else if (passes.length === 0) {
     body = (
       <EmptyState
