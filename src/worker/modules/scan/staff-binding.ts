@@ -31,6 +31,8 @@ export async function boundStaff(
   ctx: ServiceContext,
   scanner: ScannerRow,
   staff: ScanStaffRow | null,
+  /** False for a poll: reading is not activity, so it must not push the idle lock back. */
+  touch = true,
 ): Promise<BoundStaff | null> {
   if (!scanner.staffId) return null;
   const now = ctx.clock.now();
@@ -46,7 +48,7 @@ export async function boundStaff(
     await unbindStaff(ctx, scanner);
     return null;
   }
-  if ((scanner.staffSeenAt ?? 0) <= now - STAFF_TOUCH_EVERY_MS)
+  if (touch && (scanner.staffSeenAt ?? 0) <= now - STAFF_TOUCH_EVERY_MS)
     await touchStaff(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
   return {
     id: staff.id,

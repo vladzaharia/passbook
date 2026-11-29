@@ -1,4 +1,5 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
+import type { MiddlewareHandler } from 'hono';
 import { z } from 'zod';
 import {
   ScanHelpCancelSchema,
@@ -25,9 +26,13 @@ const IdParam = z.object({ id: z.string().min(1).max(64) });
 
 /** Requests and approvals between devices. Kiosks may raise and cancel; only Staff devices answer. */
 export function registerScanHelpRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
-  const guard = requireScanActor({ capability: 'passes:operate', staffOptional: true, help: true });
-  scanRoutes.use('/help', guard);
-  scanRoutes.use('/help/*', guard);
+  const opts = { capability: 'passes:operate', staffOptional: true, help: true } as const;
+  const guard = requireScanActor(opts);
+  const readGuard = requireScanActor({ ...opts, keepIdle: true });
+  const pick: MiddlewareHandler<AppBindings> = (c, next) =>
+    (c.req.method === 'GET' ? readGuard : guard)(c, next);
+  scanRoutes.use('/help', pick);
+  scanRoutes.use('/help/*', pick);
 
   register(
     scanRoutes,

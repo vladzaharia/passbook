@@ -1,11 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import {
   body,
   code,
   kit,
   makeHelpSession,
   type Req,
+  raise,
   raised,
   setupActionFixture,
 } from './help-raise-test-fixtures.ts';
@@ -46,5 +47,30 @@ describe('who reads help requests', () => {
     expect(await code(await get(bare.headers, `/help/${other.id}`))).toBe('STAFF_NOT_BOUND');
     expect(await code(await get(bare.headers, '/help'))).toBe('STAFF_NOT_BOUND');
     expect((await get(bare.headers, '/help?mine=1')).status).toBe(200);
+  });
+});
+
+describe('polling and the idle lock', () => {
+  it('a help read does not push the idle lock back, a write does', async () => {
+    const s = await makeHelpSession({ staffRole: 'desk' });
+    const mine = await raised(s.first.headers);
+    const seen = async () =>
+      (
+        await first<{ staff_seen_at: number }>(
+          kit.env.DB,
+          'SELECT staff_seen_at FROM scanners WHERE id = ?',
+          [s.first.id],
+        )
+      )?.staff_seen_at;
+    const stamp = kit.clock.now() - 5 * 60_000;
+    await run(kit.env.DB, 'UPDATE scanners SET staff_seen_at = ? WHERE id = ?', [
+      stamp,
+      s.first.id,
+    ]);
+    expect((await get(s.first.headers, `/help/${mine.id}`)).status).toBe(200);
+    expect((await get(s.first.headers, '/help?mine=1')).status).toBe(200);
+    expect(await seen()).toBe(stamp);
+    await raise(s.first.headers);
+    expect(await seen()).toBeGreaterThan(stamp);
   });
 });
