@@ -54,6 +54,7 @@ export async function getLoopRun(
 /** Phase, a short plain detail and the model's latest interim sentence. Only an open run is written. */
 export async function writePhase(
   db: D1Database,
+  orgId: string,
   runId: string,
   phase: Phase,
   detail: string | null,
@@ -64,8 +65,8 @@ export async function writePhase(
   await run(
     db,
     `UPDATE ai_runs SET phase = ?, phase_detail = ?${withInterim ? ', interim_text = ?' : ''}, updated_at = ?
-     WHERE id = ? AND status IN ${OPEN}`,
-    [phase, detail, ...(withInterim ? [interim] : []), now, runId],
+     WHERE org_id = ? AND id = ? AND status IN ${OPEN}`,
+    [phase, detail, ...(withInterim ? [interim] : []), now, orgId, runId],
   );
 }
 
@@ -161,9 +162,15 @@ export async function orgName(db: D1Database, orgId: string): Promise<string | n
   return row?.name ?? null;
 }
 
-export async function keyScopes(db: D1Database, keyId: string): Promise<string[] | null> {
-  const row = await first<{ scopes: string }>(db, 'SELECT scopes FROM api_keys WHERE id = ?', [
-    keyId,
-  ]);
+export async function keyScopes(
+  db: D1Database,
+  orgId: string,
+  keyId: string,
+): Promise<string[] | null> {
+  const row = await first<{ scopes: string }>(
+    db,
+    'SELECT scopes FROM api_keys WHERE org_id = ? AND id = ?',
+    [orgId, keyId],
+  );
   return row ? (JSON.parse(row.scopes) as string[]) : null;
 }

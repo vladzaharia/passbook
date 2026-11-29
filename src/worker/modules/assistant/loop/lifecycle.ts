@@ -27,7 +27,7 @@ export async function runContext(
   if (!(await principalLive(ctx, p.orgId, p.runId, run)))
     return { next: 'end', end: { outcome: 'failed', stopReason: 'principal' } };
   await startRun(ctx.env.DB, p.orgId, p.runId, ctx.clock.now());
-  await recordPhase(ctx, p.runId, 'reading');
+  await recordPhase(ctx, p.orgId, p.runId, 'reading');
   return { next: 'go', orgContext: await buildOrgContext(ctx, p.orgId, run) };
 }
 
@@ -49,7 +49,7 @@ export async function runApply(
     return { next: 'end', end: { outcome: 'failed', stopReason: 'principal' } };
   const scope = await scopeOf(ctx, p.orgId, p.runId, run);
   if (!scope) return { next: 'end', end: { outcome: 'failed', stopReason: 'principal' } };
-  await recordPhase(ctx, p.runId, 'making');
+  await recordPhase(ctx, p.orgId, p.runId, 'making');
   try {
     await (deps.apply ?? applyCreate)(ctx, scope);
     return { next: 'end', end: ending };
@@ -69,7 +69,13 @@ export async function runSettle(
   p: AssistantRunParams,
   ending: End,
 ): Promise<void> {
-  await recordPhase(ctx, p.runId, 'ready', ending.interim ? { interim: ending.interim } : {});
+  await recordPhase(
+    ctx,
+    p.orgId,
+    p.runId,
+    'ready',
+    ending.interim ? { interim: ending.interim } : {},
+  );
   await settleRun(ctx, {
     orgId: p.orgId,
     runId: p.runId,

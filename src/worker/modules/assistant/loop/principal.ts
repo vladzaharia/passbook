@@ -52,7 +52,7 @@ export async function scopeOf(
   const db = ctx.env.DB;
   let auth: SessionAuth | ApiKeyAuth | null = null;
   if (principal.kind === 'api_key') {
-    const scopes = await keyScopes(db, principal.keyId);
+    const scopes = await keyScopes(db, orgId, principal.keyId);
     if (scopes)
       auth = {
         kind: 'api_key',

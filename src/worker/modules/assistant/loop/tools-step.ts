@@ -66,7 +66,7 @@ export async function runTools(
   }> = [];
   let finish: FinishInput | undefined;
   for (const use of uses) {
-    if (use.name === 'check_draft') await recordPhase(ctx, p.runId, 'checking');
+    if (use.name === 'check_draft') await recordPhase(ctx, p.orgId, p.runId, 'checking');
     const result = await runner(use);
     results.push({
       type: 'tool_result',
@@ -75,7 +75,7 @@ export async function runTools(
       is_error: result.isError,
     });
     if (use.name === 'get_blueprint' || use.name === 'get_template')
-      await recordPhase(ctx, p.runId, 'choosing', { detail: slugOf(use) });
+      await recordPhase(ctx, p.orgId, p.runId, 'choosing', { detail: slugOf(use) });
     if (result.finish && !result.isError) {
       finish = result.finish;
       break;

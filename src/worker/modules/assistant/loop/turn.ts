@@ -69,10 +69,10 @@ async function resolve(
       return { next: 'continue' };
     }
     case 'question':
-      await recordPhase(ctx, p.runId, 'drafting', { interim: text });
+      await recordPhase(ctx, p.orgId, p.runId, 'drafting', { interim: text });
       return end({ outcome: 'question', stopReason: 'end_turn' });
     case 'tools':
-      if (text) await recordPhase(ctx, p.runId, 'drafting', { interim: text });
+      if (text) await recordPhase(ctx, p.orgId, p.runId, 'drafting', { interim: text });
       return { next: 'tools' };
   }
 }
@@ -140,7 +140,7 @@ export async function runTurn(
       interim: OUT_OF_CREDITS,
     });
 
-  await recordPhase(ctx, p.runId, 'drafting');
+  await recordPhase(ctx, p.orgId, p.runId, 'drafting');
   const client = createModelClient(ctx.env, {
     log: ctx.log,
     ...(deps.sleep ? { sleep: deps.sleep } : {}),
