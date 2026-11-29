@@ -51,7 +51,7 @@ const capabilities = (width: number): ScanDeviceCapabilities => ({
   camera: 'available',
   keyboard: true,
   nativeBarcode: false,
-  surfaces: ['phone', 'operator', 'customer'],
+  surfaces: ['phone', 'operator'],
   preferred: width >= 900 ? 'operator' : 'phone',
 });
 interface Fixture {
