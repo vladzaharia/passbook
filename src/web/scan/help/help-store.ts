@@ -78,7 +78,21 @@ export function createHelpStore(d: HelpDeps) {
     },
   });
 
+  /** Terminal entries the screens have been handed; they go on the next change. */
+  const shown = new Set<string>();
+  const prune = () => {
+    for (const [id, r] of byId) {
+      if (redeemer.holds(id)) continue;
+      if ((isTerminal(r) && shown.has(id)) || r.expiresAt <= d.now()) {
+        byId.delete(id);
+        mine.delete(id);
+        shown.delete(id);
+        rung.delete(id);
+      }
+    }
+  };
   const emit = () => {
+    prune();
     snapshot = null;
     for (const l of listeners) l();
   };
@@ -166,6 +180,7 @@ export function createHelpStore(d: HelpDeps) {
           .sort((a, b) => b.raisedAt - a.raisedAt),
         lastResponders,
       };
+      for (const r of snapshot.mine) if (isTerminal(r)) shown.add(r.id);
       return snapshot;
     },
     subscribe(listener: () => void) {
