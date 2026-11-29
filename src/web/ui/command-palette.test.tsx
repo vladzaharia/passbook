@@ -164,12 +164,20 @@ describe('palette markup export', () => {
     expect(screen.getByRole('option').className).toBe(PALETTE_CLASS.item);
   });
 
-  it('has its classes in the search island sheet', () => {
+  it('renders the exported list class', () => {
+    render(<Palette groups={[{ heading: 'Docs', items: [item('Guide')] }]} />);
+    expect(screen.getByRole('listbox').className).toContain(PALETTE_CLASS.list);
+  });
+
+  it('has every exported class in the search island sheet', () => {
     const css = readFileSync(
       resolve(import.meta.dirname, '../../generated/search-kit.css'),
       'utf8',
     );
-    expect(css).toContain('.min-h-9');
-    expect(css).toContain('pointer-coarse\\:min-h-11');
+    const escape = (token: string) => token.replace(/[^\w-]/g, (ch) => `\\${ch}`);
+    const missing = Object.values(PALETTE_CLASS)
+      .flatMap((value) => value.split(/\s+/))
+      .filter((token) => !css.includes(`.${escape(token)}`));
+    expect(missing).toEqual([]);
   });
 });

@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
+import { useMediaQuery } from '../../lib/media.ts';
 import { DoneView } from '../done-view.tsx';
 import { Form } from '../form.tsx';
 import { DIALOG_ACTIONS } from '../overlay.tsx';
+import { WizardStage } from '../wizard-stage.tsx';
 import { useFinishBeat } from './use-finish-beat.ts';
-import { WizardActions } from './wizard-actions.tsx';
+import { WizardActions, type WizardBarAction } from './wizard-actions.tsx';
 import type { ResultSpec } from './wizard-result.tsx';
 import { WizardResultTitle } from './wizard-result.tsx';
 import { WizardReview, type WizardReviewSection } from './wizard-review.tsx';
@@ -32,6 +34,12 @@ export interface WizardPageProps<Id extends string> {
   review?: WizardFrameReview<Id>;
   /** What the finish handed back: the frame becomes a DoneView md under the result's title. */
   result?: ResultSpec | undefined;
+  /** Live preview or summary: a stage right of the steps at 1024 and up, hidden below. */
+  aside?: ReactNode;
+  asideLabel?: string;
+  asideQuiet?: boolean;
+  /** The page's own actions beside Back and Next; on a phone they and Cancel share a menu. */
+  barMenu?: readonly WizardBarAction[] | undefined;
   /** Cancel only navigates away; the page guards unsaved input. */
   onCancel: () => void;
   children: ReactNode;
@@ -51,16 +59,31 @@ export function WizardFrame<Id extends string>({
   notice,
   review,
   result,
+  aside,
+  asideLabel = 'Preview',
+  asideQuiet,
+  barMenu,
   onCancel,
   children,
 }: WizardPageProps<Id>) {
   const beat = useFinishBeat(result);
+  const staged = useMediaQuery('(min-width: 1024px)') && Boolean(aside);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const showing = Boolean(beat.result);
+  // The form is gone: focus would fall to the body, so the result's title takes it.
+  useEffect(() => {
+    if (showing) heading.current?.focus({ preventScroll: true });
+  }, [showing]);
   const working = Boolean(busy) || wizard.finishing || beat.holding;
   if (beat.result) {
     const r = beat.result;
     return (
       <div className="mx-auto flex w-full max-w-lg min-w-0 flex-col gap-5">
-        <h1 className="text-center text-xl font-semibold text-fg-strong">
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="text-center text-xl font-semibold text-fg-strong outline-none"
+        >
           <WizardResultTitle title={r.title} icon={r.icon} />
         </h1>
         <DoneView title={r.title} line={r.line} onDone={r.onDone} showTitle={false}>
@@ -82,7 +105,10 @@ export function WizardFrame<Id extends string>({
       children
     );
   return (
-    <div className="flex min-w-0 flex-col gap-5">
+    <div
+      data-staged={staged || undefined}
+      className={`flex min-w-0 flex-col gap-5${staged ? ' wl-wizard' : ''}`}
+    >
       <h1 className="text-xl font-semibold text-fg-strong">{title}</h1>
       <div className="@container">
         <div className="flex flex-col gap-5 @[43.5rem]:flex-row @[43.5rem]:gap-8">
@@ -103,9 +129,15 @@ export function WizardFrame<Id extends string>({
           {...(finishTone ? { finishTone } : {})}
           busy={working}
           keepCancel
+          menu={barMenu}
           onCancel={onCancel}
         />
       </div>
+      {staged ? (
+        <WizardStage label={asideLabel} quiet={asideQuiet}>
+          {aside}
+        </WizardStage>
+      ) : null}
     </div>
   );
 }
