@@ -148,9 +148,9 @@ export const SCAN_REASON_VARIANTS = {
 /** In/out lines that replace a reason's default when the place is a zone or the state is known. */
 export const SCAN_OCCUPANCY_COPY: Record<string, ScanLine> = {
   zoneFull: { headline: '{zone} full', sub: '{in} of {capacity} in.' },
-  eventStillIn: { headline: 'Already checked in', sub: 'Since {time} · {scanner}. Check ID.' },
+  eventStillIn: { headline: 'Already in', sub: 'Since {time} · {scanner}. Check ID.' },
   stillInRecent: { headline: 'Already in', sub: '{ago} · {scanner}. Check ID.' },
-  eventNotIn: { headline: 'Not checked in', sub: 'Check them in instead?' },
+  eventNotIn: { headline: 'Not in', sub: 'Check them in instead?' },
   parentNotIn: { headline: 'Not tapped in', sub: 'Tap in at {zone} first.' },
   alreadyOut: { headline: 'Already out', sub: '{ago} · {scanner}' },
 };
@@ -169,8 +169,8 @@ export const SCAN_COPY = {
   readers: SCAN_READER_COPY,
   verdict: {
     checkedIn: 'Checked in',
-    /** The word of an `already_done` headline: a check-in is `checked in`, any other action `done`. */
-    already: { checkIn: 'checked in', other: 'done' },
+    /** The word of an `already_done` headline: a check-in is `in`, any other action `done`. */
+    already: { checkIn: 'in', other: 'done' },
     checkedOut: 'Checked out',
     noExitSub: 'This pass only allows entry.',
     noReentrySub: 'One entry only. Check ID.',

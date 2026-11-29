@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import type { ScanCard } from '../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
@@ -14,6 +14,7 @@ import { ScanStoreContext } from './machine/use-scan-machine.ts';
 import { OperatorPanel } from './operator/operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
+import { CheckingCard } from './result/checking-card.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import type { Tint } from './result/verdict-ring.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
@@ -38,6 +39,8 @@ function useStaticStore(recent: Recent[], at: number) {
 export interface ScanPreviewScreenProps {
   /** None: the door is ready for the next code. */
   outcome: ScanOutcome | null;
+  /** The read is out and the verdict is not back: the card slot shows Checking… */
+  checking?: boolean;
   /** The camera layer; a plain stage when absent. */
   camera?: ReactNode;
   /** The way the scanner reads, for the dock button and the state line. */
@@ -65,8 +68,6 @@ export interface ScanPreviewScreenProps {
   menu?: ReactNode;
   /** A tap on the tint outside the card. */
   onTint?: () => void;
-  /** The card's own buttons (Let in, Turn away, Dismiss, Try again): the Console feed row. */
-  onVerdictAction?: ComponentProps<typeof VerdictCard>['onVerdictAction'];
   /** The verdict wash and ring; none when absent. */
   tint?: Tint;
   /** The clock "12 min ago" reads from; now when absent. */
@@ -137,6 +138,7 @@ function OperatorSidebar({
  */
 export function ScanPreviewScreen({
   outcome,
+  checking = false,
   camera,
   direction,
   surface = 'phone',
@@ -155,7 +157,6 @@ export function ScanPreviewScreen({
   tint = 'none',
   menu,
   onTint,
-  onVerdictAction,
   clock,
   approval,
   onLookup,
@@ -214,7 +215,9 @@ export function ScanPreviewScreen({
           />
         }
         card={
-          outcome ? (
+          checking ? (
+            <CheckingCard />
+          ) : outcome ? (
             <VerdictCard
               outcome={outcome}
               phase={phase}
@@ -223,7 +226,6 @@ export function ScanPreviewScreen({
               addPhoto={addPhoto}
               density={density}
               approvedBy={approvedBy}
-              {...(onVerdictAction ? { onVerdictAction } : {})}
               {...(clock ? { clock } : {})}
             />
           ) : null

@@ -4,7 +4,6 @@ import type { ScanCard } from '../../../shared/contracts/scan.ts';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
-import { SCAN_VERDICT_COPY } from '../../../shared/copy/scan-verdict.ts';
 import { Button } from '../../ui/button.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { TagFlag } from '../assign/tag-flag.tsx';
@@ -15,14 +14,11 @@ import { ApprovalSheet } from './approval-sheet.tsx';
 import { GlanceTail } from './glance-tail.tsx';
 import { GroupChip } from './group-chip.tsx';
 import { IdentityRow } from './identity-row.tsx';
-import { liveOf, toneOf } from './tone.ts';
 import { useScrollCue } from './use-scroll-cue.ts';
 import { ValuePicker } from './value-picker.tsx';
-import { type VerdictActionId, verdictActions } from './verdict-actions.ts';
 import { VerdictHead } from './verdict-head.tsx';
 import { verdictView } from './verdict-view.ts';
 import './result.css';
-import './verdict-actions.css';
 import './identity.css';
 import './motion.css';
 import './result-glance.css';
@@ -43,15 +39,9 @@ export function VerdictCard({
   density = 'full',
   approvedBy,
   size = 'stage',
-  checking = false,
-  onVerdictAction,
 }: {
   /** `inline` is a feed row; `stage` fills the staff stage. */
   size?: 'inline' | 'stage';
-  /** The read is out and the verdict is not back. */
-  checking?: boolean;
-  /** A tap on `Let in`, `Ask a manager`, `Turn away`, `Dismiss` or `Try again`; the buttons show only when set. */
-  onVerdictAction?: (id: VerdictActionId) => void;
   /** `glance` is the handheld's card: verdict, who, one fact. The rest is in the pass sheet. */
   density?: 'full' | 'glance';
   /** Set when this device may add photos: the desk card offers it for a pass with none. */
@@ -129,15 +119,9 @@ export function VerdictCard({
       data-milestone={o.milestone || undefined}
       data-testid="scan-result"
       data-size={size}
-      data-live={liveOf(toneOf(o.kind))}
-      aria-busy={checking || undefined}
       aria-labelledby="scan-result-heading"
     >
-      {checking ? (
-        <h1 className="scan-ready-heading" id="scan-result-heading" tabIndex={-1}>
-          {SCAN_VERDICT_COPY.checking}
-        </h1>
-      ) : !ready ? (
+      {!ready ? (
         <VerdictHead
           kind={shown}
           layout={layout}
@@ -266,20 +250,6 @@ export function VerdictCard({
               </Button>
             )
           ) : null}
-        </div>
-      ) : null}
-      {onVerdictAction && !checking ? (
-        <div className="scan-verdict-actions">
-          {verdictActions(o).map((a) => (
-            <Button
-              key={a.id}
-              data-testid={`scan-verdict-${a.id}`}
-              variant={a.id === 'letIn' || a.id === 'tryAgain' ? 'primary' : 'outline'}
-              onClick={() => onVerdictAction(a.id)}
-            >
-              {a.label}
-            </Button>
-          ))}
         </div>
       ) : null}
       {glance && (o.card || o.scanId) ? (

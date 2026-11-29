@@ -204,13 +204,13 @@ function ScanResultVisual({
   return (
     <ScanPreviewScreen
       outcome={outcome}
+      checking={params.get('kind') === 'checking'}
       surface={surface === 'operator' ? 'operator' : 'phone'}
       phase={phase}
       density={handheld ? 'glance' : 'full'}
       recent={recentRows(!params.has('kind') || params.has('more'))}
       clock={FIXTURE_NOW}
       tint={params.has('tint') ? TINT[outcome.kind] : 'none'}
-      {...(surface === 'operator' ? { onVerdictAction: () => undefined } : {})}
       look={lookFromUrl(params)}
       chips={<CountChip count={312} capacity={500} />}
       menu={<MenuTrigger />}

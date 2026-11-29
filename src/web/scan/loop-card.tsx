@@ -6,6 +6,7 @@ import type { ScanOutcome } from './machine/types.ts';
 import type { useScanMachine } from './machine/use-scan-machine.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { canAddPhoto } from './result/add-photo.tsx';
+import { CheckingCard } from './result/checking-card.tsx';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import { BootCard } from './ui/boot-card.tsx';
@@ -69,6 +70,7 @@ export function loopCard({
         tagRead={'input' in l && Boolean(l.input.tag)}
       />
     );
+  if (l.s === 'checking') return <CheckingCard />;
   if (l.s === 'paused')
     return (
       <BootCard title="Paused">

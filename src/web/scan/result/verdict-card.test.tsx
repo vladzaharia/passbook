@@ -8,6 +8,7 @@ import {
 } from '../../../shared/contracts/scan-reasons.ts';
 import { full, grant, heldIn, heldOut } from '../machine/access-fixtures.test-support.ts';
 import { fixtureCard, fixtureDisplay, fixtureOutcome } from '../machine/fixtures.test-support.ts';
+import { CheckingCard } from './checking-card.tsx';
 import { VerdictCard } from './verdict-card.tsx';
 
 describe('a refused counter', () => {
@@ -147,67 +148,100 @@ describe('a refusal changes nothing', () => {
   });
 });
 
+const CHECK_IN = { id: 'check_in', label: 'Check in', kind: 'check_in' } as const;
+const SYSTEM_REASONS = [
+  'network',
+  'timeout',
+  'unconfirmed',
+  'still_unconfirmed',
+  'server',
+  'rate_limited',
+  'forbidden',
+] as const;
+
 describe('the verdict card, every reason', () => {
-  const ids = (o: ReturnType<typeof fixtureOutcome>) => {
-    const { unmount } = render(<VerdictCard outcome={o} onVerdictAction={vi.fn()} />);
-    const found = screen
-      .queryAllByTestId(/^scan-verdict-(letIn|askManager|turnAway|dismiss|tryAgain)$/)
-      .map((b) => b.dataset.testid?.replace('scan-verdict-', ''));
-    const kind = screen.getByTestId('scan-verdict').dataset.kind;
-    const heading = screen.getByRole('heading').textContent ?? '';
+  const read = (o: ReturnType<typeof fixtureOutcome>) => {
+    const { unmount } = render(<VerdictCard outcome={o} />);
+    const band = screen.getByTestId('scan-verdict');
+    const out = {
+      kind: band.dataset.kind,
+      text: band.textContent ?? '',
+      heading: screen.getByRole('heading').textContent ?? '',
+      buttons: screen.queryAllByRole('button').map((b) => b.textContent),
+    };
     unmount();
-    return { found, kind, heading };
+    return out;
   };
-  it.each(SCAN_HEADS_UP_REASONS)(
-    'held %s is amber, never Checked in, and acts from the flags',
-    (reason) => {
-      const plain = ids(fixtureOutcome('heads_up', reason, { overridable: false }));
-      expect(plain.kind).toBe('heads_up');
-      expect(plain.heading).not.toBe('');
-      expect(plain.heading).not.toMatch(/checked in/i);
-      expect(plain.found).toEqual(
-        reason === 'needs_approval' ? ['turnAway', 'askManager'] : ['turnAway'],
-      );
-      if (reason !== 'needs_approval') {
-        expect(ids(fixtureOutcome('heads_up', reason, { overridable: true })).found).toEqual([
-          'turnAway',
-          'letIn',
-        ]);
-      }
-    },
-  );
-  it.each(SCAN_REFUSED_REASONS)('refused %s stays red; Let in only when overridable', (reason) => {
-    const plain = ids(fixtureOutcome('refused', reason, { overridable: false }));
-    expect(plain.kind).toBe('refused');
-    expect(plain.heading).not.toBe('');
-    expect(plain.found).toEqual(['dismiss']);
-    const over = ids(fixtureOutcome('refused', reason, { overridable: true }));
-    expect(over.kind).toBe('refused');
-    expect(over.found).toEqual(['dismiss', 'letIn']);
+  it.each(SCAN_HEADS_UP_REASONS)('held %s is amber and never says checked in', (reason) => {
+    for (const overridable of [false, true]) {
+      const r = read(fixtureOutcome('heads_up', reason, { overridable, action: CHECK_IN }));
+      expect(r.kind).toBe('heads_up');
+      expect(r.heading).not.toBe('');
+      expect(r.text).not.toMatch(/checked in/i);
+    }
   });
-  it('offers Try again on system only, nothing on ok, and no buttons without a handler', () => {
-    expect(ids(fixtureOutcome('system', 'server')).found).toEqual(['tryAgain']);
-    expect(ids(fixtureOutcome('ok')).found).toEqual([]);
-    render(<VerdictCard outcome={fixtureOutcome('refused', 'expired')} />);
-    expect(screen.queryByTestId('scan-verdict-dismiss')).toBeNull();
+  it('already_done on a check-in reads Already in', () => {
+    const r = read(fixtureOutcome('heads_up', 'already_done', { action: CHECK_IN }));
+    expect(r.heading).toBe('Already in');
   });
-  it('says Checking… while the verdict is out, and is assertive only for held and refused', () => {
-    const { rerender } = render(<VerdictCard outcome={fixtureOutcome('ok')} checking />);
-    expect(screen.getByRole('heading')).toHaveTextContent('Checking…');
-    rerender(<VerdictCard outcome={fixtureOutcome('refused', 'expired')} />);
-    expect(screen.getByTestId('scan-result').dataset.live).toBe('assertive');
-    rerender(<VerdictCard outcome={fixtureOutcome('system', 'server')} />);
-    expect(screen.getByTestId('scan-result').dataset.live).toBe('polite');
+  it('needs_approval, overridable or not, is amber with no Let in on the card', () => {
+    for (const overridable of [false, true]) {
+      const r = read(fixtureOutcome('heads_up', 'needs_approval', { overridable }));
+      expect(r.kind).toBe('heads_up');
+      expect(r.buttons).not.toContain('Let in');
+    }
   });
-  it('fires the chosen action', () => {
-    const onVerdictAction = vi.fn();
+  it.each(SCAN_REFUSED_REASONS)('refused %s stays red', (reason) => {
+    for (const overridable of [false, true]) {
+      const r = read(fixtureOutcome('refused', reason, { overridable }));
+      expect(r.kind).toBe('refused');
+      expect(r.heading).not.toBe('');
+    }
+  });
+  it.each(SYSTEM_REASONS)('system %s is slate with a headline', (reason) => {
+    const r = read(fixtureOutcome('system', reason));
+    expect(r.kind).toBe('system');
+    expect(r.heading).not.toBe('');
+  });
+  it('renders none of the dock verbs: the dock owns them', () => {
+    const verbs = /^(Let in|Turn away|Dismiss|Try again|Ask a manager|Done)$/;
+    for (const o of [
+      fixtureOutcome('heads_up', 'cooldown', { overridable: true, action: CHECK_IN }),
+      fixtureOutcome('refused', 'expired', { overridable: true }),
+      fixtureOutcome('system', 'server'),
+    ])
+      expect(read(o).buttons.filter((b) => verbs.test(b ?? ''))).toEqual([]);
+  });
+  it('keeps one Manager PIN button for needs_approval, with no Ask a manager beside it', () => {
+    const desk = {
+      picker: null,
+      onAmount: vi.fn(),
+      onValue: vi.fn(),
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+      managers: [{ id: 'm1', name: 'Mia' }],
+      approvals: 'managers' as const,
+      onApprove: vi.fn(),
+    };
     render(
       <VerdictCard
-        outcome={fixtureOutcome('refused', 'expired', { overridable: true })}
-        onVerdictAction={onVerdictAction}
+        outcome={fixtureOutcome('heads_up', 'needs_approval', { approvals: true })}
+        desk={desk}
       />,
     );
-    screen.getByTestId('scan-verdict-letIn').click();
-    expect(onVerdictAction).toHaveBeenCalledWith('letIn');
+    expect(screen.getAllByTestId('scan-manager-pin')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Ask a manager' })).toBeNull();
+  });
+});
+
+describe('the checking card', () => {
+  it('says Checking… with a neutral band and glyph, and is busy', () => {
+    render(<CheckingCard />);
+    const band = screen.getByTestId('scan-verdict');
+    expect(band.dataset.phase).toBe('checking');
+    expect(band.dataset.kind).toBe('checking');
+    expect(band.querySelector('svg')).not.toBeNull();
+    expect(screen.getByRole('heading')).toHaveTextContent('Checking…');
+    expect(screen.getByTestId('scan-result')).toHaveAttribute('aria-busy', 'true');
   });
 });
