@@ -125,6 +125,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
     group: 'Integrations',
     rows: [
       { key: 'api.keys', label: 'API keys', kind: 'limit' },
+      { key: 'api.ipAllow', label: 'IP allow list', kind: 'flag' },
       { key: 'webhooks', label: 'Webhooks', kind: 'flag' },
       { key: 'webhooks.endpoints', label: 'Webhook endpoints', kind: 'limit' },
       { key: 'connections', label: 'Connections', kind: 'limit' },
@@ -136,11 +137,20 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
     rows: [
       { key: 'members', label: 'Members', kind: 'limit' },
       { key: 'members.developers', label: 'Developers', kind: 'limit' },
+      { key: 'roles.advanced', label: 'Advanced roles', kind: 'flag' },
     ],
   },
   {
     group: 'Identity',
     rows: [{ key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' }],
+  },
+  {
+    group: 'Data',
+    rows: [
+      { key: 'audit.retentionDays', label: 'Audit log history (days)', kind: 'limit' },
+      { key: 'audit.export', label: 'Audit log export', kind: 'flag' },
+      { key: 'reports.full', label: 'Full reports', kind: 'flag' },
+    ],
   },
   { group: 'Branding', rows: [{ key: 'brand.mark', label: 'PassBook footer', kind: 'footer' }] },
 ];
@@ -153,6 +163,8 @@ export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   domains: 'not built',
   'identity.own': 'not enforced',
   'scanning.rules': 'a level per rule, shown in Scanning',
+  'scanning.selfCheckIn': 'not built',
+  'scanning.kioskWalkIn': 'not built',
 };
 
 export const CONNECTORS_ALL = 'All';

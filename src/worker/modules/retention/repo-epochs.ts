@@ -15,14 +15,24 @@ export interface EpochWindow {
   days: number;
 }
 
+/**
+ * A key's stored range: integers clamp to `floor..ceiling`. `null` (no limit) stores `ceiling`, or, with
+ * `forever`, that sentinel in every org (an org's rows are then never purged).
+ */
 export interface EpochBounds {
   floor: number;
   ceiling: number;
+  forever?: number;
 }
 
-/** An entitled value as stored days: clamped to the floor, `null` (no limit) to the ceiling. */
-export const clampEpochDays = (days: number | null, { floor, ceiling }: EpochBounds): number =>
-  Math.max(floor, Math.min(days ?? ceiling, ceiling));
+/** An entitled value as stored days: clamped to the floor, `null` (no limit) to the ceiling or `forever`. */
+export const clampEpochDays = (
+  days: number | null,
+  { floor, ceiling, forever }: EpochBounds,
+): number =>
+  days === null && forever !== undefined
+    ? forever
+    : Math.max(floor, Math.min(days ?? ceiling, ceiling));
 
 /** What a row kept before epochs: the org's own setting (`ownKey`, a stored integer), else `defaultDays`. */
 export interface EpochSeed {
@@ -44,19 +54,24 @@ export function syncEpochsStmts(
   now: number,
   seed?: EpochSeed,
 ): D1PreparedStatement[] {
+  const nullDays = bounds.forever ?? bounds.ceiling;
+  const nullOpens =
+    bounds.forever === undefined
+      ? `CASE WHEN EXISTS (SELECT 1 FROM retention_epochs x WHERE x.org_id = v.org_id AND x.key = v.key) THEN ${nullDays} END`
+      : String(nullDays);
   const days = `CASE json_type(v.value)
     WHEN 'integer' THEN MAX(${bounds.floor}, MIN(CAST(v.value AS INTEGER), ${bounds.ceiling}))
-    WHEN 'null' THEN CASE WHEN EXISTS (SELECT 1 FROM retention_epochs x WHERE x.org_id = v.org_id AND x.key = v.key)
-      THEN ${bounds.ceiling} END
+    WHEN 'null' THEN ${nullOpens}
     END`;
   const latest = `(SELECT e.days FROM retention_epochs e WHERE e.org_id = v.org_id AND e.key = v.key
     ORDER BY e.from_ms DESC LIMIT 1)`;
   const own = seed ? [seed.ownKey] : [];
   const first = seed
-    ? `MIN(${bounds.ceiling}, MAX(COALESCE((SELECT CAST(t.value AS INTEGER) FROM settings t
+    ? `CASE WHEN json_type(v.value) = 'null' AND ${bounds.forever ?? 'NULL'} IS NOT NULL THEN ${nullDays}
+        ELSE MIN(${bounds.ceiling}, MAX(COALESCE((SELECT CAST(t.value AS INTEGER) FROM settings t
         WHERE t.scope = 'org:' || v.org_id AND t.key = ? AND json_type(t.value) = 'integer'), ${seed.defaultDays}),
         CASE json_type(v.value) WHEN 'integer' THEN MAX(${bounds.floor}, MIN(CAST(v.value AS INTEGER), ${bounds.ceiling}))
-        WHEN 'null' THEN ${bounds.ceiling} END))`
+        WHEN 'null' THEN ${bounds.ceiling} END)) END`
     : days;
   const from = (value: string, binds: string[], sql: string, at: number) =>
     stmt(

@@ -286,7 +286,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.scanner.settings.appearance: field removed",
-    "note": ""
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.scanner.settings.monitorAudience: field removed",
@@ -294,7 +294,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.scanner.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -334,7 +334,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field removed",
@@ -342,7 +342,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -430,7 +430,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.nfcReaderStatus: field removed",
@@ -438,7 +438,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.overrides.appearance: field removed",
@@ -446,7 +446,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.overrides.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.overrides.monitorAudience: field removed",
@@ -454,7 +454,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.ownership: field added",
@@ -478,7 +478,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.monitorAudience: field removed",
@@ -486,7 +486,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
@@ -526,7 +526,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.session.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.monitorAudience: field removed",
@@ -534,7 +534,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.session.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"console\" added",
@@ -2673,6 +2673,14 @@
     "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" added",
+    "note": "200.items[].key: enum value \"api.ipAllow\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2680,6 +2688,22 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" added",
+    "note": "Plan feature: audit log export."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" added",
+    "note": "Days audit entries are kept: a plan limit, 365 to 1095."
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
@@ -2770,6 +2794,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" added",
+    "note": "Plan feature: full activity reports."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" added",
+    "note": "200.items[].key: enum value \"roles.advanced\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2802,12 +2842,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "note": "200.items[].key: enum value \"scanning.kioskWalkIn\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "note": "200.items[].key: enum value \"scanning.selfCheckIn\" added; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
@@ -2866,6 +2922,14 @@
     "note": "Keys limited to templates cannot list members or invitations (403 API_KEY_RESTRICTED_ROUTE), as on every route outside their limit."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"api.ipAllow\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"api.ipAllow\" added",
+    "note": "200.limits[].key: enum value \"api.ipAllow\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -2873,6 +2937,22 @@
     "change": "200.limits[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"audit.export\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"audit.export\" added",
+    "note": "Plan feature: audit log export."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"audit.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"audit.retentionDays\" added",
+    "note": "Days audit entries are kept: a plan limit, 365 to 1095."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"bundles\" added",
@@ -2947,6 +3027,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"reports.full\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"reports.full\" added",
+    "note": "Plan feature: full activity reports."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"roles.advanced\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"roles.advanced\" added",
+    "note": "200.limits[].key: enum value \"roles.advanced\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -2979,12 +3075,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.kioskWalkIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.kioskWalkIn\" added",
+    "note": "200.limits[].key: enum value \"scanning.kioskWalkIn\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.selfCheckIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.selfCheckIn\" added",
+    "note": "200.limits[].key: enum value \"scanning.selfCheckIn\" added; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.staff\" added",
@@ -3483,6 +3595,14 @@
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" added",
+    "note": "200.items[].key: enum value \"api.ipAllow\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
@@ -3490,6 +3610,22 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" added",
+    "note": "Plan feature: audit log export."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" added",
+    "note": "Days audit entries are kept: a plan limit, 365 to 1095."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
@@ -3580,6 +3716,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" added",
+    "note": "Plan feature: full activity reports."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" added",
+    "note": "200.items[].key: enum value \"roles.advanced\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
@@ -3612,12 +3764,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "note": "200.items[].key: enum value \"scanning.kioskWalkIn\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "note": "200.items[].key: enum value \"scanning.selfCheckIn\" added; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
@@ -3729,7 +3897,7 @@
     "operationId": "scanners.getScanSetups",
     "op": "GET /api/v1/scan-setups",
     "change": "200.items[].settings.appearance: field removed",
-    "note": ""
+    "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan-setups 200.items[].settings.monitorAudience: field removed",
@@ -3737,7 +3905,7 @@
     "operationId": "scanners.getScanSetups",
     "op": "GET /api/v1/scan-setups",
     "change": "200.items[].settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.items[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan-setups 200.items[].staff.name, items[].adminUser.name: now nullable",
@@ -3761,7 +3929,7 @@
     "operationId": "scanners.getScanSetupsById",
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.settings.monitorAudience: field removed",
@@ -3769,7 +3937,7 @@
     "operationId": "scanners.getScanSetupsById",
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
@@ -3889,7 +4057,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.scanner.settings.appearance: field removed",
-    "note": ""
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.scanner.settings.monitorAudience: field removed",
@@ -3897,7 +4065,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.scanner.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.staff.pinResetRequired: field added",
@@ -3937,7 +4105,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.nfcReader: field removed",
@@ -3945,7 +4113,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -4033,7 +4201,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.nfcReaderStatus: field removed",
@@ -4041,7 +4209,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.overrides.appearance: field removed",
@@ -4049,7 +4217,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.overrides.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.overrides.monitorAudience: field removed",
@@ -4057,7 +4225,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.ownership: field added",
@@ -4081,7 +4249,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.settings.monitorAudience: field removed",
@@ -4089,7 +4257,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.signInCeiling: field added",
@@ -4129,7 +4297,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.session.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.session.settings.monitorAudience: field removed",
@@ -4137,7 +4305,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.session.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/visitors operation removed",
@@ -4161,7 +4329,7 @@
     "operationId": "scanners.getScanners",
     "op": "GET /api/v1/scanners",
     "change": "200.items[].settings.appearance: field removed",
-    "note": ""
+    "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanners 200.items[].settings.monitorAudience: field removed",
@@ -4169,7 +4337,7 @@
     "operationId": "scanners.getScanners",
     "op": "GET /api/v1/scanners",
     "change": "200.items[].settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.items[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanners 200.items[].staff.name: now nullable",
@@ -4193,7 +4361,7 @@
     "operationId": "scanners.getScannersById",
     "op": "GET /api/v1/scanners/{id}",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanners/{id} 200.settings.monitorAudience: field removed",
@@ -4201,7 +4369,7 @@
     "operationId": "scanners.getScannersById",
     "op": "GET /api/v1/scanners/{id}",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanners/{id} 200.staff.name: now nullable",
@@ -4225,7 +4393,7 @@
     "operationId": "scanners.getScanningSessions",
     "op": "GET /api/v1/scanning-sessions",
     "change": "200.items[].settings.appearance: field removed",
-    "note": ""
+    "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions 200.items[].settings.monitorAudience: field removed",
@@ -4233,7 +4401,7 @@
     "operationId": "scanners.getScanningSessions",
     "op": "GET /api/v1/scanning-sessions",
     "change": "200.items[].settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.items[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
@@ -4265,7 +4433,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field removed",
@@ -4273,7 +4441,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.devices[].capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.preferred: enum value \"customer\" removed",
@@ -4361,7 +4529,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].nfcReader: field removed",
-    "note": ""
+    "note": "200.devices[].nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].nfcReaderStatus: field removed",
@@ -4369,7 +4537,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.devices[].nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.appearance: field removed",
@@ -4377,7 +4545,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].overrides.appearance: field removed",
-    "note": ""
+    "note": "200.devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.follows: field added",
@@ -4393,7 +4561,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].ownership: field added",
@@ -4417,7 +4585,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].settings.appearance: field removed",
-    "note": ""
+    "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.monitorAudience: field removed",
@@ -4425,7 +4593,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.devices[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
@@ -4465,7 +4633,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.settings.monitorAudience: field removed",
@@ -4473,7 +4641,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scans/{id} 200.late: field added",
@@ -5776,7 +5944,7 @@
     "operationId": "scanners.patchScanSetupsById",
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} 200.settings.monitorAudience: field removed",
@@ -5784,7 +5952,7 @@
     "operationId": "scanners.patchScanSetupsById",
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
@@ -5800,7 +5968,7 @@
     "operationId": "scanners.patchScanSetupsById",
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "body.settings.appearance: input field removed",
-    "note": ""
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} body.settings.monitorAudience: input field removed",
@@ -5808,7 +5976,7 @@
     "operationId": "scanners.patchScanSetupsById",
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "body.settings.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scan-staff/{id} 200.pinLockedToday: field added",
@@ -5856,7 +6024,7 @@
     "operationId": "scanners.patchScannersById",
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanners/{id} 200.settings.monitorAudience: field removed",
@@ -5864,7 +6032,7 @@
     "operationId": "scanners.patchScannersById",
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanners/{id} 200.staff.name: now nullable",
@@ -5888,7 +6056,7 @@
     "operationId": "scanners.patchScannersById",
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "body.settings.appearance: input field removed",
-    "note": ""
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanners/{id} body.settings.monitorAudience: input field removed",
@@ -5896,7 +6064,7 @@
     "operationId": "scanners.patchScannersById",
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "body.settings.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
@@ -5928,7 +6096,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field removed",
@@ -5936,7 +6104,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.devices[].capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.preferred: enum value \"customer\" removed",
@@ -6024,7 +6192,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].nfcReader: field removed",
-    "note": ""
+    "note": "200.devices[].nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].nfcReaderStatus: field removed",
@@ -6032,7 +6200,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.devices[].nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.appearance: field removed",
@@ -6040,7 +6208,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].overrides.appearance: field removed",
-    "note": ""
+    "note": "200.devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.follows: field added",
@@ -6056,7 +6224,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].ownership: field added",
@@ -6080,7 +6248,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].settings.appearance: field removed",
-    "note": ""
+    "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.monitorAudience: field removed",
@@ -6088,7 +6256,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.devices[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
@@ -6128,7 +6296,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.monitorAudience: field removed",
@@ -6136,7 +6304,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
@@ -6160,7 +6328,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "body.settings.appearance: input field removed",
-    "note": ""
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.monitorAudience: input field removed",
@@ -6168,7 +6336,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "body.settings.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.alerts: field added",
@@ -6200,7 +6368,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.nfcReader: field removed",
@@ -6208,7 +6376,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.preferred: enum value \"customer\" removed",
@@ -6296,7 +6464,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.nfcReader: field removed",
-    "note": ""
+    "note": "200.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.nfcReaderStatus: field removed",
@@ -6304,7 +6472,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.appearance: field removed",
@@ -6312,7 +6480,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.overrides.appearance: field removed",
-    "note": ""
+    "note": "200.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.follows: field added",
@@ -6328,7 +6496,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.ownership: field added",
@@ -6352,7 +6520,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.monitorAudience: field removed",
@@ -6360,7 +6528,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.signInCeiling: field added",
@@ -6416,7 +6584,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.overrides.appearance: input field removed",
-    "note": ""
+    "note": "body.overrides.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.follows: optional input field added",
@@ -6432,7 +6600,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.overrides.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.overrides.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.ownership: optional input field added",
@@ -9081,7 +9249,7 @@
     "operationId": "scanners.postScanSetups",
     "op": "POST /api/v1/scan-setups",
     "change": "201.settings.appearance: field removed",
-    "note": ""
+    "note": "201.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan-setups 201.settings.monitorAudience: field removed",
@@ -9089,7 +9257,7 @@
     "operationId": "scanners.postScanSetups",
     "op": "POST /api/v1/scan-setups",
     "change": "201.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "201.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan-setups body.settings.appearance: input field removed",
@@ -9097,7 +9265,7 @@
     "operationId": "scanners.postScanSetups",
     "op": "POST /api/v1/scan-setups",
     "change": "body.settings.appearance: input field removed",
-    "note": ""
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan-setups body.settings.monitorAudience: input field removed",
@@ -9105,7 +9273,7 @@
     "operationId": "scanners.postScanSetups",
     "op": "POST /api/v1/scan-setups",
     "change": "body.settings.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan-staff 201.pin: now nullable",
@@ -9225,7 +9393,7 @@
     "operationId": "scan.postScanActions",
     "op": "POST /api/v1/scan/actions",
     "change": "body.input|2.tag.source: enum value \"keyboard\" removed",
-    "note": ""
+    "note": "body.input|2.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/actions body.input|2.tag.source: enum value \"reader\" removed",
@@ -9233,7 +9401,7 @@
     "operationId": "scan.postScanActions",
     "op": "POST /api/v1/scan/actions",
     "change": "body.input|2.tag.source: enum value \"reader\" removed",
-    "note": ""
+    "note": "body.input|2.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/batch 200.items[].outcome.exitAllowed: field added",
@@ -9281,7 +9449,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.capabilities.nfcReader: field removed",
@@ -9289,7 +9457,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.capabilities.preferred: enum value \"customer\" removed",
@@ -9377,7 +9545,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.nfcReader: field removed",
-    "note": ""
+    "note": "200.device.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.nfcReaderStatus: field removed",
@@ -9385,7 +9553,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.overrides.appearance: field removed",
@@ -9393,7 +9561,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.overrides.appearance: field removed",
-    "note": ""
+    "note": "200.device.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.overrides.monitorAudience: field removed",
@@ -9401,7 +9569,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.ownership: field added",
@@ -9425,7 +9593,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.settings.appearance: field removed",
-    "note": ""
+    "note": "200.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.settings.monitorAudience: field removed",
@@ -9433,7 +9601,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.signInCeiling: field added",
@@ -9473,7 +9641,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.session.settings.appearance: field removed",
-    "note": ""
+    "note": "200.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.session.settings.monitorAudience: field removed",
@@ -9481,7 +9649,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.session.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device body.capabilities.draftFailures: optional input field added",
@@ -9505,7 +9673,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "body.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "body.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device body.capabilities.nfcReader: input field removed",
@@ -9513,7 +9681,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "body.capabilities.nfcReader: input field removed",
-    "note": ""
+    "note": "body.capabilities.nfcReader: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device body.capabilities.preferred: enum value \"customer\" removed",
@@ -9593,7 +9761,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.scanner.settings.appearance: field removed",
-    "note": ""
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.scanner.settings.monitorAudience: field removed",
@@ -9601,7 +9769,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.scanner.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.staff.pinResetRequired: field added",
@@ -9641,7 +9809,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.nfcReader: field removed",
@@ -9649,7 +9817,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -9737,7 +9905,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.nfcReaderStatus: field removed",
@@ -9745,7 +9913,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.appearance: field removed",
@@ -9753,7 +9921,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.overrides.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.monitorAudience: field removed",
@@ -9761,7 +9929,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.ownership: field added",
@@ -9785,7 +9953,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.settings.monitorAudience: field removed",
@@ -9793,7 +9961,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.signInCeiling: field added",
@@ -9833,7 +10001,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.session.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.session.settings.monitorAudience: field removed",
@@ -9841,7 +10009,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.session.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair/preview 200.sessionName: field added",
@@ -9881,7 +10049,7 @@
     "operationId": "scan.postScanResolve",
     "op": "POST /api/v1/scan/resolve",
     "change": "body.input|2.tag.source: enum value \"keyboard\" removed",
-    "note": ""
+    "note": "body.input|2.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/resolve body.input|2.tag.source: enum value \"reader\" removed",
@@ -9889,7 +10057,7 @@
     "operationId": "scan.postScanResolve",
     "op": "POST /api/v1/scan/resolve",
     "change": "body.input|2.tag.source: enum value \"reader\" removed",
-    "note": ""
+    "note": "body.input|2.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.scanner.deviceRole: enum value \"kiosk\" added",
@@ -9905,7 +10073,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.scanner.settings.appearance: field removed",
-    "note": ""
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.scanner.settings.monitorAudience: field removed",
@@ -9913,7 +10081,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.scanner.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.staff.pinResetRequired: field added",
@@ -9953,7 +10121,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.nfcReader: field removed",
@@ -9961,7 +10129,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -10049,7 +10217,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.nfcReaderStatus: field removed",
@@ -10057,7 +10225,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.overrides.appearance: field removed",
@@ -10065,7 +10233,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.overrides.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.overrides.monitorAudience: field removed",
@@ -10073,7 +10241,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.ownership: field added",
@@ -10097,7 +10265,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.settings.monitorAudience: field removed",
@@ -10105,7 +10273,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.signInCeiling: field added",
@@ -10145,7 +10313,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.session.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.session.settings.monitorAudience: field removed",
@@ -10153,7 +10321,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.session.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/scans/{scanId}/undo 200.exitAllowed: field added",
@@ -10217,7 +10385,7 @@
     "operationId": "scan.postScanSignOut",
     "op": "POST /api/v1/scan/sign-out",
     "change": "body.read.source: enum value \"keyboard\" removed",
-    "note": ""
+    "note": "body.read.source: enum value \"keyboard\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"reader\" removed",
@@ -10225,7 +10393,7 @@
     "operationId": "scan.postScanSignOut",
     "op": "POST /api/v1/scan/sign-out",
     "change": "body.read.source: enum value \"reader\" removed",
-    "note": ""
+    "note": "body.read.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/sign-out keys: accepted at a Desk terminal",
@@ -10249,7 +10417,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.scanner.settings.appearance: field removed",
-    "note": ""
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.scanner.settings.monitorAudience: field removed",
@@ -10257,7 +10425,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.scanner.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -10297,7 +10465,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field removed",
@@ -10305,7 +10473,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -10393,7 +10561,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.nfcReader: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.nfcReaderStatus: field removed",
@@ -10401,7 +10569,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.overrides.appearance: field removed",
@@ -10409,7 +10577,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.overrides.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.overrides.monitorAudience: field removed",
@@ -10417,7 +10585,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.ownership: field added",
@@ -10441,7 +10609,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.settings.monitorAudience: field removed",
@@ -10449,7 +10617,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
@@ -10489,7 +10657,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.session.settings.appearance: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.session.settings.monitorAudience: field removed",
@@ -10497,7 +10665,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.session.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.deviceRole: enum value \"kiosk\" added",
@@ -10513,7 +10681,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.appearance: field removed",
-    "note": ""
+    "note": "200.session.scanner.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.monitorAudience: field removed",
@@ -10521,7 +10689,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.session.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.alerts: field added",
@@ -10545,7 +10713,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.session.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.nfcReader: field removed",
@@ -10553,7 +10721,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.session.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -10641,7 +10809,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.nfcReader: field removed",
-    "note": ""
+    "note": "200.session.workspace.device.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.nfcReaderStatus: field removed",
@@ -10649,7 +10817,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.session.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.overrides.appearance: field removed",
@@ -10657,7 +10825,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.overrides.appearance: field removed",
-    "note": ""
+    "note": "200.session.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.overrides.monitorAudience: field removed",
@@ -10665,7 +10833,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.session.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.ownership: field added",
@@ -10689,7 +10857,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.settings.appearance: field removed",
-    "note": ""
+    "note": "200.session.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.monitorAudience: field removed",
@@ -10697,7 +10865,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.session.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.signInCeiling: field added",
@@ -10737,7 +10905,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.session.settings.appearance: field removed",
-    "note": ""
+    "note": "200.session.workspace.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.monitorAudience: field removed",
@@ -10745,7 +10913,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.session.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.session.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin new operation",
@@ -10761,7 +10929,7 @@
     "operationId": "scan.postScanTagEnrollmentsByIdComplete",
     "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
     "change": "body.tag.source: enum value \"keyboard\" removed",
-    "note": ""
+    "note": "body.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.source: enum value \"reader\" removed",
@@ -10769,7 +10937,7 @@
     "operationId": "scan.postScanTagEnrollmentsByIdComplete",
     "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
     "change": "body.tag.source: enum value \"reader\" removed",
-    "note": ""
+    "note": "body.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/tags/bind 200.opensDefault: field added",
@@ -10793,7 +10961,7 @@
     "operationId": "scan.postScanTagsBind",
     "op": "POST /api/v1/scan/tags/bind",
     "change": "body.tag.source: enum value \"keyboard\" removed",
-    "note": ""
+    "note": "body.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/tags/bind body.tag.source: enum value \"reader\" removed",
@@ -10801,7 +10969,7 @@
     "operationId": "scan.postScanTagsBind",
     "op": "POST /api/v1/scan/tags/bind",
     "change": "body.tag.source: enum value \"reader\" removed",
-    "note": ""
+    "note": "body.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/tags/bindings/{bindingId}/undo TAG_HOLDER_CHANGED: new code",
@@ -10817,7 +10985,7 @@
     "operationId": "scan.postScanTagsInspect",
     "op": "POST /api/v1/scan/tags/inspect",
     "change": "body.tag.source: enum value \"keyboard\" removed",
-    "note": ""
+    "note": "body.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/tags/inspect body.tag.source: enum value \"reader\" removed",
@@ -10825,7 +10993,7 @@
     "operationId": "scan.postScanTagsInspect",
     "op": "POST /api/v1/scan/tags/inspect",
     "change": "body.tag.source: enum value \"reader\" removed",
-    "note": ""
+    "note": "body.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners 200.staff.name: now nullable",
@@ -10849,7 +11017,7 @@
     "operationId": "scanners.postScanners",
     "op": "POST /api/v1/scanners",
     "change": "201.settings.appearance: field removed",
-    "note": ""
+    "note": "201.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners 201.settings.monitorAudience: field removed",
@@ -10857,7 +11025,7 @@
     "operationId": "scanners.postScanners",
     "op": "POST /api/v1/scanners",
     "change": "201.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "201.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
@@ -10873,7 +11041,7 @@
     "operationId": "scanners.postScanners",
     "op": "POST /api/v1/scanners",
     "change": "body.settings.appearance: input field removed",
-    "note": ""
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners body.settings.monitorAudience: input field removed",
@@ -10881,7 +11049,7 @@
     "operationId": "scanners.postScanners",
     "op": "POST /api/v1/scanners",
     "change": "body.settings.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners callable by scanning:admin and scanning:write keys",
@@ -10905,7 +11073,7 @@
     "operationId": "scanners.postScannersByIdMode",
     "op": "POST /api/v1/scanners/{id}/mode",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/mode 200.settings.monitorAudience: field removed",
@@ -10913,7 +11081,7 @@
     "operationId": "scanners.postScannersByIdMode",
     "op": "POST /api/v1/scanners/{id}/mode",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/mode 200.staff.name: now nullable",
@@ -10937,7 +11105,7 @@
     "operationId": "scanners.postScannersByIdPairHere",
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.monitorAudience: field removed",
@@ -10945,7 +11113,7 @@
     "operationId": "scanners.postScannersByIdPairHere",
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.staff.name: now nullable",
@@ -10985,7 +11153,7 @@
     "operationId": "scanners.postScannersByIdRevoke",
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.settings.monitorAudience: field removed",
@@ -10993,7 +11161,7 @@
     "operationId": "scanners.postScannersByIdRevoke",
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.staff.name: now nullable",
@@ -11057,7 +11225,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "201.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.nfcReader: field removed",
@@ -11065,7 +11233,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "201.devices[].capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.preferred: enum value \"customer\" removed",
@@ -11153,7 +11321,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].nfcReader: field removed",
-    "note": ""
+    "note": "201.devices[].nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].nfcReaderStatus: field removed",
@@ -11161,7 +11329,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].nfcReaderStatus: field removed",
-    "note": ""
+    "note": "201.devices[].nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.appearance: field removed",
@@ -11169,7 +11337,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].overrides.appearance: field removed",
-    "note": ""
+    "note": "201.devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.follows: field added",
@@ -11185,7 +11353,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "201.devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].ownership: field added",
@@ -11209,7 +11377,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].settings.appearance: field removed",
-    "note": ""
+    "note": "201.devices[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].settings.monitorAudience: field removed",
@@ -11217,7 +11385,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].settings.monitorAudience: field removed",
-    "note": ""
+    "note": "201.devices[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].signInCeiling: field added",
@@ -11257,7 +11425,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.settings.appearance: field removed",
-    "note": ""
+    "note": "201.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.settings.monitorAudience: field removed",
@@ -11265,7 +11433,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "201.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
@@ -11281,7 +11449,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "body.settings.appearance: input field removed",
-    "note": ""
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions body.settings.monitorAudience: input field removed",
@@ -11289,7 +11457,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "body.settings.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.alerts: field added",
@@ -11321,7 +11489,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "201.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.nfcReader: field removed",
@@ -11329,7 +11497,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "201.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.preferred: enum value \"customer\" removed",
@@ -11417,7 +11585,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.nfcReader: field removed",
-    "note": ""
+    "note": "201.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.nfcReaderStatus: field removed",
@@ -11425,7 +11593,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.nfcReaderStatus: field removed",
-    "note": ""
+    "note": "201.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.appearance: field removed",
@@ -11433,7 +11601,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.overrides.appearance: field removed",
-    "note": ""
+    "note": "201.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.follows: field added",
@@ -11449,7 +11617,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "201.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.ownership: field added",
@@ -11473,7 +11641,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.settings.appearance: field removed",
-    "note": ""
+    "note": "201.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.monitorAudience: field removed",
@@ -11481,7 +11649,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "201.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.signInCeiling: field added",
@@ -11545,7 +11713,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "body.overrides.appearance: input field removed",
-    "note": ""
+    "note": "body.overrides.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.follows: optional input field added",
@@ -11561,7 +11729,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "body.overrides.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.overrides.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.ownership: optional input field added",
@@ -11641,7 +11809,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
-    "note": ""
+    "note": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.nfcReader: field removed",
@@ -11649,7 +11817,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].capabilities.nfcReader: field removed",
-    "note": ""
+    "note": "200.devices[].capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.preferred: enum value \"customer\" removed",
@@ -11737,7 +11905,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].nfcReader: field removed",
-    "note": ""
+    "note": "200.devices[].nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].nfcReaderStatus: field removed",
@@ -11745,7 +11913,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].nfcReaderStatus: field removed",
-    "note": ""
+    "note": "200.devices[].nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.appearance: field removed",
@@ -11753,7 +11921,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].overrides.appearance: field removed",
-    "note": ""
+    "note": "200.devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.follows: field added",
@@ -11769,7 +11937,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200.devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].ownership: field added",
@@ -11793,7 +11961,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].settings.appearance: field removed",
-    "note": ""
+    "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.monitorAudience: field removed",
@@ -11801,7 +11969,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.devices[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].signInCeiling: field added",
@@ -11841,7 +12009,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.settings.appearance: field removed",
-    "note": ""
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.monitorAudience: field removed",
@@ -11849,7 +12017,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"capacity\" added",
@@ -11905,7 +12073,7 @@
     "operationId": "scanners.postScanningSessionsSetup",
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "200|1.sessions[].devices[].overrides.appearance: field removed",
-    "note": ""
+    "note": "200|1.sessions[].devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.follows: field added",
@@ -11921,7 +12089,7 @@
     "operationId": "scanners.postScanningSessionsSetup",
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "200|1.sessions[].devices[].overrides.monitorAudience: field removed",
-    "note": ""
+    "note": "200|1.sessions[].devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].surface: enum value \"customer\" removed",
@@ -11945,7 +12113,7 @@
     "operationId": "scanners.postScanningSessionsSetup",
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "200|1.sessions[].settings.appearance: field removed",
-    "note": ""
+    "note": "200|1.sessions[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.monitorAudience: field removed",
@@ -11953,7 +12121,7 @@
     "operationId": "scanners.postScanningSessionsSetup",
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "200|1.sessions[].settings.monitorAudience: field removed",
-    "note": ""
+    "note": "200|1.sessions[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.appearance: input field removed",
@@ -11961,7 +12129,7 @@
     "operationId": "scanners.postScanningSessionsSetup",
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "body.doors[].more.appearance: input field removed",
-    "note": ""
+    "note": "body.doors[].more.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.monitorAudience: input field removed",
@@ -11969,7 +12137,7 @@
     "operationId": "scanners.postScanningSessionsSetup",
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "body.doors[].more.monitorAudience: input field removed",
-    "note": ""
+    "note": "body.doors[].more.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"capacity\" added",
@@ -12748,6 +12916,14 @@
     "note": "Platform admins change a preset; its organizations move 50 per call (repeat with no values to continue)."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" added",
+    "note": "200.items[].key: enum value \"api.ipAllow\" added; scanners no longer carry it."
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
@@ -12755,6 +12931,22 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" added",
+    "note": "Plan feature: audit log export."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" added",
+    "note": "Days audit entries are kept: a plan limit, 365 to 1095."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
@@ -12845,6 +13037,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" added",
+    "note": "Plan feature: full activity reports."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" added",
+    "note": "200.items[].key: enum value \"roles.advanced\" added; scanners no longer carry it."
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
@@ -12877,12 +13085,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "note": "200.items[].key: enum value \"scanning.kioskWalkIn\" added; scanners no longer carry it."
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "note": "200.items[].key: enum value \"scanning.selfCheckIn\" added; scanners no longer carry it."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
