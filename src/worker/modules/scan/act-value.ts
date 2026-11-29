@@ -115,7 +115,6 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     results?: { writes: D1Result[]; after: D1Result[] };
     granted?: ReturnType<typeof open>;
   } = {};
-  // The daily amount is held in the batch itself, as the effect applied (set by `mutate`).
   const limit = actor.settings.dailyAmount;
   const dailyLimit = () => {
     const applied = st.effect ? appliedAmount(st.effect) : 0;
