@@ -174,10 +174,10 @@ describe('palette markup export', () => {
       resolve(import.meta.dirname, '../../generated/search-kit.css'),
       'utf8',
     );
-    const escape = (token: string) => token.replace(/[^\w-]/g, (ch) => `\\${ch}`);
+    const cssEscape = (token: string) => token.replace(/[^\w-]/g, (ch) => `\\${ch}`);
     const missing = Object.values(PALETTE_CLASS)
       .flatMap((value) => value.split(/\s+/))
-      .filter((token) => !css.includes(`.${escape(token)}`));
+      .filter((token) => !css.includes(`.${cssEscape(token)}`));
     expect(missing).toEqual([]);
   });
 });
