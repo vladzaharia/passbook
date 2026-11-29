@@ -220,7 +220,7 @@ describe('GET /developer/rail', () => {
     const rail = await (await t.call('/developer/rail', { headers: d.browser })).json();
     expect(rail).toMatchObject({
       mode: 'test',
-      tier: 'standard',
+      tier: 't600',
       limitPerMinute: 600,
       callsLastHour: 3,
       key: { id: d.key.id },

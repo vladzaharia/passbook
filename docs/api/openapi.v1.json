@@ -95053,7 +95053,7 @@
                     "templates:read",
                     "webhooks:manage"
                   ],
-                  "tier": "standard",
+                  "tier": "t60",
                   "limitPerMinute": 60,
                   "callsLastHour": 11,
                   "series": [
@@ -152796,7 +152796,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": "0193a1b2-7c00-7000-8000-000000000021",
                     "secret": "pb_test_p7Wm4Hn8_northwind-demo-key-do-not-use-b270a237a93e"
@@ -152824,7 +152824,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": null
                   }
@@ -152957,7 +152957,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": "0193a1b2-7c00-7000-8000-000000000021",
                     "secret": "pb_test_p7Wm4Hn8_northwind-demo-key-do-not-use-b270a237a93e"
@@ -152985,7 +152985,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": null
                   }
@@ -153124,7 +153124,7 @@
                   "ipAllow": [],
                   "templateIds": [],
                   "passStyles": [],
-                  "rateTier": "standard",
+                  "rateTier": "t600",
                   "parentKeyId": null,
                   "rotatedFrom": null,
                   "lastIpPrefix": "203.0.113",
@@ -153541,7 +153541,7 @@
                       "ipAllow": [],
                       "templateIds": [],
                       "passStyles": [],
-                      "rateTier": "standard",
+                      "rateTier": "t600",
                       "parentKeyId": null,
                       "rotatedFrom": null
                     }
@@ -153655,7 +153655,7 @@
                   "ipAllow": [],
                   "templateIds": [],
                   "passStyles": [],
-                  "rateTier": "standard",
+                  "rateTier": "t600",
                   "parentKeyId": null,
                   "rotatedFrom": null,
                   "secret": "pb_test_k3Qx9Zt2_northwind-demo-key-do-not-use-3eae7039cab3"

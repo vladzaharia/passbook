@@ -276,7 +276,7 @@ describe('rate tier', () => {
     ).toEqual({ t: 't3000' });
     await run(h.env.DB, "UPDATE org_entitlements SET preset = 'trial' WHERE org_id = ?", [org.id]);
     const over = await create(session.headers, { ...keyBody(org.id), rateTier: 't3000' });
-    expect(over.status).toBe(400);
+    expect(over.status).toBe(422);
     expect(await over.json()).toMatchObject({ code: 'API_KEY_RATE_ABOVE_PLAN' });
   });
 });
