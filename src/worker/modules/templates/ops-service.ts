@@ -15,7 +15,6 @@ import { authorizeTemplateWrite } from './access.ts';
 import { staleBase } from './persist.ts';
 import { createTemplateRegistry } from './registry.ts';
 import { getVersion } from './repo.ts';
-import { isBaseStale } from './repo-persist.ts';
 import { loadTemplate } from './service.ts';
 import { saveVersion } from './versions.ts';
 
@@ -172,7 +171,7 @@ export async function applyTemplateOps(
   await authorizeTemplateWrite(ctx, auth, row.orgId, 'templates:author');
   const base = await getVersion(ctx.env.DB, id, body.baseVersion);
   if (!base) throw new NotFoundError('Template version not found.', 'TEMPLATE_VERSION_NOT_FOUND');
-  if (await isBaseStale(ctx.env.DB, id, body.baseVersion)) throw staleBase();
+  if (row.headVersion !== body.baseVersion) throw staleBase(row.headVersion);
   const doc = docOfVersion(base);
   const assets = await withBytes(ctx, id, body.baseVersion, doc.assets, body.ops);
   const next = applyAll(doc, parseOps(body.ops, assets));

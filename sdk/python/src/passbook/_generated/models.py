@@ -12179,6 +12179,7 @@ class Problem(_Model):
     used: int | None = None
     signInUrl: str | None = None
     operationId: str | None = None
+    headVersion: str | None = None
 
 class ProblemIssuesItem(_Model):
     path: str
@@ -14758,6 +14759,7 @@ class TemplateDetail(_Model):
     passCount: int
     createdAt: int
     updatedAt: int
+    headVersion: str | None
     inputSchema: _Any | None = None
     sample: _Dict[str, _Any]
     manifest: _Any | None = None

@@ -16,7 +16,6 @@ import type { ImageTools } from './package/images.ts';
 import { commitVersion, staleBase } from './persist.ts';
 import { clearTemplateCache, r2Key } from './registry.ts';
 import { getTemplate, getVersion } from './repo.ts';
-import { isBaseStale } from './repo-persist.ts';
 import { detail, loadTemplate } from './service.ts';
 import { enforceTemplateBudget } from './upload-budget.ts';
 import { checkVersion, refusedResponse } from './version-check.ts';
@@ -72,11 +71,10 @@ export async function saveVersion(
     };
 
   // Cheap early refusal before any file is stored; the insert re-checks atomically.
-  if (freshAfter && (await isBaseStale(ctx.env.DB, id, freshAfter))) throw staleBase();
+  if (freshAfter && row.headVersion !== freshAfter) throw staleBase(row.headVersion);
   const { lineage, behindTip } = await editLineage(ctx, id, body.parentVersion);
   const owner = await storageOrg(ctx, row);
   const assets = [];
-  const stored: string[] = [];
   for (const a of analysis.assets) {
     const keep = carried.get(a.name);
     if (keep && keep.sha1 === a.sha1) {
@@ -91,7 +89,6 @@ export async function saveVersion(
     const bytes = analysis.files.get(a.name);
     if (!bytes) throw new Error(`Missing file ${a.name}`);
     await putVersionAsset(ctx, key, bytes);
-    stored.push(key);
     assets.push({ ...a, source: { kind: 'r2' as const, key } });
   }
   const committed = await commitVersion(ctx, {
@@ -115,13 +112,7 @@ export async function saveVersion(
       styles: analysis.styles,
     },
   }).catch(async (error: unknown) => {
-    // A lost race leaves no files behind, unless the winner stored this very version.
-    if (
-      error instanceof ConflictError &&
-      error.code === 'TEMPLATE_BASE_STALE' &&
-      !(await getVersion(ctx.env.DB, id, analysis.version))
-    )
-      await ctx.env.BUCKET.delete(stored);
+    // A lost race keeps its files: an identical save in flight may need them; the orphan sweep removes them.
     if (error instanceof ForbiddenError) await loadTemplate(ctx, auth, id, row.orgId ?? undefined);
     throw error;
   });

@@ -100,6 +100,14 @@ async function ownRows(db: D1Database, sql: string, params: SqlValue[] = []) {
   return { changes: (await all(db, `${sql} RETURNING 1`, params)).length };
 }
 
+/** A commit moves the edit base (`head_version`) on purpose; tests that commit drafts put it back before comparing. */
+async function restoreHead() {
+  await run(env.DB, 'UPDATE templates SET head_version = ? WHERE id = ?', [
+    original.version,
+    original.template_id,
+  ]);
+}
+
 async function snapshot(): Promise<Snapshot> {
   const id = original.template_id;
   return {
@@ -511,6 +519,7 @@ describe('commitVersion', () => {
         body.version,
       ]),
     ).toEqual({ changes: 1 });
+    await restoreHead();
     expect(await snapshot()).toEqual(baseline);
   });
 
@@ -548,6 +557,7 @@ describe('commitVersion', () => {
       status: 409,
       code: 'TEMPLATE_VERSION_CONFLICT',
     });
+    await restoreHead();
     expect(await snapshot()).toEqual(baseline);
   });
 

@@ -9943,6 +9943,7 @@ export type Problem = {
   used?: number;
   signInUrl?: string;
   operationId?: string;
+  headVersion?: string;
 };
 
 export type PushFailedEvent = {
@@ -13256,6 +13257,7 @@ export type TemplateDetail = {
   passCount: number;
   createdAt: number;
   updatedAt: number;
+  headVersion: string | null;
   inputSchema?: unknown;
   sample: Record<string, unknown>;
   manifest?: unknown;

@@ -1788,6 +1788,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "headVersion": {
+            "type": "string"
           }
         },
         "required": [
@@ -5260,6 +5263,12 @@
             "type": "integer",
             "minimum": 0
           },
+          "headVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "inputSchema": {},
           "sample": {
             "type": "object",
@@ -5613,6 +5622,7 @@
           "passCount",
           "createdAt",
           "updatedAt",
+          "headVersion",
           "sample",
           "versions"
         ]
@@ -117437,6 +117447,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -117942,6 +117953,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -118153,6 +118165,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -118441,6 +118454,7 @@
                   "passCount": 0,
                   "createdAt": 1795572000000,
                   "updatedAt": 1795572000000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -118678,6 +118692,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -120792,6 +120807,7 @@
                     "passCount": 128,
                     "createdAt": 1794362400000,
                     "updatedAt": 1795399200000,
+                    "headVersion": "3",
                     "inputSchema": {
                       "type": "object",
                       "required": [
@@ -121117,6 +121133,7 @@
                     "passCount": 128,
                     "createdAt": 1794362400000,
                     "updatedAt": 1795399200000,
+                    "headVersion": "3",
                     "inputSchema": {
                       "type": "object",
                       "required": [
@@ -121472,6 +121489,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -121850,6 +121868,7 @@
                     "passCount": 128,
                     "createdAt": 1794362400000,
                     "updatedAt": 1795399200000,
+                    "headVersion": "3",
                     "inputSchema": {
                       "type": "object",
                       "required": [
@@ -122204,6 +122223,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795572000000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -122397,6 +122417,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795572000000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [

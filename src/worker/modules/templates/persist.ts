@@ -12,12 +12,13 @@ import type { TemplateAuthority } from './access.ts';
 import { buildKey } from './package/hash.ts';
 import { findTemplateBySlug, type TemplateRow, versionContentMatches } from './repo.ts';
 import type { ForkLineage } from './repo-forks.ts';
-import { isBaseStale, versionIsRetired, writeVersion } from './repo-persist.ts';
+import { headVersionOf, versionIsRetired, writeVersion } from './repo-persist.ts';
 
-export const staleBase = () =>
+export const staleBase = (headVersion: string | null) =>
   new ConflictError(
     'The template has a newer version. Reload it and apply the ops again.',
     'TEMPLATE_BASE_STALE',
+    headVersion ? { headVersion } : {},
   );
 
 export function slugify(name: string): string {
@@ -68,7 +69,7 @@ export interface CommitArgs {
   body: VersionBody;
   /** Guard candidate insertion against concurrent organization or status changes. */
   guardActive?: boolean;
-  /** The edit's base: the insert fails (TEMPLATE_BASE_STALE) when a version was stored after it. */
+  /** The edit's base: refused (TEMPLATE_BASE_STALE) unless it is the template's head version. */
   freshAfter?: string;
   /** A key already calculated for the same body, for callers which also need to compare it. */
   buildKey?: string;
@@ -127,25 +128,24 @@ export async function commitVersion(
   try {
     written = await writeVersion(ctx, args, key, ctx.clock.now());
   } catch (error) {
-    if (args.freshAfter && (await isBaseStale(ctx.env.DB, plan.templateId, args.freshAfter)))
-      throw staleBase();
     if (error instanceof Error && /UNIQUE/i.test(error.message))
       throw new ConflictError(
         'A template with this name was created meanwhile. Retry.',
         'TEMPLATE_SLUG_CONFLICT',
       );
-    // The version was retired after the check: its base row has nothing to refer to.
-    if (args.lineage && classifyD1Error(error)?.kind === 'foreign_key')
+    // The version was not inserted: the head left its base (stale), or the version was retired.
+    if (args.lineage && classifyD1Error(error)?.kind === 'foreign_key') {
+      const head = args.freshAfter ? await headVersionOf(ctx.env.DB, plan.templateId) : null;
+      if (args.freshAfter && head !== args.freshAfter) throw staleBase(head);
       throw new ConflictError('This template version is retired.', 'TEMPLATE_VERSION_CONFLICT');
+    }
     throw error;
   }
-  const { created: versionCreated, stored } = written;
-  if (
-    !versionCreated &&
-    args.freshAfter &&
-    (await isBaseStale(ctx.env.DB, plan.templateId, args.freshAfter))
-  )
-    throw staleBase();
+  const { created: versionCreated, headMoved, stored } = written;
+  if (args.freshAfter && !headMoved) {
+    const head = await headVersionOf(ctx.env.DB, plan.templateId);
+    if (head !== args.freshAfter) throw staleBase(head);
+  }
   if (
     !stored ||
     stored.version === null ||

@@ -43,6 +43,8 @@ export const ProblemSchema = z.object({
   signInUrl: z.string().optional(),
   /** OPERATION_RUNNING: the operation already doing this. */
   operationId: z.string().optional(),
+  /** TEMPLATE_BASE_STALE: the version to start from. */
+  headVersion: z.string().optional(),
 });
 export type ProblemDto = z.infer<typeof ProblemSchema>;
 

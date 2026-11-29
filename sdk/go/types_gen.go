@@ -12096,6 +12096,7 @@ type Problem struct {
 	Used        *int64              `json:"used,omitempty"`
 	SignInURL   *string             `json:"signInUrl,omitempty"`
 	OperationID *string             `json:"operationId,omitempty"`
+	HeadVersion *string             `json:"headVersion,omitempty"`
 }
 
 type ProblemIssuesItem struct {
@@ -15210,6 +15211,7 @@ type TemplateDetail struct {
 	PassCount             int64                        `json:"passCount"`
 	CreatedAt             int64                        `json:"createdAt"`
 	UpdatedAt             int64                        `json:"updatedAt"`
+	HeadVersion           *string                      `json:"headVersion"`
 	InputSchema           any                          `json:"inputSchema,omitempty"`
 	Sample                map[string]any               `json:"sample"`
 	Manifest              any                          `json:"manifest,omitempty"`

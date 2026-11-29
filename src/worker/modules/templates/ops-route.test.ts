@@ -93,27 +93,26 @@ describe('POST /templates/{id}/ops', () => {
     );
   });
 
-  it('refuses the old base after a restore saved a new version through the designer', async () => {
+  it('a rename and its revert return the first version, which is a valid base again', async () => {
     const t = await use(STORE, 'Revert Card');
-    kit.clock.advance(1000);
-    const edited = (await (
-      await ops(t.id, { baseVersion: t.activeVersion, ops: script('Revert Card 2') })
-    ).json()) as { version: string };
-    const restored = applyOp(
-      docOfVersion(await detailOf(t.id, t.activeVersion)),
-      OpSchema.parse({ op: 'meta', name: 'Revert Card', description: 'Restored.' }),
+    const rename = (to: string) => [{ op: 'meta', name: to, description: 'Revert test.' }];
+    const save = async (base: string, to: string) => {
+      kit.clock.advance(1000);
+      const res = await ops(t.id, { baseVersion: base, ops: rename(to) });
+      expect(res.status).toBe(200);
+      return ((await res.json()) as { version: string }).version;
+    };
+    const v0 = await save(t.activeVersion, 'Revert Card');
+    const v1 = await save(v0, 'Revert Card 2');
+    expect(v1).not.toBe(v0);
+    const reverted = await save(v1, 'Revert Card');
+    expect(reverted).toBe(v0);
+    await expectProblem(
+      await ops(t.id, { baseVersion: v1, ops: script('Revert Card 3') }),
+      409,
+      'TEMPLATE_BASE_STALE',
     );
-    const save = await kit.post(`/${t.id}/versions`, versionBody(restored, { dryRun: false }));
-    const head = (await save.json()) as { saved: boolean; version: string };
-    expect(head.saved).toBe(true);
-    for (const base of [t.activeVersion, edited.version])
-      await expectProblem(
-        await ops(t.id, { baseVersion: base, ops: script('Revert Card 3') }),
-        409,
-        'TEMPLATE_BASE_STALE',
-      );
-    const next = await ops(t.id, { baseVersion: head.version, ops: script('Revert Card 3') });
-    expect(next.status).toBe(200);
+    expect((await ops(t.id, { baseVersion: v0, ops: script('Revert Card 3') })).status).toBe(200);
   });
 
   it('lets exactly one of two concurrent saves on the same base through', async () => {
@@ -222,6 +221,27 @@ describe('POST /templates/{id}/ops', () => {
     const reader = await kit.member(kit.org.id, ['read_only']);
     await expectProblem(
       await ops(t.id, { baseVersion: t.activeVersion, ops: script('Roles') }, '', reader.headers),
+      403,
+      'FORBIDDEN',
+    );
+  });
+});
+
+describe('POST /templates/{id}/ops authorization before staleness', () => {
+  it('answers 403, not 409, to a reader on a stale base', async () => {
+    const t = await use(STORE, 'Roles Stale');
+    kit.clock.advance(1000);
+    expect(
+      (await ops(t.id, { baseVersion: t.activeVersion, ops: script('Roles Stale 2') })).status,
+    ).toBe(200);
+    const reader = await kit.member(kit.org.id, ['read_only']);
+    await expectProblem(
+      await ops(
+        t.id,
+        { baseVersion: t.activeVersion, ops: script('Roles Stale 3') },
+        '',
+        reader.headers,
+      ),
       403,
       'FORBIDDEN',
     );

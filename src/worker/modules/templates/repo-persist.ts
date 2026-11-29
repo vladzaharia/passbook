@@ -1,5 +1,6 @@
 import { grantedBatch } from '../../platform/authority.ts';
 import { type Check, rowIs } from '../../platform/authority-checks.ts';
+import { tenantSql } from '../../platform/authority-cond.ts';
 import { writePart } from '../../platform/authority-include.ts';
 import { first, type SqlValue } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
@@ -35,21 +36,14 @@ export async function versionIsRetired(
   return !!row;
 }
 
-/** A version stored after `version`: rowids grow with every insert, so this is "newer by insertion order". */
-const NEWER_THAN = `EXISTS (SELECT 1 FROM template_versions n WHERE n.template_id = ?
-  AND n.rowid > (SELECT b.rowid FROM template_versions b WHERE b.template_id = ? AND b.version = ?))`;
-
-export async function isBaseStale(
-  db: D1Database,
-  templateId: string,
-  version: string,
-): Promise<boolean> {
-  const row = await first<{ stale: number }>(db, `SELECT ${NEWER_THAN} AS stale`, [
-    templateId,
-    templateId,
-    version,
-  ]);
-  return row?.stale === 1;
+/** The version edits start from (`templates.head_version`). */
+export async function headVersionOf(db: D1Database, templateId: string): Promise<string | null> {
+  const row = await first<{ head_version: string | null }>(
+    db,
+    'SELECT head_version FROM templates WHERE id = ?',
+    [templateId],
+  );
+  return row?.head_version ?? null;
 }
 
 async function versionExists(db: D1Database, templateId: string, version: string) {
@@ -80,7 +74,7 @@ export async function writeVersion(
   args: CommitArgs,
   key: string,
   now: number,
-): Promise<{ created: boolean; stored: CommittedVersion | undefined }> {
+): Promise<{ created: boolean; headMoved: boolean; stored: CommittedVersion | undefined }> {
   const { plan, body } = args;
   const [authority, ...others] = args.authorities;
   if (!authority) throw new ForbiddenError();
@@ -150,6 +144,7 @@ export async function writeVersion(
         'description',
         'origin',
         'active_version',
+        'head_version',
         'status',
         'styles',
         'created_by',
@@ -165,6 +160,7 @@ export async function writeVersion(
         args.description,
         'uploaded',
         null,
+        body.version,
         'active',
         JSON.stringify(body.styles),
         args.createdBy,
@@ -188,7 +184,7 @@ export async function writeVersion(
        WHERE EXISTS (SELECT 1 FROM templates WHERE id = ?)
          AND NOT EXISTS (SELECT 1 FROM template_versions WHERE template_id = ? AND version = ?)
          AND NOT EXISTS (SELECT 1 FROM template_version_tombstones WHERE template_id = ? AND version = ?)
-         ${args.freshAfter ? `AND NOT ${NEWER_THAN}` : ''}
+         ${args.freshAfter ? 'AND EXISTS (SELECT 1 FROM templates WHERE id = ? AND head_version = ?)' : ''}
          AND {grant}
        RETURNING version`,
       [
@@ -203,11 +199,25 @@ export async function writeVersion(
         body.version,
         plan.templateId,
         body.version,
-        ...(args.freshAfter ? [plan.templateId, plan.templateId, args.freshAfter] : []),
+        ...(args.freshAfter ? [plan.templateId, args.freshAfter] : []),
       ],
       RACE_TEMPLATE_VERSION_INSERT,
     ),
   );
+  // The head moves with every save, a deduplicated one too. An ops edit moves it only from its base.
+  const headIndex = insertIndex + 1;
+  if (!plan.isNew)
+    writer.update('templates', {
+      set: { head_version: body.version },
+      where: { id: plan.templateId, ...(args.freshAfter ? { head_version: args.freshAfter } : {}) },
+      when: [
+        tenantSql(
+          'EXISTS (SELECT 1 FROM template_versions v WHERE v.template_id = {row}.id AND v.version = ?)',
+          [body.version],
+        ),
+      ],
+      returning: ['id'],
+    });
   // An edit's base belongs to the version it created; a version that already existed keeps its own.
   const lineage =
     args.lineage &&
@@ -225,6 +235,7 @@ export async function writeVersion(
   );
   return {
     created: (results[insertIndex]?.results.length ?? 0) > 0,
+    headMoved: plan.isNew || (results[headIndex]?.results.length ?? 0) > 0,
     stored: stored ?? undefined,
   };
 }

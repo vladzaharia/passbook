@@ -202,16 +202,25 @@ export async function orgActive(db: D1Database, orgId: string): Promise<boolean>
   return !!(await first(db, "SELECT 1 FROM orgs WHERE id = ? AND status = 'active'", [orgId]));
 }
 
-/** Forks that have had an offer, the most recently active first. */
-export async function forksWithOffers(
+/**
+ * Forks that have had an offer and org templates with a version saved since `since`, the most recently
+ * active first. A save that loses a race leaves objects behind and no row, but its winner is recent.
+ */
+export async function templatesToSweep(
   db: D1Database,
+  since: number,
   limit: number,
 ): Promise<{ templateId: string; orgId: string }[]> {
   return all<{ templateId: string; orgId: string }>(
     db,
-    `SELECT template_id AS templateId, org_id AS orgId FROM template_fork_updates
-     GROUP BY template_id, org_id ORDER BY max(updated_at) DESC LIMIT ?`,
-    [limit],
+    `SELECT template_id AS templateId, org_id AS orgId FROM (
+       SELECT template_id, org_id, updated_at AS at FROM template_fork_updates
+       UNION ALL
+       SELECT v.template_id, t.org_id, v.created_at FROM template_versions v
+       JOIN templates t ON t.id = v.template_id
+       WHERE t.org_id IS NOT NULL AND t.origin = 'uploaded' AND v.created_at > ?)
+     GROUP BY template_id, org_id ORDER BY max(at) DESC LIMIT ?`,
+    [since, limit],
   );
 }
 
