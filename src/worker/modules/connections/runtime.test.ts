@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { connectorDefinitions } from '../../../generated/connectors.ts';
 import demo from '../../connectors/demo/index.ts';
 import httpJson from '../../connectors/http-json/index.ts';
 import { connectors, defineRegistry } from '../../connectors/registry.ts';
@@ -27,15 +28,20 @@ beforeEach(async () => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-const upload: AnyConnector = defineRegistry([
-  {
-    ...demo,
-    capabilities: declareCapabilities({
-      read: { ...demo.capabilities.read, upload: true },
-      auth: 'none',
-    }),
-  },
-]).list()[0] as AnyConnector;
+const uploadRegistry = defineRegistry(
+  connectorDefinitions.map((d) =>
+    d.type === 'demo'
+      ? {
+          ...demo,
+          capabilities: declareCapabilities({
+            read: { ...demo.capabilities.read, upload: true },
+            auth: 'none',
+          }),
+        }
+      : d,
+  ),
+);
+const upload = uploadRegistry.get('demo') as AnyConnector;
 
 async function rowOf(id: string) {
   const row = await getConnection(kit.env.DB, id);
@@ -80,10 +86,7 @@ describe('prepare', () => {
 
   it('gives an upload connector a files port over its own revisions: none yet, and a foreign file refuses as CONFIG', async () => {
     const row = await rowOf((await createDemo(kit)).id);
-    const original = connectors.get.bind(connectors);
-    vi.spyOn(connectors, 'get').mockImplementation((type) =>
-      type === 'demo' ? upload : original(type),
-    );
+    vi.spyOn(connectors, 'get').mockImplementation((type) => uploadRegistry.get(type));
     const { cc } = await prepare(kit.sctx, row);
     const files = cc.files;
     if (!files) throw new Error('expected a files port');

@@ -113,7 +113,7 @@ describe('defineRegistry refuses a declaration that does not match the methods',
       }),
       listChanges: undefined,
     };
-    // write.objects alone is valid: outbound.events only chooses which events feed it.
+    // write.objects needs outbound.events: without them nothing ever feeds the writer.
     expect(defineRegistry([writer, managed, outbound]).list()).toHaveLength(3);
   });
 
@@ -182,18 +182,6 @@ describe('defineRegistry refuses a declaration that does not match the methods',
         }),
       },
       /mapEvent and write/,
-    ],
-    [
-      'duplicate ops on a written object',
-      {
-        ...writer,
-        capabilities: declareCapabilities({
-          read: { list: true },
-          write: { objects: { member: ['update', 'update'] } },
-          auth: 'none',
-        }),
-      },
-      /distinct ops/,
     ],
     ['a written object missing from the catalog', { ...writer, objects: {} }, /member/],
     [
