@@ -24,9 +24,16 @@ export interface EpochBounds {
 export const clampEpochDays = (days: number | null, { floor, ceiling }: EpochBounds): number =>
   Math.max(floor, Math.min(days ?? ceiling, ceiling));
 
+/** What a row kept before epochs: the org's own setting (`ownKey`, a stored integer), else `defaultDays`. */
+export interface EpochSeed {
+  ownKey: string;
+  defaultDays: number;
+}
+
 /**
  * Brings every org's epochs up to its entitled value, in one batch. An org with none gets one from the start
- * of time; an org whose latest epoch differs gets a new one from `now`. A limit of `null` opens an epoch only
+ * of time (with a `seed`: the days its rows had before, never less than the entitled value, so a lower plan
+ * never reaches back); an org whose latest epoch differs gets a new one from `now`. A limit of `null` opens an epoch only
  * for an org that already has them: an org with no cap follows the platform plan. A value that is not a
  * number (or `null`) is ignored, so it never deletes.
  */
@@ -35,6 +42,7 @@ export function syncEpochsStmts(
   key: string,
   bounds: EpochBounds,
   now: number,
+  seed?: EpochSeed,
 ): D1PreparedStatement[] {
   const days = `CASE json_type(v.value)
     WHEN 'integer' THEN MAX(${bounds.floor}, MIN(CAST(v.value AS INTEGER), ${bounds.ceiling}))
@@ -43,15 +51,25 @@ export function syncEpochsStmts(
     END`;
   const latest = `(SELECT e.days FROM retention_epochs e WHERE e.org_id = v.org_id AND e.key = v.key
     ORDER BY e.from_ms DESC LIMIT 1)`;
-  const from = (sql: string, at: number) =>
+  const own = seed ? [seed.ownKey] : [];
+  const first = seed
+    ? `MIN(${bounds.ceiling}, MAX(COALESCE((SELECT CAST(t.value AS INTEGER) FROM settings t
+        WHERE t.scope = 'org:' || v.org_id AND t.key = ? AND json_type(t.value) = 'integer'), ${seed.defaultDays}),
+        CASE json_type(v.value) WHEN 'integer' THEN MAX(${bounds.floor}, MIN(CAST(v.value AS INTEGER), ${bounds.ceiling}))
+        WHEN 'null' THEN ${bounds.ceiling} END))`
+    : days;
+  const from = (value: string, binds: string[], sql: string, at: number) =>
     stmt(
       db,
       `INSERT OR IGNORE INTO retention_epochs (org_id, key, days, from_ms)
-       SELECT v.org_id, v.key, ${days}, ? FROM org_entitlement_values v
+       SELECT v.org_id, v.key, ${value}, ? FROM org_entitlement_values v
        JOIN orgs o ON o.id = v.org_id WHERE v.key = ? AND ${days} IS NOT NULL AND ${sql}`,
-      [at, key],
+      [...binds, at, key],
     );
-  return [from(`${latest} IS NULL`, 0), from(`${days} IS NOT ${latest}`, now)];
+  return [
+    from(first, own, `${latest} IS NULL`, 0),
+    from(days, [], `${days} IS NOT ${latest}`, now),
+  ];
 }
 
 export async function syncEpochs(
@@ -59,8 +77,9 @@ export async function syncEpochs(
   key: string,
   bounds: EpochBounds,
   now: number,
+  seed?: EpochSeed,
 ): Promise<void> {
-  await db.batch(syncEpochsStmts(db, key, bounds, now));
+  await db.batch(syncEpochsStmts(db, key, bounds, now, seed));
 }
 
 /** An org's epochs, oldest first. */

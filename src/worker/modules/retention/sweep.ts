@@ -144,7 +144,7 @@ async function sweepTarget(
   return { removed, capped };
 }
 
-/** One org's rows created in `window`, kept `days` days: the pass for one retention epoch. Returns rows removed. */
+/** One org's rows created in `window`, kept `days` days: the pass for one retention epoch. Returns rows removed and whether it stopped at `maxChunks` with rows left. */
 export async function sweepEpochWindow(
   ctx: ServiceContext,
   cls: SweepClass,
@@ -152,15 +152,15 @@ export async function sweepEpochWindow(
   orgId: string,
   days: number,
   window: { from: number; to: number | null },
-): Promise<number> {
-  const { removed } = await sweepTarget(ctx, cls, {
+  maxChunks = SWEEP_LIMITS.orgChunks,
+): Promise<{ removed: number; capped: boolean }> {
+  return sweepTarget(ctx, cls, {
     table,
     scope: { kind: 'org', orgId, window },
     orgId,
     days,
-    maxChunks: SWEEP_LIMITS.orgChunks,
+    maxChunks,
   });
-  return removed;
 }
 
 /**

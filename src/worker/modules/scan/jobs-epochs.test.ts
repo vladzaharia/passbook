@@ -95,7 +95,7 @@ describe('scan history by plan', () => {
       [kit.org.id, SCAN_EPOCH_KEY, t0 + 5],
     );
     expect(await epochs()).toEqual([
-      { days: 30, fromMs: 0 },
+      { days: 396, fromMs: 0 },
       { days: 400, fromMs: t0 + 5 },
     ]);
     await run(kit.env.DB, 'DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = ?', [
@@ -103,7 +103,7 @@ describe('scan history by plan', () => {
       SCAN_EPOCH_KEY,
     ]);
     const list = await epochs();
-    expect(list.map((e) => e.days)).toEqual([30, 400, 30]);
+    expect(list.map((e) => e.days)).toEqual([396, 400, 30]);
   });
 
   it('clamps a value below the 30-day floor', async () => {
@@ -116,7 +116,11 @@ describe('scan history by plan', () => {
       [kit.org.id, SCAN_EPOCH_KEY],
     );
     await clearEpochs();
-    await syncScanEpochs(ctxAt(kit.clock.now() + 100 * DAY));
-    expect(await epochs()).toEqual([{ days: 30, fromMs: 0 }]);
+    const at = kit.clock.now() + 100 * DAY;
+    await syncScanEpochs(ctxAt(at));
+    expect(await epochs()).toEqual([
+      { days: 396, fromMs: 0 },
+      { days: 30, fromMs: at },
+    ]);
   });
 });
