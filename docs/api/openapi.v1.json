@@ -28630,6 +28630,68 @@
           "items"
         ]
       },
+      "PlatformAssistantBudgetRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "spentUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "budgetUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "enum": [
+                    50
+                  ]
+                },
+                {
+                  "type": "number",
+                  "enum": [
+                    80
+                  ]
+                },
+                {
+                  "type": "number",
+                  "enum": [
+                    95
+                  ]
+                },
+                {
+                  "type": "number",
+                  "enum": [
+                    100
+                  ]
+                }
+              ]
+            }
+          },
+          "killed": {
+            "type": "boolean"
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "month",
+          "spentUsd",
+          "budgetUsd",
+          "thresholds",
+          "killed",
+          "paused"
+        ]
+      },
       "PlatformOrgsLegalHoldsReleaseResponse": {
         "type": "object",
         "properties": {
@@ -110366,65 +110428,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "month": {
-                      "type": "string"
-                    },
-                    "spentUsd": {
-                      "type": "number",
-                      "minimum": 0
-                    },
-                    "budgetUsd": {
-                      "type": "number",
-                      "minimum": 0
-                    },
-                    "thresholds": {
-                      "type": "array",
-                      "items": {
-                        "anyOf": [
-                          {
-                            "type": "number",
-                            "enum": [
-                              50
-                            ]
-                          },
-                          {
-                            "type": "number",
-                            "enum": [
-                              80
-                            ]
-                          },
-                          {
-                            "type": "number",
-                            "enum": [
-                              95
-                            ]
-                          },
-                          {
-                            "type": "number",
-                            "enum": [
-                              100
-                            ]
-                          }
-                        ]
-                      }
-                    },
-                    "killed": {
-                      "type": "boolean"
-                    },
-                    "paused": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "month",
-                    "spentUsd",
-                    "budgetUsd",
-                    "thresholds",
-                    "killed",
-                    "paused"
-                  ]
+                  "$ref": "#/components/schemas/PlatformAssistantBudgetRetrieveResponse"
+                },
+                "example": {
+                  "month": "2026-11",
+                  "spentUsd": 152.4,
+                  "budgetUsd": 190,
+                  "thresholds": [
+                    50,
+                    80
+                  ],
+                  "killed": false,
+                  "paused": false
                 }
               }
             }
@@ -110441,6 +110456,11 @@
           }
         },
         "operationId": "assistant.getPlatformAssistantBudget",
+        "x-sdk": {
+          "resource": "platform.assistantBudget",
+          "method": "retrieve"
+        },
+        "description": "Assistant spend against the monthly budget, the thresholds hit this month and the kill switch.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -140516,7 +140536,8 @@
                     "resetsAt": 1795570500000,
                     "timeZone": "America/Los_Angeles"
                   },
-                  "paused": false
+                  "paused": false,
+                  "banner": "budget_low"
                 }
               }
             }

@@ -89,7 +89,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistant.retrieveStatus", "GET", "/api/v1/assistant/status", false,
-		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"paused":false}`,
+		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"paused":false,"banner":"budget_low"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Assistant.RetrieveStatus(ctx)
 		},
@@ -1850,6 +1850,13 @@ var generatedOps = []opCase{
 		"", `{"toIdentityId":"x","passes":0,"registered":0,"holders":0,"kept":{}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.AppleIdentityMoves.Preview(ctx, nil)
+		},
+	},
+	{
+		"platform.assistantBudget.retrieve", "GET", "/api/v1/platform/assistant/budget", false,
+		"", `{"month":"x","spentUsd":0,"budgetUsd":0,"thresholds":[50],"killed":false,"paused":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.AssistantBudget.Retrieve(ctx)
 		},
 	},
 	{

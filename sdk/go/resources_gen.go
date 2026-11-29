@@ -422,6 +422,25 @@ func (r *PlatformAppleIdentityMovesResource) Preview(ctx context.Context, query 
 	return &out, nil
 }
 
+type PlatformAssistantBudgetResource struct {
+	c *core
+}
+
+func newPlatformAssistantBudgetResource(c *core) *PlatformAssistantBudgetResource {
+	return &PlatformAssistantBudgetResource{
+		c: c,
+	}
+}
+
+// Retrieve Assistant spend against the monthly budget, thresholds hit and the kill switch `GET /api/v1/platform/assistant/budget`
+func (r *PlatformAssistantBudgetResource) Retrieve(ctx context.Context, opts ...RequestOption) (*PlatformAssistantBudgetRetrieveResult, error) {
+	var out PlatformAssistantBudgetRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/assistant/budget"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformEntitlementPresetsResource struct {
 	c *core
 }
@@ -1197,6 +1216,7 @@ type PlatformResource struct {
 	AppleCalls         *PlatformAppleCallsResource
 	AppleIdentities    *PlatformAppleIdentitiesResource
 	AppleIdentityMoves *PlatformAppleIdentityMovesResource
+	AssistantBudget    *PlatformAssistantBudgetResource
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
 	Groups             *PlatformGroupsResource
@@ -1220,6 +1240,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		AppleCalls:         newPlatformAppleCallsResource(c),
 		AppleIdentities:    newPlatformAppleIdentitiesResource(c),
 		AppleIdentityMoves: newPlatformAppleIdentityMovesResource(c),
+		AssistantBudget:    newPlatformAssistantBudgetResource(c),
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),
 		Groups:             newPlatformGroupsResource(c),

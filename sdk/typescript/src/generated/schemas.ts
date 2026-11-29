@@ -249,7 +249,7 @@ export type ApiKeysRotateParams = {
 
 export type AssistantRetrieveStatusResponse = {
   available: boolean;
-  reason: "no_key" | "platform_off" | "org_off" | null;
+  reason: "no_key" | "platform_off" | "budget_paused" | "org_off" | null;
   credits: {
     used: number;
     limit: number | null;
@@ -257,6 +257,7 @@ export type AssistantRetrieveStatusResponse = {
     timeZone: string;
   };
   paused: boolean;
+  banner: "budget_low" | "credits_out" | null;
 };
 
 export type AuditEntriesListResponse = {
@@ -7955,6 +7956,15 @@ export type PlatformAppleIdentityMovesStartResponse = {
 export type PlatformAppleIdentityMovesStartTimerResponse = {
   moveId: string;
   armed: true;
+};
+
+export type PlatformAssistantBudgetRetrieveResponse = {
+  month: string;
+  spentUsd: number;
+  budgetUsd: number;
+  thresholds: Array<50 | 80 | 95 | 100>;
+  killed: boolean;
+  paused: boolean;
 };
 
 export type PlatformAuditEntriesListResponse = {

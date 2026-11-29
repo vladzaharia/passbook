@@ -1260,6 +1260,8 @@ __all__ = [
     "PlatformAppleIdentityMovesStartResponseStartedBy",
     "PlatformAppleIdentityMovesStartResponseStepsItem",
     "PlatformAppleIdentityMovesStartTimerResponse",
+    "PlatformAssistantBudgetRetrieveResponse",
+    "PlatformAssistantBudgetRetrieveResult",
     "PlatformAuditEntriesListItem",
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
@@ -2702,9 +2704,10 @@ class ApiKeysRotateParams(_Model):
 
 class AssistantRetrieveStatusResponse(_Model):
     available: bool
-    reason: _Literal["no_key", "platform_off", "org_off", None] | str
+    reason: _Literal["no_key", "platform_off", "budget_paused", "org_off", None] | str
     credits: AssistantRetrieveStatusResponseCredits
     paused: bool
+    banner: _Literal["budget_low", "credits_out", None] | str
 
 class AssistantRetrieveStatusResponseCredits(_Model):
     used: int
@@ -10062,6 +10065,14 @@ class PlatformAppleIdentityMovesStartTimerResponse(_Model):
     moveId: str
     armed: _Literal[True]
 
+class PlatformAssistantBudgetRetrieveResponse(_Model):
+    month: str
+    spentUsd: float
+    budgetUsd: float
+    thresholds: _List[_Literal[50] | _Literal[80] | _Literal[95] | _Literal[100]]
+    killed: bool
+    paused: bool
+
 class PlatformAuditEntriesListItem(_Model):
     id: int
     at: int
@@ -17402,6 +17413,8 @@ PlatformAppleIdentitiesListResult = PlatformAppleIdentitiesListResponse
 PlatformAppleIdentityMovesListResult = PlatformAppleIdentityMovesListResponse
 
 PlatformAppleIdentityMovesPreviewResult = PlatformAppleIdentityMovesPreviewResponse
+
+PlatformAssistantBudgetRetrieveResult = PlatformAssistantBudgetRetrieveResponse
 
 PlatformAuditEntriesListResult = PlatformAuditEntriesListResponse
 

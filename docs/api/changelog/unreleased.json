@@ -761,28 +761,28 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
-    "key": "GET /api/v1/assistant/status new operation",
-    "class": "additive",
-    "operationId": "assistant.getAssistantStatus",
-    "op": "GET /api/v1/assistant/status",
-    "change": "new operation",
-    "note": "Reports whether the assistant is available to the organization and its remaining credits."
-  },
-  {
-    "key": "GET /api/v1/platform/assistant/budget new operation",
-    "class": "additive",
-    "operationId": "assistant.getPlatformAssistantBudget",
-    "op": "GET /api/v1/platform/assistant/budget",
-    "change": "new operation",
-    "note": "Platform admins read the assistant's monthly spend, budget, thresholds hit and kill switch."
-  },
-  {
     "key": "GET /api/v1/assistant/status 200.banner: field added",
     "class": "additive",
     "operationId": "assistant.getAssistantStatus",
     "op": "GET /api/v1/assistant/status",
     "change": "200.banner: field added",
     "note": "banner is budget_low at 80% of the platform budget, credits_out with no credits left, else null; reason may be budget_paused."
+  },
+  {
+    "key": "GET /api/v1/assistant/status 200.reason: enum value \"budget_paused\" added",
+    "class": "notable",
+    "operationId": "assistant.getAssistantStatus",
+    "op": "GET /api/v1/assistant/status",
+    "change": "200.reason: enum value \"budget_paused\" added",
+    "note": "reason is budget_paused while the monthly platform budget is spent."
+  },
+  {
+    "key": "GET /api/v1/assistant/status new operation",
+    "class": "additive",
+    "operationId": "assistant.getAssistantStatus",
+    "op": "GET /api/v1/assistant/status",
+    "change": "new operation",
+    "note": "Reports whether the assistant is available to the organization and its remaining credits."
   },
   {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
@@ -3201,6 +3201,14 @@
     "op": "GET /api/v1/platform/apple/identity-moves/preview",
     "change": "new operation",
     "note": "Dry run of an identity move: pass, device and holder counts, kept passes by reason. 409 IDENTITY_CHAIN_INVALID if the target cannot sign. Session only."
+  },
+  {
+    "key": "GET /api/v1/platform/assistant/budget new operation",
+    "class": "additive",
+    "operationId": "assistant.getPlatformAssistantBudget",
+    "op": "GET /api/v1/platform/assistant/budget",
+    "change": "new operation",
+    "note": "Platform admins read the assistant's monthly spend, budget, thresholds hit and kill switch."
   },
   {
     "key": "GET /api/v1/platform/entitlement-presets new operation",

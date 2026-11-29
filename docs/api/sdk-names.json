@@ -75,6 +75,10 @@
     "resource": "assistant",
     "method": "retrieveStatus"
   },
+  "assistant.getPlatformAssistantBudget": {
+    "resource": "platform.assistantBudget",
+    "method": "retrieve"
+  },
   "audit.getAudit": {
     "resource": "auditEntries",
     "method": "list"

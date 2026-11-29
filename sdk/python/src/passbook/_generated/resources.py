@@ -426,6 +426,18 @@ class PlatformAppleIdentityMovesResource:
         return self._core.request("GET", "/api/v1/platform/apple/identity-moves/preview", query={"fromIdentityId": from_identity_id, "toIdentityId": to_identity_id}, result=m.PlatformAppleIdentityMovesPreviewResult, **opts)
 
 
+class PlatformAssistantBudgetResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformAssistantBudgetRetrieveResult:
+        """Assistant spend against the monthly budget, thresholds hit and the kill switch `GET /api/v1/platform/assistant/budget`"""
+        return self._core.request("GET", "/api/v1/platform/assistant/budget", result=m.PlatformAssistantBudgetRetrieveResult, **opts)
+
+
 class PlatformEntitlementPresetsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1087,6 +1099,7 @@ class PlatformResource:
         self.apple_calls = PlatformAppleCallsResource(core)
         self.apple_identities = PlatformAppleIdentitiesResource(core)
         self.apple_identity_moves = PlatformAppleIdentityMovesResource(core)
+        self.assistant_budget = PlatformAssistantBudgetResource(core)
         self.entitlement_presets = PlatformEntitlementPresetsResource(core)
         self.idp = PlatformIdpResource(core)
         self.groups = PlatformGroupsResource(core)

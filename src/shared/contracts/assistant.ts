@@ -33,7 +33,7 @@ export const AI_BUDGET_THRESHOLDS = [50, 80, 95, 100] as const;
 
 export const AssistantBudgetSchema = z.object({
   /** Platform month (`YYYY-MM`) the figures cover. */
-  month: z.string(),
+  month: z.string().regex(/^\d{4}-\d{2}$/),
   /** Spend plus open reservations, in USD. */
   spentUsd: z.number().nonnegative(),
   budgetUsd: z.number().nonnegative(),

@@ -325,6 +325,7 @@ type AssistantRetrieveStatusResponse struct {
 	Reason    *string                                `json:"reason"`
 	Credits   AssistantRetrieveStatusResponseCredits `json:"credits"`
 	Paused    bool                                   `json:"paused"`
+	Banner    *string                                `json:"banner"`
 }
 
 type AssistantRetrieveStatusResponseCredits struct {
@@ -9376,6 +9377,17 @@ type PlatformAppleIdentityMovesStartTimerResponse struct {
 	MoveID string `json:"moveId"`
 	Armed  bool   `json:"armed"`
 }
+
+type PlatformAssistantBudgetRetrieveResponse struct {
+	Month      string  `json:"month"`
+	SpentUsd   float64 `json:"spentUsd"`
+	BudgetUsd  float64 `json:"budgetUsd"`
+	Thresholds []int64 `json:"thresholds"`
+	Killed     bool    `json:"killed"`
+	Paused     bool    `json:"paused"`
+}
+
+type PlatformAssistantBudgetRetrieveResult = PlatformAssistantBudgetRetrieveResponse
 
 type PlatformAuditEntriesExportQuery struct {
 	ActorID       *string `json:"actorId,omitempty"`
