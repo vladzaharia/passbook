@@ -1,5 +1,5 @@
 import { PASS_STYLES, type PassStyle } from '@/passkit/types.ts';
-import { drawnSlots } from '../../passes/detail/image-slots.ts';
+import { drawnSlots } from '@/shared/designer-ops/image-slots.ts';
 
 /** The designer edits the two JSON documents of a version as plain data. */
 export type Dict = Record<string, unknown>;
@@ -122,7 +122,7 @@ export const everyKey = (pass: Dict): string[] => [
   ...(isRecord(pass.posterGeneric) ? allKeys(pass, 'poster') : []),
 ];
 
-export { SLOT_LABEL } from '../../passes/detail/image-slots.ts';
+export { SLOT_LABEL } from '@/shared/designer-ops/image-slots.ts';
 
 /** Image slots the style draws, in a stable order; icon first. */
 export const slotsOf = (pass: Dict, assets: readonly DraftAsset[]): string[] =>

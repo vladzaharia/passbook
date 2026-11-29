@@ -16,14 +16,14 @@
 
 import { lazy, type ReactNode, Suspense } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
+import { type DesignDoc, previewTargetOf } from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { Button, Callout } from '../../../ui/index.ts';
-import type { Op } from './apply.ts';
 import type { ReadOnlyDesign } from './designer.tsx';
 import type { DesignerMode } from './designer-modes.tsx';
 import { WalletsSkeleton } from './designer-skeleton.tsx';
 import { useDesignerHost } from './host.tsx';
 import { DesignerLayout } from './layout.tsx';
-import { type DesignDoc, previewTargetOf } from './model.ts';
 import { Outline } from './outline.tsx';
 import { ScanModeSafe } from './scan/scan-mode-safe.tsx';
 import { DesignerStage } from './stage.tsx';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { fitScale, requiredSize, usedSlots } from '@/shared/designer-ops/image-slots.ts';
 import { changedKeys } from './detail/fields-tab.tsx';
-import { fitScale, requiredSize, usedSlots } from './detail/image-slots.ts';
 import { fingerprint } from './format.ts';
 import { actionsFor } from './pass-action-defs.ts';
 import { assetMap, viewTarget } from './pass-preview.tsx';

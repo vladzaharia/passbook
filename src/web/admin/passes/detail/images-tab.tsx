@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
+import { fitScale, SLOT_LABEL, slotNeeds, usedSlots } from '@/shared/designer-ops/image-slots.ts';
 import { ACTION_ICON } from '../../../lib/action-icons.ts';
 import { errorMessage } from '../../../lib/errors.ts';
 import {
@@ -18,7 +19,6 @@ import {
 import { canMutatePass, passMutationPrincipal, usePassActions, usePassAssets } from '../api.ts';
 import { checkPng, MAX_ASSET_BYTES } from '../png.ts';
 import { ImageSlotRow } from './image-slot-row.tsx';
-import { fitScale, SLOT_LABEL, slotNeeds, usedSlots } from './image-slots.ts';
 
 const KB = 1024;
 const SOFT_LIMIT = 200 * KB;

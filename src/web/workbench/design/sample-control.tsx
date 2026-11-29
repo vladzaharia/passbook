@@ -1,4 +1,4 @@
-import type { InputSpec } from '../../admin/templates/designer/inputs.ts';
+import type { InputSpec } from '@/shared/designer-ops/inputs.ts';
 import { Input, Textarea } from '../../ui/input.tsx';
 import { Select } from '../../ui/select.tsx';
 import { Switch } from '../../ui/switch.tsx';

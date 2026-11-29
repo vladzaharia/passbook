@@ -4,7 +4,7 @@ import { filterDoc, renderScanDisplay } from '@/passkit/template/scan-display/re
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import type { ScanRole } from '@/passkit/types.ts';
 import type { ScanDisplayScreen } from '@/shared/contracts/scan-display.ts';
-import { type DesignDoc, isRecord } from '../model.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 import {
   displayForPreview,
   hasUnsafeRenderedText,

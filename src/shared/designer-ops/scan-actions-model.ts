@@ -5,9 +5,9 @@ import type {
   ScanRepeat,
   ScanRole,
 } from '@/passkit/types.ts';
+import { type DesignDoc, type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
+import { readInputs } from '@/shared/designer-ops/inputs.ts';
 import { DEFAULT_SCAN_ACTION, type ResolvedScanAction, scanOf } from '@/shared/scan-defaults.ts';
-import { readInputs } from '../../inputs.ts';
-import { type DesignDoc, type Dict, isRecord } from '../../model.ts';
 
 export const MAX_ACTIONS = 6;
 export const MAX_FLAGS = 4;

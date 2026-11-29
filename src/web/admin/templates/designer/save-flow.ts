@@ -1,8 +1,8 @@
 import { type Dispatch, type RefObject, useState } from 'react';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { toast } from '../../../ui/index.ts';
 import { mergeAssets, useSaveVersion } from './api.ts';
 import { clearDraft, saveDraft } from './drafts.ts';
-import type { DesignDoc } from './model.ts';
 import { type Action, signature } from './reducer.ts';
 
 /**

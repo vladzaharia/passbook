@@ -1,6 +1,6 @@
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 import { DEFAULT_SCAN_ACTION } from '@/shared/scan-defaults.ts';
-import { type DesignDoc, isRecord } from '../model.ts';
 
 /** Replaces the authored display; the designer owns its history. A new scan block also
  * materializes the otherwise implicit check-in action required by the manifest schema. */

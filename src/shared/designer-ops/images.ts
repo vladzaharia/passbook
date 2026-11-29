@@ -1,6 +1,6 @@
 import { checkImageSize } from '@/passkit/schema/image-rules.ts';
-import { slotNeeds } from '../../passes/detail/image-slots.ts';
-import type { DesignDoc, DraftAsset } from './model.ts';
+import type { DesignDoc, DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { slotNeeds } from '@/shared/designer-ops/image-slots.ts';
 
 export interface PngInfo {
   width: number;

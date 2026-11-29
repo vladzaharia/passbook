@@ -2,8 +2,8 @@ import { roleAtLeast } from '@/passkit/template/scan-display/scope.ts';
 import type { ScanAction, ScanRole } from '@/passkit/types.ts';
 import type { ScanCard } from '@/shared/contracts/scan.ts';
 import type { ScanDisplay } from '@/shared/contracts/scan-display.ts';
+import type { Dict } from '@/shared/designer-ops/doc.ts';
 import type { ScanOutcome } from '@/web/scan/machine/types.ts';
-import type { Dict } from '../model.ts';
 import type { PreviewTab } from './scan-stage-types.ts';
 
 const ID = '01900000-0000-7000-8000-000000000001';

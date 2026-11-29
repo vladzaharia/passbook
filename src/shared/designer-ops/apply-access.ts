@@ -1,7 +1,14 @@
 import type { AccessGrant, AccessManifest, AccessPlan, WeeklyHours } from '@/passkit/types.ts';
+import {
+  newLabel,
+  planId,
+  planOption,
+  propsOf,
+  readAccess,
+} from '@/shared/designer-ops/access-model.ts';
+import { disableAccess } from '@/shared/designer-ops/apply-access-disable.ts';
+import { type DesignDoc, type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
 import { DEFAULT_SCAN_ACTION } from '@/shared/scan-defaults.ts';
-import { type DesignDoc, type Dict, isRecord } from '../model.ts';
-import { newLabel, planId, planOption, propsOf, readAccess } from './model.ts';
 
 /** Fields a plan edit may change; `null` removes a setting. */
 export interface PlanPatch {
@@ -204,39 +211,6 @@ function enable(doc: DesignDoc): DesignDoc {
   );
 }
 
-function disable(doc: DesignDoc): DesignDoc {
-  const access = readAccess(doc);
-  if (!access) return doc;
-  const scan = isRecord(doc.manifest.scan) ? { ...doc.manifest.scan } : {};
-  delete scan.access;
-  const drop = new Set<string>([
-    ...Object.values(access.input),
-    ...(access.suspend ? [access.suspend.input] : []),
-  ]);
-  const props = Object.fromEntries(
-    Object.entries(propsOf(doc.manifest)).filter(([k]) => !drop.has(k)),
-  );
-  const inputs = isRecord(doc.manifest.inputs) ? doc.manifest.inputs : {};
-  const required = (Array.isArray(inputs.required) ? (inputs.required as string[]) : []).filter(
-    (k) => !drop.has(k),
-  );
-  const { required: _r, ...rest } = inputs;
-  const sample = Object.fromEntries(
-    Object.entries(isRecord(doc.manifest.sample) ? doc.manifest.sample : {}).filter(
-      ([k]) => !drop.has(k),
-    ),
-  );
-  return {
-    ...doc,
-    manifest: {
-      ...doc.manifest,
-      scan,
-      inputs: { ...rest, ...(required.length ? { required } : {}), properties: props },
-      sample,
-    },
-  };
-}
-
 function setKind(plan: AccessPlan, kind: AccessPlan['kind']): AccessPlan {
   if (plan.kind === kind) return plan;
   const { hours, visits: _v, days: _d, ...rest } = plan;
@@ -247,7 +221,7 @@ function setKind(plan: AccessPlan, kind: AccessPlan['kind']): AccessPlan {
 
 export function applyAccessOp(doc: DesignDoc, o: AccessOp): DesignDoc {
   if (o.op === 'access-enable') return enable(doc);
-  if (o.op === 'access-disable') return disable(doc);
+  if (o.op === 'access-disable') return disableAccess(doc);
   const access = readAccess(doc);
   if (!access) return doc;
   const plans = access.plans;

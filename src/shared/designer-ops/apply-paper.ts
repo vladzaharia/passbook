@@ -7,8 +7,8 @@ import {
   STAFF_ONLY_KINDS,
   sheetApplies,
 } from '@/passkit/template/paper.ts';
-import type { DesignDoc } from './model.ts';
-import { copy } from './ops-pass.ts';
+import { copy } from '@/shared/designer-ops/apply-pass.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 
 /** One edit of the manifest's `paper` block. `null` drops the block: the layout is derived again. */
 export type PaperPatch = null | {

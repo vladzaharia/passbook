@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { slotNeeds } from '../../passes/detail/image-slots.ts';
+import { slotNeeds } from '@/shared/designer-ops/image-slots.ts';
+import {
+  assetsPayload,
+  placeImage,
+  previewAssetMap,
+  readPng,
+} from '@/shared/designer-ops/images.ts';
 import { contrast, contrastWarnings, parseColor, toHex, toRgbText } from './contrast.ts';
 import { clearDraft, loadDraft, saveDraft } from './drafts.ts';
 import { sampleDoc } from './fixtures.ts';
-import { assetsPayload, placeImage, previewAssetMap, readPng } from './images.ts';
 import { issueTarget } from './targets.ts';
 
 function png(width: number, height: number): Uint8Array {

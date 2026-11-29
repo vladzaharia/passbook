@@ -8,13 +8,13 @@ import {
   SaveVersionResponseSchema,
 } from '@/shared/contracts/template-versions.ts';
 import { TemplateVersionDetailSchema } from '@/shared/contracts/templates.ts';
+import { readStamps } from '@/shared/designer-ops/apply-stamps.ts';
+import { type DesignDoc, type DraftAsset, isRecord } from '@/shared/designer-ops/doc.ts';
+import { assetsPayload } from '@/shared/designer-ops/images.ts';
 import { useDebounced } from '../../../lib/debounce.ts';
 import { templateKeys } from '../keys.ts';
 import { useDesignerHost, useHostKey } from './host.tsx';
-import { assetsPayload } from './images.ts';
-import { type DesignDoc, type DraftAsset, isRecord } from './model.ts';
 import { signature } from './reducer.ts';
-import { readStamps } from './stamps.ts';
 
 type VersionOptions = Partial<Pick<SaveVersionRequest, 'dryRun'>>;
 

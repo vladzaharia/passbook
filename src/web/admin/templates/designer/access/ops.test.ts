@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { accessIssues } from '@/passkit/template/access/validate.ts';
 import type { TemplateManifest } from '@/passkit/types.ts';
-import { applyOp } from '../apply.ts';
+import { planId, readAccess } from '@/shared/designer-ops/access-model.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { sampleDoc } from '../fixtures.ts';
-import type { DesignDoc } from '../model.ts';
 import { accessLocalIssues, serverDuplicate } from './issues.ts';
-import { planId, readAccess } from './model.ts';
 
 const issuesOf = (doc: DesignDoc) => accessIssues(doc.manifest as unknown as TemplateManifest);
 const enabled = (): DesignDoc => applyOp(sampleDoc(), { op: 'access-enable' });

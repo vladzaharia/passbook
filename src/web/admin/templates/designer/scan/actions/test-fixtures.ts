@@ -1,7 +1,8 @@
-import { applyOp, type Op } from '../../apply.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import { newInput } from '@/shared/designer-ops/inputs.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { sampleDoc } from '../../fixtures.ts';
-import { newInput } from '../../inputs.ts';
-import type { DesignDoc } from '../../model.ts';
 
 /** The sample template with a number, two date-times, a choice and a yes/no input. */
 export function docWithInputs(): DesignDoc {

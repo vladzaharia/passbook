@@ -1,6 +1,6 @@
 import { stampGrid } from '@/passkit/stamps/layout.ts';
+import { gridNote } from '@/shared/designer-ops/apply-stamps.ts';
 import { cn } from '../../../lib/cn.ts';
-import { gridNote } from './stamps.ts';
 import './stamp-grid.css';
 
 /** The strip's discs as the compositor lays them out, filled up to `count`; the reward is last. */

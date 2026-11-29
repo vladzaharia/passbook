@@ -1,10 +1,7 @@
 import { lazy, type ReactNode, Suspense } from 'react';
-import { readAccess } from './access/model.ts';
-import { useDesigner } from './context.tsx';
-import { readCounters } from './counters.ts';
-import { SectionSkeleton } from './designer-skeleton.tsx';
-import { Disclosure } from './disclosure.tsx';
-import { readInputs } from './inputs.ts';
+import { readAccess } from '@/shared/designer-ops/access-model.ts';
+import { STRIP_STYLES } from '@/shared/designer-ops/apply-stamps.ts';
+import { readCounters } from '@/shared/designer-ops/counters-view.ts';
 import {
   type DraftAsset,
   fieldsOf,
@@ -13,11 +10,14 @@ import {
   legacyStyleOf,
   listCount,
   styleOf,
-} from './model.ts';
-import { readActions } from './scan/actions/model.ts';
+} from '@/shared/designer-ops/doc.ts';
+import { readInputs } from '@/shared/designer-ops/inputs.ts';
+import { readActions } from '@/shared/designer-ops/scan-actions-model.ts';
+import { useDesigner } from './context.tsx';
+import { SectionSkeleton } from './designer-skeleton.tsx';
+import { Disclosure } from './disclosure.tsx';
 import { StyleSection } from './section-style.tsx';
 import { TemplateSection } from './section-template.tsx';
-import { STRIP_STYLES } from './stamps.ts';
 
 /**
  * Template and Style stay in the first load (Style is the section the designer opens on). Every

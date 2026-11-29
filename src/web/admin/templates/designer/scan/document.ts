@@ -3,7 +3,7 @@ import { parseParts } from '@/passkit/template/scan-display/text.ts';
 import { scanDisplayIssues } from '@/passkit/template/scan-display/validate.ts';
 import { sourcesOf, walkDoc } from '@/passkit/template/scan-display/walk.ts';
 import type { TemplateManifest, ValidationIssue } from '@/passkit/types.ts';
-import { type DesignDoc, isRecord } from '../model.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 import { previewPassFields, safePreviewText } from './scan-preview-policy.ts';
 
 /** Fast local validation complements the server dry run and gates saving while typing. */

@@ -10,7 +10,7 @@ import {
   type WalletRoleSource,
   type WalletTarget,
 } from '@/passkit/template/wallets/schema.ts';
-import { type DesignDoc, type Dict, type DraftAsset, isRecord } from '../model.ts';
+import { type DesignDoc, type Dict, type DraftAsset, isRecord } from '@/shared/designer-ops/doc.ts';
 
 export type WalletsOp =
   | { op: 'wallets-role'; role: WalletRole; source: WalletRoleSource | null }

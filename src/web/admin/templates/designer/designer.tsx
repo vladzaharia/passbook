@@ -1,12 +1,13 @@
 import { type ReactNode, useCallback, useMemo, useReducer, useRef, useState } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
+import type { DesignDoc, Selection } from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { errorMessage } from '../../../lib/errors.ts';
 import { PHONE, useMediaQuery } from '../../../lib/media.ts';
 import { SaveBar, toast, UnsavedChangesDialog, useUnsavedChangesGuard } from '../../../ui/index.ts';
 import { KeepProvider } from '../../../ui/keep.tsx';
 import { type Template, versionNumber } from '../versions.ts';
 import { useDesignCheck } from './api.ts';
-import type { Op } from './apply.ts';
 import { DesignerProvider } from './context.tsx';
 import { type CreateDesign, useCreateFlow } from './create-flow.ts';
 import { DesignerModeView, RestoredNotice } from './designer-body.tsx';
@@ -17,7 +18,6 @@ import { clearDraft } from './drafts.ts';
 import { useGoalFlow } from './goal-flow.tsx';
 import { useDesignerHost } from './host.tsx';
 import { Issues } from './issues.tsx';
-import type { DesignDoc, Selection } from './model.ts';
 import { useOrgBrandedPass } from './org-logo-text.ts';
 import {
   canRedo,

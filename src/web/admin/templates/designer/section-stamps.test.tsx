@@ -3,14 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { type ReactNode, useReducer, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { ART_SLOTS, type ArtSlot, readStamps } from '@/shared/designer-ops/apply-stamps.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { TooltipProvider } from '../../../ui/index.ts';
-import { applyOp } from './apply.ts';
 import { DesignerProvider } from './context.tsx';
 import { sampleDoc } from './fixtures.ts';
-import type { DesignDoc } from './model.ts';
 import { designerReducer, initialState } from './reducer.ts';
 import { StampsSection } from './section-stamps.tsx';
-import { ART_SLOTS, type ArtSlot, readStamps } from './stamps.ts';
 
 vi.mock('./blueprint-art.ts', () => ({
   fetchBlueprintArt: async () =>

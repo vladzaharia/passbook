@@ -14,8 +14,8 @@ import {
 } from '@/passkit/template/scan-display/scope.ts';
 import { parseParts, pathTokens, splitPath } from '@/passkit/template/scan-display/text.ts';
 import type { ScanRole, TemplateManifest } from '@/passkit/types.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 import { Combobox, FormField, SegmentedControl } from '../../../../ui/index.ts';
-import { type DesignDoc, isRecord } from '../model.ts';
 import { safePreviewText } from './scan-preview-policy.ts';
 
 export type Manifest = DesignDoc['manifest'];
