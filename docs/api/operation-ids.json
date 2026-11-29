@@ -556,6 +556,7 @@
   "templates.postTemplatesByIdCandidatesPromote",
   "templates.postTemplatesByIdChannelsResetPasses",
   "templates.postTemplatesByIdClone",
+  "templates.postTemplatesByIdOps",
   "templates.postTemplatesByIdPreview",
   "templates.postTemplatesByIdRelease",
   "templates.postTemplatesByIdReleases",

@@ -52,6 +52,7 @@ export * from './template-releases.ts';
 export * from './template-rollout.ts';
 export * from './template-versions.ts';
 export * from './templates.ts';
+export * from './templates-ops.ts';
 export * from './users.ts';
 export * from './wallet-provider-status.ts';
 export * from './wallet-providers.ts';

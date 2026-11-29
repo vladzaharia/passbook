@@ -235,6 +235,7 @@ export const TEMPLATE_DETAIL = {
   origin: 'uploaded',
   status: 'active',
   activeVersion: '3',
+  headVersion: '3',
   styles: ['generic'],
   passCount: 128,
   createdAt: T.created,

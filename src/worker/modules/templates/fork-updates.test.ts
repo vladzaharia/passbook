@@ -68,6 +68,32 @@ describe('a clean merge', () => {
     });
   });
 
+  it('moves the head to the merged version, so ops on the old head are stale', async () => {
+    const { s, id } = await started();
+    const ours = await k.edit(id, (d) => ({
+      ...d,
+      passJson: { ...d.passJson, description: 'Mine' },
+    }));
+    await k.publish(s, { tier: 'Level' });
+    await k.tick();
+    const [row] = await k.updates(id);
+    const merged = row?.merged_version ?? '';
+    expect(merged).not.toBe(ours);
+    const head = () =>
+      first<{ head_version: string }>(
+        k.kit.env.DB,
+        'SELECT head_version FROM templates WHERE id = ?',
+        [id],
+      );
+    expect(await head()).toEqual({ head_version: merged });
+    const res = await k.kit.post(`/${id}/ops`, {
+      baseVersion: ours,
+      ops: [{ op: 'meta', name: 'Renamed', description: 'x' }],
+    });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'TEMPLATE_BASE_STALE' });
+  });
+
   it('writes Apple candidates by the system in the modes the fork has a release in', async () => {
     const { s, id } = await started();
     const [first1] = await k.versions(id);

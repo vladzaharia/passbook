@@ -14401,6 +14401,7 @@
    "passCount": 0,
    "createdAt": 0,
    "updatedAt": 0,
+   "headVersion": "x",
    "sample": {},
    "versions": [
     {
@@ -15267,6 +15268,7 @@
    "passCount": 0,
    "createdAt": 0,
    "updatedAt": 0,
+   "headVersion": "x",
    "sample": {},
    "versions": [
     {

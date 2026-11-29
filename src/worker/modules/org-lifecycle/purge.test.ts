@@ -124,6 +124,35 @@ describe('org purge', () => {
     expect(await readReceipts(kit.ctx, a.orgId, 'org_purge')).toHaveLength(1);
   });
 
+  it('keeps the assistant ledger for the platform budget, without the run content', async () => {
+    const org = await populateOrg(rk, 'ledger');
+    await run(
+      kit.env.DB,
+      `INSERT INTO ai_runs (id, org_id, thread_id, kind, status, principal, operation_id, draft, proposal,
+         reserved_credits, cost_micros, platform_month, started_at, updated_at)
+       VALUES (?, ?, 't', 'modify', 'done', 'key-1', 'op-1', '{"a":1}', '{"b":2}', 15, 123000, '2026-11', 1, 1)`,
+      [kit.fx.ids.id(), org.orgId],
+    );
+    await close(org.orgId);
+    kit.clock.advance(31 * DAY);
+    expect((await purge(org.orgId)).state).toBe('purged');
+    const kept = await all<Record<string, unknown>>(
+      kit.env.DB,
+      'SELECT cost_micros, platform_month, principal, operation_id, draft, proposal FROM ai_runs WHERE org_id = ?',
+      [org.orgId],
+    );
+    expect(kept).toEqual([
+      {
+        cost_micros: 123000,
+        platform_month: '2026-11',
+        principal: null,
+        operation_id: null,
+        draft: null,
+        proposal: null,
+      },
+    ]);
+  });
+
   it('a hold stops a purge before it starts; releasing it lets it through', async () => {
     const org = await closed('held');
     await hold(org.orgId);

@@ -13,7 +13,7 @@ import { imagesFromBinding } from './images-binding.ts';
 import { audit, storageOrg } from './mutations.ts';
 import { buildKey } from './package/hash.ts';
 import type { ImageTools } from './package/images.ts';
-import { commitVersion } from './persist.ts';
+import { commitVersion, staleBase } from './persist.ts';
 import { clearTemplateCache, r2Key } from './registry.ts';
 import { getTemplate, getVersion } from './repo.ts';
 import { detail, loadTemplate } from './service.ts';
@@ -34,6 +34,7 @@ export async function saveVersion(
   id: string,
   body: Body,
   images: ImageTools = imagesFromBinding(ctx.env.IMAGES, ctx.log),
+  freshAfter?: string,
 ): Promise<Response> {
   const row = await loadTemplate(ctx, auth, id);
   const author = await authorizeTemplateWrite(ctx, auth, row.orgId, 'templates:author');
@@ -69,6 +70,8 @@ export async function saveVersion(
       template: null,
     };
 
+  // Cheap early refusal before any file is stored; the insert re-checks atomically.
+  if (freshAfter && row.headVersion !== freshAfter) throw staleBase(row.headVersion);
   const { lineage, behindTip } = await editLineage(ctx, id, body.parentVersion);
   const owner = await storageOrg(ctx, row);
   const assets = [];
@@ -96,6 +99,7 @@ export async function saveVersion(
     description: analysis.manifest.description ?? null,
     createdBy: auth?.kind === 'session' ? auth.userId : null,
     guardActive: true,
+    ...(freshAfter ? { freshAfter } : {}),
     buildKey: key,
     authorities: [author],
     ...(lineage ? { lineage } : {}),
@@ -108,6 +112,7 @@ export async function saveVersion(
       styles: analysis.styles,
     },
   }).catch(async (error: unknown) => {
+    // A lost race keeps its files: an identical save in flight may need them; the orphan sweep removes them.
     if (error instanceof ForbiddenError) await loadTemplate(ctx, auth, id, row.orgId ?? undefined);
     throw error;
   });

@@ -1788,6 +1788,9 @@
           },
           "operationId": {
             "type": "string"
+          },
+          "headVersion": {
+            "type": "string"
           }
         },
         "required": [
@@ -5260,6 +5263,12 @@
             "type": "integer",
             "minimum": 0
           },
+          "headVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "inputSchema": {},
           "sample": {
             "type": "object",
@@ -5613,6 +5622,7 @@
           "passCount",
           "createdAt",
           "updatedAt",
+          "headVersion",
           "sample",
           "versions"
         ]
@@ -38900,6 +38910,208 @@
         ]
       },
       "TemplatesVersionsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "displayOnly": {
+            "type": "boolean"
+          },
+          "behindTip": {
+            "type": "boolean"
+          },
+          "report": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "error",
+                        "warning",
+                        "info"
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "fix": {
+                      "type": "object",
+                      "properties": {
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "upload_logo",
+                            "upload_icon"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ],
+                      "description": "An in-place fix: add the organization logo or icon."
+                    }
+                  },
+                  "required": [
+                    "severity",
+                    "code",
+                    "message"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "ok",
+              "issues"
+            ]
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "slot": {
+                  "type": "string"
+                },
+                "scale": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "enum": [
+                        2
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "enum": [
+                        3
+                      ]
+                    }
+                  ]
+                },
+                "locale": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "sha1": {
+                  "type": "string"
+                },
+                "crc32": {
+                  "type": "integer"
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "height": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "name",
+                "slot",
+                "scale",
+                "size",
+                "sha1",
+                "crc32"
+              ]
+            }
+          },
+          "passJson": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "template": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TemplateDetail"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "saved",
+          "version",
+          "created",
+          "displayOnly",
+          "report",
+          "assets",
+          "passJson",
+          "template"
+        ]
+      },
+      "TemplatesApplyOpsParams": {
+        "type": "object",
+        "properties": {
+          "baseVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "ops": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "minItems": 1,
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "baseVersion",
+          "ops"
+        ]
+      },
+      "TemplatesApplyOpsResponse": {
         "type": "object",
         "properties": {
           "saved": {
@@ -95462,6 +95674,7 @@
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_BLUEPRINT_INACTIVE",
           "TEMPLATE_CANDIDATE_NOT_FOUND",
           "TEMPLATE_CONTENT_CHANGED",
@@ -96653,6 +96866,7 @@
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_BLUEPRINT_INACTIVE",
           "TEMPLATE_CANDIDATE_NOT_FOUND",
           "TEMPLATE_CONTENT_CHANGED",
@@ -97154,6 +97368,7 @@
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_BLUEPRINT_INACTIVE",
           "TEMPLATE_CANDIDATE_NOT_FOUND",
           "TEMPLATE_CONTENT_CHANGED",
@@ -117291,6 +117506,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -117796,6 +118012,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -118007,6 +118224,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -118295,6 +118513,7 @@
                   "passCount": 0,
                   "createdAt": 1795572000000,
                   "updatedAt": 1795572000000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -118444,6 +118663,7 @@
           "SANDBOX_TEST_ONLY",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_BLUEPRINT_INACTIVE",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_EXISTS",
@@ -118531,6 +118751,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -118679,6 +118900,7 @@
           "STAMPS_REDRAW",
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_SLUG_CONFLICT",
           "TEMPLATE_VERSION_CONFLICT",
@@ -120644,6 +120866,7 @@
                     "passCount": 128,
                     "createdAt": 1794362400000,
                     "updatedAt": 1795399200000,
+                    "headVersion": "3",
                     "inputSchema": {
                       "type": "object",
                       "required": [
@@ -120795,8 +121018,349 @@
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_SLUG_CONFLICT",
+          "TEMPLATE_VERSION_CONFLICT",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_INVALID",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/templates/{id}/ops": {
+      "post": {
+        "summary": "Apply designer ops to the newest version; dryRun only validates and builds",
+        "tags": [
+          "templates"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "dryRun",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplatesApplyOpsParams"
+              },
+              "example": {
+                "baseVersion": "3",
+                "ops": [
+                  {
+                    "tier": null
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatesApplyOpsResponse"
+                },
+                "example": {
+                  "saved": false,
+                  "version": "3",
+                  "created": false,
+                  "displayOnly": false,
+                  "report": {
+                    "ok": true,
+                    "issues": [
+                      {
+                        "severity": "warning",
+                        "code": "IMAGE_DERIVED",
+                        "message": "icon@2x.png derived from the @3x image.",
+                        "path": "icon@2x.png"
+                      }
+                    ]
+                  },
+                  "assets": [
+                    {
+                      "name": "icon.png",
+                      "slot": "icon",
+                      "scale": 1,
+                      "size": 1620,
+                      "sha1": "27fb038614999199b74c8ad7572a3980f88331b4",
+                      "crc32": 3643945761,
+                      "width": 29,
+                      "height": 29
+                    },
+                    {
+                      "name": "icon@2x.png",
+                      "slot": "icon",
+                      "scale": 2,
+                      "size": 3410,
+                      "sha1": "8bfd9766f5c143dcbd199b5e8fcef0c36dfbffb2",
+                      "crc32": 620169962,
+                      "width": 58,
+                      "height": 58
+                    },
+                    {
+                      "name": "logo.png",
+                      "slot": "logo",
+                      "scale": 1,
+                      "size": 6240,
+                      "sha1": "ad9876757a905c5b30777075b0f9b1b93fbca70d",
+                      "crc32": 298441155,
+                      "width": 160,
+                      "height": 50
+                    }
+                  ],
+                  "passJson": {
+                    "formatVersion": 1,
+                    "passTypeIdentifier": "pass.mobile.passbook.northwind",
+                    "serialNumber": "0193a1b2-7c00-7000-8000-0000000000c2",
+                    "organizationName": "Northwind Climbing",
+                    "description": "Quickstart ticket",
+                    "backgroundColor": "rgb(17, 42, 74)",
+                    "foregroundColor": "rgb(255, 255, 255)",
+                    "labelColor": "rgb(255, 196, 0)",
+                    "eventTicket": {
+                      "primaryFields": [
+                        {
+                          "key": "event",
+                          "label": "Event",
+                          "value": "Friday Night Bouldering"
+                        }
+                      ],
+                      "secondaryFields": [
+                        {
+                          "key": "venue",
+                          "label": "Venue",
+                          "value": "Northwind Climbing"
+                        },
+                        {
+                          "key": "starts",
+                          "label": "Starts",
+                          "value": "2026-12-04T18:00:00-08:00"
+                        }
+                      ],
+                      "auxiliaryFields": [
+                        {
+                          "key": "attendee",
+                          "label": "Attendee",
+                          "value": "Ada Example"
+                        }
+                      ]
+                    }
+                  },
+                  "template": {
+                    "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "orgName": "Northwind Climbing",
+                    "slug": "quickstart-ticket",
+                    "name": "Quickstart ticket",
+                    "description": "A ticket for a climbing night, scanned at the front desk.",
+                    "origin": "uploaded",
+                    "status": "active",
+                    "activeVersion": "3",
+                    "styles": [
+                      "generic"
+                    ],
+                    "passCount": 128,
+                    "createdAt": 1794362400000,
+                    "updatedAt": 1795399200000,
+                    "headVersion": "3",
+                    "inputSchema": {
+                      "type": "object",
+                      "required": [
+                        "eventName",
+                        "venueName",
+                        "venueRegion",
+                        "startsAt",
+                        "endsAt",
+                        "attendee",
+                        "ticketId"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "eventName": {
+                          "type": "string",
+                          "title": "Event",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "venueName": {
+                          "type": "string",
+                          "title": "Venue",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "venueRegion": {
+                          "type": "string",
+                          "title": "City",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "venueRoom": {
+                          "type": "string",
+                          "title": "Room",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "startsAt": {
+                          "type": "string",
+                          "title": "Starts",
+                          "format": "date-time"
+                        },
+                        "endsAt": {
+                          "type": "string",
+                          "title": "Ends",
+                          "format": "date-time"
+                        },
+                        "doorsAt": {
+                          "type": "string",
+                          "title": "Doors",
+                          "format": "date-time"
+                        },
+                        "attendee": {
+                          "type": "string",
+                          "title": "Attendee",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "admission": {
+                          "type": "string",
+                          "title": "Admission",
+                          "maxLength": 40,
+                          "default": "General"
+                        },
+                        "seat": {
+                          "type": "string",
+                          "title": "Seat",
+                          "maxLength": 40
+                        },
+                        "ticketId": {
+                          "type": "string",
+                          "title": "Ticket ID",
+                          "minLength": 1,
+                          "maxLength": 64
+                        }
+                      }
+                    },
+                    "sample": {
+                      "eventName": "Friday Night Bouldering",
+                      "venueName": "Northwind Climbing",
+                      "venueRegion": "Seattle, WA",
+                      "startsAt": "2026-12-04T18:00:00-08:00",
+                      "endsAt": "2026-12-04T22:00:00-08:00",
+                      "attendee": "Ada Example",
+                      "ticketId": "NW-1001"
+                    },
+                    "versions": [
+                      {
+                        "version": "3",
+                        "createdAt": 1795399200000,
+                        "createdBy": "0193a1b2-7c00-7000-8000-000000000011",
+                        "assets": [],
+                        "report": {
+                          "ok": true,
+                          "issues": []
+                        },
+                        "active": true,
+                        "displayOnly": false,
+                        "passCount": 128
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "templates.postTemplatesByIdOps",
+        "x-sdk": {
+          "resource": "templates",
+          "method": "applyOps"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ASSETS_INVALID",
+          "ASSET_NOT_FOUND",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "KEY_CREATOR_GONE",
+          "KEY_CREATOR_NOT_MEMBER",
+          "KEY_TEST_ONLY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "OPS_FAILED",
+          "OPS_INVALID",
+          "OP_FAILED",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "ORG_PERSONAL",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_ASSET_CONFLICT",
+          "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CHANGED",
           "TEMPLATE_SLUG_CONFLICT",
           "TEMPLATE_VERSION_CONFLICT",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
@@ -120984,6 +121548,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -121131,6 +121696,7 @@
           "SANDBOX_TEST_ONLY",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_BLUEPRINT_INACTIVE",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_EXISTS",
@@ -121361,6 +121927,7 @@
                     "passCount": 128,
                     "createdAt": 1794362400000,
                     "updatedAt": 1795399200000,
+                    "headVersion": "3",
                     "inputSchema": {
                       "type": "object",
                       "required": [
@@ -121715,6 +122282,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795572000000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -121908,6 +122476,7 @@
                   "passCount": 128,
                   "createdAt": 1794362400000,
                   "updatedAt": 1795572000000,
+                  "headVersion": "3",
                   "inputSchema": {
                     "type": "object",
                     "required": [
@@ -123625,6 +124194,9 @@
           "NOT_A_ZIP",
           "NOT_FOUND",
           "NO_FILE",
+          "OPS_FAILED",
+          "OPS_INVALID",
+          "OP_FAILED",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -123635,6 +124207,7 @@
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_BLUEPRINT_INACTIVE",
           "TEMPLATE_CANDIDATE_NOT_FOUND",
           "TEMPLATE_CONFLICT",
@@ -123820,6 +124393,9 @@
           "NOT_A_ZIP",
           "NOT_FOUND",
           "NO_FILE",
+          "OPS_FAILED",
+          "OPS_INVALID",
+          "OP_FAILED",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -123830,6 +124406,7 @@
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
           "TEMPLATE_BLUEPRINT_INACTIVE",
           "TEMPLATE_CANDIDATE_NOT_FOUND",
           "TEMPLATE_CONFLICT",

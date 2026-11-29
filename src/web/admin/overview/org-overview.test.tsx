@@ -368,7 +368,7 @@ describe('organization overview', () => {
     const { problem } = await import('@/web/lib/test-utils.tsx');
     await renderApp('/admin?range=30d', {
       session: 'user',
-      memberships: [member([...READER, 'billing:manage'])],
+      memberships: [member([...READER, 'org:manage'])],
       selectedOrg: 'o1',
       handlers: {
         ...handlers(),

@@ -17,6 +17,8 @@ export interface AppErrorOptions {
   signInUrl?: string;
   /** An OPERATION_RUNNING refusal: the operation already doing this. */
   operationId?: string;
+  /** A TEMPLATE_BASE_STALE refusal: the version to start from. */
+  headVersion?: string;
   cause?: unknown;
 }
 
@@ -31,6 +33,7 @@ export class AppError extends Error {
   readonly used?: number;
   readonly signInUrl?: string;
   readonly operationId?: string;
+  readonly headVersion?: string;
 
   constructor(code: string, status: number, message: string, options: AppErrorOptions = {}) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause });
@@ -44,6 +47,7 @@ export class AppError extends Error {
     if (options.used !== undefined) this.used = options.used;
     if (options.signInUrl) this.signInUrl = options.signInUrl;
     if (options.operationId) this.operationId = options.operationId;
+    if (options.headVersion) this.headVersion = options.headVersion;
   }
 }
 
@@ -77,8 +81,12 @@ export class NotFoundError extends AppError {
   }
 }
 export class ConflictError extends AppError {
-  constructor(message = 'The resource changed. Reload and retry.', code = 'CONFLICT') {
-    super(code, 409, message);
+  constructor(
+    message = 'The resource changed. Reload and retry.',
+    code = 'CONFLICT',
+    options: AppErrorOptions = {},
+  ) {
+    super(code, 409, message, options);
   }
 }
 export class PreconditionFailedError extends AppError {

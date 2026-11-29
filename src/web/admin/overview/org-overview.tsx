@@ -183,7 +183,7 @@ export function OrgOverviewPage({
           <IncludedFromView
             plan={{ id: REPORTS_PLAN, name: PRESET_LABEL[REPORTS_PLAN] }}
             line="The 30 day report."
-            canManage={caps.includes('billing:manage')}
+            canManage={caps.includes('org:manage')}
             planHref={`/admin/o/${orgId}/plan`}
           />
         ) : activity.isError || !data ? (
