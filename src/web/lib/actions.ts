@@ -41,6 +41,7 @@ import { IDENTITY_RUN_ACTIONS } from './actions-identity.ts';
 import { IMPORT_UNDO_ACTIONS } from './actions-import.ts';
 import { MEMBER_ACTIONS } from './actions-members.ts';
 import { SCAN_PIN_ACTIONS } from './actions-scan-pin.ts';
+import { SCAN_REACH_ACTIONS } from './actions-scan-reach.ts';
 import { TAG_KEY_ACTIONS } from './actions-tag-keys.ts';
 import { TEMPLATE_VERSION_ACTIONS } from './actions-template-version.ts';
 import { USER_PASSES_ACTIONS } from './actions-user-passes.ts';
@@ -266,6 +267,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'template.rollback': a('Template rolled back', I.restore, 'warning'),
   'template.upload': a('Template uploaded', ENTITY.template.icon, 'success'),
   ...AUTH_ACTIONS,
+  ...SCAN_REACH_ACTIONS,
   ...MEMBER_ACTIONS,
   ...CONNECTION_FILE_ACTIONS,
   ...CONNECTION_LINK_ACTIONS,

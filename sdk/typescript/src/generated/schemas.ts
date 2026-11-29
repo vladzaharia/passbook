@@ -11608,6 +11608,10 @@ export type ScanSession = {
     role: "door" | "desk" | "manager";
     pinResetRequired?: true;
   } | null;
+  staffEnded?: {
+    by: string;
+    at: number;
+  } | null;
   staffList: Array<{
     id: string;
     name: string;

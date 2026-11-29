@@ -13234,6 +13234,7 @@ type ScanSession struct {
 	Templates         []ScanSessionTemplatesItem `json:"templates"`
 	Formats           []string                   `json:"formats"`
 	Staff             map[string]any             `json:"staff"`
+	StaffEnded        map[string]any             `json:"staffEnded,omitempty"`
 	StaffList         []ScanSessionStaffListItem `json:"staffList"`
 	StaffTruncated    *bool                      `json:"staffTruncated,omitempty"`
 	Approvals         bool                       `json:"approvals"`

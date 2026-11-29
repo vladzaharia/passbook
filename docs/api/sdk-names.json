@@ -3014,5 +3014,15 @@
   "templates.postTemplatesByIdOps": {
     "resource": "templates",
     "method": "applyOps"
+  },
+  "scan.postScanDevicesByIdSignOut": {
+    "resource": "terminal.devices",
+    "method": "signOut",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scanners.postScannersByIdSignOut": {
+    "resource": "scanners",
+    "method": "signOut"
   }
 }

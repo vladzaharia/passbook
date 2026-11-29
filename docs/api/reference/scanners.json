@@ -2047,5 +2047,15 @@
       "mode": "live",
       "timeZone": "America/Los_Angeles"
     }
+  },
+  "scanners.postScannersByIdSignOut": {
+    "request": {
+      "pin": "165400"
+    },
+    "response": {
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "endedAt": 1795570500000,
+      "claimsReopened": 34
+    }
   }
 }

@@ -219,7 +219,7 @@ export const EPOCH_TABLES: EpochTable[] = [
         'hold',
       ],
     },
-    volatile: ['name', 'updated_at', 'hours_next_at', 'setup_template_id'],
+    volatile: ['name', 'updated_at', 'hours_next_at', 'setup_template_id', 'remote_approvals'],
     fixed: ['id', 'created_at', 'created_by'],
   },
   {

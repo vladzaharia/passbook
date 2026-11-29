@@ -165,6 +165,15 @@ const SCANNER = [
   'POST /api/v1/scan/tags/inspect',
   'POST /api/v1/scan/unpair',
   'PUT /api/v1/scan/draft',
+  'GET /api/v1/scan/help',
+  'GET /api/v1/scan/help/:id',
+  'POST /api/v1/scan/devices/:id/sign-out',
+  'POST /api/v1/scan/help',
+  'POST /api/v1/scan/help/:id/cancel',
+  'POST /api/v1/scan/help/:id/claim',
+  'POST /api/v1/scan/help/:id/release',
+  'POST /api/v1/scan/help/:id/resolve',
+  'POST /api/v1/scan/staff/extend',
 ];
 
 /** Guarded inside the handler or by a dispatching guard this test cannot see; migrate each to `auth`. */

@@ -13119,6 +13119,7 @@ class ScanSession(_Model):
     templates: _List[ScanSessionTemplatesItem]
     formats: _List[_Literal["qr", "pdf417", "aztec", "code128", "code39", "codabar", "ean13", "itf"] | str]
     staff: _Dict[str, _Any] | None
+    staffEnded: _Dict[str, _Any] | None = None
     staffList: _List[ScanSessionStaffListItem] | None
     staffTruncated: bool | None = None
     approvals: bool
