@@ -98,6 +98,17 @@ const EXAMPLES: Record<Op['op'], Op> = {
   'wallets-image': { op: 'wallets-image', target: 'google', slot: 'logo', asset },
 };
 
+type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+/** Ops whose JSON form differs on purpose: JSON has no `undefined` (access-rules, access-suspend)
+ * and the window patch is narrower than `WindowPatch` (scan-window). */
+type JsonShaped = 'access-rules' | 'access-suspend' | 'scan-window';
+/** Every other op schema infers exactly its `Op` variant; a drifted field type fails to compile. */
+type SchemaMatchesOp = {
+  [K in Exclude<Op['op'], JsonShaped>]: Eq<z.infer<(typeof OP_SCHEMAS)[K]>, Extract<Op, { op: K }>>;
+};
+const _schemaMatchesOp: { [K in Exclude<Op['op'], JsonShaped>]: true } = {} as SchemaMatchesOp;
+void _schemaMatchesOp;
+
 const names = Object.keys(EXAMPLES);
 
 describe('designer ops schemas', () => {
