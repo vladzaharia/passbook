@@ -74,10 +74,10 @@ export async function findRunTemplate(
     db,
     `SELECT t.id FROM templates t
      WHERE t.org_id = ? AND t.source_blueprint = ? AND t.name = ? AND t.status <> 'deleted'
-       AND (? IS NULL OR t.created_by = ?)
+       ${userId ? 'AND t.created_by = ?' : ''}
        AND t.created_at >= (SELECT r.started_at FROM ai_runs r WHERE r.org_id = ? AND r.id = ?)
      ORDER BY t.created_at LIMIT 1`,
-    [orgId, blueprintId, name, userId, userId, orgId, runId],
+    [orgId, blueprintId, name, ...(userId ? [userId] : []), orgId, runId],
   );
   return row?.id ?? null;
 }
