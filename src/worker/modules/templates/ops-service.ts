@@ -9,11 +9,13 @@ import { docOfVersion, versionBody } from '../../../shared/designer-ops/version-
 import type { AuthContext } from '../../platform/auth.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
 import type { FieldIssue } from '../../platform/errors.ts';
-import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { authorizeTemplateWrite } from './access.ts';
+import { staleBase } from './persist.ts';
 import { createTemplateRegistry } from './registry.ts';
-import { getVersion, latestVersionName } from './repo.ts';
+import { getVersion } from './repo.ts';
+import { isBaseStale } from './repo-persist.ts';
 import { loadTemplate } from './service.ts';
 import { saveVersion } from './versions.ts';
 
@@ -168,14 +170,9 @@ export async function applyTemplateOps(
 ): Promise<ApplyOpsResponse> {
   const row = await loadTemplate(ctx, auth, id);
   await authorizeTemplateWrite(ctx, auth, row.orgId, 'templates:author');
-  const latest = await latestVersionName(ctx.env.DB, id);
-  if (latest !== body.baseVersion)
-    throw new ConflictError(
-      'The template has a newer version. Reload it and apply the ops again.',
-      'TEMPLATE_BASE_STALE',
-    );
   const base = await getVersion(ctx.env.DB, id, body.baseVersion);
   if (!base) throw new NotFoundError('Template version not found.', 'TEMPLATE_VERSION_NOT_FOUND');
+  if (await isBaseStale(ctx.env.DB, id, body.baseVersion)) throw staleBase();
   const doc = docOfVersion(base);
   const assets = await withBytes(ctx, id, body.baseVersion, doc.assets, body.ops);
   const next = applyAll(doc, parseOps(body.ops, assets));
@@ -183,10 +180,18 @@ export async function applyTemplateOps(
   if (row.orgId && style !== styleOf(doc.passJson, doc.target))
     await requireEntitled(ctx, row.orgId, 'templates.stylesBlocked', style);
   const draft = versionBody(next, { dryRun });
-  return saveVersion(ctx, auth, id, {
-    ...draft,
-    manifest: draft.manifest as Record<string, Json>,
-    dryRun,
-    parentVersion: body.baseVersion,
-  });
+  // Check and save are one batch: the version insert fails when a newer version exists.
+  return saveVersion(
+    ctx,
+    auth,
+    id,
+    {
+      ...draft,
+      manifest: draft.manifest as Record<string, Json>,
+      dryRun,
+      parentVersion: body.baseVersion,
+    },
+    undefined,
+    body.baseVersion,
+  );
 }

@@ -31,31 +31,6 @@ describe('classify', () => {
     });
   });
 
-  it('ignores tool calls from a model that declined before a fallback block', () => {
-    const served = message({
-      content: [
-        { type: 'tool_use', id: 't0', name: 'check_draft', input: {} },
-        { type: 'fallback', model: 'claude-sonnet-5-5' },
-        { type: 'tool_use', id: 't1', name: 'finish', input: {} },
-      ],
-    });
-    expect(classify(served, { continued: false })).toEqual({
-      kind: 'tools',
-      calls: [{ id: 't1', name: 'finish', input: {} }],
-    });
-    const declined = message({
-      content: [
-        { type: 'tool_use', id: 't0', name: 'check_draft', input: {} },
-        { type: 'fallback', model: 'claude-sonnet-5-5' },
-        { type: 'text', text: 'Which pass?' },
-      ],
-    });
-    expect(classify(declined, { continued: false })).toEqual({
-      kind: 'question',
-      text: 'Which pass?',
-    });
-  });
-
   it('never runs tool calls cut off by max_tokens', () => {
     const cut = message({
       stop_reason: 'max_tokens',

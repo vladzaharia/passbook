@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ASSISTANT_PREFIX } from '../../../../generated/assistant-prefix.ts';
-import { buildRequest, FALLBACK_BETA } from './request.ts';
+import { buildRequest } from './request.ts';
 
 const input = {
   orgContext: 'Org: Test Gym. Time zone: America/Los_Angeles.',
@@ -38,10 +38,6 @@ describe('buildRequest', () => {
     };
     expect(shape).toMatchInlineSnapshot(`
       {
-        "betas": [
-          "server-side-fallback-2026-07-01",
-        ],
-        "fallbacks": "default",
         "max_tokens": 8000,
         "messages": [
           {
@@ -135,7 +131,8 @@ describe('buildRequest', () => {
     const req = buildRequest(input);
     expect(JSON.stringify([req.tools, req.system])).not.toContain('Test Gym');
     expect(JSON.stringify(req.messages[0])).toContain('Test Gym');
-    expect(req.betas).toEqual([FALLBACK_BETA]);
+    expect(req).not.toHaveProperty('fallbacks');
+    expect(req.betas ?? []).toEqual([]);
   });
 
   it('does not mutate the caller history, and marks a lone first message', () => {

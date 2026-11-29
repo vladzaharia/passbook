@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   callCost,
   HIGHEST,
-  MAX_HOPS,
   MAX_TOKENS,
   maxTokensFor,
   PRICES,
@@ -32,7 +31,7 @@ describe('pricing', () => {
     expect(callCost('claude-sonnet-5-5', { input_tokens: null })).toBe(0);
   });
 
-  it('prices by the answering model: a fallback model costs its own rate', () => {
+  it('prices by the answering model: a model costs its own rate', () => {
     const usage = { input_tokens: 1000, output_tokens: 1000 };
     expect(callCost('claude-opus-5-5', usage)).toBeGreaterThan(
       callCost('claude-sonnet-5-5', usage),
@@ -67,7 +66,7 @@ describe('pricing', () => {
 });
 
 describe('iterations', () => {
-  it('sums every attempt by its own model, a declined hop included', () => {
+  it('sums every attempt by its own model', () => {
     const usage = {
       input_tokens: 1,
       output_tokens: 1,
@@ -93,12 +92,11 @@ describe('iterations', () => {
 });
 
 describe('worst case and max_tokens', () => {
-  const hops = MAX_HOPS;
-  const perHop = (est: number, max: number) =>
+  const oneCall = (est: number, max: number) =>
     (est * HIGHEST.cacheWrite + max * HIGHEST.output) / 100;
 
-  it('worst case prices every hop at the highest known rate', () => {
-    expect(worstCase(10_000, 8000)).toBe(hops * perHop(10_000, 8000));
+  it('worst case prices one call at the highest known rate', () => {
+    expect(worstCase(10_000, 8000)).toBe(oneCall(10_000, 8000));
     expect(worstCase(10_000, 8000)).toBeGreaterThan(
       callCost('claude-sonnet-5-5', { cache_creation_input_tokens: 10_000, output_tokens: 8000 }),
     );
@@ -109,15 +107,15 @@ describe('worst case and max_tokens', () => {
   });
 
   it('lowers max_tokens so the worst case fits the remaining reservation', () => {
-    const tokens = maxTokensFor(500_000, 10_000);
-    expect(tokens).toBe(4166);
-    expect(worstCase(10_000, tokens as number)).toBeLessThanOrEqual(500_000);
-    expect(worstCase(10_000, (tokens as number) + 1)).toBeGreaterThan(500_000);
+    const tokens = maxTokensFor(200_000, 10_000);
+    expect(tokens).toBe(5500);
+    expect(worstCase(10_000, tokens as number)).toBeLessThanOrEqual(200_000);
+    expect(worstCase(10_000, (tokens as number) + 1)).toBeGreaterThan(200_000);
   });
 
   it('stops (null) when fewer than 1,500 tokens fit, and allows exactly 1,500', () => {
-    expect(maxTokensFor(299_999, 10_000)).toBeNull();
-    expect(maxTokensFor(300_000, 10_000)).toBe(1500);
+    expect(maxTokensFor(99_999, 10_000)).toBeNull();
+    expect(maxTokensFor(100_000, 10_000)).toBe(1500);
     expect(maxTokensFor(0, 0)).toBeNull();
     expect(maxTokensFor(10_000, 100_000)).toBeNull();
   });

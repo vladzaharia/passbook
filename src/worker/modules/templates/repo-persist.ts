@@ -35,6 +35,23 @@ export async function versionIsRetired(
   return !!row;
 }
 
+/** A version stored after `version`: rowids grow with every insert, so this is "newer by insertion order". */
+const NEWER_THAN = `EXISTS (SELECT 1 FROM template_versions n WHERE n.template_id = ?
+  AND n.rowid > (SELECT b.rowid FROM template_versions b WHERE b.template_id = ? AND b.version = ?))`;
+
+export async function isBaseStale(
+  db: D1Database,
+  templateId: string,
+  version: string,
+): Promise<boolean> {
+  const row = await first<{ stale: number }>(db, `SELECT ${NEWER_THAN} AS stale`, [
+    templateId,
+    templateId,
+    version,
+  ]);
+  return row?.stale === 1;
+}
+
 async function versionExists(db: D1Database, templateId: string, version: string) {
   return !!(await first(
     db,
@@ -171,6 +188,7 @@ export async function writeVersion(
        WHERE EXISTS (SELECT 1 FROM templates WHERE id = ?)
          AND NOT EXISTS (SELECT 1 FROM template_versions WHERE template_id = ? AND version = ?)
          AND NOT EXISTS (SELECT 1 FROM template_version_tombstones WHERE template_id = ? AND version = ?)
+         ${args.freshAfter ? `AND NOT ${NEWER_THAN}` : ''}
          AND {grant}
        RETURNING version`,
       [
@@ -185,6 +203,7 @@ export async function writeVersion(
         body.version,
         plan.templateId,
         body.version,
+        ...(args.freshAfter ? [plan.templateId, plan.templateId, args.freshAfter] : []),
       ],
       RACE_TEMPLATE_VERSION_INSERT,
     ),

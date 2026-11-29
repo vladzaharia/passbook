@@ -54,23 +54,23 @@ describe('model client', () => {
     ]);
   });
 
-  it('posts the request to the beta messages endpoint with the fallback beta', async () => {
+  it('posts the request to the beta messages endpoint without fallbacks', async () => {
     fetchMock.mockResolvedValueOnce(reply(200, ok));
     const message = await client().create(params);
     expect(message.model).toBe('claude-sonnet-5-5');
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(String(url)).toContain('/v1/messages');
     const headers = new Headers(init.headers);
-    expect(headers.get('anthropic-beta')).toContain('server-side-fallback-2026-07-01');
+    expect(headers.get('anthropic-beta') ?? '').not.toContain('fallback');
     const body = JSON.parse(String(init.body));
     expect(body).toMatchObject({
       model: 'claude-sonnet-5-5',
-      fallbacks: 'default',
       thinking: { type: 'adaptive' },
       output_config: { effort: 'medium' },
       tool_choice: { type: 'auto' },
       max_tokens: 1500,
     });
+    expect(body).not.toHaveProperty('fallbacks');
     expect(body.tools.every((t: { strict?: boolean }) => t.strict === true)).toBe(true);
   });
 

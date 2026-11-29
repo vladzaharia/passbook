@@ -12,7 +12,13 @@ import type { TemplateAuthority } from './access.ts';
 import { buildKey } from './package/hash.ts';
 import { findTemplateBySlug, type TemplateRow, versionContentMatches } from './repo.ts';
 import type { ForkLineage } from './repo-forks.ts';
-import { versionIsRetired, writeVersion } from './repo-persist.ts';
+import { isBaseStale, versionIsRetired, writeVersion } from './repo-persist.ts';
+
+export const staleBase = () =>
+  new ConflictError(
+    'The template has a newer version. Reload it and apply the ops again.',
+    'TEMPLATE_BASE_STALE',
+  );
 
 export function slugify(name: string): string {
   const slug = name
@@ -62,6 +68,8 @@ export interface CommitArgs {
   body: VersionBody;
   /** Guard candidate insertion against concurrent organization or status changes. */
   guardActive?: boolean;
+  /** The edit's base: the insert fails (TEMPLATE_BASE_STALE) when a version was stored after it. */
+  freshAfter?: string;
   /** A key already calculated for the same body, for callers which also need to compare it. */
   buildKey?: string;
   /** Every commit is fenced by the request's captured write authorities. */
@@ -119,6 +127,8 @@ export async function commitVersion(
   try {
     written = await writeVersion(ctx, args, key, ctx.clock.now());
   } catch (error) {
+    if (args.freshAfter && (await isBaseStale(ctx.env.DB, plan.templateId, args.freshAfter)))
+      throw staleBase();
     if (error instanceof Error && /UNIQUE/i.test(error.message))
       throw new ConflictError(
         'A template with this name was created meanwhile. Retry.',
@@ -130,6 +140,12 @@ export async function commitVersion(
     throw error;
   }
   const { created: versionCreated, stored } = written;
+  if (
+    !versionCreated &&
+    args.freshAfter &&
+    (await isBaseStale(ctx.env.DB, plan.templateId, args.freshAfter))
+  )
+    throw staleBase();
   if (
     !stored ||
     stored.version === null ||

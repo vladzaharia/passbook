@@ -6,8 +6,6 @@ type Params = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
 type Message = Extract<Anthropic.Beta.Messages.BetaMessageParam, { role: 'user' | 'assistant' }>;
 type Block = Anthropic.Beta.Messages.BetaContentBlockParam;
 
-export const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
-
 export interface RunRequestInput {
   /** Volatile org context (name, brand, time zone, today's date, limits). Never part of the prefix. */
   orgContext: string;
@@ -47,8 +45,6 @@ export function buildRequest(input: RunRequestInput): Params {
     max_tokens: input.maxTokens,
     thinking: { type: 'adaptive' },
     output_config: { effort: 'medium' },
-    betas: [FALLBACK_BETA],
-    fallbacks: 'default',
     tools: ASSISTANT_PREFIX.tools,
     tool_choice: { type: 'auto' },
     system: [{ type: 'text', text: ASSISTANT_PREFIX.system, cache_control: { type: 'ephemeral' } }],

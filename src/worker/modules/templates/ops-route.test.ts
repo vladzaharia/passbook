@@ -93,6 +93,43 @@ describe('POST /templates/{id}/ops', () => {
     );
   });
 
+  it('refuses the old base after a restore saved a new version through the designer', async () => {
+    const t = await use(STORE, 'Revert Card');
+    kit.clock.advance(1000);
+    const edited = (await (
+      await ops(t.id, { baseVersion: t.activeVersion, ops: script('Revert Card 2') })
+    ).json()) as { version: string };
+    const restored = applyOp(
+      docOfVersion(await detailOf(t.id, t.activeVersion)),
+      OpSchema.parse({ op: 'meta', name: 'Revert Card', description: 'Restored.' }),
+    );
+    const save = await kit.post(`/${t.id}/versions`, versionBody(restored, { dryRun: false }));
+    const head = (await save.json()) as { saved: boolean; version: string };
+    expect(head.saved).toBe(true);
+    for (const base of [t.activeVersion, edited.version])
+      await expectProblem(
+        await ops(t.id, { baseVersion: base, ops: script('Revert Card 3') }),
+        409,
+        'TEMPLATE_BASE_STALE',
+      );
+    const next = await ops(t.id, { baseVersion: head.version, ops: script('Revert Card 3') });
+    expect(next.status).toBe(200);
+  });
+
+  it('lets exactly one of two concurrent saves on the same base through', async () => {
+    const t = await use(STORE, 'Race Card');
+    const before = (await versionCount(t.id)) ?? 0;
+    const results = await Promise.all(
+      ['Race A', 'Race B'].map((name) =>
+        ops(t.id, { baseVersion: t.activeVersion, ops: script(name) }),
+      ),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const loser = results.find((r) => r.status === 409) as Response;
+    expect(((await loser.json()) as { code: string }).code).toBe('TEMPLATE_BASE_STALE');
+    expect(await versionCount(t.id)).toBe(before + 1);
+  });
+
   it('names the index of an invalid op and of an unknown image', async () => {
     const t = await use(STORE, 'Bad Card');
     const bad = await ops(

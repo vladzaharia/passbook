@@ -13,15 +13,13 @@ export interface Usage {
   cache_creation_input_tokens?: number | null;
   cache_read_input_tokens?: number | null;
   output_tokens?: number | null;
-  /** One entry per model attempt (a declined hop, a fallback hop, a tool-loop pass); each is billed. */
+  /** One entry per model attempt (a tool-loop pass); each is billed. */
   iterations?: ReadonlyArray<Usage & { model?: string | null }> | null;
 }
 
 export const MODEL = 'claude-sonnet-5-5';
 export const MAX_TOKENS = 8000;
 export const MIN_MAX_TOKENS = 1500;
-/** Models one request can run through: the requested one plus the server-side fallback chain. */
-export const MAX_HOPS = 3;
 
 export const PRICES: Readonly<Record<string, Price>> = {
   'claude-sonnet-5-5': { input: 200, cacheWrite: 250, cacheRead: 10, output: 1000 },
@@ -54,7 +52,7 @@ const flatCost = (p: Price, usage: Usage) =>
 
 /**
  * Cost of one call in micro-USD (integer, rounded up). With `usage.iterations` every attempt is
- * priced by its own model (a declined hop is billed too); otherwise the top-level usage is priced
+ * priced by its own model; otherwise the top-level usage is priced
  * by the model that answered.
  */
 export function callCost(model: string, usage: Usage, log?: Pick<Logger, 'warn'>): number {
@@ -64,10 +62,9 @@ export function callCost(model: string, usage: Usage, log?: Pick<Logger, 'warn'>
   return Math.ceil(hundredths / 100);
 }
 
-/** Most one call can cost: every hop at the highest known rate, all input at cache-write plus all `maxTokens` of output. */
+/** Most one call can cost: one call at the highest known rate, all input at cache-write plus all `maxTokens` of output. */
 export function worstCase(estInput: number, maxTokens: number): number {
-  const perHop = estInput * HIGHEST.cacheWrite + maxTokens * HIGHEST.output;
-  return Math.ceil((MAX_HOPS * perHop) / 100);
+  return Math.ceil((estInput * HIGHEST.cacheWrite + maxTokens * HIGHEST.output) / 100);
 }
 
 /**
@@ -75,9 +72,7 @@ export function worstCase(estInput: number, maxTokens: number): number {
  * Null when fewer than 1,500 fit: the run stops before the call.
  */
 export function maxTokensFor(remainingMicro: number, estInput: number): number | null {
-  const fit = Math.floor(
-    (remainingMicro * 100 - MAX_HOPS * estInput * HIGHEST.cacheWrite) / (MAX_HOPS * HIGHEST.output),
-  );
+  const fit = Math.floor((remainingMicro * 100 - estInput * HIGHEST.cacheWrite) / HIGHEST.output);
   const tokens = Math.min(MAX_TOKENS, fit);
   return tokens < MIN_MAX_TOKENS ? null : tokens;
 }

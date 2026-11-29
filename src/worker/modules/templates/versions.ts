@@ -13,9 +13,10 @@ import { imagesFromBinding } from './images-binding.ts';
 import { audit, storageOrg } from './mutations.ts';
 import { buildKey } from './package/hash.ts';
 import type { ImageTools } from './package/images.ts';
-import { commitVersion } from './persist.ts';
+import { commitVersion, staleBase } from './persist.ts';
 import { clearTemplateCache, r2Key } from './registry.ts';
 import { getTemplate, getVersion } from './repo.ts';
+import { isBaseStale } from './repo-persist.ts';
 import { detail, loadTemplate } from './service.ts';
 import { enforceTemplateBudget } from './upload-budget.ts';
 import { checkVersion, refusedResponse } from './version-check.ts';
@@ -34,6 +35,7 @@ export async function saveVersion(
   id: string,
   body: Body,
   images: ImageTools = imagesFromBinding(ctx.env.IMAGES, ctx.log),
+  freshAfter?: string,
 ): Promise<Response> {
   const row = await loadTemplate(ctx, auth, id);
   const author = await authorizeTemplateWrite(ctx, auth, row.orgId, 'templates:author');
@@ -69,9 +71,12 @@ export async function saveVersion(
       template: null,
     };
 
+  // Cheap early refusal before any file is stored; the insert re-checks atomically.
+  if (freshAfter && (await isBaseStale(ctx.env.DB, id, freshAfter))) throw staleBase();
   const { lineage, behindTip } = await editLineage(ctx, id, body.parentVersion);
   const owner = await storageOrg(ctx, row);
   const assets = [];
+  const stored: string[] = [];
   for (const a of analysis.assets) {
     const keep = carried.get(a.name);
     if (keep && keep.sha1 === a.sha1) {
@@ -86,6 +91,7 @@ export async function saveVersion(
     const bytes = analysis.files.get(a.name);
     if (!bytes) throw new Error(`Missing file ${a.name}`);
     await putVersionAsset(ctx, key, bytes);
+    stored.push(key);
     assets.push({ ...a, source: { kind: 'r2' as const, key } });
   }
   const committed = await commitVersion(ctx, {
@@ -96,6 +102,7 @@ export async function saveVersion(
     description: analysis.manifest.description ?? null,
     createdBy: auth?.kind === 'session' ? auth.userId : null,
     guardActive: true,
+    ...(freshAfter ? { freshAfter } : {}),
     buildKey: key,
     authorities: [author],
     ...(lineage ? { lineage } : {}),
@@ -108,6 +115,13 @@ export async function saveVersion(
       styles: analysis.styles,
     },
   }).catch(async (error: unknown) => {
+    // A lost race leaves no files behind, unless the winner stored this very version.
+    if (
+      error instanceof ConflictError &&
+      error.code === 'TEMPLATE_BASE_STALE' &&
+      !(await getVersion(ctx.env.DB, id, analysis.version))
+    )
+      await ctx.env.BUCKET.delete(stored);
     if (error instanceof ForbiddenError) await loadTemplate(ctx, auth, id, row.orgId ?? undefined);
     throw error;
   });
