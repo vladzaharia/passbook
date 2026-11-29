@@ -3529,7 +3529,7 @@
     "operationId": "scan.getScanHelp",
     "op": "GET /api/v1/scan/help",
     "change": "new operation",
-    "note": ""
+    "note": "Staff devices list the open help and approval requests in their session; a kiosk reads its own."
   },
   {
     "key": "GET /api/v1/scan/help/{id} new operation",
@@ -3537,7 +3537,7 @@
     "operationId": "scan.getScanHelpById",
     "op": "GET /api/v1/scan/help/{id}",
     "change": "new operation",
-    "note": ""
+    "note": "Reads one help or approval request."
   },
   {
     "key": "GET /api/v1/scan/live 200.rows[].customer.figure: field added",
@@ -9417,7 +9417,7 @@
     "operationId": "scan.postScanHelp",
     "op": "POST /api/v1/scan/help",
     "change": "new operation",
-    "note": ""
+    "note": "A scan device or kiosk asks for approval or help; repeating the idempotency key returns the same request."
   },
   {
     "key": "POST /api/v1/scan/help/{id}/cancel new operation",
@@ -9425,7 +9425,7 @@
     "operationId": "scan.postScanHelpByIdCancel",
     "op": "POST /api/v1/scan/help/{id}/cancel",
     "change": "new operation",
-    "note": ""
+    "note": "The requesting device withdraws its request."
   },
   {
     "key": "POST /api/v1/scan/help/{id}/claim new operation",
@@ -9433,7 +9433,7 @@
     "operationId": "scan.postScanHelpByIdClaim",
     "op": "POST /api/v1/scan/help/{id}/claim",
     "change": "new operation",
-    "note": ""
+    "note": "A Staff device takes an open request (409 HELP_TAKEN when another got it; 403 HELP_RESPONDER_DEVICE from a kiosk or Screen)."
   },
   {
     "key": "POST /api/v1/scan/help/{id}/release new operation",
@@ -9441,7 +9441,7 @@
     "operationId": "scan.postScanHelpByIdRelease",
     "op": "POST /api/v1/scan/help/{id}/release",
     "change": "new operation",
-    "note": ""
+    "note": "The device holding a request gives it back."
   },
   {
     "key": "POST /api/v1/scan/help/{id}/resolve new operation",
@@ -9449,7 +9449,7 @@
     "operationId": "scan.postScanHelpByIdResolve",
     "op": "POST /api/v1/scan/help/{id}/resolve",
     "change": "new operation",
-    "note": ""
+    "note": "A Staff device approves, denies or marks a request handled."
   },
   {
     "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
