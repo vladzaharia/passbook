@@ -30,13 +30,10 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
   );
   router.use('/role', manageSessionActor);
   router.use('/session/open-now', operateActor);
-  router.use(
-    '/staff',
-    requireScanActor({ capability: 'scanning:manage', staffOptional: true, screenActions: true }),
-  );
+  router.use('/staff', requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(
     '/staff/pin',
-    requireScanActor({ capability: 'scanning:manage', staffOptional: true, screenActions: true }),
+    requireScanActor({ capability: 'scanning:manage', staffOptional: true }),
   );
   router.use('/actions', (c, next) =>
     (c.req.method === 'POST' ? operateActor : manageActor)(c, next),
@@ -45,7 +42,7 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
   const draftActor = requireScanActor({ capability: 'passes:operate', rateNamespace: 'draft' });
   router.use('/draft', draftActor);
   // A Desk-actions monitor opens the photos Who's in lists.
-  const photoActor = requireScanActor({ capability: 'scanning:read', screenActions: true });
+  const photoActor = requireScanActor({ capability: 'scanning:read' });
   for (const path of ['/summary', '/stats', '/activity', '/devices'])
     router.use(path, (c, next) => (c.req.method === 'GET' ? readActor : manageActor)(c, next));
   // History and notes are for a scan device or a console that reads scans: a monitor screen has none.

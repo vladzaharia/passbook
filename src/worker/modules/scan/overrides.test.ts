@@ -5,7 +5,7 @@ import { accessTemplate, makeDoor, makeZone } from './access-test-fixtures.ts';
 import { act, HOUR, kit, MINUTE, out, setupActionFixture } from './act-test-fixtures.ts';
 import { scanAt, trackedZone } from './occupancy-scan-test-fixtures.ts';
 import { resolvedTarget } from './override-scope.ts';
-import { bodyOf, doorAndMonitor, overrideAs, scanById, signIn } from './overrides-test-fixtures.ts';
+import { bodyOf, doorAndMonitor, overrideAs, scanById } from './overrides-test-fixtures.ts';
 import { recoverScans } from './recover.ts';
 import { codeOf, key } from './test-kit.ts';
 
@@ -26,7 +26,7 @@ async function held(opts: Parameters<typeof doorAndMonitor>[2] = {}) {
 }
 
 describe('desk overrides', () => {
-  it('lets a held person in from a monitor of the same session, records the grant and audits it', async () => {
+  it('lets a held person in from its own device, records the grant and audits it', async () => {
     const r = await held();
     const res = await overrideAs(r.monitor.headers, r.hold, { note: 'forgot_out' });
     expect(res.status).toBe(200);
@@ -44,7 +44,7 @@ describe('desk overrides', () => {
       "SELECT detail FROM audit_log WHERE action = 'scan.override' AND target_id = ?",
       [body.scanId as string],
     );
-    expect(JSON.parse(audit[0]?.detail ?? '{}')).toMatchObject({ via: 'monitor', of: r.hold });
+    expect(JSON.parse(audit[0]?.detail ?? '{}')).toMatchObject({ via: 'scanner', of: r.hold });
     // `since` reset: the forced re-entry is a new stay.
     const [presence] = await all<{ entered_at: number }>(
       kit.env.DB,
@@ -79,17 +79,9 @@ describe('desk overrides', () => {
 
   it('lets one of two racing overrides win', async () => {
     const r = await held();
-    const second = await kit.scanner({ templateIds: [r.tpl], deviceRole: 'monitor' });
-    await run(
-      kit.env.DB,
-      `INSERT INTO scanning_devices (scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
-       SELECT id,?,org_id,mode,'desk','desk','{}' FROM scanners WHERE id=?`,
-      [r.sessionId, second.id],
-    );
-    await signIn(second.id, r.staff.id);
     const [a, b] = await Promise.all([
       overrideAs(r.monitor.headers, r.hold),
-      overrideAs(second.headers, r.hold),
+      overrideAs(r.monitor.headers, r.hold),
     ]);
     expect([a.status, b.status].sort()).toEqual([200, 409]);
     const wins = await all<{ n: number }>(
@@ -138,8 +130,8 @@ describe('desk overrides', () => {
     expect((await scanById(refused.scanId as string))?.outcome).toBe('refused');
   });
 
-  it('is refused for a monitor with Desk actions off, a customer screen, and without a signed-in person', async () => {
-    const off = await held({ deskActions: false });
+  it('is refused for a monitor screen and a customer screen', async () => {
+    const off = await held({ deviceRole: 'monitor' });
     const offRes = await overrideAs(off.monitor.headers, off.hold);
     expect(offRes.status).toBe(403);
     expect(await offRes.text()).toContain('SCREEN_ONLY');
@@ -147,10 +139,6 @@ describe('desk overrides', () => {
     const customerRes = await overrideAs(customer.monitor.headers, customer.hold);
     expect(customerRes.status).toBe(403);
     expect(await customerRes.text()).toContain('SCREEN_ONLY');
-    const staff = await held({ unattended: true });
-    const noOne = await overrideAs(staff.monitor.headers, staff.hold);
-    expect(noOne.status).toBe(403);
-    expect(await noOne.text()).toContain('STAFF_REQUIRED');
   });
 
   it('stops at 120 an hour with 429', async () => {
@@ -170,7 +158,8 @@ describe('desk overrides', () => {
     const r = await held();
     const done = await bodyOf(await overrideAs(r.monitor.headers, r.hold));
     const path = `/overrides/${done.scanId}/note`;
-    expect((await kit.post(r.door.headers, path, { note: 'paid' })).status).toBe(422);
+    const stranger = await doorAndMonitor(r.tpl, [r.gym]);
+    expect((await kit.post(stranger.door.headers, path, { note: 'paid' })).status).toBe(422);
     expect((await kit.post(r.monitor.headers, path, { note: 'paid' })).status).toBe(204);
     expect((await scanById(done.scanId as string))?.override_note).toBe('paid');
     expect((await kit.post(r.monitor.headers, path, { note: 'known' })).status).toBe(422);
@@ -185,9 +174,9 @@ describe('desk overrides', () => {
 
   it('tells only the refusing device, never the one that acted', async () => {
     const r = await held();
-    const actor = { scanner: { id: r.monitor.id } } as never;
+    const actor = { scanner: { id: 'acting-device' } } as never;
     expect(resolvedTarget(actor, { scannerId: r.door.scanner.id })).toBe(r.door.scanner.id);
-    expect(resolvedTarget(actor, { scannerId: r.monitor.id })).toBeNull();
+    expect(resolvedTarget(actor, { scannerId: 'acting-device' })).toBeNull();
     expect(resolvedTarget(actor, { scannerId: null })).toBeNull();
     void makeDoor;
     void key;
@@ -320,23 +309,6 @@ describe('a full place', () => {
   });
 });
 
-describe('an unattended monitor', () => {
-  it('acts for nobody: override and mark-out answer STAFF_REQUIRED', async () => {
-    const r = await held({ unattended: true });
-    for (const res of [
-      await overrideAs(r.monitor.headers, r.hold),
-      await kit.post(r.monitor.headers, '/mark-out', {
-        idempotencyKey: key(),
-        passId: r.pass.id,
-        place: `zone:${r.gym}`,
-      }),
-    ]) {
-      expect(res.status).toBe(403);
-      expect(await res.text()).toContain('STAFF_REQUIRED');
-    }
-  });
-});
-
 describe('a losing override claim and recovery', () => {
   it('a pending override claim is retried, not quarantined, by recovery', async () => {
     const r = await held();
@@ -375,7 +347,7 @@ describe('a losing override claim and recovery', () => {
 });
 
 describe('the hub', () => {
-  it('is told of the override for the refusing door only, and not when the door did it', async () => {
+  it('does not tell the refusing door when it let the person in itself', async () => {
     const r = await held();
     const calls: { scannerId: string; resolved: { of: string; by: unknown } }[] = [];
     const real = kit.env.SCAN_HUB;
@@ -400,8 +372,7 @@ describe('the hub', () => {
       const res = await overrideAs(r.monitor.headers, r.hold);
       expect(res.status).toBe(200);
       await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(calls).toHaveLength(1);
-      expect(calls[0]).toMatchObject({ scannerId: r.door.scanner.id, resolved: { of: r.hold } });
+      expect(calls).toHaveLength(0);
     } finally {
       kit.env.SCAN_HUB = real;
     }

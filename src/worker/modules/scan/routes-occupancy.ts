@@ -23,7 +23,7 @@ import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 export function registerScanOccupancyRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
   registerDeviceRollCallRoutes(scanRoutes);
   // Overrides need a signed-in person (no `staffOptional`) and, on a monitor, Desk actions on.
-  const actor = requireScanActor({ capability: 'passes:operate', screenActions: true });
+  const actor = requireScanActor({ capability: 'passes:operate' });
   for (const path of ['/mark-out', '/overrides', '/overrides/*']) scanRoutes.use(path, actor);
   register(
     scanRoutes,

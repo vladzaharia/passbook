@@ -13,10 +13,7 @@ import { signOut } from './sign-out.ts';
 
 /** Sign-out on the device API: a Desk-actions monitor may call it too. */
 export function registerScanSignOutRoute(scanRoutes: OpenAPIHono<AppBindings>): void {
-  scanRoutes.use(
-    '/sign-out',
-    requireScanActor({ capability: 'passes:operate', screenActions: true }),
-  );
+  scanRoutes.use('/sign-out', requireScanActor({ capability: 'passes:operate' }));
   register(
     scanRoutes,
     'scan',
