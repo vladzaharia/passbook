@@ -1,6 +1,5 @@
-import { Ban, Clock, EyeOff, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
-import { Callout } from '../ui/callout.tsx';
 
 /** The org's support contacts, already checked (public/service.ts supportContacts). */
 export interface HolderSupport {
