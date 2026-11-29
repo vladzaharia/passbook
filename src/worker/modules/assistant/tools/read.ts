@@ -19,7 +19,11 @@ export async function loadOwned(
   pinned?: string,
 ) {
   const row = await loadTemplate(ctx, scope.auth, id, scope.orgId);
-  if (want === 'blueprint' ? !row.blueprint : row.blueprint || row.orgId !== scope.orgId)
+  if (
+    want === 'blueprint'
+      ? !row.blueprint || row.status !== 'active'
+      : row.blueprint || row.orgId !== scope.orgId
+  )
     throw notFound();
   const version = pinned ?? row.activeVersion ?? row.headVersion;
   const v = version ? await getVersion(ctx.env.DB, row.id, version) : null;

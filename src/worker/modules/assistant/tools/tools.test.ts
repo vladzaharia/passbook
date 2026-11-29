@@ -26,6 +26,18 @@ describe('get_blueprint and get_template', () => {
     expect((await s.use('get_template', { id: STORE })).content).toContain('TEMPLATE_NOT_FOUND');
   });
 
+  it('answers not found for an archived blueprint', async () => {
+    const s = await t.start();
+    const made = await t.kit.post(`/${STORE}/use`, { orgId: t.kit.org.id, name: 'Old' });
+    const { id } = (await made.json()) as { id: string };
+    await run(t.kit.env.DB, 'UPDATE templates SET blueprint = 1 WHERE id = ?', [id]);
+    expect((await s.use('get_blueprint', { id })).isError).toBe(false);
+    await run(t.kit.env.DB, "UPDATE templates SET status = 'archived' WHERE id = ?", [id]);
+    const r = await s.use('get_blueprint', { id });
+    expect(r).toMatchObject({ isError: true });
+    expect(r.content).toContain('TEMPLATE_NOT_FOUND');
+  });
+
   it("reads an own template and answers not found for another org's", async () => {
     const made = await t.kit.post(`/${STORE}/use`, { orgId: t.kit.org.id, name: 'Own' });
     const { id } = (await made.json()) as { id: string };
