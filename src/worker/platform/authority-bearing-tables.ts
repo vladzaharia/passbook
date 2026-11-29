@@ -53,6 +53,13 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'bundle_token_seals',
   'join_link_seals',
   'org_reply_to',
+  // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is
+  // guarded in authority-tables.ts, so it is not listed here.
+  'pass_live_spans',
+  'pass_usage',
+  'usage_periods',
+  'usage_day_bounds',
+  'usage_daily',
   // Org lifecycle (0136): a closed org's admins request exports, so no member grant exists to write it.
   'org_exports',
   'scan_group_members',
@@ -101,6 +108,9 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
+  // Usage spans (0250) follow a pass by id with no foreign key.
+  'pass_live_spans',
+  'pass_usage',
   'pass_versions',
   'pass_attach_blocks',
   'registrations',
