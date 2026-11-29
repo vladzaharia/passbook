@@ -50,7 +50,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     await expect(add).toBeVisible();
     const deviceName = uid('Operator browser');
     await add.getByRole('textbox', { name: 'Device name', exact: true }).fill(deviceName);
-    await add.getByRole('button', { name: /^Operator/ }).click();
+    await add.getByRole('button', { name: /^Console/ }).click();
     const creation = page.waitForResponse(
       (r) =>
         r.url().endsWith(`/scanning-sessions/${sessionId}/devices`) &&
@@ -67,7 +67,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     const display = await api.send('POST', `/api/v1/scanning-sessions/${sessionId}/devices`, {
       name: uid('Visitor display'),
-      surface: 'customer',
+      deviceRole: 'customer',
     });
     const second = await api.send('POST', `/api/v1/scanning-sessions/${sessionId}/devices`, {
       name: uid('Exit phone'),
@@ -143,7 +143,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     const phoneCard = page.getByTestId('session-device').filter({ hasText: second.name });
     await phoneCard.getByRole('button', { name: 'Configure device', exact: true }).click();
     const configuration = page.getByRole('dialog', { name: `Configure ${second.name}` });
-    await configuration.getByRole('button', { name: /^Operator/ }).click();
+    await configuration.getByRole('button', { name: /^Console/ }).click();
     await configuration.getByRole('combobox', { name: 'Reader', exact: true }).click();
     await page.getByRole('option', { name: 'Camera', exact: true }).click();
     // The sheet closes when the PATCH lands. Wait for that response, so a rejected save (a stale

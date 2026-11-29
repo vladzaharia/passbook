@@ -48,7 +48,7 @@ test('paired scanner, operator and customer surfaces use authenticated org brand
       (['phone', 'operator', 'customer'] as const).map((surface) =>
         api.send('POST', `/api/v1/scanning-sessions/${session.id}/devices`, {
           name: `Branded ${surface}`,
-          surface,
+          ...(surface === 'customer' ? { deviceRole: 'customer' } : { surface }),
         }),
       ),
     );
