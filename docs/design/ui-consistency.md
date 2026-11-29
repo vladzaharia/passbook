@@ -309,6 +309,21 @@ adopter.
   primary in the footer, field errors under their fields, one line for the rest, `onClose` and a
   reset on close. It takes the same `result` and `notice`.
 
+#### Wizard page (`WizardFrame`)
+
+`ui/wizard/wizard-frame.tsx`: the dialog's frame in a page body, on the same `useWizard` model and
+`wizard-stepper.tsx`.
+
+- The page's `h1` is the constant `title`; the step heading is an `h2` under it. The rail shows from
+  a 43.5rem frame (a container query, not the viewport); narrower it is `Step 2 of 4 · Access` over
+  the 2px bar.
+- Cancel, Back and Next sit in a row under the step, after a hairline. Cancel only navigates; the
+  page guards unsaved input.
+- The review step (`review: { step, sections, onEdit }`) renders `WizardReview` in place of the
+  children.
+- A `result` ends the frame: a `DoneView` `md` under a centred title, or the key reveal. The steps
+  and the form are gone.
+
 ## Status pills
 
 Icon + Title Case text, always from `src/web/lib/status.ts`. Never render a raw enum.

@@ -138,6 +138,7 @@ export function WizardActions<Id extends string>({
   finishLabel,
   finishTone,
   busy,
+  keepCancel,
   onCancel,
 }: {
   wizard: WizardModel<Id>;
@@ -146,6 +147,8 @@ export function WizardActions<Id extends string>({
   /** The finish is hard to take back. */
   finishTone?: 'danger';
   busy?: boolean;
+  /** A page has no X: Cancel stays in the row on a phone. */
+  keepCancel?: boolean;
   onCancel: () => void;
 }) {
   const label =
@@ -159,6 +162,7 @@ export function WizardActions<Id extends string>({
       hint={wizard.hint}
       working={Boolean(busy) || wizard.finishing}
       formId={wizard.form.id}
+      keepCancel={keepCancel}
       onCancel={onCancel}
       onBack={wizard.back}
     />
