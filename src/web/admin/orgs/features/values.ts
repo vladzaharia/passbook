@@ -21,6 +21,8 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
     keys: [
       'passes.live',
       'passes.test',
+      'passes.locations',
+      'passes.beacons',
       'templates',
       'templates.uploads',
       'templates.stylesBlocked',

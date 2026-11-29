@@ -78,6 +78,8 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
     rows: [
       { key: 'passes.live', label: 'Live passes', kind: 'limit' },
       { key: 'passes.test', label: 'Test passes', kind: 'limit' },
+      { key: 'passes.locations', label: 'Location alerts', kind: 'flag' },
+      { key: 'passes.beacons', label: 'Beacon alerts', kind: 'flag' },
       { key: 'templates', label: 'Templates', kind: 'limit' },
       { key: 'templates.uploads', label: 'Template uploads', kind: 'flag' },
     ],
