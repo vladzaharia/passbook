@@ -17,7 +17,7 @@ export interface OrgChoice {
   /** The chosen organization's pass has loaded. */
   ready: boolean;
   error?: unknown;
-  onRetry?: () => void;
+  onRetry?: () => Promise<unknown>;
 }
 
 export function OrgStep({ org, error }: { org: OrgChoice; error: string | undefined }) {
