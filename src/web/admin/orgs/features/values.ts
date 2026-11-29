@@ -10,7 +10,7 @@ import { formatCount } from '@/web/lib/format.ts';
 
 /** The Features tab's sections; every registry key is in exactly one (a test holds it). */
 export const FEATURE_GROUPS: readonly { title: string; keys: readonly EntitlementKey[] }[] = [
-  { title: 'API', keys: ['api', 'api.rateTier', 'api.keys'] },
+  { title: 'API', keys: ['api', 'api.rateTier', 'api.keys', 'api.ipAllow'] },
   { title: 'Integrations', keys: ['webhooks', 'webhooks.endpoints', 'connections', 'connectors'] },
   {
     title: 'Wallets and delivery',
@@ -35,6 +35,8 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'scanning.approvals',
       'scanning.display',
       'scanning.displayCustom',
+      'scanning.selfCheckIn',
+      'scanning.kioskWalkIn',
       'scans.retentionDays',
     ],
   },
@@ -57,6 +59,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'email.perDay',
       'members',
       'members.developers',
+      'roles.advanced',
     ],
   },
   { title: 'Data', keys: ['audit.retentionDays', 'audit.export', 'reports.full'] },
