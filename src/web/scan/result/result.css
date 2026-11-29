@@ -24,10 +24,6 @@
   --v: var(--scan-refused);
   --v-on: var(--scan-refused-on);
 }
-.scan-result[data-kind="checking"] {
-  --v: color-mix(in srgb, var(--scan-system) 70%, var(--scan-card));
-  --v-on: var(--scan-system-on);
-}
 .scan-result-band {
   position: relative;
   flex: none;
