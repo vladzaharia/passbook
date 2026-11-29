@@ -2,7 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { type Grant, type GrantedStatement, grant } from '../../platform/authority.ts';
 import { type Check, rowIs, unlimitedActor } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
-import { entitled } from '../../platform/authority-entitled.ts';
+import { entitled, withinLimit } from '../../platform/authority-entitled.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -156,7 +156,7 @@ export interface BindPlan {
 
 /**
  * The pass is live in the tenant, still has the holder the plan read, and a user binding's owner still owns
- * it; and the org's plan still includes NFC (Basic). Ending a binding never needs the plan.
+ * it; and the org's plan still includes NFC (Basic) with a slot for a new tag. Ending a binding never needs the plan.
  */
 export const bindChecks = (
   p: Pick<BindPlan, 'passId' | 'holderGeneration' | 'holderOwner'> &
@@ -170,6 +170,15 @@ export const bindChecks = (
     owner_user_id: p.holderOwner,
   }),
   entitled('nfc', 'basic'),
+  // A new tag takes a slot; a retired tag gives its slot back. Never waived in Test: tags work in Live too.
+  ...(p.newTag
+    ? [
+        withinLimit(
+          'nfc.tags',
+          "SELECT COUNT(*) FROM nfc_tags nt WHERE nt.org_id = {org} AND nt.status = 'active'",
+        ),
+      ]
+    : []),
   ...(p.sun
     ? p.tagId && !p.newTag
       ? sunFreshCheck(p.tagId, p.sun)

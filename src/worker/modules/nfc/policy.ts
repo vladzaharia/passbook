@@ -243,6 +243,8 @@ export async function bindPolicy(ctx: ServiceContext, i: BindPolicyInput): Promi
     (await passTypeCount(ctx.env.DB, i.passId, type.id, i.ending, now)) >= type.perPass
   )
     throw new ConflictError(`This pass has its ${type.name} already.`, 'TAG_TYPE_LIMIT');
+  if (type.use === 'visitor' && !isEntitled(await entitlementsOf(ctx, i.orgId), 'nfc.lending'))
+    throw new FeatureNotIncludedError('nfc.lending', featureNotIncluded('nfc.lending'));
   const endsAt = type.use === 'visitor' ? await guestEnd(ctx, i.orgId, candidate) : null;
   if (endsAt !== null && endsAt <= now)
     throw new ConflictError("Can't assign a tag to an expired pass.", 'TAG_PASS_EXPIRED');
