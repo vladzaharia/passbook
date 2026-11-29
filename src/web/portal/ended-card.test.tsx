@@ -1,59 +1,54 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { HOLDER_COPY } from '@/shared/copy/holder.ts';
 import { EndedCard } from './ended-card.tsx';
 
 const signin = { action: '/p/t/sign-in', state: null } as const;
-const help = { email: 'help@gym.test', url: null };
 
 const card = (over: Partial<Parameters<typeof EndedCard>[0]> = {}) =>
-  render(<EndedCard state="voided" orgName="Gym" endedOn="Nov 21" {...over} />);
+  render(<EndedCard state="voided" orgName="Gym" {...over} />);
 
 describe('EndedCard', () => {
-  it('voided with a contact: contact leads, email me my passes follows', async () => {
-    const { container } = card({ support: help, signin });
+  it.each([
+    ['voided', 'Pass voided'],
+    ['expired', 'Pass expired'],
+    ['removed', 'Pass removed'],
+  ] as const)('%s: the shared title and one line asking the org', async (state, title) => {
+    const { container } = card({ state, signin });
     const note = screen.getByRole('status');
-    expect(note).toHaveTextContent('This pass was voided on Nov 21.');
-    const [first, second] = [...container.querySelectorAll('a, button')];
-    expect(first).toHaveTextContent('Contact Gym');
-    expect(first).toHaveAttribute('href', 'mailto:help@gym.test');
-    expect(second).toHaveTextContent(HOLDER_COPY.emailMyPasses);
-    expect(second?.closest('form')).toHaveAttribute('method', 'post');
-    expect(second?.closest('form')).toHaveAttribute('action', '/p/t/sign-in');
+    expect(note).toHaveTextContent(title);
+    expect(note).toHaveTextContent('Ask Gym for a new pass.');
+    expect(note).not.toHaveTextContent('Nov');
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it('voided without a contact: email me my passes alone', () => {
-    card({ signin });
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.getByRole('button', { name: HOLDER_COPY.emailMyPasses })).toBeInTheDocument();
+  it('the portal: Go to My passes, one button', () => {
+    const { container } = card({ myPassesHref: '/passes', signin });
+    const links = container.querySelectorAll('a, button');
+    expect(links).toHaveLength(1);
+    expect(screen.getByRole('link', { name: HOLDER_COPY.goToMyPasses })).toHaveAttribute(
+      'href',
+      '/passes',
+    );
   });
 
-  it('expired: the date, the contact, then email me my passes', () => {
-    card({ state: 'expired', endedOn: 'Sep 30, 2025', support: help, signin });
-    expect(screen.getByRole('status')).toHaveTextContent('This pass expired on Sep 30, 2025.');
-    expect(screen.getByRole('link', { name: 'Contact Gym' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: HOLDER_COPY.emailMyPasses })).toBeInTheDocument();
+  it('/p: Email me my passes posts to sign-in, one button', () => {
+    const { container } = card({ signin });
+    expect(container.querySelectorAll('a, button')).toHaveLength(1);
+    const button = screen.getByRole('button', { name: HOLDER_COPY.emailMyPasses });
+    expect(button.closest('form')).toHaveAttribute('method', 'post');
+    expect(button.closest('form')).toHaveAttribute('action', '/p/t/sign-in');
   });
 
-  it('removed: the org note and email only, no contact', () => {
-    card({ state: 'removed', support: help, message: 'Season ended.', signin });
-    const note = screen.getByRole('status');
-    expect(note).toHaveTextContent('This pass was removed.');
-    expect(note).toHaveTextContent('Season ended.');
-    expect(within(note).queryByRole('link')).toBeNull();
-    expect(screen.getByRole('button', { name: HOLDER_COPY.emailMyPasses })).toBeInTheDocument();
+  it('removed: the org note stays', () => {
+    card({ state: 'removed', message: 'Season ended.', signin });
+    expect(screen.getByRole('status')).toHaveTextContent('Season ended.');
   });
 
-  it('no contact and no email: asks the org for a new pass', () => {
+  it('no way on: only the line', () => {
     card();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByRole('status')).toHaveTextContent('Ask Gym for a new pass.');
-  });
-
-  it('never offers the platform inbox', () => {
-    card({ support: { ...help, platform: true } });
     expect(screen.queryByRole('link')).toBeNull();
   });
 

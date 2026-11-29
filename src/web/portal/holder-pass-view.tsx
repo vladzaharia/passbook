@@ -69,6 +69,8 @@ export interface HolderPassViewProps {
   notice?: string;
   /** /p: Send it again posts here; the portal has it in its menu instead. */
   resend?: { action: string; again: 'sent' | 'wait' | null };
+  /** The portal: an ended pass offers Go to My passes here. */
+  myPassesHref?: string;
   /** /p, an ended pass with a holder email: "Email me my passes" posts here. */
   signin?: EndedSignIn;
   /** The app's Buddy (its scene in view, click replay); /p's plays once on load. */
@@ -167,9 +169,8 @@ export function HolderPassView(props: HolderPassViewProps) {
             <EndedCard
               state={state}
               orgName={props.orgName}
-              support={support}
               message={props.removalMessage}
-              endedOn={props.endedOn}
+              myPassesHref={props.myPassesHref}
               signin={props.signin}
             />
           </div>

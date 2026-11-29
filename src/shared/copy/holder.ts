@@ -96,6 +96,7 @@ export const HOLDER_COPY = {
   expiredOn: (date: string) => `This pass expired on ${date}.`,
   /** The ended card's way back in: a sign-in link to the pass's holder (never names the address). */
   emailMyPasses: 'Email me my passes',
+  goToMyPasses: 'Go to My passes',
   /** The ended card's disclosure for the pass's fields. */
   details: 'Details',
   /** My passes: the closed group of voided, removed and expired passes, under the rest. */

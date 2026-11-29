@@ -89,6 +89,7 @@ export function Detail({
       }
       publicUrl={publicUrl}
       support={pass.support}
+      myPassesHref="/passes"
       endedOn={
         state === 'voided' || state === 'expired'
           ? formatEndedOn(

@@ -88,6 +88,7 @@ export function stateViewHtml(input: Pick<StatePageInput, 'state' | 'title' | 'l
 
 const PAGE_CSS = `.sv-bar{display:flex;align-items:center;min-height:3.5rem}
 .sv-main{max-width:28rem;margin:0 auto;padding-block:1.5rem}
+.sv-main .wl-state :is(h1,p){margin:0}
 .sv-main .wl-state>div:last-of-type>.btn,.sv-main .wl-state .btn{width:auto}
 @media(max-width:39.99rem){.sv-main .wl-state .btn{width:100%}}`;
 
