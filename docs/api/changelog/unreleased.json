@@ -2586,6 +2586,14 @@
     "unversioned": true
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" added",
+    "note": "The bundles entitlement is new: creating a bundle needs it on the plan in Live."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2769,6 +2777,14 @@
     "change": "200.limits[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"bundles\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"bundles\" added",
+    "note": "The bundles entitlement is new: creating a bundle needs it on the plan in Live."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"members.developers\" added",
@@ -3378,6 +3394,14 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" added",
+    "note": "The bundles entitlement is new: creating a bundle needs it on the plan in Live."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -11147,6 +11171,14 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" added",
+    "note": "The bundles entitlement is new: creating a bundle needs it on the plan in Live."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
