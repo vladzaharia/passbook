@@ -4,7 +4,7 @@ import { ScanningSessionStatusSchema } from '../../../shared/contracts/scanning-
 import {
   StoredEffectiveSurfaceSchema,
   StoredSurfaceSchema,
-} from '../../../shared/scan-surfaces.ts';
+} from '../../../shared/scan-surfaces-stored.ts';
 import type { ScanActor } from './actor.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';

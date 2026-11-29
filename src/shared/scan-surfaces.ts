@@ -1,15 +1,14 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import type {
+  ReportedScanDeviceCapabilities,
+  ScanDeviceCapabilities,
+  ScanSurface,
+  ScanSurfaceChoice,
+} from './contracts/scan-device.ts';
 import type { DeviceRoleSchema } from './contracts/scanners.ts';
-import {
-  type ReportedScanDeviceCapabilities,
-  type ScanDeviceCapabilities,
-  type ScanSurface,
-  type ScanSurfaceChoice,
-  ScanSurfaceChoiceSchema,
-  ScanSurfaceSchema,
-} from './contracts/scanning-sessions.ts';
 
 type DeviceRole = z.infer<typeof DeviceRoleSchema>;
+const ALL_SURFACES: readonly ScanSurface[] = ['phone', 'operator'];
 type ScreenOrStaff = Exclude<DeviceRole, 'kiosk'>;
 
 export function reportedCapabilities(raw: ReportedScanDeviceCapabilities): ScanDeviceCapabilities {
@@ -24,7 +23,7 @@ export function reportedCapabilities(raw: ReportedScanDeviceCapabilities): ScanD
 export function surfaceFor(
   choice: ScanSurfaceChoice,
   capabilities: ScanDeviceCapabilities | null,
-  allowed: readonly ScanSurface[] = ScanSurfaceSchema.options,
+  allowed: readonly ScanSurface[] = ALL_SURFACES,
 ): ScanSurface {
   if (choice !== 'auto') return choice;
   const preferred = capabilities?.preferred ?? 'phone';
@@ -35,14 +34,8 @@ export function surfaceFor(
  * What `scanning_devices.surface` stores until SD12's migration: the old screen layouts
  * (`customer`, `desk`) mark a Customer screen and a Monitor. Storage only, never the wire.
  */
-export const StoredSurfaceSchema = z.enum([...ScanSurfaceChoiceSchema.options, 'desk', 'customer']);
-export const StoredEffectiveSurfaceSchema = z.enum([
-  ...ScanSurfaceSchema.options,
-  'desk',
-  'customer',
-]);
-export type StoredSurface = z.infer<typeof StoredSurfaceSchema>;
-export type StoredEffectiveSurface = z.infer<typeof StoredEffectiveSurfaceSchema>;
+export type StoredSurface = ScanSurfaceChoice | 'desk' | 'customer';
+export type StoredEffectiveSurface = ScanSurface | 'desk' | 'customer';
 
 export function storedSurfaceFor(
   stored: string,
