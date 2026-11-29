@@ -131,6 +131,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   usage_periods: BOOKKEEPING,
   usage_day_bounds: BOOKKEEPING,
   usage_daily: BOOKKEEPING,
+  usage_gauge_daily: BOOKKEEPING,
+  usage_gauge_state: BOOKKEEPING,
   ai_threads: 'assistant threads: transcripts are purged after 30 days',
   ai_runs: 'assistant run ledger: usage and cost records the platform keeps',
   ai_run_turns: 'assistant call ledger: usage and cost records the platform keeps',
