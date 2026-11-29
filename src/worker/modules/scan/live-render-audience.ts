@@ -8,11 +8,18 @@ export const isPublicMonitor = (recipient: LiveRecipient) =>
   audienceOf(recipient.actor.settings) === 'public';
 
 /**
- * A public Monitor shows arrivals and counts only: no held or refused row, and no holder, photo,
- * pass, reason, resolver or override handle on any row. Null drops the row.
+ * A public Monitor shows arrivals and counts only: no held, refused, ready or undo row, and no
+ * holder, photo, pass, reason, cause, resolver or override handle on any row. Null drops the row.
  */
 export function publicMonitorRow(row: ScanLiveRow): ScanLiveRow | null {
-  if (row.kind === 'heads_up' || row.kind === 'refused') return null;
-  const { reason: _reason, resolvedBy: _resolvedBy, scanId: _scanId, ...rest } = row;
+  if (row.kind !== 'ok') return null;
+  const {
+    reason: _reason,
+    resolvedBy: _resolvedBy,
+    scanId: _scanId,
+    overrideOf: _overrideOf,
+    outCause: _outCause,
+    ...rest
+  } = row;
   return { ...rest, holder: null, photoUrl: null, passId: null };
 }

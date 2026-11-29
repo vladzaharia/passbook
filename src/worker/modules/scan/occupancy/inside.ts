@@ -1,5 +1,5 @@
 // Who is inside a place now (SA §20.9 "Who's inside"): live in rows of this mode, oldest entry first.
-// The route (WP-G) adds holder, photo and plan, and gates it on Desk actions.
+// The route (WP-G) adds holder, photo and plan, and gates it on the Desk role.
 import { insideReads, runReads } from './repo-reads.ts';
 
 export interface InsideRow {

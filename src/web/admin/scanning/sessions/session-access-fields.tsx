@@ -19,7 +19,7 @@ const DIRECTIONS = [
   },
 ] as const;
 
-/** Zones, direction and Desk actions: what the session's doors do with a scan. */
+/** Zones and direction: what the session's doors do with a scan. */
 export function SessionAccessFields({
   draft,
   set,

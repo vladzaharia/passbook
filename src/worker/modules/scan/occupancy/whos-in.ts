@@ -1,4 +1,4 @@
-// GET /scan/live/inside (SA §20.9): Who's in for a Desk-role scanner or a monitor with Desk actions.
+// GET /scan/live/inside (SA §20.9): Who's in for a Desk-role scanner.
 import type { ScanWhosInList } from '../../../../shared/contracts/scan-whos-in.ts';
 import { ForbiddenError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
@@ -41,7 +41,7 @@ export async function whosIn(
     db: ctx.env.DB,
     orgId: actor.orgId,
     mode: actor.mode,
-    scope: await sessionInsideScope(ctx.env.DB, actor, { place: q.place }),
+    scope: await sessionInsideScope(ctx.env.DB, actor),
     ...q,
     now: ctx.clock.now(),
     identify: scanIdentify(ctx, named, keyset),

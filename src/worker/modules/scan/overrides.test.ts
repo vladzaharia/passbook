@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
 import { accessTemplate, makeDoor, makeZone } from './access-test-fixtures.ts';
@@ -346,35 +346,73 @@ describe('a losing override claim and recovery', () => {
   });
 });
 
+type ResolvedCall = { scannerId: string; resolved: { of: string; by: unknown } };
+
+/** Records every `resolved` call to the hub instead of delivering it; `restore` puts the real hub back. */
+function recordResolved() {
+  const calls: ResolvedCall[] = [];
+  const real = kit.env.SCAN_HUB;
+  kit.env.SCAN_HUB = new Proxy(real, {
+    get(target, prop) {
+      if (prop !== 'getByName') return Reflect.get(target, prop, target);
+      return (name: string) => {
+        const stub = target.getByName(name);
+        return new Proxy(stub, {
+          get(s, p) {
+            if (p !== 'resolved') return Reflect.get(s, p);
+            return async (input: ResolvedCall) => {
+              calls.push(input);
+              return 0;
+            };
+          },
+        });
+      };
+    },
+  });
+  return {
+    calls,
+    restore: () => {
+      kit.env.SCAN_HUB = real;
+    },
+  };
+}
+
 describe('the hub', () => {
+  it('tells the refusing device when an admin lets in its scan with no session', async () => {
+    const tpl = await accessTemplate();
+    const pass = await kit.scanPass(tpl, {
+      plan: 'guest',
+      validUntil: new Date(TEST_NOW - MINUTE).toISOString(),
+    });
+    const device = await kit.scanner({ templateIds: [tpl] });
+    const refused = await out(await act(device.headers, codeOf(pass)));
+    expect(refused).toMatchObject({ kind: 'refused', reason: 'guest_expired' });
+    const hub = recordResolved();
+    try {
+      const res = await overrideAs(kit.admin(), refused.scanId, {
+        scope: { orgId: kit.org.id, timeZone: 'UTC' },
+      });
+      expect(res.status).toBe(200);
+      await vi.waitFor(() => expect(hub.calls).toHaveLength(1));
+      expect(hub.calls[0]).toMatchObject({
+        scannerId: device.id,
+        resolved: { of: refused.scanId },
+      });
+    } finally {
+      hub.restore();
+    }
+  });
+
   it('does not tell the refusing door when it let the person in itself', async () => {
     const r = await held();
-    const calls: { scannerId: string; resolved: { of: string; by: unknown } }[] = [];
-    const real = kit.env.SCAN_HUB;
-    kit.env.SCAN_HUB = new Proxy(real, {
-      get(target, prop) {
-        if (prop !== 'getByName') return Reflect.get(target, prop, target);
-        return (name: string) => {
-          const stub = target.getByName(name);
-          return new Proxy(stub, {
-            get(s, p) {
-              if (p !== 'resolved') return Reflect.get(s, p);
-              return async (input: (typeof calls)[number]) => {
-                calls.push(input);
-                return 0;
-              };
-            },
-          });
-        };
-      },
-    });
+    const { calls, restore } = recordResolved();
     try {
       const res = await overrideAs(r.monitor.headers, r.hold);
       expect(res.status).toBe(200);
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(calls).toHaveLength(0);
     } finally {
-      kit.env.SCAN_HUB = real;
+      restore();
     }
   });
 });

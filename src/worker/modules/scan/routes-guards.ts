@@ -41,7 +41,7 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
   // A draft is the desk's own, like the actions it previews.
   const draftActor = requireScanActor({ capability: 'passes:operate', rateNamespace: 'draft' });
   router.use('/draft', draftActor);
-  // A Desk-actions monitor opens the photos Who's in lists.
+  // Photos Who's in lists.
   const photoActor = requireScanActor({ capability: 'scanning:read' });
   for (const path of ['/summary', '/stats', '/activity', '/devices'])
     router.use(path, (c, next) => (c.req.method === 'GET' ? readActor : manageActor)(c, next));

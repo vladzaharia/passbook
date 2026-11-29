@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ScanReasonSchema } from '../../../shared/contracts/scan-reasons.ts';
 import type { ScanDeviceOverrides } from '../../../shared/contracts/scanning-sessions.ts';
+import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
 import { first, run } from '../../platform/db.ts';
 import { liveRecipient } from './live-auth.ts';
@@ -15,6 +16,14 @@ beforeAll(async () => {
 const NAME = 'Anna Popescu';
 const REASONS = ScanReasonSchema.options.filter((r) => r !== 'choose');
 const SUBS = Object.values(CUSTOMER_REASON_SUB).filter((s): s is string => s !== null);
+const strings = (v: unknown): string[] =>
+  typeof v === 'string'
+    ? [v]
+    : Array.isArray(v)
+      ? v.flatMap(strings)
+      : v && typeof v === 'object'
+        ? Object.values(v).flatMap(strings)
+        : [];
 
 async function screen(
   name: string,
@@ -85,6 +94,13 @@ describe('Customer screen audience', () => {
         const sub = row?.customer?.band.sub ?? null;
         expect(sub === null || SUBS.includes(sub)).toBe(true);
         expect(row?.reason ?? null).toBeNull();
+        // No string of the customer's view is a staff headline or sub, unless it is a line a customer may see.
+        const shown = strings(row?.customer);
+        const staff = SCAN_REASON_COPY[reason];
+        for (const line of [staff.headline, staff.sub]) {
+          if (SUBS.includes(line)) continue;
+          expect(shown, line).not.toContain(line);
+        }
       }
     }
   });
@@ -109,6 +125,33 @@ describe('Monitor audience', () => {
       expect(row?.reason).toBeUndefined();
     }
     expect(JSON.stringify([event, snapshot])).not.toContain(NAME);
+  });
+
+  it('Public drops ready and undo rows', async () => {
+    const s = await screen('Public ready', 'desk', { reads: 'desk' });
+    for (const kind of ['ready', 'undo'] as const) {
+      const { event, snapshot } = await both(s, await s.entry({ kind, label: kind }));
+      expect(event, kind).toBeNull();
+      expect(snapshot, kind).toEqual([]);
+    }
+  });
+
+  it('Public strips the override handle and the out cause from an arrival', async () => {
+    const s = await screen('Public handles', 'desk', { reads: 'desk' });
+    const more = { overrideOf: 'scan-1', outCause: 'auto' } as never;
+    const staff = await screen('Staff handles', 'desk', {
+      settings: { monitorAudience: 'staff' },
+      reads: 'desk',
+    });
+    expect((await both(staff, await staff.entry(more))).event).toMatchObject({
+      overrideOf: 'scan-1',
+      outCause: 'auto',
+    });
+    const { event, snapshot } = await both(s, await s.entry(more));
+    for (const row of [event, snapshot[0]]) {
+      expect(row).toMatchObject({ kind: 'ok' });
+      for (const key of ['overrideOf', 'outCause']) expect(row).not.toHaveProperty(key);
+    }
   });
 
   it('Staff keeps held and refused rows', async () => {

@@ -209,3 +209,27 @@ describe('monitor setup access', () => {
     expect(getByRole('button', { name: 'Refresh setup' })).toBeVisible();
   });
 });
+
+describe('monitor is read-only', () => {
+  it('shows no staff chip, Sign in or Let in with staff sign-in on and a person signed in', () => {
+    const base = sessionFixture();
+    const session = {
+      ...base,
+      scanner: base.scanner
+        ? {
+            ...base.scanner,
+            deviceRole: 'monitor' as const,
+            settings: { ...base.scanner.settings, staffSignIn: true },
+          }
+        : null,
+      staff: { id: ID, name: 'Sam Rivera', role: 'desk' },
+    } as never;
+    const { queryByRole, queryByTestId, queryByText } = render(
+      <LiveScreen session={session} refetch={vi.fn(async () => {})} />,
+    );
+    act(() => LiveSocket.instances[0]?.publish({ ...row('refused', `${ID.slice(0, -1)}8`) }));
+    expect(queryByTestId('monitor-staff')).toBeNull();
+    expect(queryByRole('button', { name: /sign in|let in|sign out/i })).toBeNull();
+    expect(queryByText(/sign in|sam rivera/i)).toBeNull();
+  });
+});

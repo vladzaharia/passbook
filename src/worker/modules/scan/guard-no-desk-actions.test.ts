@@ -36,6 +36,9 @@ describe('no acting monitor (SD12)', () => {
     for (const [path, body] of [
       ['/mark-out', { idempotencyKey: key(), passId: p.id, place }],
       ['/overrides', { idempotencyKey: key(), overrideOf: 'x' }],
+      ['/sign-out', {}],
+      ['/roll-call', {}],
+      ['/staff/pin', {}],
     ] as const) {
       const res = await kit.post(monitor.headers, path, body);
       expect(res.status, path).toBe(403);

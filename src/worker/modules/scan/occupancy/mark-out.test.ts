@@ -104,7 +104,7 @@ describe('mark as out', () => {
     expect((await markOut(s.headers, p.id, place)).status).toBe(200);
   });
 
-  it('refuses a Door role, a customer screen and a monitor without Desk actions', async () => {
+  it('refuses a Door role, a customer screen and a monitor', async () => {
     const pool = await trackedZone();
     const place = `zone:${pool.id}`;
     const p = await personInside(tpl, 'Stays In', [place]);

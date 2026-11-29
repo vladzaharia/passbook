@@ -28,7 +28,7 @@ export function SetupFields({ draft, onChange, errors }: SetupFieldsProps) {
           label="Legacy device role"
           help={
             draft.deviceRole === 'monitor'
-              ? 'This standalone monitor is read-only unless Desk actions is on.'
+              ? 'This standalone monitor is read-only.'
               : 'Add new devices from a session.'
           }
         >
