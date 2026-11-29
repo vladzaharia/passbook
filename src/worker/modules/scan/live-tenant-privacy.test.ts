@@ -82,6 +82,19 @@ describe('live tenant privacy and delivery', () => {
     if (!photoEntry) throw new Error('Missing photo ring entry.');
     const recipient = await liveRecipient(kit.ctx, screen.attachment);
     if (!recipient) throw new Error('Missing live recipient.');
+    // A monitor is public by default: no photo link, no pass, and no held row.
+    expect(await liveRowFor(kit.ctx, recipient, photoEntry)).toMatchObject({
+      photoUrl: null,
+      passId: null,
+      holder: null,
+    });
+    expect(
+      await liveRowFor(kit.ctx, recipient, {
+        ...photoEntry,
+        row: { ...photoEntry.row, kind: 'refused', reason: 'expired' },
+      }),
+    ).toBeNull();
+    recipient.actor.settings = { ...recipient.actor.settings, monitorAudience: 'staff' };
     const projection = await liveRowFor(kit.ctx, recipient, photoEntry);
     if (!projection?.photoUrl) throw new Error('Missing live photo URL.');
     const url = new URL(projection.photoUrl, ORIGIN);

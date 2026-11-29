@@ -4,6 +4,7 @@ import { all, run } from '../../platform/db.ts';
 import { accessTemplate, makeDoor } from './access-test-fixtures.ts';
 import { kit, MINUTE, setupActionFixture } from './act-test-fixtures.ts';
 import { beforeBatch } from './batch-interceptor-test-support.ts';
+import { DEFAULT_SETTINGS, withRoleDefaults } from './dto-console.ts';
 import {
   DISPLAY_TPL,
   personInside,
@@ -386,5 +387,21 @@ describe("a monitor's Let in checks in at the refused scan's place", () => {
       [r.hold],
     );
     expect(done[0]?.n).toBe(0);
+  });
+});
+
+describe('monitor audience in the console', () => {
+  it('returns both fields with role defaults, and keeps an explicit staff audience', () => {
+    expect(withRoleDefaults(DEFAULT_SETTINGS, 'monitor')).toMatchObject({
+      appearance: 'light',
+      monitorAudience: 'public',
+    });
+    expect(withRoleDefaults(DEFAULT_SETTINGS, 'scan').appearance).toBe('system');
+    expect(
+      withRoleDefaults(
+        { ...DEFAULT_SETTINGS, monitorAudience: 'staff', appearance: 'dark' },
+        'monitor',
+      ),
+    ).toMatchObject({ appearance: 'dark', monitorAudience: 'staff' });
   });
 });
