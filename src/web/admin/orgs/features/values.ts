@@ -14,7 +14,29 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
   { title: 'Integrations', keys: ['webhooks', 'webhooks.endpoints', 'connections', 'connectors'] },
   {
     title: 'Wallets and delivery',
-    keys: ['wallet.google', 'wallet.samsung', 'print', 'nfc', 'scanning.devices'],
+    keys: [
+      'wallet.google',
+      'wallet.samsung',
+      'print',
+      'nfc',
+      'nfc.tags',
+      'nfc.lending',
+      'nfc.wallet',
+    ],
+  },
+  {
+    title: 'Scanning',
+    keys: [
+      'scanning.devices',
+      'scanning.staff',
+      'scanning.zones',
+      'scanning.desk',
+      'scanning.rules',
+      'scanning.approvals',
+      'scanning.display',
+      'scanning.displayCustom',
+      'scans.retentionDays',
+    ],
   },
   {
     title: 'Passes and people',
@@ -37,6 +59,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'members.developers',
     ],
   },
+  { title: 'Data', keys: ['audit.retentionDays', 'audit.export', 'reports.full'] },
   {
     title: 'Brand and identity',
     keys: ['brand.mark', 'domains', 'identity.own', 'identity.managed'],

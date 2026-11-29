@@ -93,6 +93,33 @@ const get = (query: string, headers: Record<string, string>) =>
   app.request(`/api/v1/metrics/activity${query}`, { headers }, base);
 
 describe('organization activity', () => {
+  it('is a Backstage report: Season Pass is refused', async () => {
+    const s = await setup();
+    const q = `?orgId=${s.org.id}&range=24h`;
+    const setPlan = (preset: string) =>
+      run(env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [preset, s.org.id]);
+    await setPlan('standard');
+    await expectProblem(await get(q, fake.user(s.reader.id)), 403, 'FEATURE_NOT_INCLUDED');
+    await setPlan('business');
+    expect((await get(q, fake.user(s.reader.id))).status).toBe(200);
+  });
+
+  it('does not waive the report in Test: a Test org below the plan is refused', async () => {
+    const s = await setup();
+    await run(env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [
+      'standard',
+      s.org.id,
+    ]);
+    await expectProblem(
+      await get(`?orgId=${s.org.id}&range=24h`, {
+        ...fake.user(s.reader.id),
+        'x-passbook-mode': 'test',
+      }),
+      403,
+      'FEATURE_NOT_INCLUDED',
+    );
+  });
+
   it('counts one org by template and keeps other orgs out', async () => {
     const s = await setup();
     const res = await get(`?orgId=${s.org.id}&range=24h`, fake.user(s.reader.id));

@@ -1,4 +1,5 @@
 import { AuditListSchema, AuditQuerySchema } from '../../../shared/contracts/index.ts';
+import { requireEntitled } from '../../platform/entitlements.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -94,6 +95,7 @@ register(
     const byKey = auth.kind === 'api_key';
     if (byKey) assertKeyWindow(ctx, { ...query, limit: 1, cursor: undefined }, false);
     const reader = await tenantAuditReader(ctx, auth, query);
+    await requireEntitled(ctx, reader.orgId, 'audit.export');
     const out = await auditCsv(
       (cursor, limit) => listTenantAudit(ctx, auth, { ...query, cursor, limit }, reader),
       () =>

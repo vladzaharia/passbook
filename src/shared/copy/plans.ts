@@ -92,9 +92,24 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'wallet.samsung', label: 'Samsung Wallet', kind: 'flag' },
       { key: 'print', label: 'Print at home', kind: 'flag' },
       { key: 'nfc', label: 'NFC tags', kind: 'nfc' },
+      { key: 'nfc.tags', label: 'NFC tags in use', kind: 'limit' },
+      { key: 'nfc.lending', label: 'Tag lending', kind: 'flag' },
+      { key: 'nfc.wallet', label: 'NFC in wallet passes', kind: 'flag' },
     ],
   },
-  { group: 'Door', rows: [{ key: 'scanning.devices', label: 'Scanners', kind: 'limit' }] },
+  {
+    group: 'Door',
+    rows: [
+      { key: 'scanning.devices', label: 'Scanners', kind: 'limit' },
+      { key: 'scanning.staff', label: 'Staff accounts', kind: 'limit' },
+      { key: 'scanning.zones', label: 'Zones', kind: 'limit' },
+      { key: 'scanning.desk', label: 'Desk console', kind: 'flag' },
+      { key: 'scanning.approvals', label: 'Approvals', kind: 'flag' },
+      { key: 'scanning.display', label: 'Customer screen', kind: 'flag' },
+      { key: 'scanning.displayCustom', label: 'Custom scan screens', kind: 'flag' },
+      { key: 'scans.retentionDays', label: 'Scan history (days)', kind: 'limit' },
+    ],
+  },
   {
     group: 'Sending',
     rows: [
@@ -127,6 +142,14 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
     group: 'Identity',
     rows: [{ key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' }],
   },
+  {
+    group: 'Data',
+    rows: [
+      { key: 'audit.retentionDays', label: 'Audit log history (days)', kind: 'limit' },
+      { key: 'audit.export', label: 'Audit log export', kind: 'flag' },
+      { key: 'reports.full', label: 'Full reports', kind: 'flag' },
+    ],
+  },
   { group: 'Branding', rows: [{ key: 'brand.mark', label: 'PassBook footer', kind: 'footer' }] },
 ];
 
@@ -137,6 +160,7 @@ export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   'templates.stylesBlocked': 'not enforced',
   domains: 'not built',
   'identity.own': 'not enforced',
+  'scanning.rules': 'a level per rule, shown in Scanning',
 };
 
 export const CONNECTORS_ALL = 'All';
