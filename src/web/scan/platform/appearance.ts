@@ -1,15 +1,16 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { applyPref, readPref, type ThemePref, writePref } from '../../lib/theme.tsx';
 
-const ROLE_DEFAULT: Record<string, ThemePref> = {
+const ROLE_DEFAULT = {
   scan: 'system',
   customer: 'light',
   monitor: 'light',
   kiosk: 'light',
-};
+} as const;
+type Role = keyof typeof ROLE_DEFAULT;
 
 /** The device's setting, else its role's default. */
-export function resolveAppearance(role: string, setting?: ThemePref): ThemePref {
+export function resolveAppearance(role: Role, setting?: ThemePref): ThemePref {
   return setting ?? ROLE_DEFAULT[role];
 }
 
@@ -28,7 +29,7 @@ export function followAppearance(client: QueryClient): () => void {
     if (query.queryKey[1] !== 'session') return;
     const scanner = (
       query.state.data as
-        | { scanner?: { deviceRole: string; settings: { appearance?: ThemePref } } | null }
+        | { scanner?: { deviceRole: Role; settings: { appearance?: ThemePref } } | null }
         | undefined
     )?.scanner;
     if (scanner)
