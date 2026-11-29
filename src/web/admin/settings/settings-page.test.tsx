@@ -468,8 +468,7 @@ describe('settings page', () => {
       session: 'admin',
       handlers: { '/api/v1/settings': () => problem(500, 'x', 'x') },
     });
-    const alert = await screen.findByRole('alert');
-    expect(within(alert).getByText('Something went wrong')).toBeInTheDocument();
-    expect(within(alert).getByText('Settings did not load.')).toBeInTheDocument();
+    const line = await screen.findByText('Settings did not load.');
+    expect(line.closest('[role="alert"]')).toHaveTextContent('Something went wrong');
   });
 });
