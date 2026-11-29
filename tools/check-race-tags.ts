@@ -3,6 +3,7 @@
 // (a shape assertion, a recorder) carries `// sql-shape`.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import ts from 'typescript';
 
 const root = resolve(import.meta.dirname, '..');
 const WORKER = 'src/worker';
@@ -32,19 +33,50 @@ export function tagsOf(files: Record<string, string>): { name: string; value: st
   );
 }
 
+/** Names of `RACE_*` identifiers that reach code: a template substitution, call argument, property value, array element, operand or alias initializer. An import, export or bare mention does not. */
+export function reachedTags(text: string): Set<string> {
+  const out = new Set<string>();
+  if (!/\bRACE_\w+/.test(text)) return out;
+  const reaches = (n: ts.Identifier): boolean => {
+    const p = n.parent;
+    return (
+      ts.isTemplateSpan(p) ||
+      (ts.isCallExpression(p) && p.expression !== n) ||
+      (ts.isNewExpression(p) && p.expression !== n) ||
+      (ts.isPropertyAssignment(p) && p.initializer === n) ||
+      ts.isShorthandPropertyAssignment(p) ||
+      ts.isArrayLiteralExpression(p) ||
+      ts.isBinaryExpression(p) ||
+      (ts.isVariableDeclaration(p) && p.initializer === n)
+    );
+  };
+  const visit = (n: ts.Node): void => {
+    if (ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return;
+    if (ts.isIdentifier(n) && n.text.startsWith('RACE_') && reaches(n)) out.add(n.text);
+    ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile('x.ts', text, ts.ScriptTarget.Latest, true));
+  return out;
+}
+
 /** Tags with a duplicate value, no production use, or no test use. `files` maps path to text. */
 export function tagProblems(files: Record<string, string>, tagFiles: string[]): string[] {
   const defs = Object.fromEntries(Object.entries(files).filter(([f]) => tagFiles.includes(f)));
   const tags = tagsOf(defs);
   const used = Object.entries(files).filter(([f]) => !tagFiles.includes(f));
+  const cache = new Map<string, Set<string>>();
+  const reached = (text: string) => {
+    const hit = cache.get(text) ?? reachedTags(text);
+    cache.set(text, hit);
+    return hit;
+  };
   const out: string[] = [];
   const seen = new Map<string, string>();
   for (const { name, value } of tags) {
     const other = seen.get(value);
     if (other) out.push(`${name} and ${other} share the value ${value}`);
     seen.set(value, name);
-    const word = new RegExp(`\\b${name}\\b`);
-    const hits = used.filter(([, text]) => word.test(text));
+    const hits = used.filter(([, text]) => reached(text).has(name));
     if (!hits.some(([f]) => !TEST_FILE.test(f))) out.push(`${name} has no production use`);
     if (!hits.some(([f]) => TEST_FILE.test(f))) out.push(`${name} has no test use`);
   }
