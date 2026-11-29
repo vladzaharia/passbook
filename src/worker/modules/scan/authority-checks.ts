@@ -136,10 +136,14 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
               id: scanner.id,
               staff_id: actor.staff.id,
               staff_seen_at: gt(input.now - STAFF_IDLE_MS - 1),
-              staff_since: gt(input.now - STAFF_MAX_MS - 1),
             },
             undefined,
             'staff',
+          ),
+          rawCheck(
+            'staff',
+            'EXISTS (SELECT 1 FROM scanners s WHERE s.id = ? AND COALESCE(s.staff_until, s.staff_since + ?) >= ?)',
+            [scanner.id, STAFF_MAX_MS, input.now],
           ),
         );
       }
