@@ -1,6 +1,6 @@
+import { readBarcode } from '@/shared/designer-ops/apply-more.ts';
 import { Callout } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
-import { readBarcode } from '../ops-more.ts';
 
 /** The offline list holds scan codes and printed codes, never a barcode that is some other number. */
 export function OfflineBarcodeNote() {

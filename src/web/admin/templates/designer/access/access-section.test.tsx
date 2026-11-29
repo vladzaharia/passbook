@@ -4,14 +4,14 @@ import { useReducer } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import '../../../../lib/test-utils.tsx';
+import { readAccess } from '@/shared/designer-ops/access-model.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { TooltipProvider } from '../../../../ui/index.ts';
-import { applyOp } from '../apply.ts';
 import { DesignerProvider } from '../context.tsx';
 import { sampleDoc } from '../fixtures.ts';
-import type { DesignDoc } from '../model.ts';
 import { designerReducer, initialState } from '../reducer.ts';
 import { AccessSection } from './access-section.tsx';
-import { readAccess } from './model.ts';
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@tanstack/react-router')>()),

@@ -4,13 +4,13 @@ import { useReducer } from 'react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import '../../../lib/test-utils.tsx';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { optionsProblem, slugOf } from '@/shared/designer-ops/choice-model.ts';
+import type { DesignDoc, Dict } from '@/shared/designer-ops/doc.ts';
+import { newInput, readInputs } from '@/shared/designer-ops/inputs.ts';
 import { TooltipProvider } from '../../../ui/index.ts';
-import { applyOp } from './apply.ts';
-import { optionsProblem, slugOf } from './choice-model.ts';
 import { DesignerProvider } from './context.tsx';
 import { sampleDoc } from './fixtures.ts';
-import { newInput, readInputs } from './inputs.ts';
-import type { DesignDoc, Dict } from './model.ts';
 import { designerReducer, initialState } from './reducer.ts';
 import { InputsSection } from './section-inputs.tsx';
 

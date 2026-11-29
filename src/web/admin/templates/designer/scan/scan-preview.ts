@@ -8,8 +8,8 @@ import { hiddenFieldKeys, inputVisibleTo } from '@/passkit/template/scan-display
 import type { ScanDisplayScope } from '@/passkit/template/scan-display/text.ts';
 import type { Json, PassJson, ScanAction, ScanRole, TemplateManifest } from '@/passkit/types.ts';
 import type { ScanDisplayScreen } from '@/shared/contracts/scan-display.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { DEFAULT_SCAN_ACTION, scanOf } from '@/shared/scan-defaults.ts';
-import type { DesignDoc } from '../model.ts';
 import {
   clean,
   filteredInputs,

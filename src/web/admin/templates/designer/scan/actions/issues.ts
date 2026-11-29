@@ -1,6 +1,6 @@
 import { scanIssues } from '@/passkit/template/scan.ts';
 import type { TemplateManifest, ValidationIssue } from '@/passkit/types.ts';
-import type { DesignDoc } from '../../model.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { actionIndexOf } from './action-path.ts';
 
 const MINE = /^scan\.(actions|window|flags)\b/;

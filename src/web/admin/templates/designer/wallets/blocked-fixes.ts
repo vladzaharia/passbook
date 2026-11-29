@@ -4,8 +4,8 @@ import type { WalletRole } from '@/passkit/template/wallets/schema.ts';
 import { unmetNeeds } from '@/passkit/wallets/type-needs.ts';
 import type { FidelityReportDto } from '@/shared/contracts/wallet-fidelity.ts';
 import { capabilityLabel, ROLE_LABEL, WALLETS_COPY } from '@/shared/copy/wallets.ts';
-import type { Op } from '../apply.ts';
-import type { Selection } from '../model.ts';
+import type { Selection } from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { requiredOf, type WalletEnv } from './wallets-env.ts';
 
 const C = WALLETS_COPY.report;

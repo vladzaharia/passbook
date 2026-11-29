@@ -1,6 +1,6 @@
 import { hoursText } from '@/passkit/template/access/scope.ts';
 import type { AccessManifest, AccessPlan } from '@/passkit/types.ts';
-import { type DesignDoc, type Dict, isRecord } from '../model.ts';
+import { type DesignDoc, type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
 
 export const MAX_PLANS = 12;
 export const LABEL_MAX = 24;

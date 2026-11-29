@@ -1,7 +1,7 @@
 import { GOAL_MAX, GOAL_MIN, stampGrid } from '@/passkit/stamps/layout.ts';
 import { maxStamps } from '@/passkit/stamps/rules.ts';
-import type { DesignDoc, DraftAsset } from './model.ts';
-import { type Dict, isRecord } from './model.ts';
+import type { DesignDoc, DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
 
 export { GOAL_MAX, GOAL_MIN };
 

@@ -1,6 +1,6 @@
-import { readPng, toBase64 } from './images.ts';
-import type { DraftAsset } from './model.ts';
-import { ART_HINT } from './stamps.ts';
+import { ART_HINT } from '@/shared/designer-ops/apply-stamps.ts';
+import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { readPng, toBase64 } from '@/shared/designer-ops/images.ts';
 
 const MIN = 128;
 const MAX = 1000;

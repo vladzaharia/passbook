@@ -3,7 +3,7 @@ import { filterDoc, renderScanDisplay } from '@/passkit/template/scan-display/re
 import type { ScanDisplayDoc, ScanPanelDoc } from '@/passkit/template/scan-display/schema.ts';
 import type { Json, ScanAction, ScanRole } from '@/passkit/types.ts';
 import type { ScanDisplay, ScanDisplayScreen } from '@/shared/contracts/scan-display.ts';
-import { type DesignDoc, isRecord, styleOf } from '../model.ts';
+import { type DesignDoc, isRecord, styleOf } from '@/shared/designer-ops/doc.ts';
 import {
   displayForPreview,
   previewActions,

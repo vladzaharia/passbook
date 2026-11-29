@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
+import { type ListKey, listOf } from '@/shared/designer-ops/apply-more.ts';
 import { FormField } from '../../../ui/index.ts';
 import { DateTimeInput } from '../../passes/schema-form/datetime-input.tsx';
 import { validateValues } from '../../passes/schema-form/index.ts';
 import { ListInput } from '../../passes/schema-form/list-input.tsx';
 import { useDesigner } from './context.tsx';
-import { type ListKey, listOf } from './ops-more.ts';
 import { relevanceField, relevanceSchema } from './relevance-schema.ts';
 
 function ListEditor({ list }: { list: ListKey }) {

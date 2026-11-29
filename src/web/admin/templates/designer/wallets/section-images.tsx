@@ -5,10 +5,10 @@ import { SLOT_NAME, WALLETS_COPY } from '@/shared/copy/wallets.ts';
 import { IconButton } from '../../../../ui/index.ts';
 import { ImageSlotRow } from '../../../passes/detail/image-slot-row.tsx';
 import '../../../passes/passes.css';
+import { artPath } from '@/shared/designer-ops/apply-wallets.ts';
+import { readPng, toBase64 } from '@/shared/designer-ops/images.ts';
 import { MAX_ASSET_BYTES, TOO_BIG } from '../../../passes/png.ts';
-import { readPng, toBase64 } from '../images.ts';
 import { ruleLine, slotStates } from './art-source.ts';
-import { artPath } from './ops-wallets.ts';
 import type { WalletEnv } from './wallets-env.ts';
 
 const C = WALLETS_COPY.images;

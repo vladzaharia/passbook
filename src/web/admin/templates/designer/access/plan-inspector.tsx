@@ -1,11 +1,11 @@
 import { Clock, Infinity as InfinityIcon, Ticket } from 'lucide-react';
 import type { AccessPlan, ValidationIssue } from '@/passkit/types.ts';
+import { LABEL_MAX } from '@/shared/designer-ops/access-model.ts';
+import type { PlanPatch } from '@/shared/designer-ops/apply-access.ts';
 import { FormField, NumberField, OptionTile, SwitchRow, WeekGrid } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import { TextEdit } from '../controls.tsx';
 import { dayErrors } from './issues.ts';
-import { LABEL_MAX } from './model.ts';
-import type { PlanPatch } from './ops.ts';
 import { ZoneGrants } from './zone-grants.tsx';
 
 const KINDS = [

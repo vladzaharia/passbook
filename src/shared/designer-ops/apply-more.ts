@@ -1,3 +1,5 @@
+import { copy } from '@/shared/designer-ops/apply-pass.ts';
+import { reconcileLookup } from '@/shared/designer-ops/apply-scan-lookup.ts';
 import {
   barcodeSource,
   bindBarcode,
@@ -5,11 +7,15 @@ import {
   readsInput,
   renameInputRefs,
   type Source,
-} from './bindings.ts';
-import { type InputSpec, nameProblem, readInputs, scalarInputs, writeInputs } from './inputs.ts';
-import { type DesignDoc, type Dict, isRecord } from './model.ts';
-import { copy } from './ops-pass.ts';
-import { reconcileLookup } from './scan/lookup.ts';
+} from '@/shared/designer-ops/bindings.ts';
+import { type DesignDoc, type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
+import {
+  type InputSpec,
+  nameProblem,
+  readInputs,
+  scalarInputs,
+  writeInputs,
+} from '@/shared/designer-ops/inputs.ts';
 
 export interface BarcodeSettings {
   enabled: boolean;

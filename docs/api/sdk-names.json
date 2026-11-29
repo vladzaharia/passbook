@@ -71,6 +71,10 @@
     "sdk": false,
     "reason": "Apple Wallet web service: called by iOS with the pass auth token, not by integrations."
   },
+  "assistant.getAssistantStatus": {
+    "resource": "assistant",
+    "method": "retrieveStatus"
+  },
   "audit.getAudit": {
     "resource": "auditEntries",
     "method": "list"

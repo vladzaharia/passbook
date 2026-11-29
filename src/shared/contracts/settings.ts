@@ -94,6 +94,16 @@ export const PlatformSettingsSchema = z.object({
   'retention.photosMaxDays': maxDays('photos'),
   'retention.importsMaxDays': maxDays('imports'),
   'retention.webhooksMaxDays': maxDays('webhooks'),
+  /** Pass assistant kill switch. Off hides every entry point and stops running runs at the next call. */
+  'ai.enabled': z.boolean().default(true),
+  /** US dollars the assistant may spend a month, in the platform zone. The provider-side limit is the backstop. */
+  'ai.monthlyBudgetUsd': z.number().int().min(0).max(2000).default(190),
+  /** Percent of the budget Stub and developer orgs may spend together. */
+  'ai.freeShare': z.number().int().min(0).max(100).default(25),
+  /** Credits one org may spend per local day. */
+  'ai.orgDailyMax': z.number().int().min(10).max(10000).default(500),
+  /** Assistant runs one org may have open at once. */
+  'ai.orgConcurrency': z.number().int().min(1).max(3).default(1),
 });
 export const OrgSettingsSchema = z.object({
   /** The org's clock for day boundaries (zone Clear at, hours) where no zone or event has its own. Unset: Seattle. */
@@ -171,6 +181,8 @@ export const OrgSettingsSchema = z.object({
   'requestLog.bodies': z.boolean().default(false),
   /** Channels this org turns off for every template: copies keep working, nothing new is offered. */
   'channels.blocked': z.array(ChannelSchema).max(CHANNELS.length).default([]),
+  /** The pass assistant for this org. Off hides its entry points. */
+  'assistant.enabled': z.boolean().default(true),
 });
 
 export const ReplyToOrgSchema = z.object({ orgId: z.string().min(1) });

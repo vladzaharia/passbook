@@ -2,12 +2,12 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { DEFAULT_SCAN_ACTION } from '@/shared/scan-defaults.ts';
 import { clearPreviewBatches } from '../../../lib/preview-batch.ts';
 import { json, membershipFixture, problem, renderApp } from '../../../lib/test-utils.tsx';
 import { ORG, templateDetail, templateSummary } from '../../passes/test-fixtures.ts';
 import { sampleDoc } from './fixtures.ts';
-import type { DesignDoc } from './model.ts';
 import { forgetStageMemory } from './scan/scan-stage-memory.ts';
 
 // A preview queued by an earlier test must not flush into the next one's calls.

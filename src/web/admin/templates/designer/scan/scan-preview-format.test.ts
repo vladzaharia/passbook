@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderScanDisplay } from '@/passkit/template/scan-display/render.ts';
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
-import type { DesignDoc } from '../model.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { syntheticScope } from './scan-preview.ts';
 
 const NOW = Date.UTC(2026, 5, 1, 12);

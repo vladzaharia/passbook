@@ -1243,6 +1243,10 @@ ALL /api/v1/delivery/*
 ALL /api/v1/delivery/*
 GET /api/v1/delivery
 GET /api/v1/delivery
+ALL /api/v1/assistant/*
+GET /api/v1/assistant/status
+GET /api/v1/assistant/status
+GET /api/v1/assistant/status
 ALL /api/v1/connections/*
 ALL /api/v1/connections/uploads
 ALL /api/v1/connections/:id/files

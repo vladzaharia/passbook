@@ -1,13 +1,13 @@
 import { ArrowDown, ArrowUp, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { type DragEvent, type KeyboardEvent, useState } from 'react';
 import { LIMITS } from '@/passkit/schema/validate-fields.ts';
+import { fieldSource } from '@/shared/designer-ops/bindings.ts';
+import { fieldsOf, GROUP_LABEL, type GroupId, keyOf, styleOf } from '@/shared/designer-ops/doc.ts';
 import { cn } from '../../../lib/cn.ts';
 import { removeWithTransition } from '../../../lib/motion.ts';
 import { Button, IconButton } from '../../../ui/index.ts';
-import { fieldSource } from './bindings.ts';
 import { useDesigner } from './context.tsx';
 import { FieldEditor } from './field-editor.tsx';
-import { fieldsOf, GROUP_LABEL, type GroupId, keyOf, styleOf } from './model.ts';
 import { rowId } from './row-id.ts';
 
 const DRAG_TYPE = 'application/x-designer-field';

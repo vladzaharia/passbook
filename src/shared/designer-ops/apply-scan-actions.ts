@@ -1,6 +1,13 @@
 import type { ScanAction, ScanActionKind, ScanManifest } from '@/passkit/types.ts';
-import { type DesignDoc, isRecord } from '../../model.ts';
-import { asKind, defaultAction, MAX_ACTIONS, newAction, readActions, scanBlock } from './model.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
+import {
+  asKind,
+  defaultAction,
+  MAX_ACTIONS,
+  newAction,
+  readActions,
+  scanBlock,
+} from '@/shared/designer-ops/scan-actions-model.ts';
 
 /** `null` in a patch removes the setting. */
 export type ActionPatch = { [K in keyof ScanAction]?: ScanAction[K] | null };

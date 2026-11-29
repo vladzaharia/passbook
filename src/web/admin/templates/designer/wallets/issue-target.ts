@@ -1,5 +1,5 @@
 import type { ValidationIssue } from '@/passkit/types.ts';
-import type { Selection } from '../model.ts';
+import type { Selection } from '@/shared/designer-ops/doc.ts';
 
 /**
  * The part of the Wallets tab a `wallets.*` or `wallets/<target>/` issue is about: the role,

@@ -1,7 +1,7 @@
 import type { ScanAction } from '@/passkit/types.ts';
+import { readInputs } from '@/shared/designer-ops/inputs.ts';
 import { useDesigner } from '../../context.tsx';
 import { PickEdit, TextEdit } from '../../controls.tsx';
-import { readInputs } from '../../inputs.ts';
 import { NumEdit } from './fields.tsx';
 
 const STAFF = '__staff';

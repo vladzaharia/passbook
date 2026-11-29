@@ -38,6 +38,60 @@
       ]
     },
     {
+      "code": "AI_BUDGET_PAUSED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "AI_CREDITS_EXHAUSTED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "AI_DAILY_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "AI_PROPOSAL_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "AI_RUN_ACTIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "AI_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
       "code": "ALREADY_PERSONALIZED",
       "statuses": [
         409

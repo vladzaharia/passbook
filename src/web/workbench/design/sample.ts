@@ -1,5 +1,5 @@
-import type { DesignDoc, Dict } from '../../admin/templates/designer/model.ts';
-import { isRecord } from '../../admin/templates/designer/model.ts';
+import type { DesignDoc, Dict } from '@/shared/designer-ops/doc.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 
 /** The sample input a template carries: what every preview and the code samples draw from. */
 export function sampleOf(doc: DesignDoc): Dict {

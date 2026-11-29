@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyOp, type Op } from './apply.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { anchorOf } from '@/shared/designer-ops/apply-fields.ts';
+import { readBarcode } from '@/shared/designer-ops/apply-more.ts';
 import {
   bindBarcode,
   bindField,
@@ -11,12 +13,11 @@ import {
   readsInput,
   renameFieldBindings,
   renameInputRefs,
-} from './bindings.ts';
+} from '@/shared/designer-ops/bindings.ts';
+import { type DesignDoc, fieldsOf } from '@/shared/designer-ops/doc.ts';
+import { nameProblem } from '@/shared/designer-ops/inputs.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { sampleDoc } from './fixtures.ts';
-import { nameProblem } from './inputs.ts';
-import { type DesignDoc, fieldsOf } from './model.ts';
-import { readBarcode } from './ops-more.ts';
-import { anchorOf } from './ops-pass.ts';
 import { designerReducer, initialState, isDirty } from './reducer.ts';
 
 const run = (doc: DesignDoc, ...ops: Op[]) => ops.reduce(applyOp, doc);

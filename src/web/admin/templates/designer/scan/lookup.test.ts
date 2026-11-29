@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { lookupInput, lookupInputs } from '@/shared/designer-ops/apply-scan-lookup.ts';
 import { scanIssues } from '../../../../../passkit/template/scan.ts';
 import type { TemplateManifest } from '../../../../../passkit/types.ts';
-import { applyOp } from '../apply.ts';
 import { sampleDoc } from '../fixtures.ts';
-import { lookupInput, lookupInputs } from './lookup.ts';
 
 describe('independent lookup IDs', () => {
   it('configures an input without changing visible fields, barcode data or existing scan policies', () => {

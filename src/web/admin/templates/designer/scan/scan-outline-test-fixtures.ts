@@ -3,8 +3,8 @@ import { createElement, useState } from 'react';
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import { TooltipProvider } from '../../../../ui/index.ts';
 import '../../../../lib/test-utils.tsx';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { sampleDoc } from '../fixtures.ts';
-import type { DesignDoc } from '../model.ts';
 import { ScanOutline } from './scan-outline.tsx';
 
 type Screen = 'ready' | 'ok' | 'heads_up' | 'refused';

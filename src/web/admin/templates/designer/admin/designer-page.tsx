@@ -4,6 +4,7 @@ import type {
   TemplateDetailSchema,
   TemplateVersionDetailSchema,
 } from '@/shared/contracts/templates.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { isApiError } from '../../../../lib/errors.ts';
 import { useOrgScope, useResourceOrg } from '../../../../lib/org-filter.tsx';
@@ -24,7 +25,6 @@ import type { DesignSearch } from '../design-search.ts';
 import { Designer, type ReadOnlyDesign } from '../designer.tsx';
 import { DesignerSkeleton } from '../designer-skeleton.tsx';
 import { clearDraft, draftKey, loadDraft } from '../drafts.ts';
-import type { DesignDoc } from '../model.ts';
 import { AdminDesignerHost } from './host.tsx';
 import { ReadOnlyNotice } from './read-only-notice.tsx';
 

@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
+import type { Source } from '@/shared/designer-ops/bindings.ts';
+import { readInputs, scalarInputs } from '@/shared/designer-ops/inputs.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { FormField, Input, Select, type SelectOption } from '../../../ui/index.ts';
 import { useKept } from '../../../ui/keep.tsx';
-import type { Op } from './apply.ts';
-import type { Source } from './bindings.ts';
 import { useDesigner } from './context.tsx';
-import { readInputs, scalarInputs } from './inputs.ts';
 
 /** A text control that edits through the history; quick keystrokes become one undo step. */
 export function TextEdit({
