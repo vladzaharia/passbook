@@ -45,7 +45,12 @@ describe('model client', () => {
     const seen: unknown[] = [];
     const c = createModelClient(
       { ANTHROPIC_API_KEY: 'test-key-not-real' },
-      { sleep, onAttempt: (a) => seen.push({ n: a.n, status: a.status, got: a.message !== null }) },
+      {
+        sleep,
+        onAttempt: (a) => {
+          seen.push({ n: a.n, status: a.status, got: a.message !== null });
+        },
+      },
     );
     await c.create(params);
     expect(seen).toEqual([
