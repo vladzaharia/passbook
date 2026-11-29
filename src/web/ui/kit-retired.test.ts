@@ -19,6 +19,24 @@ interface Retired {
 
 const RETIRED: readonly Retired[] = [
   {
+    path: 'scan/ui/verdict-tint',
+    symbols: [],
+    replacement: 'VerdictWash and VerdictRing (scan/result/verdict-ring.tsx)',
+    pending: [],
+  },
+  {
+    path: 'scan/result/result-card',
+    symbols: [],
+    replacement: 'VerdictCard (scan/result/verdict-card.tsx)',
+    pending: [],
+  },
+  {
+    path: 'scan/result/verdict-band',
+    symbols: [],
+    replacement: 'VerdictHead in VerdictCard (scan/result/verdict-head.tsx)',
+    pending: [],
+  },
+  {
     path: 'ui/empty-state',
     symbols: ['EmptyState'],
     replacement: 'StateView (ui/state-view.tsx); the adapter goes in U-R1',

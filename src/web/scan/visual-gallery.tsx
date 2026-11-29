@@ -210,6 +210,7 @@ function ScanResultVisual({
       recent={recentRows(!params.has('kind') || params.has('more'))}
       clock={FIXTURE_NOW}
       tint={params.has('tint') ? TINT[outcome.kind] : 'none'}
+      {...(surface === 'operator' ? { onVerdictAction: () => undefined } : {})}
       look={lookFromUrl(params)}
       chips={<CountChip count={312} capacity={500} />}
       menu={<MenuTrigger />}
