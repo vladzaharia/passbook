@@ -630,7 +630,7 @@
     "operationId": "api-keys.getApiKeys",
     "op": "GET /api/v1/api-keys",
     "change": "200.items[].scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"logs:read\" added",
@@ -678,7 +678,7 @@
     "operationId": "api-keys.getApiKeysById",
     "op": "GET /api/v1/api-keys/{id}",
     "change": "200.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"logs:read\" added",
@@ -718,7 +718,7 @@
     "operationId": "api-keys.getApiKeysMe",
     "op": "GET /api/v1/api-keys/me",
     "change": "200.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"logs:read\" added",
@@ -1350,7 +1350,7 @@
     "operationId": "developer.getHome",
     "op": "GET /api/v1/developer/home",
     "change": "200.keys[].scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"logs:read\" added",
@@ -1518,7 +1518,7 @@
     "operationId": "developer.getRail",
     "op": "GET /api/v1/developer/rail",
     "change": "200.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"logs:read\" added",
@@ -6424,7 +6424,7 @@
     "operationId": "api-keys.postApiKeys",
     "op": "POST /api/v1/api-keys",
     "change": "201.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"logs:read\" added",
@@ -6488,7 +6488,7 @@
     "operationId": "api-keys.postApiKeys",
     "op": "POST /api/v1/api-keys",
     "change": "body.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"logs:read\" added",
@@ -6664,7 +6664,7 @@
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|0.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
@@ -6712,7 +6712,7 @@
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
@@ -6760,7 +6760,7 @@
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.previous.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
@@ -6808,7 +6808,7 @@
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|0.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
@@ -6856,7 +6856,7 @@
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|1.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
@@ -6904,7 +6904,7 @@
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
