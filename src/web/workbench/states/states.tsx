@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, KeyRound } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import { POLARIS_ID_COPY } from '@/shared/copy/auth-page.ts';
 import { wbLabel } from '@/shared/copy/workbench-shell.ts';
 import { WB_EMPTY, WB_STATES } from '@/shared/copy/workbench-states.ts';
@@ -13,11 +13,16 @@ import { Button } from '../../ui/button.tsx';
 import { EmptyState, STAGE_SURFACE } from '../../ui/empty-state.tsx';
 import { ErrorState } from '../../ui/error-state.tsx';
 import { NoAccessState } from '../../ui/no-access-state.tsx';
-import { QueryFailedLazy } from '../../ui/query-failed-lazy.tsx';
 import { isClassified } from '../../ui/query-failure.ts';
+
 import { Skeleton } from '../../ui/skeleton.tsx';
 import { adminLink } from '../host/tool-host.tsx';
 import { AREA_ICON } from '../shell/nav-model.ts';
+
+/** The shared classifier loads with the first classified failure, not with the kit. */
+const QueryFailed = lazy(() =>
+  import('../../ui/query-failed.tsx').then((m) => ({ default: m.QueryFailed })),
+);
 
 /** One title scale for every Workbench state, heading or not. */
 export const STATE_TITLE = 'text-base font-semibold text-fg-strong';
@@ -209,7 +214,11 @@ export function ToolFailed({
   onRetry: () => unknown;
 }) {
   if (isClassified(error)) {
-    return <QueryFailedLazy error={error} subject="data" onRetry={async () => onRetry()} />;
+    return (
+      <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+        <QueryFailed error={error} subject="data" onRetry={async () => onRetry()} />
+      </Suspense>
+    );
   }
   return (
     <ErrorState
