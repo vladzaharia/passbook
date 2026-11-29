@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../../platform/db.ts';
-import { SAMPLE, STORE, type ToolKit, toolKit } from './tools-test-kit.ts';
+import { SAMPLE, STORE, type ToolKit, toolKit } from './tools-fixtures.ts';
 
 let t: ToolKit;
 beforeAll(async () => {

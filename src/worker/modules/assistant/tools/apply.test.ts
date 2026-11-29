@@ -3,7 +3,7 @@ import { makeOrg } from '../../../../../test/helpers/index.ts';
 import { first, run } from '../../../platform/db.ts';
 import { applyCreate, assertTemplateSlot } from './apply.ts';
 import { loadDraft } from './repo-draft.ts';
-import { SAMPLE, STORE, type ToolKit, toolKit } from './tools-test-kit.ts';
+import { SAMPLE, STORE, type ToolKit, toolKit } from './tools-fixtures.ts';
 
 let t: ToolKit;
 beforeAll(async () => {
