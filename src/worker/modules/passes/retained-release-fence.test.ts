@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeTemplate, persistTemplate } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { approveAppleRelease } from './apple-release-test-fixtures.ts';
@@ -119,6 +120,10 @@ async function objectKeys(id: string) {
     .map((object) => object.key)
     .sort();
 }
+
+/** The tagged publish write, or the untagged flag write of `markPassMissing`. */
+const isPassWrite = (sql: string) =>
+  sql.includes(RACE_PASS_PUBLISH) || /^\s*UPDATE\s+passes\s+SET\s+sync_error_code\b/i.test(sql); // sql-shape
 
 /** Interleave a mutation before a selected real D1 statement, including batched statements. */
 async function atPassStatement<T>(
@@ -402,7 +407,7 @@ describe('retained connection release proof', () => {
       const before = await snapshot(kit.env.DB, pass.id);
       const objects = await objectKeys(pass.id);
       await atPassStatement(
-        (sql) => /^\s*UPDATE\s+passes\s+SET\b/i.test(sql),
+        (sql) => isPassWrite(sql),
         1,
         async (db) => {
           await run(db, "UPDATE connections SET mode = 'hybrid' WHERE id = ?", [
@@ -477,7 +482,7 @@ describe('retained connection release proof', () => {
       const objects = await objectKeys(pass.id);
       let raced: PassSnapshot | undefined;
       await atPassStatement(
-        (sql) => /^\s*UPDATE\s+passes\s+SET\b/i.test(sql),
+        (sql) => isPassWrite(sql),
         occurrence,
         async (db) => {
           await run(
@@ -541,7 +546,7 @@ describe('retained connection release proof', () => {
       let raced: PassSnapshot | undefined;
       try {
         await atPassStatement(
-          (sql) => /^\s*UPDATE\s+passes\s+SET\b/i.test(sql),
+          (sql) => isPassWrite(sql),
           1,
           async (db) => {
             if (field === 'head') {
@@ -609,7 +614,7 @@ describe('retained connection release proof', () => {
     const before = await snapshot(kit.env.DB, pass.id);
     const objects = await objectKeys(pass.id);
     await atPassStatement(
-      (sql) => /^\s*UPDATE\s+passes\s+SET\b/i.test(sql),
+      (sql) => isPassWrite(sql),
       1,
       async (db) => {
         await approveAppleRelease(kit, { db });

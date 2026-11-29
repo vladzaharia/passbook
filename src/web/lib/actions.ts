@@ -35,6 +35,7 @@ import { ACTION_ICON } from './action-icons.ts';
 import { AUTH_ACTIONS } from './actions-auth.ts';
 import { BROADCAST_RUN_ACTIONS } from './actions-broadcast.ts';
 import { CONNECTION_FILE_ACTIONS } from './actions-connection-files.ts';
+import { CONNECTION_LINK_ACTIONS } from './actions-connection-links.ts';
 import { DEVELOPER_ACTIONS } from './actions-developer.ts';
 import { IDENTITY_RUN_ACTIONS } from './actions-identity.ts';
 import { IMPORT_UNDO_ACTIONS } from './actions-import.ts';
@@ -262,6 +263,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   ...AUTH_ACTIONS,
   ...MEMBER_ACTIONS,
   ...CONNECTION_FILE_ACTIONS,
+  ...CONNECTION_LINK_ACTIONS,
   ...SCAN_PIN_ACTIONS,
   ...TAG_KEY_ACTIONS,
   ...BROADCAST_RUN_ACTIONS,

@@ -37,6 +37,33 @@ const rowsOf = (id: string) =>
   );
 
 describe('commit', () => {
+  it('counts one issued pass per created row and none for an update', async () => {
+    await h.existing('U1', { memberName: 'Old', points: 1 });
+    const d = await h.draft([HEAD, 'New,9,,U1', 'A,1,,U2', 'B,2,,U3', 'C,3,,U4'].join('\n'));
+    await h.commit(d.id);
+    await h.runWorkflow(d.id);
+    const issued = async () =>
+      (
+        await first<{ n: number | null }>(
+          h.kit.env.DB,
+          "SELECT sum(quantity) AS n FROM usage_daily WHERE org_id = ? AND meter = 'passes_issued'",
+          [h.kit.org.id],
+        )
+      )?.n ?? 0;
+    const live = await first<{ n: number }>(
+      h.kit.env.DB,
+      "SELECT count(*) AS n FROM passes WHERE org_id = ? AND mode = 'live' AND deleted_at IS NULL",
+      [h.kit.org.id],
+    );
+    expect(await issued()).toBe(live?.n);
+    const created = await all<{ pass_id: string }>(
+      h.kit.env.DB,
+      "SELECT pass_id FROM pass_import_rows WHERE import_id = ? AND result = 'created'",
+      [d.id],
+    );
+    expect(created).toHaveLength(3);
+  });
+
   it('creates and updates the checked rows, and a double commit returns the same import', async () => {
     const old = await h.existing('C1', { memberName: 'Old', points: 1 }, { memberName: 'manual' });
     await h.existing('C2', { memberName: 'Same', points: 2 });
