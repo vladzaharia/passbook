@@ -13,7 +13,7 @@ import { getBlueprint, getTemplate } from './read.ts';
 import { describeError, toolError } from './results.ts';
 import type { ToolResult, ToolRunner, ToolScope, ToolUse } from './types.ts';
 
-export { applyCreate, assertTemplateSlot } from './apply.ts';
+export { applyCreate } from './apply.ts';
 export type * from './types.ts';
 
 function parse<T>(

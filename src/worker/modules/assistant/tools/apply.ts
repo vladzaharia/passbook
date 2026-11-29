@@ -16,7 +16,7 @@ import { releaseTemplate } from '../../templates/release-flow.ts';
 import { useBlueprint as forkFromBlueprint } from '../../templates/use-blueprint.ts';
 import { buildDraft } from './draft-build.ts';
 import { loadOwned } from './read.ts';
-import { loadDraft, type StoredDraft, saveDraft } from './repo-draft.ts';
+import { countTemplates, loadDraft, type StoredDraft, saveDraft } from './repo-draft.ts';
 import type { ApplyResult, ToolScope } from './types.ts';
 
 /**
