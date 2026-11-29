@@ -1,0 +1,130 @@
+import { env } from 'cloudflare:workers';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { fixtures, makeEnv, makeOrg } from '../../../../test/helpers/index.ts';
+import { PlatformSettingsSchema } from '../../../shared/contracts/settings.ts';
+import { ManualClock } from '../../platform/clock.ts';
+import { all, first, run } from '../../platform/db.ts';
+import type { AppEnv } from '../../platform/env.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
+import { readEpochs } from '../retention/repo-epochs.ts';
+import {
+  AUDIT_BOUNDS,
+  AUDIT_EPOCH_KEY,
+  minuteAudit,
+  sweepAuditEpochs,
+  syncAuditEpochs,
+} from './jobs.ts';
+
+const DAY = 86_400_000;
+const T0 = 2000 * DAY;
+let base: AppEnv;
+beforeAll(async () => {
+  base = await makeEnv();
+});
+
+const ctxAt = (at: number) => createServiceContext(base, { clock: { now: () => at } });
+const orgOn = (preset: string) => makeOrg(fixtures(base, new ManualClock(T0)), { preset });
+const setPlan = (orgId: string, preset: string, at: number) =>
+  run(env.DB, 'UPDATE org_entitlements SET preset = ?, updated_at = ? WHERE org_id = ?', [
+    preset,
+    at,
+    orgId,
+  ]);
+const row = (orgId: string | null, at: number, action: string) =>
+  run(env.DB, "INSERT INTO audit_log (at, org_id, actor_type, action) VALUES (?, ?, 'system', ?)", [
+    at,
+    orgId,
+    action,
+  ]);
+const left = async (action: string) =>
+  (
+    await all<{ at: number }>(env.DB, 'SELECT at FROM audit_log WHERE action = ? ORDER BY at', [
+      action,
+    ])
+  ).map((r) => r.at);
+
+describe('audit retention by plan', () => {
+  it('holds the platform floor, which is the setting minimum', () => {
+    expect(
+      PlatformSettingsSchema.shape['retention.auditDays'].safeParse(AUDIT_BOUNDS.floor - 1).success,
+    ).toBe(false);
+    expect(
+      PlatformSettingsSchema.shape['retention.auditDays'].safeParse(AUDIT_BOUNDS.floor).success,
+    ).toBe(true);
+  });
+
+  it('Stub keeps 365 days, not 90, and rows with no org follow the platform setting', async () => {
+    const org = await orgOn('trial');
+    await row(org.id, T0 - 400 * DAY, 'stub.row');
+    await row(org.id, T0 - 300 * DAY, 'stub.row');
+    await row(null, T0 - 400 * DAY, 'platform.row');
+    await row(null, T0 - 300 * DAY, 'platform.row');
+    await minuteAudit(ctxAt(T0));
+    expect((await left('stub.row')).map((at) => (T0 - at) / DAY)).toEqual([300]);
+    expect((await left('platform.row')).map((at) => (T0 - at) / DAY)).toEqual([300]);
+    expect((await readEpochs(env.DB, org.id, AUDIT_EPOCH_KEY)).map((e) => e.days)).toEqual([365]);
+  });
+
+  it('a downgrade never deletes rows created before it', async () => {
+    const org = await orgOn('premium');
+    await row(org.id, T0 - 500 * DAY, 'down.row');
+    await minuteAudit(ctxAt(T0));
+    await setPlan(org.id, 'trial', T0 + 60_000);
+    await minuteAudit(ctxAt(T0 + 60_000));
+    expect((await readEpochs(env.DB, org.id, AUDIT_EPOCH_KEY)).map((e) => e.days)).toEqual([
+      1095, 365,
+    ]);
+    await row(org.id, T0 + 120_000, 'down.row');
+    // 400 days on: the row from after the downgrade is past 365, the older one is inside its 1,095.
+    await minuteAudit(ctxAt(T0 + 400 * DAY));
+    expect(await left('down.row')).toEqual([T0 - 500 * DAY]);
+  });
+
+  it('seeds the first epoch with what existing rows kept, never less than the plan', async () => {
+    const org = await orgOn('trial');
+    await run(
+      env.DB,
+      "INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES ('platform', 'retention.auditDays', '700', ?)",
+      [T0],
+    );
+    try {
+      await syncAuditEpochs(ctxAt(T0), 700);
+      expect((await readEpochs(env.DB, org.id, AUDIT_EPOCH_KEY)).map((e) => e.days)).toEqual([
+        700, 365,
+      ]);
+    } finally {
+      await run(
+        env.DB,
+        "DELETE FROM settings WHERE scope = 'platform' AND key = 'retention.auditDays'",
+      );
+    }
+  });
+
+  it('stops starting work at the query cap and visits the org again', async () => {
+    const org = await orgOn('trial');
+    await syncAuditEpochs(ctxAt(T0), 365);
+    await row(org.id, T0 - 900 * DAY, 'cap.row');
+    expect(await sweepAuditEpochs(ctxAt(T0), [org.id], () => 999, 250)).toBe(0);
+    expect(await left('cap.row')).toHaveLength(1);
+    expect(await sweepAuditEpochs(ctxAt(T0), [org.id], () => 0, 250)).toBe(1);
+    expect(await left('cap.row')).toHaveLength(0);
+  });
+
+  it('a window past its chunk cap leaves the cursor before the org', async () => {
+    const org = await orgOn('trial');
+    await syncAuditEpochs(ctxAt(T0), 365);
+    await run(
+      env.DB,
+      `WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 1999)
+       INSERT INTO audit_log (at, org_id, actor_type, action) SELECT ?, ?, 'system', 'big.row' FROM n`,
+      [T0 - 900 * DAY, org.id],
+    );
+    await sweepAuditEpochs(ctxAt(T0), [org.id], () => 0, 250, 20, 1);
+    expect(await left('big.row')).toHaveLength(1000);
+    const cursor = await first<{ value: string }>(
+      env.DB,
+      "SELECT value FROM settings WHERE scope = 'system' AND key = 'retention.cursor:audit_epochs'",
+    );
+    expect(cursor?.value).not.toContain(org.id);
+  });
+});

@@ -126,6 +126,14 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
     group: 'Identity',
     rows: [{ key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'flag' }],
   },
+  {
+    group: 'Data',
+    rows: [
+      { key: 'audit.retentionDays', label: 'Audit log history (days)', kind: 'limit' },
+      { key: 'audit.export', label: 'Audit log export', kind: 'flag' },
+      { key: 'reports.full', label: 'Full reports', kind: 'flag' },
+    ],
+  },
   { group: 'Branding', rows: [{ key: 'brand.mark', label: 'PassBook footer', kind: 'footer' }] },
 ];
 
