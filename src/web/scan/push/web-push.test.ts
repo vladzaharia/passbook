@@ -96,6 +96,6 @@ describe('scanner web push', () => {
     a.pushUnsubscribe.mockRejectedValueOnce(new Error('offline'));
     await expect(dropPush(a)).resolves.toBeUndefined();
     expect(a.pushUnsubscribe).toHaveBeenCalled();
-    expect(unsubscribe).not.toHaveBeenCalled();
+    expect(unsubscribe).toHaveBeenCalled();
   });
 });
