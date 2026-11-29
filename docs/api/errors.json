@@ -38,6 +38,51 @@
       ]
     },
     {
+      "code": "AGREEMENT_ARCHIVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_PUBLISHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_RACE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "AI_BUDGET_PAUSED",
       "statuses": [
         503
@@ -4203,6 +4248,7 @@
         "passes",
         "retention",
         "scan",
+        "scan-agreements",
         "settings",
         "templates",
         "wallet-providers",
