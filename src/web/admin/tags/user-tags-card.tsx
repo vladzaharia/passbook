@@ -183,7 +183,7 @@ function AssignToPerson({
               onChange: setOrg,
               ready: Boolean(pass.data),
               error: pass.isError ? pass.error : undefined,
-              onRetry: () => void pass.refetch(),
+              onRetry: () => pass.refetch(),
             },
           }
         : {})}

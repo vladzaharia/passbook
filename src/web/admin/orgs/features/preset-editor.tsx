@@ -106,7 +106,7 @@ function PresetDialog({ current, onClose }: { current: string; onClose: () => vo
             title={STATE_COPY.errorTitle}
             line="Presets did not load."
             reference={requestIdOf(query.error)}
-            onRetry={() => void query.refetch()}
+            onRetry={() => query.refetch()}
           />
         ) : (
           <>

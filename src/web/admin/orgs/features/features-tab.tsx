@@ -38,7 +38,7 @@ export function FeaturesTab({ orgId, orgName }: { orgId: string; orgName: string
         title={STATE_COPY.errorTitle}
         line="Features did not load."
         reference={requestIdOf(query.error)}
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   return <FeaturesBody orgId={orgId} orgName={orgName} state={query.data} arrival={arrival} />;
