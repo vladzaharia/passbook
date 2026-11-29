@@ -71,7 +71,7 @@ CREATE TABLE scanners (
   CHECK (kind <> 'terminal' OR csrf_secret IS NULL),
   CHECK (kind <> 'terminal' OR device_role = 'scan'),
   CHECK (kind <> 'display' OR device_role IN ('customer', 'monitor')),
-  CHECK (ownership = 'shared' OR device_role = 'scan'),
+  CHECK (ownership = 'shared' OR (device_role = 'scan' AND kind = 'device')),
   CHECK (ownership = 'personal' OR personal_staff_id IS NULL)
 );
 CREATE INDEX scanners_created_by ON scanners (created_by);
@@ -325,15 +325,29 @@ BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
 CREATE TRIGGER tag_enrollments_developer_no_live BEFORE INSERT ON tag_enrollments
 WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
 BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
+CREATE TRIGGER scanners_personal_staff_org_insert BEFORE INSERT ON scanners
+WHEN NEW.personal_staff_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM scan_staff s WHERE s.id = NEW.personal_staff_id AND s.org_id = NEW.org_id)
+BEGIN SELECT RAISE(ABORT, 'personal_staff_org'); END;
+CREATE TRIGGER scanners_personal_staff_org_update BEFORE UPDATE OF personal_staff_id ON scanners
+WHEN NEW.personal_staff_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM scan_staff s WHERE s.id = NEW.personal_staff_id AND s.org_id = NEW.org_id)
+BEGIN SELECT RAISE(ABORT, 'personal_staff_org'); END;
 -- rebuild:end
 
 -- Surface model §4.3, with the triggers live so the epochs move as an edit would.
--- A Monitor with desk actions becomes a Staff device on the Console layout; leaving the display kind bumps its
+-- A Monitor with desk actions (read from its session when it is in one, else its own settings) becomes a Staff device on the Console layout; leaving the display kind bumps its
 -- credential epoch, which it needs: it gains authority.
 UPDATE scanning_devices SET surface = 'operator', effective_surface = 'operator'
-  WHERE scanner_id IN (SELECT id FROM scanners WHERE device_role = 'monitor' AND json_extract(settings, '$.deskActions') = 1);
-UPDATE scanners SET device_role = 'scan', kind = 'device'
-  WHERE device_role = 'monitor' AND json_extract(settings, '$.deskActions') = 1;
+  WHERE scanner_id IN (SELECT sc.id FROM scanners sc WHERE sc.device_role = 'monitor' AND
+    CASE WHEN EXISTS (SELECT 1 FROM scanning_devices d WHERE d.scanner_id = sc.id)
+      THEN (SELECT json_extract(ss.settings, '$.deskActions') FROM scanning_devices d JOIN scanning_sessions ss ON ss.id = d.session_id WHERE d.scanner_id = sc.id)
+      ELSE json_extract(sc.settings, '$.deskActions') END = 1);
+UPDATE scanners SET device_role = 'scan', kind = 'device' WHERE id IN (
+  SELECT sc.id FROM scanners sc WHERE sc.device_role = 'monitor' AND
+    CASE WHEN EXISTS (SELECT 1 FROM scanning_devices d WHERE d.scanner_id = sc.id)
+      THEN (SELECT json_extract(ss.settings, '$.deskActions') FROM scanning_devices d JOIN scanning_sessions ss ON ss.id = d.session_id WHERE d.scanner_id = sc.id)
+      ELSE json_extract(sc.settings, '$.deskActions') END = 1);
 UPDATE scanners SET settings = json_remove(settings, '$.deskActions') WHERE json_type(settings, '$.deskActions') IS NOT NULL;
 UPDATE scanning_sessions SET settings = json_remove(settings, '$.deskActions') WHERE json_type(settings, '$.deskActions') IS NOT NULL;
 UPDATE scanning_devices SET overrides = json_remove(overrides, '$.deskActions') WHERE json_type(overrides, '$.deskActions') IS NOT NULL;
