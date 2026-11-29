@@ -69,9 +69,14 @@ export async function checkDraft(
   return {
     content: JSON.stringify({
       ok: errors.length === 0,
-      errors: errors.slice(0, 12).map((i) => ({ code: i.code, message: i.message, path: i.path })),
-      warnings: checked.report.issues.filter((i) => i.severity === 'warning').length,
-      fields: summarize(checked.passJson),
+      source: 'check_draft',
+      data: {
+        errors: errors
+          .slice(0, 12)
+          .map((i) => ({ code: i.code, message: i.message, path: i.path })),
+        warnings: checked.report.issues.filter((i) => i.severity === 'warning').length,
+        fields: summarize(checked.passJson),
+      },
     }),
     isError: false,
   };

@@ -26,6 +26,18 @@ describe('get_blueprint and get_template', () => {
     expect((await s.use('get_template', { id: STORE })).content).toContain('TEMPLATE_NOT_FOUND');
   });
 
+  it('answers not found for an archived blueprint', async () => {
+    const s = await t.start();
+    const made = await t.kit.post(`/${STORE}/use`, { orgId: t.kit.org.id, name: 'Old' });
+    const { id } = (await made.json()) as { id: string };
+    await run(t.kit.env.DB, 'UPDATE templates SET blueprint = 1 WHERE id = ?', [id]);
+    expect((await s.use('get_blueprint', { id })).isError).toBe(false);
+    await run(t.kit.env.DB, "UPDATE templates SET status = 'archived' WHERE id = ?", [id]);
+    const r = await s.use('get_blueprint', { id });
+    expect(r).toMatchObject({ isError: true });
+    expect(r.content).toContain('TEMPLATE_NOT_FOUND');
+  });
+
   it("reads an own template and answers not found for another org's", async () => {
     const made = await t.kit.post(`/${STORE}/use`, { orgId: t.kit.org.id, name: 'Own' });
     const { id } = (await made.json()) as { id: string };
@@ -49,6 +61,10 @@ describe('check_draft', () => {
     const r = await s.use('check_draft', { base: { blueprintId: STORE }, ops: [sample] });
     expect(r.isError).toBe(false);
     expect(parsed(r.content).ok).toBe(true);
+    const out = parsed(r.content) as { source?: string; data?: { fields?: unknown } };
+    expect(out.source).toBe('check_draft');
+    expect(Array.isArray(out.data?.fields)).toBe(true);
+    expect(Object.keys(out).sort()).toEqual(['data', 'ok', 'source']);
     expect((await t.draftOf(s.scope))?.ops).toEqual([sample]);
   });
 
@@ -88,6 +104,25 @@ describe('check_draft', () => {
       "DELETE FROM org_entitlement_overrides WHERE key = 'templates.stylesBlocked'",
       [],
     );
+  });
+
+  it('refuses a blueprint whose own style the plan blocks', async () => {
+    const all = '["generic","storeCard","coupon","eventTicket","boardingPass"]';
+    await run(
+      t.kit.env.DB,
+      'INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, ?, ?, ?)',
+      [t.kit.org.id, 'templates.stylesBlocked', all, t.kit.clock.now()],
+    );
+    const s = await t.start();
+    const r = await s.use('check_draft', { base: { blueprintId: STORE }, ops: [] });
+    await run(
+      t.kit.env.DB,
+      "DELETE FROM org_entitlement_overrides WHERE key = 'templates.stylesBlocked'",
+      [],
+    );
+    expect(r.isError).toBe(true);
+    expect(r.content).toContain('FEATURE_NOT_INCLUDED');
+    expect(await t.draftOf(s.scope)).toBeNull();
   });
 
   it("cannot reach another org's template as a base", async () => {

@@ -11,10 +11,11 @@ const INTERIM_MAX = 280;
  */
 export async function recordPhase(
   ctx: ServiceContext,
+  orgId: string,
   runId: string,
   phase: Phase,
   extra: { detail?: string | null; interim?: string | null } = {},
 ): Promise<void> {
   const interim = extra.interim?.trim().slice(0, INTERIM_MAX) || null;
-  await writePhase(ctx.env.DB, runId, phase, extra.detail ?? null, interim, ctx.clock.now());
+  await writePhase(ctx.env.DB, orgId, runId, phase, extra.detail ?? null, interim, ctx.clock.now());
 }

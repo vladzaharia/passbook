@@ -25,7 +25,11 @@ export async function loadOwned(
   await syncBakedTemplates(ctx);
   const row = await getTemplateRow(ctx.env.DB, id);
   if (!row || row.status === 'deleted') throw notFound();
-  if (want === 'blueprint' ? !row.blueprint : row.blueprint || row.orgId !== scope.orgId)
+  if (
+    want === 'blueprint'
+      ? !row.blueprint || row.status !== 'active'
+      : row.blueprint || row.orgId !== scope.orgId
+  )
     throw notFound();
   if (row.orgId !== scope.orgId && !(await templateVisibleToOrg(ctx.env.DB, row.id, scope.orgId)))
     throw notFound();
