@@ -43,17 +43,6 @@
     "producers": [
       { "binding": "JOBS", "queue": "wallet-vitest-jobs" },
       { "binding": "JOBS_DLQ", "queue": "wallet-vitest-jobs-dlq" }
-    ],
-    "consumers": [
-      {
-        "queue": "wallet-vitest-jobs",
-        "max_batch_size": 10,
-        "max_batch_timeout": 2,
-        "max_retries": 8,
-        "retry_delay": 30,
-        "dead_letter_queue": "wallet-vitest-jobs-dlq"
-      },
-      { "queue": "wallet-vitest-jobs-dlq", "max_batch_size": 10, "max_retries": 2 }
     ]
   },
   "durable_objects": { "bindings": [{ "name": "SCAN_HUB", "class_name": "ScanHub" }] },
