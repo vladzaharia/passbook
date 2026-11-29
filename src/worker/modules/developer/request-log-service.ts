@@ -6,6 +6,7 @@ import type {
   RequestLogQuerySchema,
 } from '../../../shared/contracts/index.ts';
 import type { AuthContext } from '../../platform/auth.ts';
+import { entitlementsOf } from '../../platform/entitlements.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { apiRateTier, tierLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -160,7 +161,8 @@ export async function apiRail(ctx: ServiceContext, auth: AuthContext | undefined
         ? (await tryKeyOf(ctx.env.DB, auth.userId, now))?.key_id
         : null;
   const row = keyId ? await getKey(ctx.env.DB, keyId, orgId) : null;
-  const tier = apiRateTier(row?.rate_tier, ctx.env);
+  const plan = await entitlementsOf(ctx, orgId);
+  const tier = apiRateTier(row?.rate_tier, ctx.env, { rateTier: plan['api.rateTier'] });
   return {
     mode: row?.mode ?? 'test',
     scopes: row ? parseScopes(row.scopes) : [],

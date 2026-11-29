@@ -215,6 +215,7 @@ type ApiKeysCreateParams struct {
 	TerminalIds []string `json:"terminalIds,omitempty"`
 	Mode        *string  `json:"mode,omitempty"`
 	ExpiresAt   *int64   `json:"expiresAt,omitempty"`
+	RateTier    *string  `json:"rateTier,omitempty"`
 }
 
 type ApiKeysCreateResult = ApiKeyMinted

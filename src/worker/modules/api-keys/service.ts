@@ -21,6 +21,7 @@ import { revokePlatformOfKey } from '../idp/invitations/repo-platform.ts';
 import { seesAccountEmails } from '../passes/account-email.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId } from './access.ts';
 import { admitCliToken } from './cli-gate.ts';
+import { planRate } from './plan-rate.ts';
 import { auditPlatformKeyRefusal } from './refusal-audit.ts';
 import * as repo from './repo.ts';
 import { selfSuccessors } from './repo-family.ts';
@@ -243,10 +244,12 @@ export async function keyAuthOf(
     );
   }
   // A platform scope never raises the tier: the control plane stays on the standard budget, whatever the default.
+  const platformScoped = parseScopes(row.scopes).some((s) => s.startsWith('platform:'));
   const tier = await enforceApiKeyRate(
     env,
     { keyId: row.id, orgId: row.org_id },
-    parseScopes(row.scopes).some((s) => s.startsWith('platform:')) ? 'standard' : row.rate_tier,
+    platformScoped ? 't600' : row.rate_tier,
+    row.org_id && !platformScoped ? await planRate(env, row.org_id) : undefined,
   );
   // A key limited to templates or styles is for routes that enforce the limit (`templateScoped`); anywhere else
   // it is refused, so a route that reads or writes outside the grant builder never sees another template's data.

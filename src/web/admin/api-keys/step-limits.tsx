@@ -1,5 +1,6 @@
-import { SegmentedControl } from '@/web/ui/index.ts';
+import { FormField, SegmentedControl, Select } from '@/web/ui/index.ts';
 import { IpChips } from './ip-chips.tsx';
+import { RATE_TIERS } from './key-kind-fields.ts';
 import type { KeyForm } from './use-key-form.ts';
 
 const MODES = [
@@ -27,6 +28,13 @@ export function StepLimits({
         required={orgId === null}
         error={errors.ipAllow ?? (form.draft ? form.errors.limits?.ipAllow : undefined)}
       />
+      {orgId !== null ? (
+        <FormField label="Rate" error={errors.rateTier}>
+          {(p) => (
+            <Select {...p} value={form.rate} onValueChange={form.setRate} options={RATE_TIERS} />
+          )}
+        </FormField>
+      ) : null}
       {orgId === null && !form.onPlatform ? (
         <div className="flex flex-col">
           <p className="mb-2 text-sm font-medium text-fg">Mode</p>

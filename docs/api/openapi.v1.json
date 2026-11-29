@@ -11018,9 +11018,12 @@
                       "null"
                     ],
                     "enum": [
-                      "standard",
-                      "high",
-                      "bulk",
+                      "t60",
+                      "t120",
+                      "t600",
+                      "t3000",
+                      "t6000",
+                      "t12000",
                       null
                     ],
                     "default": null
@@ -11262,9 +11265,12 @@
                       "null"
                     ],
                     "enum": [
-                      "standard",
-                      "high",
-                      "bulk",
+                      "t60",
+                      "t120",
+                      "t600",
+                      "t3000",
+                      "t6000",
+                      "t12000",
                       null
                     ],
                     "default": null
@@ -11504,9 +11510,12 @@
                   "null"
                 ],
                 "enum": [
-                  "standard",
-                  "high",
-                  "bulk",
+                  "t60",
+                  "t120",
+                  "t600",
+                  "t3000",
+                  "t6000",
+                  "t12000",
                   null
                 ],
                 "default": null
@@ -11750,9 +11759,12 @@
               "null"
             ],
             "enum": [
-              "standard",
-              "high",
-              "bulk",
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
               null
             ],
             "default": null
@@ -12173,9 +12185,12 @@
               "null"
             ],
             "enum": [
-              "standard",
-              "high",
-              "bulk",
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
               null
             ],
             "default": null
@@ -23824,6 +23839,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -23958,6 +23974,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -34424,6 +34441,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -34720,6 +34738,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -73421,9 +73440,12 @@
                     "null"
                   ],
                   "enum": [
-                    "standard",
-                    "high",
-                    "bulk",
+                    "t60",
+                    "t120",
+                    "t600",
+                    "t3000",
+                    "t6000",
+                    "t12000",
                     null
                   ],
                   "default": null
@@ -73630,6 +73652,17 @@
               "null"
             ],
             "minimum": 0
+          },
+          "rateTier": {
+            "type": "string",
+            "enum": [
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000"
+            ]
           }
         },
         "required": [
@@ -94952,9 +94985,12 @@
                     "tier": {
                       "type": "string",
                       "enum": [
-                        "standard",
-                        "high",
-                        "bulk"
+                        "t60",
+                        "t120",
+                        "t600",
+                        "t3000",
+                        "t6000",
+                        "t12000"
                       ]
                     },
                     "limitPerMinute": {
@@ -96358,6 +96394,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -99798,6 +99836,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -100591,6 +100631,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -153665,6 +153707,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",

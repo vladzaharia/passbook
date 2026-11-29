@@ -208,7 +208,7 @@
     { "name": "RL_WEBHOOK_OUT", "namespace_id": "1016", "simple": { "limit": 10, "period": 60 } },
     // Join link submits per link and IP.
     { "name": "RL_JOIN", "namespace_id": "1019", "simple": { "limit": 10, "period": 60 } },
-    // API key tiers: RL_API_KEY is standard (600). Limits here must equal TIER_LIMITS in rate-limit.ts.
+    // API key tiers: RL_API_KEY is t600. Limits here must equal TIERS in rate-limit.ts.
     {
       "name": "RL_API_KEY_HIGH",
       "namespace_id": "1020",
@@ -219,8 +219,28 @@
       "namespace_id": "1021",
       "simple": { "limit": 12000, "period": 60 }
     },
-    // Aggregate per org (key org:<id>) across all its keys; platform keys are exempt.
+    // The remaining key tiers (RL_API_KEY_HIGH is t3000, RL_API_KEY_BULK t12000). Keep equal to TIERS in rate-limit.ts.
+    { "name": "RL_API_KEY_T60", "namespace_id": "1040", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_API_KEY_T120", "namespace_id": "1041", "simple": { "limit": 120, "period": 60 } },
+    {
+      "name": "RL_API_KEY_T6000",
+      "namespace_id": "1042",
+      "simple": { "limit": 6000, "period": 60 }
+    },
+    // Aggregate per org (key org:<id>) across all its keys, one per `api.orgRate` (RL_API_ORG is t6000); platform keys are exempt.
     { "name": "RL_API_ORG", "namespace_id": "1022", "simple": { "limit": 6000, "period": 60 } },
+    { "name": "RL_API_ORG_T120", "namespace_id": "1043", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_API_ORG_T240", "namespace_id": "1044", "simple": { "limit": 240, "period": 60 } },
+    {
+      "name": "RL_API_ORG_T1200",
+      "namespace_id": "1045",
+      "simple": { "limit": 1200, "period": 60 }
+    },
+    {
+      "name": "RL_API_ORG_T12000",
+      "namespace_id": "1046",
+      "simple": { "limit": 12000, "period": 60 }
+    },
     // Developer try tokens: mint and use per person (key user:<id>).
     { "name": "RL_API_TRY", "namespace_id": "1023", "simple": { "limit": 60, "period": 60 } },
     // Workbench token reads of template file bytes (key session:<id>): immutable per hash, 10x the try budget.

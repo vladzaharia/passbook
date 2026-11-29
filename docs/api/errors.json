@@ -254,6 +254,24 @@
       ]
     },
     {
+      "code": "API_KEY_RATE_ABOVE_PLAN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "API_KEY_RATE_PLATFORM",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_REQUIRED",
       "statuses": [
         401

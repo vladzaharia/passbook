@@ -1,5 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
+import type { API_KEY_RATE_TIERS } from '../../shared/contracts/api-keys.ts';
 import type { AppBindings } from './context.ts';
 import { bump, read as readCounter } from './counters.ts';
 import type { AppEnv, RateLimitName } from './env.ts';
@@ -79,28 +80,55 @@ export async function chargePlatformWrite(env: AppEnv, keyId: string): Promise<v
   });
 }
 
-export type ApiRateTier = 'standard' | 'high' | 'bulk';
+export type ApiRateTier = (typeof API_KEY_RATE_TIERS)[number];
+export type ApiOrgRate = 't120' | 't240' | 't1200' | 't6000' | 't12000';
 
-/** Per-key budget per tier; keep equal to the wrangler.jsonc bindings. */
+/** Per-key budget per tier, lowest first; keep equal to the wrangler.jsonc bindings. */
 const TIERS: Record<ApiRateTier, { name: RateLimitName; limit: number }> = {
-  standard: { name: 'RL_API_KEY', limit: API_KEY_LIMIT },
-  high: { name: 'RL_API_KEY_HIGH', limit: 3000 },
-  bulk: { name: 'RL_API_KEY_BULK', limit: 12000 },
+  t60: { name: 'RL_API_KEY_T60', limit: 60 },
+  t120: { name: 'RL_API_KEY_T120', limit: 120 },
+  t600: { name: 'RL_API_KEY', limit: API_KEY_LIMIT },
+  t3000: { name: 'RL_API_KEY_HIGH', limit: 3000 },
+  t6000: { name: 'RL_API_KEY_T6000', limit: 6000 },
+  t12000: { name: 'RL_API_KEY_BULK', limit: 12000 },
+};
+/** The RL_API_ORG budget across all of one org's keys, per `api.orgRate`; keep equal to wrangler.jsonc. */
+const ORG_RATES: Record<ApiOrgRate, { name: RateLimitName; limit: number }> = {
+  t120: { name: 'RL_API_ORG_T120', limit: 120 },
+  t240: { name: 'RL_API_ORG_T240', limit: 240 },
+  t1200: { name: 'RL_API_ORG_T1200', limit: 1200 },
+  t6000: { name: 'RL_API_ORG', limit: 6000 },
+  t12000: { name: 'RL_API_ORG_T12000', limit: 12000 },
 };
 /** Calls a minute a key of `tier` may make. */
 export const tierLimit = (tier: ApiRateTier): number => TIERS[tier].limit;
-/** The RL_API_ORG budget across all of one org's keys; keep equal to wrangler.jsonc. */
-export const API_ORG_LIMIT = 6000;
+/** The org budget of a caller whose plan is unknown. */
+export const API_ORG_LIMIT = ORG_RATES.t6000.limit;
 
 const isTier = (v: unknown): v is ApiRateTier => typeof v === 'string' && v in TIERS;
+const isOrgRate = (v: unknown): v is ApiOrgRate => typeof v === 'string' && v in ORG_RATES;
+const rank = (t: ApiRateTier): number => Object.keys(TIERS).indexOf(t);
 
-/** The key's stored tier, else `API_RATE_TIER_DEFAULT`, else standard. */
-export const apiRateTier = (stored: unknown, env: AppEnv): ApiRateTier =>
-  isTier(stored)
+/** The plan's `api.rateTier` and `api.orgRate` values; absent for a key with no org. */
+export interface ApiPlanRate {
+  rateTier?: unknown;
+  orgRate?: unknown;
+}
+
+/**
+ * The key's stored tier, else `API_RATE_TIER_DEFAULT`, else t600; never above the plan's `api.rateTier`.
+ * No plan is no cap; a plan whose value is missing or invalid caps at t600.
+ */
+export const apiRateTier = (stored: unknown, env: AppEnv, plan?: ApiPlanRate): ApiRateTier => {
+  // No plan to ask (a platform key) is no cap; a plan that is missing or invalid caps at t600.
+  const cap: ApiRateTier = !plan ? 't12000' : isTier(plan.rateTier) ? plan.rateTier : 't600';
+  const own: ApiRateTier = isTier(stored)
     ? stored
     : isTier(env.API_RATE_TIER_DEFAULT)
       ? env.API_RATE_TIER_DEFAULT
-      : 'standard';
+      : 't600';
+  return rank(own) > rank(cap) ? cap : own;
+};
 
 /** Tier and org of each resolved key, for the response headers; keyed by the auth object. */
 const keyBudgets = new WeakMap<object, { tier: ApiRateTier }>();
@@ -116,12 +144,14 @@ export async function enforceApiKeyRate(
   env: AppEnv,
   key: { keyId: string; orgId: string | null },
   stored: unknown,
+  plan?: ApiPlanRate,
 ): Promise<ApiRateTier> {
-  const tier = apiRateTier(stored, env);
+  const tier = apiRateTier(stored, env, plan);
+  const org = ORG_RATES[isOrgRate(plan?.orgRate) ? plan.orgRate : 't6000'];
   const budgets = [
     { name: TIERS[tier].name, id: `key:${key.keyId}`, limit: TIERS[tier].limit, who: 'key' },
     ...(key.orgId
-      ? [{ name: 'RL_API_ORG' as const, id: `org:${key.orgId}`, limit: API_ORG_LIMIT, who: 'org' }]
+      ? [{ name: org.name, id: `org:${key.orgId}`, limit: org.limit, who: 'org' }]
       : []),
   ];
   for (const b of budgets) {
@@ -143,7 +173,7 @@ export const apiKeyRateHeaders: MiddlewareHandler<AppBindings> = createMiddlewar
   async (c, next) => {
     await next();
     if (c.var.auth?.kind !== 'api_key' || c.res.headers.has('ratelimit-policy')) return;
-    const tier = keyBudgets.get(c.var.auth)?.tier ?? 'standard';
+    const tier = keyBudgets.get(c.var.auth)?.tier ?? 't600';
     for (const [name, value] of Object.entries(policyHeaders(TIERS[tier].limit, Date.now())))
       c.header(name, value);
   },

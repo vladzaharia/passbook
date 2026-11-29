@@ -461,7 +461,7 @@ export async function makeApiKey(
     expiresAt?: number;
     retireAt?: number;
     ipAllow?: string[];
-    rateTier?: 'standard' | 'high' | 'bulk';
+    rateTier?: 't60' | 't120' | 't600' | 't3000' | 't6000' | 't12000';
     /** Limits the key to these templates and pass styles (`api_key_resources`); either list makes it limited. */
     templateIds?: string[];
     passStyles?: string[];
