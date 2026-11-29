@@ -60,6 +60,7 @@ export function templateSummary(over: Record<string, unknown> = {}) {
 export function templateDetail(over: Record<string, unknown> = {}) {
   return {
     ...templateSummary(),
+    headVersion: null,
     inputSchema: INPUT_SCHEMA,
     sample: { name: 'Sam' },
     manifest: { inputs: INPUT_SCHEMA },

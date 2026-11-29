@@ -22,7 +22,7 @@ describe('the orphan sweep', () => {
     const elsewhere = `templates/${k.kit.org.id}/another-template/deadbeefdeadbeef/logo.png`;
     await bucket.put(orphan, new Uint8Array([1]));
     await bucket.put(elsewhere, new Uint8Array([1]));
-    // The sweep looks at forks that had an offer.
+    // The sweep looks at forks that had an offer and at templates with a recent version.
     await k.publish('fork-gc', { tier: 'Level' });
     await k.tick();
     const kept = await first<{ assets: string }>(
