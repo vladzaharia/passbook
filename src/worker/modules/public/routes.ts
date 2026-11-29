@@ -1,6 +1,5 @@
 import { PublicAssetParamSchema, PublicTokenParamSchema } from '../../../shared/contracts/index.ts';
 import { passDevice } from '../../../shared/device.ts';
-import { formatEndedOn } from '../../../shared/format-date.ts';
 import { normalize } from '../../../shared/pass-view/index.ts';
 import { stateWordOption } from '../../../shared/state-word.ts';
 import { writeEvent } from '../../platform/analytics.ts';
@@ -23,7 +22,6 @@ import {
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
-import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { svc } from '../passes/http.ts';
 import { serveCurrentPassFile } from '../passes/timed-variant.ts';
@@ -63,26 +61,6 @@ publicRoutes.use('/:token/barcode', rateLimit('RL_PUBLIC'));
 publicRoutes.route('/', resendRoutes);
 publicRoutes.route('/', signInRoutes);
 publicRoutes.route('/', holderPrintRoutes);
-
-export function endedFor(
-  view: { voided: boolean; expired: boolean },
-  pass: { status: string; modifiedAt: number },
-  voidedAt: number | null,
-  passJson: { expirationDate?: unknown },
-  zone: string | undefined,
-  lang: string,
-): string | null {
-  const state =
-    pass.status === 'voided' || view.voided ? 'voided' : view.expired ? 'expired' : null;
-  return state
-    ? formatEndedOn(
-        state,
-        { modifiedAt: pass.modifiedAt, voidedAt, expirationDate: passJson.expirationDate },
-        zone,
-        lang,
-      )
-    : null;
-}
 
 export const EMAILED = /^(icon|logo)(@[23]x)?\.png$/;
 
@@ -158,14 +136,6 @@ register(
         mode: pass.mode,
         device: passDevice(c.req.header('user-agent')),
         support: await supportContacts(svcCtx, pass.orgId),
-        endedOn: endedFor(
-          view,
-          pass,
-          pass.status === 'voided' ? await voidedAt(svcCtx.env.DB, pass.orgId, pass.id) : null,
-          model.passJson,
-          zone,
-          lang,
-        ),
         ...(notice ? { notice } : {}),
         ...(await holderMailProps(svcCtx, page, pass, Boolean(model.removal), (name) =>
           c.req.query(name),

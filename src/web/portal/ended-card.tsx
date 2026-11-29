@@ -1,5 +1,6 @@
 import { WalletCards } from 'lucide-react';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
+import { ENDED_STATE } from '../../shared/state-presets.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { StateView } from '../ui/state-view.tsx';
 
@@ -17,12 +18,15 @@ const BTN = 'w-full sm:w-auto';
  */
 export function EndedCard({
   state,
+  title,
   orgName,
   message,
   myPassesHref,
   signin,
 }: {
   state: 'voided' | 'expired' | 'removed';
+  /** A bundle names its passes in the plural. */
+  title?: string;
   orgName: string;
   /** The org's note with a removal. */
   message?: string | null | undefined;
@@ -59,10 +63,8 @@ export function EndedCard({
     <div role="status">
       <StateView
         size="inline"
-        state="not-found"
-        art="wallet"
-        artState="expired"
-        title={HOLDER_COPY.endedPassTitle[state]}
+        {...ENDED_STATE}
+        title={title ?? HOLDER_COPY.endedPassTitle[state]}
         line={
           <>
             {HOLDER_COPY.askForNew(orgName)}

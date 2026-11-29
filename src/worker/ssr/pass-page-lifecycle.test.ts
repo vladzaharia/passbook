@@ -75,7 +75,6 @@ describe('/p never says Active beside a void', () => {
   it('states Voided on the card and in the notice, never Active', () => {
     const html = page(passJson(), {
       voided: true,
-      endedOn: 'Nov 18, 2026',
       support: { email: 'desk@northwind.test', url: null },
     });
     // The card stamps it; the details say no state at all.

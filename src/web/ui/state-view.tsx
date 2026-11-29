@@ -96,6 +96,8 @@ export interface StateViewProps {
   /** The mascot's pose when art is "wallet". */
   artState?: WalletState;
   mood?: WalletMood;
+  /** A drawn part on the surface beside the wallet (the rate limit's hourglass). */
+  aside?: ReactNode;
   /** The art shows its final frame (another art on the screen has the moment). */
   still?: boolean;
   /** A change replays the buddy's scene (Try again). */
@@ -144,6 +146,7 @@ export function StateView({
   artLoader,
   artState,
   mood,
+  aside,
   still = false,
   replay,
   artRef,
@@ -270,7 +273,7 @@ export function StateView({
             scene={scene}
             {...(replay === undefined && !tries ? {} : { replay: (replay ?? 0) + tries })}
             {...(art === 'wallet' && !picture && !Loaded && !plug
-              ? { state: artState ?? 'empty' }
+              ? { state: artState ?? 'empty', aside }
               : { prop: <span className="relative block">{picked}</span> })}
           />
         </div>

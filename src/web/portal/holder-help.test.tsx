@@ -77,7 +77,7 @@ describe('the pass page', () => {
     ['voided', 'Pass voided'],
     ['expired', 'Pass expired'],
   ] as const)('a %s pass shows the shared title and asks the org', async (state, title) => {
-    const { container } = view({ state, endedOn: '3 November 2026' });
+    const { container } = view({ state });
     const note = screen.getByRole('status');
     expect(note).toHaveTextContent(title);
     expect(note).toHaveTextContent('Ask Gym for a new pass.');
