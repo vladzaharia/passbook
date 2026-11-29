@@ -29,6 +29,7 @@ import {
 } from '@/web/ui/index.ts';
 import { useUser } from '../../users/queries.ts';
 import { useGroupActions, useGroupMembers } from './queries.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 /** A short, safe stand-in for a Polaris ID subject. */
 const shortSubject = (subject: string) =>
@@ -118,15 +119,7 @@ export function GroupMembersCard({ groupKey }: { groupKey: string }) {
         {members.isPending ? (
           <SkeletonRows label="Loading members" />
         ) : members.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Members did not load."
-            reference={requestIdOf(members.error)}
-            onRetry={() => members.refetch()}
-          />
+          <QueryFailed error={members.error} subject="Members" onRetry={() => members.refetch()} compact />
         ) : items.length === 0 ? (
           <StateView size="inline" art={ENTITY.user.art} title={GROUP_COPY.noMembers} />
         ) : (

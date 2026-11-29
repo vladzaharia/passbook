@@ -13,6 +13,7 @@ import {
 } from '../../ui/index.ts';
 import { useSaveSettings, useSettings } from '../settings/queries.ts';
 import { ChannelList, ChannelRow } from './channel-row.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const ON: ChannelStatus = { on: true, source: 'platform' };
 const OFF = (reason: NonNullable<ChannelStatus['reason']>): ChannelStatus => ({
@@ -45,15 +46,7 @@ export function PlatformChannelsCards() {
   if (query.isPending) return <SkeletonRows rows={4} label="Loading channels" />;
   if (query.isError)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Channels did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
+      <QueryFailed error={query.error} subject="Channels" onRetry={() => query.refetch()} compact />
     );
   return (
     <>

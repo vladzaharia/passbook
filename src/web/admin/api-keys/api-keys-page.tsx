@@ -20,6 +20,7 @@ import { keyColumns } from './key-columns.tsx';
 import { KeysHeader, useKeysHost } from './keys-host.tsx';
 import { type ApiKey, SCOPE_LABEL, useApiKeyPages, useRevokeKey } from './queries.ts';
 import type { KeyAccess } from './use-key-access.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 export { keyState } from './queries.ts';
 
@@ -51,27 +52,11 @@ export function ApiKeysView({
   if (access.state === 'loading') return <SkeletonRows label="Loading organization access" />;
   if (access.state === 'session-error')
     return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Session did not load."
-        reference={requestIdOf(access.error)}
-        onRetry={access.retry}
-      />
+      <QueryFailed error={access.error} subject="Session" onRetry={access.retry} />
     );
   if (access.state === 'org-error')
     return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Organization access did not load."
-        reference={requestIdOf(access.error)}
-        onRetry={access.retry}
-      />
+      <QueryFailed error={access.error} subject="Organization access" onRetry={access.retry} />
     );
   if (access.state === 'denied') {
     return <StateView state="no-access" heading art="lock" title="You do not have access" />;
@@ -167,15 +152,7 @@ function ScopedApiKeys({
     <>
       <KeysHeader title="API keys" actions={empty ? undefined : create('primary')} />
       {live.isError && liveRows.length === 0 ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Keys did not load."
-          reference={requestIdOf(live.error)}
-          onRetry={() => live.refetch()}
-        />
+        <QueryFailed error={live.error} subject="Keys" onRetry={() => live.refetch()} />
       ) : (
         <div className="wl-keys">
           <DataTable
@@ -199,15 +176,7 @@ function ScopedApiKeys({
             columns={columns}
           />
           {showRevoked && revokedList.isError ? (
-            <StateView
-              size="inline"
-              state="failed"
-              alert
-              title={STATE_COPY.errorTitle}
-              line="Revoked keys did not load."
-              reference={requestIdOf(revokedList.error)}
-              onRetry={() => revokedList.refetch()}
-            />
+            <QueryFailed error={revokedList.error} subject="Revoked keys" onRetry={() => revokedList.refetch()} compact />
           ) : null}
           {revokedCount > 0 ? (
             <Button

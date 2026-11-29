@@ -20,6 +20,7 @@ import type { AuditEntry } from './entry-drawer.tsx';
 import { actorRef, targetRef } from './labels.ts';
 import type { useTenantAuditLog } from './queries.ts';
 import { RefChip } from './ref-chip.tsx';
+import { stateForError } from '@/web/ui/query-failed.tsx';
 
 /** Cap long labels on narrower tables; the table remains scrollable when needed. */
 const NARROW = 'max-xl:max-w-32';
@@ -135,16 +136,8 @@ export function AuditTable({
         actions={log.isPlaceholderData ? <Badge>Updating</Badge> : null}
       />
       {log.isError && rows.length === 0 ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="The log did not load."
-          reference={requestIdOf(log.error)}
-          onRetry={() => log.refetch()}
-          className="rounded-none border-0 bg-transparent shadow-none"
-        />
+        <StateView {...stateForError(log.error, "The log")} size="panel" onRetry={() => log.refetch()}
+          className="rounded-none border-0 bg-transparent shadow-none" />
       ) : narrow ? (
         log.isPending ? (
           <div className="p-4">

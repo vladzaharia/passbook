@@ -7,6 +7,7 @@ import { planIcon } from '../orgs/features/plan-icons.ts';
 import { viewOfOrgPlan } from './limits.ts';
 import { FeatureChecklist, FooterRow, LimitList } from './plan-parts.tsx';
 import { useOrgPlan } from './queries.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const NO_PLAN = 'No plan on this organization.';
 
@@ -25,15 +26,7 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
       {query.isPending ? (
         <SkeletonRows label="Loading plan" />
       ) : query.isError || !plan || !view ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Plan did not load."
-          reference={requestIdOf(query.error)}
-          onRetry={() => query.refetch()}
-        />
+        <QueryFailed error={query.error} subject="Plan" onRetry={() => query.refetch()} />
       ) : plan.label === null ? (
         <p className="text-sm text-fg-muted">{NO_PLAN}</p>
       ) : (

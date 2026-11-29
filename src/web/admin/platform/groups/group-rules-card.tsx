@@ -26,6 +26,7 @@ import {
 import { useOrgNames } from '../../orgs/queries.ts';
 import { useGroupActions, useGroupRules } from './queries.ts';
 import { RoleChips, RuleOrgPicker, rolesText } from './rule-fields.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 /** Members of an org join the group while they hold an active membership; ending a rule removes what it added. */
 export function GroupRulesCard({ groupKey }: { groupKey: string }) {
@@ -55,15 +56,7 @@ export function GroupRulesCard({ groupKey }: { groupKey: string }) {
         {rules.isPending ? (
           <SkeletonRows label="Loading rules" />
         ) : rules.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Rules did not load."
-            reference={requestIdOf(rules.error)}
-            onRetry={() => rules.refetch()}
-          />
+          <QueryFailed error={rules.error} subject="Rules" onRetry={() => rules.refetch()} compact />
         ) : items.length === 0 ? (
           <StateView size="inline" art={ENTITY.org.art} title={GROUP_COPY.noRules} />
         ) : (

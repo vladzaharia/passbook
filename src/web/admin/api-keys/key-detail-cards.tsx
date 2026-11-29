@@ -22,6 +22,7 @@ import { keyPrefix, STATE_TONE } from './key-columns.tsx';
 import { keyReach } from './key-kind-fields.ts';
 import { KeyNameLink } from './key-name-link.tsx';
 import { type ApiKey, keyState, SCOPE_LABEL } from './queries.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const Empty = ({ children }: { children: ReactNode }) => (
   <p className="px-4 py-5 text-sm text-fg-muted">{children}</p>
@@ -172,15 +173,7 @@ export function ChildrenCard({
       {loading ? (
         <SkeletonRows label="Loading child keys" />
       ) : error ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Child keys did not load."
-          reference={requestIdOf(error)}
-          onRetry={onRetry}
-        />
+        <QueryFailed error={error} subject="Child keys" onRetry={onRetry} compact />
       ) : (
         <ul className="divide-y divide-border">
           {(rows ?? []).map((child) => {
@@ -227,15 +220,7 @@ export function ActivityCard({
       {loading ? (
         <SkeletonRows label="Loading activity" />
       ) : error || !data ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Activity did not load."
-          reference={requestIdOf(error)}
-          onRetry={onRetry}
-        />
+        <QueryFailed error={error} subject="Activity" onRetry={onRetry} compact />
       ) : data.recent.length === 0 ? (
         <Empty>No calls recorded.</Empty>
       ) : (

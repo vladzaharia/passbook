@@ -7,6 +7,7 @@ import { Card, CardBody, CardHeader, KeyValue, SkeletonRows, StateView } from '@
 import { ORG_FIELDS } from '../settings/fields-org.ts';
 import { useSettings } from '../settings/queries.ts';
 import { SettingsForm } from '../settings/settings-form.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const FIELDS = ORG_FIELDS.filter((f) => f.group === 'Retention').map(
   ({ group: _group, ...field }) => field,
@@ -18,15 +19,7 @@ function EffectiveWindows({ orgId }: { orgId: string }) {
   if (query.isPending) return <SkeletonRows rows={4} label="Loading retention" />;
   if (query.isError)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Retention did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
+      <QueryFailed error={query.error} subject="Retention" onRetry={() => query.refetch()} compact />
     );
   const items = RETENTION_CLASSES.map((cls) => {
     const days = query.data.items.find((i) => i.key === DATA_CLASSES[cls].key)?.value;

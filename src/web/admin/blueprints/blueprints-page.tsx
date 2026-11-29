@@ -13,6 +13,7 @@ import { useBlueprints } from './api.ts';
 import { BlueprintTile } from './blueprint-tile.tsx';
 import { entriesOf, groupEntries, matches } from './gallery-model.ts';
 import { UseBlueprintDialog } from './use-dialog.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2';
 
@@ -65,15 +66,7 @@ export function BlueprintsPage() {
         }
       />
       {list.isError ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Blueprints did not load."
-          reference={requestIdOf(list.error)}
-          onRetry={() => list.refetch()}
-        />
+        <QueryFailed error={list.error} subject="Blueprints" onRetry={() => list.refetch()} />
       ) : list.isPending ? (
         <TemplateGallerySkeleton cards={7} />
       ) : entries.length === 0 ? (

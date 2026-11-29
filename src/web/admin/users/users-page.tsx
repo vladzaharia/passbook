@@ -27,6 +27,7 @@ import { PlatformInviteWizard } from './invite/platform-invite.tsx';
 import { methodsLabel } from './labels.ts';
 import { useUserList } from './queries.ts';
 import type { UsersSearch } from './users-search.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type UserRow = z.infer<typeof UserSummarySchema>;
 
@@ -152,15 +153,7 @@ export function UsersPage({
       />
       {connected ? <PlatformInviteWizard open={inviting} onOpenChange={setInviting} /> : null}
       {list.isError && rows.length === 0 ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Users did not load."
-          reference={requestIdOf(list.error)}
-          onRetry={() => list.refetch()}
-        />
+        <QueryFailed error={list.error} subject="Users" onRetry={() => list.refetch()} />
       ) : (
         <DataTable
           caption="Users"

@@ -13,6 +13,7 @@ import { ContrastLine } from './brand-card.tsx';
 import { valuesOf } from './draft.ts';
 import { fixAccent, fixPassColors } from './palette.ts';
 import { PaletteChips, useLogoPalettes } from './palette-chips.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const COPY = PASS_FIX_COPY.sheet;
 const BRAND = PASS_SETUP_COPY.brand;
@@ -110,15 +111,7 @@ export function BrandColorSheet({
       {setup.isPending ? (
         <SkeletonRows rows={2} label="Loading brand" />
       ) : setup.isError ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="The brand did not load."
-          reference={requestIdOf(setup.error)}
-          onRetry={() => setup.refetch()}
-        />
+        <QueryFailed error={setup.error} subject="The brand" onRetry={() => setup.refetch()} compact />
       ) : kind === 'accent' ? (
         <div className="flex flex-col gap-3">
           <ColorField

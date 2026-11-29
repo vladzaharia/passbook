@@ -25,33 +25,18 @@ import { KeysHeader, useKeysHost } from './keys-host.tsx';
 import { keyState, useRevokeKey } from './queries.ts';
 import { RotateDialog } from './rotate-dialog.tsx';
 import type { KeyAccess } from './use-key-access.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 /** A key's page for a known access; the Workbench renders it with its own. */
 export function KeyDetailView({ access, keyId }: { access: KeyAccess; keyId: string }) {
   if (access.state === 'loading') return <SkeletonRows label="Loading organization access" />;
   if (access.state === 'session-error')
     return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Session did not load."
-        reference={requestIdOf(access.error)}
-        onRetry={access.retry}
-      />
+      <QueryFailed error={access.error} subject="Session" onRetry={access.retry} />
     );
   if (access.state === 'org-error')
     return (
-      <StateView
-        size="panel"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Organization access did not load."
-        reference={requestIdOf(access.error)}
-        onRetry={access.retry}
-      />
+      <QueryFailed error={access.error} subject="Organization access" onRetry={access.retry} />
     );
   if (access.state === 'denied')
     return <StateView state="no-access" heading art="lock" title="You do not have access" />;

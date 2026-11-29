@@ -23,6 +23,7 @@ import {
 } from '@/web/ui/index.ts';
 import { ENTITY } from '../../lib/entities.ts';
 import { useUserPasses } from './queries.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type UserPass = z.infer<typeof UserPassSchema>;
 
@@ -48,15 +49,7 @@ export function UserPassesCard({ userId }: { userId: string }) {
           <SkeletonRows rows={3} label="Loading passes" />
         </CardBody>
       ) : query.isError && rows.length === 0 ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Passes did not load."
-          reference={requestIdOf(query.error)}
-          onRetry={() => query.refetch()}
-        />
+        <QueryFailed error={query.error} subject="Passes" onRetry={() => query.refetch()} compact />
       ) : rows.length === 0 ? (
         <StateView art={ENTITY.pass.art} title="No passes" />
       ) : (

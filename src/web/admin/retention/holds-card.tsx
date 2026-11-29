@@ -21,6 +21,7 @@ import {
 import { PlaceHoldDialog } from './place-hold-dialog.tsx';
 import { type RetentionScope, useHolds } from './queries.ts';
 import { ReleaseHoldDialog } from './release-hold-dialog.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type Hold = z.infer<typeof HoldSchema>;
 
@@ -101,15 +102,7 @@ export function HoldsCard({
         {query.isPending ? (
           <SkeletonRows rows={2} label="Loading holds" />
         ) : query.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Holds did not load."
-            reference={requestIdOf(query.error)}
-            onRetry={() => query.refetch()}
-          />
+          <QueryFailed error={query.error} subject="Holds" onRetry={() => query.refetch()} compact />
         ) : items.length === 0 ? (
           <StateView
             size="inline"

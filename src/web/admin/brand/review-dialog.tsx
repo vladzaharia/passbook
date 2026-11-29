@@ -9,6 +9,7 @@ import { STATE_COPY } from '@/shared/copy/states.ts';
 import { requestIdOf } from '@/web/lib/errors.ts';
 import { Button, Callout, Dialog, DialogContent, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { patchPassSetup } from './api.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const COPY = PASS_SETUP_COPY;
 type Json = unknown;
@@ -101,15 +102,7 @@ export function ReviewDialog({
         {dry.isPending ? (
           <SkeletonRows rows={3} label="Checking the change" />
         ) : dry.isError || !result ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="The change did not load."
-            reference={requestIdOf(dry.error)}
-            onRetry={() => dry.refetch()}
-          />
+          <QueryFailed error={dry.error} subject="The change" onRetry={() => dry.refetch()} compact />
         ) : (
           <div className="flex flex-col gap-4">
             <ul className="m-0 list-none divide-y divide-border rounded-lg border border-border p-0">

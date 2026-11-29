@@ -19,6 +19,7 @@ import {
   useFormErrors,
 } from '@/web/ui/index.ts';
 import { useIncidents, useOpenIncident, useResolveIncident } from './queries.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const COMPONENTS = [
   { value: 'all', label: 'Whole service' },
@@ -146,15 +147,7 @@ export function Incidents() {
         </CardBody>
       ) : list.isError ? (
         <CardBody>
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Incidents did not load."
-            reference={requestIdOf(list.error)}
-            onRetry={() => list.refetch()}
-          />
+          <QueryFailed error={list.error} subject="Incidents" onRetry={() => list.refetch()} compact />
         </CardBody>
       ) : list.data.items.length === 0 ? (
         <StateView size="inline" art="pulse" title="No incident notes" />

@@ -12,6 +12,7 @@ import { groupColumns } from './group-columns.tsx';
 import { DeleteGroupDialog, RenameGroupDialog } from './group-dialogs.tsx';
 import { GroupWizard } from './group-wizard.tsx';
 import { useGroupActions, useGroups } from './queries.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 /** Groups hide while the Polaris ID binding is absent: a page nobody can use shows nothing. */
 export function GroupsPage() {
@@ -75,15 +76,7 @@ function GroupsList() {
         }
       />
       {list.isError && rows.length === 0 ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Groups did not load."
-          reference={requestIdOf(list.error)}
-          onRetry={() => list.refetch()}
-        />
+        <QueryFailed error={list.error} subject="Groups" onRetry={() => list.refetch()} />
       ) : (
         <div className="flex flex-col gap-6">
           <DataTable

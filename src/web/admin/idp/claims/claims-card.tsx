@@ -23,6 +23,7 @@ import {
 } from '@/web/ui/index.ts';
 import { CLAIM_TYPE_LABEL, ClaimDialog } from './claim-dialog.tsx';
 import type { ClaimsAccess } from './use-can-read-claims.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const shown = (value: unknown): string => {
   const text = typeof value === 'string' ? value : JSON.stringify(value);
@@ -89,15 +90,7 @@ export function ClaimsCard({
         ) : query.isPending ? (
           <SkeletonRows rows={2} label="Loading claims" />
         ) : query.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Claims did not load."
-            reference={requestIdOf(query.error)}
-            onRetry={() => query.refetch()}
-          />
+          <QueryFailed error={query.error} subject="Claims" onRetry={() => query.refetch()} compact />
         ) : entries.length === 0 ? (
           <StateView size="inline" art="log" title={IDP_COPY.noClaims} />
         ) : (

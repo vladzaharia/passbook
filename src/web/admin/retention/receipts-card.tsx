@@ -22,6 +22,7 @@ import {
   toast,
 } from '@/web/ui/index.ts';
 import { type RetentionScope, retentionBase, useReceipts } from './queries.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type Receipt = z.infer<typeof ReceiptSchema>;
 
@@ -61,15 +62,7 @@ export function ReceiptsCard({
         {query.isPending ? (
           <SkeletonRows rows={3} label="Loading receipts" />
         ) : query.isError ? (
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Receipts did not load."
-            reference={requestIdOf(query.error)}
-            onRetry={() => query.refetch()}
-          />
+          <QueryFailed error={query.error} subject="Receipts" onRetry={() => query.refetch()} compact />
         ) : items.length === 0 ? (
           <StateView size="inline" art="log" mood="flat" title={RETENTION_COPY.noReceipts} />
         ) : (

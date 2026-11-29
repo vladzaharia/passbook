@@ -34,6 +34,7 @@ import { BlueprintAvatar, BlueprintStage } from './identity.tsx';
 import { StaffView } from './staff-view.tsx';
 import { UseBlueprintDialog } from './use-dialog.tsx';
 import '../passes/passes.css';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type Blueprint = z.infer<typeof TemplateDetailSchema>;
 export type BlueprintTab = 'overview' | 'inputs';
@@ -127,15 +128,7 @@ function Loaded({ blueprint: b, tab }: { blueprint: Blueprint; tab: BlueprintTab
         }
       />
     ) : preview.isError ? (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Preview did not load."
-        reference={requestIdOf(preview.error)}
-        onRetry={() => preview.refetch()}
-      />
+      <QueryFailed error={preview.error} subject="Preview" onRetry={() => preview.refetch()} compact />
     ) : b.activeVersion ? (
       <Skeleton className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl" />
     ) : (

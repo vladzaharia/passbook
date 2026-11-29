@@ -10,6 +10,7 @@ import { Incidents } from './incidents.tsx';
 import { sortBySeverity, useRecheck, useStatus } from './queries.ts';
 import { Summary } from './summary.tsx';
 import { WorkflowRuns } from './workflow-runs.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 export function StatusPage() {
   const status = useStatus();
@@ -30,15 +31,7 @@ export function StatusPage() {
       {status.isPending ? (
         <SkeletonRows label="Loading status" />
       ) : status.isError || !data ? (
-        <StateView
-          size="panel"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Status did not load."
-          reference={requestIdOf(status.error)}
-          onRetry={() => status.refetch()}
-        />
+        <QueryFailed error={status.error} subject="Status" onRetry={() => status.refetch()} />
       ) : (
         <div className="flex flex-col gap-6">
           <Summary
