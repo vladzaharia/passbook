@@ -104,6 +104,11 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
  * One sentence for the UI. Never exposes raw server text for 5xx. A string is taken as a message
  * already written for people, so passing one through again never wraps it twice.
  */
+/** The request id a failed call carries, for a failed state's `reference`. */
+export function requestIdOf(error: unknown): string | undefined {
+  return isApiError(error) ? error.requestId : undefined;
+}
+
 export function errorMessage(error: unknown): string {
   if (typeof error === 'string' && error) return error;
   if (error instanceof UserMessageError) return error.message;
