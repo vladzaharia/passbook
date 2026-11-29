@@ -2,6 +2,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { GroupMember } from '@/shared/contracts/idp-access.ts';
 import { GROUP_COPY } from '@/shared/copy/idp-platform.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { removeGroupMemberConfirm } from '@/web/lib/confirms-idp.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { personLabel } from '@/web/lib/format.ts';
@@ -12,9 +13,7 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
   EntityAvatar,
-  ErrorState,
   FormDialog,
   FormField,
   Input,
@@ -23,6 +22,7 @@ import {
   RowActions,
   SegmentedControl,
   SkeletonRows,
+  StateView,
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
@@ -117,14 +117,20 @@ export function GroupMembersCard({ groupKey }: { groupKey: string }) {
         {members.isPending ? (
           <SkeletonRows label="Loading members" />
         ) : members.isError ? (
-          <ErrorState
-            inline
-            subject="members"
-            error={members.error}
-            onRetry={() => members.refetch()}
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Members did not load."
+            action={
+              <Button variant="outline" size="sm" onClick={() => void members.refetch()}>
+                {STATE_COPY.retry}
+              </Button>
+            }
           />
         ) : items.length === 0 ? (
-          <EmptyState inline art={ENTITY.user.art} title={GROUP_COPY.noMembers} />
+          <StateView size="inline" art={ENTITY.user.art} title={GROUP_COPY.noMembers} />
         ) : (
           <ListRows label="Manual members">
             {items.map((m) => (

@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import type { z } from 'zod';
 import type { AppleCallSchema } from '@/shared/contracts/identities.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
-import { DataTable, EmptyState, ErrorState, RelTime, StatusPill } from '@/web/ui/index.ts';
+import { Button, DataTable, RelTime, StateView, StatusPill } from '@/web/ui/index.ts';
 import { useAppleCalls } from './managed-queries.ts';
 
 type Call = z.infer<typeof AppleCallSchema>;
@@ -56,9 +57,22 @@ export function AppleApiPanel() {
     [now],
   );
   if (query.isError)
-    return <ErrorState subject="calls" error={query.error} onRetry={() => query.refetch()} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Calls did not load."
+        action={
+          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
+            {STATE_COPY.retry}
+          </Button>
+        }
+      />
+    );
   if (query.data && !query.data.available)
-    return <EmptyState art="certificate" title="Provisioner not connected" />;
+    return <StateView size="panel" art="certificate" title="Provisioner not connected" />;
   return (
     <DataTable
       caption="Apple API calls"
@@ -66,7 +80,7 @@ export function AppleApiPanel() {
       fetching={query.isFetching && !query.isPending}
       data={query.data?.items ?? []}
       getRowId={(c) => String(c.id)}
-      empty={<EmptyState art="certificate" title="No calls" />}
+      empty={<StateView size="panel" art="certificate" title="No calls" />}
       columns={columns}
     />
   );

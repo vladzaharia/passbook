@@ -1,5 +1,6 @@
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
-import { Card, CardBody, CardHeader, ErrorState, SkeletonRows } from '@/web/ui/index.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { Button, Card, CardBody, CardHeader, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { useWalletRelease } from './queries.ts';
 import { RELEASE_COPY } from './release-copy.ts';
 import { ReleaseMode } from './release-mode.tsx';
@@ -18,7 +19,18 @@ export function ReleaseCard({ provider }: { provider: WalletProvider }) {
         {report.isPending ? (
           <SkeletonRows rows={3} label="Loading release" />
         ) : report.isError ? (
-          <ErrorState subject="release" error={report.error} onRetry={() => report.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Release did not load."
+            action={
+              <Button variant="outline" size="sm" onClick={() => void report.refetch()}>
+                {STATE_COPY.retry}
+              </Button>
+            }
+          />
         ) : (
           modes
             .sort((a, b) => (a.mode === b.mode ? 0 : a.mode === 'live' ? -1 : 1))

@@ -1,12 +1,15 @@
 import type { Mode } from '@/shared/contracts/common.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
 import {
+  Button,
   Callout,
-  ErrorState,
   FormField,
   SegmentedControl,
   Select,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
 import { type AssignMethod, SparePanel, TypePanel } from './assign-manual.tsx';
 import type { Enrollment } from './enroll-api.ts';
@@ -40,7 +43,22 @@ export function OrgStep({ org, error }: { org: OrgChoice; error: string | undefi
           />
         )}
       </FormField>
-      {org.error ? <ErrorState inline error={org.error} onRetry={org.onRetry} /> : null}
+      {org.error ? (
+        <StateView
+          size="inline"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line={errorMessage(org.error)}
+          action={
+            org.onRetry ? (
+              <Button variant="outline" size="sm" onClick={() => void org.onRetry?.()}>
+                {STATE_COPY.retry}
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : null}
       {org.value && !org.ready && !org.error ? <SkeletonRows rows={1} label="Loading" /> : null}
     </div>
   );

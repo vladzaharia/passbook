@@ -2,10 +2,11 @@ import { Link } from '@tanstack/react-router';
 import { Upload } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { TemplateSummaryDto } from '@/shared/contracts/templates.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { pluralize } from '@/web/lib/format.ts';
 import { useArrivalMode } from '../../lib/motion.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
-import { Buddy, Button, EmptyState, ErrorState, FilterBar, PageHeader } from '../../ui/index.ts';
+import { Buddy, Button, FilterBar, PageHeader, StateView } from '../../ui/index.ts';
 import { TemplateGallerySkeleton } from '../templates/gallery.tsx';
 import { useBlueprints } from './api.ts';
 import { BlueprintTile } from './blueprint-tile.tsx';
@@ -63,15 +64,22 @@ export function BlueprintsPage() {
         }
       />
       {list.isError ? (
-        <ErrorState
-          error={list.error}
-          title="Could not load blueprints"
-          onRetry={() => void list.refetch()}
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Could not load blueprints"
+          action={
+            <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
+              {STATE_COPY.retry}
+            </Button>
+          }
         />
       ) : list.isPending ? (
         <TemplateGallerySkeleton cards={7} />
       ) : entries.length === 0 ? (
-        <EmptyState art="template" title="No blueprints" />
+        <StateView size="panel" art="template" title="No blueprints" />
       ) : (
         <>
           <div data-art-host="" className="wl-buddy-room relative mb-6 pt-2 sm:w-72">
@@ -92,7 +100,7 @@ export function BlueprintsPage() {
             {pluralize(shown.length, 'blueprint')}
           </p>
           {none ? (
-            <EmptyState inline art="template" title="No blueprints match" />
+            <StateView size="inline" art="template" title="No blueprints match" />
           ) : (
             <div className="grid gap-8">
               {groups.map((g) => (

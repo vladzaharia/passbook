@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { WalletMigrationItemSchema } from '@/shared/contracts/wallet-providers.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { type MigrationAction, walletMigrationConfirm } from '@/web/lib/confirms-wallet.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -9,9 +11,8 @@ import {
   Callout,
   ConfirmDialog,
   DataTable,
-  EmptyState,
-  ErrorState,
   LoadMore,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
@@ -122,7 +123,20 @@ export function MigrationSection() {
   ];
 
   if (report.isError && rows.length === 0)
-    return <ErrorState error={report.error} onRetry={() => report.refetch()} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line={errorMessage(report.error)}
+        action={
+          <Button variant="outline" size="sm" onClick={() => void report.refetch()}>
+            {STATE_COPY.retry}
+          </Button>
+        }
+      />
+    );
   return (
     <div className="flex flex-col gap-4">
       <Callout
@@ -152,7 +166,7 @@ export function MigrationSection() {
         fetching={report.isFetching && !report.isPending && !report.isFetchingNextPage}
         data={rows}
         getRowId={(i) => i.accountId}
-        empty={<EmptyState art="wallet" title="Nothing to migrate" />}
+        empty={<StateView size="panel" art="wallet" title="Nothing to migrate" />}
         footer={<LoadMore query={report} shown={rows.length} noun={['account', 'accounts']} />}
         columns={columns}
       />

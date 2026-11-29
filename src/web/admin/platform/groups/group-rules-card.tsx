@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { GroupRule } from '@/shared/contracts/idp-access.ts';
 import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { GROUP_COPY } from '@/shared/copy/idp-platform.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { endRuleConfirm } from '@/web/lib/confirms-idp.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import {
@@ -11,14 +12,13 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
-  ErrorState,
   FormDialog,
   FormField,
   ListRow,
   ListRows,
   RowActions,
   SkeletonRows,
+  StateView,
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
@@ -54,9 +54,20 @@ export function GroupRulesCard({ groupKey }: { groupKey: string }) {
         {rules.isPending ? (
           <SkeletonRows label="Loading rules" />
         ) : rules.isError ? (
-          <ErrorState inline subject="rules" error={rules.error} onRetry={() => rules.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Rules did not load."
+            action={
+              <Button variant="outline" size="sm" onClick={() => void rules.refetch()}>
+                {STATE_COPY.retry}
+              </Button>
+            }
+          />
         ) : items.length === 0 ? (
-          <EmptyState inline art={ENTITY.org.art} title={GROUP_COPY.noRules} />
+          <StateView size="inline" art={ENTITY.org.art} title={GROUP_COPY.noRules} />
         ) : (
           <ListRows label="Org rules">
             {items.map((rule) => (

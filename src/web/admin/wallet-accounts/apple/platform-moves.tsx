@@ -2,7 +2,9 @@ import { Timer } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { IdentityMoveSchema } from '@/shared/contracts/identity-moves.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { armMoveConfirm } from '@/web/lib/confirms-wallet.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
 import { formatCount, formatStampIn } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -11,8 +13,7 @@ import {
   CardHeader,
   ConfirmDialog,
   DataTable,
-  EmptyState,
-  ErrorState,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
@@ -118,7 +119,18 @@ export function PlatformMoves({ orgId, operationId }: { orgId: string; operation
     <Card data-platform-moves="">
       <CardHeader title={`Moves: ${orgName}`} />
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <StateView
+          size="inline"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line={errorMessage(list.error)}
+          action={
+            <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
+              {STATE_COPY.retry}
+            </Button>
+          }
+        />
       ) : (
         <DataTable
           caption="Moves"
@@ -126,7 +138,7 @@ export function PlatformMoves({ orgId, operationId }: { orgId: string; operation
           fetching={list.isFetching}
           data={rows}
           getRowId={(m) => m.id}
-          empty={<EmptyState art="passes" title="No moves" inline />}
+          empty={<StateView size="inline" art="passes" title="No moves" />}
           columns={columns}
         />
       )}

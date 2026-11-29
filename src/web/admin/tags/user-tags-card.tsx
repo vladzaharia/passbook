@@ -1,6 +1,8 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
 import { useInsertHighlight } from '@/web/lib/motion.ts';
 import {
   Button,
@@ -9,10 +11,9 @@ import {
   CardHeader,
   Dialog,
   DialogContent,
-  EmptyState,
-  ErrorState,
   ListRows,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
 import { usePass } from '../passes/api.ts';
 import { AddTagDialog } from './add-tag-dialog.tsx';
@@ -86,9 +87,15 @@ export function UserTagsCard({
         {isPending ? (
           <SkeletonRows rows={2} label="Loading tags" />
         ) : isError ? (
-          <ErrorState inline error={error} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line={errorMessage(error)}
+          />
         ) : tags.length === 0 ? (
-          <EmptyState inline art="badge" title={TAG_COPY.empty} />
+          <StateView size="inline" art="badge" title={TAG_COPY.empty} />
         ) : (
           <>
             {person.length > 0 ? (
@@ -139,7 +146,18 @@ function AssignToPerson({
       <Dialog open onOpenChange={close}>
         <DialogContent title={TAG_COPY.dialog.title}>
           {pass.isError ? (
-            <ErrorState inline error={pass.error} onRetry={() => void pass.refetch()} />
+            <StateView
+              size="inline"
+              state="failed"
+              alert
+              title={STATE_COPY.errorTitle}
+              line={errorMessage(pass.error)}
+              action={
+                <Button variant="outline" size="sm" onClick={() => void pass.refetch()}>
+                  {STATE_COPY.retry}
+                </Button>
+              }
+            />
           ) : (
             <SkeletonRows rows={2} label="Loading" />
           )}

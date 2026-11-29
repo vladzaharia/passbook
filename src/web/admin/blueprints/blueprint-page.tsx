@@ -2,6 +2,8 @@ import { Link, Navigate, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
 import { ChannelStage } from '../../channel-previews/channel-stage.tsx';
 import { previewSource } from '../../channel-previews/source.ts';
 import { ACTION_ICON } from '../../lib/action-icons.ts';
@@ -12,12 +14,11 @@ import {
   Card,
   CardBody,
   detailError,
-  EmptyState,
-  ErrorState,
   KeyValue,
   PageHeader,
   Skeleton,
   SkeletonDetail,
+  StateView,
   Tabs,
   TabsContent,
   TabsList,
@@ -126,11 +127,22 @@ function Loaded({ blueprint: b, tab }: { blueprint: Blueprint; tab: BlueprintTab
         }
       />
     ) : preview.isError ? (
-      <ErrorState inline error={preview.error} onRetry={() => void preview.refetch()} />
+      <StateView
+        size="inline"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line={errorMessage(preview.error)}
+        action={
+          <Button variant="outline" size="sm" onClick={() => void preview.refetch()}>
+            {STATE_COPY.retry}
+          </Button>
+        }
+      />
     ) : b.activeVersion ? (
       <Skeleton className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl" />
     ) : (
-      <EmptyState inline art="template" title="No preview available" />
+      <StateView size="inline" art="template" title="No preview available" />
     );
   return (
     <>

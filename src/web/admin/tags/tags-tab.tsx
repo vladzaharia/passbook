@@ -1,19 +1,21 @@
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useState } from 'react';
 import type { Tag } from '@/shared/contracts/nfc-tags.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
+  Button,
   DataTable,
-  EmptyState,
-  ErrorState,
   FilterBar,
   LoadMore,
   SegmentedControl,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import type { ScanningSearch } from '../scanning/search.ts';
@@ -153,7 +155,20 @@ function Inventory({
     },
   ];
   if (query.isError && !query.isFetchNextPageError) {
-    return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line={errorMessage(query.error)}
+        action={
+          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
+            {STATE_COPY.retry}
+          </Button>
+        }
+      />
+    );
   }
   const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
   const filtered = Boolean(state || search.tagQ);
@@ -197,7 +212,7 @@ function Inventory({
         footer={
           <LoadMore query={query} shown={rows.length || undefined} noun={['tag', 'tags']} scoped />
         }
-        empty={<EmptyState art="badge" title={TAG_COPY.inventory.empty.headline} />}
+        empty={<StateView size="panel" art="badge" title={TAG_COPY.inventory.empty.headline} />}
       />
       {search.tag ? (
         <TagSheet id={search.tag} readOnly={readOnly} onClose={() => set({ tag: undefined })} />

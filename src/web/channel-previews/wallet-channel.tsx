@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { PREVIEW_COPY, walletName } from '@/shared/copy/previews.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { WALLETS_COPY } from '@/shared/copy/wallets.ts';
 import { Callout } from '../ui/callout.tsx';
-import { EmptyState } from '../ui/empty-state.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
+import { StateView } from '../ui/state-view.tsx';
 import { GoogleCard } from '../wallet-previews/google/google-card.tsx';
 import { SamsungCard } from '../wallet-previews/samsung/samsung-card.tsx';
 import { WalletReport } from '../wallet-report/wallet-report.tsx';
@@ -46,14 +47,23 @@ export function WalletChannel({
     );
   if (previews.state === 'error')
     return (
-      <p role="alert" className="text-sm text-danger">
-        {PREVIEW_COPY.failed}
-      </p>
+      <StateView
+        size="inline"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line={PREVIEW_COPY.failed}
+      />
     );
   const { compiled, report } = previews.out[target];
   if (compiled.type === 'off')
     return (
-      <EmptyState inline art="lock" title={PREVIEW_COPY.walletOff.replace('{wallet}', wallet)} />
+      <StateView
+        size="inline"
+        state="no-access"
+        art="lock"
+        title={PREVIEW_COPY.walletOff.replace('{wallet}', wallet)}
+      />
     );
   const cardOf = (side: PreviewFace) =>
     target === 'samsung' ? (

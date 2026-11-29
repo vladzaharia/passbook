@@ -1,11 +1,13 @@
 import { createFileRoute, Navigate, Outlet } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { useOrgScope } from '../../../lib/org-filter.tsx';
 import { canUseAllScope, readablePassOrgs } from '../../../lib/org-lists.ts';
 import { ALL, orgPath } from '../../../lib/scope.ts';
 import { enterScope } from '../../../lib/scope-store.ts';
-import { ErrorState } from '../../../ui/error-state.tsx';
+import { Button } from '../../../ui/button.tsx';
 import { SkeletonRows } from '../../../ui/skeleton.tsx';
+import { StateView } from '../../../ui/state-view.tsx';
 
 /**
  * The All scope needs `passes:read` in two or more organizations. Below that it sends the
@@ -19,7 +21,20 @@ function AllScopeGate() {
   }, [allowed]);
   if (scope.isLoading) return <SkeletonRows label="Loading organization access" />;
   if (scope.isError) {
-    return <ErrorState subject="organization access" error={scope.error} onRetry={scope.refetch} />;
+    return (
+      <StateView
+        size="panel"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Organization access did not load."
+        action={
+          <Button variant="outline" size="sm" onClick={() => void scope.refetch()}>
+            {STATE_COPY.retry}
+          </Button>
+        }
+      />
+    );
   }
   if (!allowed) {
     // One readable organization left: its Passes. None: the chooser.
