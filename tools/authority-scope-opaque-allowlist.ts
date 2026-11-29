@@ -15,7 +15,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-insert.ts',
       'src/worker/modules/scan/race-tags.ts',
     ],
-    hash: 'c81b7bc4f7fd',
+    hash: '2d0f9a17868d',
   },
   'src/worker/modules/scan/repo-act-claim.ts': {
     reason:
@@ -27,7 +27,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/repo-read-fences.ts',
       'src/worker/modules/scan/repo-read-authority.ts',
     ],
-    hash: 'bd6497ff3fa2',
+    hash: 'b73ef0359f8d',
   },
   'src/worker/modules/scan/repo-counts.ts': {
     reason:
@@ -102,7 +102,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
   'src/worker/modules/retention/repo-sweep.ts': {
     reason: 'org scope, eligibility and legal-hold SQL built in this file',
     exprs: ['e.sql'],
-    hash: 'a100269bcca5',
+    hash: 'dc8db8cd79d2',
   },
   'src/worker/modules/retention/repo-receipts.ts': {
     reason: 'receipt gate: a read-only count, vetted by assertSqlText',

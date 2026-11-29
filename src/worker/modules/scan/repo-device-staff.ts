@@ -7,6 +7,7 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { RACE_STAFF_BIND, RACE_STAFF_UNBIND } from './race-tags.ts';
 import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
+import { releaseClaims } from './repo-help-transition.ts';
 
 type Db = D1Database;
 
@@ -118,12 +119,14 @@ export async function unbindStaff(ctx: ServiceContext, scanner: ScannerRow): Pro
     return;
   }
   if (results.at(-1)?.results.length === 1) {
+    const staffId = scanner.staffId;
     scanner.updatedAt += 1;
     scanner.staffId = null;
     scanner.staffSince = null;
     scanner.staffSeenAt = null;
     scanner.staffConfirmedAt = null;
     scanner.staffUntil = null;
+    await releaseClaims(ctx.env.DB, { orgId: scanner.orgId, scannerId: scanner.id, staffId });
   }
 }
 

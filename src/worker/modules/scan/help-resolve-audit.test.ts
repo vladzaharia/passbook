@@ -75,6 +75,25 @@ describe('approval audit', () => {
     expect(result.status).toBe(409);
     expect(await audits(request.id)).toHaveLength(0);
   });
+
+  it('two approvers deciding at once: one audit row, naming the winner', async () => {
+    const { s, answerer, request } = await approval();
+    const other = await s.device('scan');
+    const rival = await s.bind(other, 'manager');
+    const { result, fired } = await beforeRun(
+      kit.env,
+      RACE_HELP_TRANSITION,
+      async () => {
+        await resolve(other.headers, request.id, 'approved', request.version);
+      },
+      () => resolve(answerer.headers, request.id, 'approved', request.version),
+    );
+    expect(fired).toBe(true);
+    expect(result.status).toBe(409);
+    const rows = await audits(request.id);
+    expect(rows).toHaveLength(1);
+    expect(JSON.parse(rows[0]?.detail ?? '{}').staffId).toBe(rival.id);
+  });
 });
 
 describe('approval limits', () => {

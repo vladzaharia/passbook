@@ -3524,6 +3524,22 @@
     "note": "The desk and customer surface roles are replaced by deviceRole."
   },
   {
+    "key": "GET /api/v1/scan/help new operation",
+    "class": "additive",
+    "operationId": "scan.getScanHelp",
+    "op": "GET /api/v1/scan/help",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help/{id} new operation",
+    "class": "additive",
+    "operationId": "scan.getScanHelpById",
+    "op": "GET /api/v1/scan/help/{id}",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan/live 200.rows[].customer.figure: field added",
     "class": "additive",
     "operationId": "scan.getScanLive",
@@ -9394,6 +9410,46 @@
     "op": "POST /api/v1/scan/device",
     "change": "body.capabilities.surfaces[]: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/help new operation",
+    "class": "additive",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/cancel new operation",
+    "class": "additive",
+    "operationId": "scan.postScanHelpByIdCancel",
+    "op": "POST /api/v1/scan/help/{id}/cancel",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/claim new operation",
+    "class": "additive",
+    "operationId": "scan.postScanHelpByIdClaim",
+    "op": "POST /api/v1/scan/help/{id}/claim",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/release new operation",
+    "class": "additive",
+    "operationId": "scan.postScanHelpByIdRelease",
+    "op": "POST /api/v1/scan/help/{id}/release",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/resolve new operation",
+    "class": "additive",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
