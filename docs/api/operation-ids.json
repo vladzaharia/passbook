@@ -15,6 +15,7 @@
   "apple.postWalletV1Log",
   "apple.postWalletV1PassesByPassTypeIdBySerialPersonalize",
   "assistant.getAssistantStatus",
+  "assistant.getPlatformAssistantBudget",
   "audit.getAudit",
   "audit.getAuditExport",
   "audit.getAuditPlatform",

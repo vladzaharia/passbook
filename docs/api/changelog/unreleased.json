@@ -769,6 +769,22 @@
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
   },
   {
+    "key": "GET /api/v1/platform/assistant/budget new operation",
+    "class": "additive",
+    "operationId": "assistant.getPlatformAssistantBudget",
+    "op": "GET /api/v1/platform/assistant/budget",
+    "change": "new operation",
+    "note": "Platform admins read the assistant's monthly spend, budget, thresholds hit and kill switch."
+  },
+  {
+    "key": "GET /api/v1/assistant/status 200.banner: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantStatus",
+    "op": "GET /api/v1/assistant/status",
+    "change": "200.banner: field added",
+    "note": "banner is budget_low at 80% of the platform budget, credits_out with no credits left, else null; reason may be budget_paused."
+  },
+  {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
     "class": "additive",
     "operationId": "audit.getAudit",

@@ -56705,6 +56705,7 @@
             "enum": [
               "no_key",
               "platform_off",
+              "budget_paused",
               "org_off",
               null
             ]
@@ -56740,13 +56741,25 @@
           },
           "paused": {
             "type": "boolean"
+          },
+          "banner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "budget_low",
+              "credits_out",
+              null
+            ]
           }
         },
         "required": [
           "available",
           "reason",
           "credits",
-          "paused"
+          "paused",
+          "banner"
         ]
       },
       "ConnectionsPreviewParams": {
@@ -110322,6 +110335,121 @@
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/assistant/budget": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:status"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:status",
+        "summary": "Assistant spend against the monthly budget, thresholds hit and the kill switch",
+        "tags": [
+          "assistant"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "month": {
+                      "type": "string"
+                    },
+                    "spentUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "budgetUsd": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "thresholds": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "enum": [
+                              50
+                            ]
+                          },
+                          {
+                            "type": "number",
+                            "enum": [
+                              80
+                            ]
+                          },
+                          {
+                            "type": "number",
+                            "enum": [
+                              95
+                            ]
+                          },
+                          {
+                            "type": "number",
+                            "enum": [
+                              100
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "killed": {
+                      "type": "boolean"
+                    },
+                    "paused": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "month",
+                    "spentUsd",
+                    "budgetUsd",
+                    "thresholds",
+                    "killed",
+                    "paused"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.getPlatformAssistantBudget",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
         ]
       }
     },

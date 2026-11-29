@@ -203,6 +203,7 @@
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "assistant get /assistant/budget": [],
   "assistant get /status": [
     "FORBIDDEN",
     "NOT_FOUND",

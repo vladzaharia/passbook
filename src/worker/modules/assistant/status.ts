@@ -6,6 +6,7 @@ import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { periodAt, validZone } from '../usage/periods.ts';
 import { latestPeriod } from '../usage/repo-daily.ts';
 import { usageForMonth } from '../usage/usage-daily.ts';
+import { budgetState } from './budget.ts';
 
 /** Whether the assistant may be offered to the org, and what the org has used this period. */
 export async function assistantStatus(
@@ -25,23 +26,24 @@ export async function assistantStatus(
   const period = current
     ? { month: current.month, endMs: current.end_ms }
     : periodAt(now, timeZone);
+  const budget = await budgetState(ctx);
   const reason = !ctx.env.ANTHROPIC_API_KEY
     ? 'no_key'
     : !platform['ai.enabled']
       ? 'platform_off'
-      : !org['assistant.enabled']
-        ? 'org_off'
-        : null;
-  const limit = entitlements['ai.credits'];
+      : budget.paused
+        ? 'budget_paused'
+        : !org['assistant.enabled']
+          ? 'org_off'
+          : null;
+  const limit = typeof entitlements['ai.credits'] === 'number' ? entitlements['ai.credits'] : null;
+  const used = await usageForMonth(ctx, orgId, 'ai_credits', period.month);
   return {
     available: reason === null,
     reason,
-    credits: {
-      used: await usageForMonth(ctx, orgId, 'ai_credits', period.month),
-      limit: typeof limit === 'number' ? limit : null,
-      resetsAt: period.endMs,
-      timeZone,
-    },
-    paused: false,
+    credits: { used, limit, resetsAt: period.endMs, timeZone },
+    paused: budget.paused,
+    banner:
+      limit !== null && used >= limit ? 'credits_out' : budget.percent >= 80 ? 'budget_low' : null,
   };
 }
