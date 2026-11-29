@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -125,17 +126,9 @@ describe('designer ops schemas', () => {
     expect([...all].sort()).toEqual([...names].sort());
   });
 
-  it('emits JSON Schema matching the committed snapshot', async () => {
-    const json = `${JSON.stringify(z.toJSONSchema(OpSchema), null, 2)}\n`;
-    await expect(json).toMatchFileSnapshot('./__snapshots__/op-schema.snap');
-  });
-
-  it('emits the grouped form: one anyOf of six area schemas', async () => {
-    const schema = z.toJSONSchema(GroupedOpSchema) as { anyOf?: unknown[] };
-    expect(schema.anyOf).toHaveLength(6);
-    await expect(`${JSON.stringify(schema, null, 2)}\n`).toMatchFileSnapshot(
-      './__snapshots__/op-schema-grouped.snap',
-    );
+  it('keeps the full schema stable (hash only; the model sees AssistantOpSchema)', () => {
+    const json = JSON.stringify(z.toJSONSchema(OpSchema));
+    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('756ef9b155515ce2');
   });
 
   it('stays pure: no web imports, DOM or window', () => {

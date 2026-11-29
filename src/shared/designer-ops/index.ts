@@ -7,4 +7,11 @@ export {
   OpListSchema,
   OpSchema,
 } from '@/shared/designer-ops/schema.ts';
+export {
+  ASSISTANT_OP_NAMES,
+  AssistantOpSchema,
+  assistantOpJsonSchema,
+  GroupedAssistantOpSchema,
+  groupedAssistantOpJsonSchema,
+} from '@/shared/designer-ops/schema-assistant.ts';
 export type { Op } from '@/shared/designer-ops/types.ts';
