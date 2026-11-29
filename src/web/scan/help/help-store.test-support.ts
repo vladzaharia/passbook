@@ -45,7 +45,7 @@ export function setup() {
     act: vi.fn(async () => ({ kind: 'ok' }) as never),
     undo: vi.fn(async () => ({ kind: 'ok' }) as never),
     raiseHelp: vi.fn(async () => ({ request: req(), responders: 2 })),
-    listHelp: vi.fn(async () => ({ items: [] as ScanHelpRequest[] })),
+    listHelp: vi.fn(async () => ({ items: [] as ScanHelpRequest[], nextCursor: null })),
     helpDetail: vi.fn(async () => ({
       request: req(),
       card: { holder: null, passLabel: null, photoUrl: null },
