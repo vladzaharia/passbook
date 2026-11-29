@@ -117,7 +117,14 @@ export async function resolveHelp(
   const now = ctx.clock.now();
   const done = await transitionHelp(
     ctx.env.DB,
-    { orgId: row.org_id, mode: row.mode, id, from: ['open', 'claimed'], version: row.version },
+    {
+      orgId: row.org_id,
+      mode: row.mode,
+      id,
+      from: ['open', 'claimed'],
+      version: row.version,
+      now,
+    },
     {
       state,
       decided_by_staff_id: who.staffId,
@@ -160,7 +167,14 @@ export async function cancelHelp(
   assertLive(row);
   const done = await transitionHelp(
     ctx.env.DB,
-    { orgId: row.org_id, mode: row.mode, id, from: ['open', 'claimed'], version: row.version },
+    {
+      orgId: row.org_id,
+      mode: row.mode,
+      id,
+      from: ['open', 'claimed'],
+      version: row.version,
+      now: ctx.clock.now(),
+    },
     { state: 'cancelled', decided_at: ctx.clock.now(), resolved_by: 'requester' },
   );
   if (!done) throw stale();

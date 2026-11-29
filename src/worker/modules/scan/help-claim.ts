@@ -92,7 +92,7 @@ export async function claimHelp(
     throw helpError('HELP_TAKEN', 'Someone else has this.');
   const done = await transitionHelp(
     ctx.env.DB,
-    { orgId: row.org_id, mode: row.mode, id, from: ['open'], version },
+    { orgId: row.org_id, mode: row.mode, id, from: ['open'], version, now: ctx.clock.now() },
     {
       state: 'claimed',
       claimed_by_staff_id: who.staffId,
@@ -121,7 +121,14 @@ export async function releaseHelp(
   if (!sameClaimer(row, who)) throw helpError('HELP_NOT_YOURS', 'You do not hold this.');
   const done = await transitionHelp(
     ctx.env.DB,
-    { orgId: row.org_id, mode: row.mode, id, from: ['claimed'], version: row.version },
+    {
+      orgId: row.org_id,
+      mode: row.mode,
+      id,
+      from: ['claimed'],
+      version: row.version,
+      now: ctx.clock.now(),
+    },
     {
       state: 'open',
       claimed_by_staff_id: null,

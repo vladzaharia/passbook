@@ -194,10 +194,20 @@ export function listHelp(
   );
 }
 
-/** One conditional step on (id, state, version): the new row's fields, or null when it did not apply. */
+/**
+ * One conditional step on (id, state, version): whether it applied. `now` fences a step out of open or
+ * claimed to a request still in time; only the expiry itself passes null.
+ */
 export async function transitionHelp(
   db: D1Database,
-  at: { orgId: string; mode: Mode; id: string; from: readonly ScanHelpState[]; version: number },
+  at: {
+    orgId: string;
+    mode: Mode;
+    id: string;
+    from: readonly ScanHelpState[];
+    version: number;
+    now: number | null;
+  },
   set: Record<string, SqlValue>,
 ): Promise<boolean> {
   const columns = Object.keys(set);
@@ -207,8 +217,16 @@ export async function transitionHelp(
   const done = await run(
     db,
     `${RACE_HELP_TRANSITION} UPDATE scan_help_requests SET ${columns.map((c) => `${c}=?`).join(', ')}${columns.length ? ', ' : ''}version=version+1
-     WHERE id=? AND org_id=? AND mode=? AND state IN (${marks}) AND version=?`,
-    [...columns.map((c) => set[c]), at.id, at.orgId, at.mode, ...at.from, at.version],
+     WHERE id=? AND org_id=? AND mode=? AND state IN (${marks}) AND version=?${at.now === null ? '' : ' AND expires_at>?'}`,
+    [
+      ...columns.map((c) => set[c]),
+      at.id,
+      at.orgId,
+      at.mode,
+      ...at.from,
+      at.version,
+      ...(at.now === null ? [] : [at.now]),
+    ],
   );
   return done.changes === 1;
 }
