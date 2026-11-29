@@ -9,6 +9,7 @@ import { baseUrl } from '../../platform/env.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';
+import { sendWebPush, type VapidConfig } from './push-webpush.ts';
 import {
   deleteById,
   deleteSubscription,
@@ -19,8 +20,7 @@ import {
   responderSubscriptions,
   seal,
   upsertSubscription,
-} from './push-store.ts';
-import { sendWebPush, type VapidConfig } from './push-webpush.ts';
+} from './repo-push.ts';
 
 const MAX_FAILURES = 5;
 

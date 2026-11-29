@@ -1,6 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { toBase64Url } from '../../platform/ids.ts';
+import { createScannerStore } from './auth-store.ts';
 import {
   body,
   type Device,
@@ -24,6 +27,22 @@ beforeAll(async () => {
     .d as string;
 });
 
+const origin = 'https://wallet.test';
+function send(method: 'PUT' | 'DELETE', headers: Hdrs, path: string, body?: unknown) {
+  const app = createApp({
+    stores: { ...fakeAuth(origin).stores, scanners: createScannerStore(kit.env, kit.clock) },
+    clock: kit.clock,
+  });
+  const init = { method, headers: { ...headers, 'content-type': 'application/json' } };
+  return Promise.resolve(
+    app.request(
+      `${origin}/api/v1/scan${path}`,
+      body === undefined ? init : { ...init, body: JSON.stringify(body) },
+      kit.env,
+    ),
+  );
+}
+
 const real = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = real;
@@ -45,7 +64,7 @@ async function sub(host: string) {
 }
 
 const subscribe = async (d: Device, host = 'push.example.test') =>
-  kit.send('PUT', d.headers as Hdrs, '/push', await sub(host));
+  send('PUT', d.headers as Hdrs, '/push', await sub(host));
 
 function stubPush(status: number | ((url: string) => number)) {
   const calls: { url: string; init: RequestInit }[] = [];
@@ -72,7 +91,7 @@ describe('push subscriptions', () => {
     );
     expect(row?.endpoint_enc).not.toContain('example.test');
     const off = await body<{ subscribed: boolean }>(
-      await kit.send('DELETE', s.first.headers as Hdrs, '/push'),
+      await send('DELETE', s.first.headers as Hdrs, '/push'),
     );
     expect(off.subscribed).toBe(false);
   });
