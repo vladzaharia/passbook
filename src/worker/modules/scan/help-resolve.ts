@@ -16,6 +16,7 @@ import {
   responderOf,
 } from './help-claim.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
+import { requireFreshReach } from './reach-fresh.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
 import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
@@ -84,6 +85,8 @@ export async function resolveHelp(
   body: ScanHelpResolve,
 ): Promise<ScanHelpRequest> {
   const who = responderOf(actor);
+  if (body.outcome !== 'handled')
+    requireFreshReach(ctx, actor, body.outcome === 'approved' ? 'approve' : 'deny');
   const row = await helpInReach(ctx, actor, id);
   const state = OUTCOME_STATE[body.outcome];
   const by = who.userId ? 'admin' : 'responder';
