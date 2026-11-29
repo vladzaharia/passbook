@@ -31,6 +31,11 @@ async function approved() {
       undo: { scanId },
     }),
   );
+  await run(
+    kit.env.DB,
+    'UPDATE scanners SET staff_confirmed_at = ?, staff_seen_at = ? WHERE id = ?',
+    [kit.clock.now(), kit.clock.now(), answerer.id],
+  );
   expect((await resolve(answerer.headers, request.id, 'approved', request.version)).status).toBe(
     200,
   );
