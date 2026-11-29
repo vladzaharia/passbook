@@ -2,7 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { templateMergeGrant } from '../../jobs/template-merge.ts';
 import type { Grant } from '../../platform/authority.ts';
 import { type Check, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
-import { exists, notExists, tenantSql } from '../../platform/authority-cond.ts';
+import { exists, notExists } from '../../platform/authority-cond.ts';
 import type { SetValue } from '../../platform/authority-expr.ts';
 import { writePart } from '../../platform/authority-include.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
@@ -24,7 +24,7 @@ import {
   forkUnchanged,
   upstreamActive,
 } from './repo-fork-update-checks.ts';
-import { type ForkBase, writeLineage } from './repo-forks.ts';
+import { type ForkBase, moveHeadToMerge, writeLineage } from './repo-forks.ts';
 import { CANDIDATE_COLUMNS, candidateValues } from './repo-release-columns.ts';
 import type { CandidateRow } from './repo-releases.ts';
 import { type VersionHashes, versionHashesSql } from './repo-version-hashes.ts';
@@ -233,21 +233,7 @@ export async function commitMerge(
   g.include(writePart(`${insert.sql} AND {grant}`, insert.params, RACE_TEMPLATE_VERSION_INSERT));
   const h = versionHashesSql(u.templateId, m.version.version, m.hashes, now);
   g.include(writePart(`${h.sql} AND {grant}`, h.params));
-  // The merged version is the new edit base; ops still on the version the merge read are stale. An
-  // earlier unaccepted merge on the same tip may hold the head: this one replaces it.
-  g.update('templates', {
-    set: { head_version: m.version.version },
-    where: { id: u.templateId },
-    when: [
-      tenantSql(
-        `({row}.head_version = ? OR {row}.head_version IN (SELECT b.version FROM template_version_bases b
-           WHERE b.template_id = {row}.id AND b.via = 'merge' AND b.parent_version = ?))`,
-        [u.oursVersion, u.oursVersion],
-      ),
-    ],
-    require: 'one',
-    returning: ['id'],
-  });
+  moveHeadToMerge(g, u.templateId, m.version.version, u.oursVersion);
   bases(g, ctx, u, m.version.version, [
     {
       upstreamVersion: u.upstreamVersion,
