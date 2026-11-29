@@ -284,6 +284,32 @@ describe('pass detail', () => {
     expect(document.querySelector('[data-scene="nudge"]')).toBeNull();
   });
 
+  it('shows the ended state for an expired pass, with Go to My passes and no wallet actions', async () => {
+    await renderApp('/passes/p1', {
+      handlers: {
+        '/api/v1/me/passes/p1': () =>
+          json(
+            passFixture({
+              passJson: {
+                organizationName: 'Henrys',
+                description: 'Membership',
+                expirationDate: '2020-01-01T00:00:00Z',
+                generic: { primaryFields: [{ key: 'name', label: 'Member', value: 'Sam Smith' }] },
+              },
+            }),
+          ),
+      },
+    });
+    expect(await screen.findByText('Pass expired')).toBeInTheDocument();
+    expect(screen.getByText('Ask Henrys for a new pass.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to My passes' })).toHaveAttribute(
+      'href',
+      '/passes',
+    );
+    expect(screen.queryByText('Pass voided')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Add to Apple Wallet' })).toBeNull();
+  });
+
   it('names the org, not the platform, when a voided pass has no contact of its own', async () => {
     await renderApp('/passes/p1', {
       handlers: {
