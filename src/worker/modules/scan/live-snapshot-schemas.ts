@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, TimestampSchema } from '../../../shared/contracts/common.ts';
+import { ScanRoleSchema } from '../../../shared/contracts/scan.ts';
 
 export const scannerSnapshot = z.strictObject({
   id: IdSchema,
@@ -24,6 +25,11 @@ export const scannerSnapshot = z.strictObject({
   staffId: IdSchema.nullable(),
   staffSince: TimestampSchema.nullable(),
   staffSeenAt: TimestampSchema.nullable(),
+  staffConfirmedAt: TimestampSchema.nullable(),
+  staffUntil: TimestampSchema.nullable(),
+  ownership: z.enum(['shared', 'personal']),
+  personalStaffId: IdSchema.nullable(),
+  signInCeiling: ScanRoleSchema,
   updatedAt: TimestampSchema,
   hasScreens: z.boolean().optional(),
 });
