@@ -95,3 +95,48 @@ describe('sheet scroll body', () => {
     expect(screen.getByText('Body').parentElement).not.toHaveAttribute('tabindex');
   });
 });
+
+describe('Sheet sizes and header', () => {
+  const sheetOf = (props: Record<string, unknown>) => {
+    render(
+      <Sheet open>
+        <SheetContent title="Key" {...props}>
+          <p>Body</p>
+        </SheetContent>
+      </Sheet>,
+    );
+    return screen.getByRole('dialog');
+  };
+
+  it('sizes a side panel', () => {
+    expect(sheetOf({ side: 'right', size: 'lg' }).className).toContain('sm:w-[45rem]');
+  });
+
+  it('sizes a bottom sheet and shows its handle', () => {
+    const sheet = sheetOf({ side: 'bottom', size: 'lg' });
+    expect(sheet.className).toContain('h-[88dvh]');
+    expect(sheet.querySelector('[data-sheet-handle]')).not.toBeNull();
+  });
+
+  it('keeps the title as the name over a custom header', () => {
+    sheetOf({ header: <b>Logo</b> });
+    expect(screen.getByText('Logo')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Key' })).toBeInTheDocument();
+  });
+
+  it('guard blocks Escape, hides Close and reports the attempt', () => {
+    const onBlocked = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange}>
+        <SheetContent title="Key" guard onBlocked={onBlocked}>
+          <p>Body</p>
+        </SheetContent>
+      </Sheet>,
+    );
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onBlocked).toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+});
