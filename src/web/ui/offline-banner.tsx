@@ -1,8 +1,9 @@
+import { WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '../lib/cn.ts';
 import { prefersReducedMotion } from '../lib/motion.ts';
 import { useOnline } from '../lib/online.ts';
-import { Banner } from './banner.tsx';
+import { BannerBar } from './banner-bar.tsx';
 
 /**
  * A Banner (offline tone) while the browser is offline. AppShell puts it under the top bar, in the same
@@ -17,14 +18,16 @@ export function OfflineBanner({ className }: { className?: string | undefined })
   }, [online]);
   if (phase === 'hidden') return null;
   return (
-    <Banner
+    <BannerBar
       tone="offline"
+      look="system"
+      icon={WifiOff}
       role="status"
       data-closing={phase === 'closing' || undefined}
       onAnimationEnd={() => setPhase((p) => (p === 'closing' ? 'hidden' : p))}
       className={cn('wl-offline h-8 flex-nowrap', className)}
     >
       Offline
-    </Banner>
+    </BannerBar>
   );
 }

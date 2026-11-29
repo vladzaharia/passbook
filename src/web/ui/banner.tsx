@@ -10,7 +10,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import type { HTMLAttributes, ReactNode } from 'react';
-import { cn } from '../lib/cn.ts';
+import { BannerBar, type Look } from './banner-bar.tsx';
 
 /** A state that holds while it is true (unify-screens spec 3.9). */
 export type BannerTone =
@@ -23,8 +23,6 @@ export type BannerTone =
   | 'grace'
   | 'reconnect';
 
-type Look = 'refused' | 'heads-up' | 'system';
-
 const TONE: Record<BannerTone, { icon: LucideIcon; look: Look }> = {
   offline: { icon: WifiOff, look: 'system' },
   restricted: { icon: OctagonX, look: 'refused' },
@@ -34,12 +32,6 @@ const TONE: Record<BannerTone, { icon: LucideIcon; look: Look }> = {
   'past-due': { icon: CreditCard, look: 'heads-up' },
   grace: { icon: Clock, look: 'heads-up' },
   reconnect: { icon: RefreshCw, look: 'heads-up' },
-};
-
-const LOOK: Record<Look, string> = {
-  refused: 'border-danger-border bg-danger-subtle text-danger',
-  'heads-up': 'border-warning-border bg-warning-subtle text-warning',
-  system: 'border-(--pk-slate-line) bg-(--pk-slate-bg) text-(--pk-slate-fg)',
 };
 
 export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
@@ -55,22 +47,10 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
  * restricted, suspended, Test, past due, grace and reconnect; never a Callout at the top of a page.
  */
 export function Banner({ tone, children, action, className, ...rest }: BannerProps) {
-  const { icon: Icon, look } = TONE[tone];
+  const { icon, look } = TONE[tone];
   return (
-    <div
-      role={look === 'refused' ? 'alert' : 'status'}
-      data-banner={tone}
-      data-look={look}
-      className={cn(
-        'flex min-h-8 flex-wrap items-center justify-center gap-2 border-b px-safe py-1 text-xs font-medium',
-        LOOK[look],
-        className,
-      )}
-      {...rest}
-    >
-      <Icon aria-hidden className="size-3.5 shrink-0" />
-      <span>{children}</span>
-      {action}
-    </div>
+    <BannerBar tone={tone} look={look} icon={icon} action={action} className={className} {...rest}>
+      {children}
+    </BannerBar>
   );
 }
