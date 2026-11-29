@@ -4,8 +4,10 @@ import { CreateScannerSchema, CreateScanStaffSchema } from '../../../shared/cont
 import { first, run } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
+import { getStaff } from './repo-staff.ts';
 import { createScanner, updateScanner } from './scanners.ts';
-import { createStaff } from './staff-admin.ts';
+import { createSetup } from './setups.ts';
+import { createStaff, updateStaff } from './staff-admin.ts';
 import { type ScanKit, setupScanKit } from './test-kit.ts';
 import { createZone } from './zones.ts';
 
@@ -127,6 +129,29 @@ describe('scanning.desk', () => {
     expect(JSON.parse(stored?.settings ?? '{}').deskActions).toBe(true);
   });
 
+  it('refuses the monitor role on Live without the plan', async () => {
+    await setDesk(0);
+    expect(
+      await refusedWhen(() =>
+        createSetup(
+          kit.ctx,
+          'admin-1',
+          'live',
+          {
+            orgId: kit.org.id,
+            name: `Monitor ${++n}`,
+            kind: 'device',
+            deviceRole: 'monitor',
+            timeZone: 'UTC',
+            watch: { scannerIds: [], allOrg: true },
+          },
+          ORIGIN,
+          authority,
+        ),
+      ),
+    ).toMatchObject({ status: 403, code: 'FEATURE_NOT_INCLUDED' });
+  });
+
   it('is waived in Test only where the route opts in', async () => {
     await setDesk(0);
     const created = await refusedWhen(() =>
@@ -147,7 +172,36 @@ describe('scanning.desk', () => {
       ),
     );
     // A Test session may create it; a Live one (above) may not. Go live re-checks it.
-    expect(created === null || created.code !== 'FEATURE_NOT_INCLUDED').toBe(true);
+    expect(created).toBeNull();
+    const stored = await first<{ settings: string }>(
+      kit.env.DB,
+      'SELECT settings FROM scanners WHERE org_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1',
+      [kit.org.id],
+    );
+    expect(JSON.parse(stored?.settings ?? '{}').deskActions).toBe(true);
+  });
+});
+
+describe('re-enabling staff', () => {
+  it('holds the scanning.staff cap that creating does', async () => {
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.staff', null);
+    const { staff } = await makeStaff();
+    const row = await getStaff(kit.env.DB, kit.org.id, staff.id);
+    if (!row) throw new Error('Missing staff.');
+    await updateStaff(kit.ctx, session, authority as never, row, 'live', { disabled: true });
+    const held = await count(
+      'SELECT COUNT(*) AS n FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL',
+    );
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.staff', held + 1);
+    expect(await refusedWhen(makeStaff)).toBeNull();
+    const disabled = await getStaff(kit.env.DB, kit.org.id, staff.id);
+    if (!disabled) throw new Error('Missing staff.');
+    expect(
+      await refusedWhen(() =>
+        updateStaff(kit.ctx, session, authority as never, disabled, 'live', { disabled: false }),
+      ),
+    ).toMatchObject({ code: 'FEATURE_LIMIT_REACHED' });
+    expect((await getStaff(kit.env.DB, kit.org.id, staff.id))?.disabledAt).not.toBeNull();
   });
 });
 

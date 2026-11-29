@@ -35,6 +35,24 @@ describe('assign a tag on a scanner', () => {
     ).toBe(1);
   });
 
+  it('is refused at the nfc.tags cap, and works once the plan has room', async () => {
+    const s = await f.desk();
+    const set = (value: unknown) =>
+      run(
+        f.kit.env.DB,
+        `INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at)
+         VALUES (?, 'nfc.tags', ?, 1)`,
+        [f.kit.org.id, JSON.stringify(value)],
+      );
+    const { card } = await f.pass();
+    await set(0);
+    const res = await f.bind(s, { card });
+    expect(res.status).toBe(403);
+    expect(await json(res)).toMatchObject({ code: 'FEATURE_LIMIT_REACHED' });
+    await set(null);
+    expect((await f.bind(s, { card })).status).toBe(200);
+  });
+
   it('a preview writes nothing and names the card', async () => {
     const s = await f.desk();
     const { pass, card } = await f.pass({ owner: true });

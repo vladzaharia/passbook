@@ -5,7 +5,6 @@ import {
   ScannerSettingsSchema,
   type UpdateScannerSchema,
 } from '../../../shared/contracts/index.ts';
-import { entitled } from '../../platform/entitlements.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
@@ -15,6 +14,7 @@ import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { assertStandaloneSession } from './legacy-session.ts';
 import { kickScreen } from './live.ts';
+import { deskChecks } from './live-features.ts';
 import { createPairing, hashPairCode, newPairCode, PAIR_TTL_MS } from './pairing.ts';
 import { TERMINAL_TTL_MS } from './pairing-token.ts';
 import {
@@ -37,10 +37,6 @@ import { nameTaken } from './scanner-name.ts';
 import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 import { addEnrollment } from './scanning-enrollment.ts';
-
-/** Desk actions are a mode-scoped feature: free in Test (the grant is `org_mode`), the plan's in Live. */
-const deskChecks = (on: boolean) =>
-  on ? [entitled('scanning.desk', undefined, { testWaived: true })] : [];
 
 /** A scanner edit that lost a race answers 409 and the console refetches (no unpairing). */
 export const SCANNER_CODES = { config: 'SCANNER_CHANGED', lineage: 'SCANNER_CHANGED' } as const;

@@ -11,6 +11,7 @@ import {
   addStaffUpdate,
   addUnbindStaffEverywhere,
   type ScanStaffRow,
+  staffSlot,
 } from './repo-staff.ts';
 import { hashPin } from './staff-pin.ts';
 import { pinTag } from './staff-pin-hash.ts';
@@ -42,7 +43,8 @@ export async function commitStaffUpdate(
     actorId,
     authority,
     orgId,
-    [],
+    // Re-enabling takes a slot again, so it holds the cap that creating does.
+    input.disabled === false && observed.disabledAt !== null ? [staffSlot()] : [],
     STAFF_CODES,
     id,
   );

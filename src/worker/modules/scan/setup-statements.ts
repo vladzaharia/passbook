@@ -12,6 +12,7 @@ import { orgIsActive } from '../orgs/repo.ts';
 import { getUser } from '../users/repo.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { credentialKeyOf } from './key-credentials.ts';
+import { deskChecks } from './live-features.ts';
 import { createPairing, hashPairCode, newPairCode, PAIR_TTL_MS, type Pairing } from './pairing.ts';
 import { TERMINAL_TTL_MS } from './pairing-token.ts';
 import {
@@ -170,6 +171,7 @@ export async function planSetup(
       ...(parent && !capture.sessions.has(parent.id)
         ? [sessionEpoch(parent.id, parent.config_epoch)]
         : []),
+      ...deskChecks(deviceRole === 'monitor'),
       ...eventsOpen([...(accepts?.eventIds ?? []).map(made), made(settings.checkIn?.eventId)]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], attached),
     ],

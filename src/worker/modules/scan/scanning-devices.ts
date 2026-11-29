@@ -18,6 +18,7 @@ import { getUser } from '../users/repo.ts';
 import { resolveFollows } from './device-follows.ts';
 import { planScanningDevice, scanningDeviceStatements } from './device-statements.ts';
 import { kickScreen } from './live.ts';
+import { deskChecks } from './live-features.ts';
 import {
   adminActorOf,
   adminGrant,
@@ -188,6 +189,11 @@ export async function updateScanningDevice(
     [
       scannerEpoch(id, scanner.configEpoch),
       sessionEpoch(parent.id, parent.config_epoch),
+      ...deskChecks(
+        input.surface !== undefined &&
+          roleForSurface(effective) === 'monitor' &&
+          scanner.deviceRole !== 'monitor',
+      ),
       ...(input.revision === undefined
         ? []
         : [rowIs('scanners', id, { name: device.name }, 'stale')]),

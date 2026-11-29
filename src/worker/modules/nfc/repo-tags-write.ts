@@ -154,6 +154,13 @@ export interface BindPlan {
   mode: Mode;
 }
 
+/** Adding `adding` active tags takes that many slots of the `nfc.tags` limit; a retired tag gives its slot back. */
+export const tagSlot = (adding = 1): Check =>
+  withinLimit(
+    'nfc.tags',
+    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM nfc_tags nt WHERE nt.org_id = {org} AND nt.status = 'active'`,
+  );
+
 /**
  * The pass is live in the tenant, still has the holder the plan read, and a user binding's owner still owns
  * it; and the org's plan still includes NFC (Basic) with a slot for a new tag. Ending a binding never needs the plan.
@@ -171,14 +178,7 @@ export const bindChecks = (
   }),
   entitled('nfc', 'basic'),
   // A new tag takes a slot; a retired tag gives its slot back. Never waived in Test: tags work in Live too.
-  ...(p.newTag
-    ? [
-        withinLimit(
-          'nfc.tags',
-          "SELECT COUNT(*) FROM nfc_tags nt WHERE nt.org_id = {org} AND nt.status = 'active'",
-        ),
-      ]
-    : []),
+  ...(p.newTag ? [tagSlot()] : []),
   ...(p.sun
     ? p.tagId && !p.newTag
       ? sunFreshCheck(p.tagId, p.sun)

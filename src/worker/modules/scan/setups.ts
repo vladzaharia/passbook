@@ -8,6 +8,7 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { admitsJson } from './admits.ts';
 import { assertStandaloneSession } from './legacy-session.ts';
 import { kickScreen } from './live.ts';
+import { deskChecks } from './live-features.ts';
 import {
   adminGrant,
   audited,
@@ -126,6 +127,8 @@ export async function updateSetup(
     row.orgId,
     [
       scannerEpoch(id, row.configEpoch),
+      // Only taking the monitor role is gated: one already set up keeps it after a downgrade.
+      ...deskChecks(role === 'monitor' && row.deviceRole !== 'monitor'),
       ...(parent ? [sessionEpoch(parent.id, parent.config_epoch)] : []),
       ...eventsOpen([...(accepts?.eventIds ?? []), input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], row.templateIds),

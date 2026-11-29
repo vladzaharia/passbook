@@ -125,6 +125,9 @@ async function released(
     templateId,
     promote: () =>
       post(`/${templateId}/candidates/promote`, { ...scope('live'), version }, headers, 'live'),
+    /** The direct route to a Live candidate: the same re-check as Go live. */
+    candidateLive: () =>
+      post(`/${templateId}/candidates`, { ...scope('live'), version }, headers, 'live'),
   };
 }
 
@@ -169,6 +172,21 @@ describe('promote to Live re-checks pass features', () => {
     expect(((await refused.json()) as { feature?: string }).feature).toBe(key);
     const ok = await released(okOrg.org, okOrg.headers, okOrg.userId, pass);
     expect((await ok.promote()).status).toBe(201);
+  });
+});
+
+describe('a Live candidate re-checks pass features too', () => {
+  it('refuses a version using locations without the Live plan, on the direct route', async () => {
+    const o = await owner();
+    await set(o.org.id, 'passes.locations', 1);
+    await set(o.org.id, 'passes.beacons', 1);
+    await set(o.org.id, 'templates.stylesBlocked', []);
+    const r = await released(o.org, o.headers, o.userId, LOCATIONS);
+    await set(o.org.id, 'passes.locations', 0);
+    const refused = await r.candidateLive();
+    await expectProblem(refused, 403, 'FEATURE_NOT_INCLUDED');
+    await set(o.org.id, 'passes.locations', 1);
+    expect((await r.candidateLive()).status).toBe(201);
   });
 });
 

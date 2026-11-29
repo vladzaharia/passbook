@@ -5,6 +5,7 @@ import type { Envelope } from '../../platform/crypto.ts';
 import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { audited, type KeysetAuthority, keysetGrant } from './repo-keysets-write.ts';
+import { tagSlot } from './repo-tags-write.ts';
 
 /** Refs (of the org and mode) that already name a tag, whatever its system. */
 export async function existingRefs(
@@ -74,6 +75,7 @@ export function importGrant(
     'org_mode.nfc.keyset.import',
     a,
     [
+      tagSlot(tags.length),
       rowIs('nfc_tag_keysets', keyset.id, { disabled_at: null, per_tag: 1 }),
       exactlyOne(
         'nfc_tag_keys',

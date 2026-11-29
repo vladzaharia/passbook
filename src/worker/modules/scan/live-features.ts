@@ -9,6 +9,10 @@ import { entitled, entitlementsOf, isEntitled } from '../../platform/entitlement
 import { FeatureNotIncludedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
+/** Desk actions and the monitor role are mode-scoped: free in Test (the grant is `org_mode`), the plan's in Live. */
+export const deskChecks = (on: boolean): Check[] =>
+  on ? [entitled('scanning.desk', undefined, { testWaived: true })] : [];
+
 export interface LiveNeed {
   key: string;
   want?: string;
