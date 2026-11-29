@@ -19,6 +19,12 @@ interface Retired {
 
 const RETIRED: readonly Retired[] = [
   {
+    path: 'ui/failed-view',
+    symbols: ['FailedView'],
+    replacement: 'QueryFailed (ui/query-failed.tsx)',
+    pending: [],
+  },
+  {
     path: 'scan/ui/verdict-tint',
     symbols: [],
     replacement: 'VerdictWash and VerdictRing (scan/result/verdict-ring.tsx)',
