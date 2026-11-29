@@ -25,10 +25,7 @@ import {
   type ScanResolveRequestSchema,
   type ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
-import type {
-  ScanOverrideNoteSchema,
-  ScanOverrideRequestSchema,
-} from '../../../shared/contracts/scan-occupancy.ts';
+import type { ScanOverrideRequestSchema } from '../../../shared/contracts/scan-occupancy.ts';
 import type { ScanRoleChange } from '../../../shared/contracts/scan-role.ts';
 import {
   RollCallCurrentSchema,
@@ -288,8 +285,6 @@ export function createScanApi(deps: ScanApiDeps) {
       request('POST', '/session/open-now', ScanSessionOpenedSchema, body, call),
     override: (body: z.infer<typeof ScanOverrideRequestSchema>, call?: Call) =>
       request('POST', '/overrides', ScanOutcomeSchema, body, call),
-    overrideNote: (id: string, note: z.infer<typeof ScanOverrideNoteSchema>) =>
-      request('POST', `/overrides/${encodeURIComponent(id)}/note`, null, { note }),
     rollCall: (call?: Call) => request('GET', '/roll-call', RollCallCurrentSchema, undefined, call),
     startRollCall: (call?: Call) => request('POST', '/roll-call', RollCallSchema, {}, call),
     rollCallMarks: (id: string, body: z.infer<typeof RollCallMarksRequestSchema>, call?: Call) =>

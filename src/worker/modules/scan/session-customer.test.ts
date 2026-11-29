@@ -1,5 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ScanningSessionDetailSchema } from '../../../shared/contracts/scanning-sessions.ts';
+import {
+  ScanDeviceOverridesSchema,
+  ScanningSessionDetailSchema,
+} from '../../../shared/contracts/scanning-sessions.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 
 const fixture = scanningSessionsFixture();
@@ -50,5 +53,14 @@ describe('session customer settings', () => {
       settings: { customer: { welcome: 'x', secret: 1 } },
     });
     expect(bad.status).toBe(422);
+  });
+
+  it('keeps the audience and appearance as device overrides, public or staff only', () => {
+    expect(
+      ScanDeviceOverridesSchema.parse({ monitorAudience: 'staff', appearance: 'dark' }),
+    ).toEqual({ monitorAudience: 'staff', appearance: 'dark' });
+    expect(ScanDeviceOverridesSchema.safeParse({ monitorAudience: 'everyone' }).success).toBe(
+      false,
+    );
   });
 });

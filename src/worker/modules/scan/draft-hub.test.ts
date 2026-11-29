@@ -57,7 +57,11 @@ async function counter(name: string, customer: Record<string, unknown> = {}) {
   }
   const source = await f.child(session.id, `${name} counter`);
   const screen = await listen(await f.pairedAttachment(session.id, `${name} screen`, 'customer'));
-  const monitor = await listen(await f.pairedAttachment(session.id, `${name} monitor`, 'desk'));
+  const monitor = await listen(
+    await f.pairedAttachment(session.id, `${name} monitor`, 'desk', {
+      monitorAudience: 'staff', // a public Monitor gets arrivals only (U-SC1)
+    }),
+  );
   const pass = await f.kit.scanPass(template, { memberName: 'Anna Popescu' });
   const ref = key();
   const readyId = await liveReadyId(source.id, ref);
@@ -90,7 +94,9 @@ describe('a draft over a ready card', () => {
     expect((await hub().ringRow(c.readyId))?.row.kind).toBe('ready');
     const late = await f.pairedAttachment(c.session.id, 'Draft reach late', 'customer');
     expect((await hub().snapshot(late)).rows).toEqual([]);
-    const watcher = await f.pairedAttachment(c.session.id, 'Draft reach watcher', 'desk');
+    const watcher = await f.pairedAttachment(c.session.id, 'Draft reach watcher', 'desk', {
+      monitorAudience: 'staff', // a public Monitor gets arrivals only (U-SC1)
+    });
     expect((await hub().snapshot(watcher)).rows.map((r) => r.id)).toEqual([c.readyId]);
     await settle();
     expect(c.screen.drafts()).toHaveLength(1);

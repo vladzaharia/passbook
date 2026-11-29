@@ -25,8 +25,7 @@ describe('liveNeeds', () => {
     });
     expect(liveNeeds('customer', null)).toEqual([{ key: 'scanning.display' }]);
     expect(liveNeeds('monitor', {})).toEqual([{ key: 'scanning.desk' }]);
-    expect(liveNeeds('scan', { direction: 'both', approvals: 'desk', deskActions: true })).toEqual([
-      { key: 'scanning.desk' },
+    expect(liveNeeds('scan', { direction: 'both', approvals: 'desk' })).toEqual([
       { key: 'scanning.rules', want: 'inout' },
       { key: 'scanning.approvals' },
     ]);

@@ -27,7 +27,7 @@ export function liveNeeds(role: string, settings: unknown): LiveNeed[] {
   const s = isObject(settings) ? settings : {};
   const needs: LiveNeed[] = [];
   if (role === 'customer') needs.push({ key: 'scanning.display' });
-  if (role === 'monitor' || s.deskActions === true) needs.push({ key: 'scanning.desk' });
+  if (role === 'monitor') needs.push({ key: 'scanning.desk' });
   if (role === 'kiosk') {
     needs.push({ key: 'scanning.selfCheckIn' });
     const walkIn = isObject(s.entries) && s.entries.walkIn === true;

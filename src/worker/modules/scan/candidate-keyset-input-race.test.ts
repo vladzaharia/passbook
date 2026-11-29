@@ -41,8 +41,8 @@ it.each(['passId', 'code'] as const)(
       'defer',
     );
     const pending = planCandidateReads(kit.ctx, actor, input, refs);
-    if ('passId' in input) input.passId = replacement.id;
-    else input.code = replacement.serial;
+    if ('passId' in input) (input as { passId: string }).passId = replacement.id;
+    else (input as { code: string }).code = replacement.serial;
     const plan = await pending;
     const candidates = plan.finish(await kit.env.DB.batch(plan.stmts));
     expect(candidates).toMatchObject([
