@@ -195,7 +195,7 @@ export async function updateScanningDevice(
       sessionEpoch(parent.id, parent.config_epoch),
       ...deskChecks(
         input.surface !== undefined &&
-          roleForSurface(effective) === 'monitor' &&
+          roleOfStoredSurface(effective) === 'monitor' &&
           scanner.deviceRole !== 'monitor',
       ),
       ...(input.revision === undefined
