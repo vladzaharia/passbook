@@ -7,10 +7,10 @@ import {
   Card,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
   ListRow,
   ListRows,
   RowActions,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import { useDevelopers } from './queries.ts';
@@ -84,7 +84,7 @@ export function DevelopersSection({ orgId }: { orgId: string }) {
     <Card>
       <CardHeader title="Developers" />
       <div className="p-4">
-        {empty ? <EmptyState inline art="people" title="No developers." /> : rows}
+        {empty ? <StateView size="inline" art="people" title="No developers." /> : rows}
       </div>
       <ConfirmDialog
         open={asking !== null}

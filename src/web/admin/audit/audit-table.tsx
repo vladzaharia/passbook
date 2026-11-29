@@ -8,10 +8,10 @@ import {
   Card,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
+  FailedView,
   LoadMore,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { ActionButton, AuditRows } from './audit-rows.tsx';
@@ -112,12 +112,12 @@ export function AuditTable({
     [showOrganization, orgName],
   );
 
-  const empty = <EmptyState inline art="log" mood="flat" title="No entries" />;
+  const empty = <StateView size="inline" art="log" mood="flat" title="No entries" />;
   const emptyFiltered = (
-    <EmptyState
+    <StateView
       art="log"
-      inline
-      variant="filtered"
+      size="inline"
+      state="filtered"
       title="No entries match"
       action={
         <Button variant="ghost" onClick={onClear}>
@@ -134,7 +134,7 @@ export function AuditTable({
         actions={log.isPlaceholderData ? <Badge>Updating</Badge> : null}
       />
       {log.isError && rows.length === 0 ? (
-        <ErrorState
+        <FailedView
           error={log.error}
           onRetry={() => log.refetch()}
           className="rounded-none border-0 bg-transparent shadow-none"

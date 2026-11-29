@@ -11,14 +11,13 @@ import {
   Button,
   CountLink,
   DataTable,
-  EmptyState,
   EntityAvatar,
-  ErrorState,
+  FailedView,
   FilterBar,
-  FilteredEmpty,
   LoadMore,
   PageHeader,
   RowLink,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { CreateOrgDialog } from './create-org-dialog.tsx';
@@ -191,7 +190,7 @@ export function OrgsPage({
         actions={empty ? undefined : create('primary')}
       />
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <FailedView error={list.error} onRetry={() => list.refetch()} />
       ) : (
         <DataTable
           caption="Organizations"
@@ -220,8 +219,19 @@ export function OrgsPage({
               onClear={clear}
             />
           }
-          emptyFiltered={<FilteredEmpty entity="org" onClear={clear} />}
-          empty={<EmptyState art="building" title="No organizations" action={create('primary')} />}
+          emptyFiltered={
+            <StateView
+              state="filtered"
+              art="building"
+              title="No organizations match"
+              action={
+                <Button variant="ghost" onClick={clear}>
+                  Clear filters
+                </Button>
+              }
+            />
+          }
+          empty={<StateView art="building" title="No organizations" action={create('primary')} />}
           footer={
             <LoadMore query={list} shown={rows.length} noun={['organization', 'organizations']} />
           }

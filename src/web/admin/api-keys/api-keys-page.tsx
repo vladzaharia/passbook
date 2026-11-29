@@ -7,10 +7,10 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  EmptyState,
-  ErrorState,
+  FailedView,
   LoadMore,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import './api-keys.css';
@@ -49,11 +49,11 @@ export function ApiKeysView({
 
   if (access.state === 'loading') return <SkeletonRows label="Loading organization access" />;
   if (access.state === 'session-error')
-    return <ErrorState subject="session" error={access.error} onRetry={access.retry} />;
+    return <FailedView subject="session" error={access.error} onRetry={access.retry} />;
   if (access.state === 'org-error')
-    return <ErrorState subject="organization access" error={access.error} onRetry={access.retry} />;
+    return <FailedView subject="organization access" error={access.error} onRetry={access.retry} />;
   if (access.state === 'denied') {
-    return <EmptyState heading art="lock" title="You do not have access" />;
+    return <StateView state="no-access" heading art="lock" title="You do not have access" />;
   }
   return (
     <ScopedApiKeys
@@ -146,7 +146,7 @@ function ScopedApiKeys({
     <>
       <KeysHeader title="API keys" actions={empty ? undefined : create('primary')} />
       {live.isError && liveRows.length === 0 ? (
-        <ErrorState error={live.error} onRetry={() => live.refetch()} />
+        <FailedView error={live.error} onRetry={() => live.refetch()} />
       ) : (
         <div className="wl-keys">
           <DataTable
@@ -158,7 +158,7 @@ function ScopedApiKeys({
             data={rows}
             getRowId={(k) => k.id}
             empty={
-              <EmptyState
+              <StateView
                 art="key"
                 title={revokedCount ? 'No active API keys' : 'No API keys'}
                 action={create('primary')}
@@ -170,7 +170,7 @@ function ScopedApiKeys({
             columns={columns}
           />
           {showRevoked && revokedList.isError ? (
-            <ErrorState
+            <FailedView
               inline
               subject="revoked keys"
               error={revokedList.error}

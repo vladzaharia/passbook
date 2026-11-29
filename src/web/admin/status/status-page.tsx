@@ -2,10 +2,10 @@ import { useState } from 'react';
 import {
   Card,
   CardHeader,
-  EmptyState,
-  ErrorState,
+  FailedView,
   PageHeader,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import { useOrgList } from '../orgs/queries.ts';
@@ -36,7 +36,7 @@ export function StatusPage() {
       {status.isPending ? (
         <SkeletonRows label="Loading status" />
       ) : status.isError || !data ? (
-        <ErrorState error={status.error} onRetry={() => status.refetch()} />
+        <FailedView error={status.error} onRetry={() => status.refetch()} />
       ) : (
         <div className="flex flex-col gap-6">
           <Summary
@@ -52,7 +52,7 @@ export function StatusPage() {
             </h2>
             {data.components.length === 0 ? (
               <Card>
-                <EmptyState inline art="pulse" title="No components" />
+                <StateView size="inline" art="pulse" title="No components" />
               </Card>
             ) : (
               // Two columns at 1280 and up, split by row count so a card never changes sides.

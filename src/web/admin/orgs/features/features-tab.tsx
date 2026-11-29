@@ -6,7 +6,7 @@ import { type EntitlementValues, entitlementImpact } from '@/shared/entitlement-
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { overrideConfirm, resetOverrideConfirm } from '@/web/lib/confirms-features.ts';
 import { useArrivalMode } from '@/web/lib/motion.ts';
-import { ConfirmDialog, ErrorState, SkeletonRows, toast } from '@/web/ui/index.ts';
+import { ConfirmDialog, FailedView, SkeletonRows, toast } from '@/web/ui/index.ts';
 import { PlatformAppleCard } from './apple-card.tsx';
 import { PlatformChannels } from './channels-card.tsx';
 import { EmptyFeatures } from './empty-features.tsx';
@@ -28,7 +28,7 @@ export function FeaturesTab({ orgId, orgName }: { orgId: string; orgName: string
   const arrival = useArrivalMode(query.isPending);
   if (query.isPending) return <SkeletonRows label="Loading features" />;
   if (!query.data)
-    return <ErrorState inline error={query.error} onRetry={() => void query.refetch()} />;
+    return <FailedView inline error={query.error} onRetry={() => void query.refetch()} />;
   return <FeaturesBody orgId={orgId} orgName={orgName} state={query.data} arrival={arrival} />;
 }
 

@@ -13,7 +13,7 @@ import {
   Card,
   CardBody,
   CardHeader,
-  ErrorState,
+  FailedView,
   SkeletonRows,
   toast,
 } from '@/web/ui/index.ts';
@@ -187,7 +187,7 @@ export function PlatformChannels({
         ) : setup.data ? (
           <Rows view={setup.data} orgName={orgName} onInclude={onInclude} />
         ) : (
-          <ErrorState inline error={setup.error} onRetry={() => void setup.refetch()} />
+          <FailedView inline error={setup.error} onRetry={() => void setup.refetch()} />
         )}
       </CardBody>
     </Card>

@@ -4,7 +4,7 @@ import { isApiError } from '@/web/lib/errors.ts';
 import { handleStaleSave } from '@/web/lib/stale-save.ts';
 import {
   ConfirmDialog,
-  ErrorState,
+  FailedView,
   Form,
   SaveBar,
   type SaveResult,
@@ -85,7 +85,7 @@ export function SettingsForm({ scope, fields, guard, aside, columns }: SettingsF
   if (query.isPending)
     return <SkeletonRows rows={Math.min(4, fields.length)} label="Loading settings" />;
   if (query.isError || !query.data || !initial || !changed)
-    return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+    return <FailedView error={query.error} onRetry={() => query.refetch()} />;
 
   const entries = query.data.items;
   const showErrors = (found: Record<string, string | undefined>) => {

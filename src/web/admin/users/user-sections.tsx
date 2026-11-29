@@ -17,11 +17,11 @@ import {
   CardLink,
   ConfirmDialog,
   EmailList,
-  EmptyState,
   KeyValue,
   ListRow,
   ListRows,
   SessionList,
+  StateView,
   StatusPill,
   TechnicalDetails,
   toast,
@@ -152,7 +152,7 @@ export function SessionsCard({
         }
       />
       {live.length === 0 ? (
-        <EmptyState inline art={ENTITY.device.art} title="No sessions" />
+        <StateView size="inline" art={ENTITY.device.art} title="No sessions" />
       ) : (
         <CardBody>
           <SessionList
@@ -186,7 +186,7 @@ export function IdentitiesCard({ user }: { user: UserDetail }) {
         actions={polaris && idpUrl ? <CardLink href={idpUrl}>Manage in Polaris ID</CardLink> : null}
       />
       {user.identities.length === 0 ? (
-        <EmptyState inline art={ENTITY.user.art} title="No linked identities" />
+        <StateView size="inline" art={ENTITY.user.art} title="No linked identities" />
       ) : (
         <CardBody>
           <ListRows label="Sign-in identities">

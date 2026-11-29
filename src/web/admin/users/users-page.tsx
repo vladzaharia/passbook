@@ -10,14 +10,14 @@ import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   Button,
   DataTable,
-  EmptyState,
   EntityAvatar,
-  ErrorState,
+  FailedView,
   FilterBar,
   LoadMore,
   MetaLink,
   PageHeader,
   RowLink,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { personLabel } from '../../lib/format.ts';
@@ -151,7 +151,7 @@ export function UsersPage({
       />
       {connected ? <PlatformInviteWizard open={inviting} onOpenChange={setInviting} /> : null}
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <FailedView error={list.error} onRetry={() => list.refetch()} />
       ) : (
         <DataTable
           caption="Users"
@@ -185,9 +185,9 @@ export function UsersPage({
             />
           }
           emptyFiltered={
-            <EmptyState art={ENTITY.user.art} variant="filtered" title="No users match" />
+            <StateView art={ENTITY.user.art} state="filtered" title="No users match" />
           }
-          empty={<EmptyState art="people" title="No users yet" />}
+          empty={<StateView art="people" title="No users yet" />}
           footer={<LoadMore query={list} shown={rows.length} noun={['user', 'users']} />}
           columns={COLUMNS}
         />

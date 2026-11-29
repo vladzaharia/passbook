@@ -13,7 +13,7 @@ import {
   CardHeader,
   ConfirmDialog,
   DropdownMenuItem,
-  ErrorState,
+  FailedView,
   ListRows,
   MoreMenu,
   SkeletonRows,
@@ -104,7 +104,7 @@ export function SetupCard({
         {setup.isPending ? (
           <SkeletonRows label="Loading set up" />
         ) : setup.isError ? (
-          <ErrorState inline subject="set up" error={setup.error} onRetry={() => setup.refetch()} />
+          <FailedView inline subject="set up" error={setup.error} onRetry={() => setup.refetch()} />
         ) : (
           <>
             <ListRows label="Set up" className="wl-stagger">

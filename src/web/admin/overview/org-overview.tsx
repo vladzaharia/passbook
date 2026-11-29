@@ -12,12 +12,12 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
+  FailedView,
   LoadingRail,
   PageHeader,
   Select,
   Skeleton,
+  StateView,
   useDelayed,
 } from '@/web/ui/index.ts';
 import { LineChart } from './chart.tsx';
@@ -165,7 +165,7 @@ export function OrgOverviewPage({
         {activity.isPending ? (
           <OrgSkeleton />
         ) : activity.isError || !data ? (
-          <ErrorState error={activity.error} onRetry={() => activity.refetch()} />
+          <FailedView error={activity.error} onRetry={() => activity.refetch()} />
         ) : empty ? (
           // The path is the page's empty state while it is up; the box returns once it is gone.
           (path ??
@@ -173,7 +173,7 @@ export function OrgOverviewPage({
           (setup.isPending && !dismissed && !sandbox ? (
             <Skeleton className="h-64" />
           ) : (
-            <EmptyState
+            <StateView
               art="passes"
               title="No passes yet"
               action={

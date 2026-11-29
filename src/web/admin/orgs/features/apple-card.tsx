@@ -12,7 +12,7 @@ import {
   Dialog,
   DialogContent,
   DropdownMenuItem,
-  ErrorState,
+  FailedView,
   MoreMenu,
   SkeletonRows,
 } from '@/web/ui/index.ts';
@@ -76,7 +76,7 @@ export function PlatformAppleCard({ orgId }: { orgId: string }) {
         {setup.isPending ? (
           <SkeletonRows rows={1} label="Loading Apple ID" />
         ) : !apple ? (
-          <ErrorState inline error={setup.error} onRetry={() => void setup.refetch()} />
+          <FailedView inline error={setup.error} onRetry={() => void setup.refetch()} />
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <span

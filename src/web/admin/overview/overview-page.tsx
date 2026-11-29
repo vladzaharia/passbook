@@ -13,7 +13,7 @@ import {
   Card,
   CardBody,
   Combobox,
-  ErrorState,
+  FailedView,
   Label,
   PageHeader,
   Select,
@@ -249,7 +249,7 @@ export function OverviewPage({
         {metrics.isPending ? (
           <MetricsSkeleton />
         ) : metrics.isError || !data ? (
-          <ErrorState error={metrics.error} onRetry={() => metrics.refetch()} />
+          <FailedView error={metrics.error} onRetry={() => metrics.refetch()} />
         ) : (
           <>
             {metrics.isPlaceholderData ? (

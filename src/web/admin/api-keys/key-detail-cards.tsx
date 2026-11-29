@@ -7,7 +7,7 @@ import {
   Card,
   CardBody,
   CardHeader,
-  ErrorState,
+  FailedView,
   KeyValue,
   type KeyValueItem,
   RelTime,
@@ -170,7 +170,7 @@ export function ChildrenCard({
       {loading ? (
         <SkeletonRows label="Loading child keys" />
       ) : error ? (
-        <ErrorState inline subject="child keys" error={error} onRetry={onRetry} />
+        <FailedView inline subject="child keys" error={error} onRetry={onRetry} />
       ) : (
         <ul className="divide-y divide-border">
           {(rows ?? []).map((child) => {
@@ -217,7 +217,7 @@ export function ActivityCard({
       {loading ? (
         <SkeletonRows label="Loading activity" />
       ) : error || !data ? (
-        <ErrorState inline subject="activity" error={error} onRetry={onRetry} />
+        <FailedView inline subject="activity" error={error} onRetry={onRetry} />
       ) : data.recent.length === 0 ? (
         <Empty>No calls recorded.</Empty>
       ) : (

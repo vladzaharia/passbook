@@ -8,7 +8,7 @@ import {
   Button,
   Callout,
   ConfirmDialog,
-  ErrorState,
+  FailedView,
   FormDialog,
   FormField,
   Select,
@@ -98,7 +98,7 @@ function PresetDialog({ current, onClose }: { current: string; onClose: () => vo
         {query.isPending ? (
           <SkeletonRows label="Loading presets" />
         ) : !preset || !edit ? (
-          <ErrorState inline error={query.error} onRetry={() => void query.refetch()} />
+          <FailedView inline error={query.error} onRetry={() => void query.refetch()} />
         ) : (
           <>
             <FormField label="Preset">

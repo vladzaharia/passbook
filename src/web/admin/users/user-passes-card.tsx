@@ -12,12 +12,12 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
+  FailedView,
   ListRow,
   ListRows,
   LoadMore,
   SkeletonRows,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { ENTITY } from '../../lib/entities.ts';
@@ -47,9 +47,9 @@ export function UserPassesCard({ userId }: { userId: string }) {
           <SkeletonRows rows={3} label="Loading passes" />
         </CardBody>
       ) : query.isError && rows.length === 0 ? (
-        <ErrorState subject="passes" error={query.error} onRetry={() => query.refetch()} />
+        <FailedView subject="passes" error={query.error} onRetry={() => query.refetch()} />
       ) : rows.length === 0 ? (
-        <EmptyState art={ENTITY.pass.art} title="No passes" />
+        <StateView art={ENTITY.pass.art} title="No passes" />
       ) : (
         <CardBody>
           <ListRows label="Passes">

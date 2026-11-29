@@ -6,13 +6,13 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
+  FailedView,
   ListRow,
   ListRows,
   MetaLink,
   RelTime,
   SkeletonRows,
+  StateView,
   useNow,
 } from '@/web/ui/index.ts';
 import { useDrift } from './idp-queries.ts';
@@ -24,12 +24,12 @@ export function IdpDriftCard({ buddy }: { buddy: boolean }) {
   const items = drift.data?.items ?? [];
   if (drift.isSuccess && items.length === 0) {
     return buddy ? (
-      <EmptyState art="pulse" title="No differences" />
+      <StateView art="pulse" title="No differences" />
     ) : (
       <Card>
         <CardHeader title="Differences" />
         <CardBody>
-          <EmptyState inline art="pulse" title="No differences" />
+          <StateView size="inline" art="pulse" title="No differences" />
         </CardBody>
       </Card>
     );
@@ -41,7 +41,7 @@ export function IdpDriftCard({ buddy }: { buddy: boolean }) {
         {drift.isPending ? (
           <SkeletonRows label="Loading differences" />
         ) : drift.isError ? (
-          <ErrorState
+          <FailedView
             inline
             subject="differences"
             error={drift.error}

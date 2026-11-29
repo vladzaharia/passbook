@@ -5,10 +5,10 @@ import {
   CardBody,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
+  FailedView,
   RowLink,
   SkeletonRows,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { formatDateTime } from '../../lib/format.ts';
@@ -43,7 +43,7 @@ export function WorkflowRuns({ orgName }: { orgName: (id: string | null) => stri
         </CardBody>
       ) : runs.isError ? (
         <CardBody>
-          <ErrorState inline error={runs.error} onRetry={() => runs.refetch()} />
+          <FailedView inline error={runs.error} onRetry={() => runs.refetch()} />
         </CardBody>
       ) : (
         <DataTable
@@ -52,7 +52,7 @@ export function WorkflowRuns({ orgName }: { orgName: (id: string | null) => stri
           className="[&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4"
           data={runs.data.items}
           getRowId={(r) => r.instanceId}
-          empty={<EmptyState inline art="runs" title="No workflow runs" />}
+          empty={<StateView size="inline" art="runs" title="No workflow runs" />}
           columns={[
             {
               header: 'Workflow',

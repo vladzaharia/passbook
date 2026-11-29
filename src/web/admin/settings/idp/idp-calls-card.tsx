@@ -8,10 +8,10 @@ import {
   Card,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
+  FailedView,
   LoadMore,
   Select,
+  StateView,
 } from '@/web/ui/index.ts';
 import { useCalls } from './idp-queries.ts';
 
@@ -110,7 +110,7 @@ export function IdpCallsCard() {
       {open ? (
         calls.isError && rows.length === 0 ? (
           <div className="p-4">
-            <ErrorState
+            <FailedView
               inline
               subject="calls"
               error={calls.error}
@@ -126,7 +126,7 @@ export function IdpCallsCard() {
             data={rows}
             getRowId={(c) => String(c.id)}
             columns={COLUMNS}
-            empty={<EmptyState inline art="log" title="No calls" />}
+            empty={<StateView size="inline" art="log" title="No calls" />}
             footer={<LoadMore query={calls} shown={rows.length} noun={['call', 'calls']} />}
           />
         )

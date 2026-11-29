@@ -4,7 +4,7 @@ import {
   Button,
   Card,
   CardBody,
-  ErrorState,
+  FailedView,
   ListRow,
   ListRows,
   SkeletonRows,
@@ -52,7 +52,7 @@ export function Health() {
           {status.isPending ? (
             <SkeletonRows rows={2} label="Loading health" />
           ) : status.isError || !status.data ? (
-            <ErrorState inline error={status.error} onRetry={() => status.refetch()} />
+            <FailedView inline error={status.error} onRetry={() => status.refetch()} />
           ) : (
             <div className={cn('flex flex-col gap-4', attention && 'border-t border-border pt-4')}>
               <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
