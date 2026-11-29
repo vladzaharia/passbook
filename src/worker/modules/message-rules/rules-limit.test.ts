@@ -56,4 +56,19 @@ describe('rule limit edges', () => {
     expect(on.status).toBe(403);
     expect(await on.json()).toMatchObject({ code: 'FEATURE_LIMIT_REACHED' });
   });
+
+  it('an already-on rule can still be edited after a downgrade puts the org over cap', async () => {
+    await setLimit(kit.env.DB, kit.org.id, 'messages.rules', null);
+    const on = (await (await kit.send('POST', '/message-rules', kit.ruleBody())).json()) as {
+      id: string;
+      version: number;
+    };
+    await setLimit(kit.env.DB, kit.org.id, 'messages.rules', 0);
+    const saved = await kit.send('PUT', `/message-rules/${on.id}`, {
+      ...kit.ruleBody({ name: 'Renamed' }),
+      version: on.version,
+    });
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({ name: 'Renamed' });
+  });
 });

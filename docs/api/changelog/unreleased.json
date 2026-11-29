@@ -8995,5 +8995,13 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
+  },
+  {
+    "key": "POST,PUT /api/v1/message-rules FEATURE_LIMIT_REACHED",
+    "class": "notable",
+    "operationId": "",
+    "op": "POST /api/v1/message-rules, PUT /api/v1/message-rules/{id}",
+    "change": "409 RULE_LIMIT: replaced by 403 FEATURE_LIMIT_REACHED",
+    "note": "An active rule over the plan cap now answers 403 FEATURE_LIMIT_REACHED with limit and used, not 409 RULE_LIMIT."
   }
 ]
