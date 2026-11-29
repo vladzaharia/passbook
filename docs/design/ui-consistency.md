@@ -528,6 +528,19 @@ A long action the server or the browser runs shows what it is doing, live. One k
 - Sheets: left for navigation (drag to close on touch), right for record detail (`w-96` at ≥640,
   full width minus 16px below).
 
+### Sheets and fact badges (U-K6)
+
+- `Sheet` takes `size` (`sm`, `md`, `lg`): a side panel is `w-72`, `w-96`, `w-[45rem]` (`md` and
+  `lg` are full width minus 16px below 640; left `lg` is `w-96`); a bottom sheet is at most 50dvh,
+  at most 88dvh, or 88dvh tall. Bottom sheets show a grip handle over the header.
+- `header` replaces the visible title; the title stays for screen readers.
+- `guard` is for a secret not yet copied: Esc and an outside tap do not close, the X is gone and
+  `onBlocked` hears the attempt.
+- Facts about a thing are `Badge`s (`ui/badge-facts.tsx`), not status pills: `EnvBadge` (mono),
+  `SdkBadge` (text, info), `PlanBadge` (plan icon, accent) and `TestBadge` (flask, warning).
+- `PALETTE_CLASS` in `command-palette.tsx` is the palette's markup; the developer search island
+  renders it and `src/generated/search-kit.css` is built from it by `npm run gen`.
+
 ## Typography
 
 | Role | Class |
