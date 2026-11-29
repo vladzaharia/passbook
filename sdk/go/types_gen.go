@@ -13192,7 +13192,6 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 	Offline            *bool                                         `json:"offline,omitempty"`
 	WhenOffline        *string                                       `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                                        `json:"dailyAmount,omitempty"`
-	DeskActions        *bool                                         `json:"deskActions,omitempty"`
 	HardLimit          *bool                                         `json:"hardLimit,omitempty"`
 	Approvals          *string                                       `json:"approvals,omitempty"`
 	Tags               *ScanSetupAnswer2SessionsItemSettingsTags     `json:"tags,omitempty"`
@@ -13297,7 +13296,6 @@ type ScanSetupsCreateParamsSettings struct {
 	Offline            *bool                                  `json:"offline,omitempty"`
 	WhenOffline        *string                                `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                                 `json:"dailyAmount,omitempty"`
-	DeskActions        *bool                                  `json:"deskActions,omitempty"`
 	HardLimit          *bool                                  `json:"hardLimit,omitempty"`
 	Approvals          *string                                `json:"approvals,omitempty"`
 	Tags               *ScanSetupsCreateParamsSettingsTags    `json:"tags,omitempty"`
@@ -13522,7 +13520,6 @@ type ScanSetupsUpdateParamsSettings struct {
 	Offline            *bool                                  `json:"offline,omitempty"`
 	WhenOffline        *string                                `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                                 `json:"dailyAmount,omitempty"`
-	DeskActions        *bool                                  `json:"deskActions,omitempty"`
 	HardLimit          *bool                                  `json:"hardLimit,omitempty"`
 	Approvals          *string                                `json:"approvals,omitempty"`
 	Tags               *ScanSetupsUpdateParamsSettingsTags    `json:"tags,omitempty"`
@@ -14072,7 +14069,6 @@ type ScannerSettings struct {
 	Offline            bool                    `json:"offline"`
 	WhenOffline        *string                 `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                  `json:"dailyAmount"`
-	DeskActions        *bool                   `json:"deskActions,omitempty"`
 	HardLimit          *bool                   `json:"hardLimit,omitempty"`
 	Approvals          *string                 `json:"approvals,omitempty"`
 	Tags               *ScannerSettingsTags    `json:"tags,omitempty"`
@@ -14132,7 +14128,6 @@ type ScannersCreateParamsSettings struct {
 	Offline            *bool                                `json:"offline,omitempty"`
 	WhenOffline        *string                              `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                               `json:"dailyAmount,omitempty"`
-	DeskActions        *bool                                `json:"deskActions,omitempty"`
 	HardLimit          *bool                                `json:"hardLimit,omitempty"`
 	Approvals          *string                              `json:"approvals,omitempty"`
 	Tags               *ScannersCreateParamsSettingsTags    `json:"tags,omitempty"`
@@ -14242,7 +14237,6 @@ type ScannersUpdateParamsSettings struct {
 	Offline            *bool                                `json:"offline,omitempty"`
 	WhenOffline        *string                              `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                               `json:"dailyAmount,omitempty"`
-	DeskActions        *bool                                `json:"deskActions,omitempty"`
 	HardLimit          *bool                                `json:"hardLimit,omitempty"`
 	Approvals          *string                              `json:"approvals,omitempty"`
 	Tags               *ScannersUpdateParamsSettingsTags    `json:"tags,omitempty"`
@@ -14413,7 +14407,6 @@ type ScanningSessionDetailSettings struct {
 	Offline            bool                                   `json:"offline"`
 	WhenOffline        *string                                `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                                 `json:"dailyAmount"`
-	DeskActions        *bool                                  `json:"deskActions,omitempty"`
 	HardLimit          *bool                                  `json:"hardLimit,omitempty"`
 	Approvals          *string                                `json:"approvals,omitempty"`
 	Tags               *ScanningSessionDetailSettingsTags     `json:"tags,omitempty"`
@@ -14470,7 +14463,6 @@ type ScanningSessionSettings struct {
 	Offline            bool                             `json:"offline"`
 	WhenOffline        *string                          `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                           `json:"dailyAmount"`
-	DeskActions        *bool                            `json:"deskActions,omitempty"`
 	HardLimit          *bool                            `json:"hardLimit,omitempty"`
 	Approvals          *string                          `json:"approvals,omitempty"`
 	Tags               *ScanningSessionSettingsTags     `json:"tags,omitempty"`
@@ -14550,7 +14542,6 @@ type ScanningSessionsCreateParamsSettings struct {
 	Offline            *bool                                         `json:"offline,omitempty"`
 	WhenOffline        *string                                       `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                                        `json:"dailyAmount,omitempty"`
-	DeskActions        *bool                                         `json:"deskActions,omitempty"`
 	HardLimit          *bool                                         `json:"hardLimit,omitempty"`
 	Approvals          *string                                       `json:"approvals,omitempty"`
 	Tags               *ScanningSessionsCreateParamsSettingsTags     `json:"tags,omitempty"`
@@ -14738,7 +14729,6 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 	Offline            *bool                                             `json:"offline,omitempty"`
 	WhenOffline        *string                                           `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                                            `json:"dailyAmount,omitempty"`
-	DeskActions        *bool                                             `json:"deskActions,omitempty"`
 	HardLimit          *bool                                             `json:"hardLimit,omitempty"`
 	Approvals          *string                                           `json:"approvals,omitempty"`
 	Tags               *ScanningSessionsSetupParamsDoorsItemMoreTags     `json:"tags,omitempty"`
@@ -14870,7 +14860,6 @@ type ScanningSessionsUpdateParamsSettings struct {
 	Offline            *bool                                         `json:"offline,omitempty"`
 	WhenOffline        *string                                       `json:"whenOffline,omitempty"`
 	DailyAmount        *int64                                        `json:"dailyAmount,omitempty"`
-	DeskActions        *bool                                         `json:"deskActions,omitempty"`
 	HardLimit          *bool                                         `json:"hardLimit,omitempty"`
 	Approvals          *string                                       `json:"approvals,omitempty"`
 	Tags               *ScanningSessionsUpdateParamsSettingsTags     `json:"tags,omitempty"`

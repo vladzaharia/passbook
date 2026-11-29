@@ -1,7 +1,6 @@
-import { LogIn, UserRound } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { OVERRIDE_NOTES } from '../../../shared/contracts/scan-occupancy.ts';
-import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
@@ -10,9 +9,6 @@ import './monitor-why.css';
 import { toast } from '../../ui/toaster.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
-import { needsPinReset } from '../boot/pin-reset-state.ts';
-import { StaffPinReset } from '../boot/staff-pin-reset.tsx';
-import { StaffStart } from '../boot/staff-start.tsx';
 import type { PinNote } from '../machine/fail.ts';
 import { scanId } from '../platform/id.ts';
 import { ApprovalSheet } from '../result/approval-sheet.tsx';
@@ -20,72 +16,6 @@ import { fill } from '../ui/copy.ts';
 import { ACCESS_COPY } from '../ui/copy-access.ts';
 
 export type OverrideNote = (typeof OVERRIDE_NOTES)[number];
-
-/** Desk actions are on and a person is signed in by PIN: the only time the monitor acts (SA 20.9). */
-export function deskActing(session: ScanSession): boolean {
-  return Boolean(session.scanner?.settings.deskActions && session.staff);
-}
-
-/** Who is signed in on the monitor, with Switch staff; or Sign in to act. Only with Desk actions on. */
-export function StaffControl({
-  session,
-  api,
-  refetch,
-}: {
-  session: ScanSession;
-  api: ScanApi;
-  refetch: () => Promise<void>;
-}) {
-  const [open, setOpen] = useState(false);
-  const staff = session.staff;
-  const reset = needsPinReset(session);
-  if (!session.scanner?.settings.deskActions || !session.scanner.settings.staffSignIn) return null;
-  const switchStaff = async () => {
-    try {
-      await api.staffSignOut();
-      await refetch();
-      setOpen(true);
-    } catch (error) {
-      toast.error(error, 'Could not switch staff');
-    }
-  };
-  return (
-    <>
-      {staff ? (
-        <>
-          <span className="scan-live-staff" data-testid="monitor-staff">
-            <UserRound aria-hidden size={18} /> {staff.name}
-          </span>
-          <Button variant="outline" onClick={() => void switchStaff()}>
-            Switch staff
-          </Button>
-        </>
-      ) : (
-        <Button onClick={() => setOpen(true)}>{SCAN_COPY.actions.signInToAct}</Button>
-      )}
-      <Sheet
-        open={reset || (open && !staff)}
-        // A person who has not taken their new PIN cannot dismiss the sheet.
-        onOpenChange={(next) => !reset && setOpen(next)}
-      >
-        <SheetContent title="Staff sign-in" hideTitle hideClose={reset}>
-          {reset ? (
-            <StaffPinReset session={session} api={api} refetch={refetch} />
-          ) : (
-            <StaffStart
-              session={session}
-              api={api}
-              refetch={async () => {
-                await refetch();
-                setOpen(false);
-              }}
-            />
-          )}
-        </SheetContent>
-      </Sheet>
-    </>
-  );
-}
 
 /**
  * Let in from a feed row: one tap, the scan the server named. The server decides who may and

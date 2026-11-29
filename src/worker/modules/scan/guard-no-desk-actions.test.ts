@@ -9,12 +9,6 @@ import {
 } from './occupancy/whos-in-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
-const sources = import.meta.glob(['./**/*.ts', '!./**/*.test.ts', '!./**/*-test-*.ts'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
-
 let tpl: string;
 beforeAll(async () => {
   await setupActionFixture();
@@ -23,14 +17,6 @@ beforeAll(async () => {
 });
 
 describe('no acting monitor (SD12)', () => {
-  it('no scan module code reads deskActions or screenActions', () => {
-    expect(Object.keys(sources).length).toBeGreaterThan(100);
-    const hits = Object.entries(sources)
-      .filter(([, text]) => /deskActions|screenActions/.test(text))
-      .map(([file]) => file);
-    expect(hits).toEqual([]);
-  });
-
   it('a monitor token never acts, whatever its settings say and whoever is signed in', async () => {
     const pool = await trackedZone();
     const place = `zone:${pool.id}`;
@@ -38,7 +24,7 @@ describe('no acting monitor (SD12)', () => {
     const monitor = await kit.scanner({
       deviceRole: 'monitor',
       templateIds: [tpl],
-      settings: { deskActions: true, staffSignIn: true, roleWithoutSignIn: 'desk' } as never,
+      settings: { staffSignIn: true, roleWithoutSignIn: 'desk' } as never,
     });
     const staff = await kit.staff('manager');
     const { run } = await import('../../platform/db.ts');

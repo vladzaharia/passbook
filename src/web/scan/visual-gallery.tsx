@@ -19,7 +19,6 @@ import { ClosedVisual } from './visual-closed.tsx';
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
 import { VisualLookup } from './visual-lookup.tsx';
-import { MONITOR_DESK_CASES, MonitorDeskVisual } from './visual-monitor-desk.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
@@ -253,10 +252,6 @@ export function ScanVisualGallery() {
   if (surface === 'pin-reset') return <PinResetVisual />;
   if (surface === 'staff') return <StaffVisual by={params.get('by') ?? 'pin'} />;
   if (surface === 'closed') return <ClosedVisual who={params.get('who') ?? 'manager'} />;
-  if (surface === 'monitor' && params.has('desk'))
-    return (
-      <MonitorDeskVisual mode={MONITOR_DESK_CASES.find((c) => c === params.get('desk')) ?? 'off'} />
-    );
   if (surface === 'monitor')
     return (
       <MonitorVisual
