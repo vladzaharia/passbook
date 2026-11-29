@@ -17,6 +17,7 @@ const IDENT = /^[a-z_]+$/;
 function deleteSql(step: PurgeStep): string {
   if (!IDENT.test(step.table)) throw new Error('Purge step names a bad table.');
   const guard = `(${step.where}) AND ${PURGING}`;
+  if (step.scrub) return `UPDATE ${step.table} SET ${step.scrub} WHERE ${guard}`;
   return step.slices
     ? `DELETE FROM ${step.table} WHERE rowid IN (SELECT rowid FROM ${step.table} WHERE ${guard} LIMIT ${SLICE})`
     : `DELETE FROM ${step.table} WHERE ${guard}`;

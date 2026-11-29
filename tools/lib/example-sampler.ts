@@ -170,7 +170,7 @@ function stringFor(key: string, kind: string, ctx: Ctx): string | undefined {
     // A roster entry's pass ordinal within one response.
     [/^g$/, '1'],
     [
-      /^(version|templateVersion|activeVersion|baseVersion|fromVersion|toVersion|appVersion)$/,
+      /^(version|templateVersion|activeVersion|headVersion|baseVersion|fromVersion|toVersion|appVersion)$/,
       () => (k === 'appVersion' ? '1.4.2' : TEXT.version),
     ],
     [/^firmware$/, '1.3.1'],

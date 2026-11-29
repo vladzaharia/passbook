@@ -2756,7 +2756,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"templates.retrieve", "GET", "/api/v1/templates/id1", false,
-		"", `{"id":"x","orgId":"x","orgName":"x","slug":"x","name":"x","description":"x","origin":"baked","status":"active","activeVersion":"x","styles":["generic"],"passCount":0,"createdAt":0,"updatedAt":0,"sample":{},"versions":[{"version":"x","createdAt":0,"createdBy":"x","assets":[{"name":"x","slot":"x","scale":1,"size":0,"sha1":"x","crc32":0}],"report":{"ok":false,"issues":[{"severity":"error","code":"x","message":"x"}]},"active":false,"displayOnly":false}]}`,
+		"", `{"id":"x","orgId":"x","orgName":"x","slug":"x","name":"x","description":"x","origin":"baked","status":"active","activeVersion":"x","styles":["generic"],"passCount":0,"createdAt":0,"updatedAt":0,"headVersion":"x","sample":{},"versions":[{"version":"x","createdAt":0,"createdBy":"x","assets":[{"name":"x","slot":"x","scale":1,"size":0,"sha1":"x","crc32":0}],"report":{"ok":false,"issues":[{"severity":"error","code":"x","message":"x"}]},"active":false,"displayOnly":false}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Templates.Retrieve(ctx, "id1")
 		},
@@ -2921,7 +2921,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"blueprints.use", "POST", "/api/v1/templates/id1/use", false,
-		`{"orgId":"x","name":"x"}`, `{"id":"x","orgId":"x","orgName":"x","slug":"x","name":"x","description":"x","origin":"baked","status":"active","activeVersion":"x","styles":["generic"],"passCount":0,"createdAt":0,"updatedAt":0,"sample":{},"versions":[{"version":"x","createdAt":0,"createdBy":"x","assets":[{"name":"x","slot":"x","scale":1,"size":0,"sha1":"x","crc32":0}],"report":{"ok":false,"issues":[{"severity":"error","code":"x","message":"x"}]},"active":false,"displayOnly":false}]}`,
+		`{"orgId":"x","name":"x"}`, `{"id":"x","orgId":"x","orgName":"x","slug":"x","name":"x","description":"x","origin":"baked","status":"active","activeVersion":"x","styles":["generic"],"passCount":0,"createdAt":0,"updatedAt":0,"headVersion":"x","sample":{},"versions":[{"version":"x","createdAt":0,"createdBy":"x","assets":[{"name":"x","slot":"x","scale":1,"size":0,"sha1":"x","crc32":0}],"report":{"ok":false,"issues":[{"severity":"error","code":"x","message":"x"}]},"active":false,"displayOnly":false}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b BlueprintsUseBody
 			if err := json.Unmarshal(body, &b); err != nil {

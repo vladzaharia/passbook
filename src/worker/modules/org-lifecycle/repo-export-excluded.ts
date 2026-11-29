@@ -131,6 +131,11 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   usage_periods: BOOKKEEPING,
   usage_day_bounds: BOOKKEEPING,
   usage_daily: BOOKKEEPING,
+  ai_threads: 'assistant threads: transcripts are purged after 30 days',
+  ai_runs: 'assistant run ledger: usage and cost records the platform keeps',
+  ai_run_turns: 'assistant call ledger: usage and cost records the platform keeps',
+  ai_run_messages: 'assistant transcripts: purged after 30 days',
+  ai_budget_alerts: 'platform budget alerts, not org data',
   wallet_google_issuers:
     'which org holds a Google issuer: platform bookkeeping, kept after a purge',
   wallet_sa_keys: 'platform service-account key inventory',

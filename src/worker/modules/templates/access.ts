@@ -24,8 +24,24 @@ export type KeyTemplateAuthority = Extract<TenantPassWrite, { kind: 'api_key' }>
   capability: TemplateCapability;
 };
 export type TemplateCapability = 'templates:author' | 'templates:review' | 'templates:publish';
+/**
+ * A member acting for work that outlives their session (the pass assistant's run): only the membership
+ * and the revisions captured at the start. It is never a session; every grant re-proves it as a deferred
+ * member principal, and it holds only the one `capability`. Test mode only.
+ */
+export type DeferredMemberAuthority = {
+  kind: 'deferred';
+  orgId: string;
+  membershipId: string;
+  userId: string;
+  userAccessRevision: number;
+  orgAccessRevision: number;
+  capability: TemplateCapability;
+  mode: 'test';
+};
 export type TemplateAuthority =
   | Extract<TenantPassWrite, { kind: 'session' }>
+  | DeferredMemberAuthority
   | PlatformSessionAuthority
   | KeyTemplateAuthority;
 

@@ -239,6 +239,8 @@ export async function writeRelease(
     g.update('templates', {
       set: {
         active_version: c.version,
+        // A rollback is where edits resume: the target is the head now.
+        ...(input.action === 'rollback' ? { head_version: c.version } : {}),
         name: input.metadata.name,
         description: input.metadata.description,
         styles: JSON.stringify(input.metadata.styles),

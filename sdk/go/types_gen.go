@@ -12096,6 +12096,7 @@ type Problem struct {
 	Used        *int64              `json:"used,omitempty"`
 	SignInURL   *string             `json:"signInUrl,omitempty"`
 	OperationID *string             `json:"operationId,omitempty"`
+	HeadVersion *string             `json:"headVersion,omitempty"`
 }
 
 type ProblemIssuesItem struct {
@@ -15199,6 +15200,7 @@ type TemplateDetail struct {
 	PassCount             int64                        `json:"passCount"`
 	CreatedAt             int64                        `json:"createdAt"`
 	UpdatedAt             int64                        `json:"updatedAt"`
+	HeadVersion           *string                      `json:"headVersion"`
 	InputSchema           any                          `json:"inputSchema,omitempty"`
 	Sample                map[string]any               `json:"sample"`
 	Manifest              any                          `json:"manifest,omitempty"`
@@ -15445,6 +15447,53 @@ type TemplateSummary struct {
 	PassCount     int64          `json:"passCount"`
 	CreatedAt     int64          `json:"createdAt"`
 	UpdatedAt     int64          `json:"updatedAt"`
+}
+
+type TemplatesApplyOpsParams struct {
+	BaseVersion string           `json:"baseVersion"`
+	Ops         []map[string]any `json:"ops"`
+}
+
+type TemplatesApplyOpsResponse struct {
+	Saved       bool                                  `json:"saved"`
+	Version     *string                               `json:"version"`
+	Created     bool                                  `json:"created"`
+	DisplayOnly bool                                  `json:"displayOnly"`
+	BehindTip   *bool                                 `json:"behindTip,omitempty"`
+	Report      TemplatesApplyOpsResponseReport       `json:"report"`
+	Assets      []TemplatesApplyOpsResponseAssetsItem `json:"assets"`
+	PassJSON    map[string]any                        `json:"passJson"`
+	Template    *TemplateDetail                       `json:"template"`
+}
+
+type TemplatesApplyOpsResponseAssetsItem struct {
+	Name   string  `json:"name"`
+	Slot   string  `json:"slot"`
+	Scale  int64   `json:"scale"`
+	Locale *string `json:"locale,omitempty"`
+	Size   int64   `json:"size"`
+	Sha1   string  `json:"sha1"`
+	Crc32  int64   `json:"crc32"`
+	Width  *int64  `json:"width,omitempty"`
+	Height *int64  `json:"height,omitempty"`
+}
+
+type TemplatesApplyOpsResponseReport struct {
+	Ok     bool                                        `json:"ok"`
+	Issues []TemplatesApplyOpsResponseReportIssuesItem `json:"issues"`
+}
+
+type TemplatesApplyOpsResponseReportIssuesItem struct {
+	Severity string                                        `json:"severity"`
+	Code     string                                        `json:"code"`
+	Message  string                                        `json:"message"`
+	Path     *string                                       `json:"path,omitempty"`
+	Params   map[string]string                             `json:"params,omitempty"`
+	Fix      *TemplatesApplyOpsResponseReportIssuesItemFix `json:"fix,omitempty"`
+}
+
+type TemplatesApplyOpsResponseReportIssuesItemFix struct {
+	Action string `json:"action"`
 }
 
 type TemplatesCandidatesApproveBody = TemplatesCandidatesApproveParams

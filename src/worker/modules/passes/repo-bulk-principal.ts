@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import { type Check, rawCheck } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import { first, type SqlValue } from '../../platform/db.ts';
@@ -100,6 +101,7 @@ function principalQuery(
   principal: ReissuePrincipal,
   now: number,
   inGrant: boolean,
+  capability: OrgCapability = 'passes:operate',
 ): { sql: string; params: SqlValue[] } {
   if (principal.kind === 'platform') {
     return {
@@ -125,7 +127,7 @@ function principalQuery(
         principal.userId,
         principal.userAccessRevision,
         ...orgEpochParams(principal.orgAccessRevision),
-        JSON.stringify(rolesGranting('passes:operate')),
+        JSON.stringify(rolesGranting(capability)),
       ],
     };
   }
@@ -146,7 +148,7 @@ function principalQuery(
 
 /**
  * The starter still holds the right it started with: an unrevoked membership (or key) that still grants
- * `passes:operate` (or `passes:write`), an active user at the captured `access_revision`, and an org that is
+ * `capability` (default `passes:operate`; a key's is `passes:write`), an active user at the captured `access_revision`, and an org that is
  * active at the captured revision. A platform admin must still have signed in as an admin.
  */
 export async function reissuePrincipalValid(
@@ -154,8 +156,9 @@ export async function reissuePrincipalValid(
   orgId: string | null,
   principal: ReissuePrincipal,
   now: number,
+  capability: OrgCapability = 'passes:operate',
 ): Promise<boolean> {
-  const q = principalQuery(orgId, principal, now, false);
+  const q = principalQuery(orgId, principal, now, false, capability);
   return (await first<{ ok: number }>(db, q.sql, q.params)) !== null;
 }
 
