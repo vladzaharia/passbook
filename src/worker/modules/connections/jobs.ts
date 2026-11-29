@@ -5,10 +5,12 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { progressOf } from '../operations/progress.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { getDeps } from './deps.ts';
+import { runFeeds } from './feed.ts';
 import { dailyConnectionFiles } from './files-retention.ts';
 import { type ConnectionRefresh, refreshFromConnection } from './job-refresh-connection.ts';
 import { syncKeysetCurrent } from './keyset-current.ts';
 import { quarantineLegacyWebhookEvents } from './legacy-quarantine.ts';
+import { runOps } from './ops.ts';
 import { getConnection } from './repo.ts';
 import { type RefreshSnapshot, refreshSnapshotCurrent } from './repo-pass-refresh.ts';
 import { getPassById } from './repo-passes.ts';
@@ -167,6 +169,8 @@ export async function dailyConnections(ctx: ServiceContext): Promise<void> {
  */
 export async function reconcileConnections(ctx: ServiceContext): Promise<void> {
   await step(ctx, 'schedule', () => schedule(ctx));
+  await step(ctx, 'feed', () => runFeeds(ctx));
+  await step(ctx, 'ops', () => runOps(ctx));
   await step(ctx, 'dispatch_sweep', () => sweepUndispatchedWebhooks(ctx));
   await step(ctx, 'replay_sweep', () => sweepStalledReplays(ctx));
   try {

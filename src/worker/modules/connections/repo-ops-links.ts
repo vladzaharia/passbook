@@ -1,0 +1,28 @@
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { commitOrNull, connectionGrant, connectionIs } from './repo-grants.ts';
+
+/** The upstream object is gone: the link stays, marked, so a late event cannot write to it again. */
+export async function tombstoneLink(
+  ctx: ServiceContext,
+  target: { orgId: string; connectionId: string; localId: string; externalId: string },
+): Promise<boolean> {
+  const actor = { orgId: target.orgId };
+  const g = connectionGrant(
+    ctx,
+    actor,
+    'link_tombstone',
+    [connectionIs({ id: target.connectionId })],
+    target.connectionId,
+  );
+  const upd = g.update('connection_links', {
+    where: {
+      connection_id: target.connectionId,
+      external_id: target.externalId,
+      local_id: target.localId,
+    },
+    set: { state: 'tombstoned', updated_at: ctx.clock.now() },
+    returning: ['id'],
+  });
+  const results = await commitOrNull(g, actor);
+  return results !== null && (results[g.indexOf(upd)]?.results.length ?? 0) > 0;
+}
