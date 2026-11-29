@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { renderScanDisplay } from '@/passkit/template/scan-display/render.ts';
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { sampleDoc } from '../fixtures.ts';
-import type { DesignDoc } from '../model.ts';
 import { scanDisplayOf } from './display-of.ts';
 import { scanIssues } from './document.ts';
 

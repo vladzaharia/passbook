@@ -1,12 +1,8 @@
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { removeWithTransition } from '../../../lib/motion.ts';
-import { Button, IconButton, SwitchRow, toast } from '../../../ui/index.ts';
-import { inputUses } from './bindings.ts';
-import { seedOptions } from './choice-model.ts';
-import { ChoiceOptions } from './choice-options.tsx';
-import { useDesigner } from './context.tsx';
-import { NameEdit, PickEdit, TextEdit } from './controls.tsx';
+import { inputUses } from '@/shared/designer-ops/bindings.ts';
+import { seedOptions } from '@/shared/designer-ops/choice-model.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 import {
   INPUT_TYPES,
   type InputSpec,
@@ -17,8 +13,12 @@ import {
   sampleFor,
   scalarInputs,
   typeLabel,
-} from './inputs.ts';
-import { isRecord } from './model.ts';
+} from '@/shared/designer-ops/inputs.ts';
+import { removeWithTransition } from '../../../lib/motion.ts';
+import { Button, IconButton, SwitchRow, toast } from '../../../ui/index.ts';
+import { ChoiceOptions } from './choice-options.tsx';
+import { useDesigner } from './context.tsx';
+import { NameEdit, PickEdit, TextEdit } from './controls.tsx';
 import { rowId } from './row-id.ts';
 
 const choices = (spec: InputSpec) =>

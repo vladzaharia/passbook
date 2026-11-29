@@ -3,14 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { useReducer, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { readStamps } from '@/shared/designer-ops/apply-stamps.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { TooltipProvider } from '../../../ui/index.ts';
-import { applyOp } from './apply.ts';
 import { sampleDoc } from './fixtures.ts';
 import { GoalChangeDialog } from './goal-change.tsx';
 import { useGoalFlow } from './goal-flow.tsx';
-import type { DesignDoc } from './model.ts';
 import { designerReducer, initialState } from './reducer.ts';
-import { readStamps } from './stamps.ts';
 
 const impact = vi.hoisted(() => ({
   data: {

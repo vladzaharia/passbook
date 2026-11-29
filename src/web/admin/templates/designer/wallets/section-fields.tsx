@@ -1,9 +1,9 @@
 import { Pencil } from 'lucide-react';
 import { walletName } from '@/shared/copy/previews.ts';
 import { GROUP_NAME, ROLE_LABEL, WALLETS_COPY } from '@/shared/copy/wallets.ts';
+import type { GroupId } from '@/shared/designer-ops/doc.ts';
 import { Badge, Button, Switch } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
-import type { GroupId } from '../model.ts';
 import { type Destination, fieldRows } from './field-map.ts';
 import { targetBlock, type WalletEnv } from './wallets-env.ts';
 

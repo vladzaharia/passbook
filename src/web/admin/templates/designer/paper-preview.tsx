@@ -16,6 +16,9 @@ import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { TemplateChannelsResponseSchema } from '@/shared/contracts/channels.ts';
 import { channelReason } from '@/shared/copy/channels.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
+import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
+import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { previewAssetMap } from '@/shared/designer-ops/images.ts';
 import { FitBox } from '../../../channel-previews/fit-box.tsx';
 import { useToolApi, useToolKey, useToolMode } from '../../../lib/tool-api.tsx';
 import { PAPER_CSS } from '../../../paper/css.ts';
@@ -35,9 +38,6 @@ import {
 } from '../../../ui/index.ts';
 import { useBrandMark } from '../../brand/api.ts';
 import { useLoadedUrls } from './assets.ts';
-import { previewAssetMap } from './images.ts';
-import type { DraftAsset } from './model.ts';
-import type { PaperPatch } from './ops-paper.ts';
 import { PaperEditor } from './paper-editor.tsx';
 import { paperSizeLabel } from './paper-size-label.ts';
 

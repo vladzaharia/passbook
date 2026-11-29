@@ -1,7 +1,8 @@
-import { applyOp, type Op } from './apply.ts';
-import { assetsPayload } from './images.ts';
-import { allKeys, type DesignDoc, type Selection } from './model.ts';
-import { uniqueKey } from './ops-pass.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { uniqueKey } from '@/shared/designer-ops/apply-fields.ts';
+import { allKeys, type DesignDoc, type Selection } from '@/shared/designer-ops/doc.ts';
+import { assetsPayload } from '@/shared/designer-ops/images.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 
 const LIMIT = 100;
 /** Edits of the same thing within this many ms are one undo step (typing). */

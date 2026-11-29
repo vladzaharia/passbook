@@ -82,6 +82,7 @@ export interface RenderedEmail {
 
 export const ADD_LINE = HOLDER_COPY.emailAddLine;
 const PRIVATE_LINE = 'Keep this email private. Its links open your pass.';
+const ATTACHED_LINE = 'The pass is also attached.';
 const OPEN_LABEL = 'Open your pass';
 const PRINT_LABEL = 'Print ticket';
 
@@ -199,6 +200,14 @@ export function renderPassEmail(input: PassEmailInput): RenderedEmail {
         : `Your ${input.orgName} pass`));
   const ready = input.notice?.title ?? (input.joined ? JOIN_COPY.mailTitle : HOLDER_COPY.passReady);
   const joinLine = input.joined ? JOIN_COPY.mailLine.replace('{org}', input.orgName) : null;
+  // One line under the title (spec 3.11): the notice, else the join line, else how to add.
+  const lead = input.notice
+    ? { html: escapeHtml(input.notice.line) }
+    : joinLine
+      ? { html: escapeHtml(joinLine) }
+      : input.downloadUrl
+        ? { html: ADD_LINE }
+        : null;
   const fields = (input.summary?.fields ?? [])
     .filter((f) => f.value !== input.passTitle)
     .slice(0, 3);
@@ -221,7 +230,7 @@ export function renderPassEmail(input: PassEmailInput): RenderedEmail {
           ),
         ]
       : []),
-    ...(input.attached ? ['', 'The pass is also attached.'] : []),
+    ...(input.attached ? ['', ATTACHED_LINE] : []),
     ...(joinLine ? ['', joinLine] : []),
     '',
     PRIVATE_LINE,
@@ -231,16 +240,13 @@ export function renderPassEmail(input: PassEmailInput): RenderedEmail {
   const muted = (margin: string, line: string) =>
     `<p class="e-muted" style="margin:${margin};${type('sm')};color:${c.muted}">${line}</p>`;
   const body = `${titleHtml(ready, '0 0 16px')}
-${input.notice ? muted('0 0 16px', escapeHtml(input.notice.line)) : ''}
+${lead ? muted('0 0 16px', lead.html) : ''}
 ${input.mode === 'test' ? testNoteHtml(HOLDER_COPY.testNote('pass')) : ''}
 ${passBlock(input, fields)}
 ${actionsHtml(input)}
 ${printUrl ? printLinkHtml(printUrl) : ''}
-${input.downloadUrl ? muted('0 0 24px', ADD_LINE) : ''}
 ${wallets ? walletActionsHtml(wallets.base, wallets.offers) : ''}
-${input.attached ? muted('0 0 16px', 'The pass is also attached.') : ''}
-${joinLine ? muted('0 0 16px', escapeHtml(joinLine)) : ''}
-<p class="e-muted" style="margin:0;${type('xs')};color:${c.muted}">${PRIVATE_LINE}</p>
+<p class="e-muted" style="margin:0;${type('xs')};color:${c.muted}">${[input.attached ? ATTACHED_LINE : '', PRIVATE_LINE].filter(Boolean).join(' ')}</p>
 ${footer.html}`;
   // Images need an absolute URL, as in the sign-in email.
   const buddyBase = safeUrl(input.buddyBase);

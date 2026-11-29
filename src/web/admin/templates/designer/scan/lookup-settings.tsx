@@ -1,6 +1,6 @@
+import { lookupInput, lookupInputs } from '@/shared/designer-ops/apply-scan-lookup.ts';
 import { useDesigner } from '../context.tsx';
 import { PickEdit } from '../controls.tsx';
-import { lookupInput, lookupInputs } from './lookup.ts';
 
 export function LookupSettings() {
   const { doc, edit } = useDesigner();

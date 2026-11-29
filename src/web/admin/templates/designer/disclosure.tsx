@@ -1,9 +1,9 @@
 import { ChevronRight } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useId } from 'react';
+import { type Section, sectionLabel } from '@/shared/designer-ops/doc.ts';
 import { useChangeCount } from '../../../lib/motion.ts';
 import { Badge } from '../../../ui/index.ts';
 import { useDesigner } from './context.tsx';
-import { type Section, sectionLabel } from './model.ts';
 
 /** The count pops when it changes, not when the page opens. */
 function Count({ n }: { n: number }) {

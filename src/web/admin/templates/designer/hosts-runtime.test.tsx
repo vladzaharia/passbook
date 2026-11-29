@@ -13,13 +13,13 @@ import { ApiError } from '../../../lib/errors.ts';
 import { AppProviders } from '../../../lib/providers.tsx';
 import { createQueryClient } from '../../../lib/query-client.ts';
 import '../../../lib/test-utils.tsx';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import type { ToolApi } from '../../../lib/tool-api.tsx';
 import { templateDetail } from '../../passes/test-fixtures.ts';
 import type { Template } from '../versions.ts';
 import { Designer } from './designer.tsx';
 import { DesignerHostProvider } from './host.tsx';
 import { useWorkbenchDesignerHost, type WorkbenchClient } from './hosts.tsx';
-import type { DesignDoc } from './model.ts';
 import { forgetStageMemory } from './scan/scan-stage-memory.ts';
 
 const DIR = join(process.cwd(), 'templates', 'starter-stamp-card');

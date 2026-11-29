@@ -122,8 +122,7 @@ ${muted('0 0 16px', escapeHtml(input.bundleName))}
 ${input.mode === 'test' ? testNoteHtml(HOLDER_COPY.testNote('bundle')) : ''}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px;border-collapse:collapse">${rows}</table>
 ${actions}
-${input.addAllUrl ? muted('0 0 24px', escapeHtml(addLine)) : ''}
-<p class="e-muted" style="margin:0;${type('xs')};color:${c.muted}">${PRIVATE_LINE}</p>
+<p class="e-muted" style="margin:0;${type('xs')};color:${c.muted}">${[input.addAllUrl ? escapeHtml(addLine) : '', PRIVATE_LINE].filter(Boolean).join(' ')}</p>
 ${footer.html}`;
   const buddyBase = safeUrl(input.buddyBase);
   const mark = safeUrl(input.iconUrl);

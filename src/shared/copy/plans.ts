@@ -165,6 +165,7 @@ export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   'scanning.rules': 'a level per rule, shown in Scanning',
   'scanning.selfCheckIn': 'not built',
   'scanning.kioskWalkIn': 'not built',
+  'ai.credits': 'not shown on plans yet',
 };
 
 export const CONNECTORS_ALL = 'All';

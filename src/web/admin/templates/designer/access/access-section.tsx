@@ -13,8 +13,15 @@ import { removeWithTransition } from '../../../../lib/motion.ts';
 import { Badge, Button, IconButton, SwitchRow, toast } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
 import './access.css';
+import {
+  KIND_LABEL,
+  MAX_PLANS,
+  newLabel,
+  planId,
+  planSummary,
+  readAccess,
+} from '@/shared/designer-ops/access-model.ts';
 import { accessLocalIssues, forPlan } from './issues.ts';
-import { KIND_LABEL, MAX_PLANS, newLabel, planId, planSummary, readAccess } from './model.ts';
 import { PlanInspector } from './plan-inspector.tsx';
 import { Rules } from './rules.tsx';
 import { ScannerStrip } from './scanner-strip.tsx';

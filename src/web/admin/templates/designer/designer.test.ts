@@ -2,14 +2,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { readBarcode } from '@/shared/designer-ops/apply-more.ts';
+import { fieldSource } from '@/shared/designer-ops/bindings.ts';
+import { type DesignDoc, fieldsOf, keyOf, styleOf } from '@/shared/designer-ops/doc.ts';
+import { setSlotImage } from '@/shared/designer-ops/images.ts';
+import { newInput, readInputs, scalarInputs, writeInputs } from '@/shared/designer-ops/inputs.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { validateManifest } from '../../../../passkit/template/manifest.ts';
-import { applyOp, type Op } from './apply.ts';
-import { fieldSource } from './bindings.ts';
 import { sampleDoc } from './fixtures.ts';
-import { setSlotImage } from './images.ts';
-import { newInput, readInputs, scalarInputs, writeInputs } from './inputs.ts';
-import { type DesignDoc, fieldsOf, keyOf, styleOf } from './model.ts';
-import { readBarcode } from './ops-more.ts';
 import {
   type Action,
   canRedo,

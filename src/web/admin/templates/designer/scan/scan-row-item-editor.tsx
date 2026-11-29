@@ -2,8 +2,8 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { oneLineCap } from '@/passkit/template/scan-display/density.ts';
 import type { ScanRowDoc, ScanText } from '@/passkit/template/scan-display/schema.ts';
 import type { ScanRole } from '@/passkit/types.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 import { Button, SwitchRow } from '../../../../ui/index.ts';
-import { isRecord } from '../model.ts';
 import { ScanConditionField } from './scan-condition-fields.tsx';
 import { editorKey, useEditorKeys } from './scan-field-keys.ts';
 import {
