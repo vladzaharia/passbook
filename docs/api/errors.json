@@ -6275,6 +6275,24 @@
       ]
     },
     {
+      "code": "STAFF_EXTEND_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_EXTEND_NOT_YET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "STAFF_NAME_REQUIRED",
       "statuses": [
         409
@@ -6287,6 +6305,15 @@
       "code": "STAFF_NAME_TAKEN",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_NOT_BOUND",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
