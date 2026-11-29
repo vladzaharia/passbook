@@ -12719,6 +12719,21 @@
                   },
                   "showPhoto": {
                     "type": "boolean"
+                  },
+                  "monitorAudience": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "staff"
+                    ]
+                  },
+                  "appearance": {
+                    "type": "string",
+                    "enum": [
+                      "system",
+                      "light",
+                      "dark"
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -21182,6 +21197,21 @@
                               "showPhoto": {
                                 "type": "boolean"
                               },
+                              "monitorAudience": {
+                                "type": "string",
+                                "enum": [
+                                  "public",
+                                  "staff"
+                                ]
+                              },
+                              "appearance": {
+                                "type": "string",
+                                "enum": [
+                                  "system",
+                                  "light",
+                                  "dark"
+                                ]
+                              },
                               "follows": {
                                 "type": "array",
                                 "items": {
@@ -22312,6 +22342,21 @@
               "showPhoto": {
                 "type": "boolean"
               },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
               "follows": {
                 "type": "array",
                 "items": {
@@ -22525,6 +22570,21 @@
               },
               "showPhoto": {
                 "type": "boolean"
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
               },
               "follows": {
                 "type": "array",
@@ -80380,6 +80440,21 @@
               "showPhoto": {
                 "type": "boolean"
               },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
               "follows": {
                 "type": "array",
                 "items": {
@@ -80499,6 +80574,21 @@
               },
               "showPhoto": {
                 "type": "boolean"
+              },
+              "monitorAudience": {
+                "type": "string",
+                "enum": [
+                  "public",
+                  "staff"
+                ]
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
               },
               "follows": {
                 "type": "array",

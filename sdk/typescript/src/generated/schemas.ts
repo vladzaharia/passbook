@@ -2160,6 +2160,8 @@ export type CreatedScanningDevice = {
     direction?: "in" | "out" | "both";
     lookup?: boolean;
     showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
   settings: ScannerSettings;
@@ -11598,6 +11600,8 @@ export type ScanSetupAnswer = {
         direction?: "in" | "out" | "both";
         lookup?: boolean;
         showPhoto?: boolean;
+        monitorAudience?: "public" | "staff";
+        appearance?: "system" | "light" | "dark";
         follows?: Array<string>;
       };
       role: "scan" | "customer" | "monitor";
@@ -12062,6 +12066,8 @@ export type ScanWorkspace = {
       direction?: "in" | "out" | "both";
       lookup?: boolean;
       showPhoto?: boolean;
+      monitorAudience?: "public" | "staff";
+      appearance?: "system" | "light" | "dark";
     };
     settings: ScannerSettings;
     capabilities: ScanDeviceCapabilities;
@@ -12510,6 +12516,8 @@ export type ScanningDevice = {
     direction?: "in" | "out" | "both";
     lookup?: boolean;
     showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
   settings: ScannerSettings;
@@ -12803,6 +12811,8 @@ export type ScanningSessionsDevicesCreateParams = {
     direction?: "in" | "out" | "both";
     lookup?: boolean;
     showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
 };
@@ -12821,6 +12831,8 @@ export type ScanningSessionsDevicesUpdateParams = {
     direction?: "in" | "out" | "both";
     lookup?: boolean;
     showPhoto?: boolean;
+    monitorAudience?: "public" | "staff";
+    appearance?: "system" | "light" | "dark";
     follows?: Array<string>;
   };
   revision?: number;

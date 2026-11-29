@@ -4688,6 +4688,8 @@ class CreatedScanningDeviceOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class CurrentBulkRun(_Model):
@@ -13053,6 +13055,8 @@ class ScanSetupAnswer2SessionsItemDevicesItemOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class ScanSetupAnswer2SessionsItemSettings(_Model):
@@ -13993,6 +13997,8 @@ class ScanningDeviceOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class ScanningSession(_Model):
@@ -14261,6 +14267,8 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class ScanningSessionsDevicesUpdateParams(_Model):
@@ -14280,6 +14288,8 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class ScanningSessionsListResponse(_Model):
