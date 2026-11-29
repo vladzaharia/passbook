@@ -13,9 +13,23 @@ declare class IntersectionObserver {
   disconnect(): void;
 }
 declare const document: {
-  documentElement: { dataset: Record<string, string | undefined> };
+  cookie: string;
+  head: HTMLElement;
+  documentElement: HTMLElement;
+  createElement(tag: string): Element;
   querySelectorAll<T extends Element = Element>(selector: string): Iterable<T>;
 };
+declare const window: {
+  matchMedia(query: string): {
+    matches: boolean;
+    addEventListener(type: string, listener: () => void): void;
+    removeEventListener(type: string, listener: () => void): void;
+  };
+};
+declare const location: { protocol: string };
+interface Navigator {
+  clipboard: { writeText(value: string): Promise<void> };
+}
 interface Element {
   getBoundingClientRect(): { top: number; bottom: number; left: number; right: number };
   addEventListener(type: string, listener: (event: Event) => void, options?: unknown): void;
@@ -24,4 +38,7 @@ interface Element {
 interface HTMLElement {
   style: { setProperty(name: string, value: string): void; removeProperty(name: string): void };
   dataset: Record<string, string | undefined>;
+  offsetWidth: number;
+  appendChild<T>(node: T): T;
+  querySelectorAll<T extends Element = Element>(selector: string): Iterable<T>;
 }
