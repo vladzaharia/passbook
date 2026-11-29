@@ -292,6 +292,6 @@ export function addUndoWrites(g: Grant, c: UndoCommit): Grant {
     if (key.scope.startsWith('event:')) bumpRev(g, key.scope, []);
   }
   if (c.retention) includeSystemRetentionProof(g, c.retention);
-  if (approver?.redeem) g.include(redeemSpentPart(approver.redeem, now));
+  if (approver?.redeem && !approver.redeem.keep) g.include(redeemSpentPart(approver.redeem, now));
   return g;
 }
