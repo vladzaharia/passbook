@@ -154,6 +154,19 @@ describe('audit export', () => {
     expect((await get(`/api/v1/audit/export?orgId=${p.orgId}`, p.admin)).status).toBe(200);
   });
 
+  it('does not waive the export in Test: a Test org below the plan is refused', async () => {
+    const p = await setup(1);
+    await run(rk.kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [
+      'standard',
+      p.orgId,
+    ]);
+    await expectProblem(
+      await get(`/api/v1/audit/export?orgId=${p.orgId}`, { ...p.admin, 'x-passbook-mode': 'test' }),
+      403,
+      'FEATURE_NOT_INCLUDED',
+    );
+  });
+
   it('the platform export is for administrators and spans orgs', async () => {
     const p = await setup(2);
     expect((await get('/api/v1/audit/platform/export', p.admin)).status).toBe(403);

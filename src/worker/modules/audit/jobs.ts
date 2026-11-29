@@ -28,8 +28,8 @@ export const AUDIT_WINDOW_CHUNKS = 2;
 export const AUDIT_PLATFORM_CHUNKS = 3;
 export const AUDIT_RETENTION_QUERY_CAP = 250;
 
-/** The platform floor of `retention.auditDays` (its schema minimum, held by a test) and the epoch ceiling. */
-export const AUDIT_BOUNDS = { floor: 365, ceiling: 1095 };
+/** The platform floor of `retention.auditDays` (its schema minimum, held by a test), the 7-year ceiling, and the stored value of no limit (never purged). */
+export const AUDIT_BOUNDS = { floor: 365, ceiling: 2555, forever: 36_500 };
 
 /** Opens an epoch for each org whose plan value changed; `platformDays` seeds the first one. */
 export const syncAuditEpochs = (ctx: ServiceContext, platformDays: number): Promise<void> =>
@@ -61,6 +61,7 @@ export async function sweepAuditEpochs(
   for (const { orgId } of next.batch) {
     let finished = true;
     for (const w of epochWindows(await readEpochs(ctx.env.DB, orgId, AUDIT_EPOCH_KEY))) {
+      if (w.days >= AUDIT_BOUNDS.forever) continue;
       const cutoff = now - clampEpochDays(w.days, AUDIT_BOUNDS) * DAY_MS;
       for (let i = 0; i < windowChunks; i++) {
         if (spent() >= cap) {

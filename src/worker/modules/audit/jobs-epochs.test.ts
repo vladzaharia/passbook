@@ -100,6 +100,46 @@ describe('audit retention by plan', () => {
     }
   });
 
+  it('Enterprise keeps 2,555 days: a row 2,000 days old stays, one past 2,555 goes', async () => {
+    const org = await orgOn('enterprise');
+    const now = T0 + 3000 * DAY;
+    await row(org.id, now - 2000 * DAY, 'ent.row');
+    await row(org.id, now - 2600 * DAY, 'ent.row');
+    await minuteAudit(ctxAt(now));
+    expect((await readEpochs(env.DB, org.id, AUDIT_EPOCH_KEY)).map((e) => e.days)).toEqual([2555]);
+    expect((await left('ent.row')).map((at) => (now - at) / DAY)).toEqual([2000]);
+  });
+
+  it('a null plan value keeps every row: no purge, not even by the platform pass', async () => {
+    const org = await orgOn('legacy');
+    await row(org.id, T0 - 5000 * DAY, 'legacy.row');
+    await minuteAudit(ctxAt(T0));
+    await minuteAudit(ctxAt(T0 + 3000 * DAY));
+    expect(await left('legacy.row')).toHaveLength(1);
+    expect((await readEpochs(env.DB, org.id, AUDIT_EPOCH_KEY)).map((e) => e.days)).toEqual([
+      AUDIT_BOUNDS.forever,
+    ]);
+  });
+
+  it('a backlog drains over several minute ticks', async () => {
+    const org = await orgOn('trial');
+    await syncAuditEpochs(ctxAt(T0), 365);
+    await run(
+      env.DB,
+      `WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 4999)
+       INSERT INTO audit_log (at, org_id, actor_type, action) SELECT ?, ?, 'system', 'drain.row' FROM n`,
+      [T0 - 900 * DAY, org.id],
+    );
+    const sizes: number[] = [];
+    for (let tick = 0; tick < 6; tick++) {
+      await minuteAudit(ctxAt(T0 + tick * 60_000));
+      sizes.push((await left('drain.row')).length);
+    }
+    expect(sizes[0]).toBeGreaterThan(0);
+    expect(sizes[0]).toBeLessThan(5000);
+    expect(sizes.at(-1)).toBe(0);
+  });
+
   it('stops starting work at the query cap and visits the org again', async () => {
     const org = await orgOn('trial');
     await syncAuditEpochs(ctxAt(T0), 365);
