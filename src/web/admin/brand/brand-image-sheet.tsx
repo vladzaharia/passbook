@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PASS_FIX_COPY } from '@/shared/copy/pass-setup-fix.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { Button, Dialog, DialogContent, SkeletonRows, StateView, toast } from '@/web/ui/index.ts';
 import { isSetupChanged, usePassSetup, useSavePassSetup } from './api.ts';
 import { AssetTile } from './asset-tile.tsx';
@@ -76,11 +77,8 @@ export function BrandImageSheet({
             alert
             title={STATE_COPY.errorTitle}
             line="The brand did not load."
-            action={
-              <Button variant="outline" size="sm" onClick={() => void setup.refetch()}>
-                {STATE_COPY.retry}
-              </Button>
-            }
+            reference={requestIdOf(setup.error)}
+            onRetry={() => setup.refetch()}
           />
         ) : (
           <AssetTile

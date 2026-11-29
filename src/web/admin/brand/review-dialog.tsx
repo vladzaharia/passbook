@@ -6,6 +6,7 @@ import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import { scanLine } from '@/shared/copy/scan.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { Button, Callout, Dialog, DialogContent, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { patchPassSetup } from './api.ts';
 
@@ -106,11 +107,8 @@ export function ReviewDialog({
             alert
             title={STATE_COPY.errorTitle}
             line="The change did not load."
-            action={
-              <Button variant="outline" size="sm" onClick={() => void dry.refetch()}>
-                {STATE_COPY.retry}
-              </Button>
-            }
+            reference={requestIdOf(dry.error)}
+            onRetry={() => dry.refetch()}
           />
         ) : (
           <div className="flex flex-col gap-4">

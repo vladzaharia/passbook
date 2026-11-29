@@ -1,11 +1,11 @@
 import { createFileRoute, Navigate, Outlet } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { useOrgScope } from '../../../lib/org-filter.tsx';
 import { canUseAllScope, readablePassOrgs } from '../../../lib/org-lists.ts';
 import { ALL, orgPath } from '../../../lib/scope.ts';
 import { enterScope } from '../../../lib/scope-store.ts';
-import { Button } from '../../../ui/button.tsx';
 import { SkeletonRows } from '../../../ui/skeleton.tsx';
 import { StateView } from '../../../ui/state-view.tsx';
 
@@ -28,11 +28,8 @@ function AllScopeGate() {
         alert
         title={STATE_COPY.errorTitle}
         line="Organization access did not load."
-        action={
-          <Button variant="outline" size="sm" onClick={() => void scope.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        reference={requestIdOf(scope.error)}
+        onRetry={() => scope.refetch()}
       />
     );
   }

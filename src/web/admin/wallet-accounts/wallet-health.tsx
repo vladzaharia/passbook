@@ -3,6 +3,7 @@ import type { WalletHealth } from '@/shared/contracts/wallet-health.ts';
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { cn } from '@/web/lib/cn.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatFullIn } from '@/web/lib/format.ts';
 import { formatRecentDateTimeIn } from '@/web/lib/format-recent.ts';
 import type { Tone } from '@/web/lib/status.ts';
@@ -108,11 +109,8 @@ export function WalletHealthPanel({
           alert
           title={STATE_COPY.errorTitle}
           line={HEALTH.loadError}
-          action={
-            <Button variant="outline" size="sm" onClick={() => void health.refetch()}>
-              {STATE_COPY.retry}
-            </Button>
-          }
+          reference={requestIdOf(health.error)}
+          onRetry={() => health.refetch()}
         />
       </div>
     );

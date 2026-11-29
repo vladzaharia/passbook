@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { ChannelStage } from '../../channel-previews/channel-stage.tsx';
 import { previewSource } from '../../channel-previews/source.ts';
 import { ACTION_ICON } from '../../lib/action-icons.ts';
@@ -132,12 +132,9 @@ function Loaded({ blueprint: b, tab }: { blueprint: Blueprint; tab: BlueprintTab
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line={errorMessage(preview.error)}
-        action={
-          <Button variant="outline" size="sm" onClick={() => void preview.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        line="Preview did not load."
+        reference={requestIdOf(preview.error)}
+        onRetry={() => preview.refetch()}
       />
     ) : b.activeVersion ? (
       <Skeleton className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl" />

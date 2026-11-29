@@ -1,6 +1,7 @@
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
-import { Button, Card, CardBody, CardHeader, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
+import { Card, CardBody, CardHeader, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { useWalletRelease } from './queries.ts';
 import { RELEASE_COPY } from './release-copy.ts';
 import { ReleaseMode } from './release-mode.tsx';
@@ -25,11 +26,8 @@ export function ReleaseCard({ provider }: { provider: WalletProvider }) {
             alert
             title={STATE_COPY.errorTitle}
             line="Release did not load."
-            action={
-              <Button variant="outline" size="sm" onClick={() => void report.refetch()}>
-                {STATE_COPY.retry}
-              </Button>
-            }
+            reference={requestIdOf(report.error)}
+            onRetry={() => report.refetch()}
           />
         ) : (
           modes

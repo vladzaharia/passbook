@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { WalletMigrationItemSchema } from '@/shared/contracts/wallet-providers.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { type MigrationAction, walletMigrationConfirm } from '@/web/lib/confirms-wallet.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -129,12 +129,9 @@ export function MigrationSection() {
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line={errorMessage(report.error)}
-        action={
-          <Button variant="outline" size="sm" onClick={() => void report.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        line="The report did not load."
+        reference={requestIdOf(report.error)}
+        onRetry={() => report.refetch()}
       />
     );
   return (

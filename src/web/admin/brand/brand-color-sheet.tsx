@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import { PASS_FIX_COPY } from '@/shared/copy/pass-setup-fix.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
-import { UserMessageError } from '@/web/lib/errors.ts';
-import { Button, FormDialog, SkeletonRows, StateView, useFormErrors } from '@/web/ui/index.ts';
+import { requestIdOf, UserMessageError } from '@/web/lib/errors.ts';
+import { FormDialog, SkeletonRows, StateView, useFormErrors } from '@/web/ui/index.ts';
 import { HEX } from '../orgs/branding.ts';
 import { ColorField } from '../orgs/color-field.tsx';
 import { brandingUrl } from '../orgs/queries.ts';
@@ -116,11 +116,8 @@ export function BrandColorSheet({
           alert
           title={STATE_COPY.errorTitle}
           line="The brand did not load."
-          action={
-            <Button variant="outline" size="sm" onClick={() => void setup.refetch()}>
-              {STATE_COPY.retry}
-            </Button>
-          }
+          reference={requestIdOf(setup.error)}
+          onRetry={() => setup.refetch()}
         />
       ) : kind === 'accent' ? (
         <div className="flex flex-col gap-3">

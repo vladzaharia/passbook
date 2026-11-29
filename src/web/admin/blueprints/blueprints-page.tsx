@@ -3,6 +3,7 @@ import { Upload } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { TemplateSummaryDto } from '@/shared/contracts/templates.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { pluralize } from '@/web/lib/format.ts';
 import { useArrivalMode } from '../../lib/motion.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
@@ -70,11 +71,8 @@ export function BlueprintsPage() {
           alert
           title={STATE_COPY.errorTitle}
           line="Could not load blueprints"
-          action={
-            <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-              {STATE_COPY.retry}
-            </Button>
-          }
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
         />
       ) : list.isPending ? (
         <TemplateGallerySkeleton cards={7} />

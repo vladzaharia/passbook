@@ -1,7 +1,7 @@
 import { ShieldPlus } from 'lucide-react';
 import { type CSSProperties, useState } from 'react';
 import { STATE_COPY } from '@/shared/copy/states.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { Button, Card, CardBody, CardHeader, Skeleton, StateView } from '@/web/ui/index.ts';
 import { PlatformCard } from './platform-card.tsx';
 import { MakeDefaultDialog } from './platform-default.tsx';
@@ -30,12 +30,9 @@ export function PlatformSection() {
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line={errorMessage(list.error)}
-        action={
-          <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        line="Identities did not load."
+        reference={requestIdOf(list.error)}
+        onRetry={() => list.refetch()}
       />
     );
   const { items, openRuns } = list.data;

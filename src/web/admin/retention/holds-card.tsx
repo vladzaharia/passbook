@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { HoldSchema } from '@/shared/contracts/retention.ts';
 import { RETENTION_COPY } from '@/shared/copy/retention.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import {
   Badge,
@@ -106,11 +107,8 @@ export function HoldsCard({
             alert
             title={STATE_COPY.errorTitle}
             line="Holds did not load."
-            action={
-              <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-                {STATE_COPY.retry}
-              </Button>
-            }
+            reference={requestIdOf(query.error)}
+            onRetry={() => query.refetch()}
           />
         ) : items.length === 0 ? (
           <StateView

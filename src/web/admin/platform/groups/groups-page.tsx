@@ -5,6 +5,7 @@ import type { Group } from '@/shared/contracts/idp-access.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { Button, Card, CardBody, DataTable, PageHeader, StateView, toast } from '@/web/ui/index.ts';
 import { useIdpStatus } from '../../idp/status-queries.ts';
 import { groupColumns } from './group-columns.tsx';
@@ -80,11 +81,8 @@ function GroupsList() {
           alert
           title={STATE_COPY.errorTitle}
           line="Groups did not load."
-          action={
-            <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-              {STATE_COPY.retry}
-            </Button>
-          }
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
         />
       ) : (
         <div className="flex flex-col gap-6">

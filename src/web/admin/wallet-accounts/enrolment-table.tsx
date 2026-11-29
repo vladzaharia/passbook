@@ -4,7 +4,7 @@ import type {
   WalletProvider,
 } from '@/shared/contracts/wallet-providers.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   Button,
@@ -129,12 +129,9 @@ export function EnrolmentTable({ provider }: { provider: WalletProvider }) {
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line={errorMessage(list.error)}
-        action={
-          <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        line="Enrolments did not load."
+        reference={requestIdOf(list.error)}
+        onRetry={() => list.refetch()}
       />
     );
   return (

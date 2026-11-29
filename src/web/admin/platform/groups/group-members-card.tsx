@@ -5,6 +5,7 @@ import { GROUP_COPY } from '@/shared/copy/idp-platform.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { removeGroupMemberConfirm } from '@/web/lib/confirms-idp.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { personLabel } from '@/web/lib/format.ts';
 import { EntityPicker } from '@/web/ui/entity-picker.tsx';
 import {
@@ -123,11 +124,8 @@ export function GroupMembersCard({ groupKey }: { groupKey: string }) {
             alert
             title={STATE_COPY.errorTitle}
             line="Members did not load."
-            action={
-              <Button variant="outline" size="sm" onClick={() => void members.refetch()}>
-                {STATE_COPY.retry}
-              </Button>
-            }
+            reference={requestIdOf(members.error)}
+            onRetry={() => members.refetch()}
           />
         ) : items.length === 0 ? (
           <StateView size="inline" art={ENTITY.user.art} title={GROUP_COPY.noMembers} />

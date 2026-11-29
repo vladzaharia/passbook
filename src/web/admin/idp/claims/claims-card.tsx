@@ -6,6 +6,7 @@ import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { plural } from '@/shared/plural.ts';
 import { removeClaimConfirm } from '@/web/lib/confirms-idp.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { requestStepUp } from '@/web/lib/step-up.ts';
 import {
   Button,
@@ -94,11 +95,8 @@ export function ClaimsCard({
             alert
             title={STATE_COPY.errorTitle}
             line="Claims did not load."
-            action={
-              <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-                {STATE_COPY.retry}
-              </Button>
-            }
+            reference={requestIdOf(query.error)}
+            onRetry={() => query.refetch()}
           />
         ) : entries.length === 0 ? (
           <StateView size="inline" art="log" title={IDP_COPY.noClaims} />

@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import type { IdentityMoveSchema } from '@/shared/contracts/identity-moves.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { armMoveConfirm } from '@/web/lib/confirms-wallet.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatStampIn } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -124,12 +124,9 @@ export function PlatformMoves({ orgId, operationId }: { orgId: string; operation
           state="failed"
           alert
           title={STATE_COPY.errorTitle}
-          line={errorMessage(list.error)}
-          action={
-            <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-              {STATE_COPY.retry}
-            </Button>
-          }
+          line="Moves did not load."
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
         />
       ) : (
         <DataTable

@@ -1,9 +1,8 @@
 import type { Mode } from '@/shared/contracts/common.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import {
-  Button,
   Callout,
   FormField,
   SegmentedControl,
@@ -49,14 +48,9 @@ export function OrgStep({ org, error }: { org: OrgChoice; error: string | undefi
           state="failed"
           alert
           title={STATE_COPY.errorTitle}
-          line={errorMessage(org.error)}
-          action={
-            org.onRetry ? (
-              <Button variant="outline" size="sm" onClick={() => void org.onRetry?.()}>
-                {STATE_COPY.retry}
-              </Button>
-            ) : undefined
-          }
+          line="Organizations did not load."
+          reference={requestIdOf(org.error)}
+          onRetry={org.onRetry}
         />
       ) : null}
       {org.value && !org.ready && !org.error ? <SkeletonRows rows={1} label="Loading" /> : null}

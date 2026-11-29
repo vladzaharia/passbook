@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, stripSearchParams, useRouterState } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { canAccessOrgSection } from '../../../../lib/guards.ts';
 import { firstAllowedPath, sectionLabel } from '../../../../lib/nav.ts';
 import { useOrgScope } from '../../../../lib/org-filter.tsx';
@@ -8,7 +9,6 @@ import { clearOrgPreviewBatches } from '../../../../lib/preview-batch.ts';
 import { parseAdminPath } from '../../../../lib/scope.ts';
 import { enterScope } from '../../../../lib/scope-store.ts';
 import { useSession } from '../../../../lib/session.ts';
-import { Button } from '../../../../ui/button.tsx';
 import { ScopedDeniedPage, ScopeRefusal } from '../../../../ui/layout/error-pages.tsx';
 import { useReachableScope } from '../../../../ui/layout/scope-entry.ts';
 import { SkeletonRows } from '../../../../ui/skeleton.tsx';
@@ -65,11 +65,8 @@ function OrgScopeGate() {
         alert
         title={STATE_COPY.errorTitle}
         line="Organization access did not load."
-        action={
-          <Button variant="outline" size="sm" onClick={() => void scope.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        reference={requestIdOf(scope.error)}
+        onRetry={() => scope.refetch()}
       />
     );
   }

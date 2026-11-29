@@ -1,16 +1,9 @@
 import { RETENTION_COPY } from '@/shared/copy/retention.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { DATA_CLASSES, RETENTION_CLASSES } from '@/shared/privacy/data-classes.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { pluralize } from '@/web/lib/format.ts';
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  KeyValue,
-  SkeletonRows,
-  StateView,
-} from '@/web/ui/index.ts';
+import { Card, CardBody, CardHeader, KeyValue, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { ORG_FIELDS } from '../settings/fields-org.ts';
 import { useSettings } from '../settings/queries.ts';
 import { SettingsForm } from '../settings/settings-form.tsx';
@@ -31,11 +24,8 @@ function EffectiveWindows({ orgId }: { orgId: string }) {
         alert
         title={STATE_COPY.errorTitle}
         line="Retention did not load."
-        action={
-          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
       />
     );
   const items = RETENTION_CLASSES.map((cls) => {

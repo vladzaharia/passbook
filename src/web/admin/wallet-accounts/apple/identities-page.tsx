@@ -5,7 +5,7 @@ import type { WalletIdentitySchema } from '@/shared/contracts/identities.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ACTION_ICON } from '@/web/lib/action-icons.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDay } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -205,12 +205,9 @@ export function IdentitiesPanel() {
           state="failed"
           alert
           title={STATE_COPY.errorTitle}
-          line={errorMessage(list.error)}
-          action={
-            <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-              {STATE_COPY.retry}
-            </Button>
-          }
+          line="Identities did not load."
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
         />
       ) : (
         <DataTable

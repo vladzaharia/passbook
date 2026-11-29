@@ -1,7 +1,7 @@
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
-import { Button, FormField, Input, RadioGroup, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
+import { FormField, Input, RadioGroup, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { useTagList } from './api.ts';
 import { tagName } from './words.ts';
 
@@ -58,12 +58,9 @@ export function SparePanel({
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line={errorMessage(query.error)}
-        action={
-          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        line="Tags did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
       />
     );
   if (items.length === 0)

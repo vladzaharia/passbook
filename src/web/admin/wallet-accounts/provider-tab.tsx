@@ -1,7 +1,8 @@
 import type { Mode } from '@/shared/contracts/common.ts';
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
-import { Button, Card, CardBody, CardHeader, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
+import { Card, CardBody, CardHeader, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { PROVIDER_NAME, releaseLine, releaseSummary } from './copy.ts';
 import { CredentialRow } from './credential-row.tsx';
 import { EnrolmentTable } from './enrolment-table.tsx';
@@ -36,11 +37,8 @@ export function ProviderTab({ provider }: { provider: WalletProvider }) {
               alert
               title={STATE_COPY.errorTitle}
               line="Credentials did not load."
-              action={
-                <Button variant="outline" size="sm" onClick={() => void credentials.refetch()}>
-                  {STATE_COPY.retry}
-                </Button>
-              }
+              reference={requestIdOf(credentials.error)}
+              onRetry={() => credentials.refetch()}
             />
           ) : (
             <>

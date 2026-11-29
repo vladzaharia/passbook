@@ -6,6 +6,7 @@ import { GROUP_COPY } from '@/shared/copy/idp-platform.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { endRuleConfirm } from '@/web/lib/confirms-idp.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import {
   Button,
   Card,
@@ -60,11 +61,8 @@ export function GroupRulesCard({ groupKey }: { groupKey: string }) {
             alert
             title={STATE_COPY.errorTitle}
             line="Rules did not load."
-            action={
-              <Button variant="outline" size="sm" onClick={() => void rules.refetch()}>
-                {STATE_COPY.retry}
-              </Button>
-            }
+            reference={requestIdOf(rules.error)}
+            onRetry={() => rules.refetch()}
           />
         ) : items.length === 0 ? (
           <StateView size="inline" art={ENTITY.org.art} title={GROUP_COPY.noRules} />

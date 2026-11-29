@@ -5,6 +5,7 @@ import type {
   IdentityRunSchema,
 } from '@/shared/contracts/identities.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDay } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -141,11 +142,8 @@ export function RunsTable({
         alert
         title={STATE_COPY.errorTitle}
         line="Runs did not load."
-        action={
-          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
       />
     );
   return (
@@ -216,11 +214,8 @@ export function CertificatesTable({
         alert
         title={STATE_COPY.errorTitle}
         line="Certificates did not load."
-        action={
-          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
       />
     );
   return (

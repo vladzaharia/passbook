@@ -6,7 +6,7 @@ import type { Mode } from '@/shared/contracts/common.ts';
 import type { TagScannerSchema } from '@/shared/contracts/nfc-tag-enrollments.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatAgo } from '@/web/lib/format.ts';
 import { Badge, Button, RadioGroup, SkeletonRows, StateView, useNow } from '@/web/ui/index.ts';
 import { useTagScanners } from './enroll-api.ts';
@@ -87,12 +87,9 @@ export function ScannerPicker({
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line={errorMessage(query.error)}
-        action={
-          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        line="Scanners did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
       />
     );
   if (items.length === 0) {

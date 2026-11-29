@@ -1,9 +1,8 @@
 import type { ChannelStatus } from '@/shared/contracts/channels.ts';
 import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import {
-  Button,
   Card,
   CardBody,
   CardHeader,
@@ -51,12 +50,9 @@ export function PlatformChannelsCards() {
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line={errorMessage(query.error)}
-        action={
-          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        line="Channels did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
       />
     );
   return (

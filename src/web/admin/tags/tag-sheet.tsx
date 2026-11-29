@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ShieldX, Trash2, Undo2 } from 'lucide-react';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import {
   Button,
@@ -56,12 +56,9 @@ export function TagSheet({
                 state="failed"
                 alert
                 title={STATE_COPY.errorTitle}
-                line={errorMessage(query.error)}
-                action={
-                  <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-                    {STATE_COPY.retry}
-                  </Button>
-                }
+                line="Tag did not load."
+                reference={requestIdOf(query.error)}
+                onRetry={() => query.refetch()}
               />
             ) : tag ? (
               <>

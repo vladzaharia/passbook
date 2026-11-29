@@ -4,6 +4,7 @@ import type { ReceiptSchema } from '@/shared/contracts/retention.ts';
 import { CLASS_RECEIPT_LABEL, RETENTION_COPY } from '@/shared/copy/retention.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { DATA_CLASSES, isRetentionClass } from '@/shared/privacy/data-classes.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDateTime } from '@/web/lib/format.ts';
 import { modeHeaders } from '@/web/lib/mode.ts';
 import { saveFromApi } from '@/web/lib/save-file.ts';
@@ -66,11 +67,8 @@ export function ReceiptsCard({
             alert
             title={STATE_COPY.errorTitle}
             line="Receipts did not load."
-            action={
-              <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-                {STATE_COPY.retry}
-              </Button>
-            }
+            reference={requestIdOf(query.error)}
+            onRetry={() => query.refetch()}
           />
         ) : items.length === 0 ? (
           <StateView size="inline" art="log" mood="flat" title={RETENTION_COPY.noReceipts} />

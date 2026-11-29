@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { errorMessage, requestIdOf } from '@/web/lib/errors.ts';
 import { useInsertHighlight } from '@/web/lib/motion.ts';
 import {
   Button,
@@ -92,7 +92,9 @@ export function UserTagsCard({
             state="failed"
             alert
             title={STATE_COPY.errorTitle}
-            line={errorMessage(error)}
+            line="Tags did not load."
+            reference={requestIdOf(error)}
+            onRetry={() => query.refetch()}
           />
         ) : tags.length === 0 ? (
           <StateView size="inline" art="badge" title={TAG_COPY.empty} />
@@ -152,11 +154,8 @@ function AssignToPerson({
               alert
               title={STATE_COPY.errorTitle}
               line={errorMessage(pass.error)}
-              action={
-                <Button variant="outline" size="sm" onClick={() => void pass.refetch()}>
-                  {STATE_COPY.retry}
-                </Button>
-              }
+              reference={requestIdOf(pass.error)}
+              onRetry={() => pass.refetch()}
             />
           ) : (
             <SkeletonRows rows={2} label="Loading" />

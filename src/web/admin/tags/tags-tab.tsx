@@ -4,12 +4,11 @@ import type { Tag } from '@/shared/contracts/nfc-tags.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
-  Button,
   DataTable,
   FilterBar,
   LoadMore,
@@ -161,12 +160,9 @@ function Inventory({
         state="failed"
         alert
         title={STATE_COPY.errorTitle}
-        line={errorMessage(query.error)}
-        action={
-          <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
-            {STATE_COPY.retry}
-          </Button>
-        }
+        line="Tags did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
       />
     );
   }
