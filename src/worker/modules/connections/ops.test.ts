@@ -11,7 +11,7 @@ import {
   outboundConnection,
   resetOps,
   type Upstream,
-} from './ops-test-kit.ts';
+} from './ops-test-fixtures.ts';
 import { getConnection } from './repo.ts';
 import { getOutbound, type OutboundRow } from './repo-ops.ts';
 import { type Kit, makeKit } from './test-kit.ts';

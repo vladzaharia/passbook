@@ -123,6 +123,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   // Usage spans (0250) follow a pass by id with no foreign key.
+  'connection_ops',
   'pass_live_spans',
   'pass_usage',
   'pass_versions',

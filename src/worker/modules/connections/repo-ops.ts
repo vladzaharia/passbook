@@ -57,8 +57,6 @@ export interface LinkInfo {
   role: 'primary' | 'secondary';
 }
 
-const LIVE_MAX = `COALESCE((SELECT MAX(seq) FROM event_feed WHERE org_id = ? AND mode = 'live'), 0)`;
-
 export const getOutbound = (db: D1Database, connectionId: string) =>
   first<OutboundRow>(db, 'SELECT * FROM connection_outbound WHERE connection_id = ?', [
     connectionId,
@@ -72,10 +70,15 @@ export async function setOutbound(
   enabled: boolean,
   now: number,
 ): Promise<void> {
+  const newest = await first<{ seq: number }>(
+    db,
+    "SELECT COALESCE(MAX(seq), 0) AS seq FROM event_feed WHERE org_id = ? AND mode = 'live'",
+    [orgId],
+  );
   await run(
     db,
     `INSERT INTO connection_outbound (connection_id, org_id, enabled, cursor, known_next, updated_at)
-     SELECT ?1, ?2, ?3, CASE WHEN ?3 = 1 THEN ${LIVE_MAX.replace('?', '?2')} ELSE 0 END, NULL, ?4
+     SELECT ?1, ?2, ?3, ?5, NULL, ?4
      WHERE EXISTS (SELECT 1 FROM connections WHERE id = ?1 AND org_id = ?2)
      ON CONFLICT (connection_id) DO UPDATE SET
        cursor = CASE WHEN excluded.enabled = 1 AND connection_outbound.enabled = 0
@@ -83,7 +86,7 @@ export async function setOutbound(
        known_next = CASE WHEN excluded.enabled = 1 AND connection_outbound.enabled = 0
          THEN NULL ELSE connection_outbound.known_next END,
        enabled = excluded.enabled, updated_at = excluded.updated_at`,
-    [connectionId, orgId, enabled ? 1 : 0, now],
+    [connectionId, orgId, enabled ? 1 : 0, now, enabled ? (newest?.seq ?? 0) : 0],
   );
 }
 
@@ -230,9 +233,6 @@ export const laneHeads = (db: D1Database, now: number, limit: number) =>
     [now, limit],
   );
 
-export const getOp = (db: D1Database, id: string) =>
-  first<OpRow>(db, 'SELECT * FROM connection_ops WHERE id = ?', [id]);
-
 /** Settles an op that is still pending at the attempt read; false when it moved meanwhile. */
 export async function settleOp(
   db: D1Database,
@@ -248,3 +248,17 @@ export async function settleOp(
   );
   return changes === 1;
 }
+
+/** The active link of an upstream object, if any. */
+export const activeLinkOfObject = (
+  db: D1Database,
+  connectionId: string,
+  object: string,
+  externalId: string,
+) =>
+  first<{ role: 'primary' | 'secondary'; local_id: string }>(
+    db,
+    `SELECT role, local_id FROM connection_links
+     WHERE connection_id = ? AND object_type = ? AND external_id = ? AND state = 'active'`,
+    [connectionId, object, externalId],
+  );

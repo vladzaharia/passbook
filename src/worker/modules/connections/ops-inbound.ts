@@ -1,8 +1,8 @@
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { applyIncoming } from './records.ts';
 import type { ConnectionRow } from './repo.ts';
+import { activeLinkOfObject } from './repo-ops.ts';
 import { tombstoneLink } from './repo-ops-links.ts';
 
 /**
@@ -15,12 +15,7 @@ export async function applyInboundDelete(
   object: string,
   externalId: string,
 ): Promise<'applied' | 'unlinked'> {
-  const link = await first<{ role: 'primary' | 'secondary'; local_id: string }>(
-    ctx.env.DB,
-    `SELECT role, local_id FROM connection_links
-     WHERE connection_id = ? AND object_type = ? AND external_id = ? AND state = 'active'`,
-    [conn.id, object, externalId],
-  );
+  const link = await activeLinkOfObject(ctx.env.DB, conn.id, object, externalId);
   if (!link) return 'unlinked';
   if (link.role === 'primary') {
     await applyIncoming(

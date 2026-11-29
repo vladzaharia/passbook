@@ -566,7 +566,7 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 - `bundles/repo.ts`
 - `sandbox/repo-capture.ts`
 
-**WP4:** `connections/{access,repo,repo-legacy-inbox,repo-legacy-quarantine,repo-pass-refresh,repo-pass-snapshot,repo-runs,repo-sync,repo-sync-retention,repo-webhook-item-claims,repo-webhook-items,repo-webhook-legacy-unproven,repo-webhook-replay,repo-webhook-resolve,repo-webhook-retention,repo-webhook-retention-dispatch,repo-webhook-retention-stage}.ts`
+**WP4:** `connections/{access,repo,repo-legacy-inbox,repo-legacy-quarantine,repo-ops,repo-pass-refresh,repo-pass-snapshot,repo-runs,repo-sync,repo-sync-retention,repo-webhook-item-claims,repo-webhook-items,repo-webhook-legacy-unproven,repo-webhook-replay,repo-webhook-resolve,repo-webhook-retention,repo-webhook-retention-dispatch,repo-webhook-retention-stage}.ts`
 
 **WP5a:** `scan/{repo-credential-keyset-authority,repo-credential-tombstones,repo-sample-scope-fence,guard}.ts`, plus the new `scan/authority-checks.ts`
 
