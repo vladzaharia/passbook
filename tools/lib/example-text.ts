@@ -21,6 +21,7 @@ const TAG_FAMILY: Record<string, Family> = {
   scans: 'scan',
   scanners: 'scan',
   'scan-zones': 'scan',
+  'scan-agreements': 'scan',
   'scan-events': 'scan',
   'scan-staff': 'scan',
   'scan-display': 'scan',
@@ -71,6 +72,10 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
       'Doors open 30 minutes early for members.',
       'Youth league night: no outside shoes past the mat line.',
       'Bouldering cave closes at 21:00 for route setting.',
+    ],
+    'agreement.body': [
+      'I understand the risks of climbing and agree to follow the gym rules.',
+      'I confirm the details I gave are correct.',
     ],
     'visitor.note': [
       'Trial session with a coach',

@@ -28,6 +28,7 @@ import { BulkRunsResource } from './resources/bulk-runs.ts';
 import { PassViewsResource } from './resources/pass-views.ts';
 import { RequestLogsResource } from './resources/request-logs.ts';
 import { RollCallsResource } from './resources/roll-calls.ts';
+import { ScanAgreementsResource } from './resources/scan-agreements.ts';
 import { ScanEventsResource } from './resources/scan-events.ts';
 import { ScanSetupsResource } from './resources/scan-setups.ts';
 import { ScanStaffResource } from './resources/scan-staff.ts';
@@ -72,6 +73,7 @@ export class Resources {
   readonly passViews: PassViewsResource;
   readonly requestLogs: RequestLogsResource;
   readonly rollCalls: RollCallsResource;
+  readonly scanAgreements: ScanAgreementsResource;
   readonly scanEvents: ScanEventsResource;
   readonly scanSetups: ScanSetupsResource;
   readonly scanStaff: ScanStaffResource;
@@ -114,6 +116,7 @@ export class Resources {
     this.passViews = new PassViewsResource(core);
     this.requestLogs = new RequestLogsResource(core);
     this.rollCalls = new RollCallsResource(core);
+    this.scanAgreements = new ScanAgreementsResource(core);
     this.scanEvents = new ScanEventsResource(core);
     this.scanSetups = new ScanSetupsResource(core);
     this.scanStaff = new ScanStaffResource(core);

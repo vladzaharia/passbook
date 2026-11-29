@@ -1773,6 +1773,38 @@
     "sdk": false,
     "reason": "Sends to the signed-in person's own verified address."
   },
+  "scan-agreements.getScanAgreements": {
+    "resource": "scanAgreements",
+    "method": "list"
+  },
+  "scan-agreements.getScanAgreementsById": {
+    "resource": "scanAgreements",
+    "method": "retrieve"
+  },
+  "scan-agreements.getScanAgreementsByIdVersions": {
+    "resource": "scanAgreements",
+    "method": "listVersions"
+  },
+  "scan-agreements.patchScanAgreementsById": {
+    "resource": "scanAgreements",
+    "method": "update"
+  },
+  "scan-agreements.patchScanAgreementsByIdVersionsByV": {
+    "resource": "scanAgreements",
+    "method": "updateVersion"
+  },
+  "scan-agreements.postScanAgreements": {
+    "resource": "scanAgreements",
+    "method": "create"
+  },
+  "scan-agreements.postScanAgreementsByIdVersions": {
+    "resource": "scanAgreements",
+    "method": "addVersion"
+  },
+  "scan-agreements.postScanAgreementsByIdVersionsByVPublish": {
+    "resource": "scanAgreements",
+    "method": "publishVersion"
+  },
   "scan-display.getScanDisplayPreview": {
     "resource": "scanDisplays",
     "method": "preview"

@@ -7872,6 +7872,95 @@
     "TEMPLATE_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "scan-agreements get /": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements get /{id}": [
+    "AGREEMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements get /{id}/versions": [
+    "AGREEMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements patch /{id}": [
+    "AGREEMENT_ARCHIVED",
+    "AGREEMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements patch /{id}/versions/{v}": [
+    "AGREEMENT_ARCHIVED",
+    "AGREEMENT_NOT_FOUND",
+    "AGREEMENT_VERSION_NOT_FOUND",
+    "AGREEMENT_VERSION_PUBLISHED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements post /": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements post /{id}/versions": [
+    "AGREEMENT_ARCHIVED",
+    "AGREEMENT_NOT_FOUND",
+    "AGREEMENT_VERSION_RACE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements post /{id}/versions/{v}/publish": [
+    "AGREEMENT_ARCHIVED",
+    "AGREEMENT_NOT_FOUND",
+    "AGREEMENT_VERSION_NOT_FOUND",
+    "AGREEMENT_VERSION_PUBLISHED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scan-display get /preview": [
     "CSRF_ORIGIN",
     "FORBIDDEN",

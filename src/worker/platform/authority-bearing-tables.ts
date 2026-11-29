@@ -70,6 +70,10 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_bulk_locks',
   'pass_views',
   'operations',
+  // Kiosk agreements (0306): per org and mode, written by their own module.
+  'scan_agreements',
+  'scan_agreement_versions',
+  'scan_agreement_acceptances',
 ]);
 export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'broadcasts',
@@ -105,6 +109,10 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_bulk_locks',
   'pass_views',
   'operations',
+  // Kiosk agreements (0306): per org and mode, written by their own module.
+  'scan_agreements',
+  'scan_agreement_versions',
+  'scan_agreement_acceptances',
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
@@ -134,4 +142,6 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_auth_seals',
   'scan_offline_reads',
   'pass_boundaries',
+  // Acceptances follow their pass and go with it (K-D10).
+  'scan_agreement_acceptances',
 ]);

@@ -82578,6 +82578,765 @@
         ],
         "additionalProperties": false
       },
+      "ScanAgreementsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "test"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "agreement",
+                    "waiver"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minors": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "guardian"
+                  ]
+                },
+                "archivedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "current": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "body": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20000
+                    },
+                    "publishedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "requiresReaccept": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "title",
+                    "body",
+                    "publishedAt",
+                    "requiresReaccept"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "mode",
+                "kind",
+                "title",
+                "minors",
+                "archivedAt",
+                "current"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ScanAgreementsCreateParams": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agreement",
+              "waiver"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minors": {
+            "type": "string",
+            "enum": [
+              "none",
+              "guardian"
+            ],
+            "default": "none"
+          }
+        },
+        "required": [
+          "kind",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "ScanAgreementsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agreement",
+              "waiver"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minors": {
+            "type": "string",
+            "enum": [
+              "none",
+              "guardian"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "current": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "publishedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "requiresReaccept": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "title",
+              "body",
+              "publishedAt",
+              "requiresReaccept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "kind",
+          "title",
+          "minors",
+          "archivedAt",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "ScanAgreementsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agreement",
+              "waiver"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minors": {
+            "type": "string",
+            "enum": [
+              "none",
+              "guardian"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "current": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "publishedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "requiresReaccept": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "title",
+              "body",
+              "publishedAt",
+              "requiresReaccept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "kind",
+          "title",
+          "minors",
+          "archivedAt",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "ScanAgreementsUpdateParams": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minors": {
+            "type": "string",
+            "enum": [
+              "none",
+              "guardian"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScanAgreementsUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agreement",
+              "waiver"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minors": {
+            "type": "string",
+            "enum": [
+              "none",
+              "guardian"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "current": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "publishedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "requiresReaccept": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "title",
+              "body",
+              "publishedAt",
+              "requiresReaccept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "kind",
+          "title",
+          "minors",
+          "archivedAt",
+          "current"
+        ],
+        "additionalProperties": false
+      },
+      "ScanAgreementsListVersionsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                "publishedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "requiresReaccept": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "title",
+                "body",
+                "publishedAt",
+                "requiresReaccept"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ScanAgreementsAddVersionParams": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "requiresReaccept": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "ScanAgreementsAddVersionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "publishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "requiresReaccept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "body",
+          "publishedAt",
+          "requiresReaccept"
+        ],
+        "additionalProperties": false
+      },
+      "ScanAgreementsUpdateVersionParams": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "requiresReaccept": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "ScanAgreementsUpdateVersionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "publishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "requiresReaccept": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "body",
+          "publishedAt",
+          "requiresReaccept"
+        ],
+        "additionalProperties": false
+      },
+      "ScanAgreementsPublishVersionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agreement",
+              "waiver"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minors": {
+            "type": "string",
+            "enum": [
+              "none",
+              "guardian"
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "current": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "publishedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "requiresReaccept": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "title",
+              "body",
+              "publishedAt",
+              "requiresReaccept"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "kind",
+          "title",
+          "minors",
+          "archivedAt",
+          "current"
+        ],
+        "additionalProperties": false
+      },
       "ScansListResponse": {
         "anyOf": [
           {
@@ -177887,6 +178646,852 @@
           "ZONE_KEY_TAKEN",
           "ZONE_NAME_TAKEN",
           "ZONE_NOT_FOUND"
+        ]
+      }
+    },
+    "/api/v1/scan-agreements": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scan-setup:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "List agreements",
+        "tags": [
+          "scan-agreements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agreement",
+                "waiver"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAgreementsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-d7678b0b2fd3",
+                      "mode": "live",
+                      "kind": "agreement",
+                      "title": "Monthly membership",
+                      "minors": "guardian",
+                      "archivedAt": null,
+                      "current": {
+                        "id": "0193a1b2-7c00-7000-8000-6e91318d25b0",
+                        "version": 3,
+                        "title": "Day pass",
+                        "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                        "publishedAt": 1795570500000,
+                        "requiresReaccept": false
+                      }
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-agreements.getScanAgreements",
+        "x-sdk": {
+          "resource": "scanAgreements",
+          "method": "list"
+        },
+        "description": "Lists the organization's waivers and agreements in the key's mode, newest first, each with its current published version. Pages with `cursor`; filter with `kind`.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Create an agreement",
+        "tags": [
+          "scan-agreements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanAgreementsCreateParams"
+              },
+              "example": {
+                "kind": "agreement",
+                "title": "Day pass",
+                "minors": "guardian"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAgreementsCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-e68d2e2629a7",
+                  "mode": "live",
+                  "kind": "agreement",
+                  "title": "Day pass",
+                  "minors": "guardian",
+                  "archivedAt": null,
+                  "current": {
+                    "id": "0193a1b2-7c00-7000-8000-b2c13a097c66",
+                    "version": 3,
+                    "title": "Day pass",
+                    "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                    "publishedAt": 1795570500000,
+                    "requiresReaccept": false
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-agreements.postScanAgreements",
+        "x-sdk": {
+          "resource": "scanAgreements",
+          "method": "create"
+        },
+        "description": "Creates a waiver or agreement with no versions. Add the wording with a version, then publish it.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-agreements/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scan-setup:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "One agreement",
+        "tags": [
+          "scan-agreements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAgreementsRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-4dfb0843807a",
+                  "mode": "live",
+                  "kind": "agreement",
+                  "title": "Day pass",
+                  "minors": "guardian",
+                  "archivedAt": null,
+                  "current": {
+                    "id": "0193a1b2-7c00-7000-8000-b9711ecc5d0b",
+                    "version": 3,
+                    "title": "Day pass",
+                    "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                    "publishedAt": 1795570500000,
+                    "requiresReaccept": false
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-agreements.getScanAgreementsById",
+        "x-sdk": {
+          "resource": "scanAgreements",
+          "method": "retrieve"
+        },
+        "description": "Returns one agreement with its current published version, or null while none is published.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AGREEMENT_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "patch": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Edit or archive an agreement",
+        "tags": [
+          "scan-agreements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanAgreementsUpdateParams"
+              },
+              "example": {
+                "title": "Day pass",
+                "minors": "guardian",
+                "archived": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAgreementsUpdateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-f96e6e9e32b0",
+                  "mode": "live",
+                  "kind": "agreement",
+                  "title": "Day pass",
+                  "minors": "guardian",
+                  "archivedAt": null,
+                  "current": {
+                    "id": "0193a1b2-7c00-7000-8000-0c1b36491cf5",
+                    "version": 3,
+                    "title": "Day pass",
+                    "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                    "publishedAt": 1795570500000,
+                    "requiresReaccept": false
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-agreements.patchScanAgreementsById",
+        "x-sdk": {
+          "resource": "scanAgreements",
+          "method": "update"
+        },
+        "description": "Renames an agreement, sets how minors sign, or archives or restores it. An archived agreement takes no new versions.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AGREEMENT_ARCHIVED",
+          "AGREEMENT_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-agreements/{id}/versions": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scan-setup:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "List the versions of an agreement",
+        "tags": [
+          "scan-agreements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAgreementsListVersionsResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0f12daad56bd",
+                      "version": 3,
+                      "title": "Day pass",
+                      "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                      "publishedAt": 1795570500000,
+                      "requiresReaccept": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-agreements.getScanAgreementsByIdVersions",
+        "x-sdk": {
+          "resource": "scanAgreements",
+          "method": "listVersions"
+        },
+        "description": "Lists every version of an agreement, drafts and published, newest first.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AGREEMENT_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add a draft version",
+        "tags": [
+          "scan-agreements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanAgreementsAddVersionParams"
+              },
+              "example": {
+                "title": "Day pass",
+                "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                "requiresReaccept": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAgreementsAddVersionResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-5c4cb5051439",
+                  "version": 3,
+                  "title": "Day pass",
+                  "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                  "publishedAt": 1795570500000,
+                  "requiresReaccept": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-agreements.postScanAgreementsByIdVersions",
+        "x-sdk": {
+          "resource": "scanAgreements",
+          "method": "addVersion"
+        },
+        "description": "Adds a draft version with the next number. It is not current until published.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AGREEMENT_ARCHIVED",
+          "AGREEMENT_NOT_FOUND",
+          "AGREEMENT_VERSION_RACE",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-agreements/{id}/versions/{v}": {
+      "patch": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Edit a draft version",
+        "tags": [
+          "scan-agreements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "v",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanAgreementsUpdateVersionParams"
+              },
+              "example": {
+                "title": "Day pass",
+                "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                "requiresReaccept": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAgreementsUpdateVersionResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-89054e14e375",
+                  "version": 3,
+                  "title": "Day pass",
+                  "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                  "publishedAt": 1795570500000,
+                  "requiresReaccept": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-agreements.patchScanAgreementsByIdVersionsByV",
+        "x-sdk": {
+          "resource": "scanAgreements",
+          "method": "updateVersion"
+        },
+        "description": "Edits a draft version. A published version is immutable and answers 409.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AGREEMENT_ARCHIVED",
+          "AGREEMENT_NOT_FOUND",
+          "AGREEMENT_VERSION_NOT_FOUND",
+          "AGREEMENT_VERSION_PUBLISHED",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-agreements/{id}/versions/{v}/publish": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Publish a version",
+        "tags": [
+          "scan-agreements"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "v",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanAgreementsPublishVersionResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-ea08786385e2",
+                  "mode": "live",
+                  "kind": "agreement",
+                  "title": "Day pass",
+                  "minors": "guardian",
+                  "archivedAt": null,
+                  "current": {
+                    "id": "0193a1b2-7c00-7000-8000-b5d3b2db7a0e",
+                    "version": 3,
+                    "title": "Day pass",
+                    "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                    "publishedAt": 1795570500000,
+                    "requiresReaccept": false
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-agreements.postScanAgreementsByIdVersionsByVPublish",
+        "x-sdk": {
+          "resource": "scanAgreements",
+          "method": "publishVersion"
+        },
+        "description": "Publishes a draft version: it becomes current and can no longer change. Earlier published versions stay on record.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AGREEMENT_ARCHIVED",
+          "AGREEMENT_NOT_FOUND",
+          "AGREEMENT_VERSION_NOT_FOUND",
+          "AGREEMENT_VERSION_PUBLISHED",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },
