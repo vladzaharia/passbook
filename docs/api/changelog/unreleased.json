@@ -16,6 +16,14 @@
     "note": "A key removed or moved while the request ran now answers 409 API_KEY_CHANGED, not API_KEY_NOT_FOUND."
   },
   {
+    "key": "DELETE /api/v1/assistant/threads/{id} new operation",
+    "class": "additive",
+    "operationId": "assistant.deleteAssistantThreadsById",
+    "op": "DELETE /api/v1/assistant/threads/{id}",
+    "change": "new operation",
+    "note": "Deletes a thread of the caller's and purges its text now."
+  },
+  {
     "key": "DELETE /api/v1/brand/web-logo 200.kind: field added",
     "class": "additive",
     "operationId": "brand.deleteBrandWebLogo",
@@ -761,12 +769,28 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
+    "key": "GET /api/v1/assistant/runs/{id} new operation",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "new operation",
+    "note": "Reads a run: phase, credits and its proposal. Only its creator sees it."
+  },
+  {
     "key": "GET /api/v1/assistant/status new operation",
     "class": "additive",
     "operationId": "assistant.getAssistantStatus",
     "op": "GET /api/v1/assistant/status",
     "change": "new operation",
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
+  },
+  {
+    "key": "GET /api/v1/assistant/threads/{id} new operation",
+    "class": "additive",
+    "operationId": "assistant.getAssistantThreadsById",
+    "op": "GET /api/v1/assistant/threads/{id}",
+    "change": "new operation",
+    "note": "Reads a thread of the caller's: its runs and messages. Another member gets 404."
   },
   {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
@@ -6833,6 +6857,30 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.scopes[]: enum value \"platform:read\" added",
     "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs new operation",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRuns",
+    "op": "POST /api/v1/assistant/runs",
+    "change": "new operation",
+    "note": "Starts an assistant run for a template; send Idempotency-Key. Returns 202 with runId and operationId. Signed-in members only."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "new operation",
+    "note": "Saves a run's proposal to the template as the caller; 409 AI_PROPOSAL_STALE when the template moved."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "new operation",
+    "note": "Stops a run and charges the credits it used."
   },
   {
     "key": "POST /api/v1/broadcasts 201.message: field added",
