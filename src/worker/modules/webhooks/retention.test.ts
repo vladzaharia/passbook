@@ -180,6 +180,29 @@ describe('retention plan', () => {
     expect(await there(org.seq)).toBe(false);
   });
 
+  it('keeps feed rows an enabled outbound connection has not consumed', async () => {
+    const org = await seed(15);
+    const later = await seed(15, org.orgId);
+    await set(org.orgId, 'retention.webhooksDays', 10);
+    const conn = rig.kit.fx.ids.id();
+    await run(
+      rig.db,
+      "INSERT INTO connections (id, org_id, connector_type, name, created_at, updated_at) VALUES (?, ?, 'x', 'C', 1, 1)",
+      [conn, org.orgId],
+    );
+    await run(
+      rig.db,
+      'INSERT INTO connection_outbound (connection_id, org_id, enabled, cursor, updated_at) VALUES (?, ?, 1, ?, 1)',
+      [conn, org.orgId, org.seq],
+    );
+    await dailyWebhooks(rig.ctx);
+    expect(await there(org.seq)).toBe(false);
+    expect(await there(later.seq)).toBe(true);
+    await run(rig.db, 'UPDATE connection_outbound SET enabled = 0 WHERE connection_id = ?', [conn]);
+    await dailyWebhooks(rig.ctx);
+    expect(await there(later.seq)).toBe(false);
+  });
+
   it('a floor wins over a shorter setting', async () => {
     const a = await seed(15);
     await set(a.orgId, 'retention.webhooksDays', 10);

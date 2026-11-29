@@ -17,7 +17,9 @@ const TABLE: Record<PurgeKind, string> = {
 };
 
 const COND: Record<PurgeKind, string> = {
-  feed: 'event_feed.at < ?',
+  // An enabled outbound connection has not sent everything past its cursor: those rows stay.
+  feed: `event_feed.at < ? AND NOT EXISTS (SELECT 1 FROM connection_outbound o
+    WHERE o.org_id = event_feed.org_id AND o.enabled = 1 AND event_feed.mode = 'live' AND event_feed.seq > o.cursor)`,
   delivered: "webhook_deliveries.state = 'delivered' AND webhook_deliveries.finished_at < ?",
   attempts: 'webhook_attempts.at < ?',
   testAttempts: 'webhook_attempts.event_seq IS NULL AND webhook_attempts.at < ?',
