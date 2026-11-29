@@ -91,7 +91,7 @@ describe('a console session never answers (§10.2)', () => {
 
   it.each([
     ['a full admin', () => kit.admin()],
-    ['a passes:operate user', () => kit.session('operator-1')],
+    ['a passes:operate user', () => kit.admin('operator-1')],
   ])('%s cannot approve or deny from the web', async (_n, who) => {
     const { request } = await managerRequest();
     for (const outcome of ['approved', 'denied'])
