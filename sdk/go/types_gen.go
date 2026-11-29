@@ -2912,6 +2912,8 @@ type CreatedScanningDevice struct {
 	Overrides        CreatedScanningDeviceOverrides `json:"overrides"`
 	Settings         ScannerSettings                `json:"settings"`
 	Capabilities     ScanDeviceCapabilities         `json:"capabilities"`
+	NFCReader        *NfcReaderSettings             `json:"nfcReader,omitempty"`
+	NFCReaderStatus  NfcReaderStatus                `json:"nfcReaderStatus,omitempty"`
 	ReportedAt       *int64                         `json:"reportedAt"`
 	Paired           bool                           `json:"paired"`
 	Online           bool                           `json:"online"`
@@ -2925,12 +2927,14 @@ type CreatedScanningDevice struct {
 }
 
 type CreatedScanningDeviceOverrides struct {
-	Flow      *string  `json:"flow,omitempty"`
-	Reader    *string  `json:"reader,omitempty"`
-	Direction *string  `json:"direction,omitempty"`
-	Lookup    *bool    `json:"lookup,omitempty"`
-	ShowPhoto *bool    `json:"showPhoto,omitempty"`
-	Follows   []string `json:"follows,omitempty"`
+	Flow            *string  `json:"flow,omitempty"`
+	Reader          *string  `json:"reader,omitempty"`
+	Direction       *string  `json:"direction,omitempty"`
+	Lookup          *bool    `json:"lookup,omitempty"`
+	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
+	MonitorAudience *string  `json:"monitorAudience,omitempty"`
+	Appearance      *string  `json:"appearance,omitempty"`
+	Follows         []string `json:"follows,omitempty"`
 }
 
 type CurrentBulkRun struct {
@@ -5182,6 +5186,14 @@ type NfcKeysetsRotateResponseVersionsItem struct {
 }
 
 type NfcKeysetsRotateResult = NfcKeysetsRotateResponse
+
+type NfcReaderSettings struct {
+	Use        bool   `json:"use"`
+	Model      string `json:"model"`
+	Connection string `json:"connection"`
+}
+
+type NfcReaderStatus = map[string]any
 
 type NfcTagTypesArchiveBody = NfcTagTypesArchiveParams
 
@@ -13256,12 +13268,14 @@ type ScanSetupAnswer2SessionsItemDevicesItem struct {
 }
 
 type ScanSetupAnswer2SessionsItemDevicesItemOverrides struct {
-	Flow      *string  `json:"flow,omitempty"`
-	Reader    *string  `json:"reader,omitempty"`
-	Direction *string  `json:"direction,omitempty"`
-	Lookup    *bool    `json:"lookup,omitempty"`
-	ShowPhoto *bool    `json:"showPhoto,omitempty"`
-	Follows   []string `json:"follows,omitempty"`
+	Flow            *string  `json:"flow,omitempty"`
+	Reader          *string  `json:"reader,omitempty"`
+	Direction       *string  `json:"direction,omitempty"`
+	Lookup          *bool    `json:"lookup,omitempty"`
+	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
+	MonitorAudience *string  `json:"monitorAudience,omitempty"`
+	Appearance      *string  `json:"appearance,omitempty"`
+	Follows         []string `json:"follows,omitempty"`
 }
 
 type ScanSetupAnswer2SessionsItemSettings struct {
@@ -13283,6 +13297,8 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 	HardLimit          *bool                                         `json:"hardLimit,omitempty"`
 	Approvals          *string                                       `json:"approvals,omitempty"`
 	Tags               *ScanSetupAnswer2SessionsItemSettingsTags     `json:"tags,omitempty"`
+	Appearance         *string                                       `json:"appearance,omitempty"`
+	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
 	Customer           *ScanSetupAnswer2SessionsItemSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -13386,6 +13402,8 @@ type ScanSetupsCreateParamsSettings struct {
 	HardLimit          *bool                                  `json:"hardLimit,omitempty"`
 	Approvals          *string                                `json:"approvals,omitempty"`
 	Tags               *ScanSetupsCreateParamsSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                                `json:"appearance,omitempty"`
+	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsCheckIn struct {
@@ -13609,6 +13627,8 @@ type ScanSetupsUpdateParamsSettings struct {
 	HardLimit          *bool                                  `json:"hardLimit,omitempty"`
 	Approvals          *string                                `json:"approvals,omitempty"`
 	Tags               *ScanSetupsUpdateParamsSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                                `json:"appearance,omitempty"`
+	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsCheckIn struct {
@@ -14157,6 +14177,8 @@ type ScannerSettings struct {
 	HardLimit          *bool                   `json:"hardLimit,omitempty"`
 	Approvals          *string                 `json:"approvals,omitempty"`
 	Tags               *ScannerSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                 `json:"appearance,omitempty"`
+	MonitorAudience    *string                 `json:"monitorAudience,omitempty"`
 }
 
 type ScannerSettingsCheckIn struct {
@@ -14215,6 +14237,8 @@ type ScannersCreateParamsSettings struct {
 	HardLimit          *bool                                `json:"hardLimit,omitempty"`
 	Approvals          *string                              `json:"approvals,omitempty"`
 	Tags               *ScannersCreateParamsSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                              `json:"appearance,omitempty"`
+	MonitorAudience    *string                              `json:"monitorAudience,omitempty"`
 }
 
 type ScannersCreateParamsSettingsCheckIn struct {
@@ -14323,6 +14347,8 @@ type ScannersUpdateParamsSettings struct {
 	HardLimit          *bool                                `json:"hardLimit,omitempty"`
 	Approvals          *string                              `json:"approvals,omitempty"`
 	Tags               *ScannersUpdateParamsSettingsTags    `json:"tags,omitempty"`
+	Appearance         *string                              `json:"appearance,omitempty"`
+	MonitorAudience    *string                              `json:"monitorAudience,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsCheckIn struct {
@@ -14360,6 +14386,8 @@ type ScanningDevice struct {
 	Overrides        ScanningDeviceOverrides `json:"overrides"`
 	Settings         ScannerSettings         `json:"settings"`
 	Capabilities     ScanDeviceCapabilities  `json:"capabilities"`
+	NFCReader        *NfcReaderSettings      `json:"nfcReader,omitempty"`
+	NFCReaderStatus  NfcReaderStatus         `json:"nfcReaderStatus,omitempty"`
 	ReportedAt       *int64                  `json:"reportedAt"`
 	Paired           bool                    `json:"paired"`
 	Online           bool                    `json:"online"`
@@ -14372,12 +14400,14 @@ type ScanningDevice struct {
 }
 
 type ScanningDeviceOverrides struct {
-	Flow      *string  `json:"flow,omitempty"`
-	Reader    *string  `json:"reader,omitempty"`
-	Direction *string  `json:"direction,omitempty"`
-	Lookup    *bool    `json:"lookup,omitempty"`
-	ShowPhoto *bool    `json:"showPhoto,omitempty"`
-	Follows   []string `json:"follows,omitempty"`
+	Flow            *string  `json:"flow,omitempty"`
+	Reader          *string  `json:"reader,omitempty"`
+	Direction       *string  `json:"direction,omitempty"`
+	Lookup          *bool    `json:"lookup,omitempty"`
+	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
+	MonitorAudience *string  `json:"monitorAudience,omitempty"`
+	Appearance      *string  `json:"appearance,omitempty"`
+	Follows         []string `json:"follows,omitempty"`
 }
 
 type ScanningSession struct {
@@ -14488,6 +14518,8 @@ type ScanningSessionDetailSettings struct {
 	HardLimit          *bool                                  `json:"hardLimit,omitempty"`
 	Approvals          *string                                `json:"approvals,omitempty"`
 	Tags               *ScanningSessionDetailSettingsTags     `json:"tags,omitempty"`
+	Appearance         *string                                `json:"appearance,omitempty"`
+	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
 	Customer           *ScanningSessionDetailSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -14543,6 +14575,8 @@ type ScanningSessionSettings struct {
 	HardLimit          *bool                            `json:"hardLimit,omitempty"`
 	Approvals          *string                          `json:"approvals,omitempty"`
 	Tags               *ScanningSessionSettingsTags     `json:"tags,omitempty"`
+	Appearance         *string                          `json:"appearance,omitempty"`
+	MonitorAudience    *string                          `json:"monitorAudience,omitempty"`
 	Customer           *ScanningSessionSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -14621,6 +14655,8 @@ type ScanningSessionsCreateParamsSettings struct {
 	HardLimit          *bool                                         `json:"hardLimit,omitempty"`
 	Approvals          *string                                       `json:"approvals,omitempty"`
 	Tags               *ScanningSessionsCreateParamsSettingsTags     `json:"tags,omitempty"`
+	Appearance         *string                                       `json:"appearance,omitempty"`
+	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
 	Customer           *ScanningSessionsCreateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -14665,12 +14701,14 @@ type ScanningSessionsDevicesCreateParams struct {
 }
 
 type ScanningSessionsDevicesCreateParamsOverrides struct {
-	Flow      *string  `json:"flow,omitempty"`
-	Reader    *string  `json:"reader,omitempty"`
-	Direction *string  `json:"direction,omitempty"`
-	Lookup    *bool    `json:"lookup,omitempty"`
-	ShowPhoto *bool    `json:"showPhoto,omitempty"`
-	Follows   []string `json:"follows,omitempty"`
+	Flow            *string  `json:"flow,omitempty"`
+	Reader          *string  `json:"reader,omitempty"`
+	Direction       *string  `json:"direction,omitempty"`
+	Lookup          *bool    `json:"lookup,omitempty"`
+	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
+	MonitorAudience *string  `json:"monitorAudience,omitempty"`
+	Appearance      *string  `json:"appearance,omitempty"`
+	Follows         []string `json:"follows,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateResult = CreatedScanningDevice
@@ -14690,12 +14728,14 @@ type ScanningSessionsDevicesUpdateParams struct {
 }
 
 type ScanningSessionsDevicesUpdateParamsOverrides struct {
-	Flow      *string  `json:"flow,omitempty"`
-	Reader    *string  `json:"reader,omitempty"`
-	Direction *string  `json:"direction,omitempty"`
-	Lookup    *bool    `json:"lookup,omitempty"`
-	ShowPhoto *bool    `json:"showPhoto,omitempty"`
-	Follows   []string `json:"follows,omitempty"`
+	Flow            *string  `json:"flow,omitempty"`
+	Reader          *string  `json:"reader,omitempty"`
+	Direction       *string  `json:"direction,omitempty"`
+	Lookup          *bool    `json:"lookup,omitempty"`
+	ShowPhoto       *bool    `json:"showPhoto,omitempty"`
+	MonitorAudience *string  `json:"monitorAudience,omitempty"`
+	Appearance      *string  `json:"appearance,omitempty"`
+	Follows         []string `json:"follows,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateResult = ScanningDevice
@@ -14803,6 +14843,8 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 	HardLimit          *bool                                             `json:"hardLimit,omitempty"`
 	Approvals          *string                                           `json:"approvals,omitempty"`
 	Tags               *ScanningSessionsSetupParamsDoorsItemMoreTags     `json:"tags,omitempty"`
+	Appearance         *string                                           `json:"appearance,omitempty"`
+	MonitorAudience    *string                                           `json:"monitorAudience,omitempty"`
 	Customer           *ScanningSessionsSetupParamsDoorsItemMoreCustomer `json:"customer,omitempty"`
 }
 
@@ -14933,6 +14975,8 @@ type ScanningSessionsUpdateParamsSettings struct {
 	HardLimit          *bool                                         `json:"hardLimit,omitempty"`
 	Approvals          *string                                       `json:"approvals,omitempty"`
 	Tags               *ScanningSessionsUpdateParamsSettingsTags     `json:"tags,omitempty"`
+	Appearance         *string                                       `json:"appearance,omitempty"`
+	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
 	Customer           *ScanningSessionsUpdateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
