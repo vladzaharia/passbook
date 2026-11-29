@@ -2602,12 +2602,92 @@
     "note": "The members.developers limit caps developers and pending developer invitations per organization."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"messages.rules\" added",
+    "note": "New entitlement messages.rules: active automatic messages per org and mode."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"messages.scheduled\" added",
+    "note": "New entitlement messages.scheduled: scheduled broadcasts need it in Live."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.lending\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.tags\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.wallet\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.beacons\" added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.changesPerDay\" added",
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.locations\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.desk\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.staff\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.zones\" added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.usage: field added",
@@ -2657,6 +2737,86 @@
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"members.developers\" added",
     "note": "The plan lists a members.developers limit: how many developers an org can invite."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"messages.rules\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"messages.rules\" added",
+    "note": "New entitlement messages.rules: active automatic messages per org and mode."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"messages.scheduled\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"messages.scheduled\" added",
+    "note": "New entitlement messages.scheduled: scheduled broadcasts need it in Live."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.lending\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"nfc.lending\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.tags\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"nfc.tags\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.wallet\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"nfc.wallet\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.beacons\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"passes.beacons\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.locations\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"passes.locations\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.desk\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.desk\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.staff\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.staff\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.zones\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.zones\" added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
@@ -3156,12 +3316,92 @@
     "note": "The members.developers limit caps developers and pending developer invitations per organization."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"messages.rules\" added",
+    "note": "New entitlement messages.rules: active automatic messages per org and mode."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"messages.scheduled\" added",
+    "note": "New entitlement messages.scheduled: scheduled broadcasts need it in Live."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.lending\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.tags\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.wallet\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.beacons\" added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.changesPerDay\" added",
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.locations\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.desk\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.staff\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.zones\" added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/personal-org-labels new operation",
@@ -10572,6 +10812,14 @@
     "note": "A 15-minute Test-only token for one org, bound to your session: your sandbox key, or you on x-workbench: test operations. Live: 403 WORKBENCH_TEST_ONLY."
   },
   {
+    "key": "POST,PUT /api/v1/message-rules FEATURE_LIMIT_REACHED",
+    "class": "notable",
+    "operationId": "",
+    "op": "POST /api/v1/message-rules, PUT /api/v1/message-rules/{id}",
+    "change": "409 RULE_LIMIT: replaced by 403 FEATURE_LIMIT_REACHED",
+    "note": "An active rule over the plan cap now answers 403 FEATURE_LIMIT_REACHED with limit and used, not 409 RULE_LIMIT."
+  },
+  {
     "key": "PUT /api/v1/brand/web-logo 200.kind: field added",
     "class": "additive",
     "operationId": "brand.putBrandWebLogo",
@@ -10781,12 +11029,92 @@
     "note": "The members.developers limit caps developers and pending developer invitations per organization."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"messages.rules\" added",
+    "note": "New entitlement messages.rules: active automatic messages per org and mode."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"messages.scheduled\" added",
+    "note": "New entitlement messages.scheduled: scheduled broadcasts need it in Live."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.lending\" added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.tags\" added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"nfc.wallet\" added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.beacons\" added",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.changesPerDay\" added",
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.locations\" added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.desk\" added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.staff\" added",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.zones\" added",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/platform/settings new operation",

@@ -99,6 +99,8 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
     rows: [
       { key: 'email.perDay', label: 'Emails per day', kind: 'limit' },
       { key: 'messages.perDay', label: 'Broadcasts per day', kind: 'limit' },
+      { key: 'messages.scheduled', label: 'Scheduled messages', kind: 'flag' },
+      { key: 'messages.rules', label: 'Automatic messages', kind: 'limit' },
       { key: 'passes.changesPerDay', label: 'Change runs per day', kind: 'limit' },
       { key: 'join.perDay', label: 'Join passes per day', kind: 'limit' },
     ],

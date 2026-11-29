@@ -240,13 +240,11 @@ export function DeviceSheet({
                   <DeviceOverrides value={overrides} onChange={setOverrides} session={session} />
                 </section>
               ) : (
-                <>
-                  <DeviceFollows
-                    value={overrides}
-                    onChange={setOverrides}
-                    scanners={followable(session.devices)}
-                  />
-                </>
+                <DeviceFollows
+                  value={overrides}
+                  onChange={setOverrides}
+                  scanners={followable(session.devices)}
+                />
               )}
             </fieldset>
           </Form>
