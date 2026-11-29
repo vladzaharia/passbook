@@ -10196,6 +10196,14 @@
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
   },
   {
+    "key": "POST /api/v1/templates/{id}/ops new operation",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdOps",
+    "op": "POST /api/v1/templates/{id}/ops",
+    "change": "new operation",
+    "note": "Apply designer ops to a template server-side; dryRun=true validates and builds without saving, a stale baseVersion answers 409 TEMPLATE_BASE_STALE."
+  },
+  {
     "key": "POST /api/v1/templates/{id}/preview 200.warnings[].fix: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdPreview",

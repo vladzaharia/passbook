@@ -13394,6 +13394,45 @@ export type TemplateSummary = {
   updatedAt: number;
 };
 
+export type TemplatesApplyOpsParams = {
+  baseVersion: string;
+  ops: Array<Record<string, unknown>>;
+};
+
+export type TemplatesApplyOpsResponse = {
+  saved: boolean;
+  version: string | null;
+  created: boolean;
+  displayOnly: boolean;
+  behindTip?: boolean;
+  report: {
+    ok: boolean;
+    issues: Array<{
+      severity: "error" | "warning" | "info";
+      code: string;
+      message: string;
+      path?: string;
+      params?: Record<string, string>;
+      fix?: {
+        action: "upload_logo" | "upload_icon";
+      };
+    }>;
+  };
+  assets: Array<{
+    name: string;
+    slot: string;
+    scale: 1 | 2 | 3;
+    locale?: string;
+    size: number;
+    sha1: string;
+    crc32: number;
+    width?: number;
+    height?: number;
+  }>;
+  passJson: Record<string, unknown> | null;
+  template: (TemplateDetail) & (Record<string, unknown> | null);
+};
+
 export type TemplatesCandidatesApproveParams = {
   orgId: string;
   mode: "live" | "test";

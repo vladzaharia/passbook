@@ -41,6 +41,7 @@ import {
   registerUploadList,
   registerVersions,
 } from './routes-more.ts';
+import { registerTemplateOps } from './routes-ops.ts';
 import { registerTemplateReleases } from './routes-releases.ts';
 import { registerTemplateReview } from './routes-reviews.ts';
 import { registerTemplateSample } from './routes-sample.ts';
@@ -293,6 +294,7 @@ registerVersionReads(templatesRoutes);
 registerTemplateChannelRoutes(templatesRoutes);
 
 registerVersions(templatesRoutes);
+registerTemplateOps(templatesRoutes);
 registerStampsImpact(templatesRoutes);
 registerBlueprints(templatesRoutes);
 registerTemplateScanSetup(templatesRoutes);

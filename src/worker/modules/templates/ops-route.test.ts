@@ -1,0 +1,193 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { applyOp } from '../../../shared/designer-ops/apply.ts';
+import { OpSchema } from '../../../shared/designer-ops/schema.ts';
+import { docOfVersion, versionBody } from '../../../shared/designer-ops/version-doc.ts';
+import { first } from '../../platform/db.ts';
+import { type BlueprintKit, blueprintKit } from './blueprint-test-fixtures.ts';
+import { generatedSource } from './sync.ts';
+
+interface Created {
+  id: string;
+  /** The newest version: a fresh copy has no active one. */
+  activeVersion: string;
+}
+interface Detail {
+  passJson: Record<string, unknown>;
+  manifest: Record<string, unknown>;
+  assets: { name: string; slot: string; scale: 1 | 2 | 3; size: number; sha1: string }[];
+}
+
+let kit: BlueprintKit;
+let seq = 0;
+
+async function use(blueprint: string, name: string): Promise<Created> {
+  const res = await kit.post(`/${blueprint}/use`, { orgId: kit.org.id, name });
+  expect(res.status).toBe(201);
+  const body = (await res.json()) as { id: string; versions: { version: string }[] };
+  return { id: body.id, activeVersion: body.versions[0]?.version ?? '' };
+}
+const ops = (id: string, body: unknown, query = '', headers = kit.admin) =>
+  kit.post(`/${id}/ops${query}`, body, headers);
+const versionCount = async (id: string) =>
+  (
+    await first<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM template_versions WHERE template_id = ?',
+      [id],
+    )
+  )?.n;
+const detailOf = async (id: string, version: string) =>
+  (await (await kit.call(`/${id}/versions/${version}`)).json()) as Detail;
+
+const script = (name: string) => [
+  { op: 'meta', name, description: 'Edited with ops.' },
+  { op: 'display', part: 'subtitle', expr: 'Parity check' },
+];
+const STORE = 'baked:starter-store-card';
+
+beforeAll(async () => {
+  kit = await blueprintKit();
+});
+
+describe('POST /templates/{id}/ops', () => {
+  it('dryRun saves nothing and returns the report', async () => {
+    const t = await use(STORE, 'Dry Card');
+    const before = await versionCount(t.id);
+    const res = await ops(
+      t.id,
+      { baseVersion: t.activeVersion, ops: script('Dry Card') },
+      '?dryRun=true',
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      saved: boolean;
+      report: { ok: boolean };
+      passJson: unknown;
+    };
+    expect(body.saved).toBe(false);
+    expect(body.report.ok).toBe(true);
+    expect(body.passJson).not.toBeNull();
+    expect(await versionCount(t.id)).toBe(before);
+  });
+
+  it('saves a new version without dryRun', async () => {
+    const t = await use(STORE, 'Saved Card');
+    const before = (await versionCount(t.id)) ?? 0;
+    const res = await ops(t.id, { baseVersion: t.activeVersion, ops: script('Saved Card') });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { saved: boolean; version: string };
+    expect(body.saved).toBe(true);
+    expect(await versionCount(t.id)).toBe(before + 1);
+  });
+
+  it('refuses a base that is no longer the newest with 409', async () => {
+    const t = await use(STORE, 'Stale Card');
+    kit.clock.advance(1000);
+    const saved = await ops(t.id, { baseVersion: t.activeVersion, ops: script('Stale Card') });
+    expect(saved.status).toBe(200);
+    await expectProblem(
+      await ops(t.id, { baseVersion: t.activeVersion, ops: script('Stale Card 2') }),
+      409,
+      'TEMPLATE_BASE_STALE',
+    );
+  });
+
+  it('names the index of an invalid op and of an unknown image', async () => {
+    const t = await use(STORE, 'Bad Card');
+    const bad = await ops(
+      t.id,
+      { baseVersion: t.activeVersion, ops: [...script('Bad Card'), { op: 'nope' }] },
+      '?dryRun=true',
+    );
+    expect(bad.status).toBe(422);
+    expect(JSON.stringify(await bad.json())).toContain('ops.2');
+    const image = await ops(
+      t.id,
+      {
+        baseVersion: t.activeVersion,
+        ops: [{ op: 'image', slot: 'logo', asset: { name: 'missing.png' } }],
+      },
+      '?dryRun=true',
+    );
+    expect(image.status).toBe(422);
+    expect(JSON.stringify(await image.json())).toContain('ops.0.asset');
+  });
+
+  it('resolves an image name to the template’s own file', async () => {
+    const t = await use('baked:starter-stamp-card', 'Image Card');
+    const detail = await detailOf(t.id, t.activeVersion);
+    const png = detail.assets.find((a) => a.name.endsWith('.png') && !a.name.includes('/'));
+    expect(png).toBeDefined();
+    const res = await ops(
+      t.id,
+      {
+        baseVersion: t.activeVersion,
+        ops: [{ op: 'image', slot: png?.slot, asset: { name: png?.name } }],
+      },
+      '?dryRun=true',
+    );
+    expect(res.status).toBe(200);
+  });
+
+  it('is invisible across tenants', async () => {
+    const t = await use(STORE, 'Mine');
+    const foreign = await kit.member(kit.other.id, ['org_admin']);
+    await expectProblem(
+      await ops(t.id, { baseVersion: t.activeVersion, ops: script('Mine') }, '', foreign.headers),
+      404,
+      'TEMPLATE_NOT_FOUND',
+    );
+  });
+
+  it('needs templates:author', async () => {
+    const t = await use(STORE, 'Roles');
+    const reader = await kit.member(kit.org.id, ['read_only']);
+    await expectProblem(
+      await ops(t.id, { baseVersion: t.activeVersion, ops: script('Roles') }, '', reader.headers),
+      403,
+      'FORBIDDEN',
+    );
+  });
+});
+
+describe('parity with the designer save', () => {
+  const blueprints = generatedSource.templates.filter((t) => t.blueprint).map((t) => t.id);
+
+  it('covers every blueprint', () => {
+    expect(blueprints).toHaveLength(23);
+  });
+
+  it.each(blueprints)('%s: ops route equals the designer save', async (blueprint) => {
+    const name = `Parity ${++seq}`;
+    const viaOps = await use(blueprint, name);
+    const viaDesigner = await use(blueprint, `${name} copy`);
+    const input = script(name);
+
+    const res = await ops(viaOps.id, { baseVersion: viaOps.activeVersion, ops: input });
+    expect(res.status).toBe(200);
+    const saved = (await res.json()) as { saved: boolean; version: string };
+    expect(saved.saved).toBe(true);
+
+    let doc = docOfVersion(await detailOf(viaDesigner.id, viaDesigner.activeVersion));
+    for (const op of input) doc = applyOp(doc, OpSchema.parse(op));
+    const direct = await kit.post(
+      `/${viaDesigner.id}/versions`,
+      versionBody(doc, { dryRun: false }),
+    );
+    expect(direct.status).toBe(200);
+    const web = (await direct.json()) as { saved: boolean; version: string };
+    expect(web.saved).toBe(true);
+
+    expect(saved.version).toBe(web.version);
+    const [a, b] = await Promise.all([
+      detailOf(viaOps.id, saved.version),
+      detailOf(viaDesigner.id, web.version),
+    ]);
+    expect(a.passJson).toEqual(b.passJson);
+    expect(a.manifest).toEqual(b.manifest);
+    expect(a.assets.map((x) => `${x.name}|${x.sha1}`)).toEqual(
+      b.assets.map((x) => `${x.name}|${x.sha1}`),
+    );
+  });
+});
