@@ -72,7 +72,12 @@ const sameClaimer = (row: HelpRow, who: Responder) =>
 
 async function ringAll(ctx: ServiceContext, actor: ScanActor, row: HelpRow, state: string) {
   await ringHelp(ctx, actor, { scannerId: row.requester_scanner_id }, { id: row.id, state });
-  await ringHelp(ctx, actor, {}, { id: row.id, expiresAt: row.expires_at, level: row.level });
+  await ringHelp(
+    ctx,
+    actor,
+    { sessionId: row.session_id },
+    { id: row.id, expiresAt: row.expires_at, level: row.level },
+  );
 }
 
 /** Take an open request; the version must match, so two takers cannot both win. */

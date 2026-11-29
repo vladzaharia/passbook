@@ -55,7 +55,8 @@ export async function sweepHelp(ctx: ServiceContext): Promise<void> {
     if (row.level === 'normal') {
       const at = { ...to, id: row.id, from: ['open'] as const, version: row.version, now };
       if (await transitionHelp(ctx.env.DB, at, { level: 'escalated' }))
-        await ringHelp(ctx, to, {}, help);
-    } else if (age >= second && age < second + 60_000) await ringHelp(ctx, to, {}, help);
+        await ringHelp(ctx, to, { sessionId: row.session_id }, help);
+    } else if (age >= second && age < second + 60_000)
+      await ringHelp(ctx, to, { sessionId: row.session_id }, help);
   }
 }

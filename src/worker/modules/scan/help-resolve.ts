@@ -162,7 +162,12 @@ export async function resolveHelp(
   if (!after) throw stale();
   ctx.log.info(`scan.help.${state}`, { orgId: row.org_id, code: row.topic });
   await ringHelp(ctx, actor, { scannerId: row.requester_scanner_id }, { id, state });
-  await ringHelp(ctx, actor, {}, { id, expiresAt: after.expires_at, level: after.level });
+  await ringHelp(
+    ctx,
+    actor,
+    { sessionId: row.session_id },
+    { id, expiresAt: after.expires_at, level: after.level },
+  );
   return helpOf(after);
 }
 
@@ -193,6 +198,11 @@ export async function cancelHelp(
   const after = await helpById(ctx.env.DB, row.org_id, row.mode, id);
   if (!after) throw stale();
   ctx.log.info('scan.help.cancelled', { orgId: row.org_id, code: row.topic });
-  await ringHelp(ctx, actor, {}, { id, expiresAt: after.expires_at, level: after.level });
+  await ringHelp(
+    ctx,
+    actor,
+    { sessionId: row.session_id },
+    { id, expiresAt: after.expires_at, level: after.level },
+  );
   return helpOf(after);
 }
