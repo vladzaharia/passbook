@@ -49,7 +49,7 @@ export async function buildDraft(
   const files = await withBytes(ctx, row.id, v.version, doc.assets, draft.ops);
   const next = applyAll(doc, parseOps(draft.ops, [...files, ...(draft.assets ?? [])]));
   const style = styleOf(next.passJson, next.target);
-  if (style !== styleOf(doc.passJson, doc.target))
+  if (blueprint || style !== styleOf(doc.passJson, doc.target))
     await requireEntitled(ctx, scope.orgId, 'templates.stylesBlocked', style);
   const name = typeof next.manifest.name === 'string' ? next.manifest.name : row.name;
   return { doc: next, sourceId: row.id, baseVersion: v.version, blueprint, name };

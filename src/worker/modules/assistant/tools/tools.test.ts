@@ -90,6 +90,25 @@ describe('check_draft', () => {
     );
   });
 
+  it('refuses a blueprint whose own style the plan blocks', async () => {
+    const all = '["generic","storeCard","coupon","eventTicket","boardingPass"]';
+    await run(
+      t.kit.env.DB,
+      'INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, ?, ?, ?)',
+      [t.kit.org.id, 'templates.stylesBlocked', all, t.kit.clock.now()],
+    );
+    const s = await t.start();
+    const r = await s.use('check_draft', { base: { blueprintId: STORE }, ops: [] });
+    await run(
+      t.kit.env.DB,
+      "DELETE FROM org_entitlement_overrides WHERE key = 'templates.stylesBlocked'",
+      [],
+    );
+    expect(r.isError).toBe(true);
+    expect(r.content).toContain('FEATURE_NOT_INCLUDED');
+    expect(await t.draftOf(s.scope)).toBeNull();
+  });
+
   it("cannot reach another org's template as a base", async () => {
     const made = await t.kit.post(`/${STORE}/use`, { orgId: t.kit.org.id, name: 'Theirs' });
     const body = (await made.json()) as { id: string; versions: { version: string }[] };
