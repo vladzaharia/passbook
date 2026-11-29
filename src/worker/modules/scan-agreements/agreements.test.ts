@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { makeOrg, makeUser } from '../../../../test/helpers/index.ts';
+import { makeApiKey, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import type { Agreement, AgreementVersion } from '../../../shared/contracts/scan-agreements.ts';
+import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { createAuthStores } from '../../stores.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { grantScanMembership } from '../scan/test-kit.ts';
 
@@ -323,5 +325,29 @@ describe('agreements: tenants and modes', () => {
     expect(
       (await fixture.call('PATCH', `/scan-agreements/${a.id}`, { title: 'x' }, headers)).status,
     ).toBe(403);
+  });
+
+  it('a stored API key needs scan-setup:read to read and scanning:write to write', async () => {
+    const { kit } = fixture;
+    const a = await create();
+    const asKey = async (scopes: string[], method: string, body?: unknown) => {
+      const { headers } = await makeApiKey(kit.fx, { orgId, scopes });
+      const app = createApp({ stores: (e) => createAuthStores(e, kit.clock), clock: kit.clock });
+      return app.request(
+        `https://wallet.test/api/v1/scan-agreements/${a.id}`,
+        {
+          method,
+          headers: { ...headers, ...(body ? { 'content-type': 'application/json' } : {}) },
+          body: body ? JSON.stringify(body) : null,
+        },
+        kit.env,
+      );
+    };
+    expect((await asKey(['scan-setup:read'], 'GET')).status).toBe(200);
+    expect((await asKey(['scans:read'], 'GET')).status).toBe(403);
+    expect((await asKey(['scan-setup:read'], 'PATCH', { title: 'x' })).status).toBe(403);
+    expect(
+      (await asKey(['scan-setup:read', 'scanning:write'], 'PATCH', { title: 'y' })).status,
+    ).toBe(200);
   });
 });

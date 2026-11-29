@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { runOrgPurge } from '../../workflows/org-purge.ts';
-import { closeOrg } from '../org-lifecycle/service.ts';
 import { fakeStep, populateOrg } from '../org-lifecycle/lifecycle-test-fixtures.ts';
+import { closeOrg } from '../org-lifecycle/service.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 
 const DAY = 86_400_000;
