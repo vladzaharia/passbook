@@ -56,28 +56,3 @@ export async function countTemplates(db: D1Database, orgId: string): Promise<num
   );
   return row?.n ?? 0;
 }
-
-/**
- * The template a replayed apply already made for this run: a live template of the org from the same
- * blueprint and name, made by the same person since the run started. A crash between the template write
- * and the progress write leaves exactly this row, and the org's unique slug allows only one.
- */
-export async function findRunTemplate(
-  db: D1Database,
-  orgId: string,
-  runId: string,
-  blueprintId: string,
-  name: string,
-  userId: string | null,
-): Promise<string | null> {
-  const row = await first<{ id: string }>(
-    db,
-    `SELECT t.id FROM templates t
-     WHERE t.org_id = ? AND t.source_blueprint = ? AND t.name = ? AND t.status <> 'deleted'
-       ${userId ? 'AND t.created_by = ?' : ''}
-       AND t.created_at >= (SELECT r.started_at FROM ai_runs r WHERE r.org_id = ? AND r.id = ?)
-     ORDER BY t.created_at LIMIT 1`,
-    [orgId, blueprintId, name, ...(userId ? [userId] : []), orgId, runId],
-  );
-  return row?.id ?? null;
-}

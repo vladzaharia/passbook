@@ -38,7 +38,7 @@
       ]
     },
     {
-      "code": "AI_APPLY_FAILED",
+      "code": "AI_APPLY_PENDING",
       "statuses": [
         409
       ],
@@ -74,9 +74,27 @@
       ]
     },
     {
-      "code": "AI_NO_DRAFT",
+      "code": "AI_KEY_RUN_UNSUPPORTED",
       "statuses": [
-        409
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_PRINCIPAL_REVOKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_PRINCIPAL_UNSUPPORTED",
+      "statuses": [
+        403
       ],
       "modules": [
         "assistant"
@@ -7021,6 +7039,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -7076,6 +7095,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },

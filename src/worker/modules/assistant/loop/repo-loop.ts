@@ -142,7 +142,6 @@ export async function listTurns(db: D1Database, orgId: string, runId: string): P
   }));
 }
 
-/** The roles of a membership, for the auth the tools run as. Null when the membership is gone. */
 export async function orgName(db: D1Database, orgId: string): Promise<string | null> {
   const row = await first<{ name: string }>(db, 'SELECT name FROM orgs WHERE id = ?', [orgId]);
   return row?.name ?? null;
