@@ -16,8 +16,14 @@ export interface ModelClientOptions {
   /** Injected so tests do not wait. */
   sleep?: (ms: number) => Promise<void>;
   log?: Pick<Logger, 'warn'>;
-  /** Called after every attempt, success or failure, so the caller can record each one it paid for. */
-  onAttempt?: (attempt: { n: number; status: number | null; message: Message | null }) => void;
+  /** Awaited before every attempt, so the caller can record the call before it is made. */
+  beforeAttempt?: (n: number) => void | Promise<void>;
+  /** Awaited after every attempt, success or failure, so the caller can record each one it paid for. */
+  onAttempt?: (attempt: {
+    n: number;
+    status: number | null;
+    message: Message | null;
+  }) => void | Promise<void>;
 }
 
 const defaultSleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -44,12 +50,12 @@ export function createModelClient(
   return {
     async create(params) {
       for (let attempt = 0; ; attempt++) {
+        await options.beforeAttempt?.(attempt + 1);
+        let message: Message;
         try {
-          const message = await sdk.beta.messages.create(params);
-          options.onAttempt?.({ n: attempt + 1, status: 200, message });
-          return message;
+          message = await sdk.beta.messages.create(params);
         } catch (error) {
-          options.onAttempt?.({
+          await options.onAttempt?.({
             n: attempt + 1,
             status: error instanceof APIError ? (error.status ?? null) : null,
             message: null,
@@ -62,7 +68,10 @@ export function createModelClient(
             attempt: attempt + 1,
           });
           await sleep(delay);
+          continue;
         }
+        await options.onAttempt?.({ n: attempt + 1, status: 200, message });
+        return message;
       }
     },
   };
