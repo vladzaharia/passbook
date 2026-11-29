@@ -5,7 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { adminGrant } from './repo-admin-grant.ts';
-import { getStaffBase, type ScanStaffRow, type StaffBase } from './repo-staff.ts';
+import { getStaffBase, type ScanStaffRow, type StaffBase, staffSlot } from './repo-staff.ts';
 import { listStaffAccounts } from './repo-staff-accounts.ts';
 import {
   decodeStaffCursor,
@@ -86,7 +86,7 @@ export async function createStaffByKey(
     actorId,
     key,
     input.orgId,
-    [],
+    [staffSlot()],
     STAFF_CODES,
     plan.id,
   );

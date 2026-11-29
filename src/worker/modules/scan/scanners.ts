@@ -5,6 +5,7 @@ import {
   ScannerSettingsSchema,
   type UpdateScannerSchema,
 } from '../../../shared/contracts/index.ts';
+import { entitled } from '../../platform/entitlements.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
@@ -36,6 +37,10 @@ import { nameTaken } from './scanner-name.ts';
 import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 import { addEnrollment } from './scanning-enrollment.ts';
+
+/** Desk actions are a mode-scoped feature: free in Test (the grant is `org_mode`), the plan's in Live. */
+const deskChecks = (on: boolean) =>
+  on ? [entitled('scanning.desk', undefined, { testWaived: true })] : [];
 
 /** A scanner edit that lost a race answers 409 and the console refetches (no unpairing). */
 export const SCANNER_CODES = { config: 'SCANNER_CHANGED', lineage: 'SCANNER_CHANGED' } as const;
@@ -77,6 +82,7 @@ export async function createScanner(
     input.orgId,
     [
       scannerSlot(),
+      ...deskChecks(settings.deskActions === true),
       ...eventsOpen([accepts.eventId, settings.checkIn?.eventId]),
       ...templatesUsable(accepts.templateIds),
     ],
@@ -197,6 +203,11 @@ export async function updateScanner(
     row.orgId,
     [
       scannerEpoch(id, row.configEpoch),
+      // Only turning it on is gated: a desk scanner already paired keeps its settings after a downgrade.
+      ...deskChecks(
+        input.settings?.deskActions === true &&
+          requireScannerSettings(row.settings).deskActions !== true,
+      ),
       ...(parent ? [sessionEpoch(parent.id, parent.config_epoch)] : []),
       ...eventsOpen([accepts?.eventId, input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], row.templateIds),

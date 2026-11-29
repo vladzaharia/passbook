@@ -14,7 +14,7 @@ import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
-import { getStaff, getStaffBase, type ScanStaffRow } from './repo-staff.ts';
+import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
 import {
   decodeStaffCursor,
   encodeStaffCursor,
@@ -159,7 +159,7 @@ export async function createStaff(
     authority.userId,
     authority,
     input.orgId,
-    [],
+    [staffSlot()],
     STAFF_CODES,
     plan.id,
   );

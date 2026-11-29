@@ -1,0 +1,27 @@
+-- Scanning console limits (E5): staff accounts, zones and the desk console, per the plan Appendix A.
+-- scanning.devices already has its rows (0248). Literal rows, one per preset and key.
+INSERT INTO entitlement_presets (preset, key, value) VALUES
+  ('trial', 'scanning.staff', '1'),
+  ('trial', 'scanning.zones', '1'),
+  ('trial', 'scanning.desk', '0'),
+  ('starter', 'scanning.staff', '10'),
+  ('starter', 'scanning.zones', '3'),
+  ('starter', 'scanning.desk', '0'),
+  ('standard', 'scanning.staff', '30'),
+  ('standard', 'scanning.zones', '5'),
+  ('standard', 'scanning.desk', '1'),
+  ('business', 'scanning.staff', '500'),
+  ('business', 'scanning.zones', '25'),
+  ('business', 'scanning.desk', '1'),
+  ('premium', 'scanning.staff', '2000'),
+  ('premium', 'scanning.zones', '100'),
+  ('premium', 'scanning.desk', '1'),
+  ('enterprise', 'scanning.staff', 'null'),
+  ('enterprise', 'scanning.zones', 'null'),
+  ('enterprise', 'scanning.desk', '1'),
+  ('legacy', 'scanning.staff', 'null'),
+  ('legacy', 'scanning.zones', 'null'),
+  ('legacy', 'scanning.desk', '1'),
+  ('developer', 'scanning.staff', '0'),
+  ('developer', 'scanning.zones', '0'),
+  ('developer', 'scanning.desk', '0');
