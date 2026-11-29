@@ -22,6 +22,12 @@ beforeAll(async () => {
     "INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'scanning.devices', '1', 1)",
     [sandboxId],
   );
+  // The developer preset has no zones (a count is never waived in Test); give the sandbox one.
+  await run(
+    f.kit.env.DB,
+    "INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'scanning.zones', '1', 1)",
+    [sandboxId],
+  );
 });
 
 type Mode = 'live' | 'test';

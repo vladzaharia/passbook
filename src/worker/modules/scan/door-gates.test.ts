@@ -82,9 +82,15 @@ describe('scanning.display', () => {
 
 describe('Go live re-checks every waived key', () => {
   const ctx = () => createServiceContext(env, { clock });
-  const cases: { key: string; role: string; settings: Record<string, unknown>; want?: string }[] = [
+  const cases: {
+    key: string;
+    role: string;
+    settings: Record<string, unknown>;
+    want?: string;
+    surface?: string;
+  }[] = [
     { key: 'scanning.display', role: 'customer', settings: {} },
-    { key: 'scanning.desk', role: 'monitor', settings: {} },
+    { key: 'scanning.desk', role: 'scan', settings: {}, surface: 'operator' },
     { key: 'scanning.rules', role: 'scan', settings: { direction: 'both' }, want: 'inout' },
     { key: 'scanning.rules', role: 'scan', settings: { hardLimit: true }, want: 'capacity' },
     { key: 'scanning.approvals', role: 'scan', settings: { approvals: 'desk' } },
@@ -96,7 +102,7 @@ describe('Go live re-checks every waived key', () => {
     '$key ($want) is refused on a plan without it and passes on one with it',
     async (c) => {
       await setPlan('trial');
-      const needs = liveNeeds(c.role, c.settings);
+      const needs = liveNeeds(c.role, c.settings, c.surface);
       expect(needs.some((n) => n.key === c.key)).toBe(true);
       // A key its package has not added yet is not gated in Live either (E5, E15 add theirs).
       if (!ENTITLEMENT_KEYS.some((k) => k === c.key))

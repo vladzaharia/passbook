@@ -193,11 +193,8 @@ export async function updateScanningDevice(
     [
       scannerEpoch(id, scanner.configEpoch),
       sessionEpoch(parent.id, parent.config_epoch),
-      ...deskChecks(
-        input.surface !== undefined &&
-          roleOfStoredSurface(effective) === 'monitor' &&
-          scanner.deviceRole !== 'monitor',
-      ),
+      // Only choosing the Console layout is gated: one already set keeps it after a downgrade.
+      ...deskChecks(input.surface === 'operator' && device.surface !== 'operator'),
       ...(input.revision === undefined
         ? []
         : [rowIs('scanners', id, { name: device.name }, 'stale')]),

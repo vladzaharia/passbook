@@ -1,9 +1,11 @@
+import { seedEntitlements } from '../../platform/entitlements.ts';
 import {
   AppError,
   ConflictError,
   UnavailableError,
   ValidationError,
 } from '../../platform/errors.ts';
+import { entitlementRowsStmt } from '../../platform/repo-entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
 import {
@@ -96,9 +98,15 @@ export async function act(
         captured.credentialTombstoneRefs,
         captured.credentialKeysetCommitment,
       ),
+      entitlementRowsStmt(ctx.env.DB, actor.orgId),
       ...(tag?.stmts ?? []),
     ]);
     if (!initial[1] || initial[2]?.results?.[0]?.authorized !== 1) throw staleScanAuthority();
+    seedEntitlements(
+      ctx,
+      actor.orgId,
+      (initial[4]?.results ?? []) as { key: string; value: string }[],
+    );
     let req: ActRequest;
     // The actor as the guard saw it: a tag refusal is recorded without the tag the read chose.
     const unchosen = actor;
@@ -110,7 +118,7 @@ export async function act(
       const chosen =
         replayed?.state === 'done'
           ? { actor, input: { passId: replayed.passId ?? '', method: 'nfc' as const } }
-          : await tag.choose(initial.slice(4));
+          : await tag.choose(initial.slice(5));
       if (!('input' in chosen))
         return replayed
           ? unknownOutcome(captured)

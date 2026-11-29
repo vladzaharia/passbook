@@ -68,7 +68,8 @@ async function timedShots(
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(url);
-      await expect(head(page, 'Listening · nothing yet')).toBeVisible();
+      // The first load of the page is cold; the siblings above wait 20s for theirs too.
+      await expect(head(page, 'Listening · nothing yet')).toBeVisible({ timeout: 20_000 });
       await page.clock.fastForward(minutes * 60_000 + 1000);
       await until();
       await settled(page);

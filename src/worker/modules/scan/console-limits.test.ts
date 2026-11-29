@@ -6,6 +6,7 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { getStaff } from './repo-staff.ts';
 import { createScanner, updateScanner } from './scanners.ts';
+import { updateScanningDevice } from './scanning-devices.ts';
 import { createSetup } from './setups.ts';
 import { createStaff, updateStaff } from './staff-admin.ts';
 import { type ScanKit, setupScanKit } from './test-kit.ts';
@@ -68,11 +69,11 @@ limitSuite('scan zones', async () => ({
     count('SELECT COUNT(*) AS n FROM scan_zones WHERE org_id = ? AND archived_at IS NULL'),
 }));
 
-const makeScanner = (settings: Record<string, unknown> = {}) =>
+const makeScanner = (settings: Record<string, unknown> = {}, mode: 'live' | 'test' = 'live') =>
   createScanner(
     kit.ctx,
     'admin-1',
-    'live',
+    mode,
     CreateScannerSchema.parse({
       orgId: kit.org.id,
       name: `Door ${++n}`,
@@ -82,7 +83,7 @@ const makeScanner = (settings: Record<string, unknown> = {}) =>
       settings,
     }),
     ORIGIN,
-    authority,
+    mode === 'test' ? ({ ...authority, mode: 'test' } as TenantPassWrite) : authority,
   );
 
 const setDesk = (value: 0 | 1) =>
@@ -92,44 +93,53 @@ const setDesk = (value: 0 | 1) =>
     [kit.org.id, String(value)],
   );
 
+const setSurface = (id: string, mode: 'live' | 'test', surface: 'phone' | 'operator') =>
+  updateScanningDevice(
+    kit.ctx,
+    'admin-1',
+    id,
+    id,
+    { surface },
+    mode === 'test' ? ({ ...authority, mode: 'test' } as TenantPassWrite) : authority,
+  );
+
+const storedSurface = async (id: string) =>
+  (
+    await first<{ surface: string }>(
+      kit.env.DB,
+      'SELECT surface FROM scanning_devices WHERE scanner_id = ?',
+      [id],
+    )
+  )?.surface;
+
 describe('scanning.desk', () => {
-  it('refuses desk actions on Live without the plan, and leaves other scanners alone', async () => {
+  it('refuses the Console layout on Live without the plan, and leaves Handheld alone', async () => {
+    const door = await makeScanner();
     await setDesk(0);
-    expect(await refusedWhen(() => makeScanner({ deskActions: true }))).toMatchObject({
+    expect(await refusedWhen(() => setSurface(door.id, 'live', 'operator'))).toMatchObject({
       status: 403,
       code: 'FEATURE_NOT_INCLUDED',
     });
-    expect(await refusedWhen(() => makeScanner())).toBeNull();
+    expect(await refusedWhen(() => setSurface(door.id, 'live', 'phone'))).toBeNull();
     await setDesk(1);
-    expect(await refusedWhen(() => makeScanner({ deskActions: true }))).toBeNull();
+    expect(await refusedWhen(() => setSurface(door.id, 'live', 'operator'))).toBeNull();
+    expect(await storedSurface(door.id)).toBe('operator');
   });
 
-  it('refuses turning desk actions on by an edit, and a downgrade keeps what is paired', async () => {
+  it('a downgrade keeps the Console a device already has', async () => {
     await setDesk(1);
-    const desk = await makeScanner({ deskActions: true });
-    const plain = await makeScanner();
+    const desk = await makeScanner();
+    await setSurface(desk.id, 'live', 'operator');
     await setDesk(0);
-    expect(
-      await refusedWhen(() =>
-        updateScanner(kit.ctx, 'admin-1', plain.id, { settings: { deskActions: true } }, authority),
-      ),
-    ).toMatchObject({ code: 'FEATURE_NOT_INCLUDED' });
-    // Renaming the desk scanner and its settings stay as they were.
     expect(
       await refusedWhen(() =>
         updateScanner(kit.ctx, 'admin-1', desk.id, { name: `Renamed ${++n}` }, authority),
       ),
     ).toBeNull();
-    const stored = await first<{ revoked_at: number | null; settings: string }>(
-      kit.env.DB,
-      'SELECT revoked_at, settings FROM scanners WHERE id = ?',
-      [desk.id],
-    );
-    expect(stored?.revoked_at).toBeNull();
-    expect(JSON.parse(stored?.settings ?? '{}').deskActions).toBe(true);
+    expect(await storedSurface(desk.id)).toBe('operator');
   });
 
-  it('refuses the monitor role on Live without the plan', async () => {
+  it('puts acting monitors on every plan', async () => {
     await setDesk(0);
     expect(
       await refusedWhen(() =>
@@ -149,36 +159,14 @@ describe('scanning.desk', () => {
           authority,
         ),
       ),
-    ).toMatchObject({ status: 403, code: 'FEATURE_NOT_INCLUDED' });
+    ).toBeNull();
   });
 
-  it('is waived in Test only where the route opts in', async () => {
+  it('is waived in Test where the route opts in', async () => {
+    const door = await makeScanner({}, 'test');
     await setDesk(0);
-    const created = await refusedWhen(() =>
-      createScanner(
-        kit.ctx,
-        'admin-1',
-        'test',
-        CreateScannerSchema.parse({
-          orgId: kit.org.id,
-          name: `Test door ${++n}`,
-          kind: 'device',
-          accepts: { templateIds: [templateId] },
-          timeZone: 'UTC',
-          settings: { deskActions: true },
-        }),
-        ORIGIN,
-        { ...authority, mode: 'test' } as TenantPassWrite,
-      ),
-    );
-    // A Test session may create it; a Live one (above) may not. Go live re-checks it.
-    expect(created).toBeNull();
-    const stored = await first<{ settings: string }>(
-      kit.env.DB,
-      'SELECT settings FROM scanners WHERE org_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 1',
-      [kit.org.id],
-    );
-    expect(JSON.parse(stored?.settings ?? '{}').deskActions).toBe(true);
+    expect(await refusedWhen(() => setSurface(door.id, 'test', 'operator'))).toBeNull();
+    expect(await storedSurface(door.id)).toBe('operator');
   });
 });
 
