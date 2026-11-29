@@ -140518,6 +140518,17 @@
                   "target",
                   "message"
                 ]
+              },
+              "example": {
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "target": {
+                  "kind": "new"
+                },
+                "threadId": "0193a1b2-7c00-7000-8000-f33abac5eeb6",
+                "message": "Apple passes sign with PassBook's shared ID.",
+                "imageAssetIds": [
+                  "0193a1b2-7c00-7000-8000-12073ac03eac"
+                ]
               }
             }
           }
@@ -140541,6 +140552,10 @@
                     "runId",
                     "operationId"
                   ]
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                  "operationId": "0193a1b2-7c00-7000-8000-3e57e75ce425"
                 }
               }
             }
@@ -140769,6 +140784,32 @@
                     "startedAt",
                     "endedAt"
                   ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-18ab92c0ab34",
+                  "threadId": "0193a1b2-7c00-7000-8000-00f83aac3c50",
+                  "kind": "create",
+                  "status": "done",
+                  "operationId": "0193a1b2-7c00-7000-8000-e01d7c313b97",
+                  "phase": "ready",
+                  "phaseDetail": "phaseDetail",
+                  "interim": "interim",
+                  "credits": {
+                    "reserved": 35,
+                    "charged": 3
+                  },
+                  "proposal": {
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "baseVersion": "3",
+                    "ops": [
+                      {
+                        "tier": null
+                      }
+                    ]
+                  },
+                  "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "startedAt": 1794362400000,
+                  "endedAt": null
                 }
               }
             }
@@ -140989,6 +141030,32 @@
                     "startedAt",
                     "endedAt"
                   ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-99a2c856e791",
+                  "threadId": "0193a1b2-7c00-7000-8000-c285a619ebb0",
+                  "kind": "create",
+                  "status": "done",
+                  "operationId": "0193a1b2-7c00-7000-8000-29c89fcc490c",
+                  "phase": "ready",
+                  "phaseDetail": "phaseDetail",
+                  "interim": "interim",
+                  "credits": {
+                    "reserved": 35,
+                    "charged": 3
+                  },
+                  "proposal": {
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "baseVersion": "3",
+                    "ops": [
+                      {
+                        "tier": null
+                      }
+                    ]
+                  },
+                  "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "startedAt": 1794362400000,
+                  "endedAt": null
                 }
               }
             }
@@ -141083,6 +141150,10 @@
                     "templateId",
                     "version"
                   ]
+                },
+                "example": {
+                  "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "version": "3"
                 }
               }
             }
@@ -141311,6 +141382,28 @@
                     "runs",
                     "messages"
                   ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-e69bb9126c57",
+                  "title": "MISSING",
+                  "targetKind": "new",
+                  "targetId": "0193a1b2-7c00-7000-8000-6037de5f6f47",
+                  "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "createdAt": 1794362400000,
+                  "lastActivityAt": 1795570500000,
+                  "runs": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000023",
+                      "status": "done"
+                    }
+                  ],
+                  "messages": [
+                    {
+                      "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                      "role": "user",
+                      "text": "MISSING"
+                    }
+                  ]
                 }
               }
             }
@@ -141402,6 +141495,9 @@
                   "required": [
                     "ok"
                   ]
+                },
+                "example": {
+                  "ok": true
                 }
               }
             }
