@@ -1,7 +1,8 @@
 import { SCAN_HELP_RERING_MS } from '../../../shared/contracts/scan-help.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { ringHelp } from './help-raise-errors.ts';
-import { type HelpRow, helpById, lapsedHelp, transitionHelp, unclaimedHelp } from './repo-help.ts';
+import { type HelpRow, helpById, lapsedHelp, unclaimedHelp } from './repo-help.ts';
+import { transitionHelp } from './repo-help-transition.ts';
 
 const SWEEP_LIMIT = 200;
 

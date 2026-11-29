@@ -3,8 +3,9 @@ import {
   type ScanHelpRequest,
   type ScanHelpResolve,
 } from '../../../shared/contracts/scan-help.ts';
+import type { SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
 import type { ScanActor } from './guard.ts';
 import {
   assertLive,
@@ -15,14 +16,8 @@ import {
   responderOf,
 } from './help-claim.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
-import {
-  approvalsSince,
-  type HelpRow,
-  helpById,
-  helpOf,
-  helpStaff,
-  transitionHelp,
-} from './repo-help.ts';
+import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
+import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
 
 export const APPROVALS_PER_HOUR = 60;
@@ -30,38 +25,41 @@ const HOUR_MS = 3_600_000;
 const stale = () => helpError('HELP_STALE', 'The request changed. Reload.');
 const OUTCOME_STATE = { approved: 'approved', denied: 'denied', handled: 'handled' } as const;
 
-/** Approvals and denials are audited; ids only, never a name or a pass value. Tried twice, then logged. */
-async function audit(
+/** Approvals and denials are audited in the decision's own batch; ids only, never a name or a pass value. */
+function auditFor(
   ctx: ServiceContext,
   actor: ScanActor,
   row: HelpRow,
-  action: 'scan.help.approved' | 'scan.help.denied',
+  outcome: 'approved' | 'denied',
+  who: Responder,
+  epoch: number | null,
   denyReason: string | null,
-): Promise<void> {
-  const write = () =>
-    auditStmt(ctx.env.DB, ctx, {
-      orgId: row.org_id,
-      actorType: actor.actor.type,
-      actorId: actor.actor.id,
-      action,
-      targetType: 'scan_help_request',
-      targetId: row.id,
-      detail: {
-        topic: row.topic,
-        needs: row.needs,
-        requesterScannerId: row.requester_scanner_id,
-        actionId: row.action_id,
-        ...(denyReason ? { denyReason } : {}),
-      },
-    }).run();
-  await write()
-    .catch(write)
-    .catch(() => {
-      ctx.log.error('scan.help.audit_failed', {
+) {
+  return (applied: { sql: string; params: SqlValue[] }) =>
+    auditStmtWhere(
+      ctx.env.DB,
+      ctx,
+      {
         orgId: row.org_id,
-        code: 'SCAN_HELP_AUDIT_FAILED',
-      });
-    });
+        actorType: actor.actor.type,
+        actorId: actor.actor.id,
+        action: outcome === 'approved' ? 'scan.help.approved' : 'scan.help.denied',
+        targetType: 'scan_help_request',
+        targetId: row.id,
+        detail: {
+          topic: row.topic,
+          needs: row.needs,
+          requesterScannerId: row.requester_scanner_id,
+          actionId: row.action_id,
+          staffId: who.staffId,
+          userId: who.userId,
+          authEpoch: epoch,
+          ...(denyReason ? { denyReason } : {}),
+        },
+      },
+      applied.sql,
+      applied.params,
+    );
 }
 
 async function assertUnderCap(ctx: ServiceContext, actor: ScanActor, who: Responder) {
@@ -113,9 +111,17 @@ export async function resolveHelp(
   }
   const staff = who.staffId ? await helpStaff(ctx.env.DB, actor.orgId, who.staffId) : null;
   if (who.staffId && !staff) throw helpError('HELP_ROLE', 'This person can no longer answer.');
-  if (body.outcome === 'approved') await assertUnderCap(ctx, actor, who);
+  if (
+    row.kind === 'approval' &&
+    !(await remoteApprovalsOn(ctx.env.DB, row.org_id, row.mode, row.session_id))
+  )
+    throw helpError('HELP_FORBIDDEN', 'This session does not allow remote approval.');
+  const approving = body.outcome === 'approved';
+  if (approving) await assertUnderCap(ctx, actor, who);
   const now = ctx.clock.now();
-  const done = await transitionHelp(
+  const epoch = staff?.auth_epoch ?? null;
+  const denyReason = body.outcome === 'denied' ? (body.denyReason ?? 'other') : null;
+  const done = await decideHelp(
     ctx.env.DB,
     {
       orgId: row.org_id,
@@ -130,25 +136,31 @@ export async function resolveHelp(
       decided_by_staff_id: who.staffId,
       decided_by_scanner_id: who.scannerId,
       decided_by_user_id: who.userId,
-      decided_auth_epoch: staff?.auth_epoch ?? null,
+      decided_auth_epoch: epoch,
       decided_at: now,
       resolved_by: by,
-      deny_reason: body.outcome === 'denied' ? (body.denyReason ?? 'other') : null,
-      grant_expires_at: body.outcome === 'approved' ? now + SCAN_HELP_LIFETIME_MS.grant : null,
+      deny_reason: denyReason,
+      grant_expires_at: approving ? now + SCAN_HELP_LIFETIME_MS.grant : null,
     },
+    approving
+      ? {
+          staffId: who.staffId,
+          userId: who.userId,
+          since: now - HOUR_MS,
+          limit: APPROVALS_PER_HOUR,
+        }
+      : null,
+    body.outcome === 'handled'
+      ? null
+      : auditFor(ctx, actor, row, body.outcome, who, epoch, denyReason),
   );
-  if (!done) throw stale();
+  if (!done) {
+    if (approving) await assertUnderCap(ctx, actor, who);
+    throw stale();
+  }
   const after = await helpById(ctx.env.DB, row.org_id, row.mode, id);
   if (!after) throw stale();
   ctx.log.info(`scan.help.${state}`, { orgId: row.org_id, code: row.topic });
-  if (body.outcome !== 'handled')
-    await audit(
-      ctx,
-      actor,
-      after,
-      body.outcome === 'approved' ? 'scan.help.approved' : 'scan.help.denied',
-      after.deny_reason,
-    );
   await ringHelp(ctx, actor, { scannerId: row.requester_scanner_id }, { id, state });
   await ringHelp(ctx, actor, {}, { id, expiresAt: after.expires_at, level: after.level });
   return helpOf(after);

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { first } from '../../platform/db.ts';
 import { kit } from './act-test-fixtures.ts';
 import { makeHelpSession, raised, setupActionFixture } from './help-raise-test-fixtures.ts';
-import { transitionHelp } from './repo-help.ts';
+import { transitionHelp } from './repo-help-transition.ts';
 
 beforeAll(setupActionFixture);
 

@@ -6,7 +6,8 @@ import { scopeSessionId } from './actor.ts';
 import type { ScanActor } from './guard.ts';
 import { expireIfLapsed } from './help-expire.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
-import { type HelpRow, helpById, helpOf, transitionHelp } from './repo-help.ts';
+import { type HelpRow, helpById, helpOf } from './repo-help.ts';
+import { transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
 
 /** Who is answering: a bound person on a Staff device, or an admin. */

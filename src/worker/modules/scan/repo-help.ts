@@ -7,7 +7,6 @@ import type {
   ScanHelpTopic,
 } from '../../../shared/contracts/scan-help.ts';
 import { all, first, run, type SqlValue } from '../../platform/db.ts';
-import { RACE_HELP_TRANSITION } from './race-tags.ts';
 
 export interface HelpRow {
   id: string;
@@ -194,43 +193,6 @@ export function listHelp(
   );
 }
 
-/**
- * One conditional step on (id, state, version): whether it applied. `now` fences a step out of open or
- * claimed to a request still in time; only the expiry itself passes null.
- */
-export async function transitionHelp(
-  db: D1Database,
-  at: {
-    orgId: string;
-    mode: Mode;
-    id: string;
-    from: readonly ScanHelpState[];
-    version: number;
-    now: number | null;
-  },
-  set: Record<string, SqlValue>,
-): Promise<boolean> {
-  const columns = Object.keys(set);
-  for (const name of columns)
-    if (!/^[a-z_][a-z0-9_]*$/.test(name)) throw new Error(`Invalid SQL identifier: ${name}`);
-  const marks = at.from.map(() => '?').join(',');
-  const done = await run(
-    db,
-    `${RACE_HELP_TRANSITION} UPDATE scan_help_requests SET ${columns.map((c) => `${c}=?`).join(', ')}${columns.length ? ', ' : ''}version=version+1
-     WHERE id=? AND org_id=? AND mode=? AND state IN (${marks}) AND version=?${at.now === null ? '' : ' AND expires_at>?'}`,
-    [
-      ...columns.map((c) => set[c]),
-      at.id,
-      at.orgId,
-      at.mode,
-      ...at.from,
-      at.version,
-      ...(at.now === null ? [] : [at.now]),
-    ],
-  );
-  return done.changes === 1;
-}
-
 /** Open or claimed requests past their time, and approvals whose grant lapsed, to expire. */
 export function lapsedHelp(db: D1Database, now: number, limit: number): Promise<HelpRow[]> {
   return all<HelpRow>(
@@ -326,19 +288,4 @@ export async function helpLoad(
     sessionOpen: row?.session_open ?? 0,
     lastCancelAt: row?.last_cancel ?? null,
   };
-}
-
-/** Approvals one approver (a staff member, or an admin) decided since `since`. */
-export async function approvalsSince(
-  db: D1Database,
-  at: { orgId: string; mode: Mode; staffId: string | null; userId: string | null; since: number },
-): Promise<number> {
-  const row = await first<{ n: number }>(
-    db,
-    `SELECT COUNT(*) AS n FROM scan_help_requests WHERE org_id=? AND mode=? AND decided_at>?
-       AND resolved_by IN ('responder','admin') AND state IN ('approved','used','expired')
-       AND (decided_by_staff_id IS ? AND decided_by_user_id IS ?)`,
-    [at.orgId, at.mode, at.since, at.staffId, at.userId],
-  );
-  return row?.n ?? 0;
 }
