@@ -15,11 +15,7 @@ describe('the Console shows each verdict action once', () => {
       fixtureOutcome('heads_up', 'cooldown', { overridable: true, action: CHECK_IN }),
       /^Let in$/,
     ],
-    [
-      'refused, overridable',
-      fixtureOutcome('refused', 'expired', { overridable: true }),
-      /^Let in$/,
-    ],
+    ['refused, overridable', fixtureOutcome('refused', 'expired', { overridable: true }), /^Done$/],
     ['held', fixtureOutcome('heads_up', 'cooldown'), /^Done$/],
     ['refused', fixtureOutcome('refused', 'voided'), /^Done$/],
     ['system', fixtureOutcome('system', 'server'), /^Done$/],
@@ -27,6 +23,7 @@ describe('the Console shows each verdict action once', () => {
     render(<ScanPreviewScreen outcome={outcome} surface="operator" />);
     expect(count(verb)).toBe(1);
     expect(count(/^(Turn away|Dismiss|Try again|Ask a manager)$/)).toBe(0);
+    if (!outcome.card && outcome.kind !== 'heads_up') expect(count(/^Let in$/)).toBe(0);
   });
   it('checking keeps the verdict band and no actions', () => {
     render(<ScanPreviewScreen outcome={null} checking surface="operator" />);
