@@ -1,5 +1,5 @@
 import { ArrowLeftRight, LogIn, LogOut, ScanLine } from 'lucide-react';
-import { Button, Callout, DependentSettings, OptionTile, SwitchRow } from '@/web/ui/index.ts';
+import { Button, Callout, OptionTile } from '@/web/ui/index.ts';
 import { useScanEvents } from '../scanner-api.ts';
 import type { ScannerDraft } from '../scanners/scanner-draft.ts';
 import { ZonePicker } from '../zones/zone-picker.tsx';
@@ -91,19 +91,6 @@ export function SessionAccessFields({
           {counts ? ` ${counts}` : ''}
         </p>
       </fieldset>
-      <section className="grid gap-3 border-t border-border pt-6">
-        <SwitchRow
-          label="Desk actions"
-          help="Staff sign in here to let people in and mark them out. Guest limits ask for a Manager."
-          checked={draft.deskActions}
-          onCheckedChange={(deskActions) => set({ deskActions })}
-        />
-        <DependentSettings open={draft.deskActions}>
-          <Callout tone="info">
-            Every action is signed by the staff member and shows in the pass’s activity.
-          </Callout>
-        </DependentSettings>
-      </section>
     </div>
   );
 }

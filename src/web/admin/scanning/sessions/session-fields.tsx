@@ -217,11 +217,7 @@ export function SessionFields({
   if (step === 'access') return <SessionAccessFields draft={draft} set={set} />;
   if (step === 'customer')
     return (
-      <SessionCustomerFields
-        desk={draft.deskActions}
-        value={draft.customer}
-        onChange={(customer) => set({ customer })}
-      />
+      <SessionCustomerFields value={draft.customer} onChange={(customer) => set({ customer })} />
     );
   return <SessionDefaults draft={draft} set={set} />;
 }

@@ -69,6 +69,17 @@ describe('monitor board', () => {
     expect(screen.getByRole('img', { name: 'Sam Rivera' })).toHaveAttribute('src', '/p.png');
     expect(screen.queryByRole('button', { name: /refresh setup/i })).toBeNull();
   });
+  it('is read-only: no Let in, sign-in or staff controls', () => {
+    render(
+      <MonitorBoard
+        rows={[row('2', { kind: 'refused', label: 'Not accepted' })]}
+        places={[]}
+        now={NOW}
+      />,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByTestId('monitor-staff')).toBeNull();
+  });
   it('labels the count when there are no places, and shows full with a word', () => {
     const { rerender } = render(<MonitorBoard rows={[row('1')]} places={[]} now={NOW} />);
     expect(screen.getByText('Checked in, last 15 min')).toBeVisible();

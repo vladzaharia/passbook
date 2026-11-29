@@ -1,12 +1,4 @@
-import {
-  Badge,
-  Button,
-  Callout,
-  CheckboxField,
-  DependentSettings,
-  FormField,
-  SwitchRow,
-} from '@/web/ui/index.ts';
+import { Badge, Button, CheckboxField, FormField } from '@/web/ui/index.ts';
 import { useScannerPages } from '../queries.ts';
 import { type ScannerDraft, watchKind } from './scanner-draft.ts';
 import { WatchFields } from './watch-fields.tsx';
@@ -55,21 +47,6 @@ export function SetupFields({ draft, onChange, errors }: SetupFieldsProps) {
       ) : null}
       {draft.deviceRole !== 'scan' ? (
         <WatchFields draft={draft} onChange={onChange} error={errors.watch} />
-      ) : null}
-      {draft.deviceRole === 'monitor' ? (
-        <>
-          <SwitchRow
-            label="Desk actions"
-            help="Staff sign in here to let people in and mark them out. Guest limits ask for a Manager."
-            checked={draft.deskActions}
-            onCheckedChange={(deskActions) => onChange({ deskActions })}
-          />
-          <DependentSettings open={draft.deskActions}>
-            <Callout tone="info">
-              Every action is signed by the staff member and shows in the pass’s activity.
-            </Callout>
-          </DependentSettings>
-        </>
       ) : null}
       {draft.deviceRole !== 'scan' && watchKind(draft.watch) === 'scanners' ? (
         <fieldset className="flex flex-col gap-2">
