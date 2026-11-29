@@ -19,6 +19,7 @@ import {
   providerRelease,
   releaseSystem,
   requireE2eRelease,
+  samplePass,
   runCredentialCheck,
   setRelease,
   syncUntil,
@@ -769,6 +770,79 @@ test.describe('the draining rehearsal', () => {
       'Samsung got CANCELED',
     );
   });
+});
+
+test('an event that has ended rolls over on the Google object and the Samsung card with no edit', async ({
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  const ticketKit = await samsungKit('ticket');
+  const credential = googleCredential();
+  const events = await walletOrg(admin, 'roll', [credential, ticketKit.credential], {
+    blueprint: 'baked:starter-event-ticket',
+  });
+  await releaseSystem(admin, events, 'google');
+  await releaseSystem(admin, events, 'samsung');
+  // With a local offset: a bare Z time is refused ("no local offset").
+  const at = (ms: number) => new Date(Date.now() + ms).toISOString().replace('Z', '+00:00');
+  const venue = { venueName: 'Sample Hall', venueRegion: 'Cupertino, CA' };
+  const closing = {
+    name: 'Closing night',
+    startsAt: at(7_200_000),
+    endsAt: at(10_800_000),
+    ...venue,
+  };
+  const openingStart = at(4_000);
+  const holder = await samplePass(admin, events, {
+    venueTimeZone: 'UTC',
+    startsAt: closing.startsAt,
+    endsAt: closing.endsAt,
+    doorsAt: at(7_000_000),
+    upcomingEvents: [
+      { name: 'Opening night', startsAt: openingStart, endsAt: at(3_600_000), ...venue },
+      closing,
+    ],
+  });
+  const googleUpcoming = async () => {
+    const [ticket] = (
+      Object.values((await mockState()).google.eventTicketObject ?? {}) as {
+        id: string;
+        textModulesData?: unknown;
+      }[]
+    ).filter((o) => o.id.startsWith(`${credential.issuerId}.`));
+    return JSON.stringify(ticket?.textModulesData ?? []);
+  };
+  const samsungStart = async () =>
+    Number((await ticketKit.card(cardRef)).card.data[0]?.attributes?.startDate ?? 0);
+  // Samsung first, before the opening night's start (seconds away) has passed.
+  const cardRef = await ticketKit.add(holder.path);
+  const shown = await samsungStart();
+  expect(shown).toBe(Date.parse(openingStart));
+  await saveToGoogle(browser, holder.path);
+  expect(await googleUpcoming()).toContain('Opening night');
+  // Setup edit: the opening night's end comes close. After it nobody edits: the end is a boundary the platform sends itself.
+  await admin.send(
+    'PATCH',
+    passPath(holder.id),
+    {
+      input: {
+        upcomingEvents: [
+          { name: 'Opening night', startsAt: openingStart, endsAt: at(15_000), ...venue },
+          closing,
+        ],
+      },
+    },
+    TEST,
+  );
+  await syncUntil(
+    async () => !(await googleUpcoming()).includes('Opening night'),
+    'the first event rolls off Google',
+  );
+  await syncUntil(
+    async () => (await samsungStart()) > shown,
+    'the Samsung card moves to the next event',
+  );
+  expect(await googleUpcoming()).toContain('Closing night');
 });
 
 // CAND-1: a template released before its accounts were On gets its provider releases on the first drain after enable.

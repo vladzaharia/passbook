@@ -110,6 +110,28 @@ test('a void sends Samsung CANCELED, and an unvoid sends it ACTIVE again', async
   await syncUntil(async () => (await sentState(refId)) === 'ACTIVE', 'Samsung got ACTIVE');
 });
 
+test('a reissue sends the added card an update', async () => {
+  const updates = async () =>
+    (await mockRequests()).filter(
+      (r) =>
+        r.provider === 'samsung' &&
+        r.method === 'POST' &&
+        r.path === `/US/wltex/cards/${kit.cardId}/updates` &&
+        r.status === 200,
+    ).length;
+  const before = await updates();
+  const started = await admin.send<{ instances: number; operationId: string | null }>(
+    'POST',
+    '/api/v1/wallet-providers/reissue',
+    { orgId: w.org.id, provider: 'samsung' },
+    TEST,
+  );
+  expect(started.instances).toBe(1);
+  expect(started.operationId).not.toBeNull();
+  await syncUntil(async () => (await updates()) > before, 'Samsung got the reissue update');
+  expect(await sentState(refId)).toBe('UPDATED');
+});
+
 test('a transfer deletes the old ref and Samsung gets a new ref for the new holder', async () => {
   const oldRef = refId;
   await admin.send(

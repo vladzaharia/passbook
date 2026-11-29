@@ -133,6 +133,17 @@ test('a store card is made from its blueprint in the designer', async ({ page })
   await shots(page, 'authoring-wallets-google');
 });
 
+test('at 390 px the designer shows only the notice, the card and the way back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(design('?mode=wallets&wallet=google'));
+  await expect(page.getByText('Preview only')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to template' })).toBeVisible();
+  await expect(page.getByTestId('designer-layout')).toHaveCount(0);
+  await expect(rail(page)).toHaveCount(0);
+});
+
 test('roles are set, and the Google Loyalty and Samsung previews and reports show', async ({
   page,
 }) => {

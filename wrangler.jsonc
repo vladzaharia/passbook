@@ -274,7 +274,12 @@
 
   "triggers": { "crons": ["* * * * *", "17 3 * * *"] },
 
-  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // Traces keep url.full and url.path of the fetch span, and Wrangler has no switch to redact them: a /p/:token link in a sampled trace is recorded whole. Redact it in the Worker before trusting these.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  },
   // Workflows count every D1 call as a subrequest: 10,000 an instance by default. A 2,000-row import is about 110,000.
   "limits": {
     "cpu_ms": 10000,
