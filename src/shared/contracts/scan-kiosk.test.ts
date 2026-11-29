@@ -283,7 +283,7 @@ describe('kiosk request and response schemas', () => {
   });
   it('batch and roster are strict', () => {
     const item = {
-      idempotencyKey: '0190a1b2-c3d4-7e5f-8a6b-7c8d9e0f1a2b',
+      idempotencyKey: '0193a1b2-7c00-7000-8000-0000000000aa',
       code: 'x',
       method: 'nfc',
       clientTs: 1,
