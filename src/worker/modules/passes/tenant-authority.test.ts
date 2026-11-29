@@ -23,6 +23,7 @@ import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { RACE_PASS_INSERT, RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore, hashSessionCookie } from '../auth/sessions.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -245,7 +246,7 @@ async function atCommit<T>(
   >();
   let intercepted = 0;
   const matches = (sql: string) => {
-    if (kind === 'insert') return /^\s*INSERT\s+(?:OR\s+\w+\s+)?INTO\s+passes\b/i.test(sql);
+    if (kind === 'insert') return sql.includes(RACE_PASS_INSERT);
     if (kind === 'workflow')
       return /^\s*INSERT\s+(?:OR\s+\w+\s+)?INTO\s+workflow_runs\b/i.test(sql);
     if (kind === 'claim')
@@ -260,7 +261,7 @@ async function atCommit<T>(
     if (kind === 'issued') return /^\s*INSERT\s+INTO\s+outbox\b/i.test(sql);
     if (kind === 'photo')
       return /^\s*(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+member_photos\b/i.test(sql);
-    return /^\s*UPDATE\s+passes\s+SET\b/i.test(sql) && /RETURNING\s+version/i.test(sql);
+    return sql.includes(RACE_PASS_PUBLISH);
   };
   const intervene = async (sql: string) => {
     if (intercepted === 0 && matches(sql)) {

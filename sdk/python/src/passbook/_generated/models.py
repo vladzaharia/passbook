@@ -203,6 +203,20 @@ __all__ = [
     "ConnectionsFilesUploadResponse1Skipped",
     "ConnectionsFilesUploadResponse2",
     "ConnectionsFilesUploadResult",
+    "ConnectionsLinksCreateBody",
+    "ConnectionsLinksCreateParams",
+    "ConnectionsLinksCreateResponse",
+    "ConnectionsLinksCreateResult",
+    "ConnectionsLinksDeleteResponse",
+    "ConnectionsLinksDeleteResult",
+    "ConnectionsLinksListItem",
+    "ConnectionsLinksListResponse",
+    "ConnectionsLinksListResponseItemsItem",
+    "ConnectionsLinksListResult",
+    "ConnectionsLinksSearchItem",
+    "ConnectionsLinksSearchResponse",
+    "ConnectionsLinksSearchResponseItemsItem",
+    "ConnectionsLinksSearchResult",
     "ConnectionsListItem",
     "ConnectionsListItemMappingValue",
     "ConnectionsListItemMappingValueTransform",
@@ -3488,6 +3502,77 @@ class ConnectionsFilesUploadResponse1Skipped(_Model):
 
 class ConnectionsFilesUploadResponse2(_Model):
     unchanged: _Literal[True]
+
+class ConnectionsLinksCreateParams(_Model):
+    objectType: str
+    externalId: str
+    localId: str
+
+class ConnectionsLinksCreateResponse(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsLinksDeleteResponse(_Model):
+    ok: _Literal[True]
+
+class ConnectionsLinksListItem(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsLinksListResponse(_Model):
+    items: _List[ConnectionsLinksListResponseItemsItem]
+    nextCursor: str | None
+
+class ConnectionsLinksListResponseItemsItem(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsLinksSearchItem(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsLinksSearchResponse(_Model):
+    items: _List[ConnectionsLinksSearchResponseItemsItem]
+    nextCursor: str | None
+
+class ConnectionsLinksSearchResponseItemsItem(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
 
 class ConnectionsListItem(_Model):
     id: str
@@ -7244,7 +7329,7 @@ class OrgsEntitlementsRetrieveResponse(_Model):
     usage: _Dict[str, int]
 
 class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "apps", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
 
@@ -7261,7 +7346,7 @@ class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     level: str | None
 
 class OrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "apps", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
     limit: int | None
     used: int | None
 
@@ -10633,7 +10718,7 @@ class PlatformOrgsCreateParams(_Model):
     name: str
     defaultIdentityId: str | None = None
     branding: OrgBranding | None = None
-    preset: _Literal["trial", "starter", "standard", "premium", "legacy"] | str | None = None
+    preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
     addMe: bool | None = None
 
 class PlatformOrgsDeleteResponse(_Model):
@@ -10649,7 +10734,7 @@ class PlatformOrgsEntitlementsRetrieveResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsRetrieveResponsePresetsItem]
 
 class PlatformOrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "apps", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -10682,7 +10767,7 @@ class PlatformOrgsEntitlementsUpdateResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsUpdateResponsePresetsItem]
 
 class PlatformOrgsEntitlementsUpdateResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "apps", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -16769,6 +16854,16 @@ ConnectionsFilesUploadBody = ConnectionsFilesUploadParams
 ConnectionsFilesUploadResponse = ConnectionsFilesUploadResponse1 | ConnectionsFilesUploadResponse2
 
 ConnectionsFilesUploadResult = ConnectionsFilesUploadResponse
+
+ConnectionsLinksCreateBody = ConnectionsLinksCreateParams
+
+ConnectionsLinksCreateResult = ConnectionsLinksCreateResponse
+
+ConnectionsLinksDeleteResult = ConnectionsLinksDeleteResponse
+
+ConnectionsLinksListResult = ConnectionsLinksListResponse
+
+ConnectionsLinksSearchResult = ConnectionsLinksSearchResponse
 
 ConnectionsListResult = ConnectionsListResponse
 
