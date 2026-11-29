@@ -7,6 +7,7 @@ import type {
   ScanHelpTopic,
 } from '../../../shared/contracts/scan-help.ts';
 import { all, first, run, type SqlValue } from '../../platform/db.ts';
+import { RACE_HELP_TRANSITION } from './race-tags.ts';
 
 export interface HelpRow {
   id: string;
@@ -205,7 +206,7 @@ export async function transitionHelp(
   const marks = at.from.map(() => '?').join(',');
   const done = await run(
     db,
-    `UPDATE scan_help_requests SET ${columns.map((c) => `${c}=?`).join(', ')}${columns.length ? ', ' : ''}version=version+1
+    `${RACE_HELP_TRANSITION} UPDATE scan_help_requests SET ${columns.map((c) => `${c}=?`).join(', ')}${columns.length ? ', ' : ''}version=version+1
      WHERE id=? AND org_id=? AND mode=? AND state IN (${marks}) AND version=?`,
     [...columns.map((c) => set[c]), at.id, at.orgId, at.mode, ...at.from, at.version],
   );

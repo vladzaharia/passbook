@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { all, first } from '../../platform/db.ts';
 import { sweepHelp } from './help-expire.ts';
+import { beforeRun } from './help-race-test-fixtures.ts';
 import {
   body,
   call,
@@ -16,6 +17,7 @@ import {
   setupActionFixture,
 } from './help-raise-test-fixtures.ts';
 import { APPROVALS_PER_HOUR } from './help-resolve.ts';
+import { RACE_HELP_TRANSITION } from './race-tags.ts';
 
 beforeAll(setupActionFixture);
 
@@ -40,16 +42,29 @@ describe('claim and release', () => {
     expect((await claim(answerer.headers, r.id, rel.version)).status).toBe(200);
   });
 
-  it('two takers: one wins, the other gets HELP_TAKEN', async () => {
+  it('two takers: one wins, the other gets HELP_TAKEN (second claim lands between read and write)', async () => {
     const { s, answerer, r } = await pair();
     const second = await s.device('scan');
     await s.bind(second, 'desk');
-    const [a, b] = await Promise.all([
-      claim(answerer.headers, r.id, r.version),
-      claim(second.headers, r.id, r.version),
-    ]);
-    expect([a.status, b.status].sort()).toEqual([200, 409]);
-    expect(await code(a.status === 409 ? a : b)).toBe('HELP_TAKEN');
+    let rival: Response | undefined;
+    const { result, fired } = await beforeRun(
+      kit.env,
+      RACE_HELP_TRANSITION,
+      async () => {
+        rival = await claim(second.headers, r.id, r.version);
+      },
+      () => claim(answerer.headers, r.id, r.version),
+    );
+    expect(fired).toBe(true);
+    expect(rival?.status).toBe(200);
+    expect(result.status).toBe(409);
+    expect(await code(result)).toBe('HELP_TAKEN');
+    const row = await first<{ claimed_by_scanner_id: string }>(
+      kit.env.DB,
+      'SELECT claimed_by_scanner_id FROM scan_help_requests WHERE id=?',
+      [r.id],
+    );
+    expect(row?.claimed_by_scanner_id).toBe(second.id);
   });
 
   it('refuses the requester claiming its own request', async () => {
