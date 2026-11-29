@@ -313,7 +313,6 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'wallet_provider.enrolment_source': a('Wallet provider credential changed', I.edit, 'info'),
   'wallet_provider.migration_resolve': a('Wallet account migration resolved', I.edit, 'info'),
 };
-
 export const humanize = (code: string) =>
   code
     .replace(/[._]+/g, ' ')
