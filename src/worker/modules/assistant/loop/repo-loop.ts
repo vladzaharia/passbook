@@ -60,11 +60,12 @@ export async function writePhase(
   interim: string | null | undefined,
   now: number,
 ): Promise<void> {
+  const withInterim = interim != null;
   await run(
     db,
-    `UPDATE ai_runs SET phase = ?, phase_detail = ?, interim_text = COALESCE(?, interim_text), updated_at = ?
+    `UPDATE ai_runs SET phase = ?, phase_detail = ?${withInterim ? ', interim_text = ?' : ''}, updated_at = ?
      WHERE id = ? AND status IN ${OPEN}`,
-    [phase, detail, interim ?? null, now, runId],
+    [phase, detail, ...(withInterim ? [interim] : []), now, runId],
   );
 }
 

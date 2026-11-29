@@ -19,7 +19,7 @@ import {
   text,
   upstream,
   use,
-} from './loop-fixtures.ts';
+} from './loop-test-fixtures.ts';
 
 let kit: Kit;
 const model = fakeModel();
