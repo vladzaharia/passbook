@@ -297,14 +297,6 @@
     "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.deleteScanStaff",
-    "op": "DELETE /api/v1/scan/staff",
-    "change": "200.scanner.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "DELETE /api/v1/scan/staff 200.scanner.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.deleteScanStaff",
@@ -569,14 +561,6 @@
     "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.deleteScanStaff",
-    "op": "DELETE /api/v1/scan/staff",
-    "change": "200.workspace.device.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.deleteScanStaff",
@@ -647,14 +631,6 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.session.settings.appearance: field removed",
     "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.deleteScanStaff",
-    "op": "DELETE /api/v1/scan/staff",
-    "change": "200.workspace.session.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.deskActions: field removed",
@@ -887,14 +863,6 @@
     "op": "GET /api/v1/assistant/status",
     "change": "new operation",
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
-  },
-  {
-    "key": "GET /api/v1/assistant/status operation removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantStatus",
-    "op": "GET /api/v1/assistant/status",
-    "change": "operation removed",
-    "note": "Shown against main only: the assistant ships on main and merges in with this line, so nothing is removed."
   },
   {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
@@ -4116,14 +4084,6 @@
     "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "GET /api/v1/scan-setups 200.items[].settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.getScanSetups",
-    "op": "GET /api/v1/scan-setups",
-    "change": "200.items[].settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/scan-setups 200.items[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScanSetups",
@@ -4178,14 +4138,6 @@
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.settings.appearance: field removed",
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "GET /api/v1/scan-setups/{id} 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.getScanSetupsById",
-    "op": "GET /api/v1/scan-setups/{id}",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.settings.deskActions: field removed",
@@ -4338,14 +4290,6 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.scanner.settings.appearance: field removed",
     "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "GET /api/v1/scan/session 200.scanner.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.getScanSession",
-    "op": "GET /api/v1/scan/session",
-    "change": "200.scanner.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "GET /api/v1/scan/session 200.scanner.settings.deskActions: field removed",
@@ -4612,14 +4556,6 @@
     "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "GET /api/v1/scan/session 200.workspace.device.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.getScanSession",
-    "op": "GET /api/v1/scan/session",
-    "change": "200.workspace.device.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/scan/session 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.getScanSession",
@@ -4692,14 +4628,6 @@
     "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "GET /api/v1/scan/session 200.workspace.session.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.getScanSession",
-    "op": "GET /api/v1/scan/session",
-    "change": "200.workspace.session.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/scan/session 200.workspace.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.getScanSession",
@@ -4754,14 +4682,6 @@
     "op": "GET /api/v1/scanners",
     "change": "200.items[].settings.appearance: field removed",
     "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "GET /api/v1/scanners 200.items[].settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.getScanners",
-    "op": "GET /api/v1/scanners",
-    "change": "200.items[].settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "GET /api/v1/scanners 200.items[].settings.deskActions: field removed",
@@ -4820,14 +4740,6 @@
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "GET /api/v1/scanners/{id} 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.getScannersById",
-    "op": "GET /api/v1/scanners/{id}",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/scanners/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScannersById",
@@ -4882,14 +4794,6 @@
     "op": "GET /api/v1/scanning-sessions",
     "change": "200.items[].settings.appearance: field removed",
     "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "GET /api/v1/scanning-sessions 200.items[].settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.getScanningSessions",
-    "op": "GET /api/v1/scanning-sessions",
-    "change": "200.items[].settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "GET /api/v1/scanning-sessions 200.items[].settings.deskActions: field removed",
@@ -5156,14 +5060,6 @@
     "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.getScanningSessionsById",
-    "op": "GET /api/v1/scanning-sessions/{id}",
-    "change": "200.devices[].settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScanningSessionsById",
@@ -5234,14 +5130,6 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.settings.appearance: field removed",
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.getScanningSessionsById",
-    "op": "GET /api/v1/scanning-sessions/{id}",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.settings.deskActions: field removed",
@@ -6587,14 +6475,6 @@
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.patchScanSetupsById",
-    "op": "PATCH /api/v1/scan-setups/{id}",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScanSetupsById",
@@ -6649,14 +6529,6 @@
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
-    "key": "PATCH /api/v1/scan-setups/{id} body.settings.deskActions: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.patchScanSetupsById",
-    "op": "PATCH /api/v1/scan-setups/{id}",
-    "change": "body.settings.deskActions: optional input field added",
-    "note": ""
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} body.settings.monitorAudience: input field removed",
@@ -6731,14 +6603,6 @@
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "PATCH /api/v1/scanners/{id} 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.patchScannersById",
-    "op": "PATCH /api/v1/scanners/{id}",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "PATCH /api/v1/scanners/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScannersById",
@@ -6801,14 +6665,6 @@
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
-    "key": "PATCH /api/v1/scanners/{id} body.settings.deskActions: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.patchScannersById",
-    "op": "PATCH /api/v1/scanners/{id}",
-    "change": "body.settings.deskActions: optional input field added",
-    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanners/{id} body.settings.monitorAudience: input field removed",
@@ -7067,14 +6923,6 @@
     "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.patchScanningSessionsById",
-    "op": "PATCH /api/v1/scanning-sessions/{id}",
-    "change": "200.devices[].settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScanningSessionsById",
@@ -7147,14 +6995,6 @@
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.patchScanningSessionsById",
-    "op": "PATCH /api/v1/scanning-sessions/{id}",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScanningSessionsById",
@@ -7217,14 +7057,6 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
-    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.deskActions: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.patchScanningSessionsById",
-    "op": "PATCH /api/v1/scanning-sessions/{id}",
-    "change": "body.settings.deskActions: optional input field added",
-    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.monitorAudience: input field removed",
@@ -7481,14 +7313,6 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.settings.appearance: field removed",
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
-    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.deskActions: field removed",
@@ -10268,14 +10092,6 @@
     "note": "201.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scan-setups 201.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanSetups",
-    "op": "POST /api/v1/scan-setups",
-    "change": "201.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scan-setups 201.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanSetups",
@@ -10322,14 +10138,6 @@
     "op": "POST /api/v1/scan-setups",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
-    "key": "POST /api/v1/scan-setups body.settings.deskActions: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.postScanSetups",
-    "op": "POST /api/v1/scan-setups",
-    "change": "body.settings.deskActions: optional input field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan-setups body.settings.monitorAudience: input field removed",
@@ -10740,14 +10548,6 @@
     "note": "200.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scan/device 200.device.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanDevice",
-    "op": "POST /api/v1/scan/device",
-    "change": "200.device.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scan/device 200.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanDevice",
@@ -10818,14 +10618,6 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.session.settings.appearance: field removed",
     "note": "200.session.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scan/device 200.session.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanDevice",
-    "op": "POST /api/v1/scan/device",
-    "change": "200.session.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan/device 200.session.settings.deskActions: field removed",
@@ -10986,14 +10778,6 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.scanner.settings.appearance: field removed",
     "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scan/pair 200.scanner.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanPair",
-    "op": "POST /api/v1/scan/pair",
-    "change": "200.scanner.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan/pair 200.scanner.settings.deskActions: field removed",
@@ -11260,14 +11044,6 @@
     "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanPair",
-    "op": "POST /api/v1/scan/pair",
-    "change": "200.workspace.device.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanPair",
@@ -11338,14 +11114,6 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.session.settings.appearance: field removed",
     "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanPair",
-    "op": "POST /api/v1/scan/pair",
-    "change": "200.workspace.session.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.session.settings.deskActions: field removed",
@@ -11458,14 +11226,6 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.scanner.settings.appearance: field removed",
     "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scan/role 200.scanner.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanRole",
-    "op": "POST /api/v1/scan/role",
-    "change": "200.scanner.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan/role 200.scanner.settings.deskActions: field removed",
@@ -11732,14 +11492,6 @@
     "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scan/role 200.workspace.device.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanRole",
-    "op": "POST /api/v1/scan/role",
-    "change": "200.workspace.device.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scan/role 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanRole",
@@ -11810,14 +11562,6 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.session.settings.appearance: field removed",
     "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scan/role 200.workspace.session.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanRole",
-    "op": "POST /api/v1/scan/role",
-    "change": "200.workspace.session.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.session.settings.deskActions: field removed",
@@ -11962,14 +11706,6 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.scanner.settings.appearance: field removed",
     "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scan/staff 200.scanner.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanStaff",
-    "op": "POST /api/v1/scan/staff",
-    "change": "200.scanner.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff 200.scanner.settings.deskActions: field removed",
@@ -12236,14 +11972,6 @@
     "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanStaff",
-    "op": "POST /api/v1/scan/staff",
-    "change": "200.workspace.device.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaff",
@@ -12316,14 +12044,6 @@
     "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanStaff",
-    "op": "POST /api/v1/scan/staff",
-    "change": "200.workspace.session.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scan/staff 200.workspace.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaff",
@@ -12370,14 +12090,6 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.appearance: field removed",
     "note": "200.session.scanner.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanStaffPin",
-    "op": "POST /api/v1/scan/staff/pin",
-    "change": "200.session.scanner.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.deskActions: field removed",
@@ -12628,14 +12340,6 @@
     "note": "200.session.workspace.device.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanStaffPin",
-    "op": "POST /api/v1/scan/staff/pin",
-    "change": "200.session.workspace.device.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaffPin",
@@ -12706,14 +12410,6 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.session.settings.appearance: field removed",
     "note": "200.session.workspace.session.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scan.postScanStaffPin",
-    "op": "POST /api/v1/scan/staff/pin",
-    "change": "200.session.workspace.session.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.deskActions: field removed",
@@ -12900,14 +12596,6 @@
     "note": "201.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scanners 201.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanners",
-    "op": "POST /api/v1/scanners",
-    "change": "201.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scanners 201.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanners",
@@ -12964,14 +12652,6 @@
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
-    "key": "POST /api/v1/scanners body.settings.deskActions: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.postScanners",
-    "op": "POST /api/v1/scanners",
-    "change": "body.settings.deskActions: optional input field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scanners body.settings.monitorAudience: input field removed",
     "class": "breaking",
     "operationId": "scanners.postScanners",
@@ -13018,14 +12698,6 @@
     "op": "POST /api/v1/scanners/{id}/mode",
     "change": "200.settings.appearance: field removed",
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scanners/{id}/mode 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScannersByIdMode",
-    "op": "POST /api/v1/scanners/{id}/mode",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scanners/{id}/mode 200.settings.deskActions: field removed",
@@ -13082,14 +12754,6 @@
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.settings.appearance: field removed",
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScannersByIdPairHere",
-    "op": "POST /api/v1/scanners/{id}/pair-here",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.deskActions: field removed",
@@ -13162,14 +12826,6 @@
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.settings.appearance: field removed",
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScannersByIdRevoke",
-    "op": "POST /api/v1/scanners/{id}/revoke",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.settings.deskActions: field removed",
@@ -13468,14 +13124,6 @@
     "note": "201.devices[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessions",
-    "op": "POST /api/v1/scanning-sessions",
-    "change": "201.devices[].settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessions",
@@ -13548,14 +13196,6 @@
     "note": "201.settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scanning-sessions 201.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessions",
-    "op": "POST /api/v1/scanning-sessions",
-    "change": "201.settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scanning-sessions 201.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessions",
@@ -13610,14 +13250,6 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions body.settings.deskActions: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessions",
-    "op": "POST /api/v1/scanning-sessions",
-    "change": "body.settings.deskActions: optional input field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions body.settings.monitorAudience: input field removed",
@@ -13874,14 +13506,6 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.settings.appearance: field removed",
     "note": "201.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsByIdDevices",
-    "op": "POST /api/v1/scanning-sessions/{id}/devices",
-    "change": "201.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.deskActions: field removed",
@@ -14292,14 +13916,6 @@
     "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsByIdHold",
-    "op": "POST /api/v1/scanning-sessions/{id}/hold",
-    "change": "200.devices[].settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -14370,14 +13986,6 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.settings.appearance: field removed",
     "note": "200.settings.appearance: field removed; scanners no longer carry it."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsByIdHold",
-    "op": "POST /api/v1/scanning-sessions/{id}/hold",
-    "change": "200.settings.deskActions: field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.deskActions: field removed",
@@ -14524,14 +14132,6 @@
     "note": "200|1.sessions[].settings.appearance: field removed; scanners no longer carry it."
   },
   {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.deskActions: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].settings.deskActions: field added",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessionsSetup",
@@ -14578,14 +14178,6 @@
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "body.doors[].more.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.deskActions: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.doors[].more.deskActions: optional input field added",
-    "note": ""
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.monitorAudience: input field removed",
