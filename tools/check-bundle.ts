@@ -56,9 +56,10 @@ export const WB_HOST_CHUNK = 'wb-host';
 /**
  * What every tool route shares (workbench/shell/tool-page, states, the legacy stylesheets, the tool
  * placeholder), counted once on top of the entry, the shell and the bench: the chunk the build names
- * `wb-kit`, the kit controls it imports and its stylesheet. 21.6 kB measured.
+ * `wb-kit`, the kit controls it imports and its stylesheet. 32.5 kB measured since states.tsx
+ * imports the shared failure classifier (ui/query-failed, with the plan view it can show).
  */
-export const WB_KIT_BUDGET_BYTES = 25_000;
+export const WB_KIT_BUDGET_BYTES = 33_000;
 /** The build names the kit's chunk after this. */
 export const WB_KIT_CHUNK = 'wb-kit';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
