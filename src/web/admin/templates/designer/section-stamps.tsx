@@ -3,15 +3,6 @@ import { useState } from 'react';
 import { Badge, Button, Callout, IconButton, SwitchRow, toast } from '../../../ui/index.ts';
 import { ImageSlotRow } from '../../passes/detail/image-slot-row.tsx';
 import '../../passes/passes.css';
-import { MAX_ASSET_BYTES, TOO_BIG } from '../../passes/png.ts';
-import { useLoadedUrl } from './assets.ts';
-import { fetchBlueprintArt } from './blueprint-art.ts';
-import { useDesigner } from './context.tsx';
-import { PickEdit } from './controls.tsx';
-import { useDesignerHost } from './host.tsx';
-import { previewAssetMap } from './images.ts';
-import { placeStampArt } from './stamp-art.ts';
-import { StampGrid } from './stamp-grid.tsx';
 import {
   ART_HINT,
   ART_SLOTS,
@@ -22,7 +13,16 @@ import {
   gridNote,
   holdsNote,
   readStamps,
-} from './stamps.ts';
+} from '@/shared/designer-ops/apply-stamps.ts';
+import { previewAssetMap } from '@/shared/designer-ops/images.ts';
+import { MAX_ASSET_BYTES, TOO_BIG } from '../../passes/png.ts';
+import { useLoadedUrl } from './assets.ts';
+import { fetchBlueprintArt } from './blueprint-art.ts';
+import { useDesigner } from './context.tsx';
+import { PickEdit } from './controls.tsx';
+import { useDesignerHost } from './host.tsx';
+import { placeStampArt } from './stamp-art.ts';
+import { StampGrid } from './stamp-grid.tsx';
 
 function ArtDrop({ slot }: { slot: (typeof ART_SLOTS)[number] }) {
   const { doc, edit, assetBase } = useDesigner();

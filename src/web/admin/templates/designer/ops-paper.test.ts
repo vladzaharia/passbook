@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { paperManifestIssues } from '@/passkit/template/paper.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '@/passkit/template/paper-fixtures.ts';
 import type { TemplateManifest } from '@/passkit/types.ts';
-import { applyOp } from './apply.ts';
-import type { DesignDoc } from './model.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 
 const doc = (): DesignDoc => ({
   passJson: structuredClone(EVENT_PASS) as unknown as DesignDoc['passJson'],

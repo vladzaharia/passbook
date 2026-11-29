@@ -14,7 +14,7 @@ import { inputProps } from '@/passkit/template/scan-display/scope.ts';
 import { parseParts, splitPath } from '@/passkit/template/scan-display/text.ts';
 import { sourcesOf, walkDoc } from '@/passkit/template/scan-display/walk.ts';
 import type { ScanRole } from '@/passkit/types.ts';
-import { type DesignDoc, isRecord } from '../model.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 import { safeScanExpression, scanBindingOptions } from './scan-fields.tsx';
 import { allIds, copyRow, freshRow } from './scan-outline-ids.ts';
 import {

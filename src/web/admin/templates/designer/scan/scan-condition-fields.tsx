@@ -1,7 +1,7 @@
 import type { ScanCond } from '@/passkit/template/scan-display/schema.ts';
 import type { ScanRole } from '@/passkit/types.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 import { Button, FormField, Select } from '../../../../ui/index.ts';
-import { isRecord } from '../model.ts';
 import { ConditionLeaf } from './scan-condition-leaf.tsx';
 import { conditionDepth, firstLeaf, isLeaf, type Leaf, leafCount } from './scan-condition-model.ts';
 import { editorKey, useEditorKeys } from './scan-field-keys.ts';

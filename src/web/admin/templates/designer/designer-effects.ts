@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useEffect, useRef } from 'react';
-import { findField, type Selection } from './model.ts';
+import { findField, type Selection } from '@/shared/designer-ops/doc.ts';
 import type { Action, DesignerState } from './reducer.ts';
 
 /** A new field opens its editor and takes focus, once per add. */

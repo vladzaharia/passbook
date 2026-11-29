@@ -10,10 +10,10 @@ import { createElement, type ReactElement, useState } from 'react';
 import { expect, vi } from 'vitest';
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import type { ScanDisplayScreen } from '@/shared/contracts/scan-display.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { membershipsQuery, sessionQuery } from '@/web/lib/session.ts';
 import { json, membershipFixture, sessionFixture } from '@/web/lib/test-utils.tsx';
 import { AdminDesignerHost } from '../admin/host.tsx';
-import type { DesignDoc } from '../model.ts';
 import { ScanStage, type ScanStageAction } from './scan-stage.tsx';
 
 export function fixture(): { doc: DesignDoc; display: ScanDisplayDoc } {

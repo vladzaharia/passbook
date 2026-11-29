@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyOp } from './apply.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { setGoal } from '@/shared/designer-ops/apply-stamps.ts';
 import { sampleDoc } from './fixtures.ts';
-import { setGoal } from './stamps.ts';
 
 describe('a stamp card with a scan block', () => {
   it('follows the goal with its redeem, and leaves the add as it is', () => {

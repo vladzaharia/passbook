@@ -1,6 +1,6 @@
 import type { ScanCond } from '@/passkit/template/scan-display/schema.ts';
 import { splitPath } from '@/passkit/template/scan-display/text.ts';
-import { isRecord } from '../model.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 import type { Manifest } from './scan-fields.tsx';
 
 export function inputSchema(manifest: Manifest, path: string): Record<string, unknown> {

@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
+import { ownParts } from '@/shared/designer-ops/apply-brand.ts';
+import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { previewAssetMap } from '@/shared/designer-ops/images.ts';
 import type { PreviewSource } from '../../../channel-previews/types.ts';
 import { useSettings } from '../../settings/queries.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useLoadedUrls } from './assets.ts';
-import { previewAssetMap } from './images.ts';
-import type { DraftAsset } from './model.ts';
-import { ownParts } from './ops-brand.ts';
 import { useOrgBrand } from './org-brand.ts';
 
 const NO_INPUT = {};

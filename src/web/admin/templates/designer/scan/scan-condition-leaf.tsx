@@ -1,6 +1,6 @@
 import type { ScanCond } from '@/passkit/template/scan-display/schema.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 import { Button, Combobox, FormField, Select } from '../../../../ui/index.ts';
-import { isRecord } from '../model.ts';
 import { inputSchema, type Leaf, leafOperator, leafPath } from './scan-condition-model.ts';
 import { DaysBounds, initialValue, NumberValue, ScalarValue } from './scan-condition-values.tsx';
 import { editorKey, useEditorKeys } from './scan-field-keys.ts';

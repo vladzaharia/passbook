@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { scanIssues as manifestScanIssues } from '@/passkit/template/scan.ts';
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import type { TemplateManifest } from '@/passkit/types.ts';
+import { applyScanOp } from '@/shared/designer-ops/apply-scan-display.ts';
 import { DEFAULT_SCAN_ACTION } from '@/shared/scan-defaults.ts';
 import { sampleDoc } from '../fixtures.ts';
-import { applyScanOp } from './ops-scan.ts';
 
 describe('scan display operation', () => {
   it('writes only the display and preserves other scan settings without mutating the source', () => {

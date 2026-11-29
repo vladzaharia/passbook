@@ -43,6 +43,9 @@ __all__ = [
     "ApiKeysRotateCurrentResult",
     "ApiKeysRotateParams",
     "ApiKeysRotateResult",
+    "AssistantRetrieveStatusResponse",
+    "AssistantRetrieveStatusResponseCredits",
+    "AssistantRetrieveStatusResult",
     "AuditEntriesListItem",
     "AuditEntriesListResponse",
     "AuditEntriesListResponseItemsItem",
@@ -2690,6 +2693,18 @@ class ApiKeysRotateCurrentParams(_Model):
 class ApiKeysRotateParams(_Model):
     orgId: str | None
     overlapHours: int | None = None
+
+class AssistantRetrieveStatusResponse(_Model):
+    available: bool
+    reason: _Literal["no_key", "platform_off", "org_off", None] | str
+    credits: AssistantRetrieveStatusResponseCredits
+    paused: bool
+
+class AssistantRetrieveStatusResponseCredits(_Model):
+    used: int
+    limit: int | None
+    resetsAt: int
+    timeZone: str
 
 class AuditEntriesListItem(_Model):
     id: int
@@ -7340,7 +7355,7 @@ class OrgsEntitlementsRetrieveResponse(_Model):
     usage: _Dict[str, int]
 
 class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
 
@@ -7357,7 +7372,7 @@ class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     level: str | None
 
 class OrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
 
@@ -10745,7 +10760,7 @@ class PlatformOrgsEntitlementsRetrieveResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsRetrieveResponsePresetsItem]
 
 class PlatformOrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -10778,7 +10793,7 @@ class PlatformOrgsEntitlementsUpdateResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsUpdateResponsePresetsItem]
 
 class PlatformOrgsEntitlementsUpdateResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -16805,6 +16820,8 @@ ApiKeysRotateCurrentBody = ApiKeysRotateCurrentParams
 ApiKeysRotateCurrentResult = ApiKeyRotation
 
 ApiKeysRotateResult = ApiKeyRotation
+
+AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
 
 AuditEntriesListResult = AuditEntriesListResponse
 

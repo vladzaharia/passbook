@@ -1,11 +1,11 @@
 import { Plus, Trash2 } from 'lucide-react';
 import type { ScanManifest, ValidationIssue } from '@/passkit/types.ts';
+import { readInputs, scalarInputs } from '@/shared/designer-ops/inputs.ts';
+import { MAX_FLAGS, scanBlock } from '@/shared/designer-ops/scan-actions-model.ts';
 import { Button, IconButton, Input, SwitchRow } from '../../../../../ui/index.ts';
 import { useDesigner } from '../../context.tsx';
 import { PickEdit } from '../../controls.tsx';
-import { readInputs, scalarInputs } from '../../inputs.ts';
 import { IssueList, ListEdit } from './fields.tsx';
-import { MAX_FLAGS, scanBlock } from './model.ts';
 
 type Flag = NonNullable<ScanManifest['flags']>[number];
 

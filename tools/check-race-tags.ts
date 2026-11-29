@@ -1,8 +1,13 @@
 // Scan race interceptors match a comment tag (`scan/race-tags.ts`, `platform/race-tag.ts`), never SQL text: a rewrite of a statement
 // must not silently disarm a race. Run in `npm run check:rules`. A line that inspects SQL for another reason
 // (a shape assertion, a recorder) carries `// sql-shape`.
+// A tag counts as used only where `race-tag-uses.ts` finds it reaching a builder or interceptor in the same file; a tag re-exported
+// under another name and used from a different file is not followed.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { reachedTags } from './race-tag-uses.ts';
+
+export { reachedTags, SOURCE_BUILDERS, TEST_HELPERS } from './race-tag-uses.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const WORKER = 'src/worker';
@@ -37,14 +42,19 @@ export function tagProblems(files: Record<string, string>, tagFiles: string[]): 
   const defs = Object.fromEntries(Object.entries(files).filter(([f]) => tagFiles.includes(f)));
   const tags = tagsOf(defs);
   const used = Object.entries(files).filter(([f]) => !tagFiles.includes(f));
+  const cache = new Map<string, Set<string>>();
+  const reached = (file: string, text: string) => {
+    const hit = cache.get(file) ?? reachedTags(text, TEST_FILE.test(file));
+    cache.set(file, hit);
+    return hit;
+  };
   const out: string[] = [];
   const seen = new Map<string, string>();
   for (const { name, value } of tags) {
     const other = seen.get(value);
     if (other) out.push(`${name} and ${other} share the value ${value}`);
     seen.set(value, name);
-    const word = new RegExp(`\\b${name}\\b`);
-    const hits = used.filter(([, text]) => word.test(text));
+    const hits = used.filter(([f, text]) => reached(f, text).has(name));
     if (!hits.some(([f]) => !TEST_FILE.test(f))) out.push(`${name} has no production use`);
     if (!hits.some(([f]) => TEST_FILE.test(f))) out.push(`${name} has no test use`);
   }
@@ -78,7 +88,7 @@ if (import.meta.main) {
   const problems = tagProblems(files, TAG_FILES);
   if (problems.length > 0) {
     console.error(
-      `Race tags must be unique and used by production code and a test:\n${problems.join('\n')}`,
+      `Race tags must be unique and used by production code and a test (a tag re-exported under another name in another file is not followed):\n${problems.join('\n')}`,
     );
     process.exit(1);
   }

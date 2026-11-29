@@ -1,7 +1,7 @@
 import type { BrandPartName } from '@/passkit/template/brand.ts';
 import type { UseBlueprintRequest } from '@/shared/contracts/index.ts';
 import type { TemplateSummaryDto } from '@/shared/contracts/templates.ts';
-import { assetsPayload } from '../templates/designer/images.ts';
+import { assetsPayload } from '@/shared/designer-ops/images.ts';
 import { useLoadBlueprintVersion } from './api.ts';
 import type { QuickState } from './quick-fields.tsx';
 import { brandDoc, docOfVersion } from './quick-setup.ts';
