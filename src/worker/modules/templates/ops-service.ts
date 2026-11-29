@@ -9,7 +9,12 @@ import { docOfVersion, versionBody } from '../../../shared/designer-ops/version-
 import type { AuthContext } from '../../platform/auth.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
 import type { FieldIssue } from '../../platform/errors.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { authorizeTemplateWrite } from './access.ts';
 import { staleBase } from './persist.ts';
@@ -169,6 +174,14 @@ export async function applyTemplateOps(
 ): Promise<ApplyOpsResponse> {
   const row = await loadTemplate(ctx, auth, id);
   await authorizeTemplateWrite(ctx, auth, row.orgId, 'templates:author');
+  // Before the head check: a synced baked row has no head, and an archived one is not editable.
+  if (row.origin === 'baked')
+    throw new ForbiddenError(
+      'Baked templates cannot be changed. Clone it first.',
+      'TEMPLATE_BAKED',
+    );
+  if (row.status !== 'active')
+    throw new ConflictError('Archived templates cannot be changed.', 'TEMPLATE_ARCHIVED');
   const base = await getVersion(ctx.env.DB, id, body.baseVersion);
   if (!base) throw new NotFoundError('Template version not found.', 'TEMPLATE_VERSION_NOT_FOUND');
   if (row.headVersion !== body.baseVersion) throw staleBase(row.headVersion);

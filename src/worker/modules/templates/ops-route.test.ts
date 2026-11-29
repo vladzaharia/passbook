@@ -93,6 +93,34 @@ describe('POST /templates/{id}/ops', () => {
     );
   });
 
+  it('refuses a baked template with 403 before any head check', async () => {
+    const baked = await first<{ id: string; version: string }>(
+      kit.env.DB,
+      `SELECT t.id, v.version FROM templates t JOIN template_versions v ON v.template_id = t.id
+       WHERE t.origin = 'baked' AND t.head_version IS NULL LIMIT 1`,
+    );
+    expect(baked).toBeTruthy();
+    await expectProblem(
+      await ops(baked?.id ?? '', { baseVersion: baked?.version, ops: script('Baked') }),
+      403,
+      'TEMPLATE_BAKED',
+    );
+  });
+
+  it('refuses an archived template with 409 TEMPLATE_ARCHIVED, not a stale base', async () => {
+    const t = await use(STORE, 'Archived Card');
+    await run(
+      kit.env.DB,
+      "UPDATE templates SET status = 'archived', head_version = NULL WHERE id = ?",
+      [t.id],
+    );
+    await expectProblem(
+      await ops(t.id, { baseVersion: t.activeVersion, ops: script('Archived Card') }),
+      409,
+      'TEMPLATE_ARCHIVED',
+    );
+  });
+
   it('a rename and its revert return the first version, which is a valid base again', async () => {
     const t = await use(STORE, 'Revert Card');
     const rename = (to: string) => [{ op: 'meta', name: to, description: 'Revert test.' }];
