@@ -1,7 +1,8 @@
 import { SCAN_HELP_RERING_MS } from '../../../shared/contracts/scan-help.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { ringHelp } from './help-raise-errors.ts';
-import { type HelpRow, helpById, lapsedHelp, transitionHelp, unclaimedHelp } from './repo-help.ts';
+import { type HelpRow, helpById, lapsedHelp, unclaimedHelp } from './repo-help.ts';
+import { transitionHelp } from './repo-help-transition.ts';
 
 const SWEEP_LIMIT = 200;
 
@@ -15,7 +16,7 @@ export const helpLapsed = (row: HelpRow, now: number): boolean =>
 export async function expireIfLapsed(ctx: ServiceContext, row: HelpRow): Promise<HelpRow> {
   const now = ctx.clock.now();
   if (!helpLapsed(row, now)) return row;
-  const at = { orgId: row.org_id, mode: row.mode, id: row.id, version: row.version };
+  const at = { orgId: row.org_id, mode: row.mode, id: row.id, version: row.version, now: null };
   const done =
     row.state === 'approved'
       ? await transitionHelp(ctx.env.DB, { ...at, from: ['approved'] }, { state: 'expired' })
@@ -52,9 +53,10 @@ export async function sweepHelp(ctx: ServiceContext): Promise<void> {
     const to = { orgId: row.org_id, mode: row.mode };
     const help = { id: row.id, expiresAt: row.expires_at, level: 'escalated' };
     if (row.level === 'normal') {
-      const at = { ...to, id: row.id, from: ['open'] as const, version: row.version };
+      const at = { ...to, id: row.id, from: ['open'] as const, version: row.version, now };
       if (await transitionHelp(ctx.env.DB, at, { level: 'escalated' }))
-        await ringHelp(ctx, to, {}, help);
-    } else if (age >= second && age < second + 60_000) await ringHelp(ctx, to, {}, help);
+        await ringHelp(ctx, to, { sessionId: row.session_id }, help);
+    } else if (age >= second && age < second + 60_000)
+      await ringHelp(ctx, to, { sessionId: row.session_id }, help);
   }
 }

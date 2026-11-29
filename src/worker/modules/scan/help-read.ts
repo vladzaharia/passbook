@@ -10,23 +10,26 @@ import { helpInReach, responderOf } from './help-claim.ts';
 import { expireIfLapsed } from './help-expire.ts';
 import { helpError } from './help-raise-errors.ts';
 import { helpOf, listHelp } from './repo-help.ts';
+import { ROLE_RANK } from './rules.ts';
 
 type ListQuery = z.infer<typeof ScanHelpListQuerySchema>;
-const isKiosk = (actor: ScanActor) => actor.scanner?.deviceRole === 'kiosk';
+const isScreen = (actor: ScanActor) => !!actor.scanner && actor.scanner.deviceRole !== 'scan';
+const owns = (actor: ScanActor, requesterScannerId: string | null) =>
+  !!actor.scanner && requesterScannerId === actor.scanner.id;
 
-/** A kiosk reads only the requests it raised itself; answering devices read the session's. */
+/** A device always reads its own requests; the session's other requests need Desk or above in it. */
 function assertMay(actor: ScanActor, requesterScannerId: string | null): void {
-  if (isKiosk(actor)) {
-    if (requesterScannerId !== actor.scanner?.id)
-      throw helpError('HELP_RESPONDER_DEVICE', 'A kiosk sees only its own request.');
-    return;
-  }
-  if (actor.scanner && actor.scanner.deviceRole !== 'scan') {
-    if (requesterScannerId !== actor.scanner.id)
-      throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can read this.');
-    return;
-  }
-  responderOf(actor);
+  if (owns(actor, requesterScannerId)) return;
+  if (isScreen(actor))
+    throw helpError('HELP_RESPONDER_DEVICE', 'A screen sees only its own request.');
+  assertDesk(actor);
+}
+
+/** The session's other requests: a signed-in Desk or above on a staff device, or an admin of it. */
+function assertDesk(actor: ScanActor): void {
+  const role = actor.principal === 'admin' ? actor.role : responderOf(actor).role;
+  if (!role || ROLE_RANK[role] < ROLE_RANK.desk)
+    throw helpError('HELP_ROLE', 'A desk must read this.');
 }
 
 export async function getHelp(ctx: ServiceContext, actor: ScanActor, id: string) {
@@ -41,9 +44,8 @@ export async function listHelpFor(
   actor: ScanActor,
   query: ListQuery,
 ): Promise<{ items: ScanHelpRequest[] }> {
-  const own = actor.scanner && actor.scanner.deviceRole !== 'scan';
-  if (!own) responderOf(actor);
-  const mine = own || query.mine === '1';
+  const mine = isScreen(actor) || (!!actor.scanner && query.mine === '1');
+  if (!mine) assertDesk(actor);
   const rows = await listHelp(ctx.env.DB, actor.orgId, actor.mode, scopeSessionId(actor) ?? '', {
     open: query.open === '1',
     requesterScannerId: mine ? actor.scanner?.id : undefined,

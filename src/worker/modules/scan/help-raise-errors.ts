@@ -15,7 +15,7 @@ export const helpError = (code: ScanHelpErrorCode, message: string): AppError =>
 export async function ringHelp(
   ctx: ServiceContext,
   actor: Pick<ScanActor, 'orgId' | 'mode'>,
-  to: { scannerId?: string },
+  to: { scannerId: string } | { sessionId: string },
   help: { id: string; expiresAt: number; level: string } | { id: string; state: string },
 ): Promise<number> {
   try {

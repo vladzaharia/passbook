@@ -94,7 +94,7 @@ export async function raiseHelp(
   const responders = await ringHelp(
     ctx,
     actor,
-    {},
+    { sessionId },
     {
       id,
       expiresAt: row.expires_at,

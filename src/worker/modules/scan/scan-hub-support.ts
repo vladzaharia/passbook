@@ -62,18 +62,21 @@ export async function refusedUpgrade(
   return refusal.status === 409 ? problemResponse(refusal) : new Response(null, { status: 401 });
 }
 
-/** The sockets a doorbell reaches: one scanner's device (and its screens), or every device of the hub. */
+/**
+ * The sockets a doorbell reaches: one scanner's device (and its screens), a session's devices, or every
+ * device of the hub. Only scan-role control sockets carry the device tag: kiosks, Screens and monitors never ring.
+ */
 export function doorbellSockets(
   state: DurableObjectState,
-  scannerId: string | undefined,
+  to: { scannerId?: string; sessionId?: string },
   screens: boolean,
 ): WebSocket[] {
-  if (scannerId)
+  const isDevice = (s: WebSocket) => state.getTags(s).some((t) => t.startsWith(DEVICE_TAG));
+  if (to.scannerId)
     return [
-      ...state.getWebSockets(deviceTag(scannerId)),
-      ...(screens ? state.getWebSockets(scannerId) : []),
+      ...state.getWebSockets(deviceTag(to.scannerId)),
+      ...(screens ? state.getWebSockets(to.scannerId) : []),
     ];
-  return state
-    .getWebSockets()
-    .filter((s) => state.getTags(s).some((t) => t.startsWith(DEVICE_TAG)));
+  if (to.sessionId) return state.getWebSockets(pulseTag(to.sessionId)).filter(isDevice);
+  return state.getWebSockets().filter(isDevice);
 }

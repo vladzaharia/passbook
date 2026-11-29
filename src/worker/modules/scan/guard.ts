@@ -121,6 +121,8 @@ export interface GuardOptions {
   screens?: boolean;
   /** `/scan/help`: a kiosk, customer or monitor device may raise, cancel and read its own request. */
   help?: boolean;
+  /** Reads that poll (`GET /scan/help`): the staff binding is checked but its idle timer is not touched. */
+  keepIdle?: boolean;
   /** Tenant capability required of user sessions; configuration management is the safe default. */
   capability?: 'scanning:read' | 'scanning:manage' | 'passes:operate';
   /** `draft`: count against `RL_SCAN_DRAFT` (key `d:<scanner>`) only, so drafts never use the commit's budget. */
@@ -280,7 +282,8 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
       if (scanner) {
         const boundBefore = scanner.staffId;
         const previousWorkspace = captureObservedScanningSession(actor);
-        if (!actor.terminal) withRole(actor, await boundStaff(ctx, scanner, pendingStaff));
+        if (!actor.terminal)
+          withRole(actor, await boundStaff(ctx, scanner, pendingStaff, !options.keepIdle));
         if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx, scanner);
         if (scanner.staffId !== boundBefore) {
           actor.staff = null;

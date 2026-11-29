@@ -6,7 +6,8 @@ import { scopeSessionId } from './actor.ts';
 import type { ScanActor } from './guard.ts';
 import { expireIfLapsed } from './help-expire.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
-import { type HelpRow, helpById, helpOf, transitionHelp } from './repo-help.ts';
+import { type HelpRow, helpById, helpOf } from './repo-help.ts';
+import { transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
 
 /** Who is answering: a bound person on a Staff device, or an admin. */
@@ -18,22 +19,14 @@ export interface Responder {
 }
 
 /**
- * Only a Staff device (a Handheld or Console) or an admin answers. A kiosk, Customer screen or Monitor
- * token gets `HELP_RESPONDER_DEVICE`, whatever binding it holds.
+ * Only a signed-in person on a Staff device (a Handheld or Console) answers. An admin web session, an API
+ * key, and a kiosk, Customer screen or Monitor token never do (§10.2).
  */
 export function responderOf(actor: ScanActor): Responder {
   const device = actor.scanner;
-  if (device && device.deviceRole !== 'scan')
+  if (actor.principal !== 'scanner' || actor.apiKeyId || !device || device.deviceRole !== 'scan')
     throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can answer.');
-  if (actor.principal === 'admin')
-    return {
-      staffId: null,
-      userId: actor.actor.id,
-      scannerId: device?.id ?? null,
-      role: 'manager',
-    };
-  if (!device || !actor.staff || !actor.role)
-    throw helpError('STAFF_NOT_BOUND', 'Sign in to answer.');
+  if (!actor.staff || !actor.role) throw helpError('STAFF_NOT_BOUND', 'Sign in to answer.');
   return { staffId: actor.staff.id, userId: null, scannerId: device.id, role: actor.role };
 }
 
@@ -45,8 +38,7 @@ export async function helpInReach(
 ): Promise<HelpRow> {
   const row = await helpById(ctx.env.DB, actor.orgId, actor.mode, id);
   const session = scopeSessionId(actor);
-  if (!row || (actor.principal === 'scanner' && row.session_id !== session))
-    throw new NotFoundError('Request not found.');
+  if (!row || !session || row.session_id !== session) throw new NotFoundError('Request not found.');
   return expireIfLapsed(ctx, row);
 }
 
@@ -80,7 +72,12 @@ const sameClaimer = (row: HelpRow, who: Responder) =>
 
 async function ringAll(ctx: ServiceContext, actor: ScanActor, row: HelpRow, state: string) {
   await ringHelp(ctx, actor, { scannerId: row.requester_scanner_id }, { id: row.id, state });
-  await ringHelp(ctx, actor, {}, { id: row.id, expiresAt: row.expires_at, level: row.level });
+  await ringHelp(
+    ctx,
+    actor,
+    { sessionId: row.session_id },
+    { id: row.id, expiresAt: row.expires_at, level: row.level },
+  );
 }
 
 /** Take an open request; the version must match, so two takers cannot both win. */
@@ -101,7 +98,7 @@ export async function claimHelp(
     throw helpError('HELP_TAKEN', 'Someone else has this.');
   const done = await transitionHelp(
     ctx.env.DB,
-    { orgId: row.org_id, mode: row.mode, id, from: ['open'], version },
+    { orgId: row.org_id, mode: row.mode, id, from: ['open'], version, now: ctx.clock.now() },
     {
       state: 'claimed',
       claimed_by_staff_id: who.staffId,
@@ -130,7 +127,14 @@ export async function releaseHelp(
   if (!sameClaimer(row, who)) throw helpError('HELP_NOT_YOURS', 'You do not hold this.');
   const done = await transitionHelp(
     ctx.env.DB,
-    { orgId: row.org_id, mode: row.mode, id, from: ['claimed'], version: row.version },
+    {
+      orgId: row.org_id,
+      mode: row.mode,
+      id,
+      from: ['claimed'],
+      version: row.version,
+      now: ctx.clock.now(),
+    },
     {
       state: 'open',
       claimed_by_staff_id: null,

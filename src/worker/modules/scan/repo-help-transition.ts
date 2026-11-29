@@ -1,0 +1,101 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
+import type { ScanHelpState } from '../../../shared/contracts/scan-help.ts';
+import { batch, first, type SqlValue, stmt } from '../../platform/db.ts';
+import { RACE_HELP_TRANSITION } from './race-tags.ts';
+
+export interface HelpAt {
+  orgId: string;
+  mode: Mode;
+  id: string;
+  from: readonly ScanHelpState[];
+  version: number;
+  /** Fences a step out of open or claimed to a request still in time; only the expiry itself passes null. */
+  now: number | null;
+}
+
+/** The approver's hourly cap, checked inside the same statement that writes the approval. */
+export interface HelpCap {
+  staffId: string | null;
+  userId: string | null;
+  since: number;
+  limit: number;
+}
+
+const APPROVED = `resolved_by IN ('responder','admin') AND state IN ('approved','used','expired')`;
+
+function transitionStmt(
+  db: D1Database,
+  at: HelpAt,
+  set: Record<string, SqlValue>,
+  cap: HelpCap | null,
+): D1PreparedStatement {
+  const columns = Object.keys(set);
+  for (const name of columns)
+    if (!/^[a-z_][a-z0-9_]*$/.test(name)) throw new Error(`Invalid SQL identifier: ${name}`);
+  const marks = at.from.map(() => '?').join(',');
+  return stmt(
+    db,
+    `${RACE_HELP_TRANSITION} UPDATE scan_help_requests SET ${columns.map((c) => `${c}=?`).join(', ')}${columns.length ? ', ' : ''}version=version+1
+     WHERE id=? AND org_id=? AND mode=? AND state IN (${marks}) AND version=?${at.now === null ? '' : ' AND expires_at>?'}${
+       cap
+         ? ` AND (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=? AND mode=? AND decided_at>? AND ${APPROVED}
+              AND decided_by_staff_id IS ? AND decided_by_user_id IS ?) < ?`
+         : ''
+     }`,
+    [
+      ...columns.map((c) => set[c]),
+      at.id,
+      at.orgId,
+      at.mode,
+      ...at.from,
+      at.version,
+      ...(at.now === null ? [] : [at.now]),
+      ...(cap ? [at.orgId, at.mode, cap.since, cap.staffId, cap.userId, cap.limit] : []),
+    ],
+  );
+}
+
+/** One conditional step on (id, state, version): whether it applied. */
+export async function transitionHelp(
+  db: D1Database,
+  at: HelpAt,
+  set: Record<string, SqlValue>,
+): Promise<boolean> {
+  const done = await transitionStmt(db, at, set, null).run();
+  return done.meta.changes === 1;
+}
+
+/**
+ * A decision and its audit row in one batch: the audit statement writes only if the transition applied
+ * (`audit` receives the condition for that), so they commit together or not at all.
+ */
+export async function decideHelp(
+  db: D1Database,
+  at: HelpAt,
+  set: Record<string, SqlValue> & { state: string },
+  cap: HelpCap | null,
+  audit: ((applied: { sql: string; params: SqlValue[] }) => D1PreparedStatement) | null,
+): Promise<boolean> {
+  const applied = {
+    sql: 'EXISTS (SELECT 1 FROM scan_help_requests WHERE id=? AND org_id=? AND version=? AND state=?)',
+    params: [at.id, at.orgId, at.version + 1, set.state] as SqlValue[],
+  };
+  const statements = [transitionStmt(db, at, set, cap)];
+  if (audit) statements.push(audit(applied));
+  const [done] = await batch(db, statements);
+  return done?.meta.changes === 1;
+}
+
+/** Approvals one approver (a staff member, or an admin) decided since `since`. */
+export async function approvalsSince(
+  db: D1Database,
+  at: { orgId: string; mode: Mode; staffId: string | null; userId: string | null; since: number },
+): Promise<number> {
+  const row = await first<{ n: number }>(
+    db,
+    `SELECT COUNT(*) AS n FROM scan_help_requests WHERE org_id=? AND mode=? AND decided_at>?
+       AND ${APPROVED} AND (decided_by_staff_id IS ? AND decided_by_user_id IS ?)`,
+    [at.orgId, at.mode, at.since, at.staffId, at.userId],
+  );
+  return row?.n ?? 0;
+}
