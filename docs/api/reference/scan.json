@@ -5286,5 +5286,30 @@
         "configRev": 7
       }
     }
+  },
+  "scan.getScanPush": {
+    "response": {
+      "publicKey": "publicKey",
+      "subscribed": false
+    }
+  },
+  "scan.putScanPush": {
+    "request": {
+      "endpoint": "endpoint",
+      "keys": {
+        "p256dh": "northwind",
+        "auth": "northwind"
+      }
+    },
+    "response": {
+      "publicKey": "publicKey",
+      "subscribed": false
+    }
+  },
+  "scan.deleteScanPush": {
+    "response": {
+      "publicKey": "publicKey",
+      "subscribed": false
+    }
   }
 }
