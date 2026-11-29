@@ -2,6 +2,12 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  applyWalletsOp,
+  readWallets,
+  type WalletsOp,
+} from '@/shared/designer-ops/apply-wallets.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import {
   fixtures,
   makeEnv,
   makeOrg,
@@ -13,12 +19,6 @@ import {
   TemplateDetailSchema,
   TemplateVersionDetailSchema,
 } from '../../../shared/contracts/index.ts';
-import type { DesignDoc } from '../../../web/admin/templates/designer/model.ts';
-import {
-  applyWalletsOp,
-  readWallets,
-  type WalletsOp,
-} from '../../../web/admin/templates/designer/wallets/ops-wallets.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { ManualClock } from '../../platform/clock.ts';

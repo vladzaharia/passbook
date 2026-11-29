@@ -595,3 +595,31 @@ describe('pass email accessibility and help', () => {
     expect(html).toContain('lang="en"');
   });
 });
+
+describe('pass email: print link', () => {
+  const html = (printUrl: string | null) =>
+    renderPassEmail({
+      orgName: 'Harbor Lights',
+      downloadUrl: 'https://w.test/p/t/pass.pkpass',
+      manageUrl: 'https://w.test/p/t',
+      badgeUrl: 'https://w.test/badge.png',
+      attached: false,
+      printUrl,
+    }).html;
+
+  it('is a plain underlined text link under the one button when the print page is passed', () => {
+    const anchor =
+      html('https://w.test/p/t/print').match(
+        /<a [^>]*href="https:\/\/w\.test\/p\/t\/print"[^>]*>[^<]*<\/a>/,
+      )?.[0] ?? '';
+    expect(anchor).toContain('>Print ticket</a>');
+    expect(anchor).toContain('text-decoration:underline');
+    expect(anchor).toContain('class="e-link"');
+    expect(anchor).not.toMatch(/border|padding|e-btn|e-block/);
+  });
+
+  it('is absent when no print page is passed', () => {
+    expect(html(null)).not.toContain('Print ticket');
+    expect(html(null)).not.toContain('/print');
+  });
+});

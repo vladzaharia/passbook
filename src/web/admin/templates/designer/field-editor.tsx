@@ -1,10 +1,10 @@
 import { DATE_STYLES, NUMBER_STYLES, TEXT_ALIGNMENTS } from '@/passkit/schema/constants.ts';
+import { fieldSource } from '@/shared/designer-ops/bindings.ts';
+import { type Dict, everyKey, type GroupId } from '@/shared/designer-ops/doc.ts';
+import { readInputs } from '@/shared/designer-ops/inputs.ts';
 import { SwitchRow } from '../../../ui/index.ts';
-import { fieldSource } from './bindings.ts';
 import { useDesigner } from './context.tsx';
 import { NameEdit, PickEdit, SourcePicker, TextEdit } from './controls.tsx';
-import { readInputs } from './inputs.ts';
-import { type Dict, everyKey, type GroupId } from './model.ts';
 
 const NONE = 'none';
 const words = (s: string) =>

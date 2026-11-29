@@ -15,7 +15,7 @@ export function templateReviewEmail(input: {
   const images = safeUrl(input.base) !== null;
   const html = `${titleHtml(escapeHtml(subject), '0 0 16px')}
 <p style="margin:0 0 24px;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(body)}</p>
-${buttonHtml(input.link, COPY.action, true)}`;
+${buttonHtml(input.link, COPY.action, true, 0)}`;
   return {
     subject,
     text: `${subject}\n\n${body}\n\n${input.link}`,

@@ -35,4 +35,21 @@ describe('pass email by channel', () => {
     const off = renderPassEmail({ ...base, printUrl: null });
     expect(off.html).not.toContain('/print');
   });
+
+  it.each([
+    ['Apple on', base],
+    ['Apple off', { ...base, downloadUrl: null, attached: false }],
+    ['with print', { ...base, printUrl: 'https://w.test/p/tok/print' }],
+  ])('keeps one title, one button and a 96 px buddy: %s', (_name, input) => {
+    const { html } = renderPassEmail({ ...input, buddyBase: 'https://w.test' });
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    const visible = html.replace(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/g, '');
+    const buttons = (visible.match(/<a [^>]*>/g) ?? []).filter((a) =>
+      /class="e-(btn|block)"/.test(a),
+    );
+    expect(buttons).toHaveLength(1);
+    const imgs = html.match(/<img [^>]*\/email\/buddy-[^>]*>/g) ?? [];
+    expect(imgs).toHaveLength(2);
+    for (const img of imgs) expect(img).toContain('width="96"');
+  });
 });

@@ -1,5 +1,5 @@
+import type { Dict } from '@/shared/designer-ops/doc.ts';
 import { contrast, parseColor, type Rgb } from '@/shared/pass-view/color.ts';
-import type { Dict } from './model.ts';
 
 export { contrast, parseColor, type Rgb };
 

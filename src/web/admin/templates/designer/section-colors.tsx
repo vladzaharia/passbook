@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
+import { ownParts } from '@/shared/designer-ops/apply-brand.ts';
 import { Button, Callout, FormField, Input } from '../../../ui/index.ts';
 import { SourceTag } from '../../brand/source-tag.tsx';
 import { useDesigner } from './context.tsx';
 import { contrastWarnings, parseColor, type Rgb, toHex, toRgbText } from './contrast.ts';
-import { ownParts } from './ops-brand.ts';
 import { useOrgBrand } from './org-brand.ts';
 
 const COPY = TEMPLATE_BRAND_COPY.designer;

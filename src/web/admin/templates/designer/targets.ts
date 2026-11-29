@@ -1,7 +1,6 @@
 import type { ValidationIssue } from '@/passkit/types.ts';
-import { readAccess } from './access/model.ts';
-import { planIndexOf } from './access/plan-path.ts';
-import { bindingsOf, toOf } from './bindings.ts';
+import { readAccess } from '@/shared/designer-ops/access-model.ts';
+import { bindingsOf, toOf } from '@/shared/designer-ops/bindings.ts';
 import {
   type DesignDoc,
   fieldsOf,
@@ -10,9 +9,10 @@ import {
   keyOf,
   type Selection,
   styleOf,
-} from './model.ts';
+} from '@/shared/designer-ops/doc.ts';
+import { readActions } from '@/shared/designer-ops/scan-actions-model.ts';
+import { planIndexOf } from './access/plan-path.ts';
 import { actionIndexOf } from './scan/actions/action-path.ts';
-import { readActions } from './scan/actions/model.ts';
 import { scanDisplayOf } from './scan/display-of.ts';
 import { scanIssueTarget } from './scan/scan-issue-target.ts';
 import { walletsIssueTarget } from './wallets/issue-target.ts';

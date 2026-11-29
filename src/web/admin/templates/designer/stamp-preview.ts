@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StampArt } from '@/passkit/stamps/compose.ts';
 import type { Rgba } from '@/passkit/stamps/png.ts';
+import { ART_SLOTS, readStamps, sampleCount } from '@/shared/designer-ops/apply-stamps.ts';
+import type { DesignDoc, DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { previewAssetMap, toBase64 } from '@/shared/designer-ops/images.ts';
 import { type DesignerHost, useDesignerHost } from './host.tsx';
-import { previewAssetMap, toBase64 } from './images.ts';
-import type { DesignDoc, DraftAsset } from './model.ts';
-import { ART_SLOTS, readStamps, sampleCount } from './stamps.ts';
 
 // The compositor and the PNG codec (with its inflate) load with the first strip, not with the designer.
 const compositor = () => import('@/passkit/stamps/compose.ts');

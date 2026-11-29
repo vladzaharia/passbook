@@ -761,12 +761,12 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
-    "key": "GET /api/v1/assistant/status operation removed",
-    "class": "breaking",
+    "key": "GET /api/v1/assistant/status new operation",
+    "class": "additive",
     "operationId": "assistant.getAssistantStatus",
     "op": "GET /api/v1/assistant/status",
-    "change": "operation removed",
-    "note": ""
+    "change": "new operation",
+    "note": "Reports whether the assistant is available to the organization and its remaining credits."
   },
   {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
@@ -2705,12 +2705,12 @@
     "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"ai.credits\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"ai.credits\" added",
+    "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
@@ -2778,12 +2778,12 @@
     "note": "Keys limited to templates cannot list members or invitations (403 API_KEY_RESTRICTED_ROUTE), as on every route outside their limit."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"ai.credits\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"ai.credits\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"ai.credits\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"ai.credits\" added",
+    "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" removed",
@@ -3275,12 +3275,12 @@
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"ai.credits\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"ai.credits\" added",
+    "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
@@ -3522,22 +3522,6 @@
     "op": "GET /api/v1/scan/devices",
     "change": "200.items[].surface: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
-  },
-  {
-    "key": "GET /api/v1/scan/help new operation",
-    "class": "additive",
-    "operationId": "scan.getScanHelp",
-    "op": "GET /api/v1/scan/help",
-    "change": "new operation",
-    "note": "Staff devices list the open help and approval requests in their session; a kiosk reads its own."
-  },
-  {
-    "key": "GET /api/v1/scan/help/{id} new operation",
-    "class": "additive",
-    "operationId": "scan.getScanHelpById",
-    "op": "GET /api/v1/scan/help/{id}",
-    "change": "new operation",
-    "note": "Reads one help or approval request."
   },
   {
     "key": "GET /api/v1/scan/live 200.rows[].customer.figure: field added",
@@ -9412,46 +9396,6 @@
     "note": "The desk and customer surface roles are replaced by deviceRole."
   },
   {
-    "key": "POST /api/v1/scan/help new operation",
-    "class": "additive",
-    "operationId": "scan.postScanHelp",
-    "op": "POST /api/v1/scan/help",
-    "change": "new operation",
-    "note": "A scan device or kiosk asks for approval or help; repeating the idempotency key returns the same request."
-  },
-  {
-    "key": "POST /api/v1/scan/help/{id}/cancel new operation",
-    "class": "additive",
-    "operationId": "scan.postScanHelpByIdCancel",
-    "op": "POST /api/v1/scan/help/{id}/cancel",
-    "change": "new operation",
-    "note": "The requesting device withdraws its request."
-  },
-  {
-    "key": "POST /api/v1/scan/help/{id}/claim new operation",
-    "class": "additive",
-    "operationId": "scan.postScanHelpByIdClaim",
-    "op": "POST /api/v1/scan/help/{id}/claim",
-    "change": "new operation",
-    "note": "A Staff device takes an open request (409 HELP_TAKEN when another got it; 403 HELP_RESPONDER_DEVICE from a kiosk or Screen)."
-  },
-  {
-    "key": "POST /api/v1/scan/help/{id}/release new operation",
-    "class": "additive",
-    "operationId": "scan.postScanHelpByIdRelease",
-    "op": "POST /api/v1/scan/help/{id}/release",
-    "change": "new operation",
-    "note": "The device holding a request gives it back."
-  },
-  {
-    "key": "POST /api/v1/scan/help/{id}/resolve new operation",
-    "class": "additive",
-    "operationId": "scan.postScanHelpByIdResolve",
-    "op": "POST /api/v1/scan/help/{id}/resolve",
-    "change": "new operation",
-    "note": "A Staff device approves, denies or marks a request handled."
-  },
-  {
     "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scan.postScanMarkOut",
@@ -12852,12 +12796,12 @@
     "note": "Platform admins change a preset; its organizations move 50 per call (repeat with no values to continue)."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"ai.credits\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"ai.credits\" added",
+    "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",

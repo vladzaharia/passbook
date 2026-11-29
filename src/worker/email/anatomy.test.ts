@@ -102,6 +102,32 @@ const EMAILS: Record<string, { html: string; buddy: boolean }> = {
   },
 };
 
+/** The mark in the band: the org's name where the mail is about an org, else PassBook's own. */
+const PASSBOOK_MARK = new Set([
+  'sign-in',
+  'sign-in code first',
+  'confirm email',
+  'identity linked',
+  'template review',
+  'access request',
+]);
+const markOf = (name: string) => (PASSBOOK_MARK.has(name) ? 'PassBook' : ORG);
+
+/** The band's text: everything between the body tag and the title. */
+const bandText = (html: string) =>
+  html
+    .slice(html.indexOf('<body'), html.indexOf('<h1'))
+    .replace(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/g, '')
+    .replace(/<[^>]+>|&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** A body line: a text paragraph at the sm step, beyond the test strip and the "Or ..." labels. */
+const lines = (html: string) =>
+  (visible(html).match(/<p [^>]*>[^<]*<\/p>/g) ?? []).filter(
+    (p) => p.includes('font-size:14px') && !/class="[^"]*e-(test|or)\b/.test(p),
+  );
+
 /** Word-only fallbacks sit in `[if mso]` comments and repeat the button. */
 const visible = (html: string) => html.replace(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/g, '');
 
@@ -111,7 +137,7 @@ const isButton = (tag: string) =>
   (/border:1px solid/.test(tag) && /padding:\d+px \d+px/.test(tag));
 
 describe('email anatomy', () => {
-  describe.each(Object.entries(EMAILS))('%s', (_name, { html, buddy }) => {
+  describe.each(Object.entries(EMAILS))('%s', (name, { html, buddy }) => {
     it('has one title', () => {
       expect(visible(html).match(/<h1[\s>]/g)).toHaveLength(1);
     });
@@ -122,6 +148,20 @@ describe('email anatomy', () => {
           .match(/<a [^>]*>/g)
           ?.filter(isButton) ?? [];
       expect(buttons.length).toBeLessThanOrEqual(1);
+    });
+
+    it('names its sender in the band', () => {
+      expect(bandText(html)).toBe(markOf(name));
+    });
+
+    it('has one line under the title, and one fine-print line', () => {
+      expect(lines(html).length).toBeLessThanOrEqual(1);
+      const fine = (
+        visible(html).match(
+          /<p class="e-muted"[^>]*font-size:12px[^>]*>[^<]*(?:<[^p][^>]*>[^<]*)*<\/p>/g,
+        ) ?? []
+      ).filter((p) => !p.includes('Questions:'));
+      expect(fine.length).toBeLessThanOrEqual(1);
     });
 
     it('draws the buddy at 96 px, or not at all', () => {

@@ -1,0 +1,177 @@
+import { renameIn } from '@/passkit/template/merge/renames.ts';
+import type { Json, TemplateManifest } from '@/passkit/types.ts';
+import { applyAccessOp } from '@/shared/designer-ops/apply-access.ts';
+import { setBrandPart } from '@/shared/designer-ops/apply-brand.ts';
+import { applyCounterOp } from '@/shared/designer-ops/apply-counters.ts';
+import {
+  addField,
+  moveField,
+  nudgeField,
+  removeField,
+  renameField,
+  setFieldLink,
+  setFieldSource,
+  setFieldValue,
+  updateField,
+} from '@/shared/designer-ops/apply-fields.ts';
+import {
+  addInput,
+  moveInput,
+  removeInput,
+  setBarcode,
+  setDisplay,
+  setList,
+  setMeta,
+  updateInput,
+} from '@/shared/designer-ops/apply-more.ts';
+import { setPaper } from '@/shared/designer-ops/apply-paper.ts';
+import {
+  addGenericLayout,
+  setDictProp,
+  setPassProp,
+  setPoster,
+  setStyle,
+  setTarget,
+} from '@/shared/designer-ops/apply-pass.ts';
+import { applyActionsOp } from '@/shared/designer-ops/apply-scan-actions.ts';
+import { applyScanOp } from '@/shared/designer-ops/apply-scan-display.ts';
+import { setLookupInput } from '@/shared/designer-ops/apply-scan-lookup.ts';
+import {
+  addStamps,
+  renameStampsInput,
+  setArt,
+  setGoal,
+  setStampsInput,
+  setStampsProp,
+} from '@/shared/designer-ops/apply-stamps.ts';
+import { applyWalletsOp } from '@/shared/designer-ops/apply-wallets.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import { setSlotImage } from '@/shared/designer-ops/images.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
+
+/** Rewrites every reference left to a renamed input, with the merge engine's own walk. */
+function renameReferences(doc: DesignDoc, from: string, to: string): DesignDoc {
+  const renamed = renameIn(
+    {
+      passJson: doc.passJson as Json,
+      manifest: doc.manifest as unknown as TemplateManifest,
+      files: {},
+    },
+    { kind: 'input', from, to },
+  );
+  return {
+    ...doc,
+    passJson: renamed.passJson as DesignDoc['passJson'],
+    manifest: renamed.manifest as unknown as DesignDoc['manifest'],
+  };
+}
+
+export function applyOp(doc: DesignDoc, o: Op): DesignDoc {
+  switch (o.op) {
+    case 'meta':
+      return setMeta(doc, o);
+    case 'style':
+      return setStyle(doc, o.style);
+    case 'poster':
+      return setPoster(doc, o.on);
+    case 'target':
+      return setTarget(doc, o.target);
+    case 'poster-repair':
+      return addGenericLayout(doc);
+    case 'pass-prop':
+      return setPassProp(doc, o.key, o.value);
+    case 'dict-prop':
+      return setDictProp(doc, o.key, o.value);
+    case 'field-add':
+      return addField(doc, o.group, o.key).doc;
+    case 'field-remove':
+      return removeField(doc, o.key);
+    case 'field-move':
+      return moveField(doc, o.key, o.group, o.index);
+    case 'field-nudge':
+      return nudgeField(doc, o.key, o.delta);
+    case 'field-set':
+      return updateField(doc, o.key, o.patch);
+    case 'field-value':
+      return setFieldValue(doc, o.key, o.value);
+    case 'field-key':
+      return renameField(doc, o.key, o.to);
+    case 'field-source':
+      return setFieldSource(doc, o.key, o.source, o.optional);
+    case 'field-link':
+      return setFieldLink(doc, o.key, o.on, o.optional);
+    case 'input-add':
+      return addInput(doc, o.spec);
+    case 'input-set': {
+      const next = updateInput(doc, o.name, o.patch);
+      return o.patch.name && o.patch.name !== o.name && next !== doc
+        ? renameReferences(renameStampsInput(next, o.name, o.patch.name), o.name, o.patch.name)
+        : next;
+    }
+    case 'input-remove':
+      return removeInput(doc, o.name);
+    case 'sample-set':
+      return { ...doc, manifest: { ...doc.manifest, sample: o.sample } };
+    case 'input-move':
+      return moveInput(doc, o.name, o.to);
+    case 'display':
+      return setDisplay(doc, o.part, o.expr);
+    case 'barcode':
+      return setBarcode(doc, o.settings);
+    case 'scan-lookup':
+      return setLookupInput(doc, o.input);
+    case 'list':
+      return setList(doc, o.key, o.items);
+    case 'paper':
+      return setPaper(doc, o.patch);
+    case 'image':
+      return setSlotImage(doc, o.slot, o.asset);
+    case 'brand':
+      return setBrandPart(doc, o.part, o.own);
+    case 'scan-display':
+      return applyScanOp(doc, o);
+    case 'stamps-add':
+      return addStamps(doc, o.art);
+    case 'stamps-goal':
+      return setGoal(doc, o.goal);
+    case 'stamps-set':
+      return setStampsProp(doc, o.patch);
+    case 'stamps-art':
+      return setArt(doc, o.slot, o.asset);
+    case 'stamps-input':
+      return setStampsInput(doc, o.input);
+    case 'counter-add':
+    case 'counter-set':
+    case 'counter-remove':
+    case 'counter-scan':
+      return applyCounterOp(doc, o);
+    case 'scan-enable':
+    case 'scan-action-add':
+    case 'scan-action-set':
+    case 'scan-action-kind':
+    case 'scan-action-remove':
+    case 'scan-action-move':
+    case 'scan-window':
+    case 'scan-flags':
+      return applyActionsOp(doc, o);
+    case 'access-enable':
+    case 'access-disable':
+    case 'access-plan-add':
+    case 'access-plan-set':
+    case 'access-plan-kind':
+    case 'access-plan-remove':
+    case 'access-plan-move':
+    case 'access-rules':
+    case 'access-suspend':
+      return applyAccessOp(doc, o);
+    case 'wallets-role':
+    case 'wallets-roles':
+    case 'wallets-type':
+    case 'wallets-class-key':
+    case 'wallets-subtype':
+    case 'wallets-omit':
+    case 'wallets-required':
+    case 'wallets-image':
+      return applyWalletsOp(doc, o);
+  }
+}

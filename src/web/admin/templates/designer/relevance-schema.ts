@@ -1,5 +1,5 @@
+import type { ListKey } from '@/shared/designer-ops/apply-more.ts';
 import { describeSchema, type FieldDef, flatFields } from '../../passes/schema-form/index.ts';
-import type { ListKey } from './ops-more.ts';
 
 /** The server accepts at most this many of each (validate-relevance). */
 const MAX_ROWS = 10;

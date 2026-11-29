@@ -1,18 +1,18 @@
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Button, FormField, IconButton, Input, NumberField, SwitchRow } from '../../../ui/index.ts';
-import { useDesigner } from './context.tsx';
-import { PickEdit, TextEdit } from './controls.tsx';
+import { hasScan } from '@/shared/designer-ops/apply-counters.ts';
+import { countInputs } from '@/shared/designer-ops/apply-stamps.ts';
 import {
   COUNTER_MAX,
   type CounterView,
-  hasScan,
   leftText,
   readCounters,
   SIZE_MAX,
   SIZE_MIN,
-} from './counters.ts';
-import { countInputs } from './stamps.ts';
+} from '@/shared/designer-ops/counters-view.ts';
+import { Button, FormField, IconButton, Input, NumberField, SwitchRow } from '../../../ui/index.ts';
+import { useDesigner } from './context.tsx';
+import { PickEdit, TextEdit } from './controls.tsx';
 
 /** Typing stays local: a goal applies once it is a whole number in range. */
 function GoalField({

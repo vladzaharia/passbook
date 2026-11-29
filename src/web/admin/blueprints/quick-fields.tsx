@@ -2,12 +2,12 @@ import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ACCENT_PRESETS } from '@/shared/accent-presets.ts';
 import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
+import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
 import { cn } from '../../lib/cn.ts';
 import { Button, FileDrop, FormField, IconButton, Select } from '../../ui/index.ts';
 import { SourceTag } from '../brand/source-tag.tsx';
 import { MAX_ASSET_BYTES, TOO_BIG } from '../passes/png.ts';
 import { parseColor, type Rgb, toHex } from '../templates/designer/contrast.ts';
-import type { DraftAsset } from '../templates/designer/model.ts';
 import './blueprints.css';
 import { type Choices, logoColors, placeLogo } from './quick-setup.ts';
 

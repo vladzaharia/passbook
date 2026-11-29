@@ -4,12 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { renderStampFiles } from '@/passkit/stamps/package.ts';
 import { stampsIssues } from '@/passkit/template/stamps.ts';
 import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
-import { applyOp, type Op } from './apply.ts';
-import { sampleDoc } from './fixtures.ts';
-import { assetsPayload, toBase64 } from './images.ts';
-import type { DesignDoc, DraftAsset } from './model.ts';
-import { placeStampArt } from './stamp-art.ts';
-import { drawStrip } from './stamp-preview.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
 import {
   ART_SLOTS,
   type ArtSlot,
@@ -18,7 +13,13 @@ import {
   holdsNote,
   readStamps,
   sampleCount,
-} from './stamps.ts';
+} from '@/shared/designer-ops/apply-stamps.ts';
+import type { DesignDoc, DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { assetsPayload, toBase64 } from '@/shared/designer-ops/images.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
+import { sampleDoc } from './fixtures.ts';
+import { placeStampArt } from './stamp-art.ts';
+import { drawStrip } from './stamp-preview.ts';
 
 const bytesOf = (name: string) =>
   new Uint8Array(readFileSync(join(process.cwd(), 'templates/starter-stamp-card', name)));

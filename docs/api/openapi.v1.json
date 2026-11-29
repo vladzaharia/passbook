@@ -23799,7 +23799,8 @@
                     "identity.own",
                     "identity.managed",
                     "connections",
-                    "connectors"
+                    "connectors",
+                    "ai.credits"
                   ]
                 },
                 "value": {
@@ -23909,7 +23910,8 @@
                     "identity.own",
                     "identity.managed",
                     "connections",
-                    "connectors"
+                    "connectors",
+                    "ai.credits"
                   ]
                 },
                 "limit": {
@@ -34351,7 +34353,8 @@
                     "identity.own",
                     "identity.managed",
                     "connections",
-                    "connectors"
+                    "connectors",
+                    "ai.credits"
                   ]
                 },
                 "value": {
@@ -34623,7 +34626,8 @@
                     "identity.own",
                     "identity.managed",
                     "connections",
-                    "connectors"
+                    "connectors",
+                    "ai.credits"
                   ]
                 },
                 "value": {
@@ -56473,6 +56477,64 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "AssistantRetrieveStatusResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_key",
+              "platform_off",
+              "org_off",
+              null
+            ]
+          },
+          "credits": {
+            "type": "object",
+            "properties": {
+              "used": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "resetsAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "timeZone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "used",
+              "limit",
+              "resetsAt",
+              "timeZone"
+            ]
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "reason",
+          "credits",
+          "paused"
         ]
       },
       "ConnectionsPreviewParams": {
@@ -139695,6 +139757,92 @@
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/assistant/status": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Whether the pass assistant is available to the organization, and its credits",
+        "tags": [
+          "assistant"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantRetrieveStatusResponse"
+                },
+                "example": {
+                  "available": false,
+                  "reason": null,
+                  "credits": {
+                    "used": 128,
+                    "limit": 25,
+                    "resetsAt": 1795570500000,
+                    "timeZone": "America/Los_Angeles"
+                  },
+                  "paused": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.getAssistantStatus",
+        "x-sdk": {
+          "resource": "assistant",
+          "method": "retrieveStatus"
+        },
+        "description": "Whether the pass assistant can be used by the organization, why not if it cannot, and the credits used this period.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",

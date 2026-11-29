@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { scanIssues } from '@/passkit/template/scan.ts';
 import type { ScanAction, ScanActionKind, TemplateManifest } from '@/passkit/types.ts';
-import { applyOp, type Op } from '../../apply.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import { readActions } from '@/shared/designer-ops/scan-actions-model.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { sampleDoc } from '../../fixtures.ts';
-import type { DesignDoc } from '../../model.ts';
 import { actionLocalIssues } from './issues.ts';
-import { readActions } from './model.ts';
 import { moneyDigits } from './money-digits.ts';
 import { docWithInputs } from './test-fixtures.ts';
 

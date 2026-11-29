@@ -1,7 +1,7 @@
 import { Share2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { WB_DESIGN } from '@/shared/copy/workbench-design.ts';
-import { type InputSpec, readInputs } from '../../../admin/templates/designer/inputs.ts';
+import { type InputSpec, readInputs } from '@/shared/designer-ops/inputs.ts';
 import { Button } from '../../../ui/button.tsx';
 import { FormField } from '../../../ui/field.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../ui/tabs.tsx';
