@@ -16,10 +16,9 @@ import { startAssistantRun } from './service-start.ts';
 import { keyRunUnsupported } from './tools/authority.ts';
 
 type Router = ReturnType<typeof createRouter>;
-type C = Parameters<typeof authOf>[0] & { req: { valid(t: 'query'): { orgId?: string } } };
 
 const WRITE = { scope: 'templates:write', capability: 'templates:author' } as const;
-const READ = { scope: 'templates:read', capability: 'templates:author' } as const;
+const READ = { scope: 'templates:read', capability: 'templates:read' } as const;
 
 /** A run belongs to a signed-in member; a key gets the typed refusal (the key principal comes later). */
 function sessionOf(auth: AuthContext): Extract<AuthContext, { kind: 'session' }> {
@@ -89,7 +88,7 @@ export function registerAssistantRuns(router: Router): void {
       const ctx = svc(c);
       const auth = sessionOf(authOf(c));
       const orgId = orgIdOf(auth, c.req.valid('query').orgId);
-      await tenantAuthorityOf(ctx, auth, orgId, 'templates:author');
+      await tenantAuthorityOf(ctx, auth, orgId, 'templates:read');
       return c.json(runDto(await loadOwnRun(ctx, orgId, auth.userId, c.req.valid('param').id)));
     },
   );
