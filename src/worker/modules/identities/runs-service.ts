@@ -70,7 +70,7 @@ async function assertCanProvision(ctx: ServiceContext, orgId: string): Promise<v
       'This organization already has a managed identity.',
       'IDENTITY_ALREADY_PROVISIONED',
     );
-  await requireManagedSlot(ctx, orgId);
+  await requireManagedSlot(ctx, orgId, 'apple');
 }
 
 /** Starts the managed identity of an org, or returns the run already open for it. */

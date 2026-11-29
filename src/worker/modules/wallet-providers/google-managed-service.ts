@@ -23,7 +23,7 @@ export async function requestManagedIssuer(
       'WALLET_MODE_MISMATCH',
     );
   await tenantAuthorityOf(ctx, auth, orgId, 'integrations:manage');
-  await requireManagedSlot(ctx, orgId);
+  await requireManagedSlot(ctx, orgId, 'google');
   return (await startManagedIssuer(ctx, { orgId, createdBy: auth.userId })).run;
 }
 

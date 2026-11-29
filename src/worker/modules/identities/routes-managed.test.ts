@@ -185,17 +185,16 @@ describe('POST /orgs/{orgId}/identities/apple', () => {
     expect(created).toHaveLength(0);
   });
 
-  it('refuses a start over the identity.managed limit', async () => {
+  it('counts a managed Google issuer apart: at a limit of 1 it does not block the Apple start', async () => {
     const org = (await makeOrg(fx)).id;
     await setLimit(env.DB, org, 'identity.managed', 1);
-    expect((await start(org, admin)).status).toBe(202);
     await run(
       env.DB,
       `INSERT INTO wallet_credentials (id, scope, org_id, mode, provider, identity_hash, identity_hint, provenance, created_at, updated_at)
        VALUES (?, 'org', ?, 'live', 'google', ?, 'abcd', 'managed', 1, 1)`,
       [`rm-${org}`, org, 'b'.repeat(64)],
     );
-    await expectProblem(await start(org, admin), 403, 'FEATURE_LIMIT_REACHED');
+    expect((await start(org, admin)).status).toBe(202);
   });
 
   it('lets only a platform admin choose the handle', async () => {
