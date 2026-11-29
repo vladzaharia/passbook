@@ -27,7 +27,7 @@ describe('detailError', () => {
       handlers: { '/api/v1/orgs/o1': org(500) },
     });
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong. Try again.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Organization did not load.');
   });
 
   it('gives a refusal the forbidden page', async () => {

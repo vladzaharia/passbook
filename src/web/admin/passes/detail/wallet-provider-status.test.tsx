@@ -184,7 +184,7 @@ describe('wallet provider instances', () => {
         [path]: () => problem(503, 'unavailable', 'Try again.'),
       }),
     });
-    expect(await screen.findByText('Could not load wallet status.')).toBeInTheDocument();
+    expect(await screen.findByText('Wallet status did not load.')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Devices' })).toBeInTheDocument();
     first.unmount();
     await renderApp('/admin/passes/p1?tab=devices', {
