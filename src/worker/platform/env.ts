@@ -18,6 +18,10 @@ export interface AppEnv
   APNS?: Fetcher;
   /** Only for a registered Pocket ID client; a CIMD client id (oidc-cimd.ts) has no secret. */
   OIDC_CLIENT_SECRET?: string;
+  /** Analytics Engine SQL API token (secret). Absent: the API-calls soft meter is not rolled up. */
+  CF_ANALYTICS_TOKEN?: string;
+  /** Account the Analytics Engine SQL API is called for; needed with `CF_ANALYTICS_TOKEN`. */
+  CF_ACCOUNT_ID?: string;
   /** Pass assistant provider key (secret). Absent: the assistant is unavailable. */
   ANTHROPIC_API_KEY?: string;
   /** SHA-256 of the break-glass token. Unset turns the route off. */

@@ -61,6 +61,9 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'usage_periods',
   'usage_day_bounds',
   'usage_daily',
+  // Gauge (0264).
+  'usage_gauge_daily',
+  'usage_gauge_state',
   // Org lifecycle (0136): a closed org's admins request exports, so no member grant exists to write it.
   'org_exports',
   'scan_group_members',
@@ -77,6 +80,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'usage_daily',
   'usage_day_bounds',
   'usage_periods',
+  'usage_gauge_daily',
+  'usage_gauge_state',
   // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
   'ai_threads',
   'ai_runs',
