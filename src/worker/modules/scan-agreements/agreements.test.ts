@@ -149,18 +149,17 @@ describe('agreements: lifecycle', () => {
     );
     expect(rows.map((r) => r.action)).toEqual([
       'scan_agreement.create',
-      'scan_agreement.version',
+      'scan_agreement.version_add',
       'scan_agreement.publish',
     ]);
   });
 });
 
 describe('agreements: published versions are immutable', () => {
-  it('refuses to publish twice or edit a published version in the service', async () => {
+  it('refuses to edit a published version in the service', async () => {
     const a = await create();
     await draft(a.id);
     await publish(a.id, 1);
-    await expectProblem(await publish(a.id, 1), 409, 'AGREEMENT_VERSION_PUBLISHED');
     await expectProblem(
       await fixture.call('PATCH', `/scan-agreements/${a.id}/versions/1`, {
         title: 'T',

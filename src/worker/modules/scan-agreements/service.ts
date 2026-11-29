@@ -195,11 +195,13 @@ export async function addVersion(
   }
   const added = (await versionRows(ctx.env.DB, row.id)).find((v) => v.id === id);
   if (!added) throw noAgreement();
-  await audit(ctx, actor, row.orgId, 'scan_agreement.version', row.id, { version: added.version });
+  await audit(ctx, actor, row.orgId, 'scan_agreement.version_add', row.id, {
+    version: added.version,
+  });
   return versionDto(added);
 }
 
-/** A published version never changes; publishing a draft makes it the current one. */
+/** A published version never changes; publishing a draft makes it the current one, and publishing it again is a no-op. */
 export async function publishVersion(
   ctx: ServiceContext,
   actor: Actor,
@@ -209,15 +211,12 @@ export async function publishVersion(
   if (row.archivedAt !== null) throw archived();
   const v = await versionByNumber(ctx.env.DB, row.id, version);
   if (!v) throw new NotFoundError('Version not found.', 'AGREEMENT_VERSION_NOT_FOUND');
-  if (v.publishedAt !== null)
-    throw new ConflictError('This version is already published.', 'AGREEMENT_VERSION_PUBLISHED');
+  if (v.publishedAt !== null) return readAgreement(ctx, row);
   const now = ctx.clock.now();
-  const [published] = await batch(ctx.env.DB, [
-    publishVersionStmt(ctx.env.DB, v.id, now),
-    touchAgreementStmt(ctx.env.DB, row.id, now),
-  ]);
-  if ((published?.meta.changes ?? 0) !== 1)
-    throw new ConflictError('This version is already published.', 'AGREEMENT_VERSION_PUBLISHED');
+  const published = await publishVersionStmt(ctx.env.DB, v.id, now).run();
+  // A concurrent publish won: the version is published all the same, so this one changes nothing.
+  if ((published.meta.changes ?? 0) !== 1) return readAgreement(ctx, row);
+  await touchAgreementStmt(ctx.env.DB, row.id, now).run();
   await audit(ctx, actor, row.orgId, 'scan_agreement.publish', row.id, { version });
   return readAgreement(ctx, row);
 }
@@ -248,6 +247,6 @@ export async function editVersion(
       'A published version cannot change. Add a new version.',
       'AGREEMENT_VERSION_PUBLISHED',
     );
-  await audit(ctx, actor, row.orgId, 'scan_agreement.version', row.id, { version });
+  await audit(ctx, actor, row.orgId, 'scan_agreement.version_edit', row.id, { version });
   return versionDto({ ...v, ...input });
 }
