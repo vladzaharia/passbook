@@ -25,6 +25,7 @@ const load = async <T>(id: string): Promise<T> =>
       configFile: false,
       root,
       logLevel: 'error',
+      resolve: { alias: { '@': resolve(root, 'src') } },
       plugins: [noCss],
     })
   ).module;
