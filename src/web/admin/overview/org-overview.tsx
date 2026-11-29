@@ -9,6 +9,7 @@ import { useMode } from '@/web/lib/mode.ts';
 import { useArrival } from '@/web/lib/motion.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { useSession } from '@/web/lib/session.ts';
+import { IncludedFromView } from '@/web/ui/included-from.tsx';
 import {
   Button,
   Card,
@@ -22,7 +23,6 @@ import {
   Skeleton,
   useDelayed,
 } from '@/web/ui/index.ts';
-import { IncludedFromView } from '@/web/ui/included-from.tsx';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import { LineChart } from './chart.tsx';
 import { FirstPassCard, NextRow, useNextRowDismissed } from './first-pass.tsx';
