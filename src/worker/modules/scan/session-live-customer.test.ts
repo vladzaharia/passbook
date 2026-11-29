@@ -95,4 +95,16 @@ describe('session customer settings', () => {
     expect(body?.customer).toMatchObject({ greet: null, chips: [], panel: null, lines: [] });
     expect(JSON.stringify(body)).not.toContain('Private name');
   });
+
+  it('names no one and gives no reason on a held or refused row, even when greeting', async () => {
+    const { kit } = fixtures;
+    const session = await customerIn('Greeting', { greet: true });
+    for (const kind of ['refused', 'heads_up'] as const) {
+      const entry = await session.entry({ kind, reason: 'suspended', label: 'Suspended' });
+      const body = await liveRowFor(kit.ctx, session.recipient, entry);
+      expect(JSON.stringify(body)).not.toContain('Private name');
+      expect(JSON.stringify(body)).not.toContain('suspended');
+      expect(body?.customer?.band.sub ?? null).toBeNull();
+    }
+  });
 });
