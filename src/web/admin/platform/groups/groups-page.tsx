@@ -3,16 +3,14 @@ import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { Group } from '@/shared/contracts/idp-access.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { Button, Card, CardBody, DataTable, PageHeader, StateView, toast } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useIdpStatus } from '../../idp/status-queries.ts';
 import { groupColumns } from './group-columns.tsx';
 import { DeleteGroupDialog, RenameGroupDialog } from './group-dialogs.tsx';
 import { GroupWizard } from './group-wizard.tsx';
 import { useGroupActions, useGroups } from './queries.ts';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 /** Groups hide while the Polaris ID binding is absent: a page nobody can use shows nothing. */
 export function GroupsPage() {

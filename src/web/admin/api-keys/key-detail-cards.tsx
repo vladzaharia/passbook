@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { actionOf } from '@/web/lib/actions.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime, formatDay, pluralize } from '@/web/lib/format.ts';
 import { CopyButton } from '@/web/ui/copy-button.tsx';
 import {
@@ -13,16 +11,15 @@ import {
   type KeyValueItem,
   RelTime,
   SkeletonRows,
-  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { ROLE_LABELS } from '../orgs/org-roles.ts';
 import type { ApiKeyActivity, ApiKeyDetail } from './detail-queries.ts';
 import { keyPrefix, STATE_TONE } from './key-columns.tsx';
 import { keyReach } from './key-kind-fields.ts';
 import { KeyNameLink } from './key-name-link.tsx';
 import { type ApiKey, keyState, SCOPE_LABEL } from './queries.ts';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const Empty = ({ children }: { children: ReactNode }) => (
   <p className="px-4 py-5 text-sm text-fg-muted">{children}</p>
@@ -164,7 +161,7 @@ export function ChildrenCard({
   orgId: string | null;
   loading: boolean;
   error: unknown;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
 }) {
   if (!loading && !error && !rows?.length) return null;
   return (
@@ -212,7 +209,7 @@ export function ActivityCard({
   now: number;
   loading: boolean;
   error: unknown;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
 }) {
   return (
     <Card>

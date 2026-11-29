@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { PASS_FIX_COPY } from '@/shared/copy/pass-setup-fix.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
-import { Button, Dialog, DialogContent, SkeletonRows, StateView, toast } from '@/web/ui/index.ts';
+import { Button, Dialog, DialogContent, SkeletonRows, toast } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { isSetupChanged, usePassSetup, useSavePassSetup } from './api.ts';
 import { AssetTile } from './asset-tile.tsx';
 import { type StagedImage, stagedRef } from './draft.ts';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const COPY = PASS_FIX_COPY.sheet;
 
@@ -72,7 +70,12 @@ export function BrandImageSheet({
         {setup.isPending ? (
           <SkeletonRows rows={2} label="Loading brand" />
         ) : setup.isError ? (
-          <QueryFailed error={setup.error} subject="The brand" onRetry={() => setup.refetch()} compact />
+          <QueryFailed
+            error={setup.error}
+            subject="The brand"
+            onRetry={() => setup.refetch()}
+            compact
+          />
         ) : (
           <AssetTile
             orgId={orgId}

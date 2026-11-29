@@ -2,10 +2,8 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { GroupMember } from '@/shared/contracts/idp-access.ts';
 import { GROUP_COPY } from '@/shared/copy/idp-platform.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { removeGroupMemberConfirm } from '@/web/lib/confirms-idp.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { personLabel } from '@/web/lib/format.ts';
 import { EntityPicker } from '@/web/ui/entity-picker.tsx';
 import {
@@ -27,9 +25,9 @@ import {
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useUser } from '../../users/queries.ts';
 import { useGroupActions, useGroupMembers } from './queries.ts';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 /** A short, safe stand-in for a Polaris ID subject. */
 const shortSubject = (subject: string) =>
@@ -119,7 +117,12 @@ export function GroupMembersCard({ groupKey }: { groupKey: string }) {
         {members.isPending ? (
           <SkeletonRows label="Loading members" />
         ) : members.isError ? (
-          <QueryFailed error={members.error} subject="Members" onRetry={() => members.refetch()} compact />
+          <QueryFailed
+            error={members.error}
+            subject="Members"
+            onRetry={() => members.refetch()}
+            compact
+          />
         ) : items.length === 0 ? (
           <StateView size="inline" art={ENTITY.user.art} title={GROUP_COPY.noMembers} />
         ) : (

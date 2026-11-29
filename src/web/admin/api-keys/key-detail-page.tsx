@@ -1,9 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Ban, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { backTo, notFoundTitle, STATE_COPY } from '@/shared/copy/states.ts';
+import { backTo, notFoundTitle } from '@/shared/copy/states.ts';
 import { revokeKeyConfirm } from '@/web/lib/confirms.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { orgPath, platformPath } from '@/web/lib/scope.ts';
 import {
   Button,
@@ -18,6 +17,7 @@ import {
 } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
 import { OpenInWorkbench } from '@/web/ui/layout/open-in-workbench.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useKeyActivity, useKeyChildren, useKeyDetail } from './detail-queries.ts';
 import { STATE_TONE } from './key-columns.tsx';
 import { AccessCard, ActivityCard, ChildrenCard } from './key-detail-cards.tsx';
@@ -25,15 +25,12 @@ import { KeysHeader, useKeysHost } from './keys-host.tsx';
 import { keyState, useRevokeKey } from './queries.ts';
 import { RotateDialog } from './rotate-dialog.tsx';
 import type { KeyAccess } from './use-key-access.ts';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 /** A key's page for a known access; the Workbench renders it with its own. */
 export function KeyDetailView({ access, keyId }: { access: KeyAccess; keyId: string }) {
   if (access.state === 'loading') return <SkeletonRows label="Loading organization access" />;
   if (access.state === 'session-error')
-    return (
-      <QueryFailed error={access.error} subject="Session" onRetry={access.retry} />
-    );
+    return <QueryFailed error={access.error} subject="Session" onRetry={access.retry} />;
   if (access.state === 'org-error')
     return (
       <QueryFailed error={access.error} subject="Organization access" onRetry={access.retry} />

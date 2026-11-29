@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import {
   Badge,
@@ -18,8 +16,8 @@ import {
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
-import { useIncidents, useOpenIncident, useResolveIncident } from './queries.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
+import { useIncidents, useOpenIncident, useResolveIncident } from './queries.ts';
 
 const COMPONENTS = [
   { value: 'all', label: 'Whole service' },
@@ -147,7 +145,12 @@ export function Incidents() {
         </CardBody>
       ) : list.isError ? (
         <CardBody>
-          <QueryFailed error={list.error} subject="Incidents" onRetry={() => list.refetch()} compact />
+          <QueryFailed
+            error={list.error}
+            subject="Incidents"
+            onRetry={() => list.refetch()}
+            compact
+          />
         </CardBody>
       ) : list.data.items.length === 0 ? (
         <StateView size="inline" art="pulse" title="No incident notes" />

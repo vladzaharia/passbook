@@ -5,11 +5,9 @@ import type { PassSetupField, PassSetupPatch } from '@/shared/contracts/pass-set
 import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import { scanLine } from '@/shared/copy/scan.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
-import { Button, Callout, Dialog, DialogContent, SkeletonRows, StateView } from '@/web/ui/index.ts';
-import { patchPassSetup } from './api.ts';
+import { Button, Callout, Dialog, DialogContent, SkeletonRows } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
+import { patchPassSetup } from './api.ts';
 
 const COPY = PASS_SETUP_COPY;
 type Json = unknown;
@@ -102,7 +100,12 @@ export function ReviewDialog({
         {dry.isPending ? (
           <SkeletonRows rows={3} label="Checking the change" />
         ) : dry.isError || !result ? (
-          <QueryFailed error={dry.error} subject="The change" onRetry={() => dry.refetch()} compact />
+          <QueryFailed
+            error={dry.error}
+            subject="The change"
+            onRetry={() => dry.refetch()}
+            compact
+          />
         ) : (
           <div className="flex flex-col gap-4">
             <ul className="m-0 list-none divide-y divide-border rounded-lg border border-border p-0">

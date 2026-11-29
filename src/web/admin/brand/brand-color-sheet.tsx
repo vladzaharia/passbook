@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import { PASS_FIX_COPY } from '@/shared/copy/pass-setup-fix.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf, UserMessageError } from '@/web/lib/errors.ts';
-import { FormDialog, SkeletonRows, StateView, useFormErrors } from '@/web/ui/index.ts';
+import { UserMessageError } from '@/web/lib/errors.ts';
+import { FormDialog, SkeletonRows, useFormErrors } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { HEX } from '../orgs/branding.ts';
 import { ColorField } from '../orgs/color-field.tsx';
 import { brandingUrl } from '../orgs/queries.ts';
@@ -13,7 +13,6 @@ import { ContrastLine } from './brand-card.tsx';
 import { valuesOf } from './draft.ts';
 import { fixAccent, fixPassColors } from './palette.ts';
 import { PaletteChips, useLogoPalettes } from './palette-chips.tsx';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const COPY = PASS_FIX_COPY.sheet;
 const BRAND = PASS_SETUP_COPY.brand;
@@ -111,7 +110,12 @@ export function BrandColorSheet({
       {setup.isPending ? (
         <SkeletonRows rows={2} label="Loading brand" />
       ) : setup.isError ? (
-        <QueryFailed error={setup.error} subject="The brand" onRetry={() => setup.refetch()} compact />
+        <QueryFailed
+          error={setup.error}
+          subject="The brand"
+          onRetry={() => setup.refetch()}
+          compact
+        />
       ) : kind === 'accent' ? (
         <div className="flex flex-col gap-3">
           <ColorField

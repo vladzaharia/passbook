@@ -1,19 +1,9 @@
 import type { ChannelStatus } from '@/shared/contracts/channels.ts';
 import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  SkeletonRows,
-  StateView,
-  Switch,
-  toast,
-} from '../../ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
+import { Card, CardBody, CardHeader, SkeletonRows, Switch, toast } from '../../ui/index.ts';
 import { useSaveSettings, useSettings } from '../settings/queries.ts';
 import { ChannelList, ChannelRow } from './channel-row.tsx';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const ON: ChannelStatus = { on: true, source: 'platform' };
 const OFF = (reason: NonNullable<ChannelStatus['reason']>): ChannelStatus => ({

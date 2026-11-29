@@ -2,11 +2,9 @@ import { UserPlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { UserSummarySchema } from '@/shared/contracts/users.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { useDebouncedCommit } from '@/web/lib/debounce.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDateTime } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
@@ -21,13 +19,13 @@ import {
   StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { personLabel } from '../../lib/format.ts';
 import { useIdpConnected } from '../idp/status-queries.ts';
 import { PlatformInviteWizard } from './invite/platform-invite.tsx';
 import { methodsLabel } from './labels.ts';
 import { useUserList } from './queries.ts';
 import type { UsersSearch } from './users-search.ts';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type UserRow = z.infer<typeof UserSummarySchema>;
 

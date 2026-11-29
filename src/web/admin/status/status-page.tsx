@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { Card, CardHeader, PageHeader, SkeletonRows, StateView, toast } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgList } from '../orgs/queries.ts';
 import { ComponentRow } from './component-row.tsx';
 import { dataItems } from './data-items.ts';
@@ -10,7 +9,6 @@ import { Incidents } from './incidents.tsx';
 import { sortBySeverity, useRecheck, useStatus } from './queries.ts';
 import { Summary } from './summary.tsx';
 import { WorkflowRuns } from './workflow-runs.tsx';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 export function StatusPage() {
   const status = useStatus();

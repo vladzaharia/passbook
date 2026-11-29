@@ -1,6 +1,4 @@
 import { useMemo, useRef } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { BELOW_MD, useMediaQuery } from '@/web/lib/media.ts';
 import { useArrival } from '@/web/lib/motion.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
@@ -14,13 +12,13 @@ import {
   SkeletonRows,
   StateView,
 } from '@/web/ui/index.ts';
+import { stateForError } from '@/web/ui/query-failed.tsx';
 import { formatDateTime } from '../../lib/format.ts';
 import { ActionButton, AuditRows } from './audit-rows.tsx';
 import type { AuditEntry } from './entry-drawer.tsx';
 import { actorRef, targetRef } from './labels.ts';
 import type { useTenantAuditLog } from './queries.ts';
 import { RefChip } from './ref-chip.tsx';
-import { stateForError } from '@/web/ui/query-failed.tsx';
 
 /** Cap long labels on narrower tables; the table remains scrollable when needed. */
 const NARROW = 'max-xl:max-w-32';
@@ -136,8 +134,12 @@ export function AuditTable({
         actions={log.isPlaceholderData ? <Badge>Updating</Badge> : null}
       />
       {log.isError && rows.length === 0 ? (
-        <StateView {...stateForError(log.error, "The log")} size="panel" onRetry={() => log.refetch()}
-          className="rounded-none border-0 bg-transparent shadow-none" />
+        <StateView
+          {...stateForError(log.error, 'The log')}
+          size="panel"
+          onRetry={() => log.refetch()}
+          className="rounded-none border-0 bg-transparent shadow-none"
+        />
       ) : narrow ? (
         log.isPending ? (
           <div className="p-4">

@@ -3,8 +3,6 @@ import { useState } from 'react';
 import type { z } from 'zod';
 import type { HoldSchema } from '@/shared/contracts/retention.ts';
 import { RETENTION_COPY } from '@/shared/copy/retention.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import {
   Badge,
@@ -18,10 +16,10 @@ import {
   SkeletonRows,
   StateView,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { PlaceHoldDialog } from './place-hold-dialog.tsx';
 import { type RetentionScope, useHolds } from './queries.ts';
 import { ReleaseHoldDialog } from './release-hold-dialog.tsx';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type Hold = z.infer<typeof HoldSchema>;
 
@@ -102,7 +100,12 @@ export function HoldsCard({
         {query.isPending ? (
           <SkeletonRows rows={2} label="Loading holds" />
         ) : query.isError ? (
-          <QueryFailed error={query.error} subject="Holds" onRetry={() => query.refetch()} compact />
+          <QueryFailed
+            error={query.error}
+            subject="Holds"
+            onRetry={() => query.refetch()}
+            compact
+          />
         ) : items.length === 0 ? (
           <StateView
             size="inline"

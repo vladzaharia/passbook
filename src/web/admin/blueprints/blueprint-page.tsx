@@ -2,8 +2,6 @@ import { Link, Navigate, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { ChannelStage } from '../../channel-previews/channel-stage.tsx';
 import { previewSource } from '../../channel-previews/source.ts';
 import { ACTION_ICON } from '../../lib/action-icons.ts';
@@ -128,7 +126,12 @@ function Loaded({ blueprint: b, tab }: { blueprint: Blueprint; tab: BlueprintTab
         }
       />
     ) : preview.isError ? (
-      <QueryFailed error={preview.error} subject="Preview" onRetry={() => preview.refetch()} compact />
+      <QueryFailed
+        error={preview.error}
+        subject="Preview"
+        onRetry={() => preview.refetch()}
+        compact
+      />
     ) : b.activeVersion ? (
       <Skeleton className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl" />
     ) : (

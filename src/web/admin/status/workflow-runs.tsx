@@ -1,7 +1,5 @@
 import type { z } from 'zod';
 import type { WorkflowRunSchema } from '@/shared/contracts/status.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import {
   Card,
   CardBody,
@@ -12,10 +10,10 @@ import {
   StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { formatDateTime } from '../../lib/format.ts';
 import { workflowErrorMessage, workflowKindLabel } from './labels.ts';
 import { useWorkflowRuns } from './queries.ts';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type Run = z.infer<typeof WorkflowRunSchema>;
 

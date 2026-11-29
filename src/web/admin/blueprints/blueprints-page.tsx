@@ -2,9 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { Upload } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { TemplateSummaryDto } from '@/shared/contracts/templates.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { pluralize } from '@/web/lib/format.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useArrivalMode } from '../../lib/motion.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { Buddy, Button, FilterBar, PageHeader, StateView } from '../../ui/index.ts';
@@ -13,7 +12,6 @@ import { useBlueprints } from './api.ts';
 import { BlueprintTile } from './blueprint-tile.tsx';
 import { entriesOf, groupEntries, matches } from './gallery-model.ts';
 import { UseBlueprintDialog } from './use-dialog.tsx';
-import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2';
 
