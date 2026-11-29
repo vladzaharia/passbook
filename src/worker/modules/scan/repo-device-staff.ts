@@ -77,6 +77,8 @@ export async function bindStaff(
       staff_seen_at: now,
       staff_confirmed_at: now,
       staff_until: null,
+      staff_ended_by: null,
+      staff_ended_at: null,
       updated_at: maxNow(now),
     },
     where: { id: scanner.id },

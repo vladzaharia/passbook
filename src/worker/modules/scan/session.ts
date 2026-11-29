@@ -103,6 +103,8 @@ async function sessionFor(
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const resetRequired = actor.staff?.pinResetRequired === true;
+  const staffEnded =
+    !actor.staff && actor.scanner ? await readStaffEnded(ctx.env.DB, actor.scanner.id) : null;
   // The cache write is under the strict fence: a paused or staffless actor reads but never fills.
   const counts =
     scopedTemplates === null
@@ -236,6 +238,7 @@ async function sessionFor(
           ...(resetRequired ? { pinResetRequired: true as const } : {}),
         }
       : null,
+    ...(staffEnded ? { staffEnded } : {}),
     staffList: listStaff ? staffRows : null,
     ...(staffTruncated ? { staffTruncated: true } : {}),
     approvals: read.approvals,
@@ -243,4 +246,16 @@ async function sessionFor(
     undoWindowMinutes: undoWindow,
     counts: read.counts,
   };
+}
+
+/** Who ended this device's binding from elsewhere (D28), until the next sign-in clears it. */
+async function readStaffEnded(
+  db: D1Database,
+  scannerId: string,
+): Promise<{ by: string; at: number } | null> {
+  const row = await db
+    .prepare('SELECT staff_ended_by AS by, staff_ended_at AS at FROM scanners WHERE id = ?')
+    .bind(scannerId)
+    .first<{ by: string | null; at: number | null }>();
+  return row?.by != null && row.at != null ? { by: row.by, at: row.at } : null;
 }

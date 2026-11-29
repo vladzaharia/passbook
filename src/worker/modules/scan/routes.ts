@@ -39,6 +39,7 @@ import { registerScanBrandingRoute } from './routes-branding.ts';
 import { registerScanDraftRoutes } from './routes-draft.ts';
 import { registerScanEnrollmentRoutes } from './routes-enrollment.ts';
 import { mountScanGuards } from './routes-guards.ts';
+import { registerScanDeviceRoutes } from './routes-devices.ts';
 import { registerScanHelpRoutes } from './routes-help.ts';
 import { registerScanHistoryRoutes } from './routes-history.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
@@ -109,6 +110,7 @@ registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
+registerScanDeviceRoutes(scanRoutes);
 
 register(
   scanRoutes,
