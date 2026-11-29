@@ -25,11 +25,14 @@ const row = (c: Catalog, label: string) => {
   if (!r) throw new Error(label);
   return r;
 };
-const broken = (mutate: (c: Catalog) => void): RuleId[] => {
+const run = (mutate: (c: Catalog) => void) => {
   const c = structuredClone(CATALOG_V1) as Catalog;
   mutate(c);
-  return [...new Set(checkCatalog(c).map((v) => v.rule))];
+  return checkCatalog(c);
 };
+const broken = (mutate: (c: Catalog) => void): RuleId[] => [
+  ...new Set(run(mutate).map((v) => v.rule)),
+];
 
 describe('catalog rules', () => {
   it('v1 passes every rule', () => {
@@ -60,10 +63,55 @@ describe('catalog rules', () => {
     'auto-up-plans': (c) => {
       c.switches.autoUp = { ...c.switches.autoUp, plans: ['starter', 'premium'] };
     },
+    'addon-price-never-rises': (c) => {
+      addon(c, 'kiosk-walk-ins').plans.standard = { priceMinor: 3900 };
+    },
+    'addon-requires-met': (c) => {
+      addon(c, 'self-check-in').grants = [];
+    },
+    'not-sold-where-included': (c) => {
+      addon(c, 'customer-screen').plans.standard = { priceMinor: 1900 };
+    },
+    'scan-addons-every-plan-below': (c) => {
+      delete addon(c, 'customer-screen').plans.starter;
+    },
+    'addons-map-up': (c) => {
+      addon(c, 'wallet-tap').includedFrom = null;
+    },
   };
 
-  it('has one fixture per rule', () => {
-    expect(Object.keys(fixtures).sort()).toEqual([...RULE_IDS].sort());
+  const severity: Record<RuleId, 'error' | 'warning'> = {
+    'extras-never-rise': 'error',
+    'no-footer-removal-on-admit-one': 'error',
+    'packs-on-paid-plans': 'error',
+    'addon-below-next-step': 'warning',
+    'annual-ten-times': 'warning',
+    'features-add-up': 'error',
+    'auto-up-plans': 'error',
+    'addon-price-never-rises': 'warning',
+    'addon-requires-met': 'error',
+    'not-sold-where-included': 'error',
+    'scan-addons-every-plan-below': 'warning',
+    'addons-map-up': 'error',
+  };
+
+  it('has 12 rules', () => {
+    expect(RULE_IDS).toHaveLength(12);
+  });
+
+  for (const id of RULE_IDS) {
+    it(`reports ${id} as a ${severity[id]}`, () => {
+      expect(new Set(run(fixtures[id]).map((v) => v.severity))).toEqual(new Set([severity[id]]));
+    });
+  }
+
+  it('prices walk-ins with the self check-in kiosk they need against the step up', () => {
+    const at = (minor: number) =>
+      broken((x) => {
+        addon(x, 'kiosk-walk-ins').plans.starter = { priceMinor: minor };
+      });
+    expect(at(7100)).toEqual(['addon-below-next-step']);
+    expect(at(7000)).toEqual([]);
   });
 
   for (const id of RULE_IDS) {
@@ -75,6 +123,7 @@ describe('catalog rules', () => {
   it('excludes developer seats from the pack rule on Admit One only', () => {
     expect(broken((c) => delete addon(c, 'developer-seat').plans.business)).toEqual([
       'packs-on-paid-plans',
+      'addons-map-up',
     ]);
   });
 
