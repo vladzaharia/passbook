@@ -2690,6 +2690,46 @@
     "note": ""
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.approvals\" added",
+    "note": "Scan approvals: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.display\" added",
+    "note": "Scan screens for customer devices: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.displayCustom\" added",
+    "note": "Custom scan screens: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.rules\" added",
+    "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scans.retentionDays\" added",
+    "note": "Days scans are kept: a plan limit, 30 to 3650."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.usage: field added",
     "class": "additive",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2817,6 +2857,46 @@
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"scanning.zones\" added",
     "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.approvals\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.approvals\" added",
+    "note": "Scan approvals: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.display\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.display\" added",
+    "note": "Scan screens for customer devices: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.displayCustom\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.displayCustom\" added",
+    "note": "Custom scan screens: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.rules\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.rules\" added",
+    "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scans.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scans.retentionDays\" added",
+    "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
@@ -3402,6 +3482,46 @@
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.zones\" added",
     "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.approvals\" added",
+    "note": "Scan approvals: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.display\" added",
+    "note": "Scan screens for customer devices: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.displayCustom\" added",
+    "note": "Custom scan screens: a plan feature."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.rules\" added",
+    "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scans.retentionDays\" added",
+    "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
     "key": "GET /api/v1/platform/personal-org-labels new operation",
@@ -11115,6 +11235,46 @@
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.zones\" added",
     "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.approvals\" added",
+    "note": "Scan approvals: a plan feature."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.display\" added",
+    "note": "Scan screens for customer devices: a plan feature."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.displayCustom\" added",
+    "note": "Custom scan screens: a plan feature."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.rules\" added",
+    "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scans.retentionDays\" added",
+    "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
     "key": "PUT /api/v1/platform/settings new operation",

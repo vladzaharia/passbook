@@ -1,7 +1,8 @@
 // Go live re-checks the Test waiver (billing AD5): a Test scanner may use waived door features, so a move
 // to Live checks each one it uses against the Live plan. A key the registry does not have yet is not gated
 // in Live either, so it is skipped until its package (E5, E6, E15) adds it. `scanning.displayCustom` rides
-// the template's display, not the scanner, and is checked where that is promoted.
+// the template's display, not the scanner: Go live adds it when an active template has a custom screen, and
+// a Live screen without it falls back to the default display.
 import { ENTITLEMENT_KEYS, type EntitlementKey } from '../../../shared/contracts/entitlements.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import type { Check } from '../../platform/authority-checks.ts';

@@ -3,6 +3,7 @@ import { grant } from '../../platform/authority.ts';
 import { epochIs, exactlyOne } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { first, stmt } from '../../platform/db.ts';
+import { entitled } from '../../platform/entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { audited } from './repo-admin-grant.ts';
 import { addScanningDeviceUpdate, type ScanningDeviceRow } from './repo-scanning-devices.ts';
@@ -61,6 +62,9 @@ export async function commitRoleFlip(ctx: ServiceContext, flip: RoleFlip): Promi
         undefined,
         'config',
       ),
+      ...(flip.to === 'customer'
+        ? [entitled('scanning.display', undefined, { testWaived: true })]
+        : []),
     ],
     tables: ['scanners', 'scanning_devices'],
     target: flip.scannerId,

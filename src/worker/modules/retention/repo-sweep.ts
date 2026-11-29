@@ -17,7 +17,8 @@ export interface Cutoffs {
 
 export type Scope =
   | { kind: 'platform'; exclude: readonly string[] }
-  | { kind: 'org'; orgId: string };
+  /** `window` limits an org pass to rows created in it (retention epochs). */
+  | { kind: 'org'; orgId: string; window?: { from: number; to: number | null } };
 
 /** `pass_events` kinds the usage gauge counts from (AD10); a recount reads them until the period after them closes. */
 export const METERED_EVENT_KINDS = [
@@ -88,7 +89,24 @@ const heldSql = (table: string) =>
   `EXISTS (SELECT 1 FROM retention_holds h WHERE h.released_at IS NULL AND h.org_id = ${table}.org_id
      AND (h.pass_id IS NULL OR h.pass_id = ${table}.pass_id))`;
 
-function scopeSql(table: string, scope: Scope): { sql: string; params: string[] } {
+/** The column a row's creation time is read from, per table that ages with the scans window. */
+const CREATED_COL: Partial<Record<string, string>> = {
+  scans: 'at',
+  scan_offline_reads: 'synced_at',
+  pass_notes: 'created_at',
+  roll_calls: 'ended_at',
+};
+
+function scopeSql(table: string, scope: Scope): { sql: string; params: (string | number)[] } {
+  if (scope.kind === 'org' && scope.window) {
+    const col = CREATED_COL[table];
+    if (col === undefined) throw new Error(`${table} has no creation time for an epoch window`);
+    const { from, to } = scope.window;
+    return {
+      sql: `${table}.org_id = ? AND ${table}.${col} >= ?${to === null ? '' : ` AND ${table}.${col} < ?`}`,
+      params: [scope.orgId, from, ...(to === null ? [] : [to])],
+    };
+  }
   return scope.kind === 'org'
     ? { sql: `${table}.org_id = ?`, params: [scope.orgId] }
     : {

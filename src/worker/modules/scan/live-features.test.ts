@@ -1,7 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { flag } from '../../../shared/contracts/entitlements/kinds.ts';
-import { ENTITLEMENT_KEYS, ENTITLEMENTS } from '../../../shared/contracts/entitlements.ts';
 import { run } from '../../platform/db.ts';
 import { liveNeeds } from './live-features.ts';
 import {
@@ -13,18 +11,7 @@ import {
   setupScannerFixture,
 } from './scanners-split-test-fixtures.ts';
 
-// Go live leaves the Test waiver (billing AD5). The door keys arrive with E5, E6 and E15, so the test
-// registers `scanning.approvals` itself, as E6 will.
-const registry = ENTITLEMENTS as Record<string, unknown>;
-beforeAll(() => {
-  registry['scanning.approvals'] = flag([0, 0, 1, 1, 1, 1, 1, 0]);
-  (ENTITLEMENT_KEYS as string[]).push('scanning.approvals');
-});
-afterAll(() => {
-  delete registry['scanning.approvals'];
-  (ENTITLEMENT_KEYS as string[]).pop();
-});
-
+// Go live leaves the Test waiver (billing AD5).
 describe('liveNeeds', () => {
   it('names the waived keys a scanner uses, by role and settings', () => {
     expect(liveNeeds('scan', { flow: 'auto' })).toEqual([]);
