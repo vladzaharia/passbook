@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import {
   SCAN_HEADS_UP_REASONS,
   SCAN_REFUSED_REASONS,
 } from '../../../shared/contracts/scan-reasons.ts';
 import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
-import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
 import { audienceOf, projectForKiosk, type ScanAudience } from './audience.ts';
 
 const actor = (deviceRole?: string, monitorAudience?: 'public' | 'staff') =>
@@ -44,13 +44,7 @@ describe('projectForKiosk', () => {
     } as never;
     const p = projectForKiosk(outcome);
     const json = JSON.stringify(p);
-    expect(p).toEqual({
-      tone: 'hold',
-      headline: KIOSK_COPY.failure.seeDesk,
-      help: true,
-      done: true,
-      view: { screen: 'see_desk' },
-    });
+    expect(KioskViewSchema.strict().parse(p)).toEqual({ screen: 'see_desk' });
     expect(json).not.toContain(reason);
     expect(json).not.toContain('Ada');
     expect(json).not.toContain(SCAN_REASON_COPY[reason].headline);
@@ -60,21 +54,19 @@ describe('projectForKiosk', () => {
 
   it('greets an ok check-in by first name', () => {
     const p = projectForKiosk({ kind: 'ok', card: card('Ada Lovelace') });
-    expect(p.view).toEqual({ screen: 'welcome', greet: 'Ada', card: { band: 'in' } });
-    expect(p).toMatchObject({ tone: 'ok', headline: KIOSK_COPY.pass.in, help: false, done: true });
+    expect(KioskViewSchema.strict().parse(p)).toEqual({
+      screen: 'welcome',
+      greet: 'Ada',
+      card: { band: 'in' },
+    });
   });
 
   it('says goodbye on an ok check-out', () => {
     const p = projectForKiosk({ kind: 'ok', checkIn: { direction: 'out' } as never, card: null });
-    expect(p.view).toEqual({ screen: 'goodbye', card: { band: 'out' } });
-    expect(p.headline).toBe(KIOSK_COPY.pass.out);
+    expect(KioskViewSchema.strict().parse(p)).toEqual({ screen: 'goodbye', card: { band: 'out' } });
   });
 
   it('sends nothing for a ready read', () => {
-    expect(projectForKiosk({ kind: 'ready', card: null })).toMatchObject({
-      tone: 'neutral',
-      headline: null,
-      view: { screen: 'welcome' },
-    });
+    expect(projectForKiosk({ kind: 'ready', card: null })).toEqual({ screen: 'welcome' });
   });
 });
