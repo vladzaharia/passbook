@@ -6,7 +6,6 @@ import { useChangeCount } from '../../lib/motion.ts';
 import { assetUrlMap } from '../../pass-card/assets.ts';
 import { PassCardStage } from '../../pass-card/index.tsx';
 import { Badge } from '../../ui/badge.tsx';
-import { Celebrate } from '../../ui/celebrate.tsx';
 import { LoadingRail } from '../../ui/loading-rail.tsx';
 import {
   type PassSide,
@@ -14,6 +13,7 @@ import {
   type PassTarget,
   PassTargetToggle,
 } from '../../ui/pass-toggles.tsx';
+import { Sparks } from '../../ui/sparks.tsx';
 
 /** Asset names to URLs under the base; all candidates when the API sends no list. */
 export function assetMap(assetBaseUrl: string, names?: readonly string[]): Record<string, string> {
@@ -188,7 +188,7 @@ export function PassPreviewPanel({
             <PassPreview {...preview} face={face} target={shown} flippable />
           </div>
         </div>
-        <Celebrate when={celebrate} size="lg" delay={CARD_LANDS_MS} />
+        <Sparks when={celebrate} size="lg" delay={CARD_LANDS_MS} />
       </div>
       <div
         className={cn(

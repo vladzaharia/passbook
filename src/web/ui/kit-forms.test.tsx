@@ -42,6 +42,25 @@ describe('TypedConfirmDialog', () => {
     vi.restoreAllMocks();
   });
 
+  it('is a bottom sheet under 640 px with the primary on top at 44 px', () => {
+    render(
+      wrap(
+        <TypedConfirmDialog
+          open
+          onOpenChange={() => {}}
+          title="Delete?"
+          word="delete"
+          confirmLabel="Delete"
+          onConfirm={async () => {}}
+        />,
+      ),
+    );
+    expect(screen.getByRole('dialog').className).toMatch(/max-sm:bottom-0/);
+    const actions = screen.getByRole('button', { name: 'Cancel' }).parentElement as HTMLElement;
+    expect(actions.className).toMatch(/max-sm:flex-col-reverse/);
+    expect(actions.className).toMatch(/max-sm:\[&>\*\]:min-h-11/);
+  });
+
   it('enables only on a matching word, case-insensitive and trimmed, with no X', async () => {
     const user = userEvent.setup();
     render(

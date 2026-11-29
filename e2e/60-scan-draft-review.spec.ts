@@ -79,7 +79,13 @@ async function rig(
   });
   const devices = `/api/v1/scanning-sessions/${session.id}/devices`;
   const add = (name: string, surface: 'phone' | 'customer', overrides = {}) =>
-    api.send('POST', devices, { name: uid(name), surface, overrides });
+    api.send(
+      'POST',
+      devices,
+      surface === 'customer'
+        ? { name: uid(name), deviceRole: 'customer', overrides }
+        : { name: uid(name), surface, overrides },
+    );
   const desk = await add('Desk', 'phone');
   const other = await add('Other desk', 'phone');
   const followed = await add('Desk screen', 'customer', { follows: [desk.id] });

@@ -10,7 +10,7 @@ import type {
 } from '@/shared/contracts/scanning-sessions.ts';
 import { BELOW_XL, useMediaQuery } from '@/web/lib/media.ts';
 import { Badge, Button, CheckboxField, EmptyState, PageHeader, TwoPane } from '@/web/ui/index.ts';
-import { CreatedCallout, useCreated } from '../../passes/created.tsx';
+import { CreatedCallout, useCreated } from '../../../ui/created-callout.tsx';
 import { AddDeviceDialog } from './add-device-dialog.tsx';
 import { useUpdateSession } from './api.ts';
 import { DeviceCard } from './device-card.tsx';

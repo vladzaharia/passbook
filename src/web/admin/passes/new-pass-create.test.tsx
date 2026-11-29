@@ -12,7 +12,7 @@ import {
   renderApp,
   sessionFixture,
 } from '../../lib/test-utils.tsx';
-import * as created from './created.tsx';
+import * as created from '../../ui/created-callout.tsx';
 import {
   eligibleTemplate,
   INPUT_SCHEMA,

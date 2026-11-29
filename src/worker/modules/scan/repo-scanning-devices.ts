@@ -1,8 +1,9 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { ScanningDevice, ScanSurface } from '../../../shared/contracts/scanning-sessions.ts';
+import type { StoredEffectiveSurface, StoredSurface } from '../../../shared/scan-surfaces.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
+import { RACE_DEVICE_CAPABILITIES } from './race-tags.ts';
 
 export interface ScanningDeviceRow {
   scanner_id: string;
@@ -11,8 +12,8 @@ export interface ScanningDeviceRow {
   mode: 'live' | 'test';
   name: string;
   kind: 'device' | 'terminal' | 'display';
-  surface: ScanningDevice['surface'];
-  effective_surface: ScanSurface;
+  surface: StoredSurface;
+  effective_surface: StoredEffectiveSurface;
   overrides: string;
   capabilities: string | null;
   reported_at: number | null;
@@ -120,6 +121,7 @@ export const reportedCapabilitiesStmt = (
   now: number,
 ): GrantedStatement =>
   g.update('scanning_devices', {
+    tag: RACE_DEVICE_CAPABILITIES,
     set: { capabilities: JSON.stringify(capabilities), reported_at: now },
     where: { scanner_id: scannerId },
     require: 'one',
