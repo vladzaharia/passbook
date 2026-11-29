@@ -49,6 +49,10 @@ describe('check_draft', () => {
     const r = await s.use('check_draft', { base: { blueprintId: STORE }, ops: [sample] });
     expect(r.isError).toBe(false);
     expect(parsed(r.content).ok).toBe(true);
+    const out = parsed(r.content) as { source?: string; data?: { fields?: unknown } };
+    expect(out.source).toBe('check_draft');
+    expect(Array.isArray(out.data?.fields)).toBe(true);
+    expect(Object.keys(out).sort()).toEqual(['data', 'ok', 'source']);
     expect((await t.draftOf(s.scope))?.ops).toEqual([sample]);
   });
 
