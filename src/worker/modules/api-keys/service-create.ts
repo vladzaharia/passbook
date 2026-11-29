@@ -157,9 +157,8 @@ function checkKindRules(
 
 /**
  * A key mints a child of itself: the parent row (read now, not the snapshot) must be a live service key that is
- * no child itself, and every dimension of the child is the parent's or narrower. The mode is the parent's: as for a
- * member, the one named in the body is not read. Returns the request with the
- * inherited settings filled in, so the same rules that check any key check the child.
+ * no child itself, and every dimension of the child is the parent's or narrower. The mode is the parent's, not the
+ * body's. Returns the request with the inherited settings filled in, so the same rules check the child.
  */
 async function childInput(
   ctx: ServiceContext,
@@ -176,10 +175,8 @@ async function childInput(
     throw new ForbiddenError();
   if (parent.parent_key_id !== null)
     throw new ForbiddenError('A child key cannot mint keys.', 'API_KEY_CHILD_CANNOT_MINT');
-  // A key that is about to stop leaves no new family behind.
   if (parent.retire_at !== null)
     throw new ForbiddenError('A retiring key cannot mint keys.', 'API_KEY_PARENT_RETIRING');
-  // Splitting into many keys is how a leaked parent hides: a parent holds a bounded family.
   if ((await countOpenChildren(ctx.env.DB, parent.id)) >= MAX_CHILDREN)
     throw invalid(
       `A key holds at most ${MAX_CHILDREN} open child keys. Revoke one first.`,
@@ -225,7 +222,6 @@ export async function createApiKey(
   const mode = authority.kind === 'platform' ? given.mode : authority.mode;
   const delegable = delegableScopes(authority);
   const asked = effectiveScopes(given.scopes, given.roles, mode);
-  // A child holds a subset of its parent's scopes, whether named or through a role.
   if (authority.kind === 'api_key' && asked.some((scope) => !delegable.includes(scope)))
     throw new ForbiddenError(
       'A key cannot hold scopes beyond your own access.',
@@ -241,7 +237,6 @@ export async function createApiKey(
   if (scans && orgId === null)
     throw new ValidationError('A platform key cannot scan.', [], 'API_KEY_SCAN_ORG_REQUIRED');
   const ipAllow = checkKindRules(kind, input, now);
-  // A child of a key that already holds a list inherits or narrows it: nothing new is granted.
   if (ipAllow.length > 0 && orgId !== null && !child?.parentHasIps)
     await assertIpAllowEntitled(ctx, orgId);
   if (scans !== terminalIds.length > 0)
