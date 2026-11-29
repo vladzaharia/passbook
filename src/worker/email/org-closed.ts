@@ -9,13 +9,19 @@ interface Rendered {
 }
 
 /** `org`: the band names the org the mail is about, else it is PassBook's own. */
-export function notice(base: string, subject: string, body: string, org?: string): Rendered {
-  const html = `${titleHtml(escapeHtml(subject), '0 0 16px')}
+export function notice(
+  base: string,
+  subject: string,
+  body: string,
+  org?: string,
+  title = subject,
+): Rendered {
+  const html = `${titleHtml(escapeHtml(title), '0 0 16px')}
 <p style="margin:0;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(body)}</p>`;
   const images = safeUrl(base) !== null;
   return {
     subject,
-    text: `${subject}\n\n${body}`,
+    text: `${title}\n\n${body}`,
     html: emailShell({
       lang: 'en',
       title: subject,
@@ -33,7 +39,7 @@ export function notice(base: string, subject: string, body: string, org?: string
 
 /** To every org admin when the org closes. `purgeDate` is the day after which the data is removed. */
 export const orgClosedEmail = (base: string, org: string, purgeDate: string): Rendered =>
-  notice(base, COPY.closedSubject(org), COPY.closedBody(org, purgeDate), org);
+  notice(base, COPY.closedSubject(org), COPY.closedBody(purgeDate), org, 'Closed');
 
 export const orgReopenedEmail = (base: string, org: string): Rendered =>
-  notice(base, COPY.reopenedSubject(org), COPY.reopenedBody(org), org);
+  notice(base, COPY.reopenedSubject(org), COPY.reopenedBody(), org, 'Open again');

@@ -11,7 +11,7 @@ export interface ReplyToConfirmInput {
 export function renderReplyToConfirm(input: ReplyToConfirmInput) {
   const subject = 'Confirm your reply-to address';
   const title = `Use ${input.address} for replies`;
-  const note = `${input.orgName} asked to send replies to pass emails to this address. The link works once and expires in 24 hours. Ignore this email if you did not expect it.`;
+  const note = `Replies to this organization's pass emails will come to this address. The link works once and expires in 24 hours. Ignore this email if you did not expect it.`;
   const link = safeUrl(input.link) ?? '';
   const body = `${titleHtml(escapeHtml(title), '0 0 16px')}
 <p class="e-text" style="margin:0 0 24px;${type('sm')};color:${c.text}">${escapeHtml(note)}</p>

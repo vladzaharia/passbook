@@ -20,7 +20,7 @@ const lineOf = (e: {
   scanner: string | null;
 }) =>
   e.action === 'scan_staff.pin_shared'
-    ? `${who(e)} has a PIN someone else has (seen on ${e.scanner ?? 'a scanner'}).`
+    ? `${who(e)} has a PIN another person also has (seen on ${e.scanner ?? 'a scanner'}).`
     : e.action === 'scan_staff.pin_self_reset'
       ? `${who(e)} was given a new PIN on ${e.scanner ?? 'a scanner'}.`
       : 'Wrong named PINs reached the daily limit for the organization.';
