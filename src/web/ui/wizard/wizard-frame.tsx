@@ -60,7 +60,7 @@ export function WizardFrame<Id extends string>({
     const r = beat.result;
     return (
       <div className="mx-auto flex w-full max-w-lg min-w-0 flex-col gap-5">
-        <h1 className="text-xl font-semibold text-fg-strong">
+        <h1 className="text-center text-xl font-semibold text-fg-strong">
           <WizardResultTitle title={r.title} icon={r.icon} />
         </h1>
         <DoneView title={r.title} line={r.line} onDone={r.onDone} showTitle={false}>
