@@ -287,7 +287,7 @@ export function AdminPalette({
                   setMode('orgs');
                   onOpenChange(true);
                 },
-                onRetry: () => void scope.refetch(),
+                onRetry: () => scope.refetch(),
                 setPref,
               }),
               (i) => ACTION_KEYWORDS[i.id] ?? (i.id.startsWith('theme') ? ['appearance'] : []),

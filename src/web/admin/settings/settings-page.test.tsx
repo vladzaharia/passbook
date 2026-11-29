@@ -468,6 +468,7 @@ describe('settings page', () => {
       session: 'admin',
       handlers: { '/api/v1/settings': () => problem(500, 'x', 'x') },
     });
-    expect(await screen.findAllByText('Settings did not load.')).not.toHaveLength(0);
+    const line = await screen.findByText('Settings did not load.');
+    expect(line.closest('[role="alert"]')).toHaveTextContent('Something went wrong');
   });
 });

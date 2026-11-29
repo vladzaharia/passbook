@@ -93,7 +93,7 @@ function PresetDialog({ current, onClose }: { current: string; onClose: () => vo
         dirty={dirty}
         cancelLabel={dirty ? 'Cancel' : 'Close'}
         busy={query.isPending}
-        submitLabel={!preset ? 'Retry' : pending ? 'Move the rest' : 'Continue'}
+        submitLabel={!preset ? STATE_COPY.retry : pending ? 'Move the rest' : 'Continue'}
         onSubmit={submit}
       >
         {query.isPending ? (

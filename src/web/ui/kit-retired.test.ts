@@ -19,6 +19,12 @@ interface Retired {
 
 const RETIRED: readonly Retired[] = [
   {
+    path: 'ui/failed-view',
+    symbols: ['FailedView'],
+    replacement: 'QueryFailed (ui/query-failed.tsx)',
+    pending: [],
+  },
+  {
     path: 'scan/ui/verdict-tint',
     symbols: [],
     replacement: 'VerdictWash and VerdictRing (scan/result/verdict-ring.tsx)',
@@ -105,6 +111,7 @@ const RETIRED: readonly Retired[] = [
     symbols: ['ErrorState'],
     replacement: 'StateView (ui/state-view.tsx); the adapter goes in U-R1',
     pending: [
+      'ui/query-failed.tsx',
       'admin/connections/create-wizard.tsx',
       'admin/connections/files/file-tab.tsx',
       'admin/connections/list-page.tsx',
@@ -171,9 +178,7 @@ const RETIRED: readonly Retired[] = [
       'ui/detail-error.tsx',
       'ui/index.ts',
       'ui/layout/error-pages.tsx',
-      'ui/layout/org-chooser.tsx',
       'ui/webhook-setup/listen-check.tsx',
-      'ui/webhooks/delivery-inspector.tsx',
       'ui/webhooks/delivery-list.tsx',
       'workbench/design/anon/handoff-save.tsx',
       'workbench/keys/recent-calls.tsx',

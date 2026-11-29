@@ -91,7 +91,7 @@ export interface StateViewProps {
   /** A drawn prop in place of the entity art (the pulled plug), with the scene it acts out. */
   picture?: ReactNode;
   scene?: BuddyScene;
-  /** Loads the art on demand, so an entry that never shows it does not carry it (scan). */
+  /** Loads the art on demand, so scan does not carry it. */
   artLoader?: () => Promise<{ default: ComponentType }>;
   /** The mascot's pose when art is "wallet". */
   artState?: WalletState;
@@ -304,7 +304,6 @@ export function StateView({
         ) : null}
       </div>
       {primary || secondary ? (
-        // Below sm every action is the row's width, so two states line up.
         <div
           className={cn(
             'flex flex-wrap items-center justify-center gap-2 max-sm:w-full max-sm:[&>*]:w-full',

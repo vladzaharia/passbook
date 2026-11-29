@@ -47,7 +47,7 @@ export function StoredRequests({
         loading={list.isPending}
         fetching={list.isFetching}
         error={list.isError ? list.error : undefined}
-        onRetry={() => void list.refetch()}
+        onRetry={() => list.refetch()}
         onOpen={(row) => 'rowId' in row && onOpen(row.rowId)}
         selected={open}
         onReplay={() => undefined}
