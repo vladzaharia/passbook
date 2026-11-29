@@ -41,7 +41,7 @@ export function DoneView({
   return (
     <div
       className={`flex flex-col items-center gap-3 text-center ${buddy ? 'pt-12' : ''}`}
-      data-done-view=""
+      data-done-view
     >
       {buddy ? (
         <div className="relative h-0 w-full">
@@ -62,7 +62,7 @@ export function DoneView({
       {line ? <p className="text-sm text-fg-muted">{line}</p> : null}
       {children ? <div className="w-full text-left">{children}</div> : null}
       {onDone || ring ? (
-        <div className="mt-2 flex items-center gap-3 max-sm:w-full max-sm:[&>button]:min-h-11 max-sm:[&>button]:flex-1">
+        <div className="mt-2 flex items-center gap-3 max-sm:w-full max-sm:[&>button]:flex-1">
           {ring}
           {onDone ? <Button onClick={onDone}>Done</Button> : null}
         </div>

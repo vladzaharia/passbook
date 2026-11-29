@@ -62,7 +62,7 @@ export function Banner({ tone, children, action, className, ...rest }: BannerPro
       data-banner={tone}
       data-look={look}
       className={cn(
-        'flex min-h-8 flex-wrap items-center justify-center gap-x-2 gap-y-1 border-b px-safe py-1 text-xs font-medium',
+        'flex min-h-8 flex-wrap items-center justify-center gap-2 border-b px-safe py-1 text-xs font-medium',
         LOOK[look],
         className,
       )}
