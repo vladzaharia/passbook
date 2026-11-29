@@ -15,10 +15,10 @@ import {
   typeLabel,
   WALLETS_COPY,
 } from '@/shared/copy/wallets.ts';
+import { STYLE_LABEL } from '@/shared/designer-ops/doc.ts';
+import { readInputs, scalarInputs } from '@/shared/designer-ops/inputs.ts';
 import { FormField, OptionTile, Select, type SelectOption } from '../../../../ui/index.ts';
 import { useDesigner } from '../context.tsx';
-import { readInputs, scalarInputs } from '../inputs.ts';
-import { STYLE_LABEL } from '../model.ts';
 import { targetBlock, type WalletEnv } from './wallets-env.ts';
 
 const C = WALLETS_COPY.type;

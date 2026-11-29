@@ -139,7 +139,23 @@ describe('seated buddy', () => {
     expect(buddyTag(signIn().html)).toContain(`src="${top('happy', 'light', 2)}"`);
     expect(buddyTag(verify().html)).toContain(`src="${top('curious', 'light', 2)}"`);
     expect(signIn().html).not.toContain('buddy-curious');
+    // Curious has no M art: the L curious files, and no happy art of either tier.
+    const files = [...verify().html.matchAll(/\/email\/(buddy-[a-z-]+-[23]x\.png)/g)].map(
+      (m) => m[1],
+    );
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files)
+      expect(file).toMatch(/^buddy-curious-(light|dark)-(top|legs)-[23]x\.png$/);
+    expect(verify().html).not.toContain('buddy-happy');
     expect(verify().html).not.toContain('buddy-m-happy');
+  });
+
+  it('scales the L curious art into the 96 px box with 2.67x and 4x descriptors', () => {
+    const tag = buddyTag(verify().html) ?? '';
+    expect(tag).toContain(`width="${EMAIL_BUDDY.m.width}" height="${EMAIL_BUDDY.m.seam}"`);
+    expect(tag).toContain(
+      `srcset="${top('curious', 'light', 2)} 2.67x, ${top('curious', 'light', 3)} 4x"`,
+    );
   });
 
   it('is decorative, fixed-size, from PUBLIC_BASE_URL, with 3x and dark sources', () => {

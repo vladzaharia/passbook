@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
-import type { DesignDoc } from '../../../admin/templates/designer/model.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import type { BlueprintPreview } from '../../playground/model.ts';
 import { fromBlueprint, type PgTemplate } from '../../playground/templates.ts';
 

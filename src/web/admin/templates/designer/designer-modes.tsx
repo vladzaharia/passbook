@@ -1,7 +1,7 @@
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Selection } from '@/shared/designer-ops/doc.ts';
 import { PHONE, useMediaQuery } from '../../../lib/media.ts';
 import { SegmentedControl, Select } from '../../../ui/index.ts';
-import type { Selection } from './model.ts';
 import type { Action } from './reducer.ts';
 import type { WalletName } from './wallets/roles-model.ts';
 

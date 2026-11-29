@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '../../../../lib/test-utils.tsx';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
 import { TooltipProvider } from '../../../../ui/index.ts';
-import { applyOp } from '../apply.ts';
 import { DesignerProvider } from '../context.tsx';
 import { sampleDoc } from '../fixtures.ts';
 import { Issues } from '../issues.tsx';

@@ -1,6 +1,7 @@
 import type { Hono } from 'hono';
 import { apiKeysRoutes } from './modules/api-keys/routes.ts';
 import { apiKeyMeRoutes } from './modules/api-keys/routes-me.ts';
+import { assistantRoutes } from './modules/assistant/routes.ts';
 import { auditRoutes } from './modules/audit/routes.ts';
 import { authRoutes, sessionRoutes } from './modules/auth/routes.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
@@ -115,6 +116,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/holders', holdersRoutes],
     ['/api/v1/offboard', offboardRoutes],
     ['/api/v1/delivery', deliveryRoutes],
+    ['/api/v1/assistant', assistantRoutes],
     ['/api/v1/connections', connectionsRoutes],
     ['/api/v1/links', linksRoutes],
     ['/api/v1/connectors', connectorsRoutes],

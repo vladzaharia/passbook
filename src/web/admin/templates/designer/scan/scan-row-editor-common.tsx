@@ -1,7 +1,7 @@
 import type { ScanRowDoc } from '@/passkit/template/scan-display/schema.ts';
 import type { ScanRole } from '@/passkit/types.ts';
+import { isRecord } from '@/shared/designer-ops/doc.ts';
 import { FormField, NumberField, Select } from '../../../../ui/index.ts';
-import { isRecord } from '../model.ts';
 import type { Manifest, Pass } from './scan-fields.tsx';
 import { safePreviewText } from './scan-preview-policy.ts';
 

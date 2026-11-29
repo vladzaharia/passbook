@@ -203,6 +203,15 @@
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "assistant get /status": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "audit get /": [
     "AUDIT_LIMIT_TOO_HIGH",
     "AUDIT_WINDOW_REQUIRED",

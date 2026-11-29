@@ -4,13 +4,14 @@ import { useReducer } from 'react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import '../../../../../lib/test-utils.tsx';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import { readActions } from '@/shared/designer-ops/scan-actions-model.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { TooltipProvider } from '../../../../../ui/index.ts';
-import { applyOp, type Op } from '../../apply.ts';
 import { DesignerProvider } from '../../context.tsx';
-import type { DesignDoc } from '../../model.ts';
 import { designerReducer, initialState } from '../../reducer.ts';
 import { ActionsSection } from './actions-section.tsx';
-import { readActions } from './model.ts';
 import { docWithInputs } from './test-fixtures.ts';
 
 function Harness({ doc, open }: { doc: DesignDoc; open?: string }) {

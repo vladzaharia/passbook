@@ -2,13 +2,13 @@ import type { z } from 'zod';
 import { GOAL_MAX, GOAL_MIN } from '@/passkit/stamps/layout.ts';
 import type { BrandPartName } from '@/passkit/template/brand.ts';
 import type { TemplateVersionDetailSchema } from '@/shared/contracts/index.ts';
+import { setBrandPart } from '@/shared/designer-ops/apply-brand.ts';
+import { readStamps, setGoal } from '@/shared/designer-ops/apply-stamps.ts';
+import { type DesignDoc, type DraftAsset, isRecord } from '@/shared/designer-ops/doc.ts';
+import { placeImage, setSlotImage } from '@/shared/designer-ops/images.ts';
 import { currencyOptions } from '@/shared/money.ts';
 import { patternMatches } from '@/shared/safe-pattern.ts';
 import { contrast, type Rgb, toRgbText } from '../templates/designer/contrast.ts';
-import { placeImage, setSlotImage } from '../templates/designer/images.ts';
-import { type DesignDoc, type DraftAsset, isRecord } from '../templates/designer/model.ts';
-import { setBrandPart } from '../templates/designer/ops-brand.ts';
-import { readStamps, setGoal } from '../templates/designer/stamps.ts';
 
 /** A saved version as the designer's documents (the designer's own `docOf`, without its page). */
 export function docOfVersion(v: z.infer<typeof TemplateVersionDetailSchema>): DesignDoc {

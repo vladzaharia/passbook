@@ -1,10 +1,10 @@
 import type { ValidationIssue } from '@/passkit/types.ts';
+import type { WindowPatch } from '@/shared/designer-ops/apply-scan-actions.ts';
+import { readInputs } from '@/shared/designer-ops/inputs.ts';
+import { scanBlock } from '@/shared/designer-ops/scan-actions-model.ts';
 import { useDesigner } from '../../context.tsx';
 import { PickEdit } from '../../controls.tsx';
-import { readInputs } from '../../inputs.ts';
 import { IssueList, NumEdit } from './fields.tsx';
-import { scanBlock } from './model.ts';
-import type { WindowPatch } from './ops.ts';
 
 const NONE = '__none';
 

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { validateManifest } from '@/passkit/template/manifest.ts';
 import type { TemplateManifest } from '@/passkit/types.ts';
-import { applyOp, type Op } from './apply.ts';
-import { hasScan, readCounters, slugOf } from './counters.ts';
+import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { hasScan } from '@/shared/designer-ops/apply-counters.ts';
+import { readCounters, slugOf } from '@/shared/designer-ops/counters-view.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { sampleDoc } from './fixtures.ts';
-import type { DesignDoc } from './model.ts';
 
 const run = (doc: DesignDoc, ...ops: Op[]) => ops.reduce(applyOp, doc);
 const errors = (doc: DesignDoc) =>

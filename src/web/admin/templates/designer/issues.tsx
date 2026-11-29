@@ -1,11 +1,11 @@
 import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
 import type { ValidationIssue } from '@/passkit/types.ts';
 import { issueWords } from '@/shared/copy/issues.ts';
+import { type Selection, sectionLabel } from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { Button } from '../../../ui/index.ts';
-import type { Op } from './apply.ts';
 import { useDesigner } from './context.tsx';
 import { contrastWarnings } from './contrast.ts';
-import { type Selection, sectionLabel } from './model.ts';
 import { issueTarget, platformManaged } from './targets.ts';
 
 interface Row {

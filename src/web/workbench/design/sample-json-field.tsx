@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { WB_DESIGN } from '@/shared/copy/workbench-design.ts';
-import type { Dict } from '../../admin/templates/designer/model.ts';
+import type { Dict } from '@/shared/designer-ops/doc.ts';
 import { FormField } from '../../ui/field.tsx';
 import { Textarea } from '../../ui/input.tsx';
 import { useKept } from '../../ui/keep.tsx';

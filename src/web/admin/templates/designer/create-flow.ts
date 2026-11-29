@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { toast } from '../../../ui/index.ts';
-import type { DesignDoc } from './model.ts';
 
 /** The designer on a draft of a blueprint: nothing exists until Create template saves it. */
 export interface CreateDesign {

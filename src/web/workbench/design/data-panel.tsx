@@ -1,7 +1,7 @@
 import { lazy, type ReactNode, Suspense } from 'react';
 import { WB_DESIGN } from '@/shared/copy/workbench-design.ts';
+import { readInputs } from '@/shared/designer-ops/inputs.ts';
 import { useDesigner } from '../../admin/templates/designer/context.tsx';
-import { readInputs } from '../../admin/templates/designer/inputs.ts';
 import { Button } from '../../ui/button.tsx';
 import { FormField } from '../../ui/field.tsx';
 import { useKept } from '../../ui/keep.tsx';

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { WB_DESIGN } from '@/shared/copy/workbench-design.ts';
+import { type Dict, isRecord } from '@/shared/designer-ops/doc.ts';
 import { useDesigner } from '../../admin/templates/designer/context.tsx';
-import { type Dict, isRecord } from '../../admin/templates/designer/model.ts';
 import { CodeBlock } from '../../ui/code-block.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs.tsx';
 import { snippetsFor } from '../playground/snippets.ts';

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
-import type { DesignDoc } from './model.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 
 type Validators = typeof import('./issue-validators.ts');
 

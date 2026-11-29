@@ -11,13 +11,6 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ScanActionKind } from '@/passkit/types.ts';
-import { removeWithTransition } from '../../../../../lib/motion.ts';
-import { Badge, Button, IconButton, toast } from '../../../../../ui/index.ts';
-import { useDesigner } from '../../context.tsx';
-import { ActionEditor } from './action-editor.tsx';
-import { IssueList } from './fields.tsx';
-import { FlagFields } from './flag-fields.tsx';
-import { actionLocalIssues, forAction, forList, forPart } from './issues.ts';
 import {
   actionSummary,
   KINDS,
@@ -27,7 +20,14 @@ import {
   readActions,
   resolvedActions,
   scanBlock,
-} from './model.ts';
+} from '@/shared/designer-ops/scan-actions-model.ts';
+import { removeWithTransition } from '../../../../../lib/motion.ts';
+import { Badge, Button, IconButton, toast } from '../../../../../ui/index.ts';
+import { useDesigner } from '../../context.tsx';
+import { ActionEditor } from './action-editor.tsx';
+import { IssueList } from './fields.tsx';
+import { FlagFields } from './flag-fields.tsx';
+import { actionLocalIssues, forAction, forList, forPart } from './issues.ts';
 import { WindowFields } from './window-fields.tsx';
 import './actions.css';
 

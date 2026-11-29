@@ -84,9 +84,9 @@ export const titleHtml = (text: string, margin: string) =>
 /**
  * A full-width 44 px link block (12 px padding, 20 px line): the kit Button's 14/500 type and
  * radius. `primary` fills it with the accent; else it is the outline variant, in neutral text.
- * Includes the 24 px below it: a table cannot sit in a <p>, so Word gets a spacer row instead.
+ * Includes the `tail` px below it (24; 0 when it ends the card): a table cannot sit in a <p>, so Word gets a spacer row instead.
  */
-export function buttonHtml(href: string, label: string, primary: boolean) {
+export function buttonHtml(href: string, label: string, primary: boolean, tail = 24) {
   const c = EMAIL_LIGHT;
   const fill = primary ? c.accent : null;
   const ink = primary ? c.accentOn : c.text;
@@ -99,8 +99,8 @@ export function buttonHtml(href: string, label: string, primary: boolean) {
   // Word drops padding on an <a>: there the cell draws the fill, border and 44 px height, and the
   // link fills the cell (line-height = inner height).
   const inner = 42;
-  const cell = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:separate"><tr><td class="${cls}" align="center" height="${inner}"${fill ? ` bgcolor="${fill}"` : ''} style="height:${inner}px;padding:0;${look}"><a class="${cls}" href="${link}" style="display:block;color:${ink};font-family:${FONT};font-size:${T.text.sm.size}px;line-height:${inner}px;mso-line-height-rule:exactly;font-weight:${T.weight.medium};text-align:center;text-decoration:none">${text}</a></td></tr><tr><td height="24" style="height:24px;font-size:0;line-height:0">&nbsp;</td></tr></table>`;
-  return `<!--[if !mso]><!--><p style="margin:0 0 24px">${anchor}</p><!--<![endif]--><!--[if mso]>${cell}<![endif]-->`;
+  const cell = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:separate"><tr><td class="${cls}" align="center" height="${inner}"${fill ? ` bgcolor="${fill}"` : ''} style="height:${inner}px;padding:0;${look}"><a class="${cls}" href="${link}" style="display:block;color:${ink};font-family:${FONT};font-size:${T.text.sm.size}px;line-height:${inner}px;mso-line-height-rule:exactly;font-weight:${T.weight.medium};text-align:center;text-decoration:none">${text}</a></td></tr>${tail ? `<tr><td height="${tail}" style="height:${tail}px;font-size:0;line-height:0">&nbsp;</td></tr>` : ''}</table>`;
+  return `<!--[if !mso]><!--><p style="margin:0 0 ${tail}px">${anchor}</p><!--<![endif]--><!--[if mso]>${cell}<![endif]-->`;
 }
 
 /**

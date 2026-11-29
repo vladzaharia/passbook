@@ -1,17 +1,17 @@
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
+import { slotNeeds } from '@/shared/designer-ops/image-slots.ts';
 import { Badge, Button, Callout, IconButton } from '../../../ui/index.ts';
 import { SourceTag } from '../../brand/source-tag.tsx';
 import { ImageSlotRow } from '../../passes/detail/image-slot-row.tsx';
-import { slotNeeds } from '../../passes/detail/image-slots.ts';
 import '../../passes/passes.css';
+import { ownParts } from '@/shared/designer-ops/apply-brand.ts';
+import { SLOT_LABEL, slotsOf } from '@/shared/designer-ops/doc.ts';
+import { isSlotImage, placeImage, previewAssetMap } from '@/shared/designer-ops/images.ts';
 import { MAX_ASSET_BYTES, TOO_BIG } from '../../passes/png.ts';
 import { useLoadedUrl } from './assets.ts';
 import { useDesigner } from './context.tsx';
-import { isSlotImage, placeImage, previewAssetMap } from './images.ts';
-import { SLOT_LABEL, slotsOf } from './model.ts';
-import { ownParts } from './ops-brand.ts';
 import { isBrandSlot, useOrgBrand } from './org-brand.ts';
 
 const COPY = TEMPLATE_BRAND_COPY.designer;

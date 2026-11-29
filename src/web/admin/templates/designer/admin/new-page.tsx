@@ -1,5 +1,7 @@
 import { Navigate, useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import { assetsPayload } from '@/shared/designer-ops/images.ts';
 import { PHONE, useMediaQuery } from '../../../../lib/media.ts';
 import { markMinted } from '../../../../lib/motion.ts';
 import { useOrgScope } from '../../../../lib/org-filter.tsx';
@@ -13,8 +15,6 @@ import type { CreateDesign } from '../create-flow.ts';
 import { Designer } from '../designer.tsx';
 import { DesignerSkeleton } from '../designer-skeleton.tsx';
 import { draftKey } from '../drafts.ts';
-import { assetsPayload } from '../images.ts';
-import type { DesignDoc } from '../model.ts';
 import { AdminDesignerHost } from './host.tsx';
 
 /** The blueprint's own design, named for the new template and without the blueprint flag. */
