@@ -81,6 +81,7 @@ export * from './wizard/step-context.ts';
 export * from './wizard/use-wizard.ts';
 export * from './wizard/wizard-actions.tsx';
 export * from './wizard/wizard-dialog.tsx';
+export * from './wizard/wizard-frame.tsx';
 export * from './wizard/wizard-result.tsx';
 export * from './wizard/wizard-review.tsx';
 export * from './wizard/wizard-step.tsx';
