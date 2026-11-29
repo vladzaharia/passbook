@@ -71,9 +71,45 @@
     "sdk": false,
     "reason": "Apple Wallet web service: called by iOS with the pass auth token, not by integrations."
   },
+  "assistant.deleteAssistantThreadsById": {
+    "resource": "assistantThreads",
+    "method": "delete",
+    "sdk": false,
+    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+  },
+  "assistant.getAssistantRunsById": {
+    "resource": "assistantRuns",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+  },
   "assistant.getAssistantStatus": {
     "resource": "assistant",
     "method": "retrieveStatus"
+  },
+  "assistant.getAssistantThreadsById": {
+    "resource": "assistantThreads",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+  },
+  "assistant.postAssistantRuns": {
+    "resource": "assistantRuns",
+    "method": "start",
+    "sdk": false,
+    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+  },
+  "assistant.postAssistantRunsByIdApply": {
+    "resource": "assistantRuns",
+    "method": "apply",
+    "sdk": false,
+    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
+  },
+  "assistant.postAssistantRunsByIdCancel": {
+    "resource": "assistantRuns",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Signed-in members only: a run belongs to a member, and API keys are refused."
   },
   "audit.getAudit": {
     "resource": "auditEntries",
