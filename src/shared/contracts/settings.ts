@@ -29,6 +29,8 @@ function isHttpsUrl(value: string): boolean {
 /** Defaults for the email caps: per recipient per hour, per org per day. */
 export const EMAIL_RECIPIENT_HOURLY_CAP = 3;
 export const EMAIL_ORG_DAILY_CAP = 500;
+/** The settings ceiling for the daily cap: the largest `email.perDay` any plan carries (All Access). */
+export const EMAIL_ORG_DAILY_MAX = 50_000;
 /** Whole days inside the class's floor and hard ceiling. */
 const daysOf = (cls: RetentionClass) =>
   z.number().int().min(DATA_CLASSES[cls].floor).max(DATA_CLASSES[cls].ceiling);
@@ -47,7 +49,12 @@ export const PlatformSettingsSchema = z.object({
   'auth.consoleEmailUntil': z.number().int().positive().nullable().default(null),
   'email.senderName': PlainLineSchema(80).default('PassBook'),
   /** The most any org may set its daily pass-email cap to; an org's own value is clamped to it. */
-  'email.orgCapPerDayMax': z.number().int().min(10).max(5000).default(EMAIL_ORG_DAILY_CAP),
+  'email.orgCapPerDayMax': z
+    .number()
+    .int()
+    .min(10)
+    .max(EMAIL_ORG_DAILY_MAX)
+    .default(EMAIL_ORG_DAILY_CAP),
   'refresh.userCooldownSeconds': z.number().int().min(5).max(3600).default(30),
   'retention.passVersionsKeep': z.number().int().min(1).max(50).default(3),
   'retention.auditDays': z.number().int().min(365).max(3650).default(365),
@@ -143,7 +150,12 @@ export const OrgSettingsSchema = z.object({
   /** Pass emails one recipient may get per hour from this org. */
   'email.recipientCapPerHour': z.number().int().min(1).max(20).default(EMAIL_RECIPIENT_HOURLY_CAP),
   /** Pass emails this org may send per day. */
-  'email.orgCapPerDay': z.number().int().min(10).max(5000).default(EMAIL_ORG_DAILY_CAP),
+  'email.orgCapPerDay': z
+    .number()
+    .int()
+    .min(10)
+    .max(EMAIL_ORG_DAILY_MAX)
+    .default(EMAIL_ORG_DAILY_CAP),
   // Privacy (trust pack): retention per class, absent means the platform default; contacts for the about page.
   'retention.scansDays': daysOf('scans').optional(),
   'retention.eventsDays': daysOf('events').optional(),

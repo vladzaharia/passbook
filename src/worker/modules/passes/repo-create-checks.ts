@@ -1,6 +1,8 @@
 import { type Check, rawCheck } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
-import { entitled, withinLimit } from '../../platform/entitlements.ts';
+import { entitled, entitlementsOf, withinLimit } from '../../platform/entitlements.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import { passJsonFeatures } from '../templates/version-features.ts';
 import type { NewPassRow } from './repo-write-types.ts';
 
@@ -11,6 +13,31 @@ export const passLimit = (mode: 'live' | 'test'): Check =>
     `SELECT COUNT(*) FROM passes p WHERE p.org_id = {org} AND p.mode = {mode}
       AND p.removed_at IS NULL AND p.deleted_at IS NULL AND p.test_data_quarantined = 0`,
   );
+
+/**
+ * Live passes also answer to the plan's monthly cap (`passes.issuedPerMonth`, a Stub limit) over the open
+ * billing period's metered days, and to the issue pause the overage cap sets (`passes.issuePaused`). The month
+ * is the org's own period; without a period row yet it is the UTC month of `now`. A test pass is not metered.
+ */
+export const issueGateChecks = (mode: 'live' | 'test', now: number): Check[] =>
+  mode === 'test'
+    ? []
+    : [
+        withinLimit(
+          'passes.issuedPerMonth',
+          `SELECT COALESCE(SUM(d.quantity), 0) FROM usage_daily d
+            WHERE d.org_id = {org} AND d.meter = 'passes_issued'
+              AND substr(d.local_day, 1, 7) = COALESCE(
+                (SELECT p.month FROM usage_periods p WHERE p.org_id = {org} AND p.start_ms <= ? AND p.end_ms > ?),
+                strftime('%Y-%m', ? / 1000, 'unixepoch'))`,
+          [now, now, now],
+        ),
+        tenantCheck(
+          'entitlement',
+          `COALESCE((SELECT v.value FROM org_entitlement_values v
+              WHERE v.org_id = {org} AND v.key = 'passes.issuePaused'), '0') = '0'`,
+        ),
+      ];
 
 /** The release the pass is built from is still the same generation, version, candidate and provider. */
 export function releaseSnapshotCheck(row: NewPassRow): Check {
@@ -57,4 +84,21 @@ export function passFeatureChecks(row: NewPassRow): Check[] {
   return passJsonFeatures(JSON.parse(row.passJson)).map(({ key, want }) =>
     entitled(key, want, { testWaived: true }),
   );
+}
+
+/**
+ * After an `entitlement` refusal of a create: the 403 `OVERAGE_CAP_REACHED` when the org's issuing is paused,
+ * else null. A diagnosis read after the rollback, like a limit's.
+ */
+export async function overageRefusal(
+  ctx: ServiceContext,
+  orgId: string,
+): Promise<ForbiddenError | null> {
+  const paused = (await entitlementsOf(ctx, orgId))['passes.issuePaused'] === 1;
+  return paused
+    ? new ForbiddenError(
+        'Issuing is paused at the overage cap. Raise the cap or wait for the next period.',
+        'OVERAGE_CAP_REACHED',
+      )
+    : null;
 }
