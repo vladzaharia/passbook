@@ -100,7 +100,9 @@ export async function commitVersion(
   if (
     !args.authorities?.length ||
     args.authorities.some(
-      (authority) => authority.kind === 'session' && authority.capability !== 'templates:author',
+      (authority) =>
+        (authority.kind === 'session' || authority.kind === 'deferred') &&
+        authority.capability !== 'templates:author',
     )
   ) {
     throw new ForbiddenError();

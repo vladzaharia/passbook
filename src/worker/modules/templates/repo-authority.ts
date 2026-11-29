@@ -17,7 +17,7 @@ export function templateAuthorityPredicate(
   now: number,
   deferred = false,
 ): { sql: string; params: SqlValue[] } {
-  if (deferred) return deferredPredicate(authority, orgSql);
+  if (deferred || authority.kind === 'deferred') return deferredPredicate(authority, orgSql);
   if (authority.kind === 'api_key')
     return {
       sql: `(${orgSql}) = ? AND (${tenantPassAuthoritySql(authority)}) AND ${creatorGrantsSql}`,
