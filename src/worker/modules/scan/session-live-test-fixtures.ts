@@ -1,7 +1,10 @@
 import { expect } from 'vitest';
 import { makeSession } from '../../../../test/helpers/index.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
-import { CreateScanningSessionSchema } from '../../../shared/contracts/scanning-sessions.ts';
+import {
+  CreateScanningSessionSchema,
+  type ScanDeviceOverrides,
+} from '../../../shared/contracts/scanning-sessions.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
@@ -76,11 +79,13 @@ export interface SessionLiveFixtures {
     sessionId: string,
     name: string,
     surface?: 'phone' | 'desk' | 'customer',
+    overrides?: ScanDeviceOverrides,
   ) => Promise<{ id: string; pairing: { code: string } | null }>;
   pairedAttachment: (
     sessionId: string,
     name: string,
     role: 'desk' | 'customer',
+    overrides?: ScanDeviceOverrides,
   ) => Promise<LiveAttachment>;
   row: (scannerId: string) => ScanLiveRow;
   withSourceProof: (entry: ScanLiveRow) => Promise<LiveRingRow>;
@@ -111,6 +116,7 @@ export async function sessionLiveFixtures(): Promise<SessionLiveFixtures> {
     sessionId: string,
     name: string,
     surface: 'phone' | 'desk' | 'customer' = 'phone',
+    overrides: ScanDeviceOverrides = {},
   ) =>
     createScanningDevice(
       kit.ctx,
@@ -121,13 +127,18 @@ export async function sessionLiveFixtures(): Promise<SessionLiveFixtures> {
         name,
         deviceRole: surface === 'desk' ? 'monitor' : surface === 'customer' ? 'customer' : 'scan',
         ...(surface === 'phone' ? { surface } : {}),
-        overrides: {},
+        overrides,
       },
       'https://wallet.test',
       authority,
     );
-  async function pairedAttachment(sessionId: string, name: string, role: 'desk' | 'customer') {
-    const device = await child(sessionId, name, role);
+  async function pairedAttachment(
+    sessionId: string,
+    name: string,
+    role: 'desk' | 'customer',
+    overrides: ScanDeviceOverrides = {},
+  ) {
+    const device = await child(sessionId, name, role, overrides);
     const paired = await kit.post({ origin: 'https://wallet.test' }, '/pair', {
       code: device.pairing?.code,
     });

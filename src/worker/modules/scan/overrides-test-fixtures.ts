@@ -15,28 +15,27 @@ export async function signIn(scannerId: string, staffId: string): Promise<void> 
 }
 
 /**
- * A door and a monitor in one session, a staff member signed in on both (a monitor acts for a person).
- * `unattended` leaves the monitor with nobody signed in; `role` is the signed-in person's role.
+ * A door with a staff member signed in. `monitor` is the door's own device (it lets in its own refusals);
+ * with a `deviceRole` it is a screen in the same session, which never acts. `unattended` leaves a screen with
+ * nobody signed in; `role` is the signed-in person's role.
  */
 export async function doorAndMonitor(
   tpl: string,
   zoneIds: string[],
   o: {
-    deskActions?: boolean;
     role?: 'door' | 'desk' | 'manager';
     letInAgain?: 'anyone' | 'manager' | 'never';
     hardLimit?: boolean;
     unattended?: boolean;
+    /** `monitor` and `customer` are screens: they never act. Default: the door's own device acts. */
     deviceRole?: 'monitor' | 'customer';
   } = {},
 ) {
   const door = await makeDoor([tpl], zoneIds);
   await run(
     kit.env.DB,
-    'UPDATE scanning_sessions SET settings = json_set(settings, ?, json(?), ?, ?, ?, json(?), ?, json(?)) WHERE id = ?',
+    'UPDATE scanning_sessions SET settings = json_set(settings, ?, ?, ?, json(?), ?, json(?)) WHERE id = ?',
     [
-      '$.deskActions',
-      o.deskActions === false ? 'false' : 'true',
       '$.letInAgain',
       o.letInAgain ?? 'anyone',
       '$.staffSignIn',
@@ -47,16 +46,20 @@ export async function doorAndMonitor(
     ],
   );
   const staff = await kit.staff(o.role ?? 'desk');
-  const monitor = await kit.scanner({ templateIds: [tpl], deviceRole: o.deviceRole ?? 'monitor' });
-  await run(
-    kit.env.DB,
-    `INSERT INTO scanning_devices (scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
-     SELECT id,?,org_id,mode,'desk','desk','{}' FROM scanners WHERE id=?`,
-    [door.sessionId, monitor.id],
-  );
+  const screen = o.deviceRole
+    ? await kit.scanner({ templateIds: [tpl], deviceRole: o.deviceRole })
+    : null;
+  if (screen)
+    await run(
+      kit.env.DB,
+      `INSERT INTO scanning_devices (scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
+       SELECT id,?,org_id,mode,'desk','desk','{}' FROM scanners WHERE id=?`,
+      [door.sessionId, screen.id],
+    );
+  const monitor = screen ?? door.scanner;
   const bind = async () => {
     await signIn(door.scanner.id, staff.id);
-    if (!o.unattended) await signIn(monitor.id, staff.id);
+    if (!o.unattended && screen) await signIn(screen.id, staff.id);
   };
   await bind();
   return { door, monitor, staff, sessionId: door.sessionId, bind };

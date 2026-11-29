@@ -22,7 +22,9 @@ describe('assistant prefix', () => {
     expect(text).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
     expect(text).not.toMatch(/\b(?:org|run|thread|template)_[0-9a-z]{6,}/i);
     expect(text).not.toMatch(/henry/i);
-    expect(text).not.toMatch(/\{\{|\$\{/);
+    // `{{input}}` is template binding syntax the model must learn; only JS leaks and volatile bindings fail.
+    expect(text).not.toMatch(/\$\{/);
+    expect(text).not.toMatch(/\{\{\s*(?:org|run|thread|now|date|today|clock|id)\b/i);
   });
 
   it('carries the five strict tools and the 23-blueprint catalog', async () => {

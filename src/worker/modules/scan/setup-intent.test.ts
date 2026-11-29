@@ -46,7 +46,6 @@ describe('front desk preset', () => {
       staffSignIn: true,
       lookup: true,
       showPhoto: true,
-      deskActions: true,
     });
     expect(JSON.parse(stored?.accepts ?? '{}').templateIds).toEqual([templateId]);
     expect(

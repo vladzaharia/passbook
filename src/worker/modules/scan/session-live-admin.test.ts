@@ -104,7 +104,7 @@ describe('administrator session display authorization', () => {
       'admin-1',
       session.id,
       joined.setupId,
-      { surface: 'desk' as never },
+      { surface: 'desk' as never, overrides: { monitorAudience: 'staff' } }, // a public Monitor never gets a photo (U-SC1)
       authority,
     );
     await asDeskDisplay(kit.env.DB, device.id);

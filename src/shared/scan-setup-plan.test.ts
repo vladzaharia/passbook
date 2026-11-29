@@ -17,7 +17,6 @@ describe('planScanSetup presets', () => {
       staffSignIn: true,
       lookup: true,
       showPhoto: true,
-      deskActions: true,
     });
     expect(s?.devices.map((d) => [d.name, d.surface, d.role])).toEqual([
       ['Front desk 1', 'operator', 'scan'],

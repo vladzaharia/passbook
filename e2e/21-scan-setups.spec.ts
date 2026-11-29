@@ -160,6 +160,7 @@ test('paired customer and legacy desk views follow real check-ins, exits and rev
       name: uid('Desk view'),
       deviceRole: 'monitor',
       timeZone: 'UTC',
+      settings: { monitorAudience: 'staff' }, // a public Monitor shows no name or photo (U-SC1)
       watch: { scannerIds: [source.id, exit.id] },
     });
     const customer = await paired(browser, customerSetup.pairing.code);

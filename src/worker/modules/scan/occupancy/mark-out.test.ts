@@ -104,7 +104,7 @@ describe('mark as out', () => {
     expect((await markOut(s.headers, p.id, place)).status).toBe(200);
   });
 
-  it('refuses a Door role, a customer screen and a monitor without Desk actions', async () => {
+  it('refuses a Door role, a customer screen and a monitor', async () => {
     const pool = await trackedZone();
     const place = `zone:${pool.id}`;
     const p = await personInside(tpl, 'Stays In', [place]);
@@ -119,15 +119,11 @@ describe('mark as out', () => {
     expect((await presenceOf(p.id, place))[0]?.state).toBe('in');
   });
 
-  it('lets a monitor with Desk actions mark out', async () => {
+  it('lets a signed-in Console Staff device mark out', async () => {
     const pool = await trackedZone();
     const place = `zone:${pool.id}`;
-    const p = await personInside(tpl, 'By Monitor', [place]);
-    const s = await station([tpl], [pool.id], {
-      deviceRole: 'monitor',
-      deskActions: true,
-      signedIn: true,
-    });
+    const p = await personInside(tpl, 'By Device', [place]);
+    const s = await station([tpl], [pool.id], { signedIn: true });
     expect((await markOut(s.headers, p.id, place)).status).toBe(200);
     expect((await presenceOf(p.id, place))[0]?.state).toBe('out');
   });
@@ -184,13 +180,9 @@ describe('mark as out', () => {
 });
 
 describe('staff routes on a monitor', () => {
-  it('admit a monitor with Desk actions and refuse one without', async () => {
+  it('refuse a monitor and admit a Console Staff device', async () => {
     const pool = await trackedZone();
-    const on = await station([tpl], [pool.id], {
-      deviceRole: 'monitor',
-      deskActions: true,
-      staffSignIn: true,
-    });
+    const on = await station([tpl], [pool.id], { staffSignIn: true });
     const off = await station([tpl], [pool.id], { deviceRole: 'monitor', staffSignIn: true });
     expect((await kit.get(on.headers, '/staff?q=a')).status).toBe(200);
     const refused = await kit.get(off.headers, '/staff?q=a');
@@ -256,12 +248,12 @@ describe('mark as out: races, keys and the ledger', () => {
   });
 });
 
-describe('mark as out: an unattended monitor', () => {
+describe('mark as out: nobody signed in', () => {
   it('answers STAFF_REQUIRED', async () => {
     const pool = await trackedZone();
     const place = `zone:${pool.id}`;
     const p = await personInside(tpl, 'Nobody', [place]);
-    const s = await station([tpl], [pool.id], { deviceRole: 'monitor', deskActions: true });
+    const s = await station([tpl], [pool.id], { staffSignIn: true });
     const res = await markOut(s.headers, p.id, place);
     expect(res.status).toBe(403);
     expect(await res.text()).toContain('STAFF_REQUIRED');

@@ -131,6 +131,12 @@ export function safeDisplay(
   }
 }
 
+/** The device response carries the offer only for a held scan. */
+export const deviceOfferKind = (kind: string | null): boolean => kind === 'heads_up';
+/** The live feed offers it on a held or refused scan. */
+export const feedOfferKind = (kind: string | null): boolean =>
+  kind === 'heads_up' || kind === 'refused';
+
 /** Whether Let in again is offered for this heads-up, and to whom (a Manager PIN counts). */
 export function canOverride(
   actor: ScanActor,
@@ -246,7 +252,7 @@ export function stopOutcome(
     overridable:
       stop.hard !== true &&
       !stop.found?.inactive &&
-      stop.kind === 'heads_up' &&
+      deviceOfferKind(stop.kind) &&
       details.action !== null &&
       canOverride(actor, stop.reason, options.action, read.approvals, stop.kind),
     display: showPass

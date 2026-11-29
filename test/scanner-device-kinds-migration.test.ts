@@ -26,7 +26,10 @@ beforeAll(async () => {
   epochsBefore = await epochs();
   countsBefore = await counts();
   dumpBefore = await dump();
-  await applyD1Migrations(db, migrations);
+  await applyD1Migrations(
+    db,
+    migrations.filter((m) => number(m) <= 297),
+  );
 });
 
 describe('0297 rebuilds scanners', () => {

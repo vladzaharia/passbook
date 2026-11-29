@@ -6,6 +6,7 @@ import {
   TimeZoneSchema,
 } from '../../../shared/contracts/scan.ts';
 import { ScanListQuerySchema, type ScannerDto } from '../../../shared/contracts/scanners.ts';
+import { appearanceOf, audienceOf } from '../../../shared/scan-defaults.ts';
 import type { ConsoleScannerRow } from './repo-scanners.ts';
 import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-binding.ts';
 
@@ -33,6 +34,18 @@ export function parseSettings(raw: string): ScannerSettings {
     // A blob that does not parse reads as the defaults; the guard applies its own strict posture.
   }
   return DEFAULT_SETTINGS;
+}
+
+/** The console shows each device's effective appearance and audience, role defaults applied. */
+export function withRoleDefaults(
+  settings: ScannerSettings,
+  role: Parameters<typeof appearanceOf>[0],
+): ScannerSettings {
+  return {
+    ...settings,
+    appearance: appearanceOf(role, settings),
+    monitorAudience: audienceOf(settings),
+  };
 }
 
 /** Start of the local day in `timeZone`, to the second (a DST day can be an hour off). */
@@ -101,7 +114,7 @@ export function scannerDto(row: ConsoleScannerRow, now: number, today: number): 
       : row.templateIds.length > 0
         ? { templateIds: row.templateIds }
         : null,
-    settings: parseSettings(row.settings),
+    settings: withRoleDefaults(parseSettings(row.settings), row.deviceRole),
     timeZone: row.timeZone,
     status: statusOf(row),
     online: row.lastSeenAt !== null && now - row.lastSeenAt <= ONLINE_MS && row.revokedAt === null,

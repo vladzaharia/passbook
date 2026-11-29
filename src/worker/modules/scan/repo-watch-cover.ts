@@ -1,7 +1,7 @@
 // What a Desk monitor's watch reaches (SA D28): the rows, places and scans of its station, zone or event.
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { ScanWatchSchema } from '../../../shared/contracts/scan-setups.ts';
-import { all, first } from '../../platform/db.ts';
+import { first } from '../../platform/db.ts';
 import { orgZoneRows } from './repo-zones.ts';
 
 /** Ids only: org and mode bind every read that uses them. Zones are the watched subtrees. */
@@ -85,48 +85,3 @@ export function watchCoversSql(cover: WatchCover | null | undefined): {
     ],
   };
 }
-
-/** Zone roots a monitor's Who's in starts from: its zones, its sessions' zones and its scanners' sessions' zones. */
-export async function watchZoneRoots(
-  db: D1Database,
-  actor: Scoped,
-  cover: WatchCover,
-): Promise<string[]> {
-  if (cover.allOrg)
-    return (await orgZoneRows(db, actor.orgId)).filter((z) => z.parentId === null).map((z) => z.id);
-  const ids = new Set(cover.zoneIds);
-  if (!cover.scannerIds.length && !cover.sessionIds.length) return [...ids];
-  // One read for every watched session and every watched scanner's session.
-  const rows = await all<{ zone_id: string }>(
-    db,
-    `SELECT l.zone_id FROM scanning_session_zones l
-     JOIN scanning_sessions s ON s.id = l.session_id AND s.org_id = ?
-     WHERE l.session_id IN (SELECT value FROM json_each(?))
-        OR l.session_id IN (SELECT d.session_id FROM scanning_devices d WHERE d.org_id = ? AND d.mode = ?
-             AND d.scanner_id IN (SELECT value FROM json_each(?)))`,
-    [
-      actor.orgId,
-      JSON.stringify(cover.sessionIds),
-      actor.orgId,
-      actor.mode,
-      JSON.stringify(cover.scannerIds),
-    ],
-  );
-  for (const r of rows) ids.add(r.zone_id);
-  return [...ids];
-}
-
-/** Events of the org and mode that track entries and exits: what an `allOrg` watch covers. `limit` pages a list; membership reads one id. */
-export const watchedOrgEvents = (
-  db: D1Database,
-  orgId: string,
-  mode: Mode,
-  o: { id?: string; limit?: number } = {},
-) =>
-  all<{ id: string; name: string; capacity: number | null }>(
-    db,
-    `SELECT id, name, capacity FROM scan_events
-     WHERE org_id = ? AND mode = ? AND reentry = 1 AND archived_at IS NULL${o.id === undefined ? '' : ' AND id = ?'}
-     ORDER BY opens_at DESC, id LIMIT ?`,
-    [orgId, mode, ...(o.id === undefined ? [] : [o.id]), o.limit ?? 64],
-  );
