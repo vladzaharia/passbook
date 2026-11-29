@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { PassJson } from '@/passkit/types.ts';
+import { allKeys, type DraftAsset } from '@/shared/designer-ops/doc.ts';
+import { previewAssetMap } from '@/shared/designer-ops/images.ts';
 import { normalize, type PassTarget, type PassView } from '@/shared/pass-view/index.ts';
 import { FacePair } from '../../../channel-previews/face-pair.tsx';
 import { prefersReducedMotion } from '../../../lib/motion.ts';
@@ -7,8 +9,6 @@ import { PassCardStage } from '../../../pass-card/index.tsx';
 import { Badge, LoadingRail, Skeleton } from '../../../ui/index.ts';
 import { useKept } from '../../../ui/keep.tsx';
 import { useLoadedUrls } from './assets.ts';
-import { previewAssetMap } from './images.ts';
-import { allKeys, type DraftAsset } from './model.ts';
 
 /**
  * A field that first shows up in the dry run drops onto the card (translate and scale, 320 ms

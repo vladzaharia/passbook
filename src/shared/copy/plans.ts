@@ -132,6 +132,7 @@ export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   'templates.stylesBlocked': 'not enforced',
   domains: 'not built',
   'identity.own': 'not enforced',
+  'ai.credits': 'not shown on plans yet',
 };
 
 export const CONNECTORS_ALL = 'All';

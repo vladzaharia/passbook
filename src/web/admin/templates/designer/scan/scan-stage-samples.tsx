@@ -5,8 +5,8 @@ import type { ScanDisplayScope } from '@/passkit/template/scan-display/text.ts';
 import type { Json, ScanRole } from '@/passkit/types.ts';
 import { MODE_HEADER, type Mode } from '@/shared/contracts/common.ts';
 import { ScanDisplayPreviewSchema } from '@/shared/contracts/scan-display-preview.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { useToolApi, useToolScope } from '@/web/lib/tool-api.tsx';
-import type { DesignDoc } from '../model.ts';
 import { previewManifest, previewSecrets, safePreviewText } from './scan-preview-policy.ts';
 
 type RealScope = { key: string; scope: Record<string, Json> };

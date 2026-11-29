@@ -8,6 +8,8 @@ import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
 import { scanLine } from '@/shared/copy/scan.ts';
 import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
 import { WALLETS_COPY } from '@/shared/copy/wallets.ts';
+import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
+import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
 import type { PassTarget } from '@/shared/pass-view/index.ts';
 import { ChannelPreviews } from '../../../channel-previews/channel-previews.tsx';
 import type { PreviewChannel } from '../../../channel-previews/types.ts';
@@ -17,8 +19,6 @@ import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useTemplateChannels } from '../channels/reads.ts';
 import { useDesignerMaybe } from './context.tsx';
 import { useDesignerHost } from './host.tsx';
-import type { DraftAsset } from './model.ts';
-import type { PaperPatch } from './ops-paper.ts';
 import { DesignerPreview } from './preview.tsx';
 import { useStageSource } from './stage-source.ts';
 

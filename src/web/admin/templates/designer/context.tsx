@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useContext } from 'react';
-import type { Op } from './apply.ts';
-import type { DesignDoc, Selection } from './model.ts';
+import type { DesignDoc, Selection } from '@/shared/designer-ops/doc.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import type { Action, DesignerState } from './reducer.ts';
 
 export interface DesignerApi {

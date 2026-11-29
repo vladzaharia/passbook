@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import '../../../../lib/test-utils.tsx';
+import { readBarcode, setBarcode } from '@/shared/designer-ops/apply-more.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { DesignerProvider } from '../context.tsx';
 import { sampleDoc } from '../fixtures.ts';
-import type { DesignDoc } from '../model.ts';
-import { readBarcode, setBarcode } from '../ops-more.ts';
 import { initialState } from '../reducer.ts';
 import { OfflineBarcodeNote } from './offline-barcode-note.tsx';
 

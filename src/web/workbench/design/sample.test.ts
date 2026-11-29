@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DesignDoc } from '../../admin/templates/designer/model.ts';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { parseSample, sampleOf, sampleText } from './sample.ts';
 
 const doc = (sample?: unknown): DesignDoc => ({

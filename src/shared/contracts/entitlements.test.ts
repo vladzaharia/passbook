@@ -30,7 +30,9 @@ describe('entitlement registry', () => {
     for (const key of ENTITLEMENT_KEYS) {
       const def = entitlementDef(key);
       if (def.kind === 'flag') expect(legacy[key], key).toBe(1);
-      if (def.kind === 'limit') expect(legacy[key], key).toBeNull();
+      // ai.credits is never unlimited: every call spends real money.
+      if (def.kind === 'limit' && key !== 'ai.credits') expect(legacy[key], key).toBeNull();
+      if (key === 'ai.credits') expect(legacy[key], key).toBe(1000);
     }
     expect(legacy['brand.mark']).toBe('none');
     expect(legacy.connectors).toEqual(['*']);
@@ -64,8 +66,9 @@ describe('entitlement registry', () => {
       const lower = ladder[i - 1];
       if (!lower) continue;
       // identity.managed is owned by E11 and is off on Backstage by design (Appendix A).
-      const { 'identity.managed': _a, ...below } = presetValues(lower);
-      const { 'identity.managed': _b, ...above } = presetValues(higher);
+      // ai.credits is capped on Unlimited by design (never null), below Backstage.
+      const { 'identity.managed': _a, 'ai.credits': _c, ...below } = presetValues(lower);
+      const { 'identity.managed': _b, 'ai.credits': _d, ...above } = presetValues(higher);
       const { counts } = entitlementImpact(below, above);
       expect({
         step: `${lower} -> ${higher}`,

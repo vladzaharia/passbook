@@ -324,6 +324,30 @@
   }
  },
  {
+  "id": "assistant.getAssistantStatus",
+  "call": "assistant.retrieve_status",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/assistant/status",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "available": false,
+   "reason": "no_key",
+   "credits": {
+    "used": 0,
+    "limit": 0,
+    "resetsAt": 0,
+    "timeZone": "x"
+   },
+   "paused": false
+  }
+ },
+ {
   "id": "audit.getAudit",
   "call": "audit_entries.list",
   "published": true,

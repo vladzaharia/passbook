@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
+import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { toast } from '../../../ui/index.ts';
 import { clearDraft, saveDraft } from './drafts.ts';
-import type { DesignDoc } from './model.ts';
 
 /**
  * Keep a dirty draft across reloads, clearing it once local edits are discarded or saved. A null

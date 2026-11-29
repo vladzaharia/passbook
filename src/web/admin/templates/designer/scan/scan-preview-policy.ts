@@ -9,7 +9,7 @@ import {
 import { parseParts, pathTokens } from '@/passkit/template/scan-display/text.ts';
 import type { Json, PassJson, ScanRole, TemplateManifest } from '@/passkit/types.ts';
 import { PASS_STYLES } from '@/passkit/types.ts';
-import { type DesignDoc, isRecord } from '../model.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 
 /**
  * Authored text typed into the designer: what the scanner would hide (an address or a link), plus

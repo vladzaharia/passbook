@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
+import type { Op } from '@/shared/designer-ops/types.ts';
 import { digitsMessage, fromMinor, parseMoney } from '@/shared/money.ts';
 import { FormField, Input, NumberField } from '../../../../../ui/index.ts';
-import type { Op } from '../../apply.ts';
 import { useDesigner } from '../../context.tsx';
 
 /** A number through the history; empty removes the setting. */

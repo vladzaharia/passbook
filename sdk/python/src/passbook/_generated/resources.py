@@ -116,6 +116,18 @@ class ApiKeysResource:
         return self._core.request("POST", "/api/v1/api-keys/me/rotate", body=body, result=m.ApiKeysRotateCurrentResult, **opts)
 
 
+class AssistantResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve_status(
+        self,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRetrieveStatusResult:
+        """Whether the pass assistant is available to the organization, and its credits `GET /api/v1/assistant/status`"""
+        return self._core.request("GET", "/api/v1/assistant/status", result=m.AssistantRetrieveStatusResult, **opts)
+
+
 class AuditEntriesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4196,6 +4208,7 @@ class Resources:
 
     def __init__(self, core: Core) -> None:
         self.api_keys = ApiKeysResource(core)
+        self.assistant = AssistantResource(core)
         self.audit_entries = AuditEntriesResource(core)
         self.platform = PlatformResource(core)
         self.brand = BrandResource(core)

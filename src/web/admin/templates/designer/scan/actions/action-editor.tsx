@@ -1,11 +1,17 @@
 import type { ScanAction, ScanRole, ValidationIssue } from '@/passkit/types.ts';
+import {
+  actionSummary,
+  inputsFor,
+  KINDS,
+  REPEATS,
+  ROLES,
+} from '@/shared/designer-ops/scan-actions-model.ts';
 import type { ResolvedScanAction } from '@/shared/scan-defaults.ts';
 import { SegmentedControl, SwitchRow } from '../../../../../ui/index.ts';
 import { useDesigner } from '../../context.tsx';
 import { PickEdit, TextEdit } from '../../controls.tsx';
 import { AmountFields } from './amount-fields.tsx';
 import { IssueList, NumEdit } from './fields.tsx';
-import { actionSummary, inputsFor, KINDS, REPEATS, ROLES } from './model.ts';
 import { moneyDigits } from './money-digits.ts';
 import { SetValue } from './set-value.tsx';
 

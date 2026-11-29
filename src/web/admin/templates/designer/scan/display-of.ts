@@ -1,5 +1,5 @@
 import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
-import { type DesignDoc, isRecord } from '../model.ts';
+import { type DesignDoc, isRecord } from '@/shared/designer-ops/doc.ts';
 
 /** Keep in-progress text even when it temporarily fails schema validation. */
 export function scanDisplayOf(doc: DesignDoc): ScanDisplayDoc | null {

@@ -15,7 +15,7 @@ import {
   sumDaily,
 } from './repo-daily.ts';
 
-export type UsageMeter = 'passes_issued' | 'emails';
+export type UsageMeter = 'passes_issued' | 'emails' | 'ai_credits';
 
 /** How far ahead day bounds are prepared. The next period itself is created `PERIOD_LEAD_MS` before it starts. */
 export const HORIZON_MS = 36 * 3_600_000;
