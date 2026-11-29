@@ -96,7 +96,6 @@ export interface StateViewProps {
   /** The mascot's pose when art is "wallet". */
   artState?: WalletState;
   mood?: WalletMood;
-  /** A drawn part on the surface beside the wallet (the rate limit's hourglass). */
   aside?: ReactNode;
   /** The art shows its final frame (another art on the screen has the moment). */
   still?: boolean;
