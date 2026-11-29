@@ -95,7 +95,7 @@ export async function changeMode(
   const liveChecks =
     input.mode === 'live'
       ? await assertLiveFeatures(ctx, row.orgId, [
-          ...liveNeeds(row.deviceRole, JSON.parse(row.settings)),
+          ...liveNeeds(row.deviceRole, JSON.parse(row.settings), device?.surface),
           ...((await usesCustomScreen(db, row.orgId)) ? [{ key: 'scanning.displayCustom' }] : []),
         ])
       : [];

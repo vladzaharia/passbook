@@ -14,7 +14,6 @@ import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { assertStandaloneSession } from './legacy-session.ts';
 import { kickScreen } from './live.ts';
-import { deskChecks } from './live-features.ts';
 import { createPairing, hashPairCode, newPairCode, PAIR_TTL_MS } from './pairing.ts';
 import { TERMINAL_TTL_MS } from './pairing-token.ts';
 import {
@@ -79,7 +78,6 @@ export async function createScanner(
     input.orgId,
     [
       scannerSlot(),
-      ...deskChecks(settings.deskActions === true),
       ...eventsOpen([accepts.eventId, settings.checkIn?.eventId]),
       ...templatesUsable(accepts.templateIds),
       ...ruleSaveChecks(DEFAULT_SETTINGS, settings),
@@ -201,11 +199,6 @@ export async function updateScanner(
     row.orgId,
     [
       scannerEpoch(id, row.configEpoch),
-      // Only turning it on is gated: a desk scanner already paired keeps its settings after a downgrade.
-      ...deskChecks(
-        input.settings?.deskActions === true &&
-          requireScannerSettings(row.settings).deskActions !== true,
-      ),
       ...(parent ? [sessionEpoch(parent.id, parent.config_epoch)] : []),
       ...eventsOpen([accepts?.eventId, input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], row.templateIds),

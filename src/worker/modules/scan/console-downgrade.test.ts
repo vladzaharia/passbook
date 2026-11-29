@@ -21,7 +21,7 @@ describe('a plan downgrade keeps what is paired', () => {
     const t = await kit.scanTemplate('Downgrade', { actions: [ADD] });
     const s = await kit.scanner({
       templateIds: [t],
-      settings: { approvals: 'desk', staffSignIn: true, deskActions: true },
+      settings: { approvals: 'desk', staffSignIn: true },
     });
     const boss = await makeScanStaff(kit.fx, { orgId: kit.org.id, role: 'manager', pin: '246802' });
     await signIn(s.id, boss.id);

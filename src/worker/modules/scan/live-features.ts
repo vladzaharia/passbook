@@ -10,7 +10,7 @@ import { entitled, entitlementsOf, isEntitled } from '../../platform/entitlement
 import { FeatureNotIncludedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
-/** Desk actions and the monitor role are mode-scoped: free in Test (the grant is `org_mode`), the plan's in Live. */
+/** The Console layout is mode-scoped: free in Test (the grant is `org_mode`), the plan's in Live. Monitors and acting monitors are on every plan. */
 export const deskChecks = (on: boolean): Check[] =>
   on ? [entitled('scanning.desk', undefined, { testWaived: true })] : [];
 
@@ -23,11 +23,11 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** The waived keys a scanner uses, by its role and settings. */
-export function liveNeeds(role: string, settings: unknown): LiveNeed[] {
+export function liveNeeds(role: string, settings: unknown, surface?: string | null): LiveNeed[] {
   const s = isObject(settings) ? settings : {};
   const needs: LiveNeed[] = [];
   if (role === 'customer') needs.push({ key: 'scanning.display' });
-  if (role === 'monitor') needs.push({ key: 'scanning.desk' });
+  if (role === 'scan' && surface === 'operator') needs.push({ key: 'scanning.desk' });
   if (role === 'kiosk') {
     needs.push({ key: 'scanning.selfCheckIn' });
     const walkIn = isObject(s.entries) && s.entries.walkIn === true;
