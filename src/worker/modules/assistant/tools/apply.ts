@@ -58,6 +58,11 @@ export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promis
       'The template was not saved. Start the run again.',
       'TEMPLATE_VERSION_CONFLICT',
     );
+  if (!applied.versionId) {
+    applied.versionId = template.headVersion;
+    await persist();
+  }
+  const versionId = applied.versionId;
   const ended = { templateId, releaseId: null, passId: null };
   if (
     !(await holdsCapability(ctx, orgId, authority, 'templates:review')) ||
@@ -72,7 +77,7 @@ export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promis
       (capability) => memberAuthority(scope, capability),
       templateId,
       orgId,
-      template.headVersion,
+      versionId,
     );
     applied.releaseId = released.releaseId;
     applied.releaseGeneration = released.generation;
@@ -80,9 +85,7 @@ export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promis
   }
   const releaseId = applied.releaseId;
   if (applied.passId === undefined) {
-    applied.passId = draft.testInput
-      ? await testPass(ctx, scope, draft, template.headVersion)
-      : null;
+    applied.passId = draft.testInput ? await testPass(ctx, scope, draft, versionId) : null;
     await persist();
   }
   return { templateId, releaseId, passId: applied.passId ?? null };

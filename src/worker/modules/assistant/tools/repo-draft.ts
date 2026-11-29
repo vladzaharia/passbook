@@ -14,6 +14,8 @@ export interface StoredDraft {
   /** Apply progress, so a replayed step resumes instead of making a second template. */
   applied?: {
     templateId?: string;
+    /** The version the fork committed; the release and pass use exactly it, never a later head. */
+    versionId?: string;
     releaseId?: string;
     releaseGeneration?: number;
     passId?: string | null;
