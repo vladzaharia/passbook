@@ -80,7 +80,9 @@ export async function createCandidate(
   if (!version.report.ok)
     throw new ConflictError('The template version is invalid.', 'VERSION_INVALID');
   // Test waives pass features; every move of a version to Live checks the ones it uses.
-  if (body.mode === 'live') await assertLiveFeatures(ctx, body.orgId, versionFeatures(version));
+  // The refusal is read here for its message; the same checks ride the grant, so a plan change before the commit refuses too.
+  const liveChecks =
+    body.mode === 'live' ? await assertLiveFeatures(ctx, body.orgId, versionFeatures(version)) : [];
   const hashes = await sealedDigest(ctx, version);
   const reused = await reusable(ctx, templateId, body, {
     version: version.version,
@@ -111,13 +113,20 @@ export async function createCandidate(
     createdAt: now,
   };
   candidate.candidateHash = await hashCandidate(snapshot(candidate));
-  await writeCandidate(ctx, authority, candidate, hashes, {
-    candidateId: candidate.id,
-    version: candidate.version,
-    mode: body.mode,
-    provider: body.provider,
-    candidateHash: candidate.candidateHash,
-  });
+  await writeCandidate(
+    ctx,
+    authority,
+    candidate,
+    hashes,
+    {
+      candidateId: candidate.id,
+      version: candidate.version,
+      mode: body.mode,
+      provider: body.provider,
+      candidateHash: candidate.candidateHash,
+    },
+    liveChecks,
+  );
   return toCandidate(
     candidate,
     [],

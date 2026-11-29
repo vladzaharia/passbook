@@ -190,6 +190,56 @@ describe('a Live candidate re-checks pass features too', () => {
   });
 });
 
+describe('the Live plan is enforced in the write', () => {
+  it.each(['promote', 'candidateLive'] as const)(
+    'refuses on %s when the plan drops the feature after the pre-read',
+    async (route) => {
+      const o = await owner();
+      await set(o.org.id, 'passes.locations', 1);
+      await set(o.org.id, 'passes.beacons', 1);
+      await set(o.org.id, 'templates.stylesBlocked', []);
+      const r = await released(o.org, o.headers, o.userId, LOCATIONS);
+      const real = env.DB;
+      let armed = true;
+      let writing = false;
+      env.DB = new Proxy(real, {
+        get(t, p) {
+          if (p === 'prepare')
+            return (sql: string) => {
+              if (sql.includes('INSERT INTO template_candidates')) writing = true;
+              return t.prepare(sql);
+            };
+          if (p === 'batch')
+            return async (...a: Parameters<D1Database['batch']>) => {
+              if (armed && writing) {
+                armed = false;
+                await set(o.org.id, 'passes.locations', 0);
+              }
+              return t.batch(...a);
+            };
+          const v = Reflect.get(t, p);
+          return typeof v === 'function' ? v.bind(t) : v;
+        },
+      });
+      let refused: Response;
+      try {
+        refused = await r[route]();
+      } finally {
+        env.DB = real;
+      }
+      expect(armed).toBe(false);
+      await expectProblem(refused, 403, 'FEATURE_NOT_INCLUDED');
+      const rows = await real
+        .prepare(
+          "SELECT COUNT(*) AS n FROM template_candidates WHERE template_id = ? AND mode = 'live'",
+        )
+        .bind(r.templateId)
+        .first<{ n: number }>();
+      expect(rows?.n).toBe(0);
+    },
+  );
+});
+
 describe('version features', () => {
   it('reads pass.json relevance and style, and behaviors', () => {
     expect(passJsonFeatures({ generic: {}, ...LOCATIONS, ...BEACONS })).toEqual([
