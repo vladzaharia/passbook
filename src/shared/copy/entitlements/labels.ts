@@ -11,7 +11,7 @@ import { LABEL_MESSAGES } from './area-messages.ts';
 import { LABEL_NFC, LEVEL_LABEL_NFC } from './area-nfc.ts';
 import { LABEL_PASSES } from './area-passes.ts';
 import { LABEL_SCAN_CONSOLE } from './area-scan-console.ts';
-import { LABEL_SCAN_DOOR } from './area-scan-door.ts';
+import { LABEL_SCAN_DOOR, LEVEL_LABEL_SCAN_DOOR } from './area-scan-door.ts';
 import { LABEL_TEAM } from './area-team.ts';
 
 export const ENTITLEMENT_LABEL: Record<EntitlementKey, string> = {
@@ -36,4 +36,5 @@ export const ENTITLEMENT_LEVEL_LABEL: Partial<Record<EntitlementKey, Record<stri
   ...LEVEL_LABEL_BRAND,
   ...LEVEL_LABEL_NFC,
   ...LEVEL_LABEL_API,
+  ...LEVEL_LABEL_SCAN_DOOR,
 };

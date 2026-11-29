@@ -40,6 +40,7 @@ register(
     method: 'get',
     path: '/preview',
     summary: 'Preview a scan screen with a real pass',
+    xFeature: { key: 'scanning.displayCustom', testWaived: true },
     query: ScanDisplayPreviewQuerySchema,
     response: ScanDisplayPreviewSchema,
   },
