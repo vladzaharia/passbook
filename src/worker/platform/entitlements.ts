@@ -55,6 +55,17 @@ async function readEntitlements(ctx: ServiceContext, orgId: string): Promise<Ent
   return entitlementsOfRows(ctx, orgId, await entitlementRows(ctx.env.DB, orgId));
 }
 
+/** Hands a request the rows its caller already read in a batch, so the door's own read costs no trip. */
+export function seedEntitlements(
+  ctx: ServiceContext,
+  orgId: string,
+  rows: readonly { key: string; value: string }[],
+): void {
+  if (ctx.requestId === null) return;
+  const key = `${ctx.requestId}:${orgId}`;
+  if (!memo.has(key)) memo.set(key, Promise.resolve(entitlementsOfRows(ctx, orgId, rows)));
+}
+
 /** The values of rows already read (e.g. in a caller's batch). */
 export function entitlementsOfRows(
   ctx: ServiceContext,
