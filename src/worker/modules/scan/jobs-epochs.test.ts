@@ -46,6 +46,29 @@ const present = async (id: string) =>
   (await first(kit.env.DB, 'SELECT id FROM scans WHERE id = ?', [id])) !== null;
 
 describe('scan history by plan', () => {
+  it('a plan with no limit (Legacy) opens no first epoch, and keeps 1,095 days after an earlier one', async () => {
+    const t0 = kit.clock.now();
+    await clearEpochs();
+    await setPlan('legacy', t0 - 1000 * DAY);
+    await clearEpochs();
+    await syncScanEpochs(ctxAt(t0));
+    expect(await epochs()).toEqual([]);
+    await setPlan('premium', t0 - 900 * DAY);
+    await clearEpochs();
+    await run(
+      kit.env.DB,
+      'INSERT INTO retention_epochs (org_id, key, days, from_ms) VALUES (?, ?, 730, 0)',
+      [kit.org.id, SCAN_EPOCH_KEY],
+    );
+    const moved = t0 + DAY;
+    await setPlan('legacy', moved);
+    expect(await epochs()).toEqual([
+      { days: 730, fromMs: 0 },
+      { days: 1095, fromMs: moved },
+    ]);
+    await clearEpochs();
+  });
+
   it('after All Access to Stub, older scans keep 730 days and new scans keep 30, with no sync between', async () => {
     const t0 = kit.clock.now();
     await clearEpochs();

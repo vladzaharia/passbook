@@ -38,6 +38,8 @@ export const clampEpochDays = (
 export interface EpochSeed {
   ownKey: string;
   defaultDays: number;
+  /** The most days the setting allows; the first epoch is never cut below what rows had. Default: the key's ceiling. */
+  maxDays?: number;
 }
 
 /**
@@ -68,7 +70,7 @@ export function syncEpochsStmts(
   const own = seed ? [seed.ownKey] : [];
   const first = seed
     ? `CASE WHEN json_type(v.value) = 'null' AND ${bounds.forever ?? 'NULL'} IS NOT NULL THEN ${nullDays}
-        ELSE MIN(${bounds.ceiling}, MAX(COALESCE((SELECT CAST(t.value AS INTEGER) FROM settings t
+        ELSE MIN(${seed.maxDays ?? bounds.ceiling}, MAX(COALESCE((SELECT CAST(t.value AS INTEGER) FROM settings t
         WHERE t.scope = 'org:' || v.org_id AND t.key = ? AND json_type(t.value) = 'integer'), ${seed.defaultDays}),
         CASE json_type(v.value) WHEN 'integer' THEN MAX(${bounds.floor}, MIN(CAST(v.value AS INTEGER), ${bounds.ceiling}))
         WHEN 'null' THEN ${bounds.ceiling} END)) END`
