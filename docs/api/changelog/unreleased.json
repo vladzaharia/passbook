@@ -48,6 +48,14 @@
     "note": "Discard a pending revision and its stored file."
   },
   {
+    "key": "DELETE /api/v1/connections/{id}/links/{linkId} new operation",
+    "class": "additive",
+    "operationId": "connections.deleteConnectionsByIdLinksByLinkId",
+    "op": "DELETE /api/v1/connections/{id}/links/{linkId}",
+    "change": "new operation",
+    "note": "Remove a secondary link."
+  },
+  {
     "key": "DELETE /api/v1/connections/{id}/webhook-secret/previous 200.firstVerifiedArrivalAt: field added",
     "class": "additive",
     "operationId": "connections.deleteConnectionsByIdWebhookSecretPrevious",
@@ -825,6 +833,14 @@
     "note": "Revisions of a connection file, newest first, with their diff and whether a sync applied them."
   },
   {
+    "key": "GET /api/v1/connections/{id}/links new operation",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdLinks",
+    "op": "GET /api/v1/connections/{id}/links",
+    "change": "new operation",
+    "note": "List the upstream objects linked to a connection's passes."
+  },
+  {
     "key": "GET /api/v1/connections/{id}/runs 200.items[].passesCreated: field added",
     "class": "additive",
     "operationId": "connections.getConnectionsByIdRuns",
@@ -918,7 +934,7 @@
     "operationId": "connectors.getConnectors",
     "op": "GET /api/v1/connectors",
     "change": "200.items[].capabilities.read: field added",
-    "note": "Connectors report capabilities.read: fetch, list, delta, import and upload. poll, delta, webhook, import and upload derive from it."
+    "note": "Connectors report capabilities.read: fetch, list, delta, import and upload. poll, delta, import and upload derive from it; webhook derives from inbound.webhook."
   },
   {
     "key": "GET /api/v1/connectors 200.items[].capabilities.upload: field added",
@@ -1030,7 +1046,7 @@
     "operationId": "connectors.getConnectorsByType",
     "op": "GET /api/v1/connectors/{type}",
     "change": "200.capabilities.read: field added",
-    "note": "Connectors report capabilities.read: fetch, list, delta, import and upload. poll, delta, webhook, import and upload derive from it."
+    "note": "Connectors report capabilities.read: fetch, list, delta, import and upload. poll, delta, import and upload derive from it; webhook derives from inbound.webhook."
   },
   {
     "key": "GET /api/v1/connectors/{type} 200.capabilities.upload: field added",
@@ -2321,6 +2337,14 @@
     "note": "Reads one provisioning run and its steps."
   },
   {
+    "key": "GET /api/v1/links new operation",
+    "class": "additive",
+    "operationId": "connections.getLinks",
+    "op": "GET /api/v1/links",
+    "change": "new operation",
+    "note": "Find links across connections by connectionId, objectType and externalId."
+  },
+  {
     "key": "GET /api/v1/me/passes 200.items[].readOnly: field added",
     "class": "additive",
     "operationId": "me.getMePasses",
@@ -2553,6 +2577,15 @@
     "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"apps\" removed",
+    "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
+    "unversioned": true
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2607,6 +2640,15 @@
     "op": "GET /api/v1/orgs/{id}/memberships",
     "change": "403 API_KEY_RESTRICTED_ROUTE: template-limited keys refused",
     "note": "Keys limited to templates cannot list members or invitations (403 API_KEY_RESTRICTED_ROUTE), as on every route outside their limit."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"apps\" removed",
+    "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
+    "unversioned": true
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"members.developers\" added",
@@ -3087,6 +3129,15 @@
     "op": "GET /api/v1/platform/invitations",
     "change": "new operation",
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"apps\" removed",
+    "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
+    "unversioned": true
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -6510,6 +6561,14 @@
     "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
   },
   {
+    "key": "POST /api/v1/connections/{id}/links new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdLinks",
+    "op": "POST /api/v1/connections/{id}/links",
+    "change": "new operation",
+    "note": "Link a pass to an upstream object of a connection."
+  },
+  {
     "key": "POST /api/v1/connections/{id}/preview new operation",
     "class": "additive",
     "operationId": "connections.postConnectionsByIdPreview",
@@ -7223,6 +7282,22 @@
     "op": "POST /api/v1/orgs",
     "change": "body.addMe: optional input field added",
     "note": "addMe (default true) makes the creating admin an org_admin of the new org, with the invitation and membership written in the create batch."
+  },
+  {
+    "key": "POST /api/v1/orgs body.preset: enum value \"business\" added",
+    "class": "additive",
+    "operationId": "orgs.postOrgs",
+    "op": "POST /api/v1/orgs",
+    "change": "body.preset: enum value \"business\" added",
+    "note": "Plans Backstage (business) and Enterprise (enterprise) join the ladder."
+  },
+  {
+    "key": "POST /api/v1/orgs body.preset: enum value \"enterprise\" added",
+    "class": "additive",
+    "operationId": "orgs.postOrgs",
+    "op": "POST /api/v1/orgs",
+    "change": "body.preset: enum value \"enterprise\" added",
+    "note": "Plans Backstage (business) and Enterprise (enterprise) join the ladder."
   },
   {
     "key": "POST /api/v1/orgs body.preset: enum value \"premium\" added",
@@ -10705,6 +10780,15 @@
     "note": "Platform admins change a preset; its organizations move 50 per call (repeat with no values to continue)."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"apps\" removed",
+    "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
+    "unversioned": true
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
@@ -10887,6 +10971,14 @@
     "op": "Test key",
     "change": "403 MODE_LIVE_REQUIRED: added",
     "note": "A Test key outside a sandbox can no longer change brand, setup, zones, tag types or saved mappings: 403 MODE_LIVE_REQUIRED. SCAN_ZONE_LIVE_ONLY is retired."
+  },
+  {
+    "key": "Test mode: plan features waived",
+    "class": "notable",
+    "operationId": "",
+    "op": "Test mode",
+    "change": "403 FEATURE_NOT_INCLUDED: no longer returned in Test mode for Test-waivable features on operations whose x-feature carries testWaived",
+    "note": "Test mode passes print and template styles on any plan; limits, NFC, connectors and org-wide features still apply. Go live checks the Live plan."
   },
   {
     "key": "webhook pass.removed data.runId: field added",
