@@ -99,10 +99,21 @@ describe('session customer settings', () => {
   it('names no one and gives no reason on a held or refused row, even when greeting', async () => {
     const { kit } = fixtures;
     const session = await customerIn('Greeting', { greet: true });
+    const template = await kit.scanTemplate('Greeting named', {
+      actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+      display: { v: 1, holder: '{{inputs.memberName}}', header: {}, panels: [] },
+    });
+    const pass = await kit.scanPass(template);
     for (const kind of ['refused', 'heads_up'] as const) {
-      const entry = await session.entry({ kind, reason: 'suspended', label: 'Suspended' });
+      const entry = await session.entry({
+        kind,
+        reason: 'suspended',
+        label: 'Suspended',
+        passId: pass.id,
+      });
+      expect(entry.row.holder).toBe('Anna Popescu');
       const body = await liveRowFor(kit.ctx, session.recipient, entry);
-      expect(JSON.stringify(body)).not.toContain('Private name');
+      expect(JSON.stringify(body)).not.toContain('Anna Popescu');
       expect(JSON.stringify(body)).not.toContain('suspended');
       expect(body?.customer?.band.sub ?? null).toBeNull();
     }
