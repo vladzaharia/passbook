@@ -91,7 +91,6 @@ const RETIRED: readonly Retired[] = [
       'admin/templates/template-stage.tsx',
       'admin/templates/upload-page.tsx',
       'admin/test-inbox/inbox-page.tsx',
-      'portal/my-passes-page.tsx',
       'scan/inside/inside-panel.tsx',
       'scan/roll-call/roll-call-panel.tsx',
       'ui/detail-error.tsx',
@@ -111,6 +110,8 @@ const RETIRED: readonly Retired[] = [
     symbols: ['ErrorState'],
     replacement: 'StateView (ui/state-view.tsx); the adapter goes in U-R1',
     pending: [
+      'channel-previews/mobile-preview.tsx',
+      'channel-previews/wallet-channel.tsx',
       'ui/query-failed.tsx',
       'admin/connections/create-wizard.tsx',
       'admin/connections/files/file-tab.tsx',
