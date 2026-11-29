@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { READER_ERROR_CODES } from '../contracts/reader-bridge.ts';
 import { ScanReasonSchema } from '../contracts/scan.ts';
 import { OVERRIDE_NOTES } from '../contracts/scan-occupancy.ts';
 import {
@@ -46,7 +47,7 @@ describe('SCAN_COPY', () => {
     ];
     for (const line of lines)
       for (const [, key] of line.matchAll(/\{(\w+)\}/g)) expect(allowed).toContain(key);
-    expect(SCAN_COPY.verdict.access.headline).toBe('Access granted');
+    expect(SCAN_COPY.verdict.access.headline).toBe('Checked in');
   });
 
   it('has occupancy reasons with one default line each', () => {
@@ -83,7 +84,7 @@ describe('SCAN_COPY', () => {
   });
 
   it('has the occupancy words, terse and without a trailing filler', () => {
-    expect(SCAN_COPY.verdict.tappedOut).toBe('Tapped out');
+    expect(SCAN_COPY.verdict.checkedOut).toBe('Checked out');
     expect(SCAN_COPY.actions).toMatchObject({
       tapIn: 'Tap in',
       tapOut: 'Tap out',
@@ -139,5 +140,20 @@ describe('SCAN_COUNTER_COPY', () => {
       expect(line.headline.length).toBeGreaterThan(0);
       expect(line.sub.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('SCAN_COPY.readers', () => {
+  it('words every reader error, with silence only for the internal ones', () => {
+    const silent = ['READER_BUSY', 'APDU_REFUSED'];
+    for (const code of READER_ERROR_CODES) {
+      const line = SCAN_COPY.readers.error[code];
+      if (silent.includes(code)) expect(line).toBeNull();
+      else expect(line?.length).toBeGreaterThan(0);
+    }
+  });
+  it('words the firmware and keyboard limits', () => {
+    expect(SCAN_COPY.readers.firmware).toBe("Update the reader's firmware to read this tag.");
+    expect(SCAN_COPY.readers.keyboardLimit).toContain('Secure tags need NDEF');
   });
 });
