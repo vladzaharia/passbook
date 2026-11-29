@@ -4,6 +4,8 @@ import {
 } from '../../../shared/contracts/assistant.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
+import { registerAssistantRuns } from './routes-runs.ts';
+import { registerAssistantThreads } from './routes-threads.ts';
 import { assistantStatus } from './status.ts';
 
 /** Mount at /api/v1/assistant. */
@@ -28,3 +30,6 @@ register(
     return c.json(await assistantStatus(ctx, orgId));
   },
 );
+
+registerAssistantRuns(assistantRoutes);
+registerAssistantThreads(assistantRoutes);

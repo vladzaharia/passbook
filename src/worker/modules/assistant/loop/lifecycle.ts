@@ -1,11 +1,12 @@
 import { AppError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { chargesOrg } from '../refund.ts';
 import { startRun } from '../repo-runs.ts';
 import { settleRun } from '../settle.ts';
 import { applyCreate } from '../tools/index.ts';
 import { estimateInput, worstCaseOf } from './budget.ts';
 import { buildOrgContext } from './context.ts';
-import { recordPhase } from './phase.ts';
+import { endOperation, recordPhase } from './phase.ts';
 import { principalLive, scopeOf } from './principal.ts';
 import { getLoopRun, listMessages, listTurns } from './repo-loop.ts';
 import {
@@ -83,6 +84,7 @@ export async function runSettle(
     stopReason: ending.stopReason,
     ...(ending.worstCaseMicros ? { worstCaseMicros: ending.worstCaseMicros } : {}),
   });
+  await endOperation(ctx, p.orgId, p.runId, chargesOrg(ending.outcome));
 }
 
 /** An error the loop did not expect: the org pays nothing, a call left open is booked at its worst case. */
@@ -98,4 +100,5 @@ export async function runFail(ctx: ServiceContext, p: AssistantRunParams): Promi
     stopReason: 'error',
     worstCaseMicros: worstCaseOf(estimateInput(turns, rows, 0), null),
   });
+  await endOperation(ctx, p.orgId, p.runId, false);
 }

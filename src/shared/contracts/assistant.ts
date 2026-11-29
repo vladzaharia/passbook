@@ -21,3 +21,90 @@ export const AssistantStatusSchema = z.object({
   paused: z.boolean(),
 });
 export type AssistantStatus = z.infer<typeof AssistantStatusSchema>;
+
+export const AssistantTargetSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('new') }),
+  z.object({ kind: z.literal('template'), id: z.string().min(1).max(100) }),
+]);
+
+export const StartRunSchema = z.object({
+  orgId: OrgIdSchema.optional(),
+  target: AssistantTargetSchema,
+  /** Continues a thread of the caller's own. */
+  threadId: z.string().min(1).max(100).optional(),
+  message: z.string().trim().min(1).max(4000),
+  /** Images the member added to the run: at most two. */
+  imageAssetIds: z.array(z.string().min(1).max(100)).max(2).optional(),
+});
+export type StartRun = z.infer<typeof StartRunSchema>;
+
+export const StartRunResponseSchema = z.object({
+  runId: z.string(),
+  operationId: z.string(),
+});
+
+export const RUN_STATUSES = [
+  'queued',
+  'running',
+  'done',
+  'proposal',
+  'question',
+  'cancelled',
+  'capped',
+  'refused',
+  'upstream_error',
+  'failed',
+  'killed',
+  'crashed',
+] as const;
+
+export const RunIdParamSchema = z.object({ id: z.string().min(1).max(100) });
+export const ThreadIdParamSchema = RunIdParamSchema;
+export const DeleteThreadResponseSchema = z.object({ ok: z.literal(true) });
+
+export const AssistantRunSchema = z.object({
+  id: z.string(),
+  threadId: z.string(),
+  kind: z.enum(['create', 'modify']),
+  status: z.enum(RUN_STATUSES),
+  operationId: z.string().nullable(),
+  phase: z.enum(['reading', 'choosing', 'drafting', 'checking', 'making', 'ready']).nullable(),
+  phaseDetail: z.string().nullable(),
+  /** The model's latest short sentence, plain text. */
+  interim: z.string().nullable(),
+  credits: z.object({ reserved: z.number().int(), charged: z.number().int() }),
+  /** A modify run's proposal: the template version it was made on and the ops it would save. */
+  proposal: z
+    .object({
+      templateId: z.string(),
+      baseVersion: z.string(),
+      ops: z.array(z.record(z.string(), z.unknown())),
+    })
+    .nullable(),
+  /** The template a finished create run made. */
+  resultTemplateId: z.string().nullable(),
+  startedAt: TimestampSchema,
+  endedAt: TimestampSchema.nullable(),
+});
+export type AssistantRun = z.infer<typeof AssistantRunSchema>;
+
+export const ApplyRunResponseSchema = z.object({
+  templateId: z.string(),
+  version: z.string(),
+});
+
+export const AssistantThreadSchema = z.object({
+  id: z.string(),
+  title: z.string().nullable(),
+  targetKind: z.enum(['new', 'template', 'pass']),
+  targetId: z.string().nullable(),
+  resultTemplateId: z.string().nullable(),
+  createdAt: TimestampSchema,
+  lastActivityAt: TimestampSchema,
+  runs: z.array(z.object({ id: z.string(), status: z.enum(RUN_STATUSES) })),
+  messages: z.array(
+    z.object({ runId: z.string(), role: z.enum(['user', 'assistant']), text: z.string() }),
+  ),
+});
+export type AssistantThread = z.infer<typeof AssistantThreadSchema>;
+export type ApplyRunResponse = z.infer<typeof ApplyRunResponseSchema>;
