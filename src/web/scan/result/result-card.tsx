@@ -10,6 +10,8 @@ import { TagFlag } from '../assign/tag-flag.tsx';
 import { tagReasonLine } from '../assign/tag-lines.ts';
 import { DisplayPanels } from '../display/display-panels.tsx';
 import { scanIcon } from '../display/icons.ts';
+import { AskHelp } from '../help/ask-help.tsx';
+import type { RequesterHelp } from '../help/requester.ts';
 import { accessLines, directionPill } from '../machine/access-view.ts';
 import { admitLine } from '../machine/admit-line.ts';
 import type { Draft, PinNote, ScanOutcome } from '../machine/types.ts';
@@ -76,6 +78,8 @@ export function ResultCard({
     /** The last PIN was refused. */
     note?: PinNote | undefined;
     onApprove: (staffId: string | undefined, pin: string) => void;
+    /** Ask a manager, when a manager is reachable. */
+    help?: RequesterHelp | undefined;
   };
 }) {
   const [pin, setPin] = useState(false);
@@ -303,9 +307,12 @@ export function ResultCard({
                 onCancel={() => setPin(false)}
               />
             ) : (
-              <Button data-testid="scan-manager-pin" onClick={() => setPin(true)}>
-                {desk.code ? SCAN_COPY.managerCode.action : SCAN_COPY.actions.managerPin}
-              </Button>
+              <>
+                <Button data-testid="scan-manager-pin" onClick={() => setPin(true)}>
+                  {desk.code ? SCAN_COPY.managerCode.action : SCAN_COPY.actions.managerPin}
+                </Button>
+                {desk.help ? <AskHelp help={desk.help} onPin={() => setPin(true)} /> : null}
+              </>
             )
           ) : null}
         </div>

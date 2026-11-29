@@ -1,0 +1,51 @@
+.scan-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: stretch;
+  font-weight: 600;
+  color: var(--sd-strong, currentColor);
+}
+.scan-ask > p,
+p.scan-ask {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  animation: scan-ask-in 220ms ease-out both;
+}
+.scan-ask-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.scan-ask-row > * {
+  flex: 1;
+}
+.scan-ask[data-stage="approved"] > p {
+  color: var(--sd-accent, currentColor);
+}
+.scan-ask[data-stage="denied"] > p,
+.scan-ask[data-stage="expired"] > p {
+  color: var(--sd-muted, currentColor);
+}
+.scan-ask svg[data-spin] {
+  animation: scan-ask-spin 1.2s linear infinite;
+}
+@keyframes scan-ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes scan-ask-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-ask > p,
+  p.scan-ask,
+  .scan-ask svg[data-spin] {
+    animation: none;
+  }
+}

@@ -8,8 +8,12 @@ describe('ring cadence', () => {
   const make = () =>
     createRingCadence(
       {
-        chime: () => void (rings += 1),
-        vibrate: () => void (buzz += 1),
+        chime: () => {
+          rings += 1;
+        },
+        vibrate: () => {
+          buzz += 1;
+        },
         setTimeout: (fn, ms) => setTimeout(fn, ms),
         clearTimeout: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       },
