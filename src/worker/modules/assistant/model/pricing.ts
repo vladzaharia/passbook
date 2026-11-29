@@ -1,0 +1,73 @@
+import type { Logger } from '../../../platform/log.ts';
+
+/** Prices in 1/100 micro-USD per token (= cents per MTok), so every cost is an integer sum. */
+export interface Price {
+  input: number;
+  cacheWrite: number;
+  cacheRead: number;
+  output: number;
+}
+
+export interface Usage {
+  input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+  cache_read_input_tokens?: number | null;
+  output_tokens?: number | null;
+}
+
+export const MODEL = 'claude-sonnet-5-5';
+export const MAX_TOKENS = 8000;
+export const MIN_MAX_TOKENS = 1500;
+
+const SONNET_5_5: Price = { input: 200, cacheWrite: 250, cacheRead: 10, output: 1000 };
+
+export const PRICES: Readonly<Record<string, Price>> = {
+  'claude-sonnet-5-5': SONNET_5_5,
+  'claude-sonnet-5': { input: 200, cacheWrite: 250, cacheRead: 20, output: 1000 },
+  'claude-opus-5-5': { input: 400, cacheWrite: 500, cacheRead: 20, output: 2000 },
+  'claude-opus-5': { input: 500, cacheWrite: 625, cacheRead: 50, output: 2500 },
+  'claude-opus-4-8': { input: 500, cacheWrite: 625, cacheRead: 50, output: 2500 },
+};
+
+const HIGHEST: Price = {
+  input: Math.max(...Object.values(PRICES).map((p) => p.input)),
+  cacheWrite: Math.max(...Object.values(PRICES).map((p) => p.cacheWrite)),
+  cacheRead: Math.max(...Object.values(PRICES).map((p) => p.cacheRead)),
+  output: Math.max(...Object.values(PRICES).map((p) => p.output)),
+};
+
+/** The price for a response `model` id; an unknown id costs the highest known rate and is logged. */
+export function priceOf(model: string, log?: Pick<Logger, 'warn'>): Price {
+  const known = Object.hasOwn(PRICES, model) ? PRICES[model] : undefined;
+  if (known) return known;
+  log?.warn('ai.price.unknown_model', { code: 'AI_PRICE_UNKNOWN_MODEL', model });
+  return HIGHEST;
+}
+
+/** Cost of one call in micro-USD (integer, rounded up), priced by the model that answered. */
+export function callCost(model: string, usage: Usage, log?: Pick<Logger, 'warn'>): number {
+  const p = priceOf(model, log);
+  const hundredths =
+    (usage.input_tokens ?? 0) * p.input +
+    (usage.cache_creation_input_tokens ?? 0) * p.cacheWrite +
+    (usage.cache_read_input_tokens ?? 0) * p.cacheRead +
+    (usage.output_tokens ?? 0) * p.output;
+  return Math.ceil(hundredths / 100);
+}
+
+/** Most one call can cost: every input token at the cache-write rate plus all `maxTokens` of output. */
+export function worstCase(estInput: number, maxTokens: number): number {
+  return Math.ceil((estInput * SONNET_5_5.cacheWrite + maxTokens * SONNET_5_5.output) / 100);
+}
+
+/**
+ * `max_tokens` for the next call: 8,000, lowered so the worst case fits the remaining reservation.
+ * Null when fewer than 1,500 fit: the run stops before the call.
+ */
+export function maxTokensFor(remainingMicro: number, estInput: number): number | null {
+  const fit = Math.floor(
+    (remainingMicro * 100 - estInput * SONNET_5_5.cacheWrite) / SONNET_5_5.output,
+  );
+  const tokens = Math.min(MAX_TOKENS, fit);
+  return tokens < MIN_MAX_TOKENS ? null : tokens;
+}
