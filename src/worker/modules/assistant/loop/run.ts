@@ -1,6 +1,6 @@
 import type { WorkflowStep } from 'cloudflare:workers';
 import type { AppEnv } from '../../../platform/env.ts';
-import { createJobContext } from '../../../platform/service-context.ts';
+import { assistantRunContext } from '../../../workflows/assistant-run-context.ts';
 import { runApply, runContext, runFail, runSettle } from './lifecycle.ts';
 import { runTools } from './tools-step.ts';
 import { runTurn } from './turn.ts';
@@ -24,11 +24,7 @@ export async function runAssistant(
   exec?: ExecutionContext,
   deps: LoopDeps = {},
 ): Promise<void> {
-  const ctx = createJobContext(env, 'assistant-run', {
-    ...(exec ? { ctx: exec } : {}),
-    ...(deps.clock ? { clock: deps.clock } : {}),
-    base: { workflow: 'assistant-run', runId: params.runId },
-  });
+  const ctx = assistantRunContext(env, params, exec, deps.clock);
   try {
     const opened = await step.do('context', ONCE, () => runContext(ctx, params));
     if (opened.next === 'stop') return;
