@@ -625,7 +625,7 @@ painter, so it follows the direction with no TD change.
 | C15 | Display contracts: authored `ScanDisplayDocSchema` and friends, `SCAN_ICONS`; rendered `ScanDisplaySchema` | `src/passkit/template/scan-display/{schema,icons}.ts`, `src/shared/contracts/scan-display.ts` | P0.2 | DS, SV, UI, TD, PT |
 | C16 | Display functions (pure, browser and worker): `renderScanDisplay(doc, scope, { screen, role, terminal?, locale, timeZone, now, actionId?, amountOpen? }) → ScanDisplay` (`terminal` drops panels; `ScanRole` has no terminal value); `scanDisplayIssues(manifest, { passJson, assetNames }) → Issue[]`; `defaultScanDisplay(manifest, passJson)`; `PRESETS`; `density(doc)`; `compileNeeds(doc)`; `scopeCatalog(manifest, role)`; `sampleScope(manifest, overrides)` | `src/passkit/template/scan-display/index.ts` | DS.1-DS.2 (signatures stubbed in P0.2 so TD and PT can start) | TD, PT, SV (through C17) |
 | C17 | Server display: `buildDisplay(ctx, { actor, pass, card, template, screen, scan, history }) → ScanDisplay \| null` (never throws); `historyStatements(db, needs, { passId, orgId, timeZone, now }) → { stmts: D1PreparedStatement[], read(results) }` | `src/worker/modules/scan/display.ts`, `repo-history.ts` | DS.3 | SV.1, SV.2 |
-| C18 | Display painter: `<DisplayPanels display width />`, `<VerdictCard outcome card display session size />` (was `<ResultCard />`; the C14 test ids are unchanged), `<IdentityRow />`, one component per row type, `scanIcon(id)` | `src/web/scan/{display,result}/*` | UI.6 | UI, TD (canvas) |
+| C18 | Display painter: `<DisplayPanels display width />`, `<VerdictCard outcome phase density size desk approvedBy addPhoto onAction onGroup onPass />` and `<CheckingCard />` (was `<ResultCard />`; the C14 test ids are unchanged; the dock, not the card, renders Let in, Turn away and Done), `<IdentityRow />`, one component per row type, `scanIcon(id)` | `src/web/scan/{display,result}/*` | UI.6 | UI, TD (canvas) |
 | C19 | Save version: `SaveVersionRequest.activate: boolean \| 'display-only'`; `SaveVersionResponse.{activated, displayOnly}`; `TemplateVersionSchema.displayOnly` | `src/shared/contracts/templates.ts` | PT.7 | TD |
 
 | C20 | Live wire: `LiveEventSchema`, `LiveClientMessageSchema`, `ScanCustomerViewSchema`, `ScanMonitorRowSchema`, `LiveCatchUpSchema`, `ScanLiveSnapshotSchema`, `LIVE_CLOSE`; station, watch and role schemas | `src/shared/contracts/scan-live.ts` | ST.1 (first ST merge) | CD, MN, SC, AD, SV |
@@ -1283,7 +1283,7 @@ copy. The BF sheets are the visual target; the v1 `scan-*` mockups are supersede
 - **Done when:** the move is merged and announced to h0 and j.
 
 **UI.2 Shell, boot and Start** (M1; needs UI.1, CC.1 fixtures)
-- **Files:** `app.tsx`, `ui/{scan-shell,capsule,chips,live-announcer,scan-menu,start-panel,verdict-tint,dock,last-scan-strip}.tsx`,
+- **Files:** `app.tsx`, `ui/{scan-shell,capsule,chips,live-announcer,scan-menu,start-panel,verdict-ring,dock,last-scan-strip}.tsx`,
   `ui/scan.css`, `boot/{pair-view,pair-confirm,admin-scope,block-panel}.tsx`.
 - **Build:** SD §2 (IA, capsule, menu), §4 (the B frame), §5.1 (boot states and copy, as cards), §5.6 (chips, the
   **Test** chip); `ScanShell` with BF's layers and z-order (camera, tint, card layer, dock, buddy seat, capsule, ring);
@@ -1298,7 +1298,7 @@ copy. The BF sheets are the visual target; the v1 `scan-*` mockups are supersede
 
 **UI.3 Door: camera layer, result card and recent** (M1; needs UI.2, UI.6, PT.4, CC.1)
 - **Files:** `ui/{camera-layer,camera-panel,reader-stage,recent-scans,shift-sheet,shift-summary}.tsx`,
-  `result/{card-layer,result-card,verdict-band,verdict-glyph,identity-row,notes-slot,pass-sheet}.tsx`,
+  `result/{card-layer,verdict-card,verdict-head,checking-card,verdict-glyph,identity-row,notes-slot,pass-sheet}.tsx`,
   `result/{result.css,motion.css}`.
 - **Build:**
   - SD §4 and §5.2-5.3, §5.7, BF "The card", "Motion" and "iPad";

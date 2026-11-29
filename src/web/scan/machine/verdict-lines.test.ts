@@ -137,7 +137,7 @@ describe('what the lines say', () => {
         previous: PREVIOUS,
         action: { id: 'c', label: 'Check in', kind: 'check_in' },
       })?.headline,
-    ).toBe('Already checked in');
+    ).toBe('Already in');
   });
 
   it('says the input and its value on a changed card', () => {

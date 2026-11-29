@@ -96,16 +96,16 @@ describe('an event place', () => {
     expect([accessLines(entered, NOW), accessLines(left, NOW)]).toEqual([null, null]);
     expect([directionPill(entered), directionPill(left)]).toEqual(['in', 'out']);
   });
-  it('holds read Already checked in and Not checked in', () => {
+  it('holds read Already in and Not in', () => {
     const inside = fixtureOutcome('heads_up', 'still_inside', {
       occupancy: at({ since: SINCE }),
     });
     const absent = fixtureOutcome('heads_up', 'not_inside', {
       occupancy: at({ state: 'out', since: null }),
     });
-    expect(accessLines(inside, NOW)?.title).toBe('Already checked in');
+    expect(accessLines(inside, NOW)?.title).toBe('Already in');
     expect(accessLines(absent, NOW)).toEqual({
-      title: 'Not checked in',
+      title: 'Not in',
       sub: 'Check them in instead?',
     });
   });

@@ -3,6 +3,7 @@
  * posture into a `Presentation`; `viewOf` does the same for a whole state, plus the buddy's view.
  * Layers and phases only: no geometry, no colour (that is stream UI's).
  */
+import { liveOf } from '../result/tone.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { COUNT_BEAT } from './access-events.ts';
 import { accessBeatOf, accessLines } from './access-view.ts';
@@ -118,6 +119,10 @@ function holdFor(o: ScanOutcome, posture: 'door' | 'desk', opts: PresentOpts): n
   }
 }
 
+/** Held and refused interrupt (`alert`); ok and system wait (`status`). One rule: `liveOf`. */
+const regionOf = (t: Parameters<typeof liveOf>[0]): Presentation['region'] =>
+  liveOf(t) === 'assertive' ? 'alert' : 'status';
+
 export function presentOutcome(
   o: ScanOutcome,
   posture: 'door' | 'desk',
@@ -140,7 +145,7 @@ export function presentOutcome(
         ...base,
         tint: 'green',
         tone,
-        region: 'status',
+        region: regionOf('ok'),
         dock: {
           primary: promoted ? 'redeem' : posture === 'desk' ? 'done' : null,
           secondary: o.kind === 'ok' ? undo : null,
@@ -153,7 +158,7 @@ export function presentOutcome(
         ...base,
         tint: 'amber',
         tone: 'heads_up',
-        region: 'status',
+        region: regionOf('heads_up'),
         dock: {
           primary: o.reason === 'needs_approval' && o.approvals ? 'approve' : 'done',
           secondary: null,
@@ -165,7 +170,7 @@ export function presentOutcome(
         ...base,
         tint: 'red',
         tone: 'refused',
-        region: 'alert',
+        region: regionOf('refused'),
         dock: { primary: 'done', secondary: null, focus: null },
       };
     case 'system':
@@ -173,7 +178,7 @@ export function presentOutcome(
         ...base,
         tint: 'slate',
         tone: 'system',
-        region: 'alert',
+        region: regionOf('system'),
         dock: { primary: 'done', secondary: null, focus: 'done' },
       };
     case 'ready':
