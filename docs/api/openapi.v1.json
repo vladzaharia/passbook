@@ -160211,7 +160211,7 @@
         "operationId": "scan.postScanStaffExtend",
         "x-sdk": {
           "resource": "terminal.staff",
-          "method": "extendSignIn",
+          "method": "renewSignIn",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
@@ -170111,6 +170111,215 @@
           "SCANNER_UNAUTHENTICATED",
           "UNAUTHENTICATED",
           "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/push": {
+      "get": {
+        "summary": "Read this device’s push state",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subscribed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "publicKey",
+                    "subscribed"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanPush",
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED"
+        ]
+      },
+      "put": {
+        "summary": "Save this device’s push subscription",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "keys": {
+                    "type": "object",
+                    "properties": {
+                      "p256dh": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 256,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      },
+                      "auth": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 256,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      }
+                    },
+                    "required": [
+                      "p256dh",
+                      "auth"
+                    ]
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "keys"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subscribed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "publicKey",
+                    "subscribed"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.putScanPush",
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      },
+      "delete": {
+        "summary": "Remove this device’s push subscription",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subscribed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "publicKey",
+                    "subscribed"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.deleteScanPush",
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED"
         ]
       }
     },

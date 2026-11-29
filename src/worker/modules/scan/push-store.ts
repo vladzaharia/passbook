@@ -1,5 +1,4 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { all, first, run } from '../../platform/db.ts';
 import {
   credentialAad,
   decryptSecretText,
@@ -7,6 +6,7 @@ import {
   encryptSecret,
   type KekRing,
 } from '../../platform/crypto.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { fromBase64, toBase64 } from '../../platform/ids.ts';
 import type { PushKeys } from './push-webpush.ts';
 
@@ -70,7 +70,16 @@ export async function upsertSubscription(
     `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, endpoint_enc, keys_enc, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
      ON CONFLICT (scanner_id, staff_id) DO UPDATE SET endpoint_enc = ?6, keys_enc = ?7, failures = 0, last_ok_at = NULL`,
-    [row.id, row.orgId, row.mode, row.scannerId, row.staffId, row.endpointEnc, row.keysEnc, row.now],
+    [
+      row.id,
+      row.orgId,
+      row.mode,
+      row.scannerId,
+      row.staffId,
+      row.endpointEnc,
+      row.keysEnc,
+      row.now,
+    ],
   );
 }
 
@@ -126,7 +135,10 @@ export const responderSubscriptions = (
   );
 
 export const markOk = async (db: D1Database, id: string, now: number): Promise<void> => {
-  await run(db, 'UPDATE scan_push_subscriptions SET last_ok_at = ?2, failures = 0 WHERE id = ?1', [id, now]);
+  await run(db, 'UPDATE scan_push_subscriptions SET last_ok_at = ?2, failures = 0 WHERE id = ?1', [
+    id,
+    now,
+  ]);
 };
 
 /** Returns the failure count after this one. */

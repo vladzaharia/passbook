@@ -106,7 +106,12 @@ export async function pushHelp(
       };
       const endpoint = await open(ring, row.id, row.org_id, row.endpoint_enc);
       const keys = JSON.parse(await open(ring, row.id, row.org_id, row.keys_enc));
-      const status = await sendWebPush(vapid, { endpoint, keys }, payload, Math.floor(ctx.clock.now() / 1000));
+      const status = await sendWebPush(
+        vapid,
+        { endpoint, keys },
+        payload,
+        Math.floor(ctx.clock.now() / 1000),
+      );
       if (status >= 200 && status < 300) {
         sent++;
         await markOk(db, row.id, ctx.clock.now());

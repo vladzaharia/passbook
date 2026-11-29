@@ -72,6 +72,7 @@ export interface ScanKit extends Kit {
   ) => ReturnType<typeof makeScanEvent>;
   post(headers: Hdrs, path: string, body: unknown, ec?: ExecutionContext): Promise<Response>;
   get(headers: Record<string, string>, path: string): Promise<Response>;
+  send(method: 'PUT' | 'DELETE', headers: Hdrs, path: string, body?: unknown): Promise<Response>;
   admin(userId?: string): Record<string, string>;
 }
 
@@ -308,6 +309,18 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
         app.request(`${ORIGIN}/api/v1/scan${path}`, init, kit.env, executionCtx),
       );
     },
+    send: (method, headers, path, body) =>
+      Promise.resolve(
+        app.request(
+          `${ORIGIN}/api/v1/scan${path}`,
+          {
+            method,
+            headers: json(headers),
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          },
+          kit.env,
+        ),
+      ),
     get: (headers, path) =>
       Promise.resolve(app.request(`${ORIGIN}/api/v1/scan${path}`, { headers }, kit.env)),
     admin: (userId) => (userId ? fake.session({ userId, roles: ['user'] }) : fake.admin()),

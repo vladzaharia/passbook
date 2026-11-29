@@ -6704,6 +6704,10 @@
     "SCAN_IN_PROGRESS",
     "SCAN_PASS_CHANGED"
   ],
+  "scan delete /push": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan delete /staff": [
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -6811,6 +6815,10 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
+  ],
+  "scan get /push": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan get /roll-call": [
     "ACTOR_CHANGED",
@@ -7949,6 +7957,10 @@
     "SCAN_TOO_MANY_MISSES",
     "TEMPLATE_NOT_FOUND",
     "UNAUTHENTICATED"
+  ],
+  "scan put /push": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan-agreements get /": [
     "FORBIDDEN",

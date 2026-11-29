@@ -48,11 +48,13 @@ export async function encryptPayload(
   let asPublic: Uint8Array;
   if (fixture) ({ asPrivate, asPublic } = fixture);
   else {
-    const pair = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, [
+    const pair = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, [
       'deriveBits',
-    ]);
+    ])) as CryptoKeyPair;
     asPrivate = pair.privateKey;
-    asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+    asPublic = new Uint8Array(
+      (await crypto.subtle.exportKey('raw', pair.publicKey)) as ArrayBuffer,
+    );
   }
   const salt = fixture?.salt ?? randomBytes(16);
   const uaKey = await crypto.subtle.importKey(
@@ -63,7 +65,12 @@ export async function encryptPayload(
     [],
   );
   const ecdh = new Uint8Array(
-    await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, asPrivate, 256),
+    await crypto.subtle.deriveBits(
+      // The Workers typings name this field `$public`; the runtime and the Web Crypto spec say `public`.
+      { name: 'ECDH', public: uaKey } as unknown as SubtleCryptoDeriveKeyAlgorithm,
+      asPrivate,
+      256,
+    ),
   );
   const ikm = await hkdf(
     authSecret,
@@ -133,7 +140,13 @@ export async function sendWebPush(
   nowSec: number,
 ): Promise<number> {
   const body = await encryptPayload(enc.encode(JSON.stringify(payload)), sub.keys);
-  const jwt = await vapidJwt(sub.endpoint, vapid.subject, vapid.publicKey, vapid.privateKey, nowSec);
+  const jwt = await vapidJwt(
+    sub.endpoint,
+    vapid.subject,
+    vapid.publicKey,
+    vapid.privateKey,
+    nowSec,
+  );
   try {
     const res = await fetch(sub.endpoint, {
       method: 'POST',
