@@ -40,31 +40,31 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '
 const support = { email: 'desk@northwind.test', url: null };
 
 describe('the ended card on /p', () => {
-  it('voided with a contact: the sentence, Contact first, then Email me my passes', () => {
+  it('voided: the shared title, one line, and Email me my passes alone', () => {
     const html = page({ voided: true, endedOn: 'Nov 18, 2026', support });
-    expect(text(html)).toContain('This pass was voided on Nov 18, 2026.');
-    expect(html.indexOf('Contact Northwind')).toBeGreaterThan(-1);
-    expect(html.indexOf('Contact Northwind')).toBeLessThan(html.indexOf('Email me my passes'));
+    expect(html).toContain('Pass voided');
+    expect(text(html)).toContain('Ask Northwind for a new pass.');
+    expect(text(html)).not.toContain('Nov 18, 2026');
+    expect(html).not.toContain('Contact Northwind');
     expect(html).toMatch(/<form (?=[^>]*method="post")(?=[^>]*action="\/p\/t\/sign-in")/);
-    expect(html).toContain('data-scene="tear"');
   });
 
-  it('expired without a contact: Email me my passes alone, and the sad buddy', () => {
+  it('expired: Pass expired, no date, Email me my passes', () => {
     const view = normalize(
       { ...json, expirationDate: '2020-01-01T00:00:00Z' } as unknown as PassJson,
       { assets, now: NOW },
     );
     const expired = page({ view, endedOn: 'Sep 30, 2025' });
-    expect(text(expired)).toContain('This pass expired on Sep 30, 2025.');
-    expect(expired).not.toContain('Contact Northwind');
+    expect(text(expired)).not.toContain('Sep 30, 2025');
     expect(expired).toContain('Email me my passes');
-    expect(expired).toContain('data-mood="sad"');
+    expect(expired).toContain('Pass expired');
   });
 
-  it('removed: the sentence and the org note, no contact', () => {
+  it('removed: the line and the org note', () => {
     const html = page({ removal: { message: 'Season ended.' }, support });
-    expect(text(html)).toContain('This pass was removed. Season ended.');
-    expect(html).not.toContain('Contact Northwind');
+    expect(html).toContain('Pass removed');
+    expect(text(html)).toContain('Ask Northwind for a new pass.');
+    expect(text(html)).toContain('Season ended.');
     expect(html).toContain('Email me my passes');
   });
 
