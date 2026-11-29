@@ -1,16 +1,7 @@
 import type { ChannelStatus } from '@/shared/contracts/channels.ts';
 import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  SkeletonRows,
-  StateView,
-  Switch,
-  toast,
-} from '../../ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
+import { Card, CardBody, CardHeader, SkeletonRows, Switch, toast } from '../../ui/index.ts';
 import { useSaveSettings, useSettings } from '../settings/queries.ts';
 import { ChannelList, ChannelRow } from './channel-row.tsx';
 
@@ -45,15 +36,7 @@ export function PlatformChannelsCards() {
   if (query.isPending) return <SkeletonRows rows={4} label="Loading channels" />;
   if (query.isError)
     return (
-      <StateView
-        size="inline"
-        state="failed"
-        alert
-        title={STATE_COPY.errorTitle}
-        line="Channels did not load."
-        reference={requestIdOf(query.error)}
-        onRetry={() => query.refetch()}
-      />
+      <QueryFailed error={query.error} subject="Channels" onRetry={() => query.refetch()} compact />
     );
   return (
     <>

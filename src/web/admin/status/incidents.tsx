@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import {
   Badge,
@@ -18,6 +16,7 @@ import {
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useIncidents, useOpenIncident, useResolveIncident } from './queries.ts';
 
 const COMPONENTS = [
@@ -146,14 +145,11 @@ export function Incidents() {
         </CardBody>
       ) : list.isError ? (
         <CardBody>
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Incidents did not load."
-            reference={requestIdOf(list.error)}
+          <QueryFailed
+            error={list.error}
+            subject="Incidents"
             onRetry={() => list.refetch()}
+            compact
           />
         </CardBody>
       ) : list.data.items.length === 0 ? (

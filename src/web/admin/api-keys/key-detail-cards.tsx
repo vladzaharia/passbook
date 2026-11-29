@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { actionOf } from '@/web/lib/actions.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime, formatDay, pluralize } from '@/web/lib/format.ts';
 import { CopyButton } from '@/web/ui/copy-button.tsx';
 import {
@@ -13,9 +11,9 @@ import {
   type KeyValueItem,
   RelTime,
   SkeletonRows,
-  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { ROLE_LABELS } from '../orgs/org-roles.ts';
 import type { ApiKeyActivity, ApiKeyDetail } from './detail-queries.ts';
 import { keyPrefix, STATE_TONE } from './key-columns.tsx';
@@ -163,7 +161,7 @@ export function ChildrenCard({
   orgId: string | null;
   loading: boolean;
   error: unknown;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
 }) {
   if (!loading && !error && !rows?.length) return null;
   return (
@@ -172,15 +170,7 @@ export function ChildrenCard({
       {loading ? (
         <SkeletonRows label="Loading child keys" />
       ) : error ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Child keys did not load."
-          reference={requestIdOf(error)}
-          onRetry={onRetry}
-        />
+        <QueryFailed error={error} subject="Child keys" onRetry={onRetry} compact />
       ) : (
         <ul className="divide-y divide-border">
           {(rows ?? []).map((child) => {
@@ -219,7 +209,7 @@ export function ActivityCard({
   now: number;
   loading: boolean;
   error: unknown;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
 }) {
   return (
     <Card>
@@ -227,15 +217,7 @@ export function ActivityCard({
       {loading ? (
         <SkeletonRows label="Loading activity" />
       ) : error || !data ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Activity did not load."
-          reference={requestIdOf(error)}
-          onRetry={onRetry}
-        />
+        <QueryFailed error={error} subject="Activity" onRetry={onRetry} compact />
       ) : data.recent.length === 0 ? (
         <Empty>No calls recorded.</Empty>
       ) : (

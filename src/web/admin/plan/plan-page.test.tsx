@@ -48,4 +48,38 @@ describe('plan page', () => {
     await open(planFixture({ preset: null, label: null, limits: [], features: [] }));
     expect(await screen.findByText('No plan on this organization.')).toBeVisible();
   });
+
+  const refuse = (status: number, code: string, feature?: string) =>
+    renderApp('/admin/o/o1/plan', {
+      session: 'user',
+      memberships: [membershipFixture('o1', { orgName: 'Northwind', capabilities: ['org:read'] })],
+      selectedOrg: 'o1',
+      handlers: {
+        '/api/v1/orgs/o1': () => json({ id: 'o1', name: 'Northwind' }),
+        '/api/v1/orgs/o1/plan': () =>
+          new Response(
+            JSON.stringify({
+              type: `about:blank#${code}`,
+              title: code,
+              status,
+              code,
+              detail: code,
+              feature,
+            }),
+            { status, headers: { 'content-type': 'application/problem+json' } },
+          ),
+      },
+    });
+
+  it('a plan-gated refusal is Included from, with no Try again', async () => {
+    await refuse(403, 'FEATURE_NOT_INCLUDED', 'nfc');
+    expect(await screen.findByRole('heading', { name: /^Included from / })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+
+  it('a 403 is no access, with no Try again', async () => {
+    await refuse(403, 'FORBIDDEN');
+    expect(await screen.findByText('You do not have access')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
 });

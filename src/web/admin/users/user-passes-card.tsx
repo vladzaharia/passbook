@@ -3,8 +3,6 @@ import { useMemo } from 'react';
 import type { z } from 'zod';
 import type { UserPassSchema } from '@/shared/contracts/users.ts';
 import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDayIn } from '@/web/lib/format.ts';
 import { canAccessAdminPath } from '@/web/lib/guards.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
@@ -21,6 +19,7 @@ import {
   StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { ENTITY } from '../../lib/entities.ts';
 import { useUserPasses } from './queries.ts';
 
@@ -48,15 +47,7 @@ export function UserPassesCard({ userId }: { userId: string }) {
           <SkeletonRows rows={3} label="Loading passes" />
         </CardBody>
       ) : query.isError && rows.length === 0 ? (
-        <StateView
-          size="inline"
-          state="failed"
-          alert
-          title={STATE_COPY.errorTitle}
-          line="Passes did not load."
-          reference={requestIdOf(query.error)}
-          onRetry={() => query.refetch()}
-        />
+        <QueryFailed error={query.error} subject="Passes" onRetry={() => query.refetch()} compact />
       ) : rows.length === 0 ? (
         <StateView art={ENTITY.pass.art} title="No passes" />
       ) : (

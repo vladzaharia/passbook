@@ -1,7 +1,5 @@
 import type { z } from 'zod';
 import type { WorkflowRunSchema } from '@/shared/contracts/status.ts';
-import { STATE_COPY } from '@/shared/copy/states.ts';
-import { requestIdOf } from '@/web/lib/errors.ts';
 import {
   Card,
   CardBody,
@@ -12,6 +10,7 @@ import {
   StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { formatDateTime } from '../../lib/format.ts';
 import { workflowErrorMessage, workflowKindLabel } from './labels.ts';
 import { useWorkflowRuns } from './queries.ts';
@@ -44,15 +43,7 @@ export function WorkflowRuns({ orgName }: { orgName: (id: string | null) => stri
         </CardBody>
       ) : runs.isError ? (
         <CardBody>
-          <StateView
-            size="inline"
-            state="failed"
-            alert
-            title={STATE_COPY.errorTitle}
-            line="Runs did not load."
-            reference={requestIdOf(runs.error)}
-            onRetry={() => runs.refetch()}
-          />
+          <QueryFailed error={runs.error} subject="Runs" onRetry={() => runs.refetch()} compact />
         </CardBody>
       ) : (
         <DataTable
