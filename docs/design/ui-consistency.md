@@ -738,6 +738,23 @@ Everything is exported from `src/web/ui/index.ts`; registries and hooks live in 
 - Sign-in, magic-link confirm, link expired, no access, break-glass: one "hosted" shell shared by
   `/login` and the worker pages. See below.
 
+## State screens on SSR pages (U-D1)
+
+Dead links, refusals, throttles and ended passes render the app's own StateView at `hosted` size (`src/worker/ssr/state-view.tsx`); the pass and bundle pages use it inline. The page's action is the one outline button.
+
+| State | StateView | Art |
+| --- | --- | --- |
+| not found | `not-found` | lost wallet, peek |
+| no access | `no-access` | lock, tug |
+| failed (5xx) | `failed` | unplugged, plug |
+| throttled (429, join limits) | `failed` | wallet with the hourglass, sad |
+| ended (voided, expired, removed) | `ENDED_STATE` | drooping gold pass |
+
+- The ended props live once in `src/shared/state-presets.ts`: the SSR ended page, the pass page's `EndedCard`, the bundle page and My passes read them. Never restate them.
+- The ended card says the title, then `Ask {org} for a new pass.`; the org's contact stays in the Help block of the same page, not in the card.
+- Action HTML is slotted in after render at the last sentinel, so text from an org name cannot take its place.
+- `state-view.test.ts` compares each state's SSR markup with the SPA render of independently written props.
+
 ## Sign-in pages (owner reference)
 
 The owner's model is Polaris Key's hosted sign-in: `docs/design/references/polaris-sign-in.png`.

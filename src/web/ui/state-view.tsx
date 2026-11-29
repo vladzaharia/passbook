@@ -173,7 +173,7 @@ export function StateView({
   const Loaded = useMemo(() => (artLoader ? lazy(artLoader) : null), [artLoader]);
   const acted = filtered ? undefined : actedOf(art, artState);
   const failed = state === 'failed';
-  const plug = failed && !picture && !artLoader;
+  const plug = failed && !picture && !artLoader && !aside;
   const scene =
     sceneProp ??
     (plug
