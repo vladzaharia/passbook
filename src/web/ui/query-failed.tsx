@@ -18,8 +18,6 @@ export interface QueryFailedProps {
   compact?: boolean;
 }
 
-export { gatedFeature, isClassified } from './query-failure.ts';
-
 const cap = (s: string): string => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 
 /** The plan view and the entitlement tables behind it load only for a plan-gated refusal. */
