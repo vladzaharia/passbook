@@ -118,6 +118,8 @@ export interface GuardOptions {
   staffOptional?: boolean;
   /** `GET /scan/session` and `POST /scan/unpair`: a customer or monitor screen may call them. */
   screens?: boolean;
+  /** `/scan/help`: a kiosk, customer or monitor device may raise, cancel and read its own request. */
+  help?: boolean;
   /** Tenant capability required of user sessions; configuration management is the safe default. */
   capability?: 'scanning:read' | 'scanning:manage' | 'passes:operate';
   /** `draft`: count against `RL_SCAN_DRAFT` (key `d:<scanner>`) only, so drafts never use the commit's budget. */
@@ -177,7 +179,10 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         options.rateNamespace === 'draft' ? `d:${auth.scannerId}` : undefined,
       );
       const screensMayPass =
-        !!options.screens && (auth.deviceRole === 'monitor' || auth.deviceRole === 'customer');
+        !!(options.screens || options.help) &&
+        (auth.deviceRole === 'monitor' ||
+          auth.deviceRole === 'customer' ||
+          (!!options.help && auth.deviceRole === 'kiosk'));
       if (auth.deviceRole !== 'scan' && !screensMayPass) {
         reportDenied(c, 'FORBIDDEN', auth);
         throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
@@ -260,7 +265,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         actor.actorKey,
         options.rateNamespace === 'draft' ? `d:${session.userId}` : undefined,
       );
-      if (actor.scanner && actor.scanner.deviceRole !== 'scan' && !options.screens)
+      if (actor.scanner && actor.scanner.deviceRole !== 'scan' && !options.screens && !options.help)
         throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
       c.set('scanActor', actor);
     }

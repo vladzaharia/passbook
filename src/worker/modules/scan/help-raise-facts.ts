@@ -1,0 +1,164 @@
+import type { z } from 'zod';
+import type { ScanActRequestSchema, ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import type { ScanHelpRaise } from '../../../shared/contracts/scan-help.ts';
+import { ValidationError } from '../../platform/errors.ts';
+import { sha256Hex } from '../../platform/ids.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { requestHashOf } from './act-claim.ts';
+import { localDay } from './counts.ts';
+import { policyActor } from './dto.ts';
+import type { ScanActor } from './guard.ts';
+import { helpError } from './help-raise-errors.ts';
+import { undoWindowMinutes } from './outcome.ts';
+import { helpScan } from './repo-help.ts';
+import { resolveOutcome } from './resolve-outcome.ts';
+import { deskMayApprove, overridePolicyKind, scanPolicy } from './rules.ts';
+
+/** What a request asks, re-derived on the server from the act, the undo or the scan it names. */
+export interface HelpFacts {
+  needs: 'manager' | 'desk';
+  requestHash: string | null;
+  passId: string | null;
+  templateId: string | null;
+  scanId: string | null;
+  reasonCode: string | null;
+  actionId: string | null;
+  actionKind: string | null;
+  amount: number | null;
+  max: number | null;
+}
+
+const NONE: HelpFacts = {
+  needs: 'desk',
+  requestHash: null,
+  passId: null,
+  templateId: null,
+  scanId: null,
+  reasonCode: null,
+  actionId: null,
+  actionKind: null,
+  amount: null,
+  max: null,
+};
+
+const OVERRIDE_KIND = {
+  let_in_again: 'let_in_again',
+  cooldown: 'cooldown_override',
+  capacity: 'capacity_override',
+  access: 'access_override',
+  tag_confirm: 'tag_confirm',
+} as const;
+
+const notFound = () => helpError('HELP_NOT_NEEDED', 'That scan is not here. Scan again.');
+const MANAGER_ONLY = new Set(['cooldown_override', 'access_override', 'tag_confirm', 'undo']);
+
+function needsOf(kind: string, actor: ScanActor, action: { kind: string }, overMax = false) {
+  if (MANAGER_ONLY.has(kind) || action.kind === 'set') return 'manager';
+  return deskMayApprove(actor.settings, action, overMax) ? 'desk' : 'manager';
+}
+
+type ActBody = z.infer<typeof ScanActRequestSchema>;
+
+function codeInput(act: ActBody): ScanCodeInput {
+  const input = act.input;
+  if (!('tag' in input)) return input;
+  if (!input.passId) throw new ValidationError('Scan the pass again.', []);
+  return { passId: input.passId, method: 'nfc' };
+}
+
+async function actFacts(ctx: ServiceContext, actor: ScanActor, act: ActBody): Promise<HelpFacts> {
+  const input = codeInput(act);
+  const { outcome } = await resolveOutcome(ctx, actor, {
+    idempotencyKey: act.idempotencyKey,
+    clientTs: act.clientTs,
+    input,
+    ...(act.dayStart === undefined ? {} : { dayStart: act.dayStart }),
+  });
+  const wanted = act.actionId === 'auto' ? outcome.action?.id : act.actionId;
+  const action = outcome.card?.actions.find((a) => a.id === wanted);
+  if (!outcome.card || !action) throw notFound();
+  if (action.lock === 'role') throw helpError('HELP_FORBIDDEN', 'Nobody can approve this here.');
+  const max = action.amount && 'max' in action.amount ? action.amount.max : null;
+  const amount = act.amount ?? null;
+  const overMax = max !== null && amount !== null && amount > max;
+  if (action.lock === null && !(overMax && actor.role !== 'manager'))
+    throw helpError('HELP_NOT_NEEDED', 'This needs no approval.');
+  return {
+    ...NONE,
+    needs: needsOf('act', actor, action, overMax),
+    requestHash: await requestHashOf({ ...act, approval: undefined, input }),
+    passId: outcome.card.passId,
+    templateId: outcome.card.template.id,
+    reasonCode: outcome.reason,
+    actionId: action.id,
+    actionKind: action.kind,
+    amount,
+    max,
+  };
+}
+
+async function scanFacts(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: ScanHelpRaise,
+  scanId: string,
+): Promise<HelpFacts> {
+  const scan = await helpScan(ctx.env.DB, actor.orgId, actor.mode, scanId);
+  if (!scan) throw notFound();
+  const base = {
+    ...NONE,
+    passId: scan.pass_id,
+    templateId: scan.template_id,
+    scanId: scan.id,
+    reasonCode: scan.reason,
+    requestHash: await sha256Hex(JSON.stringify([scan.id, req.topic])),
+  };
+  if (req.topic === 'approve_as_review' || req.kind === 'help')
+    return { ...base, needs: req.kind === 'help' ? 'desk' : 'manager' };
+  const now = ctx.clock.now();
+  let kind: string;
+  let verdict: ReturnType<typeof scanPolicy>;
+  if (req.topic === 'undo') {
+    kind = 'undo';
+    verdict = scanPolicy(policyActor(actor), {
+      kind: 'undo',
+      now,
+      undoWindowMinutes: await undoWindowMinutes(ctx),
+      scan: {
+        actorKey: scan.actor_key,
+        staffId: scan.staff_id,
+        apiKeyId: scan.api_key_id,
+        at: scan.at,
+        sameScannerToday:
+          scan.scanner_id === actor.scanner?.id &&
+          localDay(scan.at, actor.timeZone) === localDay(now, actor.timeZone),
+      },
+    });
+  } else {
+    const wanted = OVERRIDE_KIND[req.topic as keyof typeof OVERRIDE_KIND];
+    if (
+      !wanted ||
+      (wanted !== 'tag_confirm' && overridePolicyKind(scan.reason, scan.outcome) !== wanted)
+    )
+      throw notFound();
+    kind = wanted;
+    verdict = scanPolicy(policyActor(actor), { kind: wanted });
+  }
+  if (verdict.allow) throw helpError('HELP_NOT_NEEDED', 'This needs no approval.');
+  if (verdict.why === 'forbidden')
+    throw helpError('HELP_FORBIDDEN', 'Nobody can approve this here.');
+  return { ...base, needs: needsOf(kind, actor, { kind: 'check_in' }) };
+}
+
+/** Re-derive the facts of an approval from what the device names; a help request carries none. */
+export async function deriveHelpFacts(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: ScanHelpRaise,
+): Promise<HelpFacts> {
+  if (req.act) return actFacts(ctx, actor, req.act);
+  const scanId = req.undo?.scanId ?? req.scanId;
+  if (scanId) return scanFacts(ctx, actor, req, scanId);
+  if (req.kind === 'help') return NONE;
+  throw new ValidationError('An approval names the act, the undo or the scan.', []);
+}
