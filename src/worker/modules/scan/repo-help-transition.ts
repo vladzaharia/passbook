@@ -1,6 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanHelpState } from '../../../shared/contracts/scan-help.ts';
-import { batch, first, type SqlValue, stmt } from '../../platform/db.ts';
+import { batch, first, run, type SqlValue, stmt } from '../../platform/db.ts';
 import { RACE_HELP_TRANSITION } from './race-tags.ts';
 
 export interface HelpAt {
@@ -98,4 +98,19 @@ export async function approvalsSince(
     [at.orgId, at.mode, at.since, at.staffId, at.userId],
   );
   return row?.n ?? 0;
+}
+
+/** A signed-out or expired claimer's claims go back to open, so someone else can take them. */
+export async function releaseClaims(
+  db: D1Database,
+  at: { orgId: string; scannerId: string; staffId: string },
+): Promise<number> {
+  const done = await run(
+    db,
+    `UPDATE scan_help_requests SET state='open', claimed_by_staff_id=NULL, claimed_by_scanner_id=NULL,
+       claimed_at=NULL, version=version+1
+     WHERE org_id=? AND state='claimed' AND claimed_by_scanner_id=? AND claimed_by_staff_id=?`,
+    [at.orgId, at.scannerId, at.staffId],
+  );
+  return done.changes;
 }
