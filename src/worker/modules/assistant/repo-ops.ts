@@ -76,3 +76,16 @@ export async function getOwnThread(
       }
     : null;
 }
+
+export async function runIdOfOperation(
+  db: D1Database,
+  orgId: string,
+  operationId: string,
+): Promise<string | null> {
+  const row = await first<{ id: string }>(
+    db,
+    'SELECT id FROM ai_runs WHERE org_id = ? AND operation_id = ?',
+    [orgId, operationId],
+  );
+  return row?.id ?? null;
+}

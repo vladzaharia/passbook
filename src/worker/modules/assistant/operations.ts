@@ -1,5 +1,5 @@
-import { first } from '../../platform/db.ts';
 import type { OperationRunners } from '../operations/registry.ts';
+import { runIdOfOperation } from './repo-ops.ts';
 import { settleRun } from './settle.ts';
 
 /**
@@ -10,15 +10,11 @@ export const operationRunners: OperationRunners = {
   'assistant.run': {
     cancel: async (ctx, op) => {
       if (!op.orgId) return;
-      const row = await first<{ id: string }>(
-        ctx.env.DB,
-        'SELECT id FROM ai_runs WHERE org_id = ? AND operation_id = ?',
-        [op.orgId, op.id],
-      );
-      if (!row) return;
+      const runId = await runIdOfOperation(ctx.env.DB, op.orgId, op.id);
+      if (!runId) return;
       await settleRun(ctx, {
         orgId: op.orgId,
-        runId: row.id,
+        runId,
         outcome: 'cancelled',
         stopReason: 'cancelled',
       });
