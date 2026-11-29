@@ -1,72 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-import type { ScanHelpRequest } from '../../../shared/contracts/scan-help.ts';
-import { createHelpStore, RING_DEDUPE_MS } from './help-store.ts';
-
-const req = (o: Partial<ScanHelpRequest> = {}): ScanHelpRequest => ({
-  id: 'h1',
-  sessionId: 's1',
-  zoneId: null,
-  requesterScannerId: 'sc1',
-  requesterStaffId: null,
-  requesterRole: null,
-  requesterClass: 'scan',
-  kind: 'approval',
-  topic: 'act',
-  needs: 'manager',
-  requestHash: null,
-  passId: null,
-  scanId: null,
-  reasonCode: null,
-  actionId: null,
-  amount: null,
-  max: null,
-  state: 'open',
-  level: 'normal',
-  raisedAt: 1000,
-  expiresAt: 100_000,
-  claimedByStaffId: null,
-  claimedByScannerId: null,
-  claimedAt: null,
-  decidedByStaffId: null,
-  decidedByScannerId: null,
-  decidedAt: null,
-  denyReason: null,
-  resolvedBy: null,
-  grantExpiresAt: null,
-  usedScanId: null,
-  version: 0,
-  ...o,
-});
-
-function setup() {
-  let now = 2000;
-  const api = {
-    act: vi.fn(async () => ({ kind: 'ok' }) as never),
-    undo: vi.fn(async () => ({ kind: 'ok' }) as never),
-    raiseHelp: vi.fn(async () => ({ request: req(), responders: 2 })),
-    listHelp: vi.fn(async () => ({ items: [] as ScanHelpRequest[] })),
-    helpDetail: vi.fn(async () => ({
-      request: req(),
-      card: { holder: null, passLabel: null, photoUrl: null },
-    })),
-    claimHelp: vi.fn(async () => req({ state: 'claimed', version: 1 })),
-    releaseHelp: vi.fn(async () => req()),
-    resolveHelp: vi.fn(async () => req({ state: 'approved', version: 2 })),
-    cancelHelp: vi.fn(async () => req({ state: 'cancelled', version: 1 })),
-  };
-  const onRing = vi.fn();
-  const onRedeemed = vi.fn();
-  const store = createHelpStore({ api, now: () => now, newKey: () => 'k', onRing, onRedeemed });
-  return { api, store, onRing, onRedeemed, tick: (ms: number) => (now += ms) };
-}
-
-const act = {
-  idempotencyKey: '01900000-0000-7000-8000-000000000001',
-  input: { code: 'A', method: 'camera' as const },
-  clientTs: 1,
-  actionId: 'auto',
-};
-const flush = () => new Promise((r) => setTimeout(r, 0));
+import { describe, expect, it } from 'vitest';
+import { act, flush, req, setup } from './help-store.test-support.ts';
+import { RING_DEDUPE_MS } from './help-store.ts';
 
 describe('help store', () => {
   it('rings once for a doorbell and a poll of the same request', async () => {
@@ -129,7 +63,7 @@ describe('help store', () => {
     expect(store.holds('h1')).toBe(false);
   });
 
-  it('redeems an undo with a fresh key', async () => {
+  it('redeems an undo with the key made at hold time, on every retry', async () => {
     const { api, store } = setup();
     await store.raise({
       kind: 'approval',
@@ -137,15 +71,20 @@ describe('help store', () => {
       undo: { scanId: 'x1' },
       idempotencyKey: 'r1',
     });
-    api.helpDetail.mockResolvedValue({
-      request: req({ state: 'approved', version: 2, grantExpiresAt: 50_000 }),
+    const approved = (version: number) => ({
+      request: req({ state: 'approved', version, grantExpiresAt: 50_000 }),
       card: { holder: null, passLabel: null, photoUrl: null },
     });
+    api.undo.mockRejectedValueOnce(Object.assign(new Error('net'), { status: 0 }));
+    api.helpDetail.mockResolvedValue(approved(2));
     await store.stateChanged('h1');
-    expect(api.undo).toHaveBeenCalledWith('x1', {
-      idempotencyKey: 'k',
-      approval: { requestId: 'h1' },
-    });
+    api.helpDetail.mockResolvedValue(approved(3));
+    await store.stateChanged('h1');
+    const keys = api.undo.mock.calls.map(
+      (c) => (c as unknown as [string, { idempotencyKey: string }])[1].idempotencyKey,
+    );
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBe(keys[1]);
   });
 
   it('keeps the hold when offline and retries on the next read', async () => {
