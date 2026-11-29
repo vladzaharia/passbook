@@ -2,19 +2,20 @@ import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { WalletIdentitySchema } from '@/shared/contracts/identities.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ACTION_ICON } from '@/web/lib/action-icons.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatCount, formatDay } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   Button,
   Callout,
   DataTable,
-  EmptyState,
-  ErrorState,
   FilterBar,
   LoadMore,
   RowLink,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
 import { useOrgList, useOrgNames } from '../../orgs/queries.ts';
@@ -199,7 +200,15 @@ export function IdentitiesPanel() {
         }}
       />
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <StateView
+          size="panel"
+          state="failed"
+          alert
+          title={STATE_COPY.errorTitle}
+          line="Identities did not load."
+          reference={requestIdOf(list.error)}
+          onRetry={() => list.refetch()}
+        />
       ) : (
         <DataTable
           caption="Apple identities"
@@ -208,7 +217,8 @@ export function IdentitiesPanel() {
           data={rows}
           getRowId={(i) => i.id}
           empty={
-            <EmptyState
+            <StateView
+              size="panel"
               art="certificate"
               title={empty ? 'No identities' : 'No matches'}
               action={empty ? create('primary') : undefined}

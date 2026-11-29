@@ -1,14 +1,15 @@
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { plural } from '@/shared/plural.ts';
-import { isApiError } from '@/web/lib/errors.ts';
+import { isApiError, requestIdOf } from '@/web/lib/errors.ts';
 import { handleStaleSave } from '@/web/lib/stale-save.ts';
 import {
   ConfirmDialog,
-  FailedView,
   Form,
   SaveBar,
   type SaveResult,
   SkeletonRows,
+  StateView,
   toast,
   UnsavedChangesDialog,
   useFormErrors,
@@ -85,7 +86,17 @@ export function SettingsForm({ scope, fields, guard, aside, columns }: SettingsF
   if (query.isPending)
     return <SkeletonRows rows={Math.min(4, fields.length)} label="Loading settings" />;
   if (query.isError || !query.data || !initial || !changed)
-    return <FailedView error={query.error} onRetry={() => query.refetch()} />;
+    return (
+      <StateView
+        size="inline"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Settings did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
+      />
+    );
 
   const entries = query.data.items;
   const showErrors = (found: Record<string, string | undefined>) => {

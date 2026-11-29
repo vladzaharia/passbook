@@ -53,20 +53,20 @@ test.describe('org features', () => {
       await expect(page.getByText(`${preset} instead of Unlimited`).first()).toBeVisible();
     };
     const openForm = async () => {
-      await page.getByRole('button', { name: 'Override Webhooks' }).click();
-      await expect(page.getByRole('dialog', { name: 'Override Webhooks' })).toBeVisible();
+      await page.getByRole('button', { name: 'Override Print at home' }).click();
+      await expect(page.getByRole('dialog', { name: 'Override Print at home' })).toBeVisible();
     };
     try {
       await page.goto(url);
       await expect(page.getByRole('heading', { name: 'Plan', level: 2 })).toBeVisible();
       await expect(page.getByRole('radio', { name: 'Unlimited' })).toBeChecked();
       const ready = async () => {
-        await expect(page.getByRole('heading', { name: 'API and apps', level: 2 })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'API', level: 2 })).toBeVisible();
       };
       await sweep(page, url, 'features-default', ready);
       await sweep(page, url, 'features-pick', async () => {
         await ready();
-        await pick('Trial');
+        await pick('Stub');
       });
       await sweep(
         page,
@@ -74,24 +74,24 @@ test.describe('org features', () => {
         'features-confirm',
         async () => {
           await ready();
-          await pick('Trial');
-          await page.getByRole('button', { name: 'Apply Trial' }).click();
+          await pick('Stub');
+          await page.getByRole('button', { name: 'Apply Stub' }).click();
           await expect(page.getByRole('alertdialog')).toBeVisible();
           await page.waitForTimeout(300);
         },
         false,
       );
 
-      // Apply Trial from the UI: nothing is saved until the confirm.
+      // Apply Stub from the UI: nothing is saved until the confirm.
       await page.goto(url);
-      await pick('Trial');
-      await page.getByRole('button', { name: 'Apply Trial' }).click();
+      await pick('Stub');
+      await page.getByRole('button', { name: 'Apply Stub' }).click();
       await page
         .getByRole('alertdialog')
         .getByRole('button', { name: 'Apply', exact: true })
         .click();
-      await expect(page.getByRole('radio', { name: /Trial/ })).toBeChecked();
-      await expect(page.getByText('Trial instead of')).toHaveCount(0);
+      await expect(page.getByRole('radio', { name: /Stub/ })).toBeChecked();
+      await expect(page.getByText('Stub instead of')).toHaveCount(0);
 
       // One override with a note and an expiry, written through the API.
       const read = () =>
@@ -121,7 +121,7 @@ test.describe('org features', () => {
         false,
       );
 
-      // Override Webhooks from the UI.
+      // Override Print at home from the UI.
       await page.goto(url);
       await openForm();
       await page.getByRole('radio', { name: 'On' }).click();
@@ -149,7 +149,7 @@ test.describe('org features', () => {
       await page.getByLabel('Note').fill('Pilot with Northwind');
       await page.getByRole('button', { name: 'Continue' }).click();
       await page.getByRole('alertdialog').getByRole('button', { name: 'Override' }).click();
-      await expect(page.locator('[data-row-id="webhooks"]').getByText('Override')).toBeVisible();
+      await expect(page.locator('[data-row-id="print"]').getByText('Override')).toBeVisible();
 
       await sweep(page, url, 'features-overridden', ready);
 
@@ -238,7 +238,7 @@ test.describe('org features', () => {
       await dialog.getByRole('spinbutton', { name: 'Limit' }).fill('4');
       await dialog.getByRole('button', { name: 'Continue' }).click();
       const confirm = page.getByRole('alertdialog');
-      await expect(confirm.getByRole('heading', { name: 'Change Trial?' })).toBeVisible();
+      await expect(confirm.getByRole('heading', { name: 'Change Stub?' })).toBeVisible();
       await sweep(
         page,
         url,
@@ -306,11 +306,11 @@ test.describe('org features', () => {
       await page.goto(url);
       await expect(page.getByText('No features set')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Apply plan' })).toBeDisabled();
-      await page.locator('label', { hasText: 'Standard' }).first().click();
+      await page.locator('label', { hasText: 'Season Pass' }).first().click();
       await expect(page.getByRole('button', { name: 'Apply plan' })).toBeEnabled();
       await sweep(page, url, 'features-empty', async () => {
         await expect(page.getByText('No features set')).toBeVisible();
-        await page.locator('label', { hasText: 'Standard' }).first().click();
+        await page.locator('label', { hasText: 'Season Pass' }).first().click();
       });
     } finally {
       await api.dispose();

@@ -4,17 +4,11 @@ import { useEffect } from 'react';
 import type { z } from 'zod';
 import type { Mode } from '@/shared/contracts/common.ts';
 import type { TagScannerSchema } from '@/shared/contracts/nfc-tag-enrollments.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatAgo } from '@/web/lib/format.ts';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  ErrorState,
-  RadioGroup,
-  SkeletonRows,
-  useNow,
-} from '@/web/ui/index.ts';
+import { Badge, Button, RadioGroup, SkeletonRows, StateView, useNow } from '@/web/ui/index.ts';
 import { useTagScanners } from './enroll-api.ts';
 
 type Scanner = z.infer<typeof TagScannerSchema>;
@@ -87,11 +81,21 @@ export function ScannerPicker({
 
   if (query.isPending) return <SkeletonRows rows={3} label="Loading scanners" />;
   if (query.isError)
-    return <ErrorState inline error={query.error} onRetry={() => query.refetch()} />;
+    return (
+      <StateView
+        size="inline"
+        state="failed"
+        alert
+        title={STATE_COPY.errorTitle}
+        line="Scanners did not load."
+        reference={requestIdOf(query.error)}
+        onRetry={() => query.refetch()}
+      />
+    );
   if (items.length === 0) {
     return (
-      <EmptyState
-        inline
+      <StateView
+        size="inline"
         art="scanner"
         title={D.noScanner}
         action={

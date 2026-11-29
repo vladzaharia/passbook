@@ -203,6 +203,20 @@ __all__ = [
     "ConnectionsFilesUploadResponse1Skipped",
     "ConnectionsFilesUploadResponse2",
     "ConnectionsFilesUploadResult",
+    "ConnectionsLinksCreateBody",
+    "ConnectionsLinksCreateParams",
+    "ConnectionsLinksCreateResponse",
+    "ConnectionsLinksCreateResult",
+    "ConnectionsLinksDeleteResponse",
+    "ConnectionsLinksDeleteResult",
+    "ConnectionsLinksListItem",
+    "ConnectionsLinksListResponse",
+    "ConnectionsLinksListResponseItemsItem",
+    "ConnectionsLinksListResult",
+    "ConnectionsLinksSearchItem",
+    "ConnectionsLinksSearchResponse",
+    "ConnectionsLinksSearchResponseItemsItem",
+    "ConnectionsLinksSearchResult",
     "ConnectionsListItem",
     "ConnectionsListItemMappingValue",
     "ConnectionsListItemMappingValueTransform",
@@ -689,6 +703,8 @@ __all__ = [
     "NfcKeysetsRotateResponse",
     "NfcKeysetsRotateResponseVersionsItem",
     "NfcKeysetsRotateResult",
+    "NfcReaderSettings",
+    "NfcReaderStatus",
     "NfcTagTypesArchiveBody",
     "NfcTagTypesArchiveParams",
     "NfcTagTypesArchiveResponse",
@@ -3489,6 +3505,77 @@ class ConnectionsFilesUploadResponse1Skipped(_Model):
 class ConnectionsFilesUploadResponse2(_Model):
     unchanged: _Literal[True]
 
+class ConnectionsLinksCreateParams(_Model):
+    objectType: str
+    externalId: str
+    localId: str
+
+class ConnectionsLinksCreateResponse(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsLinksDeleteResponse(_Model):
+    ok: _Literal[True]
+
+class ConnectionsLinksListItem(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsLinksListResponse(_Model):
+    items: _List[ConnectionsLinksListResponseItemsItem]
+    nextCursor: str | None
+
+class ConnectionsLinksListResponseItemsItem(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsLinksSearchItem(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsLinksSearchResponse(_Model):
+    items: _List[ConnectionsLinksSearchResponseItemsItem]
+    nextCursor: str | None
+
+class ConnectionsLinksSearchResponseItemsItem(_Model):
+    id: str
+    connectionId: str
+    objectType: str
+    externalId: str
+    localId: str
+    role: _Literal["primary", "secondary"] | str
+    state: _Literal["active", "tombstoned"] | str
+    createdAt: int
+    updatedAt: int
+
 class ConnectionsListItem(_Model):
     id: str
     orgId: str
@@ -4667,6 +4754,8 @@ class CreatedScanningDevice(_Model):
     overrides: CreatedScanningDeviceOverrides
     settings: ScannerSettings
     capabilities: ScanDeviceCapabilities
+    nfcReader: NfcReaderSettings | None = None
+    nfcReaderStatus: NfcReaderStatus | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -4684,6 +4773,8 @@ class CreatedScanningDeviceOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class CurrentBulkRun(_Model):
@@ -6522,6 +6613,11 @@ class NfcKeysetsRotateResponseVersionsItem(_Model):
     revokedAt: int | None
     tags: int
 
+class NfcReaderSettings(_Model):
+    use: bool
+    model: _Literal["any", "acr1555u", "acr1552u"] | str
+    connection: _Literal["auto", "usb", "bluetooth", "keyboard"] | str
+
 class NfcTagTypesArchiveParams(_Model):
     version: int
 
@@ -7244,7 +7340,7 @@ class OrgsEntitlementsRetrieveResponse(_Model):
     usage: _Dict[str, int]
 
 class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "apps", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
 
@@ -7261,7 +7357,7 @@ class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     level: str | None
 
 class OrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "apps", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
     limit: int | None
     used: int | None
 
@@ -10633,7 +10729,7 @@ class PlatformOrgsCreateParams(_Model):
     name: str
     defaultIdentityId: str | None = None
     branding: OrgBranding | None = None
-    preset: _Literal["trial", "starter", "standard", "premium", "legacy"] | str | None = None
+    preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
     addMe: bool | None = None
 
 class PlatformOrgsDeleteResponse(_Model):
@@ -10649,7 +10745,7 @@ class PlatformOrgsEntitlementsRetrieveResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsRetrieveResponsePresetsItem]
 
 class PlatformOrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "apps", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -10682,7 +10778,7 @@ class PlatformOrgsEntitlementsUpdateResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsUpdateResponsePresetsItem]
 
 class PlatformOrgsEntitlementsUpdateResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "apps", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "scanning.devices", "nfc", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -13044,6 +13140,8 @@ class ScanSetupAnswer2SessionsItemDevicesItemOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class ScanSetupAnswer2SessionsItemSettings(_Model):
@@ -13065,6 +13163,8 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanSetupAnswer2SessionsItemSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -13155,6 +13255,8 @@ class ScanSetupsCreateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanSetupsCreateParamsSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
 
 class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13345,6 +13447,8 @@ class ScanSetupsUpdateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanSetupsUpdateParamsSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
 
 class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13800,6 +13904,8 @@ class ScannerSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScannerSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
 
 class ScannerSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13850,6 +13956,8 @@ class ScannersCreateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScannersCreateParamsSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
 
 class ScannersCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13922,6 +14030,8 @@ class ScannersUpdateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScannersUpdateParamsSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
 
 class ScannersUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13954,6 +14064,8 @@ class ScanningDevice(_Model):
     overrides: ScanningDeviceOverrides
     settings: ScannerSettings
     capabilities: ScanDeviceCapabilities
+    nfcReader: NfcReaderSettings | None = None
+    nfcReaderStatus: NfcReaderStatus | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -13970,6 +14082,8 @@ class ScanningDeviceOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class ScanningSession(_Model):
@@ -14071,6 +14185,8 @@ class ScanningSessionDetailSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionDetailSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -14121,6 +14237,8 @@ class ScanningSessionSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -14190,6 +14308,8 @@ class ScanningSessionsCreateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionsCreateParamsSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -14232,6 +14352,8 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class ScanningSessionsDevicesUpdateParams(_Model):
@@ -14251,6 +14373,8 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     direction: _Literal["in", "out", "both"] | str | None = None
     lookup: bool | None = None
     showPhoto: bool | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
     follows: _List[str] | None = None
 
 class ScanningSessionsListResponse(_Model):
@@ -14331,6 +14455,8 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionsSetupParamsDoorsItemMoreTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -14437,6 +14563,8 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
     tags: ScanningSessionsUpdateParamsSettingsTags | None = None
+    appearance: _Literal["system", "light", "dark"] | str | None = None
+    monitorAudience: _Literal["public", "staff"] | str | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
@@ -15829,7 +15957,7 @@ class TerminalActParamsInput3Tag(_Model):
     uidRandom: bool | None = None
     tech: _Literal["a", "b", "isodep", "unknown"] | str
     ndef: TerminalActParamsInput3TagNdef | None = None
-    source: _Literal["native", "webnfc"] | str
+    source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalActParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
@@ -15867,7 +15995,7 @@ class TerminalResolveParamsInput3Tag(_Model):
     uidRandom: bool | None = None
     tech: _Literal["a", "b", "isodep", "unknown"] | str
     ndef: TerminalResolveParamsInput3TagNdef | None = None
-    source: _Literal["native", "webnfc"] | str
+    source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalResolveParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
@@ -15913,7 +16041,7 @@ class TerminalSignOutEverywhereParamsRead(_Model):
     uidRandom: bool | None = None
     tech: _Literal["a", "b", "isodep", "unknown"] | str
     ndef: TerminalSignOutEverywhereParamsReadNdef | None = None
-    source: _Literal["native", "webnfc"] | str
+    source: _Literal["native", "webnfc", "reader", "keyboard"] | str
 
 class TerminalSignOutEverywhereParamsReadNdef(_Model):
     type: _Literal["U", "T"] | str
@@ -16770,6 +16898,16 @@ ConnectionsFilesUploadResponse = ConnectionsFilesUploadResponse1 | ConnectionsFi
 
 ConnectionsFilesUploadResult = ConnectionsFilesUploadResponse
 
+ConnectionsLinksCreateBody = ConnectionsLinksCreateParams
+
+ConnectionsLinksCreateResult = ConnectionsLinksCreateResponse
+
+ConnectionsLinksDeleteResult = ConnectionsLinksDeleteResponse
+
+ConnectionsLinksListResult = ConnectionsLinksListResponse
+
+ConnectionsLinksSearchResult = ConnectionsLinksSearchResponse
+
 ConnectionsListResult = ConnectionsListResponse
 
 ConnectionsPreviewBody = ConnectionsPreviewParams
@@ -16983,6 +17121,8 @@ NfcKeysetsRotateParams = NfcKeysetsRotateParams1 | NfcKeysetsRotateParams2 | Nfc
 NfcKeysetsRotateBody = NfcKeysetsRotateParams
 
 NfcKeysetsRotateResult = NfcKeysetsRotateResponse
+
+NfcReaderStatus = _Dict[str, _Any] | None
 
 NfcTagTypesArchiveBody = NfcTagTypesArchiveParams
 

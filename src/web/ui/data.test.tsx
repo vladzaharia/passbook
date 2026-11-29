@@ -298,13 +298,13 @@ describe('states', () => {
       />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong. Try again.');
-    expect(screen.getByText('Request req-9')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ref req-9' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledOnce();
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it('ErrorState leads with what failed and keeps the code under Details', () => {
+  it('ErrorState leads with what failed and shows no error code', () => {
     render(
       <ErrorState
         subject="messages"
@@ -314,7 +314,7 @@ describe('states', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Could not load messages.Something went wrong. Try again.',
     );
-    expect(screen.getByText('Code server_error')).toBeInTheDocument();
+    expect(screen.queryByText(/server_error/)).toBeNull();
   });
 
   it('EmptyState seats a curious buddy with the entity art; inline shows the art alone', () => {

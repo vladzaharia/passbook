@@ -11,6 +11,7 @@ import { tenantCheck } from '../../platform/authority-cond.ts';
 import type { SetValue } from '../../platform/authority-expr.ts';
 import type { HolderPrincipal } from '../../platform/authority-principal.ts';
 import type { SqlValue } from '../../platform/db.ts';
+import { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { connectionIs } from '../connections/repo-grants.ts';
 import { CREATE_CODES, createRefusal } from './create-grant.ts';
@@ -161,6 +162,7 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
         : {}),
     },
     returning: ['version'],
+    tag: RACE_PASS_PUBLISH,
   });
   try {
     const result = (await g.commit())[g.indexOf(update)];

@@ -3,6 +3,8 @@ import { useState } from 'react';
 import type { z } from 'zod';
 import type { HoldSchema } from '@/shared/contracts/retention.ts';
 import { RETENTION_COPY } from '@/shared/copy/retention.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
+import { requestIdOf } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import {
   Badge,
@@ -11,11 +13,10 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
 import { PlaceHoldDialog } from './place-hold-dialog.tsx';
 import { type RetentionScope, useHolds } from './queries.ts';
@@ -100,9 +101,23 @@ export function HoldsCard({
         {query.isPending ? (
           <SkeletonRows rows={2} label="Loading holds" />
         ) : query.isError ? (
-          <ErrorState subject="holds" error={query.error} onRetry={() => query.refetch()} />
+          <StateView
+            size="inline"
+            state="failed"
+            alert
+            title={STATE_COPY.errorTitle}
+            line="Holds did not load."
+            reference={requestIdOf(query.error)}
+            onRetry={() => query.refetch()}
+          />
         ) : items.length === 0 ? (
-          <EmptyState inline art="lock" mood="flat" title={RETENTION_COPY.noHolds} />
+          <StateView
+            size="inline"
+            state="no-access"
+            art="lock"
+            mood="flat"
+            title={RETENTION_COPY.noHolds}
+          />
         ) : (
           <ListRows label="Legal holds">
             {items.map((hold) => (
