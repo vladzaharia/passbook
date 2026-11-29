@@ -9,6 +9,7 @@ import { formatDateTime, formatDay } from '../../../lib/format.ts';
 import { useLasting, useMintedOnArrival } from '../../../lib/motion.ts';
 import { sessionQuery } from '../../../lib/session.ts';
 import { PassWallets } from '../../../pass-wallets/pass-wallets.tsx';
+import { useCreated } from '../../../ui/created-callout.tsx';
 import {
   Badge,
   Card,
@@ -27,7 +28,6 @@ import { ModePill } from '../../../ui/layout/mode-pill.tsx';
 import { OpenInWorkbench } from '../../../ui/layout/open-in-workbench.tsx';
 import { useDraftPreview, useTemplate } from '../../templates/api.ts';
 import { usePassActions } from '../api.ts';
-import { useCreated } from '../created.tsx';
 import { reportEmailError } from '../email-outcome.ts';
 import { newKey } from '../format.ts';
 import { usePassActionRunner } from '../pass-actions.tsx';

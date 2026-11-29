@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { PHONE, useMediaQuery } from '../../../lib/media.ts';
 import { getBarcodeEngine, loadBarcodeEngine } from '../../../pass-card/barcode-engine.ts';
 import { qrDataUri } from '../../../portal/holder-qr.tsx';
-import { AppleWalletBadge, Button, Celebrate, CopyButton, Skeleton } from '../../../ui/index.ts';
+import { AppleWalletBadge, Button, CopyButton, Skeleton, Sparks } from '../../../ui/index.ts';
 import type { TryPhase, useOnPhone } from './try-flow.ts';
 
 /** The iPhone branch: a touch screen of phone width, not just a narrow window. */
@@ -85,7 +85,7 @@ export function Stage({ phase, watch }: { phase: TryPhase; watch: Watch }) {
       <div className="wl-rise flex flex-col items-center gap-3 py-4">
         <span className="wl-step-done relative grid size-14 place-items-center rounded-full bg-success text-white">
           <Check aria-hidden className="size-7" />
-          <Celebrate when radius={30} delay={150} size="lg" />
+          <Sparks when radius={30} delay={150} size="lg" />
         </span>
       </div>
     );

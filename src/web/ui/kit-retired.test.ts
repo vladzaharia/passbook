@@ -116,9 +116,7 @@ const RETIRED: readonly Retired[] = [
       'scan/roll-call/roll-call-panel.tsx',
       'ui/detail-error.tsx',
       'ui/index.ts',
-      'ui/layout/error-pages.tsx',
       'ui/layout/org-chooser.tsx',
-      'ui/layout/polaris-id-required.tsx',
       'ui/webhooks/delivery-list.tsx',
       'workbench/design/blueprint-picker.tsx',
       'workbench/design/design-loaded.tsx',
@@ -274,6 +272,18 @@ const RETIRED: readonly Retired[] = [
     symbols: ['NoAccessState'],
     replacement: 'StateView (ui/state-view.tsx); the adapter goes in U-R1',
     pending: ['ui/index.ts', 'workbench/states/states.tsx'],
+  },
+  {
+    path: 'admin/passes/created',
+    symbols: [],
+    replacement: 'ui/created-callout.tsx',
+    pending: [],
+  },
+  {
+    path: 'ui/celebrate',
+    symbols: ['Celebrate'],
+    replacement: 'Sparks (ui/sparks.tsx) or DoneView (ui/done-view.tsx)',
+    pending: [],
   },
 ];
 

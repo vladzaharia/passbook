@@ -5,7 +5,7 @@ import { axe } from 'vitest-axe';
 import { clearPreviewBatches } from '../../lib/preview-batch.ts';
 import { withOrg } from '../../lib/scope.ts';
 import { json, membershipFixture, problem, renderApp } from '../../lib/test-utils.tsx';
-import { markCreated } from '../passes/created.tsx';
+import { markCreated } from '../../ui/created-callout.tsx';
 import {
   ORG,
   previewsHandler,

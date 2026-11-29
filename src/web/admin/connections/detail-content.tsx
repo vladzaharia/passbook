@@ -9,6 +9,7 @@ import { connectorIcon, ENTITY } from '../../lib/entities.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useMode } from '../../lib/mode.ts';
 import { useOrgOptions } from '../../lib/search.ts';
+import { CreatedCallout, useCreated } from '../../ui/created-callout.tsx';
 import {
   Button,
   Card,
@@ -28,7 +29,6 @@ import {
   toast,
 } from '../../ui/index.ts';
 import { confirmWord } from '../../ui/typed-confirm-dialog.tsx';
-import { CreatedCallout, useCreated } from '../passes/created.tsx';
 import { useConnectionActions, useConnector, useConnectorNames } from './api.ts';
 import { AwaitingCard } from './awaiting-card.tsx';
 import { ConfigTab } from './config-tab.tsx';

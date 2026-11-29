@@ -5,7 +5,7 @@ import { type PassDetailDto, PassDetailSchema } from '@/shared/contracts/passes.
 import type { PassStampsAction, PassStampsDto } from '@/shared/contracts/stamps.ts';
 import { api } from '@/web/lib/api.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
-import { Badge, Button, Card, CardBody, CardHeader, Celebrate, toast } from '@/web/ui/index.ts';
+import { Badge, Button, Card, CardBody, CardHeader, Sparks, toast } from '@/web/ui/index.ts';
 import { StampGrid } from '../../templates/designer/stamp-grid.tsx';
 import { canMutatePass, passKeys, passMutationPrincipal } from '../api.ts';
 
@@ -60,7 +60,7 @@ export function StampsCard({
           stamps.ready ? (
             <span className="relative">
               <Badge tone="success">Reward ready</Badge>
-              <Celebrate when={cheer} />
+              <Sparks when={cheer} />
             </span>
           ) : null
         }

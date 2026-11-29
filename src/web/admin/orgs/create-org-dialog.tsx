@@ -14,7 +14,7 @@ import {
   WizardReview,
 } from '@/web/ui/index.ts';
 import { useMediaQuery } from '../../lib/media.ts';
-import { markCreated } from '../passes/created.tsx';
+import { markCreated } from '../../ui/created-callout.tsx';
 import { PlanPicker } from './features/plan-picker.tsx';
 import { usePresets } from './features/preset-queries.ts';
 import { useCreateOrg } from './queries.ts';

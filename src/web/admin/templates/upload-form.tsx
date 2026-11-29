@@ -7,6 +7,7 @@ import { ACTION_ICON } from '../../lib/action-icons.ts';
 import { errorMessage, isApiError } from '../../lib/errors.ts';
 import { markMinted } from '../../lib/motion.ts';
 import { orgPath } from '../../lib/scope.ts';
+import { markCreated } from '../../ui/created-callout.tsx';
 import {
   Buddy,
   Button,
@@ -22,7 +23,6 @@ import {
   Select,
   SkeletonDetail,
 } from '../../ui/index.ts';
-import { markCreated } from '../passes/created.tsx';
 import { useImportStatus, useTemplate, useUploadTemplate } from './api.ts';
 import { type PackageInfo, readPackage, UploadDrop } from './upload-drop.tsx';
 import { UploadReport } from './upload-report.tsx';

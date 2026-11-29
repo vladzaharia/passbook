@@ -48,12 +48,12 @@
     "note": "Discard a pending revision and its stored file."
   },
   {
-    "key": "DELETE /api/v1/connections/{id}/links/{linkId} operation removed",
-    "class": "breaking",
+    "key": "DELETE /api/v1/connections/{id}/links/{linkId} new operation",
+    "class": "additive",
     "operationId": "connections.deleteConnectionsByIdLinksByLinkId",
     "op": "DELETE /api/v1/connections/{id}/links/{linkId}",
-    "change": "operation removed",
-    "note": ""
+    "change": "new operation",
+    "note": "Remove a secondary link."
   },
   {
     "key": "DELETE /api/v1/connections/{id}/webhook-secret/previous 200.firstVerifiedArrivalAt: field added",
@@ -289,14 +289,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.deleteScanStaff",
-    "op": "DELETE /api/v1/scan/staff",
-    "change": "200.scanner.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "DELETE /api/v1/scan/staff 200.scanner.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -489,14 +481,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.deleteScanStaff",
-    "op": "DELETE /api/v1/scan/staff",
-    "change": "200.workspace.device.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -543,14 +527,6 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.session.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.deleteScanStaff",
-    "op": "DELETE /api/v1/scan/staff",
-    "change": "200.workspace.session.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.monitorAudience: field added",
@@ -953,12 +929,12 @@
     "note": "Revisions of a connection file, newest first, with their diff and whether a sync applied them."
   },
   {
-    "key": "GET /api/v1/connections/{id}/links operation removed",
-    "class": "breaking",
+    "key": "GET /api/v1/connections/{id}/links new operation",
+    "class": "additive",
     "operationId": "connections.getConnectionsByIdLinks",
     "op": "GET /api/v1/connections/{id}/links",
-    "change": "operation removed",
-    "note": ""
+    "change": "new operation",
+    "note": "List the upstream objects linked to a connection's passes."
   },
   {
     "key": "GET /api/v1/connections/{id}/runs 200.items[].passesCreated: field added",
@@ -1054,7 +1030,7 @@
     "operationId": "connectors.getConnectors",
     "op": "GET /api/v1/connectors",
     "change": "200.items[].capabilities.read: field added",
-    "note": "Connectors report capabilities.read: fetch, list, delta, import and upload. poll, delta, webhook, import and upload derive from it."
+    "note": "Connectors report capabilities.read: fetch, list, delta, import and upload. poll, delta, import and upload derive from it; webhook derives from inbound.webhook."
   },
   {
     "key": "GET /api/v1/connectors 200.items[].capabilities.upload: field added",
@@ -1166,7 +1142,7 @@
     "operationId": "connectors.getConnectorsByType",
     "op": "GET /api/v1/connectors/{type}",
     "change": "200.capabilities.read: field added",
-    "note": "Connectors report capabilities.read: fetch, list, delta, import and upload. poll, delta, webhook, import and upload derive from it."
+    "note": "Connectors report capabilities.read: fetch, list, delta, import and upload. poll, delta, import and upload derive from it; webhook derives from inbound.webhook."
   },
   {
     "key": "GET /api/v1/connectors/{type} 200.capabilities.upload: field added",
@@ -2457,12 +2433,12 @@
     "note": "Reads one provisioning run and its steps."
   },
   {
-    "key": "GET /api/v1/links operation removed",
-    "class": "breaking",
+    "key": "GET /api/v1/links new operation",
+    "class": "additive",
     "operationId": "connections.getLinks",
     "op": "GET /api/v1/links",
-    "change": "operation removed",
-    "note": ""
+    "change": "new operation",
+    "note": "Find links across connections by connectionId, objectType and externalId."
   },
   {
     "key": "GET /api/v1/me/passes 200.items[].readOnly: field added",
@@ -2697,12 +2673,13 @@
     "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" added",
-    "class": "notable",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
+    "class": "breaking",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"apps\" added",
-    "note": ""
+    "change": "200.items[].key: enum value \"apps\" removed",
+    "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
+    "unversioned": true
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -2761,12 +2738,13 @@
     "note": "Keys limited to templates cannot list members or invitations (403 API_KEY_RESTRICTED_ROUTE), as on every route outside their limit."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" added",
-    "class": "notable",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" removed",
+    "class": "breaking",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"apps\" added",
-    "note": ""
+    "change": "200.limits[].key: enum value \"apps\" removed",
+    "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
+    "unversioned": true
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"members.developers\" added",
@@ -3249,12 +3227,13 @@
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" added",
-    "class": "notable",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
+    "class": "breaking",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"apps\" added",
-    "note": ""
+    "change": "200.items[].key: enum value \"apps\" removed",
+    "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
+    "unversioned": true
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -3369,14 +3348,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "GET /api/v1/scan-setups 200.items[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.getScanSetups",
-    "op": "GET /api/v1/scan-setups",
-    "change": "200.items[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "GET /api/v1/scan-setups 200.items[].settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.getScanSetups",
@@ -3407,14 +3378,6 @@
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "GET /api/v1/scan-setups/{id} 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.getScanSetupsById",
-    "op": "GET /api/v1/scan-setups/{id}",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.settings.monitorAudience: field added",
@@ -3543,14 +3506,6 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.scanner.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "GET /api/v1/scan/session 200.scanner.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.getScanSession",
-    "op": "GET /api/v1/scan/session",
-    "change": "200.scanner.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "GET /api/v1/scan/session 200.scanner.settings.monitorAudience: field added",
@@ -3745,14 +3700,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "GET /api/v1/scan/session 200.workspace.device.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.getScanSession",
-    "op": "GET /api/v1/scan/session",
-    "change": "200.workspace.device.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "GET /api/v1/scan/session 200.workspace.device.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -3801,14 +3748,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "GET /api/v1/scan/session 200.workspace.session.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.getScanSession",
-    "op": "GET /api/v1/scan/session",
-    "change": "200.workspace.session.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "GET /api/v1/scan/session 200.workspace.session.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -3839,14 +3778,6 @@
     "op": "GET /api/v1/scanners",
     "change": "200.items[].settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "GET /api/v1/scanners 200.items[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.getScanners",
-    "op": "GET /api/v1/scanners",
-    "change": "200.items[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "GET /api/v1/scanners 200.items[].settings.monitorAudience: field added",
@@ -3881,14 +3812,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "GET /api/v1/scanners/{id} 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.getScannersById",
-    "op": "GET /api/v1/scanners/{id}",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "GET /api/v1/scanners/{id} 200.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.getScannersById",
@@ -3919,14 +3842,6 @@
     "op": "GET /api/v1/scanning-sessions",
     "change": "200.items[].settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "GET /api/v1/scanning-sessions 200.items[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.getScanningSessions",
-    "op": "GET /api/v1/scanning-sessions",
-    "change": "200.items[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "GET /api/v1/scanning-sessions 200.items[].settings.monitorAudience: field added",
@@ -4121,14 +4036,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.getScanningSessionsById",
-    "op": "GET /api/v1/scanning-sessions/{id}",
-    "change": "200.devices[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
@@ -4175,14 +4082,6 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.getScanningSessionsById",
-    "op": "GET /api/v1/scanning-sessions/{id}",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.settings.monitorAudience: field added",
@@ -5496,14 +5395,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.patchScanSetupsById",
-    "op": "PATCH /api/v1/scan-setups/{id}",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.patchScanSetupsById",
@@ -5526,14 +5417,6 @@
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "body.settings.appearance: optional input field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "PATCH /api/v1/scan-setups/{id} body.settings.deskActions: input field removed",
-    "class": "breaking",
-    "operationId": "scanners.patchScanSetupsById",
-    "op": "PATCH /api/v1/scan-setups/{id}",
-    "change": "body.settings.deskActions: input field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} body.settings.monitorAudience: optional input field added",
@@ -5592,14 +5475,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "PATCH /api/v1/scanners/{id} 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.patchScannersById",
-    "op": "PATCH /api/v1/scanners/{id}",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "PATCH /api/v1/scanners/{id} 200.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.patchScannersById",
@@ -5630,14 +5505,6 @@
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "body.settings.appearance: optional input field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "PATCH /api/v1/scanners/{id} body.settings.deskActions: input field removed",
-    "class": "breaking",
-    "operationId": "scanners.patchScannersById",
-    "op": "PATCH /api/v1/scanners/{id}",
-    "change": "body.settings.deskActions: input field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "PATCH /api/v1/scanners/{id} body.settings.monitorAudience: optional input field added",
@@ -5832,14 +5699,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.patchScanningSessionsById",
-    "op": "PATCH /api/v1/scanning-sessions/{id}",
-    "change": "200.devices[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -5888,14 +5747,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.patchScanningSessionsById",
-    "op": "PATCH /api/v1/scanning-sessions/{id}",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -5926,14 +5777,6 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "body.settings.appearance: optional input field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.deskActions: input field removed",
-    "class": "breaking",
-    "operationId": "scanners.patchScanningSessionsById",
-    "op": "PATCH /api/v1/scanning-sessions/{id}",
-    "change": "body.settings.deskActions: input field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.monitorAudience: optional input field added",
@@ -6126,14 +5969,6 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
-    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.monitorAudience: field added",
@@ -7318,12 +7153,12 @@
     "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
   },
   {
-    "key": "POST /api/v1/connections/{id}/links operation removed",
-    "class": "breaking",
+    "key": "POST /api/v1/connections/{id}/links new operation",
+    "class": "additive",
     "operationId": "connections.postConnectionsByIdLinks",
     "op": "POST /api/v1/connections/{id}/links",
-    "change": "operation removed",
-    "note": ""
+    "change": "new operation",
+    "note": "Link a pass to an upstream object of a connection."
   },
   {
     "key": "POST /api/v1/connections/{id}/preview new operation",
@@ -8041,20 +7876,20 @@
     "note": "addMe (default true) makes the creating admin an org_admin of the new org, with the invitation and membership written in the create batch."
   },
   {
-    "key": "POST /api/v1/orgs body.preset: enum value \"business\" removed",
-    "class": "breaking",
+    "key": "POST /api/v1/orgs body.preset: enum value \"business\" added",
+    "class": "additive",
     "operationId": "orgs.postOrgs",
     "op": "POST /api/v1/orgs",
-    "change": "body.preset: enum value \"business\" removed",
-    "note": ""
+    "change": "body.preset: enum value \"business\" added",
+    "note": "Plans Backstage (business) and Enterprise (enterprise) join the ladder."
   },
   {
-    "key": "POST /api/v1/orgs body.preset: enum value \"enterprise\" removed",
-    "class": "breaking",
+    "key": "POST /api/v1/orgs body.preset: enum value \"enterprise\" added",
+    "class": "additive",
     "operationId": "orgs.postOrgs",
     "op": "POST /api/v1/orgs",
-    "change": "body.preset: enum value \"enterprise\" removed",
-    "note": ""
+    "change": "body.preset: enum value \"enterprise\" added",
+    "note": "Plans Backstage (business) and Enterprise (enterprise) join the ladder."
   },
   {
     "key": "POST /api/v1/orgs body.preset: enum value \"premium\" added",
@@ -8865,14 +8700,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scan-setups 201.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanSetups",
-    "op": "POST /api/v1/scan-setups",
-    "change": "201.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scan-setups 201.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.postScanSetups",
@@ -8887,14 +8714,6 @@
     "op": "POST /api/v1/scan-setups",
     "change": "body.settings.appearance: optional input field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan-setups body.settings.deskActions: input field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanSetups",
-    "op": "POST /api/v1/scan-setups",
-    "change": "body.settings.deskActions: input field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan-setups body.settings.monitorAudience: optional input field added",
@@ -9225,14 +9044,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scan/device 200.device.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanDevice",
-    "op": "POST /api/v1/scan/device",
-    "change": "200.device.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scan/device 200.device.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -9279,14 +9090,6 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.session.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan/device 200.session.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanDevice",
-    "op": "POST /api/v1/scan/device",
-    "change": "200.session.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan/device 200.session.settings.monitorAudience: field added",
@@ -9407,14 +9210,6 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.scanner.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan/pair 200.scanner.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanPair",
-    "op": "POST /api/v1/scan/pair",
-    "change": "200.scanner.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan/pair 200.scanner.settings.monitorAudience: field added",
@@ -9609,14 +9404,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanPair",
-    "op": "POST /api/v1/scan/pair",
-    "change": "200.workspace.device.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
@@ -9663,14 +9450,6 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.session.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanPair",
-    "op": "POST /api/v1/scan/pair",
-    "change": "200.workspace.session.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.session.settings.monitorAudience: field added",
@@ -9743,14 +9522,6 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.scanner.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan/role 200.scanner.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanRole",
-    "op": "POST /api/v1/scan/role",
-    "change": "200.scanner.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan/role 200.scanner.settings.monitorAudience: field added",
@@ -9945,14 +9716,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scan/role 200.workspace.device.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanRole",
-    "op": "POST /api/v1/scan/role",
-    "change": "200.workspace.device.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scan/role 200.workspace.device.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanRole",
@@ -9999,14 +9762,6 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.session.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan/role 200.workspace.session.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanRole",
-    "op": "POST /api/v1/scan/role",
-    "change": "200.workspace.session.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.session.settings.monitorAudience: field added",
@@ -10111,14 +9866,6 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.scanner.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan/staff 200.scanner.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanStaff",
-    "op": "POST /api/v1/scan/staff",
-    "change": "200.scanner.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan/staff 200.scanner.settings.monitorAudience: field added",
@@ -10313,14 +10060,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanStaff",
-    "op": "POST /api/v1/scan/staff",
-    "change": "200.workspace.device.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -10369,14 +10108,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanStaff",
-    "op": "POST /api/v1/scan/staff",
-    "change": "200.workspace.session.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scan/staff 200.workspace.session.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -10399,14 +10130,6 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanStaffPin",
-    "op": "POST /api/v1/scan/staff/pin",
-    "change": "200.session.scanner.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.monitorAudience: field added",
@@ -10585,14 +10308,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanStaffPin",
-    "op": "POST /api/v1/scan/staff/pin",
-    "change": "200.session.workspace.device.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
@@ -10639,14 +10354,6 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.session.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scan.postScanStaffPin",
-    "op": "POST /api/v1/scan/staff/pin",
-    "change": "200.session.workspace.session.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.monitorAudience: field added",
@@ -10761,14 +10468,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scanners 201.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanners",
-    "op": "POST /api/v1/scanners",
-    "change": "201.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scanners 201.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.postScanners",
@@ -10791,14 +10490,6 @@
     "op": "POST /api/v1/scanners",
     "change": "body.settings.appearance: optional input field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanners body.settings.deskActions: input field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanners",
-    "op": "POST /api/v1/scanners",
-    "change": "body.settings.deskActions: input field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scanners body.settings.monitorAudience: optional input field added",
@@ -10833,14 +10524,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scanners/{id}/mode 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScannersByIdMode",
-    "op": "POST /api/v1/scanners/{id}/mode",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scanners/{id}/mode 200.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.postScannersByIdMode",
@@ -10871,14 +10554,6 @@
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScannersByIdPairHere",
-    "op": "POST /api/v1/scanners/{id}/pair-here",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.monitorAudience: field added",
@@ -10927,14 +10602,6 @@
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScannersByIdRevoke",
-    "op": "POST /api/v1/scanners/{id}/revoke",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.settings.monitorAudience: field added",
@@ -11161,14 +10828,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessions",
-    "op": "POST /api/v1/scanning-sessions",
-    "change": "201.devices[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -11217,14 +10876,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scanning-sessions 201.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessions",
-    "op": "POST /api/v1/scanning-sessions",
-    "change": "201.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scanning-sessions 201.settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -11247,14 +10898,6 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "body.settings.appearance: optional input field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions body.settings.deskActions: input field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessions",
-    "op": "POST /api/v1/scanning-sessions",
-    "change": "body.settings.deskActions: input field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scanning-sessions body.settings.monitorAudience: optional input field added",
@@ -11447,14 +11090,6 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsByIdDevices",
-    "op": "POST /api/v1/scanning-sessions/{id}/devices",
-    "change": "201.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.monitorAudience: field added",
@@ -11777,14 +11412,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsByIdHold",
-    "op": "POST /api/v1/scanning-sessions/{id}/hold",
-    "change": "200.devices[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -11831,14 +11458,6 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.settings.appearance: field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsByIdHold",
-    "op": "POST /api/v1/scanning-sessions/{id}/hold",
-    "change": "200.settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.monitorAudience: field added",
@@ -11945,14 +11564,6 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.monitorAudience: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsSetup",
@@ -11967,14 +11578,6 @@
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "body.doors[].more.appearance: optional input field added",
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.deskActions: input field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.doors[].more.deskActions: input field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.monitorAudience: optional input field added",
@@ -12761,12 +12364,13 @@
     "note": "Platform admins change a preset; its organizations move 50 per call (repeat with no values to continue)."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" added",
-    "class": "notable",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
+    "class": "breaking",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"apps\" added",
-    "note": ""
+    "change": "200.items[].key: enum value \"apps\" removed",
+    "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
+    "unversioned": true
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -12953,6 +12557,14 @@
     "note": "A Test key outside a sandbox can no longer change brand, setup, zones, tag types or saved mappings: 403 MODE_LIVE_REQUIRED. SCAN_ZONE_LIVE_ONLY is retired."
   },
   {
+    "key": "Test mode: plan features waived",
+    "class": "notable",
+    "operationId": "",
+    "op": "Test mode",
+    "change": "403 FEATURE_NOT_INCLUDED: no longer returned in Test mode for Test-waivable features on operations whose x-feature carries testWaived",
+    "note": "Test mode passes print and template styles on any plan; limits, NFC, connectors and org-wide features still apply. Go live checks the Live plan."
+  },
+  {
     "key": "webhook pass.removed data.runId: field added",
     "class": "additive",
     "operationId": "webhook.pass.removed",
@@ -12991,5 +12603,485 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
+  },
+  {
+    "key": "DELETE /api/v1/connections/{id}/links/{linkId} operation removed",
+    "class": "breaking",
+    "operationId": "connections.deleteConnectionsByIdLinksByLinkId",
+    "op": "DELETE /api/v1/connections/{id}/links/{linkId}",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.scanner.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/links operation removed",
+    "class": "breaking",
+    "operationId": "connections.getConnectionsByIdLinks",
+    "op": "GET /api/v1/connections/{id}/links",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/links operation removed",
+    "class": "breaking",
+    "operationId": "connections.getLinks",
+    "op": "GET /api/v1/links",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"apps\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"apps\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"apps\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-setups 200.items[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.scanner.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.scanner.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.session.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.session.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scanners 200.items[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions 200.items[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessions",
+    "op": "GET /api/v1/scanning-sessions",
+    "change": "200.items[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} body.settings.deskActions: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "body.settings.deskActions: input field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} body.settings.deskActions: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "body.settings.deskActions: input field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.deskActions: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "body.settings.deskActions: input field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/links operation removed",
+    "class": "breaking",
+    "operationId": "connections.postConnectionsByIdLinks",
+    "op": "POST /api/v1/connections/{id}/links",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/orgs body.preset: enum value \"business\" removed",
+    "class": "breaking",
+    "operationId": "orgs.postOrgs",
+    "op": "POST /api/v1/orgs",
+    "change": "body.preset: enum value \"business\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/orgs body.preset: enum value \"enterprise\" removed",
+    "class": "breaking",
+    "operationId": "orgs.postOrgs",
+    "op": "POST /api/v1/orgs",
+    "change": "body.preset: enum value \"enterprise\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-setups 201.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan-setups body.settings.deskActions: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "body.settings.deskActions: input field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.session.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.session.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.scanner.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.scanner.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.session.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.scanner.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.scanner.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.session.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.session.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.scanner.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.scanner.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.scanner.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.session.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanners 201.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanners body.settings.deskActions: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "body.settings.deskActions: input field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/mode 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions body.settings.deskActions: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "body.settings.deskActions: input field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.deskActions: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.deskActions: input field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"apps\" added",
+    "note": ""
   }
 ]

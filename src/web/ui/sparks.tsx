@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '../lib/motion.ts';
  * per screen; nothing under reduced motion. The parent must be position: relative. `radius` starts
  * them that far from the centre (a circle's own radius), `delay` waits that many ms before they appear.
  */
-export function Celebrate({
+export function Sparks({
   when,
   radius = 0,
   delay = 0,

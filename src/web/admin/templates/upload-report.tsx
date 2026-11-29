@@ -5,15 +5,7 @@ import {
   importErrorMessage,
   type TemplateDetailSchema,
 } from '@/shared/contracts/templates.ts';
-import {
-  Button,
-  Callout,
-  Card,
-  CardBody,
-  CardHeader,
-  Celebrate,
-  Skeleton,
-} from '../../ui/index.ts';
+import { Button, Callout, Card, CardBody, CardHeader, Skeleton, Sparks } from '../../ui/index.ts';
 import { ImportWallets } from '../../wallet-report/import-wallets.tsx';
 import { useVersionWalletReports } from './api.ts';
 import { TemplateStill } from './gallery.tsx';
@@ -62,7 +54,7 @@ export function UploadReport({
     <>
       {finished && s?.templateId && template ? (
         <div className="relative">
-          <Celebrate when={s.report?.issues.length === 0} />
+          <Sparks when={s.report?.issues.length === 0} />
           <TemplateStill template={template} deal className="mx-auto w-full max-w-56" />
         </div>
       ) : null}

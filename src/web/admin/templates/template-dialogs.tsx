@@ -7,6 +7,7 @@ import { markMinted } from '../../lib/motion.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
 import { useSession } from '../../lib/session.ts';
+import { markCreated } from '../../ui/created-callout.tsx';
 import {
   Button,
   Dialog,
@@ -18,7 +19,6 @@ import {
   toast,
   useFormErrors,
 } from '../../ui/index.ts';
-import { markCreated } from '../passes/created.tsx';
 import { useTemplateActions } from './api.ts';
 
 type Template = z.infer<typeof TemplateDetailSchema>;
