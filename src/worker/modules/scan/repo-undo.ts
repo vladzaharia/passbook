@@ -15,6 +15,7 @@ export type { UndoCommit, UndoGate, UndoPresence } from './repo-undo-types.ts';
 export function undoGrant(c: UndoCommit): Grant {
   const g = addUndoWrites(openUndoGrant(c), c);
   if (c.occupancy) addOccupancyUndo(g, c, c.occupancy);
+  c.extra?.(g);
   return g;
 }
 

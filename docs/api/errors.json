@@ -5049,6 +5049,15 @@
       ]
     },
     {
+      "code": "REACH_FORBIDDEN",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "RECEIPT_NOT_FOUND",
       "statuses": [
         404
