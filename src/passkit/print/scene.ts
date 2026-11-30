@@ -14,6 +14,8 @@ export type SceneFace =
 export interface SceneRun {
   text: string;
   face: SceneFace;
+  /** On a row's first run, when the face could not draw it as given: the text before it became "?". */
+  src?: string;
 }
 
 export interface SceneBox {

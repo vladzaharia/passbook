@@ -114,4 +114,49 @@ describe('guard', () => {
     expect(guard('Seat A12', short)).toBeUndefined();
     expect(guard('BA123 Gate', short)).toBe('BA123 Gate');
   });
+
+  it.each([
+    ['a holder link', 'x.example/p/AbCdEf1234Ab'],
+    ['a join link', 'x.example/join/AbCdEf1234Ab'],
+    ['a bundle link', 'x.example/b/AbCdEf1234Ab'],
+    ['a device link', 'x.example/d/AbCdEf1234Ab'],
+    ['a preview link', 'x.example/preview/AbCdEf1234Ab'],
+    ['a claim fragment', 'x.example/a#PK7QM3XR'],
+    ['the web service', 'x.example/wallet/v1/devices/abc'],
+    ['a pairing fragment', 'x.example/scan#pair=abc123'],
+    ['a ?t= token', 'x.example/x?t=abc'],
+    ['a ?sig= token', 'x.example/x?id=1&sig=abc'],
+    ['a ?code= token', 'x.example/x?code=abc'],
+    ['a scanner token', 'use wls_abcDEF123'],
+    ['a try token', 'pbtry_abcDEF123.xyz'],
+    ['a live API key', 'pb_live_abcDEF123'],
+  ])('drops %s', (_, text) => {
+    expect(guard(text, {}), text).toBeUndefined();
+  });
+
+  it('counts a path token from 12 characters, not 16', () => {
+    expect(guard('x.example/p/abcdefghijkl', {})).toBeUndefined();
+    expect(guard('Hall A/B/Centre', {})).toBe('Hall A/B/Centre');
+  });
+
+  it('sees through Cyrillic and Greek look-alike letters', () => {
+    const lookup = { lookup: 'ABC-KEM-7' };
+    expect(guard('Ref \u0410\u0412\u0421\u041A\u0415\u041C7', lookup)).toBeUndefined();
+    expect(guard('Ref \u0391\u0392C \u039A\u0395\u039C 7', lookup)).toBeUndefined();
+    expect(guard('Ref ABD-KEM-7', lookup)).toBe('Ref ABD-KEM-7');
+  });
+
+  it.each(['.', '/', '_', '\u00b7'])('strips %s between the halves of a credential', (sep) => {
+    const scan = { scanCode: 'SCANTOKEN9F8E' };
+    expect(guard(`Ref SCANTOKEN${sep}9F8E`, scan)).toBeUndefined();
+    expect(guard(`Ref SCAN${sep}TOKEN${sep}9F8E`, scan)).toBeUndefined();
+  });
+
+  it('joins tokens across whitespace for a credential under four characters', () => {
+    const short = { lookup: 'AB1' };
+    expect(guard('Seat A B 1', short)).toBeUndefined();
+    expect(guard('Seat A.B.1', short)).toBeUndefined();
+    expect(guard('Seat AB 2', short)).toBe('Seat AB 2');
+    expect(guard('Seat A B 12', short)).toBe('Seat A B 12');
+  });
 });

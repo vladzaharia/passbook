@@ -6,6 +6,7 @@
  * print. Snapshot roles (a count taken at print time) are never bound here.
  */
 
+import { hasCapability } from '../../shared/capability-patterns.ts';
 import { roleKind } from '../print/roles.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
@@ -52,13 +53,6 @@ export interface RoleSource extends PaperArrays {
 }
 
 const MAX_LIST = 40;
-/**
- * A link that is a capability, never printed: a holder link (`/p`), bundle (`/b`), join (`/j`),
- * preview, device pass (`/d`) or print claim link, and the wallet web service (`/wallet/v1`), whose
- * paths carry a pass serial. The mounts are in `worker/app-routes-public.ts`.
- */
-const CAPABILITY_URL =
-  /\/(?:p|b|j|preview)\/[A-Za-z0-9_-]{12,}|\/d\/[A-Za-z0-9_-]{16,}|\/wallet\/v1(?:\/|$)|\/a#P[A-Z2-7]{8,}/;
 const MIN_CONTAINED = 8;
 
 export const bindingKey = (b: SlotBinding): string => {
@@ -95,7 +89,7 @@ export const credentialGuard =
   (credentials: ReadonlySet<string>) =>
   (value: string): boolean => {
     const v = value.trim();
-    if (credentials.has(v) || CAPABILITY_URL.test(v)) return true;
+    if (credentials.has(v) || hasCapability(v)) return true;
     for (const c of credentials) if (c.length >= MIN_CONTAINED && v.includes(c)) return true;
     return false;
   };

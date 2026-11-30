@@ -9,11 +9,20 @@ import type { Drawn } from './layout-types.ts';
 import type { SceneItem } from './scene.ts';
 import type { SlotType } from './schema-slots.ts';
 
-function collect(items: readonly SceneItem[], texts: string[], refs: string[]): void {
+function collect(
+  items: readonly SceneItem[],
+  texts: string[],
+  refs: string[],
+  sources: string[],
+): void {
   for (const i of items) {
-    if (i.type === 'text') texts.push(i.runs.map((r) => r.text).join(''));
-    else if (i.type === 'image') refs.push(i.ref);
-    else if (i.type === 'group' || i.type === 'clip') collect(i.items, texts, refs);
+    if (i.type === 'text') {
+      texts.push(i.runs.map((r) => r.text).join(''));
+      // What the row said before unprintable characters became "?".
+      const src = i.runs.find((r) => r.src !== undefined)?.src;
+      if (src !== undefined) sources.push(src);
+    } else if (i.type === 'image') refs.push(i.ref);
+    else if (i.type === 'group' || i.type === 'clip') collect(i.items, texts, refs, sources);
   }
 }
 
@@ -25,7 +34,8 @@ const placeOf = (type: SlotType): GuardPlace =>
 export function sceneSafe(drawn: Drawn, type: SlotType, creds: Credentials): boolean {
   const texts: string[] = [];
   const refs: string[] = [];
-  collect([...drawn.items, ...(drawn.top ?? [])], texts, refs);
+  const sources: string[] = [];
+  collect([...drawn.items, ...(drawn.top ?? [])], texts, refs, sources);
   const place = placeOf(type);
   const ok = (v: string, at: GuardPlace) => v.trim() === '' || guard(v, creds, at) !== undefined;
   const pairs = texts.slice(1).map((t, i) => `${texts[i]}${t}`);
@@ -33,6 +43,7 @@ export function sceneSafe(drawn: Drawn, type: SlotType, creds: Credentials): boo
   return (
     texts.every((t) => ok(t, place)) &&
     joined.every((t) => ok(t, place)) &&
+    sources.every((t) => ok(t, place)) &&
     refs.every((r) => ok(r, 'text'))
   );
 }
