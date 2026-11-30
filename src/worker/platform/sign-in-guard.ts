@@ -8,15 +8,17 @@ import {
   STEP_UP_SECONDS,
 } from '../../shared/sign-in.ts';
 import { hasConsoleGroup, hasDeveloperAccess } from '../../shared/spaces.ts';
-import type { SessionAuth } from './auth.ts';
+import type { ApiKeyAuth, SessionAuth } from './auth.ts';
 import type { AppBindings } from './context.ts';
-import { reportDenied } from './denied.ts';
+import { noteKeyRefused, reportDenied } from './denied.ts';
 import {
   cliTokenNotAllowed,
   ForbiddenError,
   IdpSignInRequiredError,
+  MoneyScopeRequiredError,
   StepUpRequiredError,
 } from './errors.ts';
+import { isMoneyCall, type RouteAuth, stepUpOfAuth } from './route-auth-spec.ts';
 import { innerOf } from './router-scope.ts';
 import { serviceContext } from './service-context.ts';
 
@@ -142,6 +144,40 @@ export function assertStepUp(
       : `/auth/oidc/start?prompt=login&max_age=0&next=${next}`,
   );
 }
+
+const moneyGuards = new WeakMap<object, { conditional: boolean }>();
+
+/** Declares that a guard enforces a money flag, so `x-money` and the money-route inventory read one answer. */
+export function declareMoney<T extends object>(guard: T, decl: { conditional: boolean }): T {
+  moneyGuards.set(guard, decl);
+  return guard;
+}
+/** The scope a key needs on a tenant `money` route. In no role preset: named on a key at mint. */
+const MONEY_TENANT_SCOPE = 'billing:write';
+
+/** Refuses a tenant key without `billing:write` on a money call (audited as MISSING_SCOPE). */
+export async function assertTenantMoney(
+  c: Context<AppBindings>,
+  auth: RouteAuth,
+  key: ApiKeyAuth,
+): Promise<void> {
+  const money = 'money' in auth ? auth.money : undefined;
+  if (!(await isMoneyCall(c, money)) || key.scopes.includes(MONEY_TENANT_SCOPE)) return;
+  reportDenied(c, 'MISSING_SCOPE', key);
+  noteKeyRefused(c, { code: 'MISSING_SCOPE', keyId: key.keyId, scope: MONEY_TENANT_SCOPE });
+  throw new MoneyScopeRequiredError(MONEY_TENANT_SCOPE);
+}
+
+/** Declares the step-up and money flag a guard enforces. */
+export function declareStepUpAndMoney(guard: object, auth: RouteAuth): void {
+  const stepUp = stepUpOfAuth(auth);
+  if (stepUp)
+    declareStepUp(guard, { maxAgeSec: stepUp.maxAgeSec, conditional: stepUp.when !== undefined });
+  const money = 'money' in auth ? auth.money : undefined;
+  if (money) declareMoney(guard, { conditional: money !== true });
+}
+export const moneyOf = (guard: object): { conditional: boolean } | undefined =>
+  moneyGuards.get(innerOf(guard));
 
 /** A route's step-up, as the OpenAPI document and the route inventory read it. */
 export interface StepUpDecl {

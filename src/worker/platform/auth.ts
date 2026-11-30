@@ -34,6 +34,7 @@ import {
   type ScopeRule,
   sessionKindOf,
   signInOf,
+  stepUpOfAuth,
 } from './route-auth-spec.ts';
 import { innerOf } from './router-scope.ts';
 import { serviceContext } from './service-context.ts';
@@ -42,15 +43,15 @@ import {
   assertDeveloper,
   assertSignIn,
   assertStepUp,
+  assertTenantMoney,
   declareOidcOnly,
   declarePlatformKey,
   declarePlatformKeysOwn,
   declareSignIn,
-  declareStepUp,
+  declareStepUpAndMoney,
   hasConsoleAccess,
   signInUrlFor,
 } from './sign-in-guard.ts';
-
 export * from './auth-types.ts';
 export { SCANNER_COOKIE, SCANNER_TOKEN, type ScannerAuth } from './scanner-auth.ts';
 
@@ -178,8 +179,7 @@ function requireAdminRole(c: Context<AppBindings>, session: SessionAuth): void {
   throw new ForbiddenError('Admin access is required.');
 }
 
-export type { RouteAuth, ScopeRule } from './route-auth-spec.ts';
-export { methodScope } from './route-auth-spec.ts';
+export { methodScope, type RouteAuth, type ScopeRule } from './route-auth-spec.ts';
 export { authorityUnproven, isMarkedOwnOnly, isOwnOnly, proveCapability, verifiedScopeOf };
 
 /**
@@ -203,7 +203,7 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
   const developer = 'human' in auth && auth.developer === true;
   const platformDecl = 'platform' in auth ? auth : null;
   const sessionKind = sessionKindOf(auth);
-  const stepUp = auth.stepUp;
+  const stepUp = stepUpOfAuth(auth);
   const oidcOnly = ('platform' in auth || 'human' in auth) && auth.signIn === 'oidc';
   const level = signInOf(auth);
   const ownOnlyAdmitted = 'scope' in auth && auth.signIn === 'any';
@@ -252,6 +252,7 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
           'MISSING_SCOPE',
         );
       }
+      await assertTenantMoney(c, auth, key);
       const scoped = { ...key };
       // Admin-session routes carry no verified scope, so tenantAuthorityOf refuses their keys.
       if (sessionKind !== 'admin') verifiedScopes.set(scoped, needed);
@@ -293,8 +294,7 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
   });
   knownGuards.add(guard);
   if (rule) bearerGuards.add(guard);
-  if (stepUp)
-    declareStepUp(guard, { maxAgeSec: stepUp.maxAgeSec, conditional: stepUp.when !== undefined });
+  declareStepUpAndMoney(guard, auth);
   if (oidcOnly) declareOidcOnly(guard);
   if (platformKeysOwn) declarePlatformKeysOwn(guard);
   if (platformDecl)

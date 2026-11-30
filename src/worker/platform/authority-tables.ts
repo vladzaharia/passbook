@@ -197,6 +197,10 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // An enrolment's events (the account row itself is written by `include` parts, tied to {org} and {mode}).
   wallet_enrolment_events: { org: 'org_id', mode: 'mode' },
   org_entitlements: { org: 'org_id' },
+  // Billing (0268): platform-written; an org's own grants never reach them (restricted purposes).
+  billing_accounts: { org: 'org_id' },
+  billing_subscriptions: { org: 'org_id' },
+  billing_purchases: { org: 'org_id' },
   // A person's developer sandbox (0156): made once with its org, closed by the idle sweep; funnel columns are set once.
   developer_sandboxes: { org: 'org_id' },
   // Developer invitations (0214): written with the org's manager grant; a setup row is reached through its invitation.

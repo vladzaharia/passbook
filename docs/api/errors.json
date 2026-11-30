@@ -712,6 +712,15 @@
       ]
     },
     {
+      "code": "BILLING_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "BLOCK_NOT_FOUND",
       "statuses": [
         404
@@ -3948,6 +3957,15 @@
       ]
     },
     {
+      "code": "MONEY_SCOPE_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
       "code": "NEW_CODE_UNSUPPORTED",
       "statuses": [
         409
@@ -4364,6 +4382,7 @@
       ],
       "modules": [
         "api-keys",
+        "billing",
         "broadcasts",
         "connections",
         "identities",
@@ -4817,6 +4836,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PLAN_NOT_FOUND",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {

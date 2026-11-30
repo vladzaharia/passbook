@@ -12,6 +12,8 @@ const CODES = {
 export const SANDBOX_CREATE_TABLES = [
   'orgs',
   'org_entitlements',
+  'billing_accounts',
+  'billing_subscriptions',
   'org_invitations',
   'org_memberships',
   'developer_sandboxes',

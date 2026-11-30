@@ -377,6 +377,25 @@
     "TURNSTILE_FAILED"
   ],
   "auth post /magic/resend": [],
+  "billing get /{id}/billing": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "billing post /orgs/{id}/billing/plan": [
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "PLAN_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "brand delete /web-logo": [
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",

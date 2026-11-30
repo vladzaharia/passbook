@@ -119,6 +119,9 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('org_entitlement_overrides'),
   inOrg('branding_gc_queue'),
   inOrg('org_reply_to'),
+  inOrg('billing_purchases'),
+  inOrg('billing_subscriptions'),
+  inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('retention_floors'),
   // After the overrides: removing one writes an epoch.
@@ -190,6 +193,15 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 
 /** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
+  catalog_versions: 'platform price catalog, no org',
+  catalog_plans: 'platform price catalog, no org',
+  catalog_plan_values: 'platform price catalog, no org',
+  catalog_meters: 'platform price catalog, no org',
+  catalog_addons: 'platform price catalog, no org',
+  catalog_addon_plans: 'platform price catalog, no org',
+  catalog_event_passes: 'platform price catalog, no org',
+  catalog_rows: 'platform price catalog, no org',
+  catalog_switches: 'platform price catalog, no org',
   apns_keys: 'platform push key',
   device_pass_blocks: 'a platform control on one developer, removed with the user',
   wallet_sa_keys: 'platform service-account key inventory',

@@ -26,6 +26,8 @@ export const SCOPE_LABEL: Record<string, string> = {
   'audit:read': 'Read the audit log (Live keys)',
   'logs:read': 'Read the Test request log (Test keys)',
   'members:read': 'Read members and developers',
+  'billing:read': 'Read the billing summary',
+  'billing:write': 'Change what the org pays or gets',
   'members:write': 'Invite and remove members and developers (Live keys)',
   'api-keys:write': 'Manage its own child keys',
   'platform:read': 'Read the platform, claim values and invitation addresses',
@@ -39,5 +41,7 @@ export const SCOPE_LABEL: Record<string, string> = {
   'platform:status': 'Status',
   'platform:templates': 'Platform templates',
   'platform:catalog': 'Billing catalog versions',
+  'platform:billing': 'Billing accounts and plans',
+  'platform:billing.money': 'Billing changes that alter what an org pays',
   'platform:audit': 'Platform audit log',
 };

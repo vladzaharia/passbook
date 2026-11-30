@@ -4,6 +4,7 @@ import { apiKeyMeRoutes } from './modules/api-keys/routes-me.ts';
 import { assistantRoutes } from './modules/assistant/routes.ts';
 import { auditRoutes } from './modules/audit/routes.ts';
 import { authRoutes, sessionRoutes } from './modules/auth/routes.ts';
+import { orgBillingRoutes } from './modules/billing/routes-accounts.ts';
 import { catalogPublicRoutes } from './modules/billing/routes-catalog.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
@@ -92,6 +93,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/request-logs', requestLogRoutes],
     // Ahead of orgsRoutes, whose session-only guard would turn a key away from the read.
     ['/api/v1/orgs', orgEntitlementsRoutes],
+    ['/api/v1/orgs', orgBillingRoutes],
     ['/api/v1/orgs', walletHealthRoutes],
     ['/api/v1/orgs', usageRoutes],
     ['/api/v1/orgs', developerOrgRoutes],

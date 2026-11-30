@@ -80,7 +80,7 @@ export function fullAccess(mode: Mode) {
     id: 'full',
     label: 'Full access',
     scopes: SANDBOX_KEY_SCOPES.filter(
-      (s) => s !== 'audit:read' && (mode === 'test' || !isTestOnly(s)),
+      (s) => s !== 'audit:read' && s !== 'billing:write' && (mode === 'test' || !isTestOnly(s)),
     ),
   } as const;
 }
@@ -93,6 +93,8 @@ const ORG_ONLY: readonly string[] = [
   'wallet:write',
   'audit:read',
   'logs:read',
+  'billing:read',
+  'billing:write',
   'nfc:read',
   'nfc:write',
   ...TEMPLATE_ACT_AS_SCOPES,
@@ -131,6 +133,8 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'logs:read': 'logs:read',
   'members:read': 'members:read',
   'members:write': 'members:manage',
+  'billing:read': 'billing:read',
+  'billing:write': 'billing:manage',
 };
 
 /**

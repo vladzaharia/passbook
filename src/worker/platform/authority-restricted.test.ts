@@ -6,6 +6,14 @@ const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
   (p) => `org_mode.nfc.keyset.${p}`,
 );
 
+const CREATE = [
+  'platform.org.create',
+  'platform.org.personal',
+  'platform.org.create_admin',
+  'platform.job.template_sync',
+  'platform.job.developer_sandbox.create',
+];
+
 describe('assembled restricted tables', () => {
   it('match the lists before the split', () => {
     expect(RESTRICTED_TABLES).toEqual({
@@ -25,10 +33,15 @@ describe('assembled restricted tables', () => {
       ...Object.fromEntries(
         CATALOG_TABLES.map((t) => [t, ['platform.catalog.save', 'platform.catalog.publish']]),
       ),
+      billing_accounts: [...CREATE, 'platform.billing.plan_set'],
+      billing_subscriptions: [...CREATE, 'platform.billing.plan_set'],
+      billing_purchases: ['platform.billing.purchase'],
       nfc_tag_keysets: KEYSET,
       nfc_tag_keys: KEYSET,
     });
     expect(INSERT_ONLY_PURPOSES).toEqual({
+      billing_accounts: CREATE,
+      billing_subscriptions: CREATE,
       org_entitlements: [
         'platform.job.template_sync',
         'platform.job.developer_sandbox.create',
