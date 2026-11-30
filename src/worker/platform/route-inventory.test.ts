@@ -383,7 +383,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/apple/identities',
   'GET /api/v1/platform/apple/identity-moves',
   'GET /api/v1/platform/apple/identity-moves/preview',
-  'GET /api/v1/platform/assistant/budget',
   'GET /api/v1/platform/closed-orgs',
   'GET /api/v1/platform/entitlement-presets',
   'GET /api/v1/platform/idp',
@@ -492,6 +491,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'DELETE /api/v1/users/:id/holds/:role',
   // P3: irreversible, every pass the certificate signed stops updating.
   'POST /api/v1/identities/:id/revoke-certificate',
+  // AI: the budget view names the monthly spend and the kill switch; Platform keys are refused (budget.test.ts).
+  'GET /api/v1/platform/assistant/budget',
   // P1: the emergency stop, lifted only in Polaris ID.
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.
