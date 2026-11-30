@@ -11,6 +11,7 @@ export interface NewPassRow {
   id: string;
   orgId: string;
   identityId: string;
+  brandId?: string | null;
   serial: string;
   templateId: string;
   templateVersion: string;

@@ -35,6 +35,8 @@ export interface CreateParams {
   releaseId?: string;
   releaseGeneration?: number;
   identityId?: string;
+  /** Overrides the release's brand: an identity move gives the replacement its target brand. */
+  brandId?: string | null;
   input: Personalization;
   holderEmail?: string | null;
   externalId?: string | null;

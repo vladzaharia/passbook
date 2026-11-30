@@ -32910,6 +32910,24 @@
             ],
             "minLength": 1,
             "maxLength": 64
+          },
+          "brandId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "templateId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "toBrandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -116677,6 +116695,46 @@
             },
             "required": false,
             "name": "toIdentityId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "brandId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "templateId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "org"
+                  ]
+                }
+              ]
+            },
+            "required": false,
+            "name": "toBrandId",
             "in": "query"
           }
         ],

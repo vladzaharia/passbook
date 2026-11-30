@@ -10265,6 +10265,9 @@ class PlatformAppleIdentityMovesStartParams(_Model):
     orgId: str
     fromIdentityId: str
     toIdentityId: str | None = None
+    brandId: str | None = None
+    templateId: str | None = None
+    toBrandId: str | None = None
 
 class PlatformAppleIdentityMovesStartResponse(_Model):
     id: str

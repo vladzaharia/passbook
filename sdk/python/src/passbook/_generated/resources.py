@@ -420,10 +420,13 @@ class PlatformAppleIdentityMovesResource:
         *,
         from_identity_id: str,
         to_identity_id: str | None = None,
+        brand_id: str | None = None,
+        template_id: str | None = None,
+        to_brand_id: str | _Literal["org"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformAppleIdentityMovesPreviewResult:
         """Dry run of an identity move: what would move and what stays, by reason `GET /api/v1/platform/apple/identity-moves/preview`"""
-        return self._core.request("GET", "/api/v1/platform/apple/identity-moves/preview", query={"fromIdentityId": from_identity_id, "toIdentityId": to_identity_id}, result=m.PlatformAppleIdentityMovesPreviewResult, **opts)
+        return self._core.request("GET", "/api/v1/platform/apple/identity-moves/preview", query={"fromIdentityId": from_identity_id, "toIdentityId": to_identity_id, "brandId": brand_id, "templateId": template_id, "toBrandId": to_brand_id}, result=m.PlatformAppleIdentityMovesPreviewResult, **opts)
 
 
 class PlatformEntitlementPresetsResource:

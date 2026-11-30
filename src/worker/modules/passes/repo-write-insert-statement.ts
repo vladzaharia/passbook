@@ -38,6 +38,7 @@ export function grantPassInsert(
     [
       'id',
       'identity_id',
+      'brand_id',
       'serial',
       'template_id',
       'template_version',
@@ -73,6 +74,7 @@ export function grantPassInsert(
     [
       row.id,
       row.identityId,
+      row.brandId ?? null,
       row.serial,
       row.templateId,
       row.templateVersion,

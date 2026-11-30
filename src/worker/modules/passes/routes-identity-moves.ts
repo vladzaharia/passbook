@@ -61,7 +61,13 @@ register(
   },
   async (c) => {
     const q = c.req.valid('query');
-    return c.json(await previewIdentityMove(serviceContext(c), q));
+    const { toBrandId, ...rest } = q;
+    return c.json(
+      await previewIdentityMove(serviceContext(c), {
+        ...rest,
+        ...(toBrandId === undefined ? {} : { toBrandId: toBrandId === 'org' ? null : toBrandId }),
+      }),
+    );
   },
 );
 

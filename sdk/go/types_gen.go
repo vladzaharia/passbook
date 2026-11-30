@@ -9552,6 +9552,9 @@ type PlatformAppleIdentityMovesListResponseItemsItem struct {
 type PlatformAppleIdentityMovesPreviewQuery struct {
 	FromIdentityID string  `json:"fromIdentityId"`
 	ToIdentityID   *string `json:"toIdentityId,omitempty"`
+	BrandID        *string `json:"brandId,omitempty"`
+	TemplateID     *string `json:"templateId,omitempty"`
+	ToBrandID      *string `json:"toBrandId,omitempty"`
 }
 
 type PlatformAppleIdentityMovesPreviewResponse struct {
@@ -9568,6 +9571,9 @@ type PlatformAppleIdentityMovesStartParams struct {
 	OrgID          string  `json:"orgId"`
 	FromIdentityID string  `json:"fromIdentityId"`
 	ToIdentityID   *string `json:"toIdentityId,omitempty"`
+	BrandID        *string `json:"brandId,omitempty"`
+	TemplateID     *string `json:"templateId,omitempty"`
+	ToBrandID      *string `json:"toBrandId,omitempty"`
 }
 
 type PlatformAppleIdentityMovesStartResponse struct {

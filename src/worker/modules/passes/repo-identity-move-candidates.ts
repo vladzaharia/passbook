@@ -14,9 +14,18 @@ export const KEPT = `CASE WHEN p.connection_id IS NOT NULL THEN 'connection'
 
 const PENDING_TRANSFER = `EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = p.id AND t.state = 'pending')`;
 
+/** Optional scopes of a move: only one brand's passes, only one template's. */
+export interface MoveScope {
+  brandId: string | null;
+  templateId: string | null;
+}
+const NO_SCOPE: MoveScope = { brandId: null, templateId: null };
+const SCOPE_SQL = `AND (? IS NULL OR p.brand_id = ?) AND (? IS NULL OR p.template_id = ?)`;
+const scopeArgs = (s: MoveScope) => [s.brandId, s.brandId, s.templateId, s.templateId];
+
 const LIVE_ACTIVE = `p.org_id = ? AND p.identity_id = ? AND p.mode = 'live' AND p.status = 'active'
   AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined = 0
-  AND NOT EXISTS (SELECT 1 FROM pass_moves m WHERE m.old_pass_id = p.id)`;
+  AND NOT EXISTS (SELECT 1 FROM pass_moves m WHERE m.old_pass_id = p.id) ${SCOPE_SQL}`;
 
 export interface Candidate {
   id: string;
@@ -27,14 +36,14 @@ export interface Candidate {
 /** Active Live passes on `identityId` with no move yet, after `after`, in id order. */
 export function candidates(
   db: D1Database,
-  q: { orgId: string; identityId: string; after: string; limit: number },
+  q: { orgId: string; identityId: string; after: string; limit: number; scope?: MoveScope },
 ): Promise<Candidate[]> {
   return all<Candidate>(
     db,
     `SELECT p.id, ${KEPT} AS reason FROM passes p
      WHERE ${LIVE_ACTIVE} AND p.id > ? AND NOT ${PENDING_TRANSFER}
      ORDER BY p.id LIMIT ?`,
-    [q.orgId, q.identityId, q.after, q.limit],
+    [q.orgId, q.identityId, ...scopeArgs(q.scope ?? NO_SCOPE), q.after, q.limit],
   );
 }
 
@@ -53,6 +62,7 @@ export async function countCandidates(
   db: D1Database,
   orgId: string,
   identityId: string,
+  scope: MoveScope = NO_SCOPE,
 ): Promise<MoveCounts> {
   const rows = await all<{ reason: string | null; n: number; registered: number; holders: number }>(
     db,
@@ -60,7 +70,7 @@ export async function countCandidates(
        coalesce(sum(EXISTS (SELECT 1 FROM registrations r WHERE r.pass_id = p.id)), 0) AS registered,
        count(DISTINCT p.holder_email) AS holders
      FROM passes p WHERE ${LIVE_ACTIVE} GROUP BY 1`,
-    [orgId, identityId],
+    [orgId, identityId, ...scopeArgs(scope)],
   );
   const counts: MoveCounts = { passes: 0, registered: 0, holders: 0, kept: {} };
   for (const r of rows) {

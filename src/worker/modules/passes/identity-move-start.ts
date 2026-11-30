@@ -16,6 +16,11 @@ export interface MoveInput {
   fromIdentityId: string;
   /** Default: the org's current issuing identity. */
   toIdentityId?: string | null;
+  /** Scopes: only the passes of this brand and of this template. */
+  brandId?: string | undefined;
+  templateId?: string | undefined;
+  /** The replacements' brand: absent keeps each pass's brand, null is the organization. */
+  toBrandId?: string | null | undefined;
   /** A caller-derived operation id (`operationIdFor`): a repeat of the same start answers the same operation. */
   id?: string;
 }
@@ -80,9 +85,12 @@ async function checked(ctx: ServiceContext, input: MoveInput, keyless = false) {
   const from = peek
     ? await identities.peekById?.(input.fromIdentityId)
     : await identities.byId(input.fromIdentityId);
+  // The target must be reachable from the target brand; without one, from the scoped brand (2.2 step 1).
+  const brandId = input.toBrandId !== undefined ? input.toBrandId : (input.brandId ?? undefined);
+  const scope = brandId === undefined ? undefined : { brandId };
   const to = peek
-    ? await identities.peekForOrg?.(input.orgId, input.toIdentityId, ctx.clock.now())
-    : await identities.forOrg(input.orgId, input.toIdentityId, ctx.clock.now());
+    ? await identities.peekForOrg?.(input.orgId, input.toIdentityId, ctx.clock.now(), scope)
+    : await identities.forOrg(input.orgId, input.toIdentityId, ctx.clock.now(), scope);
   if (!from || !to) throw new NotFoundError('Signing identity not found.', 'IDENTITY_NOT_FOUND');
   if (from.id === to.id)
     throw new ConflictError('The passes are already on that identity.', 'IDENTITY_MOVE_SAME');
@@ -99,13 +107,21 @@ async function checked(ctx: ServiceContext, input: MoveInput, keyless = false) {
   return { fromId: from.id, toId: to.id };
 }
 
+const scopeOf = (input: MoveInput) => ({
+  brandId: input.brandId ?? null,
+  templateId: input.templateId ?? null,
+});
+
 /** The dry run: what a move would touch. Nothing is written. */
 export async function previewIdentityMove(
   ctx: ServiceContext,
   input: MoveInput,
 ): Promise<MoveCounts & { toIdentityId: string }> {
   const { fromId, toId } = await checked(ctx, input, true);
-  return { ...(await countCandidates(ctx.env.DB, input.orgId, fromId)), toIdentityId: toId };
+  return {
+    ...(await countCandidates(ctx.env.DB, input.orgId, fromId, scopeOf(input))),
+    toIdentityId: toId,
+  };
 }
 
 /** Starts the operation (queued, run by a job). The route owns authority, step-up and the idempotency key. */
@@ -117,7 +133,16 @@ export async function startIdentityMove(
   const { fromId, toId } = await checked(ctx, input);
   const db = ctx.env.DB;
   const id = input.id ?? ctx.ids.id();
-  const params = { op_id: id, org_id: input.orgId, from_identity_id: fromId, to_identity_id: toId };
+  const params = {
+    op_id: id,
+    org_id: input.orgId,
+    from_identity_id: fromId,
+    to_identity_id: toId,
+    brand_id: input.brandId ?? null,
+    template_id: input.templateId ?? null,
+    to_brand_set: input.toBrandId !== undefined ? 1 : 0,
+    to_brand_id: input.toBrandId ?? null,
+  };
   const fresh = await insertParams(db, params, ctx.clock.now());
   let op: OperationDto;
   try {

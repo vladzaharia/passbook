@@ -1,0 +1,35 @@
+import { getBrand } from '../brands/repo.ts';
+import type { PassOrg } from './repo-read-issuance.ts';
+
+function objectOf(raw: unknown): Record<string, unknown> {
+  return raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? (raw as Record<string, unknown>)
+    : {};
+}
+
+/**
+ * The org as a build sees it for a pass of `brandId`: the brand's name replaces the org's (it becomes
+ * `organizationName`, Google `issuerName` and Samsung `providerName`) and its branding overrides the org's.
+ * A null brand is the organization itself. An archived brand keeps rendering with its last look.
+ */
+export async function brandedOrg(
+  db: D1Database,
+  org: PassOrg,
+  brandId: string | null,
+): Promise<PassOrg> {
+  if (!brandId) return org;
+  const brand = await getBrand(db, org.id, brandId);
+  if (!brand) return org;
+  let own: unknown = {};
+  try {
+    own = JSON.parse(brand.branding);
+  } catch {
+    own = {};
+  }
+  return {
+    ...org,
+    name: brand.name,
+    personal: false,
+    branding: { ...objectOf(org.branding), ...objectOf(own) },
+  };
+}

@@ -1284,6 +1284,9 @@ export type PlatformAppleIdentityMovesListResult = PlatformAppleIdentityMovesLis
 export type PlatformAppleIdentityMovesPreviewQuery = {
   fromIdentityId: string;
   toIdentityId?: string;
+  brandId?: string;
+  templateId?: string;
+  toBrandId?: string | "org";
 };
 
 /** Response of `platform.appleIdentityMoves.preview`. */

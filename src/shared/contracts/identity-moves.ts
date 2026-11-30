@@ -17,12 +17,22 @@ export const IdentityMoveRequestSchema = z.object({
   orgId: IdSchema,
   fromIdentityId: IdSchema,
   toIdentityId: IdSchema.nullish(),
+  /** Only the passes of this brand. */
+  brandId: IdSchema.optional(),
+  /** Only the passes of this template. */
+  templateId: IdSchema.optional(),
+  /** The replacements' brand: absent keeps each pass's brand, null is the organization. */
+  toBrandId: IdSchema.nullish(),
 });
 
 export const IdentityMoveOrgQuerySchema = z.object({
   orgId: IdSchema,
   fromIdentityId: IdSchema,
   toIdentityId: IdSchema.optional(),
+  brandId: IdSchema.optional(),
+  templateId: IdSchema.optional(),
+  /** `org` moves the passes to the organization; absent keeps each pass's brand. */
+  toBrandId: z.union([IdSchema, z.literal('org')]).optional(),
 });
 
 export const IdentityMovePreviewSchema = z.object({

@@ -8125,6 +8125,9 @@ export type PlatformAppleIdentityMovesStartParams = {
   orgId: string;
   fromIdentityId: string;
   toIdentityId?: string | null;
+  brandId?: string;
+  templateId?: string;
+  toBrandId?: string | null;
 };
 
 export type PlatformAppleIdentityMovesStartResponse = {

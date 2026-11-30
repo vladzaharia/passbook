@@ -11,6 +11,7 @@ import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
+import { brandedOrg } from './brand-layer.ts';
 import { buildArtifact, resolveTemplate } from './builder.ts';
 import { objectFileOf } from './builder-finish.ts';
 import { assertTenantCreateAuthority } from './create-authority.ts';
@@ -91,11 +92,16 @@ export async function createPassRowWithRelease(
       ? { ...p.input, [issueInput]: new Date(ctx.clock.now()).toISOString() }
       : p.input;
   await assertAccessInput(ctx, p.orgId, template, input);
+  // The pass pins the brand of its issuing release for good; the resolver refuses another brand's identity.
+  const brandId = p.brandId !== undefined ? p.brandId : (release.brandId ?? null);
+  const issuer = await brandedOrg(db, org, brandId);
   // A developer org's pass row names the platform identity (the foreign key needs one) but never loads it:
   // nothing is signed for it, so no certificate or key is read.
   const identity = (await isPreviewOnlyOrg(db, p.orgId))
     ? { id: PLATFORM_IDENTITY_ID, orgId: null }
-    : await depsOf(ctx.env).identities.forOrg(p.orgId, p.identityId, ctx.clock.now());
+    : await depsOf(ctx.env).identities.forOrg(p.orgId, p.identityId, ctx.clock.now(), {
+        brandId,
+      });
   if (identity.id === PLATFORM_IDENTITY_ID)
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
@@ -113,9 +119,9 @@ export async function createPassRowWithRelease(
   const webServiceUrl = `${baseUrl(ctx.env)}/wallet`;
   const artifact = await buildArtifact(ctx, {
     orgId: p.orgId,
-    orgName: org.name,
-    personal: org.personal,
-    branding: org.branding,
+    orgName: issuer.name,
+    personal: issuer.personal,
+    branding: issuer.branding,
     passId: id,
     scanCode,
     serial,
@@ -162,6 +168,7 @@ export async function createPassRowWithRelease(
       id,
       orgId: p.orgId,
       identityId: identity.id,
+      brandId,
       serial,
       templateId: template.id,
       templateVersion: template.version,
