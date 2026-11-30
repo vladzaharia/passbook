@@ -77,8 +77,6 @@ export function VerdictCard({
     onApprove: (staffId: string | undefined, pin: string) => void;
     /** Ask a manager, when a manager is reachable. */
     help?: RequesterHelp | undefined;
-    /** Ask a manager, when a manager is reachable. */
-    help?: RequesterHelp | undefined;
   };
 }) {
   const [pin, setPin] = useState(false);

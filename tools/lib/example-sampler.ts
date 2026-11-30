@@ -774,6 +774,7 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
       : /support|help/i.test(key)
         ? 'help@example.com'
         : 'ada@example.com';
+  if (key === 'endpoint' && f === 'uri') return 'https://push.example.net/send/northwind-device';
   if (f === 'uri' || f === 'url') return PASS.publicUrl;
   const uuidPattern =
     (!s.pattern || s.pattern.startsWith('^[0-9a-fA-F]{8}-')) && (!s.maxLength || s.maxLength >= 36);

@@ -79,7 +79,7 @@ export interface ScanPreviewScreenProps {
   /** A handheld's Manager PIN: the dock offers the tray for a `needs_approval` hold. */
   approval?: DockApproval;
   /** The console card's Manager PIN and Ask a manager. */
-  desk?: ComponentProps<typeof ResultCard>['desk'];
+  desk?: ComponentProps<typeof VerdictCard>['desk'];
   /** The dock's Look up; the gallery opens its fixture lookup, a preview leaves it inert. */
   onLookup?: () => void;
   /** A Manager's PIN let this through: the sub names them. */
