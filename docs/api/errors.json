@@ -128,9 +128,36 @@
       ]
     },
     {
-      "code": "AI_KEY_RUN_UNSUPPORTED",
+      "code": "AI_IMAGE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_KEY_SCOPE_MISSING",
       "statuses": [
         403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_NO_PROPOSAL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_OP_REFUSED",
+      "statuses": [
+        409
       ],
       "modules": [
         "assistant"
@@ -167,6 +194,33 @@
       "code": "AI_RUN_ACTIVE",
       "statuses": [
         409
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "AI_RUN_FAILED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_RUN_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_SHARE_PAUSED",
+      "statuses": [
+        503
       ],
       "modules": [
         "platform"
@@ -336,6 +390,24 @@
     },
     {
       "code": "API_KEY_PLATFORM_SCOPE_KIND",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "API_KEY_RATE_ABOVE_PLAN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "API_KEY_RATE_PLATFORM",
       "statuses": [
         422
       ],
@@ -754,6 +826,15 @@
       ],
       "modules": [
         "auth"
+      ]
+    },
+    {
+      "code": "BREAK_GLASS_USER",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "users"
       ]
     },
     {
@@ -1604,9 +1685,9 @@
       ]
     },
     {
-      "code": "DNS_FAILED",
+      "code": "DNS_UNAVAILABLE",
       "statuses": [
-        502
+        503
       ],
       "modules": [
         "platform"
@@ -3600,6 +3681,7 @@
         403
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -3609,6 +3691,7 @@
         403
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -4433,6 +4516,15 @@
       ]
     },
     {
+      "code": "OVERAGE_CAP_REACHED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "PAIRING_INVALID",
       "statuses": [
         400
@@ -4706,6 +4798,7 @@
         403
       ],
       "modules": [
+        "nfc",
         "platform"
       ]
     },
@@ -4950,6 +5043,15 @@
       "code": "REACH_CONFIRM_REQUIRED",
       "statuses": [
         500
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "REACH_FORBIDDEN",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
@@ -8225,6 +8327,7 @@
         503
       ],
       "modules": [
+        "assistant",
         "passes",
         "templates"
       ]

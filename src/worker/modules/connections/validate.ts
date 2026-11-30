@@ -67,7 +67,7 @@ export function assertModeSupported(def: AnyConnector, mode: Mode): void {
 /** Rejects URLs that break the SSRF rules (static checks plus DNS) before they are stored. */
 export async function assertSafeUrls(sctx: ServiceContext, urls: string[]): Promise<void> {
   const platformHosts = platformHostsOf(sctx.env);
-  const resolver = resolverOf(getDeps());
+  const resolver = resolverOf(getDeps(), sctx);
   for (const raw of urls) {
     try {
       const url = assertSafeUrl(raw, platformHosts);

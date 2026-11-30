@@ -25,7 +25,7 @@ beforeEach(async () => {
 const MIN = 60_000;
 
 /** A fresh org with an admin and one endpoint on pass.issued, so tests never see each other's events. */
-async function scene(url = 'https://hooks.example.com/r/abcd') {
+async function scene(url = 'https://hooks.example.com/r/s3cr3t-zz') {
   const orgId = await api.otherOrg();
   const admin = await api.member(['org_admin'], { orgId });
   const made = (await api.call('POST', BASE, { orgId, url, eventTypes: ['pass.issued'] }, admin))
@@ -184,7 +184,7 @@ describe('replay of one delivery', () => {
       eventId,
       count: 1,
     });
-    expect(audit?.detail).not.toContain('abcd');
+    expect(audit?.detail).not.toContain('s3cr3t-zz');
   });
 
   it('refuses a delivery that is still pending, and a reader', async () => {

@@ -43,7 +43,7 @@ const name = (path: string) =>
     ?.replace(/\.(ts|sh)$/, '') ?? path;
 
 /** Refusals that say the example's entity does not exist in this organization, not that the snippet is wrong. */
-const ABSENT = new Set(['DNS_FAILED', 'VISITOR_HOST_UNKNOWN']);
+const ABSENT = new Set(['DNS_FAILED', 'DNS_UNAVAILABLE', 'VISITOR_HOST_UNKNOWN']);
 
 /** A snippet ran if the API answered it: the key was accepted, the route exists, the body was valid. */
 const reached = (c: Call) =>
@@ -68,6 +68,13 @@ const DARK_PROVIDER = new Set([
   'wallet-health.postOrgsByOrgIdWalletHealthByProviderRecheck',
 ]);
 
+/** The sandbox key never holds `assistant:run` and owns no run: a start is refused and a follow-up finds nothing, by design. */
+const ASSISTANT_KEY_REFUSALS = new Set([
+  'AI_KEY_SCOPE_MISSING',
+  'AI_RUN_NOT_FOUND',
+  'AI_THREAD_NOT_FOUND',
+]);
+
 /** One line per call the API refused. */
 function failures(id: string, calls: Call[]): string[] {
   if (calls.length === 0) return [`${id}: made no request`];
@@ -76,6 +83,7 @@ function failures(id: string, calls: Call[]): string[] {
       (c) =>
         !reached(c) &&
         !(LIVE_ONLY.get(id) === c.code) &&
+        !(id.startsWith('assistant.') && ASSISTANT_KEY_REFUSALS.has(c.code ?? '')) &&
         !(DARK_PROVIDER.has(id) && c.code === 'WALLET_PROVIDER_DISABLED'),
     )
     .map((c) => `${id}: ${c.method} ${c.path} ${c.status} ${c.code} ${c.detail ?? ''}`);

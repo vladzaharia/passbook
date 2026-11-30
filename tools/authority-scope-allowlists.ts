@@ -31,13 +31,14 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
   },
   'src/worker/modules/auth/repo-sessions.ts': {
     reason:
-      "sign-in creates the session (no principal exists yet); idle slide is on the allowlist; sign-out revokes the caller's own session; the Polaris ID sync ends sessions whose role the owner took away, and moves that person's access revision so the keys they made as an admin end (a system job, no principal)",
+      "sign-in creates the session (no principal exists yet); idle slide is on the allowlist; sign-out revokes the caller's own session; the Polaris ID sync ends sessions whose role the owner took away, and moves that person's access revision so the keys they made as an admin end (a system job, no principal); turning break-glass off or rotating its token ends the break-glass sessions (amr = 'breakglass' only, a system check with no principal)",
     writes: [
       'sessions:52e6852de8c6',
       'sessions:b0a06a56c10d',
       'sessions:2c6fe2b1d5d5',
       'sessions:d0c2564ed9b5',
       'sessions:d1f3be895ab6',
+      'sessions:f8c38e610d22',
       'users:8266aca028f4',
     ],
   },
@@ -326,6 +327,8 @@ export const DYNAMIC_WRITE_ALLOWLIST: Record<string, string> = {
     'the org purge (platform job, no principal) deletes the tables of PURGE_STEPS; every delete repeats the closed, in-purge and no-hold test, and a schema test proves each table is a step, a cascade of one, kept or not tenant data',
   'src/worker/modules/passes/repo-credential-transfer.ts':
     'deviceRows builds a writePart: buildPart lints the expanded target at runtime (one target, no guarded table, tenant and pass ties)',
+  'src/worker/platform/repo-capability-token.ts':
+    'the target is one of the four seal tables in the constant SEALS, keyed by purpose; sealPart builds writeParts that buildPart lints at runtime, and sealStatement writes the seal of the owner row it selects, under that row’s org',
 };
 
 /**

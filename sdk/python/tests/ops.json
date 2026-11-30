@@ -324,6 +324,190 @@
   }
  },
  {
+  "id": "assistant.postAssistantImages",
+  "call": "assistant_runs.upload_image",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/assistant/images",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "data": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "width": 0,
+   "height": 0,
+   "size": 0
+  }
+ },
+ {
+  "id": "assistant.postAssistantRuns",
+  "call": "assistant_runs.start",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/assistant/runs",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "target": {
+    "kind": "new"
+   },
+   "message": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "operationId": "x"
+  }
+ },
+ {
+  "id": "assistant.getAssistantRunsById",
+  "call": "assistant_runs.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/assistant/runs/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "threadId": "x",
+   "kind": "create",
+   "status": "queued",
+   "operationId": "x",
+   "phase": "reading",
+   "phaseDetail": "x",
+   "interim": "x",
+   "credits": {
+    "reserved": 0,
+    "charged": 0
+   },
+   "proposal": {
+    "templateId": "x",
+    "baseVersion": "x",
+    "ops": [
+     {}
+    ]
+   },
+   "links": [
+    "x"
+   ],
+   "resultTemplateId": "x",
+   "result": {
+    "templateId": "x",
+    "testReleaseId": "x",
+    "testPassId": "x"
+   },
+   "preview": {},
+   "summary": [
+    {
+     "label": "x",
+     "value": "x"
+    }
+   ],
+   "startedAt": 0,
+   "endedAt": 0
+  }
+ },
+ {
+  "id": "assistant.postAssistantRunsByIdApply",
+  "call": "assistant_runs.apply",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/assistant/runs/{id}/apply",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "templateId": "x",
+   "version": "x"
+  }
+ },
+ {
+  "id": "assistant.postAssistantRunsByIdCancel",
+  "call": "assistant_runs.cancel",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/assistant/runs/{id}/cancel",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "threadId": "x",
+   "kind": "create",
+   "status": "queued",
+   "operationId": "x",
+   "phase": "reading",
+   "phaseDetail": "x",
+   "interim": "x",
+   "credits": {
+    "reserved": 0,
+    "charged": 0
+   },
+   "proposal": {
+    "templateId": "x",
+    "baseVersion": "x",
+    "ops": [
+     {}
+    ]
+   },
+   "links": [
+    "x"
+   ],
+   "resultTemplateId": "x",
+   "result": {
+    "templateId": "x",
+    "testReleaseId": "x",
+    "testPassId": "x"
+   },
+   "preview": {},
+   "summary": [
+    {
+     "label": "x",
+     "value": "x"
+    }
+   ],
+   "startedAt": 0,
+   "endedAt": 0
+  }
+ },
+ {
   "id": "assistant.getAssistantStatus",
   "call": "assistant.retrieve_status",
   "published": true,
@@ -344,7 +528,75 @@
     "resetsAt": 0,
     "timeZone": "x"
    },
-   "paused": false
+   "nextPlan": {
+    "id": "x",
+    "name": "x"
+   },
+   "paused": false,
+   "banner": "budget_low"
+  }
+ },
+ {
+  "id": "assistant.getAssistantThreadsById",
+  "call": "assistant_threads.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/assistant/threads/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "title": "x",
+   "targetKind": "new",
+   "targetId": "x",
+   "resultTemplateId": "x",
+   "createdAt": 0,
+   "lastActivityAt": 0,
+   "runs": [
+    {
+     "id": "x",
+     "status": "queued"
+    }
+   ],
+   "messages": [
+    {
+     "runId": "x",
+     "role": "user",
+     "text": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "assistant.deleteAssistantThreadsById",
+  "call": "assistant_threads.delete",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/assistant/threads/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
   }
  },
  {
@@ -6005,7 +6257,8 @@
      "level": "x"
     }
    ],
-   "footer": "full"
+   "footer": "full",
+   "rateTier": "t60"
   }
  },
  {
@@ -9785,62 +10038,6 @@
   }
  },
  {
-  "id": "polaris-groups.postPlatformIdpGroupsByKeyMembers",
-  "call": "platform.groups.members.create",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/idp/groups/{key}/members",
-  "pathParams": [
-   {
-    "name": "key",
-    "py": "key",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "body": {
-   "userId": "x"
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "subject": "x",
-   "userId": "x",
-   "source": "manual",
-   "createdAt": 0
-  }
- },
- {
-  "id": "polaris-groups.deletePlatformIdpGroupsByKeyMembersById",
-  "call": "platform.groups.members.delete",
-  "published": false,
-  "http": "DELETE",
-  "path": "/api/v1/platform/idp/groups/{key}/members/{id}",
-  "pathParams": [
-   {
-    "name": "key",
-    "py": "key",
-    "integer": false
-   },
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "ok": true
-  }
- },
- {
   "id": "polaris-groups.getPlatformIdpGroupsByKeyRules",
   "call": "platform.groups.rules.list",
   "published": false,
@@ -9870,63 +10067,6 @@
     }
    ],
    "nextCursor": null
-  }
- },
- {
-  "id": "polaris-groups.postPlatformIdpGroupsByKeyRules",
-  "call": "platform.groups.rules.create",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/idp/groups/{key}/rules",
-  "pathParams": [
-   {
-    "name": "key",
-    "py": "key",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "body": {
-   "orgId": "x"
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "orgId": "x",
-   "orgRoles": [
-    "org_admin"
-   ],
-   "createdAt": 0
-  }
- },
- {
-  "id": "polaris-groups.deletePlatformIdpGroupsByKeyRulesById",
-  "call": "platform.groups.rules.delete",
-  "published": false,
-  "http": "DELETE",
-  "path": "/api/v1/platform/idp/groups/{key}/rules/{id}",
-  "pathParams": [
-   {
-    "name": "key",
-    "py": "key",
-    "integer": false
-   },
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "ok": true
   }
  },
  {
@@ -10189,99 +10329,6 @@
     }
    ],
    "nextCursor": null
-  }
- },
- {
-  "id": "platform-invitations.postPlatformInvitations",
-  "call": "platform.invitations.create",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/invitations",
-  "pathParams": [],
-  "query": [],
-  "body": {
-   "email": "x"
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "email": "x",
-   "groups": [
-    "x"
-   ],
-   "developer": false,
-   "state": "pending",
-   "createdAt": 0,
-   "expiresAt": 0,
-   "acceptedAt": 0,
-   "revokedAt": 0,
-   "createdBy": {
-    "kind": "user",
-    "id": "x",
-    "name": "x"
-   }
-  }
- },
- {
-  "id": "platform-invitations.deletePlatformInvitationsById",
-  "call": "platform.invitations.revoke",
-  "published": false,
-  "http": "DELETE",
-  "path": "/api/v1/platform/invitations/{id}",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "ok": true
-  }
- },
- {
-  "id": "platform-invitations.postPlatformInvitationsByIdResend",
-  "call": "platform.invitations.resend",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/invitations/{id}/resend",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "email": "x",
-   "groups": [
-    "x"
-   ],
-   "developer": false,
-   "state": "pending",
-   "createdAt": 0,
-   "expiresAt": 0,
-   "acceptedAt": 0,
-   "revokedAt": 0,
-   "createdBy": {
-    "kind": "user",
-    "id": "x",
-    "name": "x"
-   }
   }
  },
  {

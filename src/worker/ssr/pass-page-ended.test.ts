@@ -44,7 +44,8 @@ describe('the ended card on /p', () => {
     const html = page({ voided: true, support });
     expect(html).toContain('Pass voided');
     expect(text(html)).toContain('Ask Northwind for a new pass.');
-    expect(html).not.toContain('Contact Northwind');
+    expect(text(html)).toContain('Contact Northwind');
+    expect(html).toContain('href="mailto:desk@northwind.test"');
     expect(html).toMatch(/<form (?=[^>]*method="post")(?=[^>]*action="\/p\/t\/sign-in")/);
   });
 
@@ -71,6 +72,18 @@ describe('the ended card on /p', () => {
     expect(html).toContain('max-w-[16rem]');
     expect(html).not.toContain('max-w-[22rem]');
     expect(html).toMatch(/<details class="wl-ended-details"><summary>[\s\S]*?Details<\/summary>/);
+  });
+
+  it('a url-only contact links the url; no contact, no link; the platform fallback is not a contact', () => {
+    const url = page({
+      voided: true,
+      support: { email: null, url: 'https://northwind.test/help' },
+    });
+    expect(url).toContain('href="https://northwind.test/help"');
+    expect(text(url)).toContain('Contact Northwind');
+    for (const support of [undefined, { email: 'help@passbook.test', url: null, platform: true }]) {
+      expect(text(page({ voided: true, support }))).not.toContain('Contact Northwind');
+    }
   });
 
   it('no contact and no email: asks the org for a new pass, with no form', () => {

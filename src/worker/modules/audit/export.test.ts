@@ -237,3 +237,29 @@ describe('audit csv cap', () => {
     expect(out.csv).not.toContain('# truncated');
   });
 });
+
+describe('auditCsv formula guard', () => {
+  it('prefixes a quote when spaces or a line break come before =, +, - or @', async () => {
+    const entry = (label: string) =>
+      ({
+        at: 0,
+        action: 'x.y',
+        actorType: 'user',
+        actorLabel: label,
+        targetLabel: null,
+        targetType: null,
+        orgId: null,
+      }) as never;
+    const items = [' =1', '\n=cmd', '  @x', '+1', '=1'].map(entry);
+    const { csv } = await auditCsv(
+      async () => ({ items, nextCursor: null }),
+      async () => {},
+    );
+    const rows = csv.split('\r\n').slice(1);
+    expect(rows[0]).toContain(",' =1,");
+    expect(csv).toContain(`,"'\n=cmd",`);
+    expect(csv).toContain(",'  @x,");
+    expect(csv).toContain(",'+1,");
+    expect(csv).toContain(",'=1,");
+  });
+});

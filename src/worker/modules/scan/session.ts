@@ -16,6 +16,7 @@ import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { undoWindowMinutes } from './outcome.ts';
+import { readStaffEnded } from './repo-device-staff.ts';
 import { scanAuthorizedStmt, scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import {
   orgBrandingStmt,
@@ -104,6 +105,8 @@ async function sessionFor(
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const resetRequired = actor.staff?.pinResetRequired === true;
+  const staffEnded =
+    !actor.staff && actor.scanner ? await readStaffEnded(ctx.env.DB, actor.scanner.id) : null;
   // The cache write is under the strict fence: a paused or staffless actor reads but never fills.
   const counts =
     scopedTemplates === null
@@ -237,6 +240,7 @@ async function sessionFor(
           ...(resetRequired ? { pinResetRequired: true as const } : {}),
         }
       : null,
+    ...(staffEnded ? { staffEnded } : {}),
     staffList: listStaff ? staffRows : null,
     ...(staffTruncated ? { staffTruncated: true } : {}),
     approvals: read.approvals,

@@ -1,6 +1,7 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { createToolRunner, type FinishInput, type ToolUse } from '../tools/index.ts';
+import { holdUnconfirmed } from '../tools/link-gate.ts';
 import { assistantSeq, replySeq } from './messages.ts';
 import { recordPhase } from './phase.ts';
 import { principalLive, scopeOf } from './principal.ts';
@@ -29,6 +30,24 @@ export function endOfFinish(kind: 'create' | 'modify', finish: FinishInput): End
 }
 
 /**
+ * The end `finish` asks for, after the link gate: a draft that adds links the member did not write ends
+ * the run as a question (they are kept on the draft) and nothing is applied or proposed.
+ */
+export async function gatedEnd(
+  ctx: ServiceContext,
+  scope: Parameters<typeof holdUnconfirmed>[1],
+  kind: 'create' | 'modify',
+  finish: FinishInput,
+): Promise<End> {
+  if (
+    (finish.outcome === 'created' || finish.outcome === 'proposal') &&
+    (await holdUnconfirmed(ctx, scope)).length > 0
+  )
+    return { outcome: 'question', stopReason: 'link_unconfirmed' };
+  return endOfFinish(kind, finish);
+}
+
+/**
  * Executes one turn's tool uses in order (architecture 2a `tools-n`, retries 2). Results are stored in
  * `ai_run_messages` at the turn's reply slot, not returned, so a retried step finds them and runs
  * nothing twice. `finish` ends the run; uses after it are not run.
@@ -52,11 +71,11 @@ export async function runTools(
     b.type === 'tool_use' ? [{ id: b.id, name: b.name, input: b.input }] : [],
   );
 
-  const stored = rows.find((m) => m.seq === replySeq(turn));
-  if (stored) return afterReply(run.kind, uses, JSON.parse(stored.content));
-
   const scope = scopeOf(ctx, p.orgId, p.runId, run);
   if (!scope) return end({ outcome: 'failed', stopReason: 'principal' });
+  const stored = rows.find((m) => m.seq === replySeq(turn));
+  if (stored) return afterReply(ctx, scope, run.kind, uses, JSON.parse(stored.content));
+
   const runner = (deps.createTools ?? createToolRunner)(ctx, scope);
   const results: Array<{
     type: 'tool_result';
@@ -100,16 +119,20 @@ export async function runTools(
     role: 'tool',
     content: JSON.stringify(results),
   });
-  return finish ? end(endOfFinish(run.kind, finish)) : { next: 'turn' };
+  return finish ? end(await gatedEnd(ctx, scope, run.kind, finish)) : { next: 'turn' };
 }
 
 /** A retried step: the stored results say whether `finish` already ended the run. */
-function afterReply(
+async function afterReply(
+  ctx: ServiceContext,
+  scope: Parameters<typeof holdUnconfirmed>[1],
   kind: 'create' | 'modify',
   uses: ToolUse[],
   results: Array<{ tool_use_id: string; content: string; is_error: boolean }>,
-): ToolsResult {
+): Promise<ToolsResult> {
   const done = uses.find((u) => u.name === 'finish');
   const result = done && results.find((r) => r.tool_use_id === done.id && !r.is_error);
-  return done && result ? end(endOfFinish(kind, done.input as FinishInput)) : { next: 'turn' };
+  return done && result
+    ? end(await gatedEnd(ctx, scope, kind, done.input as FinishInput))
+    : { next: 'turn' };
 }

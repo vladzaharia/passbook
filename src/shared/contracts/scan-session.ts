@@ -80,6 +80,8 @@ export const ScanSessionSchema = z.object({
   templates: z.array(SessionTemplateSchema),
   formats: z.array(CodeFormatSchema),
   staff: SignedInStaffSchema.nullable(),
+  /** Set while nobody is signed in after a remote sign-out: the first name of who ended it, and when. */
+  staffEnded: z.object({ by: z.string(), at: TimestampSchema }).nullable().optional(),
   /** Only when staff sign-in is on. */
   staffList: z.array(SessionStaffSchema).nullable(),
   /** The roster was cut: search it with `GET /scan/staff?q=`. */
@@ -90,6 +92,13 @@ export const ScanSessionSchema = z.object({
   counts: ScanCountsSchema,
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
+
+/** `POST /scan/devices/{id}/sign-out` and `POST /scanners/{id}/sign-out`: the binding ended, and the help claims it held reopened. */
+export const ScanDeviceSignOutSchema = z.object({
+  scannerId: IdSchema,
+  endedAt: TimestampSchema,
+  claimsReopened: z.number().int().nonnegative(),
+});
 
 export const ScanPairRequestSchema = z.object({ code: z.string().min(10).max(16) });
 export const ScanPairPreviewSchema = z.object({

@@ -1139,6 +1139,10 @@
         "role": "door",
         "pinResetRequired": true
       },
+      "staffEnded": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
+      },
       "staffList": [
         {
           "id": "0193a1b2-7c00-7000-8000-ae4fecd916d9",
@@ -1450,6 +1454,10 @@
         "name": "Sam Rivera",
         "role": "door",
         "pinResetRequired": true
+      },
+      "staffEnded": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
       },
       "staffList": [
         {
@@ -1784,6 +1792,10 @@
         "role": "door",
         "pinResetRequired": true
       },
+      "staffEnded": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
+      },
       "staffList": [
         {
           "id": "0193a1b2-7c00-7000-8000-a7fd7ced21dd",
@@ -2095,6 +2107,10 @@
         "name": "Sam Rivera",
         "role": "door",
         "pinResetRequired": true
+      },
+      "staffEnded": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
       },
       "staffList": [
         {
@@ -2409,6 +2425,10 @@
           "name": "Sam Rivera",
           "role": "door",
           "pinResetRequired": true
+        },
+        "staffEnded": {
+          "by": "Sam Rivera",
+          "at": 1795570500000
         },
         "staffList": [
           {
@@ -3508,6 +3528,10 @@
         "name": "Sam Rivera",
         "role": "door",
         "pinResetRequired": true
+      },
+      "staffEnded": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
       },
       "staffList": [
         {
@@ -5251,6 +5275,10 @@
         "role": "door",
         "pinResetRequired": true
       },
+      "staffEnded": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
+      },
       "staffList": [
         {
           "id": "0193a1b2-7c00-7000-8000-3f0331a5b090",
@@ -5286,6 +5314,41 @@
         "asOf": 1795570500000,
         "configRev": 7
       }
+    }
+  },
+  "scan.postScanDevicesByIdSignOut": {
+    "request": {
+      "pin": "755829"
+    },
+    "response": {
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "endedAt": 1795570500000,
+      "claimsReopened": 34
+    }
+  },
+  "scan.getScanPush": {
+    "response": {
+      "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+      "subscribed": false
+    }
+  },
+  "scan.putScanPush": {
+    "request": {
+      "endpoint": "https://push.example.net/send/northwind-device",
+      "keys": {
+        "p256dh": "northwind",
+        "auth": "northwind"
+      }
+    },
+    "response": {
+      "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+      "subscribed": false
+    }
+  },
+  "scan.deleteScanPush": {
+    "response": {
+      "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+      "subscribed": false
     }
   }
 }

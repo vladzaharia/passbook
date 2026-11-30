@@ -154,3 +154,16 @@ export const listRecentSessions = (db: Db, userId: string, limit = 20) =>
      ORDER BY s.created_at DESC LIMIT ?`,
     [userId, limit],
   );
+
+/** Ends break-glass session rows (created before `before`, or all), so SQL-side liveness checks and Workbench tokens end with them. */
+export async function revokeBreakglassSessions(
+  db: D1Database,
+  now: number,
+  before = Number.MAX_SAFE_INTEGER,
+): Promise<void> {
+  await run(
+    db,
+    "UPDATE sessions SET revoked_at = ? WHERE amr = 'breakglass' AND revoked_at IS NULL AND created_at < ?",
+    [now, before],
+  );
+}

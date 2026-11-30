@@ -1,6 +1,10 @@
 import { InMemoryTemplateRegistry } from '../../src/passkit/template/in-memory-registry.ts';
 import type { ResolvedTemplate } from '../../src/passkit/template/registry.ts';
 import type { PassJson, TemplateManifest } from '../../src/passkit/types.ts';
+import {
+  breakglassFingerprint,
+  startBreakglassEpoch,
+} from '../../src/worker/modules/auth/breakglass-live.ts';
 import { ensurePlatformIdentity } from '../../src/worker/modules/identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../../src/worker/modules/identities/resolver.ts';
 import { hashPin } from '../../src/worker/modules/scan/staff-pin.ts';
@@ -399,6 +403,13 @@ export async function makeSession(
   const csrf = f.ids.token();
   const now = f.clock.now();
   const roles = options.roles ?? ['user'];
+  if (options.amr === 'breakglass') {
+    // A break-glass session lives only while break-glass is on and the session is of the current token's epoch.
+    const env = f.env as { BREAKGLASS_TOKEN_SHA256?: string };
+    if (!env.BREAKGLASS_TOKEN_SHA256) env.BREAKGLASS_TOKEN_SHA256 = 'a'.repeat(64);
+    const fp = await breakglassFingerprint(f.env);
+    if (fp) await startBreakglassEpoch(f.env, fp, 0);
+  }
   await run(
     f.env.DB,
     `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at, idle_expires_at, expires_at)
@@ -461,7 +472,7 @@ export async function makeApiKey(
     expiresAt?: number;
     retireAt?: number;
     ipAllow?: string[];
-    rateTier?: 'standard' | 'high' | 'bulk';
+    rateTier?: 't60' | 't120' | 't600' | 't3000' | 't6000' | 't12000';
     /** Limits the key to these templates and pass styles (`api_key_resources`); either list makes it limited. */
     templateIds?: string[];
     passStyles?: string[];

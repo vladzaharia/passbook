@@ -223,7 +223,7 @@ export function createLinkGrant(
       authority.userId,
     ],
   );
-  g.include(sealPart('join', l.id, l.mac, l.seal));
+  g.include(...sealPart('join', l.id, l.mac, l.seal));
   audit(g, ctx, o);
   return g;
 }
@@ -304,6 +304,6 @@ export function rotateLinkGrant(
     where: { id: link.id },
     require: 'one',
   });
-  g.include(sealPart('join', link.id, token.mac, token.seal));
+  g.include(...sealPart('join', link.id, token.mac, token.seal));
   return g;
 }

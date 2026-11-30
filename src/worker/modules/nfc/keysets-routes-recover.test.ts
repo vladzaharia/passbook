@@ -119,4 +119,30 @@ describe('revoke, re-enrol and import routes', () => {
     });
     expect([r.status, (await json(r)).code]).toEqual([404, 'KEYSET_NOT_FOUND']);
   });
+
+  it('revoke, re-enrol and disable ask for a recent sign-in', async () => {
+    const old = await f.org(f.kit.clock.now() - 3 * 3600_000);
+    const a = await keyset(old);
+    const b = await keyset(old);
+    const calls: [string, string, object?][] = [
+      ['POST', `/keysets/${a.id}/keys/1/revoke`],
+      ['POST', `/keysets/${b.id}/reenrol`, { toKeysetId: a.id }],
+      ['POST', `/keysets/${b.id}/disable`],
+    ];
+    for (const [method, path, body] of calls) {
+      const r = await f.call(old.admin.headers, method, path, body);
+      expect(r.status).toBe(403);
+      expect(await json(r)).toMatchObject({ code: 'STEP_UP_REQUIRED' });
+    }
+    const fresh = await f.org();
+    const c = await keyset(fresh);
+    const d = await keyset(fresh);
+    await f.call(fresh.admin.headers, 'POST', `/keysets/${c.id}/rotate`, { generate: true });
+    expect(
+      (await f.call(fresh.admin.headers, 'POST', `/keysets/${c.id}/keys/1/revoke`)).status,
+    ).toBe(200);
+    expect((await f.call(fresh.admin.headers, 'POST', `/keysets/${d.id}/disable`)).status).toBe(
+      200,
+    );
+  });
 });

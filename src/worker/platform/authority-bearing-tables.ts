@@ -61,11 +61,15 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'usage_periods',
   'usage_day_bounds',
   'usage_daily',
+  // Gauge (0264).
+  'usage_gauge_daily',
+  'usage_gauge_state',
   // Org lifecycle (0136): a closed org's admins request exports, so no member grant exists to write it.
   'org_exports',
   'scan_group_members',
   'scan_offline_reads',
   'scan_help_requests',
+  'scan_push_subscriptions',
   'scan_offline_state',
   'scan_session_changes',
   'pass_bulk_runs',
@@ -78,6 +82,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'usage_daily',
   'usage_day_bounds',
   'usage_periods',
+  'usage_gauge_daily',
+  'usage_gauge_state',
   // Kiosk agreements (0306): per org and mode, written by their own module.
   'scan_agreements',
   'scan_agreement_versions',
@@ -87,6 +93,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'ai_runs',
   'ai_run_turns',
   'ai_run_messages',
+  'ai_images',
 ]);
 export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'broadcasts',
@@ -118,6 +125,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'request_log',
   'scan_offline_reads',
   'scan_help_requests',
+  'scan_push_subscriptions',
   'scan_session_changes',
   'pass_bulk_runs',
   'pass_bulk_locks',

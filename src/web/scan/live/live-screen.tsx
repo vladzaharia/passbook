@@ -6,9 +6,9 @@ import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import { Button } from '../../ui/button.tsx';
-import { CustomerStage } from '../customer-stage.tsx';
-import type { StageTone } from '../customer-tone.ts';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
+import type { ScreenTone } from '../result/screen-look.ts';
+import { VerdictScreen } from '../result/verdict-card-screen.tsx';
 import './live-screen.css';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import {
@@ -23,7 +23,7 @@ import { MonitorBoard } from './monitor-board.tsx';
 import { useLeaving } from './use-leaving.ts';
 import { useLiveFeed } from './use-live-feed.ts';
 
-function stageTone(row: ScanLiveRow | undefined): StageTone {
+function stageTone(row: ScanLiveRow | undefined): ScreenTone {
   if (!row) return 'ready';
   switch (row.kind) {
     case 'ok':
@@ -66,6 +66,8 @@ export function LiveScreen({
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
   const customer = isCustomerRole(session.scanner?.deviceRole);
   const beat = useMonitorBeat(rows);
+  const wasUp = useRef(false);
+  if (connected) wasUp.current = true;
 
   const branding = session.branding ?? null;
   const logoUrl = scanBrandLogoUrl(branding, session);
@@ -115,17 +117,22 @@ export function LiveScreen({
 
   if (customer)
     return (
-      <CustomerStage
-        tone={shown && !held.leaving ? 'review' : stageTone(latest)}
+      <VerdictScreen
+        tone={
+          !connected && wasUp.current
+            ? 'offline'
+            : shown && !held.leaving
+              ? 'review'
+              : stageTone(latest)
+        }
         replay={replay}
         brandName={orgName || 'PassBook'}
         logoUrl={logoUrl}
         title={view ? view.band.headline : latest ? latest.label : (welcome ?? undefined)}
-        amount={shown ? reviewAmount(shown) : undefined}
+        draft={shown ? reviewAmount(shown) : undefined}
         leaving={held.leaving}
         eyebrow={view?.greet ?? undefined}
-        hint={view?.band.sub ?? undefined}
-        notice={connected ? null : CUSTOMER_COPY.reconnecting}
+        note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
         style={scanBrandStyle(branding)}
       />
     );

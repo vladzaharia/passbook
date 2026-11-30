@@ -42,12 +42,19 @@ export const SEALS = {
   },
 } as const;
 
-const upsertSql = (purpose: TokenPurpose, replace: boolean, org: string, tail: string) => {
+const COLUMNS = 'org_id, kek_version, iv, wrapped_dek, ciphertext';
+const SET = `kek_version = excluded.kek_version, iv = excluded.iv,
+       wrapped_dek = excluded.wrapped_dek, ciphertext = excluded.ciphertext`;
+const sourceSql = (purpose: TokenPurpose, org: string, tail: string) => {
   const s = SEALS[purpose];
-  return `INSERT OR ${replace ? 'REPLACE' : 'IGNORE'} INTO ${s.table}
-       (${s.column}, org_id, kek_version, iv, wrapped_dek, ciphertext)
+  return `INSERT INTO ${s.table} (${s.column}, ${COLUMNS})
      SELECT t.id, ${org}, ?, ?, ?, ? FROM ${s.owner} t
      WHERE t.id = ? AND t.${s.tokenColumn} = ? ${tail}`;
+};
+const upsertSql = (purpose: TokenPurpose, org: string, tail: string, own: string) => {
+  const s = SEALS[purpose];
+  return `${sourceSql(purpose, org, tail)}
+     ON CONFLICT(${s.column}) DO UPDATE SET ${SET} WHERE ${s.table}.org_id = ${own}`;
 };
 const sealParams = (id: string, mac: string, s: SealRow) => [
   s.kekVersion,
@@ -57,35 +64,55 @@ const sealParams = (id: string, mac: string, s: SealRow) => [
   id,
   mac,
 ];
+const sealValues = (s: SealRow) => [s.kekVersion, s.iv, s.wrappedDek, s.ciphertext];
 
 /**
  * The sealed copy, written inside the grant's batch after the row carries `mac`: it lands only for that
  * row state, so a refused or lost token write never leaves a copy of a token the row does not hold.
- * `replace: false` keeps a copy already there (the backfill never overwrites a rotation's).
+ * Re-sealing replaces the tenant's own copy. The second part fails the batch on a key held outside the
+ * tenant (a plain insert on a taken key), so the token write never commits without its copy.
+ * Include both: `g.include(...sealPart(...))`.
  */
 export function sealPart(
   purpose: TokenPurpose,
   id: string,
   mac: string,
   seal: SealRow,
-  options: { replace?: boolean; holder?: boolean } = {},
-): GrantPart {
-  const replace = options.replace ?? true;
+  options: { holder?: boolean } = {},
+): [GrantPart, GrantPart] {
+  const s = SEALS[purpose];
   // A holder grant is pinned to its pass: the row is named by {pass}, never by a value of the caller.
   if (options.holder) {
-    const s = SEALS[purpose];
-    return writePart(
-      `INSERT OR ${replace ? 'REPLACE' : 'IGNORE'} INTO ${s.table}
-         (${s.column}, org_id, kek_version, iv, wrapped_dek, ciphertext)
+    const insert = (tail: string) => `INSERT INTO ${s.table} (${s.column}, ${COLUMNS})
        SELECT {pass}, {org}, ?, ?, ?, ?
-       WHERE EXISTS (SELECT 1 FROM ${s.owner} t WHERE t.id = {pass} AND t.${s.tokenColumn} = ?) AND {grant}`,
-      [seal.kekVersion, seal.iv, seal.wrappedDek, seal.ciphertext, mac],
-    );
+       WHERE EXISTS (SELECT 1 FROM ${s.owner} t WHERE t.id = {pass} AND t.${s.tokenColumn} = ?) AND {grant}${tail}`;
+    const params = [...sealValues(seal), mac];
+    return [
+      writePart(
+        insert(` ON CONFLICT(${s.column}) DO UPDATE SET ${SET}
+         WHERE ${s.table}.${s.column} = {pass} AND ${s.table}.org_id = {org} AND {grant}`),
+        params,
+      ),
+      writePart(
+        insert(
+          ` AND NOT EXISTS (SELECT 1 FROM ${s.table} x WHERE x.${s.column} = {pass} AND x.org_id = {org})`,
+        ),
+        params,
+      ),
+    ];
   }
-  return writePart(
-    upsertSql(purpose, replace, '{org}', 'AND t.org_id = {org} AND t.mode = {mode} AND {grant}'),
-    sealParams(id, mac, seal),
-  );
+  const tie = 'AND t.org_id = {org} AND t.mode = {mode} AND {grant}';
+  return [
+    writePart(upsertSql(purpose, '{org}', tie, '{org}'), sealParams(id, mac, seal)),
+    writePart(
+      sourceSql(
+        purpose,
+        '{org}',
+        `${tie} AND NOT EXISTS (SELECT 1 FROM ${s.table} x WHERE x.${s.column} = t.id AND x.org_id = {org})`,
+      ),
+      sealParams(id, mac, seal),
+    ),
+  ];
 }
 
 /** The same write for a caller without a grant; batch it right after the token write. */
@@ -96,7 +123,11 @@ export function sealStatement(
   mac: string,
   seal: SealRow,
 ): D1PreparedStatement {
-  return exactStmt(db, upsertSql(purpose, true, 't.org_id', ''), sealParams(id, mac, seal));
+  return exactStmt(
+    db,
+    upsertSql(purpose, 't.org_id', '', 'excluded.org_id'),
+    sealParams(id, mac, seal),
+  );
 }
 
 export interface SealRaw {

@@ -46,6 +46,32 @@ __all__ = [
     "AssistantRetrieveStatusResponse",
     "AssistantRetrieveStatusResponseCredits",
     "AssistantRetrieveStatusResult",
+    "AssistantRunsApplyResponse",
+    "AssistantRunsApplyResult",
+    "AssistantRunsCancelResponse",
+    "AssistantRunsCancelResponseCredits",
+    "AssistantRunsCancelResponseSummaryItem",
+    "AssistantRunsCancelResult",
+    "AssistantRunsRetrieveResponse",
+    "AssistantRunsRetrieveResponseCredits",
+    "AssistantRunsRetrieveResponseSummaryItem",
+    "AssistantRunsRetrieveResult",
+    "AssistantRunsStartBody",
+    "AssistantRunsStartParams",
+    "AssistantRunsStartParamsTarget1",
+    "AssistantRunsStartParamsTarget2",
+    "AssistantRunsStartResponse",
+    "AssistantRunsStartResult",
+    "AssistantRunsUploadImageBody",
+    "AssistantRunsUploadImageParams",
+    "AssistantRunsUploadImageResponse",
+    "AssistantRunsUploadImageResult",
+    "AssistantThreadsDeleteResponse",
+    "AssistantThreadsDeleteResult",
+    "AssistantThreadsRetrieveResponse",
+    "AssistantThreadsRetrieveResponseMessagesItem",
+    "AssistantThreadsRetrieveResponseRunsItem",
+    "AssistantThreadsRetrieveResult",
     "AuditEntriesListItem",
     "AuditEntriesListResponse",
     "AuditEntriesListResponseItemsItem",
@@ -1260,6 +1286,9 @@ __all__ = [
     "PlatformAppleIdentityMovesStartResponseStartedBy",
     "PlatformAppleIdentityMovesStartResponseStepsItem",
     "PlatformAppleIdentityMovesStartTimerResponse",
+    "PlatformAssistantBudgetRetrieveResponse",
+    "PlatformAssistantBudgetRetrieveResponseDailyItem",
+    "PlatformAssistantBudgetRetrieveResponseTopOrgsItem",
     "PlatformAuditEntriesListItem",
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
@@ -1294,24 +1323,18 @@ __all__ = [
     "PlatformGroupsListResponse",
     "PlatformGroupsListResponseItemsItem",
     "PlatformGroupsListResult",
-    "PlatformGroupsMembersCreateBody",
     "PlatformGroupsMembersCreateParams",
     "PlatformGroupsMembersCreateParams1",
     "PlatformGroupsMembersCreateParams2",
     "PlatformGroupsMembersCreateResponse",
-    "PlatformGroupsMembersCreateResult",
     "PlatformGroupsMembersDeleteResponse",
-    "PlatformGroupsMembersDeleteResult",
     "PlatformGroupsMembersListItem",
     "PlatformGroupsMembersListResponse",
     "PlatformGroupsMembersListResponseItemsItem",
     "PlatformGroupsMembersListResult",
-    "PlatformGroupsRulesCreateBody",
     "PlatformGroupsRulesCreateParams",
     "PlatformGroupsRulesCreateResponse",
-    "PlatformGroupsRulesCreateResult",
     "PlatformGroupsRulesDeleteResponse",
-    "PlatformGroupsRulesDeleteResult",
     "PlatformGroupsRulesListItem",
     "PlatformGroupsRulesListResponse",
     "PlatformGroupsRulesListResponseItemsItem",
@@ -1361,11 +1384,9 @@ __all__ = [
     "PlatformIdpSetupStartResponseOperationStartedBy",
     "PlatformIdpSetupStartResponseOperationStepsItem",
     "PlatformIdpSetupStartResult",
-    "PlatformInvitationsCreateBody",
     "PlatformInvitationsCreateParams",
     "PlatformInvitationsCreateResponse",
     "PlatformInvitationsCreateResponseCreatedBy",
-    "PlatformInvitationsCreateResult",
     "PlatformInvitationsListItem",
     "PlatformInvitationsListItemCreatedBy",
     "PlatformInvitationsListResponse",
@@ -1374,9 +1395,7 @@ __all__ = [
     "PlatformInvitationsListResult",
     "PlatformInvitationsResendResponse",
     "PlatformInvitationsResendResponseCreatedBy",
-    "PlatformInvitationsResendResult",
     "PlatformInvitationsRevokeResponse",
-    "PlatformInvitationsRevokeResult",
     "PlatformMetricsRetrieveDeveloperResponse",
     "PlatformMetricsRetrieveDeveloperResult",
     "PlatformMetricsRetrieveOverviewResponse",
@@ -1984,6 +2003,8 @@ __all__ = [
     "ScannersSetModeBody",
     "ScannersSetModeParams",
     "ScannersSetModeResult",
+    "ScannersSignOutParams",
+    "ScannersSignOutResponse",
     "ScannersUpdateBody",
     "ScannersUpdateParams",
     "ScannersUpdateParamsAccepts1",
@@ -2499,7 +2520,7 @@ class ApiKeyCurrent(_Model):
     orgId: str | None
     name: str
     prefix: str
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdAt: int
     lastUsedAt: int | None
@@ -2514,7 +2535,7 @@ class ApiKeyDetail(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2528,7 +2549,7 @@ class ApiKeyDetail(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2543,7 +2564,7 @@ class ApiKeyMinted(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2557,7 +2578,7 @@ class ApiKeyMinted(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2576,7 +2597,7 @@ class ApiKeyRotationKey1(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2590,7 +2611,7 @@ class ApiKeyRotationKey1(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2602,7 +2623,7 @@ class ApiKeyRotationKey2(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2616,7 +2637,7 @@ class ApiKeyRotationKey2(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2627,7 +2648,7 @@ class ApiKeyRotationPrevious(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2641,7 +2662,7 @@ class ApiKeyRotationPrevious(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2650,7 +2671,7 @@ class ApiKeysCreateParams(_Model):
     orgId: str | None
     name: str
     kind: _Literal["service", "personal", "platform"] | str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "brand:manage", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet"] | str] | None = None
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "brand:manage", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet"] | str] | None = None
     roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str] | None = None
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
@@ -2658,6 +2679,7 @@ class ApiKeysCreateParams(_Model):
     terminalIds: _List[str] | None = None
     mode: _Literal["live", "test"] | str | None = None
     expiresAt: int | None = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000"] | str | None = None
 
 class ApiKeysListItem(_Model):
     id: str
@@ -2665,7 +2687,7 @@ class ApiKeysListItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2679,7 +2701,7 @@ class ApiKeysListItem(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2695,7 +2717,7 @@ class ApiKeysListResponseItemsItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2709,7 +2731,7 @@ class ApiKeysListResponseItemsItem(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2730,15 +2752,126 @@ class ApiKeysRotateParams(_Model):
 
 class AssistantRetrieveStatusResponse(_Model):
     available: bool
-    reason: _Literal["no_key", "platform_off", "org_off", None] | str
+    reason: _Literal["no_key", "platform_off", "budget_paused", "org_off", None] | str
     credits: AssistantRetrieveStatusResponseCredits
+    nextPlan: _Dict[str, _Any] | None
     paused: bool
+    banner: _Literal["budget_low", "credits_out", None] | str
 
 class AssistantRetrieveStatusResponseCredits(_Model):
     used: int
     limit: int | None
     resetsAt: int
     timeZone: str
+
+class AssistantRunsApplyResponse(_Model):
+    templateId: str
+    version: str
+
+class AssistantRunsCancelResponse(_Model):
+    id: str
+    threadId: str
+    kind: _Literal["create", "modify"] | str
+    status: _Literal["queued", "running", "done", "proposal", "question", "cancelled", "capped", "refused", "upstream_error", "failed", "killed", "crashed"] | str
+    operationId: str | None
+    phase: _Literal["reading", "choosing", "drafting", "checking", "making", "ready", None] | str
+    phaseDetail: str | None
+    interim: str | None
+    credits: AssistantRunsCancelResponseCredits
+    proposal: _Dict[str, _Any] | None
+    links: _List[str]
+    resultTemplateId: str | None
+    result: _Dict[str, _Any] | None
+    preview: _Dict[str, _Any] | None
+    summary: _List[AssistantRunsCancelResponseSummaryItem] | None
+    startedAt: int
+    endedAt: int | None
+
+class AssistantRunsCancelResponseCredits(_Model):
+    reserved: int
+    charged: int
+
+class AssistantRunsCancelResponseSummaryItem(_Model):
+    label: str
+    value: str
+
+class AssistantRunsRetrieveResponse(_Model):
+    id: str
+    threadId: str
+    kind: _Literal["create", "modify"] | str
+    status: _Literal["queued", "running", "done", "proposal", "question", "cancelled", "capped", "refused", "upstream_error", "failed", "killed", "crashed"] | str
+    operationId: str | None
+    phase: _Literal["reading", "choosing", "drafting", "checking", "making", "ready", None] | str
+    phaseDetail: str | None
+    interim: str | None
+    credits: AssistantRunsRetrieveResponseCredits
+    proposal: _Dict[str, _Any] | None
+    links: _List[str]
+    resultTemplateId: str | None
+    result: _Dict[str, _Any] | None
+    preview: _Dict[str, _Any] | None
+    summary: _List[AssistantRunsRetrieveResponseSummaryItem] | None
+    startedAt: int
+    endedAt: int | None
+
+class AssistantRunsRetrieveResponseCredits(_Model):
+    reserved: int
+    charged: int
+
+class AssistantRunsRetrieveResponseSummaryItem(_Model):
+    label: str
+    value: str
+
+class AssistantRunsStartParams(_Model):
+    orgId: str | None = None
+    target: AssistantRunsStartParamsTarget1 | AssistantRunsStartParamsTarget2
+    threadId: str | None = None
+    message: str
+    imageAssetIds: _List[str] | None = None
+
+class AssistantRunsStartParamsTarget1(_Model):
+    kind: _Literal["new"] | str
+
+class AssistantRunsStartParamsTarget2(_Model):
+    kind: _Literal["template"] | str
+    id: str
+
+class AssistantRunsStartResponse(_Model):
+    runId: str
+    operationId: str
+
+class AssistantRunsUploadImageParams(_Model):
+    orgId: str | None = None
+    data: str
+
+class AssistantRunsUploadImageResponse(_Model):
+    id: str
+    width: int
+    height: int
+    size: int
+
+class AssistantThreadsDeleteResponse(_Model):
+    ok: _Literal[True]
+
+class AssistantThreadsRetrieveResponse(_Model):
+    id: str
+    title: str | None
+    targetKind: _Literal["new", "template", "pass"] | str
+    targetId: str | None
+    resultTemplateId: str | None
+    createdAt: int
+    lastActivityAt: int
+    runs: _List[AssistantThreadsRetrieveResponseRunsItem]
+    messages: _List[AssistantThreadsRetrieveResponseMessagesItem]
+
+class AssistantThreadsRetrieveResponseMessagesItem(_Model):
+    runId: str
+    role: _Literal["user", "assistant"] | str
+    text: str
+
+class AssistantThreadsRetrieveResponseRunsItem(_Model):
+    id: str
+    status: _Literal["queued", "running", "done", "proposal", "question", "cancelled", "capped", "refused", "upstream_error", "failed", "killed", "crashed"] | str
 
 class AuditEntriesListItem(_Model):
     id: int
@@ -7389,7 +7522,7 @@ class OrgsEntitlementsRetrieveResponse(_Model):
     usage: _Dict[str, int]
 
 class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
 
@@ -7400,13 +7533,14 @@ class OrgsPlanRetrieveResponse(_Model):
     limits: _List[OrgsPlanRetrieveResponseLimitsItem]
     features: _List[OrgsPlanRetrieveResponseFeaturesItem]
     footer: _Literal["full", "quiet", "none"] | str
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
 
 class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
     level: str | None
 
 class OrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
 
@@ -7613,7 +7747,7 @@ class PassDetailDeliveriesItem(_Model):
     finishedAt: int | None
 
 class PassDetailEmail(_Model):
-    outcome: _Literal["queued", "deferred", "limited_org", "limited_recipient", "cancelled", "none"] | str
+    outcome: _Literal["queued", "deferred", "limited_org", "limited_month", "limited_recipient", "cancelled", "none"] | str
     cap: _Literal["org", "recipient"] | str | None = None
 
 class PassDetailMatchedItem(_Model):
@@ -10090,6 +10224,30 @@ class PlatformAppleIdentityMovesStartTimerResponse(_Model):
     moveId: str
     armed: _Literal[True]
 
+class PlatformAssistantBudgetRetrieveResponse(_Model):
+    month: str
+    spentUsd: float
+    budgetUsd: float
+    thresholds: _List[_Literal[50] | _Literal[80] | _Literal[95] | _Literal[100]]
+    killed: bool
+    paused: bool
+    topOrgs: _List[PlatformAssistantBudgetRetrieveResponseTopOrgsItem]
+    daily: _List[PlatformAssistantBudgetRetrieveResponseDailyItem]
+    forecastUsd: float
+    runs: int
+    credits: int
+    turnedOff: _Dict[str, _Any] | None
+
+class PlatformAssistantBudgetRetrieveResponseDailyItem(_Model):
+    day: str
+    usd: float
+
+class PlatformAssistantBudgetRetrieveResponseTopOrgsItem(_Model):
+    orgId: str
+    name: str
+    credits: int
+    usd: float
+
 class PlatformAuditEntriesListItem(_Model):
     id: int
     at: int
@@ -10794,7 +10952,7 @@ class PlatformOrgsEntitlementsRetrieveResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsRetrieveResponsePresetsItem]
 
 class PlatformOrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -10827,7 +10985,7 @@ class PlatformOrgsEntitlementsUpdateResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsUpdateResponsePresetsItem]
 
 class PlatformOrgsEntitlementsUpdateResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -13119,6 +13277,7 @@ class ScanSession(_Model):
     templates: _List[ScanSessionTemplatesItem]
     formats: _List[_Literal["qr", "pdf417", "aztec", "code128", "code39", "codabar", "ean13", "itf"] | str]
     staff: _Dict[str, _Any] | None
+    staffEnded: _Dict[str, _Any] | None = None
     staffList: _List[ScanSessionStaffListItem] | None
     staffTruncated: bool | None = None
     approvals: bool
@@ -14158,6 +14317,14 @@ class ScannersRotateTokenResponse(_Model):
 class ScannersSetModeParams(_Model):
     mode: _Literal["live", "test"] | str
     detachEvent: bool | None = None
+
+class ScannersSignOutParams(_Model):
+    pin: str | None = None
+
+class ScannersSignOutResponse(_Model):
+    scannerId: str
+    endedAt: int
+    claimsReopened: int
 
 class ScannersUpdateParams(_Model):
     name: str | None = None
@@ -17003,6 +17170,24 @@ ApiKeysRotateResult = ApiKeyRotation
 
 AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
 
+AssistantRunsApplyResult = AssistantRunsApplyResponse
+
+AssistantRunsCancelResult = AssistantRunsCancelResponse
+
+AssistantRunsRetrieveResult = AssistantRunsRetrieveResponse
+
+AssistantRunsStartBody = AssistantRunsStartParams
+
+AssistantRunsStartResult = AssistantRunsStartResponse
+
+AssistantRunsUploadImageBody = AssistantRunsUploadImageParams
+
+AssistantRunsUploadImageResult = AssistantRunsUploadImageResponse
+
+AssistantThreadsDeleteResult = AssistantThreadsDeleteResponse
+
+AssistantThreadsRetrieveResult = AssistantThreadsRetrieveResponse
+
 AuditEntriesListResult = AuditEntriesListResponse
 
 BlueprintsUseBody = BlueprintsUseParams
@@ -17573,19 +17758,7 @@ PlatformGroupsListResult = PlatformGroupsListResponse
 
 PlatformGroupsMembersCreateParams = PlatformGroupsMembersCreateParams1 | PlatformGroupsMembersCreateParams2
 
-PlatformGroupsMembersCreateBody = PlatformGroupsMembersCreateParams
-
-PlatformGroupsMembersCreateResult = PlatformGroupsMembersCreateResponse
-
-PlatformGroupsMembersDeleteResult = PlatformGroupsMembersDeleteResponse
-
 PlatformGroupsMembersListResult = PlatformGroupsMembersListResponse
-
-PlatformGroupsRulesCreateBody = PlatformGroupsRulesCreateParams
-
-PlatformGroupsRulesCreateResult = PlatformGroupsRulesCreateResponse
-
-PlatformGroupsRulesDeleteResult = PlatformGroupsRulesDeleteResponse
 
 PlatformGroupsRulesListResult = PlatformGroupsRulesListResponse
 
@@ -17613,15 +17786,7 @@ PlatformIdpSetupStartBody = PlatformIdpSetupStartParams
 
 PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
-PlatformInvitationsCreateBody = PlatformInvitationsCreateParams
-
-PlatformInvitationsCreateResult = PlatformInvitationsCreateResponse
-
 PlatformInvitationsListResult = PlatformInvitationsListResponse
-
-PlatformInvitationsResendResult = PlatformInvitationsResendResponse
-
-PlatformInvitationsRevokeResult = PlatformInvitationsRevokeResponse
 
 PlatformMetricsRetrieveDeveloperResult = PlatformMetricsRetrieveDeveloperResponse
 

@@ -215,6 +215,7 @@ type ApiKeysCreateParams struct {
 	TerminalIds []string `json:"terminalIds,omitempty"`
 	Mode        *string  `json:"mode,omitempty"`
 	ExpiresAt   *int64   `json:"expiresAt,omitempty"`
+	RateTier    *string  `json:"rateTier,omitempty"`
 }
 
 type ApiKeysCreateResult = ApiKeyMinted
@@ -324,7 +325,9 @@ type AssistantRetrieveStatusResponse struct {
 	Available bool                                   `json:"available"`
 	Reason    *string                                `json:"reason"`
 	Credits   AssistantRetrieveStatusResponseCredits `json:"credits"`
+	NextPlan  map[string]any                         `json:"nextPlan"`
 	Paused    bool                                   `json:"paused"`
+	Banner    *string                                `json:"banner"`
 }
 
 type AssistantRetrieveStatusResponseCredits struct {
@@ -335,6 +338,150 @@ type AssistantRetrieveStatusResponseCredits struct {
 }
 
 type AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
+
+type AssistantRunsApplyResponse struct {
+	TemplateID string `json:"templateId"`
+	Version    string `json:"version"`
+}
+
+type AssistantRunsApplyResult = AssistantRunsApplyResponse
+
+type AssistantRunsCancelResponse struct {
+	ID               string                                   `json:"id"`
+	ThreadID         string                                   `json:"threadId"`
+	Kind             string                                   `json:"kind"`
+	Status           string                                   `json:"status"`
+	OperationID      *string                                  `json:"operationId"`
+	Phase            *string                                  `json:"phase"`
+	PhaseDetail      *string                                  `json:"phaseDetail"`
+	Interim          *string                                  `json:"interim"`
+	Credits          AssistantRunsCancelResponseCredits       `json:"credits"`
+	Proposal         map[string]any                           `json:"proposal"`
+	Links            []string                                 `json:"links"`
+	ResultTemplateID *string                                  `json:"resultTemplateId"`
+	Result           map[string]any                           `json:"result"`
+	Preview          map[string]any                           `json:"preview"`
+	Summary          []AssistantRunsCancelResponseSummaryItem `json:"summary"`
+	StartedAt        int64                                    `json:"startedAt"`
+	EndedAt          *int64                                   `json:"endedAt"`
+}
+
+type AssistantRunsCancelResponseCredits struct {
+	Reserved int64 `json:"reserved"`
+	Charged  int64 `json:"charged"`
+}
+
+type AssistantRunsCancelResponseSummaryItem struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
+}
+
+type AssistantRunsCancelResult = AssistantRunsCancelResponse
+
+type AssistantRunsRetrieveResponse struct {
+	ID               string                                     `json:"id"`
+	ThreadID         string                                     `json:"threadId"`
+	Kind             string                                     `json:"kind"`
+	Status           string                                     `json:"status"`
+	OperationID      *string                                    `json:"operationId"`
+	Phase            *string                                    `json:"phase"`
+	PhaseDetail      *string                                    `json:"phaseDetail"`
+	Interim          *string                                    `json:"interim"`
+	Credits          AssistantRunsRetrieveResponseCredits       `json:"credits"`
+	Proposal         map[string]any                             `json:"proposal"`
+	Links            []string                                   `json:"links"`
+	ResultTemplateID *string                                    `json:"resultTemplateId"`
+	Result           map[string]any                             `json:"result"`
+	Preview          map[string]any                             `json:"preview"`
+	Summary          []AssistantRunsRetrieveResponseSummaryItem `json:"summary"`
+	StartedAt        int64                                      `json:"startedAt"`
+	EndedAt          *int64                                     `json:"endedAt"`
+}
+
+type AssistantRunsRetrieveResponseCredits struct {
+	Reserved int64 `json:"reserved"`
+	Charged  int64 `json:"charged"`
+}
+
+type AssistantRunsRetrieveResponseSummaryItem struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
+}
+
+type AssistantRunsRetrieveResult = AssistantRunsRetrieveResponse
+
+type AssistantRunsStartBody = AssistantRunsStartParams
+
+type AssistantRunsStartParams struct {
+	OrgID         *string  `json:"orgId,omitempty"`
+	Target        any      `json:"target"`
+	ThreadID      *string  `json:"threadId,omitempty"`
+	Message       string   `json:"message"`
+	ImageAssetIds []string `json:"imageAssetIds,omitempty"`
+}
+
+type AssistantRunsStartParamsTarget1 struct {
+	Kind string `json:"kind"`
+}
+
+type AssistantRunsStartParamsTarget2 struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type AssistantRunsStartResponse struct {
+	RunID       string `json:"runId"`
+	OperationID string `json:"operationId"`
+}
+
+type AssistantRunsStartResult = AssistantRunsStartResponse
+
+type AssistantRunsUploadImageBody = AssistantRunsUploadImageParams
+
+type AssistantRunsUploadImageParams struct {
+	OrgID *string `json:"orgId,omitempty"`
+	Data  string  `json:"data"`
+}
+
+type AssistantRunsUploadImageResponse struct {
+	ID     string `json:"id"`
+	Width  int64  `json:"width"`
+	Height int64  `json:"height"`
+	Size   int64  `json:"size"`
+}
+
+type AssistantRunsUploadImageResult = AssistantRunsUploadImageResponse
+
+type AssistantThreadsDeleteResponse struct {
+	Ok bool `json:"ok"`
+}
+
+type AssistantThreadsDeleteResult = AssistantThreadsDeleteResponse
+
+type AssistantThreadsRetrieveResponse struct {
+	ID               string                                         `json:"id"`
+	Title            *string                                        `json:"title"`
+	TargetKind       string                                         `json:"targetKind"`
+	TargetID         *string                                        `json:"targetId"`
+	ResultTemplateID *string                                        `json:"resultTemplateId"`
+	CreatedAt        int64                                          `json:"createdAt"`
+	LastActivityAt   int64                                          `json:"lastActivityAt"`
+	Runs             []AssistantThreadsRetrieveResponseRunsItem     `json:"runs"`
+	Messages         []AssistantThreadsRetrieveResponseMessagesItem `json:"messages"`
+}
+
+type AssistantThreadsRetrieveResponseMessagesItem struct {
+	RunID string `json:"runId"`
+	Role  string `json:"role"`
+	Text  string `json:"text"`
+}
+
+type AssistantThreadsRetrieveResponseRunsItem struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+}
+
+type AssistantThreadsRetrieveResult = AssistantThreadsRetrieveResponse
 
 type AuditEntriesExportQuery struct {
 	ActorID       *string `json:"actorId,omitempty"`
@@ -6071,6 +6218,7 @@ type OrgsPlanRetrieveResponse struct {
 	Limits   []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
 	Features []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
 	Footer   string                                 `json:"footer"`
+	RateTier *string                                `json:"rateTier"`
 }
 
 type OrgsPlanRetrieveResponseFeaturesItem struct {
@@ -9377,6 +9525,33 @@ type PlatformAppleIdentityMovesStartTimerResponse struct {
 	Armed  bool   `json:"armed"`
 }
 
+type PlatformAssistantBudgetRetrieveResponse struct {
+	Month       string                                               `json:"month"`
+	SpentUsd    float64                                              `json:"spentUsd"`
+	BudgetUsd   float64                                              `json:"budgetUsd"`
+	Thresholds  []int64                                              `json:"thresholds"`
+	Killed      bool                                                 `json:"killed"`
+	Paused      bool                                                 `json:"paused"`
+	TopOrgs     []PlatformAssistantBudgetRetrieveResponseTopOrgsItem `json:"topOrgs"`
+	Daily       []PlatformAssistantBudgetRetrieveResponseDailyItem   `json:"daily"`
+	ForecastUsd float64                                              `json:"forecastUsd"`
+	Runs        int64                                                `json:"runs"`
+	Credits     int64                                                `json:"credits"`
+	TurnedOff   map[string]any                                       `json:"turnedOff"`
+}
+
+type PlatformAssistantBudgetRetrieveResponseDailyItem struct {
+	Day string  `json:"day"`
+	Usd float64 `json:"usd"`
+}
+
+type PlatformAssistantBudgetRetrieveResponseTopOrgsItem struct {
+	OrgID   string  `json:"orgId"`
+	Name    string  `json:"name"`
+	Credits int64   `json:"credits"`
+	Usd     float64 `json:"usd"`
+}
+
 type PlatformAuditEntriesExportQuery struct {
 	ActorID       *string `json:"actorId,omitempty"`
 	Action        *string `json:"action,omitempty"`
@@ -9582,8 +9757,6 @@ type PlatformGroupsListResponseItemsItem struct {
 	Manual       int64    `json:"manual"`
 }
 
-type PlatformGroupsMembersCreateBody = PlatformGroupsMembersCreateParams
-
 type PlatformGroupsMembersCreateParams = any
 
 type PlatformGroupsMembersCreateParams1 struct {
@@ -9602,13 +9775,9 @@ type PlatformGroupsMembersCreateResponse struct {
 	CreatedAt int64   `json:"createdAt"`
 }
 
-type PlatformGroupsMembersCreateResult = PlatformGroupsMembersCreateResponse
-
 type PlatformGroupsMembersDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformGroupsMembersDeleteResult = PlatformGroupsMembersDeleteResponse
 
 type PlatformGroupsMembersListItem struct {
 	ID        string  `json:"id"`
@@ -9635,8 +9804,6 @@ type PlatformGroupsMembersListResponseItemsItem struct {
 	CreatedAt int64   `json:"createdAt"`
 }
 
-type PlatformGroupsRulesCreateBody = PlatformGroupsRulesCreateParams
-
 type PlatformGroupsRulesCreateParams struct {
 	OrgID    string   `json:"orgId"`
 	OrgRoles []string `json:"orgRoles,omitempty"`
@@ -9649,13 +9816,9 @@ type PlatformGroupsRulesCreateResponse struct {
 	CreatedAt int64    `json:"createdAt"`
 }
 
-type PlatformGroupsRulesCreateResult = PlatformGroupsRulesCreateResponse
-
 type PlatformGroupsRulesDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformGroupsRulesDeleteResult = PlatformGroupsRulesDeleteResponse
 
 type PlatformGroupsRulesListItem struct {
 	ID        string   `json:"id"`
@@ -10006,8 +10169,6 @@ type PlatformIdpSetupStartResponseOperationStepsItem struct {
 
 type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
-type PlatformInvitationsCreateBody = PlatformInvitationsCreateParams
-
 type PlatformInvitationsCreateParams struct {
 	Email     string   `json:"email"`
 	Groups    []string `json:"groups,omitempty"`
@@ -10033,8 +10194,6 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 	ID   string  `json:"id"`
 	Name *string `json:"name"`
 }
-
-type PlatformInvitationsCreateResult = PlatformInvitationsCreateResponse
 
 type PlatformInvitationsListItem struct {
 	ID         string                               `json:"id"`
@@ -10103,13 +10262,9 @@ type PlatformInvitationsResendResponseCreatedBy struct {
 	Name *string `json:"name"`
 }
 
-type PlatformInvitationsResendResult = PlatformInvitationsResendResponse
-
 type PlatformInvitationsRevokeResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformInvitationsRevokeResult = PlatformInvitationsRevokeResponse
 
 type PlatformMetricsRetrieveDeveloperResponse struct {
 	WindowDays  int64    `json:"windowDays"`
@@ -13234,6 +13389,7 @@ type ScanSession struct {
 	Templates         []ScanSessionTemplatesItem `json:"templates"`
 	Formats           []string                   `json:"formats"`
 	Staff             map[string]any             `json:"staff"`
+	StaffEnded        map[string]any             `json:"staffEnded,omitempty"`
 	StaffList         []ScanSessionStaffListItem `json:"staffList"`
 	StaffTruncated    *bool                      `json:"staffTruncated,omitempty"`
 	Approvals         bool                       `json:"approvals"`
@@ -14484,6 +14640,16 @@ type ScannersSetModeParams struct {
 }
 
 type ScannersSetModeResult = Scanner
+
+type ScannersSignOutParams struct {
+	PIN *string `json:"pin,omitempty"`
+}
+
+type ScannersSignOutResponse struct {
+	ScannerID      string `json:"scannerId"`
+	EndedAt        int64  `json:"endedAt"`
+	ClaimsReopened int64  `json:"claimsReopened"`
+}
 
 type ScannersUpdateBody = ScannersUpdateParams
 

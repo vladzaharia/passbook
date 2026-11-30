@@ -18,10 +18,17 @@ export interface AppEnv
   APNS?: Fetcher;
   /** Only for a registered Pocket ID client; a CIMD client id (oidc-cimd.ts) has no secret. */
   OIDC_CLIENT_SECRET?: string;
+  /** Analytics Engine SQL API token (secret). Absent: the API-calls soft meter is not rolled up. */
+  CF_ANALYTICS_TOKEN?: string;
+  /** Account the Analytics Engine SQL API is called for; needed with `CF_ANALYTICS_TOKEN`. */
+  CF_ACCOUNT_ID?: string;
   /** Pass assistant provider key (secret). Absent: the assistant is unavailable. */
   ANTHROPIC_API_KEY?: string;
   /** SHA-256 of the break-glass token. Unset turns the route off. */
   BREAKGLASS_TOKEN_SHA256?: string;
+  /** Web Push (VAPID) key pair, base64url: the 65-byte public point and the 32-byte private scalar. Either unset turns scan push off. */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
   /** Bearer token Polaris ID presents to the SCIM receiver (`/scim/v2`). Unset turns the receiver off. */
   SCIM_BEARER_TOKEN?: string;
   /** Rate tier for API keys with none stored: standard, high or bulk. Unset or unknown means standard. */
@@ -60,7 +67,14 @@ export const RATE_LIMITS = [
   'RL_API_KEY',
   'RL_API_KEY_HIGH',
   'RL_API_KEY_BULK',
+  'RL_API_KEY_T60',
+  'RL_API_KEY_T120',
+  'RL_API_KEY_T6000',
   'RL_API_ORG',
+  'RL_API_ORG_T120',
+  'RL_API_ORG_T240',
+  'RL_API_ORG_T1200',
+  'RL_API_ORG_T12000',
   'RL_API_TRY',
   'RL_API_TRY_ASSET',
   'RL_WEBHOOK',

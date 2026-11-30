@@ -171,6 +171,7 @@ describe('API key scopes', () => {
       'members:write',
       'audit:read',
       'logs:read',
+      'assistant:run',
       'platform:read',
       'platform:orgs',
       'platform:users',

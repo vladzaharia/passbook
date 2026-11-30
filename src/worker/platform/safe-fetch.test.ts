@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   assertSafeUrl,
   createSafeFetch,
+  dohResolver,
   isIpLiteral,
   isPrivateIp,
   platformHostsOf,
@@ -427,5 +428,17 @@ describe('createSafeFetch', () => {
       'https://api.example.com',
     ).catch((e: Error) => e);
     expect((error as Error).message).not.toContain('secret');
+  });
+});
+
+describe('dohResolver failures', () => {
+  it.each([
+    ['a dropped connection', () => Promise.reject(new Error('Network connection lost.'))],
+    ['a failing answer', () => Promise.resolve(new Response('x', { status: 502 }))],
+  ])('maps %s to a retryable 503', async (_name, fetchImpl) => {
+    const err = await dohResolver(fetchImpl as typeof fetch)
+      .resolve('api.example.com')
+      .catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 503, code: 'DNS_UNAVAILABLE' });
   });
 });

@@ -186,15 +186,14 @@ export async function writeVersion(
     writePart(
       `INSERT INTO template_versions
          (template_id, version, build_key, manifest, pass_json, assets, report, created_by, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
-       WHERE EXISTS (SELECT 1 FROM templates WHERE id = ?)
+       SELECT t.id, ?, ?, ?, ?, ?, ?, ?, ? FROM templates t
+       WHERE t.id = ?${authority.kind === 'platform' ? '' : ' AND t.org_id = {org}'}
          AND NOT EXISTS (SELECT 1 FROM template_versions WHERE template_id = ? AND version = ?)
          AND NOT EXISTS (SELECT 1 FROM template_version_tombstones WHERE template_id = ? AND version = ?)
          ${args.freshAfter ? 'AND EXISTS (SELECT 1 FROM templates WHERE id = ? AND head_version = ?)' : ''}
          AND {grant}
        RETURNING version`,
       [
-        plan.templateId,
         body.version,
         key,
         ...content,
