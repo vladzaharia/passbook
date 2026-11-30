@@ -24,7 +24,7 @@ export const PLATFORM_FIELDS: readonly SettingField[] = [
     group: 'Email',
     label: 'Daily email limit ceiling',
     kind: 'int',
-    range: [10, 5000],
+    range: [10, 50000],
     schema: P['email.orgCapPerDayMax'],
   },
   {

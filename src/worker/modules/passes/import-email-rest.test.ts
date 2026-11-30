@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { EMAIL_ORG_DAILY_MAX } from '../../../shared/contracts/settings.ts';
 import { bump } from '../../platform/counters.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { HEAD, type ImportHarness, setupImportHarness } from './import-test-fixtures.ts';
@@ -82,7 +83,12 @@ describe('email the rest', () => {
   it('holds back what the daily cap refuses, gives those rows back, and counts them as skipped', async () => {
     const id = await imported('EC', 3);
     const now = h.kit.clock.now();
-    await bump(h.kit.env.DB, `pass-email:live:org:${h.kit.org.id}`, now - (now % 86_400_000), 500);
+    await bump(
+      h.kit.env.DB,
+      `pass-email:live:org:${h.kit.org.id}`,
+      now - (now % 86_400_000),
+      EMAIL_ORG_DAILY_MAX,
+    );
     const before = await mails();
     const res = await call(id);
     expect(await res.json()).toEqual({ sent: 0, skipped: 3, alreadyQueued: 0, nextCursor: null });
