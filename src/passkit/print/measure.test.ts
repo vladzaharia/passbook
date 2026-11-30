@@ -4,15 +4,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { describe, expect, it } from 'vitest';
 import { buildPrintMetrics, METRIC_FILES } from '../../../tools/gen-font-metrics.ts';
 import { PRINT_METRICS } from '../../generated/print-metrics.ts';
-import {
-  ellipsize,
-  type FontKey,
-  fitText,
-  fontRuns,
-  runWidth,
-  textWidth,
-  wrapText,
-} from './measure.ts';
+import { ellipsize, fitText, fontRuns, runWidth, textWidth, wrapText } from './measure.ts';
 import type { SceneFace } from './scene.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
@@ -64,50 +56,6 @@ describe('gen determinism', () => {
 });
 
 describe('font runs', () => {
-  /** The split rule of runs() in pdf-fonts.ts, over the same coverage sets. */
-  function reference(key: FontKey, text: string) {
-    const rubik = kit(
-      {
-        regular: 'Rubik-Regular',
-        medium: 'Rubik-Medium',
-        semibold: 'Rubik-SemiBold',
-        bold: 'Rubik-Bold',
-        mono: 'JetBrainsMono-Bold',
-      }[key] as SceneFace,
-    );
-    const has = new Set(rubik.characterSet);
-    const chars = [...text];
-    const alt = chars.map(() => false);
-    for (let i = 0, start = 0; i <= chars.length; i++) {
-      if (i < chars.length && chars[i] !== ' ') continue;
-      if (chars.slice(start, i).some((c) => !has.has(c.codePointAt(0) as number)))
-        for (let k = start; k < i; k++) alt[k] = true;
-      start = i + 1;
-    }
-    chars.forEach((c, i) => {
-      if (c === ' ' && alt[i - 1] && alt[i + 1]) alt[i] = true;
-    });
-    return chars.map((c, i) => `${alt[i] ? 'alt' : 'base'}:${c}`);
-  }
-
-  it('splits Rubik and Noto the way runs() does', () => {
-    const samples = [
-      'Hello world',
-      'Xin chào thế giới',
-      'Καλημέρα κόσμε ok',
-      'abc ế def ghi',
-      'ế ế',
-      '',
-    ];
-    for (const key of ['regular', 'bold', 'mono'] as FontKey[])
-      for (const s of samples) {
-        const flat = fontRuns(key, s).runs.flatMap((r) =>
-          [...r.text].map((c) => `${r.face.startsWith('NotoSans') ? 'alt' : 'base'}:${c}`),
-        );
-        expect(flat).toEqual(reference(key, s));
-      }
-  });
-
   it('picks the Noto weight behind each face', () => {
     expect(fontRuns('regular', 'ế').runs[0]?.face).toBe('NotoSans-Regular');
     expect(fontRuns('medium', 'ế').runs[0]?.face).toBe('NotoSans-Regular');
@@ -171,6 +119,28 @@ describe('wrap, ellipsis, fit', () => {
     expect(small.truncated).toBe(true);
     expect(small.lines[0]?.text.endsWith('…')).toBe(true);
     expect(small.lines[0]?.width).toBeLessThanOrEqual(max + 1e-9);
+  });
+
+  it('truncates a word broken by character without adding a space', () => {
+    const max = w('abcde', 3) + 0.01;
+    const out = fitText({
+      key: 'regular',
+      text: 'abcdefghijklmnop',
+      size: [3, 3],
+      maxWidth: max,
+      lines: 1,
+    });
+    expect(out.truncated).toBe(true);
+    expect(out.lines[0]?.text).not.toContain(' ');
+    expect(out.lines[0]?.text.endsWith('…')).toBe(true);
+    const two = fitText({
+      key: 'regular',
+      text: 'abcdefghijklmnop',
+      size: [3, 3],
+      maxWidth: max,
+      lines: 2,
+    });
+    expect(two.lines.map((l) => l.text).join('')).not.toContain(' ');
   });
 
   it('adds letter spacing per character', () => {

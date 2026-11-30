@@ -117,8 +117,16 @@ const widthOf = (key: FontKey, text: string, size: number, spacing: number) =>
 /** Greedy wrap on spaces; a word wider than the line is broken by character. */
 function wrap(key: FontKey, text: string, size: number, maxWidth: number, spacing: number) {
   const lines: string[] = [];
+  /** Per line: true when it continues a word broken by character, so no space lies before it. */
+  const cont: boolean[] = [];
   let broken = false;
   let line = '';
+  let continues = false;
+  const push = (l: string) => {
+    lines.push(l);
+    cont.push(continues);
+    continues = false;
+  };
   const fits = (s: string) => widthOf(key, s, size, spacing) <= maxWidth + 1e-9;
   for (const word of drawable(key, text).text.split(' ')) {
     const next = line ? `${line} ${word}` : word;
@@ -126,7 +134,7 @@ function wrap(key: FontKey, text: string, size: number, maxWidth: number, spacin
       line = next;
       continue;
     }
-    if (line) lines.push(line);
+    if (line) push(line);
     line = '';
     if (fits(word)) {
       line = word;
@@ -135,14 +143,15 @@ function wrap(key: FontKey, text: string, size: number, maxWidth: number, spacin
     broken = true;
     for (const c of word) {
       if (line && !fits(line + c)) {
-        lines.push(line);
+        push(line);
+        continues = true;
         line = '';
       }
       line += c;
     }
   }
-  if (line || lines.length === 0) lines.push(line);
-  return { lines, broken };
+  if (line || lines.length === 0) push(line);
+  return { lines, cont, broken };
 }
 
 export function wrapText(
@@ -220,6 +229,10 @@ export function fitText(input: FitInput): Fitted {
   const w = wrap(key, text, min, maxWidth, spacing);
   if (w.lines.length <= limit) return build(min, w.lines, false);
   const kept = w.lines.slice(0, limit);
-  kept[limit - 1] = ellipsize(key, w.lines.slice(limit - 1).join(' '), min, maxWidth, spacing);
+  const tail = w.lines.slice(limit - 1).reduce((acc, l, i) => {
+    const at = limit - 1 + i;
+    return i === 0 ? l : `${acc}${w.cont[at] ? '' : ' '}${l}`;
+  }, '');
+  kept[limit - 1] = ellipsize(key, tail, min, maxWidth, spacing);
   return build(min, kept, true);
 }

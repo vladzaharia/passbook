@@ -10,6 +10,7 @@ import {
   PAGE_MM,
   QR_DOTS,
   QR_MODULES,
+  quietMm,
   SAFE_MM,
 } from './calibration-layout.ts';
 
@@ -20,9 +21,12 @@ const contentOf = async (bytes: Uint8Array): Promise<string> =>
 const bytesOf = async (res: Response) => new Uint8Array(await res.arrayBuffer());
 
 describe('calibration card', () => {
-  it('needs a signed-in person', async () => {
+  it('needs a platform admin', async () => {
     const { kit } = await pdfKit();
     expect((await kit.api(`${URL_}?size=cr80`)).status).toBe(401);
+    expect((await kit.api(`${URL_}?size=cr80`, { headers: kit.auth.user() })).status).toBe(403);
+    const key = kit.auth.apiKey({ scopes: ['passes:read'] });
+    expect((await kit.api(`${URL_}?size=cr80`, { headers: key })).status).toBe(401);
   });
 
   it('refuses a missing or unknown size', async () => {
@@ -106,25 +110,44 @@ describe('calibration layout', () => {
         expect(q.x * DOT_MM).toBeGreaterThanOrEqual(SAFE_MM);
         expect(q.x * DOT_MM + side).toBeLessThanOrEqual(layout.page.w - SAFE_MM);
         expect(q.y * DOT_MM + side).toBeLessThanOrEqual(layout.page.h - SAFE_MM);
-        expect(q.y * DOT_MM).toBeGreaterThanOrEqual(layout.punch.h);
+        expect(q.y * DOT_MM - quietMm(q.dots)).toBeGreaterThanOrEqual(layout.punch.h - 1e-6);
+        expect(q.labelY).toBeGreaterThanOrEqual(q.y * DOT_MM + side + quietMm(q.dots));
       }
     },
   );
 
-  it.each(['cr80', 'cr80p'] as const)('keeps symbols and patches apart (%s)', (size) => {
-    const l = calibrationLayout(size);
-    const boxes = [
-      ...l.qr.map((q) => {
+  it.each(['cr80', 'cr80p'] as const)(
+    'keeps every quiet zone clear of other symbols, patches and labels (%s)',
+    (size) => {
+      const l = calibrationLayout(size);
+      type B = { x: number; y: number; w: number; h: number };
+      const hit = (a: B, b: B) =>
+        a.x < b.x + b.w - 1e-6 &&
+        b.x < a.x + a.w - 1e-6 &&
+        a.y < b.y + b.h - 1e-6 &&
+        b.y < a.y + a.h - 1e-6;
+      const symbol = (q: (typeof l.qr)[0]): B => {
         const s = QR_MODULES * q.dots * DOT_MM;
         return { x: q.x * DOT_MM, y: q.y * DOT_MM, w: s, h: s };
-      }),
-      l.black,
-      l.dark,
-    ];
-    const hit = (a: (typeof boxes)[0], b: (typeof boxes)[0]) =>
-      a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-    for (const [i, a] of boxes.entries())
-      for (const b of boxes.slice(i + 1))
-        if (a !== l.black || b !== l.dark) expect(hit(a, b)).toBe(false);
-  });
+      };
+      const label = (q: (typeof l.qr)[0]): B => ({ x: q.x * DOT_MM, y: q.labelY, w: 8, h: 2.2 });
+      for (const q of l.qr) {
+        const s = symbol(q);
+        const m = quietMm(q.dots);
+        const zone = { x: s.x - m, y: s.y - m, w: s.w + 2 * m, h: s.h + 2 * m };
+        const others = [
+          ...l.qr.filter((o) => o !== q).flatMap((o) => [symbol(o), label(o)]),
+          l.black,
+          l.dark,
+          l.punch,
+          { ...l.title, w: 22, h: 2 },
+        ];
+        for (const o of others) expect(hit(zone, o)).toBe(false);
+      }
+      const marks = [...l.qr.map(label), l.black, l.dark, { ...l.title, w: 22, h: 2 }];
+      for (const [i, a] of marks.entries())
+        for (const b of marks.slice(i + 1))
+          if (a !== l.black || b !== l.dark) expect(hit(a, b)).toBe(false);
+    },
+  );
 });

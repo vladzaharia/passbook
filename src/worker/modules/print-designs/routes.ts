@@ -10,7 +10,7 @@ register(
   'print-designs',
   {
     method: 'get',
-    auth: { human: true },
+    auth: { platform: 'platform:status' },
     path: '/calibration.pdf',
     summary: 'The card printer calibration card as a PDF',
     query: CalibrationQuerySchema,

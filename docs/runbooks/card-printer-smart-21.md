@@ -75,7 +75,7 @@ lpoptions -p SMART-21 -o PageSize=<name from the listing>
 
 SMART-21 is single-sided and has no flipper. Print the front, turn the card by hand, print the back.
 
-Each face is its own PDF (`?face=front`, `?face=back`).
+Printing one face as its own PDF is not available yet; it waits on the per-face pass print output. Until then, send the badge PDF with the driver's page range set to one page per job (page-to-face mapping is **UNCONFIRMED**).
 
 1. Print the front PDF.
 2. Take the card from the output.
