@@ -1,0 +1,105 @@
+.scan-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: stretch;
+  font-weight: 600;
+  color: var(--sd-strong, currentColor);
+}
+.scan-ask > p,
+p.scan-ask {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  animation: scan-ask-in 220ms ease-out both;
+}
+.scan-ask-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.scan-ask-row > * {
+  flex: 1;
+}
+.scan-ask[data-stage="approved"] > p {
+  color: var(--sd-accent, currentColor);
+}
+.scan-ask[data-stage="denied"] > p,
+.scan-ask[data-stage="expired"] > p {
+  color: var(--sd-muted, currentColor);
+}
+.scan-ask svg[data-spin] {
+  animation: scan-ask-spin 1.2s linear infinite;
+}
+@keyframes scan-ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes scan-ask-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-ask > p,
+  p.scan-ask,
+  .scan-ask svg[data-spin] {
+    animation: none;
+  }
+}
+.scan-dock-row:has(> .scan-ask) {
+  flex-wrap: wrap;
+  height: auto;
+}
+.scan-dock-row > .scan-ask {
+  flex: 1 1 100%;
+  order: 3;
+}
+/* Waiting: status and Cancel share a row, wrapping when narrow; pinned to the foot of a scrolling body so the control is never out of reach. */
+.scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > p {
+  flex: 1 1 auto;
+}
+.scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > button {
+  flex: 1 1 10rem;
+}
+/* The dock grows upward for the ask row instead of clipping it. */
+.scan-dock:has(.scan-ask) {
+  height: auto;
+  min-height: calc(var(--scan-dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px));
+}
+@media (min-width: 1024px) {
+  .scan-dock:has(.scan-ask) {
+    min-height: calc(var(--scan-dock-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+.scan-dock-row > .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > button {
+  flex: 0 0 auto;
+  min-width: 10rem;
+}
+/* Controls in the card body keep one height and never shrink. */
+.scan-result-body > * {
+  flex-shrink: 0;
+}
+.scan-result-body > button,
+.scan-result-body .scan-ask > button {
+  min-height: 44px;
+}
+.scan-dock-row > .scan-ask > button {
+  min-height: var(--scan-row-h, 56px);
+}
+/* The dock grows for the ask row: the buddy leaves rather than cover a control. */
+.scan-shell:has(.scan-dock .scan-ask) > .scan-buddy-seat {
+  opacity: 0;
+}
+/* Short card: the ask row tightens the body so Cancel stays in view. */
+.scan-result-body:has(> .scan-ask) {
+  gap: 8px;
+  padding-block: 10px 8px;
+}

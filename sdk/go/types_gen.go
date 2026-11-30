@@ -13635,6 +13635,7 @@ type ScanSession struct {
 	Templates         []ScanSessionTemplatesItem `json:"templates"`
 	Formats           []string                   `json:"formats"`
 	Staff             map[string]any             `json:"staff"`
+	StaffEnded        map[string]any             `json:"staffEnded,omitempty"`
 	StaffList         []ScanSessionStaffListItem `json:"staffList"`
 	StaffTruncated    *bool                      `json:"staffTruncated,omitempty"`
 	Approvals         bool                       `json:"approvals"`
@@ -14885,6 +14886,16 @@ type ScannersSetModeParams struct {
 }
 
 type ScannersSetModeResult = Scanner
+
+type ScannersSignOutParams struct {
+	PIN *string `json:"pin,omitempty"`
+}
+
+type ScannersSignOutResponse struct {
+	ScannerID      string `json:"scannerId"`
+	EndedAt        int64  `json:"endedAt"`
+	ClaimsReopened int64  `json:"claimsReopened"`
+}
 
 type ScannersUpdateBody = ScannersUpdateParams
 

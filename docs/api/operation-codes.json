@@ -7091,6 +7091,10 @@
     "SCAN_IN_PROGRESS",
     "SCAN_PASS_CHANGED"
   ],
+  "scan delete /push": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan delete /staff": [
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
@@ -7201,6 +7205,10 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
+  ],
+  "scan get /push": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan get /roll-call": [
     "ACTOR_CHANGED",
@@ -7557,6 +7565,14 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED"
   ],
+  "scan post /devices/{id}/sign-out": [
+    "FORBIDDEN",
+    "REACH_FORBIDDEN",
+    "SCANNER_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_MODE_LIVE_ONLY",
+    "STAFF_NOT_BOUND"
+  ],
   "scan post /help": [
     "ACTOR_CHANGED",
     "ASSET_SLOT",
@@ -7574,6 +7590,7 @@
     "SCAN_TOO_MANY_MISSES",
     "TEMPLATE_NOT_FOUND",
     "UNAUTHENTICATED",
+    "UNSAFE_URL",
     "VALIDATION"
   ],
   "scan post /help/{id}/cancel": [
@@ -8371,6 +8388,10 @@
     "SCAN_TOO_MANY_MISSES",
     "TEMPLATE_NOT_FOUND",
     "UNAUTHENTICATED"
+  ],
+  "scan put /push": [
+    "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan-agreements get /": [
     "FORBIDDEN",
@@ -9172,6 +9193,18 @@
     "UNAUTHENTICATED",
     "VALIDATION",
     "WALLET_PROJECTION_UNSUPPORTED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scanners post /{id}/sign-out": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_NOT_FOUND",
+    "SCANNING_SESSION_NOT_FOUND",
+    "SCAN_MODE_LIVE_ONLY",
+    "STAFF_NOT_BOUND",
+    "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/token": [

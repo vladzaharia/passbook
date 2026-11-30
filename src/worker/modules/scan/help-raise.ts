@@ -10,6 +10,7 @@ import { scopeSessionId } from './actor.ts';
 import type { ScanActor } from './guard.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { deriveHelpFacts } from './help-raise-facts.ts';
+import { pushHelp } from './push.ts';
 import {
   helpById,
   helpByKey,
@@ -101,5 +102,7 @@ export async function raiseHelp(
       level: row.level,
     },
   );
+  // Never awaited: a slow push service must not hold the raise.
+  ctx.waitUntil(pushHelp(ctx, { orgId, mode, sessionId, scannerId: scanner.id }, id));
   return { request: helpOf(row), responders };
 }

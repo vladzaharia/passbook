@@ -12614,6 +12614,25 @@
               "role"
             ]
           },
+          "staffEnded": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "by",
+              "at"
+            ]
+          },
           "staffList": {
             "type": [
               "array",
@@ -79725,6 +79744,39 @@
         "required": [
           "passId",
           "templateId"
+        ]
+      },
+      "ScannersSignOutParams": {
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScannersSignOutResponse": {
+        "type": "object",
+        "properties": {
+          "scannerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "endedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "claimsReopened": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "scannerId",
+          "endedAt",
+          "claimsReopened"
         ]
       },
       "ScanSetupsListResponse": {
@@ -162667,6 +162719,10 @@
                     "role": "door",
                     "pinResetRequired": true
                   },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
                   "staffList": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-ae4fecd916d9",
@@ -163125,6 +163181,10 @@
                     "name": "Sam Rivera",
                     "role": "door",
                     "pinResetRequired": true
+                  },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
                   },
                   "staffList": [
                     {
@@ -163669,6 +163729,10 @@
                     "role": "door",
                     "pinResetRequired": true
                   },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
                   "staffList": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-a7fd7ced21dd",
@@ -164064,6 +164128,10 @@
                     "name": "Sam Rivera",
                     "role": "door",
                     "pinResetRequired": true
+                  },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
                   },
                   "staffList": [
                     {
@@ -164472,6 +164540,10 @@
                       "name": "Sam Rivera",
                       "role": "door",
                       "pinResetRequired": true
+                    },
+                    "staffEnded": {
+                      "by": "Sam Rivera",
+                      "at": 1795570500000
                     },
                     "staffList": [
                       {
@@ -164893,6 +164965,10 @@
                     "name": "Sam Rivera",
                     "role": "door",
                     "pinResetRequired": true
+                  },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
                   },
                   "staffList": [
                     {
@@ -168347,6 +168423,10 @@
                     "name": "Sam Rivera",
                     "role": "door",
                     "pinResetRequired": true
+                  },
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
                   },
                   "staffList": [
                     {
@@ -172415,6 +172495,7 @@
           "SCAN_TOO_MANY_MISSES",
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
+          "UNSAFE_URL",
           "VALIDATION"
         ]
       },
@@ -174899,6 +174980,364 @@
           "SCANNER_UNAUTHENTICATED",
           "UNAUTHENTICATED",
           "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/devices/{id}/sign-out": {
+      "post": {
+        "summary": "Sign out the person on another device of this session",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "pin": "755829"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scannerId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "endedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "claimsReopened": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "scannerId",
+                    "endedAt",
+                    "claimsReopened"
+                  ]
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                  "endedAt": 1795570500000,
+                  "claimsReopened": 34
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanDevicesByIdSignOut",
+        "x-sdk": {
+          "resource": "terminal.devices",
+          "method": "signOut",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "REACH_FORBIDDEN",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_MODE_LIVE_ONLY",
+          "STAFF_NOT_BOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/push": {
+      "get": {
+        "summary": "Read this device’s push state",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subscribed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "publicKey",
+                    "subscribed"
+                  ]
+                },
+                "example": {
+                  "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                  "subscribed": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanPush",
+        "x-sdk": {
+          "resource": "terminal.push",
+          "method": "retrievePush",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED"
+        ]
+      },
+      "put": {
+        "summary": "Save this device’s push subscription",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  },
+                  "keys": {
+                    "type": "object",
+                    "properties": {
+                      "p256dh": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 256,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      },
+                      "auth": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 256,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      }
+                    },
+                    "required": [
+                      "p256dh",
+                      "auth"
+                    ]
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "keys"
+                ]
+              },
+              "example": {
+                "endpoint": "https://push.example.net/send/northwind-device",
+                "keys": {
+                  "p256dh": "northwind",
+                  "auth": "northwind"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subscribed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "publicKey",
+                    "subscribed"
+                  ]
+                },
+                "example": {
+                  "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                  "subscribed": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.putScanPush",
+        "x-sdk": {
+          "resource": "terminal.push",
+          "method": "savePush",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      },
+      "delete": {
+        "summary": "Remove this device’s push subscription",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subscribed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "publicKey",
+                    "subscribed"
+                  ]
+                },
+                "example": {
+                  "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
+                  "subscribed": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.deleteScanPush",
+        "x-sdk": {
+          "resource": "terminal.push",
+          "method": "removePush",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED"
         ]
       }
     },
@@ -179225,6 +179664,92 @@
           "UNAUTHENTICATED",
           "VALIDATION",
           "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanners/{id}/sign-out": {
+      "post": {
+        "summary": "Sign out the person on a device",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScannersSignOutParams"
+              },
+              "example": {
+                "pin": "165400"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScannersSignOutResponse"
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                  "endedAt": 1795570500000,
+                  "claimsReopened": 34
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScannersByIdSignOut",
+        "x-sdk": {
+          "resource": "scanners",
+          "method": "signOut"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_MODE_LIVE_ONLY",
+          "STAFF_NOT_BOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -185521,6 +186046,7 @@
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
+          "REACH_FORBIDDEN",
           "ROLE_NOT_ALLOWED",
           "ROLL_CALL_ENDED",
           "ROLL_CALL_NOT_FOUND",
@@ -185783,6 +186309,7 @@
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
+          "REACH_FORBIDDEN",
           "ROLE_NOT_ALLOWED",
           "ROLL_CALL_ENDED",
           "ROLL_CALL_NOT_FOUND",
@@ -187414,6 +187941,7 @@
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
+          "REACH_FORBIDDEN",
           "ROLE_NOT_ALLOWED",
           "ROLL_CALL_ENDED",
           "ROLL_CALL_NOT_FOUND",
@@ -187676,6 +188204,7 @@
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
+          "REACH_FORBIDDEN",
           "ROLE_NOT_ALLOWED",
           "ROLL_CALL_ENDED",
           "ROLL_CALL_NOT_FOUND",

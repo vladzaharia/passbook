@@ -2,6 +2,7 @@ import * as Primitive from '@radix-ui/react-dropdown-menu';
 import {
   Activity,
   ArrowLeftRight,
+  BellRing,
   BookOpen,
   CameraOff,
   Check,
@@ -31,6 +32,8 @@ import {
   useIgnoreOpeningGesture,
 } from '../../ui/dropdown-menu.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
+import { PUSH_COPY } from '../push/copy.ts';
+import type { PushControl } from '../push/use-push.ts';
 import { MenuTrigger } from './capsule.tsx';
 
 const FlipSheet = lazy(() =>
@@ -53,17 +56,20 @@ function CheckItem({
   icon,
   checked,
   onCheckedChange,
+  disabled,
   children,
 }: {
   icon: ReactNode;
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
+  disabled?: boolean;
   children: ReactNode;
 }) {
   const opening = useIgnoreOpeningGesture();
   return (
     <Primitive.CheckboxItem
       checked={checked}
+      disabled={disabled}
       onCheckedChange={onCheckedChange}
       onSelect={(e) => e.preventDefault()}
       {...opening}
@@ -107,6 +113,8 @@ export interface ScanMenuProps {
   flip?: { api: ScanApi; refetch: () => Promise<void> };
   /** Assign tag: absent when this scanner cannot assign; disabled offline. */
   tags?: { offline: boolean; onSelect: () => void } | null;
+  /** Web Push on this device; absent when the browser or platform has none. */
+  push?: PushControl | null;
   onShift: () => void;
   onEndShift: () => void;
   /** The last item: a paired device unpairs, an admin stops scanning as admin. */
@@ -164,6 +172,19 @@ export function ScanMenu(p: ScanMenuProps) {
           >
             Keep results until tapped
           </CheckItem>
+          {p.push ? (
+            <CheckItem
+              icon={<BellRing aria-hidden />}
+              checked={p.push.on}
+              onCheckedChange={p.push.onToggle}
+              disabled={p.push.busy || p.push.denied}
+            >
+              {PUSH_COPY.menu}
+              {p.push.denied ? (
+                <span className="block text-sm text-fg-muted">{PUSH_COPY.denied}</span>
+              ) : null}
+            </CheckItem>
+          ) : null}
           {p.handheld ? (
             <>
               <CheckItem

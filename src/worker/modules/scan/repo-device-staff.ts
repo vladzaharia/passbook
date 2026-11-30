@@ -8,6 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { RACE_STAFF_BIND, RACE_STAFF_UNBIND } from './race-tags.ts';
 import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
+import { deleteSubscription } from './repo-push.ts';
 import { bindingNotEnded } from './repo-staff-binding-check.ts';
 import { STAFF_IDLE_MS } from './staff-limits.ts';
 
@@ -77,6 +78,8 @@ export async function bindStaff(
       staff_seen_at: now,
       staff_confirmed_at: now,
       staff_until: null,
+      staff_ended_by: null,
+      staff_ended_at: null,
       updated_at: maxNow(now),
     },
     where: { id: scanner.id },
@@ -129,6 +132,7 @@ export async function unbindStaff(ctx: ServiceContext, scanner: ScannerRow): Pro
     scanner.staffConfirmedAt = null;
     scanner.staffUntil = null;
     await releaseClaims(ctx.env.DB, { orgId: scanner.orgId, scannerId: scanner.id, staffId });
+    await deleteSubscription(ctx.env.DB, scanner.orgId, scanner.id, staffId);
   }
 }
 
@@ -192,4 +196,33 @@ export async function confirmStaff(
   });
   const results = await g.commit();
   return results.at(-1)?.results.length === 1;
+}
+
+/** Who ended this device's binding from elsewhere (D28), until the next sign-in clears it. */
+export async function readStaffEnded(
+  db: Db,
+  scannerId: string,
+): Promise<{ by: string; at: number } | null> {
+  const row = await db
+    .prepare('SELECT staff_ended_by AS by, staff_ended_at AS at FROM scanners WHERE id = ?')
+    .bind(scannerId)
+    .first<{ by: string | null; at: number | null }>();
+  return row?.by != null && row.at != null ? { by: row.by, at: row.at } : null;
+}
+
+/** Whether a scanner is a device of this scanning session. */
+export async function isSessionDevice(
+  db: Db,
+  scannerId: string,
+  sessionId: string,
+  orgId: string,
+  mode: string,
+): Promise<boolean> {
+  const row = await db
+    .prepare(
+      'SELECT 1 AS ok FROM scanning_devices WHERE scanner_id = ? AND session_id = ? AND org_id = ? AND mode = ?',
+    )
+    .bind(scannerId, sessionId, orgId, mode)
+    .first();
+  return row !== null;
 }

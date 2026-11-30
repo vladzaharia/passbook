@@ -65,6 +65,7 @@ import {
 import { canReload, ScanApiError } from './errors.ts';
 import { helpCalls } from './scan-api-help.ts';
 import { personCalls } from './scan-api-person.ts';
+import { pushCalls } from './scan-api-push.ts';
 import {
   type AdminScope,
   activityPath,
@@ -310,6 +311,7 @@ export function createScanApi(deps: ScanApiDeps) {
       ),
     ...personCalls(request),
     ...helpCalls(request),
+    ...pushCalls(request),
     signOutPerson: (body: z.infer<typeof SignOutRequestSchema>, call?: Call) =>
       request('POST', '/sign-out', SignOutResultSchema, body, call),
   };
