@@ -24,14 +24,15 @@ const settle = async (page: Page, ready: () => Promise<void>) => {
   await ready();
   // Images (pass art) finish loading so contrast and alt checks see the final page.
   await page.waitForFunction(() => [...document.images].every((img) => img.complete));
-  // Enter fades (.wl-state) run to the end, or axe reads half-opaque text as low contrast.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
+  // Data calls finish, then every enter fade (.wl-state, mounted after a failed call too) runs to
+  // the end, or axe reads half-opaque text as low contrast.
+  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) => a.effect?.getComputedTiming().iterations === Infinity || a.playState === 'finished',
+      ),
   );
 };
 
