@@ -27,6 +27,6 @@ describe('resuming an endpoint that fails to load', () => {
         '/api/v1/webhook-endpoints/we1': () => json({ code: 'internal' }, 500),
       }),
     );
-    expect(await screen.findByText(/webhook/)).toBeVisible();
+    expect(await screen.findByText('Webhook did not load.')).toBeVisible();
   });
 });
