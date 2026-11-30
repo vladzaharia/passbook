@@ -1,13 +1,12 @@
 import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import type { AuthContext } from '../../platform/auth.ts';
-import { first } from '../../platform/db.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { tenantOrgAccessRevision } from '../passes/repo-authority.ts';
 import { keyTestOnly } from '../templates/access.ts';
 import { keyActor } from '../templates/repo-key-creator.ts';
-import { keyRunSql } from '../templates/repo-key-run.ts';
+import { keyRunHolds } from './repo-owner.ts';
 import type { KeyRunPrincipal } from './tools/authority.ts';
 
 /** Who owns a run and its thread: a member (`user:{id}`) or the key that started it (`key:{id}`). */
@@ -74,17 +73,10 @@ export async function proveOwner(
   if (!owner.keyId) return;
   const stored = parse(principal);
   const revision = await tenantOrgAccessRevision(ctx.env.DB, orgId);
-  const proof =
-    stored?.creator && revision !== null
-      ? keyRunSql(orgId, revision, { keyId: owner.keyId }, stored.creator, ctx.clock.now())
-      : null;
   const ok =
-    proof &&
-    (await first(
-      ctx.env.DB,
-      `SELECT 1 AS ok WHERE ${proof.sql} AND EXISTS (SELECT 1 FROM api_keys WHERE id = ? AND restricted = 0)`,
-      [...proof.params, owner.keyId],
-    ));
+    stored?.creator &&
+    revision !== null &&
+    (await keyRunHolds(ctx.env.DB, orgId, revision, owner.keyId, stored.creator, ctx.clock.now()));
   if (!ok)
     throw new ForbiddenError(
       'The key needs the assistant:run and templates:write scopes, must be live, and its creator must still author templates.',

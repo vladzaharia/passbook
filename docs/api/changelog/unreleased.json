@@ -21,7 +21,7 @@
     "operationId": "assistant.deleteAssistantThreadsById",
     "op": "DELETE /api/v1/assistant/threads/{id}",
     "change": "new operation",
-    "note": ""
+    "note": "Deletes a thread of the caller's and purges its text now. The key that started the thread may call it (Test key with assistant:run and templates:write); anyone else gets 404."
   },
   {
     "key": "DELETE /api/v1/brand/web-logo 200.kind: field added",
@@ -798,7 +798,7 @@
     "operationId": "assistant.getAssistantRunsById",
     "op": "GET /api/v1/assistant/runs/{id}",
     "change": "new operation",
-    "note": ""
+    "note": "Reads a run: phase, credits and its proposal. Only the member or the key that started it sees it; anyone else gets 404."
   },
   {
     "key": "GET /api/v1/assistant/status 200.banner: field added",
@@ -830,7 +830,7 @@
     "operationId": "assistant.getAssistantThreadsById",
     "op": "GET /api/v1/assistant/threads/{id}",
     "change": "new operation",
-    "note": ""
+    "note": "Reads a thread of the caller's: its runs and messages. The key that started it may read it; anyone else gets 404."
   },
   {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
@@ -7416,7 +7416,7 @@
     "operationId": "assistant.postAssistantRunsByIdApply",
     "op": "POST /api/v1/assistant/runs/{id}/apply",
     "change": "new operation",
-    "note": ""
+    "note": "Saves a run's proposal to the template as the caller, a member or the key that started the run (a version only, never a release or a pass); 409 AI_PROPOSAL_STALE when the template moved."
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
@@ -7424,7 +7424,7 @@
     "operationId": "assistant.postAssistantRunsByIdCancel",
     "op": "POST /api/v1/assistant/runs/{id}/cancel",
     "change": "new operation",
-    "note": ""
+    "note": "Stops a run and charges the credits it used. The key that started the run may call it; anyone else gets 404."
   },
   {
     "key": "POST /api/v1/broadcasts 201.message: field added",
