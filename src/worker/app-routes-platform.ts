@@ -1,7 +1,7 @@
 import type { Hono } from 'hono';
+import { catalogPlatformRoutes } from './modules/billing/routes-catalog.ts';
 import { platformIdentityRoutes } from './modules/identities/routes-platform.ts';
 import { platformAppleRoutes } from './modules/identities/routes-wallet.ts';
-import { catalogPlatformRoutes } from './modules/billing/routes-catalog.ts';
 import { platformInvitationRoutes } from './modules/idp/invitations/platform-routes.ts';
 import { groupClaimsRoutes } from './modules/idp/routes-claims.ts';
 import { idpGroupsRoutes } from './modules/idp/routes-groups.ts';

@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/index.ts';
-import type { AppEnv } from '../../platform/env.ts';
+import { PLAN_IDS } from '../../../shared/catalog/types.ts';
 import { CATALOG_V1 } from '../../../shared/catalog/v1.ts';
 import { ENTITLEMENT_PRESETS } from '../../../shared/contracts/entitlements/presets.ts';
 import { presetValues } from '../../../shared/contracts/entitlements/registry.ts';
-import { PLAN_IDS } from '../../../shared/catalog/types.ts';
+import type { AppEnv } from '../../platform/env.ts';
 import { getVersionRow, loadCatalog } from './repo-catalog.ts';
 
 let env: AppEnv;
@@ -46,11 +46,14 @@ describe('catalog seed (0265)', () => {
 
 describe('published rows are immutable', () => {
   const tables: [string, string][] = [
-    ['catalog_versions', 'UPDATE catalog_versions SET doc_json = \'{}\' WHERE version = 1'],
+    ['catalog_versions', "UPDATE catalog_versions SET doc_json = '{}' WHERE version = 1"],
     ['catalog_plans', "UPDATE catalog_plans SET name = 'x' WHERE version = 1 AND id = 'starter'"],
-    ['catalog_plan_values', "UPDATE catalog_plan_values SET value = '0' WHERE version = 1 AND rowid = 1"],
+    [
+      'catalog_plan_values',
+      "UPDATE catalog_plan_values SET value = '0' WHERE version = 1 AND rowid = 1",
+    ],
     ['catalog_meters', 'UPDATE catalog_meters SET included = 1 WHERE version = 1'],
-    ['catalog_addons', "UPDATE catalog_addons SET sellable = 0 WHERE version = 1"],
+    ['catalog_addons', 'UPDATE catalog_addons SET sellable = 0 WHERE version = 1'],
     ['catalog_addon_plans', 'UPDATE catalog_addon_plans SET price_minor = 1 WHERE version = 1'],
     ['catalog_event_passes', 'UPDATE catalog_event_passes SET price_minor = 1 WHERE version = 1'],
     ['catalog_rows', 'UPDATE catalog_rows SET listed = 0 WHERE version = 1'],
@@ -66,12 +69,16 @@ describe('published rows are immutable', () => {
   });
   it('aborts an INSERT under version 1 and allows a draft', async () => {
     await expect(
-      env.DB.prepare("INSERT INTO catalog_switches (version, key, value) VALUES (1, 'x', '{}')").run(),
+      env.DB.prepare(
+        "INSERT INTO catalog_switches (version, key, value) VALUES (1, 'x', '{}')",
+      ).run(),
     ).rejects.toThrow(/immutable/);
     await env.DB.prepare(
       "INSERT INTO catalog_versions (version, status, doc_json, created_at) VALUES (99, 'draft', '{}', 1)",
     ).run();
-    await env.DB.prepare("INSERT INTO catalog_switches (version, key, value) VALUES (99, 'x', '{}')").run();
+    await env.DB.prepare(
+      "INSERT INTO catalog_switches (version, key, value) VALUES (99, 'x', '{}')",
+    ).run();
     await env.DB.prepare('DELETE FROM catalog_switches WHERE version = 99').run();
     await env.DB.prepare('DELETE FROM catalog_versions WHERE version = 99').run();
   });

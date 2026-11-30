@@ -23,10 +23,7 @@ export async function listVersionRows(db: D1Database): Promise<VersionRow[]> {
 }
 
 export const getVersionRow = (db: D1Database, version: number) =>
-  db
-    .prepare('SELECT * FROM catalog_versions WHERE version = ?')
-    .bind(version)
-    .first<VersionRow>();
+  db.prepare('SELECT * FROM catalog_versions WHERE version = ?').bind(version).first<VersionRow>();
 
 export async function latestPublishedVersion(db: D1Database): Promise<VersionRow | null> {
   return db
@@ -121,7 +118,11 @@ export async function loadCatalog(db: D1Database, row: VersionRow): Promise<Load
   });
   plans.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const planValues: Record<string, Record<string, unknown>> = {};
-  for (const v of r.values) (planValues[v.plan] ??= {})[v.key] = JSON.parse(v.value);
+  for (const v of r.values) {
+    const own = planValues[v.plan] ?? {};
+    own[v.key] = JSON.parse(v.value);
+    planValues[v.plan] = own;
+  }
   const catalog = {
     version: row.version,
     currency: doc.currency,

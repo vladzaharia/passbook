@@ -75,7 +75,11 @@ export const CatalogRowSchema = z.object({
   listed: z.boolean(),
 });
 
-export const CatalogGroupSchema = z.object({ id: z.string(), label: z.string(), iconKey: z.string() });
+export const CatalogGroupSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  iconKey: z.string(),
+});
 
 const CatalogTermsSchema = z.object({
   overageCap: z.object({ default: z.literal('next_plan_price'), alertsPct: z.array(z.number()) }),
