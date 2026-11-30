@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { handleBase, MANAGED_PREFIX } from '@/shared/identity-handle.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { FormDialog, FormField, Input, Select, toast, useFormErrors } from '@/web/ui/index.ts';
+import { useBrands } from '../../brands/api.ts';
 import { useOrgList } from '../../orgs/queries.ts';
 import { useStartManagedIdentity } from './managed-queries.ts';
 
+const ORG = 'org';
 const HANDLE = /^[a-z][a-z0-9]{1,29}$/;
 
 /** Starts a managed Apple identity for an organization; Apple's side takes a few minutes. */
@@ -22,8 +24,14 @@ export function NewManagedIdentityDialog({
   const scope = useOrgScope();
   const [picked, setPicked] = useState('');
   const [handle, setHandle] = useState('');
+  const [brand, setBrand] = useState(ORG);
   const orgId = fixedOrg ?? picked;
   const start = useStartManagedIdentity(orgId);
+  const brands = useBrands(orgId, Boolean(orgId));
+  const brandList = (brands.data?.pages.flatMap((p) => p.items) ?? []).filter(
+    (b) => b.status === 'active' && !b.apple,
+  );
+  const brandId = brand === ORG ? undefined : brand;
   const org = orgs.data?.items.find((o) => o.id === orgId);
   const typed = fixedOrg ? '' : handle.trim().toLowerCase();
   const slug = org?.slug ?? (fixedOrg ? scope.membership?.orgSlug : undefined);
@@ -38,18 +46,19 @@ export function NewManagedIdentityDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="New managed ID"
-      dirty={Boolean(picked || handle)}
+      dirty={Boolean(picked || handle || brandId)}
       check={check}
       submitLabel="Create"
       busy={start.isPending}
       onSubmit={async () => {
-        await start.mutateAsync(typed || undefined);
+        await start.mutateAsync({ handle: typed || undefined, brandId });
         toast.success('Setup started');
         onOpenChange(false);
       }}
       onClose={() => {
         setPicked('');
         setHandle('');
+        setBrand(ORG);
       }}
     >
       {fixedOrg ? null : (
@@ -65,6 +74,23 @@ export function NewManagedIdentityDialog({
           )}
         </FormField>
       )}
+      {brandList.length > 0 ? (
+        <FormField label="Brand">
+          {(p) => (
+            <Select
+              {...p}
+              value={brand}
+              onValueChange={setBrand}
+              options={[
+                ...(brands.data?.pages[0]?.items.find((b) => b.id === null && !b.apple)
+                  ? [{ value: ORG, label: org?.name ?? 'Organization' }]
+                  : []),
+                ...brandList.filter((b) => b.id).map((b) => ({ value: b.id ?? '', label: b.name })),
+              ]}
+            />
+          )}
+        </FormField>
+      ) : null}
       {fixedOrg ? null : (
         <FormField label="Handle" error={check.errors.handle}>
           {(p) => (

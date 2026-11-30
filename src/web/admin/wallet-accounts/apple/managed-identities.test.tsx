@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { newOrgFacts, readyFacts, viewOf } from '@/shared/pass-setup-test-fixtures.ts';
 import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
+import { brandFixture } from '../../brands/fixtures.ts';
 
 const DAY = 86_400_000;
 const managed = (over: Record<string, unknown> = {}) => ({
@@ -282,6 +283,32 @@ describe('New managed ID', () => {
     await ui.click(within(dialog).getByRole('button', { name: 'Create' }));
     await waitFor(() => expect(seen?.body).toEqual({ handle: 'north' }));
     expect(seen?.key).toBeTruthy();
+  });
+
+  it('sends the chosen brand with the handle override', async () => {
+    let body: unknown;
+    const { ui, dialog } = await open({
+      '/api/v1/orgs/o1/brands': () =>
+        json({
+          items: [brandFixture({ id: 'b1', name: 'Northside Kids', apple: null })],
+          nextCursor: null,
+          slots: { limit: 3, apple: 1, google: 0, brands: 1 },
+        }),
+      '/api/v1/orgs/o1/identities/apple': (_u, init) => {
+        body = JSON.parse(String(init?.body));
+        return json(
+          run({ kind: 'provision', targetType: 'brand', targetId: 'b1', state: 'queued' }),
+          202,
+        );
+      },
+    });
+    await ui.click(within(dialog).getByRole('combobox', { name: /Organization/ }));
+    await ui.click(await screen.findByRole('option', { name: 'North' }));
+    await ui.click(await within(dialog).findByRole('combobox', { name: /Brand/ }));
+    await ui.click(await screen.findByRole('option', { name: 'Northside Kids' }));
+    await ui.type(within(dialog).getByLabelText('Handle'), 'kids');
+    await ui.click(within(dialog).getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(body).toEqual({ handle: 'kids', brandId: 'b1' }));
   });
 
   it('asks for an organization and a valid handle', async () => {
