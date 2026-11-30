@@ -20,6 +20,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { storedAdmits } from './admits.ts';
 import { localDayStart } from './counts.ts';
+import { staffFieldsOf } from './device-staff-fields.ts';
 import { parseSettings } from './dto-console.ts';
 import { captureConsoleFeed } from './feed-console-page.ts';
 import { scannerHasTemplates } from './repo-device.ts';
@@ -240,6 +241,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     configRevision: deviceConfigRevision(row),
     signIn: row.admin_user_id ? 'admin' : 'paired',
     adminName: row.admin_user_id ? row.admin_name : null,
+    ...staffFieldsOf(row),
   });
 export async function sessionDto(
   ctx: ServiceContext,
@@ -281,6 +283,7 @@ export async function sessionDto(
     ...(hours === 'invalid' ? { hoursInvalid: true } : {}),
     hold: activeHold(row.hold, now),
     window: sessionWindow(row, now),
+    remoteApprovals: row.remote_approvals === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deviceCount: stats.devices,

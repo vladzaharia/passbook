@@ -235,7 +235,7 @@ describe('scanner entry flows', () => {
       );
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       for (const digit of '000000') await user.click(screen.getByRole('button', { name: digit }));
-      expect(await screen.findByText(/Too many wrong PINs/)).toBeInTheDocument();
+      expect(await screen.findByText(/Too many tries/)).toBeInTheDocument();
       await waitFor(() =>
         expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-disabled', 'true'),
       );

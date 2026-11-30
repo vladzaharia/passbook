@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { NO_RELEASE_COPY } from '@/shared/copy/new-pass.ts';
-import { Button, Callout, ErrorState, LoadMore, SkeletonKeyValue } from '../../ui/index.ts';
+import { Button, Callout, LoadMore, SkeletonKeyValue, StateView } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { ShowPassRow } from './new-pass-preview.tsx';
 import { TemplateStep } from './new-pass-steps.tsx';
@@ -60,7 +61,7 @@ export function TemplateBody({
             : null
         }
         hasMore={Boolean(eligible.hasNextPage)}
-        onRetry={() => void eligible.refetch()}
+        onRetry={() => eligible.refetch()}
         templateId={templateId}
         choiceError={errors.template}
         onSelect={(id) => {
@@ -111,13 +112,21 @@ export function DetailsBody({ model }: { model: NewPassWizardModel }) {
   if (!displayOrgId) return NO_ORG;
   if (!displayCanReadTemplates) return NO_ACCESS;
   if (!scope.isLoading && eligible.isError && !eligible.isFetchNextPageError)
-    return <ErrorState inline error={eligible.error} onRetry={() => void eligible.refetch()} />;
+    return (
+      <QueryFailed
+        subject="templates"
+        compact
+        error={eligible.error}
+        onRetry={() => eligible.refetch()}
+      />
+    );
   if (!scope.isLoading && releasedVersion.isError)
     return (
-      <ErrorState
-        inline
+      <QueryFailed
+        subject="release"
+        compact
         error={releasedVersion.error}
-        onRetry={() => void releasedVersion.refetch()}
+        onRetry={() => releasedVersion.refetch()}
       />
     );
   if (!scope.isLoading && !release && !eligible.isFetching)
@@ -133,10 +142,12 @@ export function DetailsBody({ model }: { model: NewPassWizardModel }) {
     releasedVersion.data.version !== version
   )
     return (
-      <ErrorState
-        inline
+      <StateView
+        size="inline"
+        state="failed"
+        alert
         title="The server returned a different version than the approved release."
-        onRetry={() => void releasedVersion.refetch()}
+        onRetry={() => releasedVersion.refetch()}
       />
     );
   if (

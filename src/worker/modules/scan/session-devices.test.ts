@@ -44,6 +44,30 @@ describe('GET /scan/devices', () => {
     expect(await state()).toMatchObject({ online: false, lastSeenAt: null });
   });
 
+  it('lists a kiosk with the reach fields: role, signed-in first name, paused, open requests, last scan', async () => {
+    const f = await activityFixture({ role: 'manager' });
+    const kiosk = await f.kit.scanner({ deviceRole: 'kiosk' });
+    await attach(f.kit, kiosk, f.sessionId);
+    await run(f.kit.env.DB, 'UPDATE scanners SET paused_at = ?, coverage = ? WHERE id = ?', [
+      f.kit.clock.now(),
+      JSON.stringify(['z1']),
+      kiosk.id,
+    ]);
+    const items = await devices(await f.request('/scan/devices', f.scanner.headers));
+    expect(items.find((d) => d.id === kiosk.id)).toMatchObject({
+      deviceRole: 'kiosk',
+      paused: true,
+      signedIn: null,
+      openRequests: 0,
+      lastScanAt: null,
+      coverage: ['z1'],
+    });
+    const own = items.find((d) => d.id === f.scanner.id);
+    expect(own).toMatchObject({ deviceRole: 'scan', paused: false, coverage: null });
+    expect(own?.signedIn?.role).toBe('manager');
+    expect(own?.signedIn?.firstName).not.toContain(' ');
+  });
+
   it('leaves out a revoked device', async () => {
     const f = await activityFixture({ role: 'manager' });
     const mate = await f.kit.scanner();

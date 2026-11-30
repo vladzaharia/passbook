@@ -1,0 +1,141 @@
+{
+  "pages": [
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "front",
+      "items": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 85.6,
+          "h": 54,
+          "fill": "#1d3557"
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.822,
+          "width": 38.054,
+          "size": 3.528,
+          "color": "#ffffff",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights: Night",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 11.056,
+          "width": 7.334,
+          "size": 3.528,
+          "color": "#ffffff",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 54,
+          "fill": "#db3643"
+        },
+        {
+          "type": "clip",
+          "x": 4,
+          "y": 16,
+          "w": 24,
+          "h": 32,
+          "radius": 1.92,
+          "items": [
+            {
+              "type": "image",
+              "x": 4,
+              "y": 16,
+              "w": 24,
+              "h": 32,
+              "ref": "photo",
+              "fit": "cover"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 46.6,
+          "y": 15,
+          "w": 36,
+          "h": 36,
+          "fill": "#ffffff",
+          "radius": 2
+        },
+        {
+          "type": "rect",
+          "x": 47.837,
+          "y": 16.256,
+          "w": 33.528,
+          "h": 33.528,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 51.901,
+          "y": 20.32,
+          "w": 25.4,
+          "h": 25.4,
+          "drawing": "qr",
+          "module": 1.016,
+          "role": "door"
+        }
+      ]
+    },
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "back",
+      "items": [
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.258,
+          "width": 75.438,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Valid for one entry. No re-entry after 9 pm. Keep this card",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 9.644,
+          "width": 5.021,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "dry.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}

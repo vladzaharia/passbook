@@ -23,6 +23,8 @@ export interface Variant {
   logoText?: string;
   /** Extra keyword on the tier input: baked templates may use any, uploaded ones refuse some. */
   keyword?: Record<string, unknown>;
+  /** A `paper` block for the manifest. */
+  paper?: Record<string, unknown>;
 }
 
 export interface UpdateRow {
@@ -83,6 +85,7 @@ function files(slug: string, v: Variant) {
     sample: { name: 'Alex', tier: 'Gold' },
     bindings: [{ to: { field: 'name' }, value: '{{name}}' }],
     display: { title: '{{name}}', icon: 'stamp' },
+    ...(v.paper ? { paper: v.paper } : {}),
   };
   const pass = passJson({
     description: v.description ?? 'Fork demo',

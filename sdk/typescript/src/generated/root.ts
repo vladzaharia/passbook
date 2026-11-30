@@ -37,6 +37,7 @@ import { RequestLogsResource } from './resources/request-logs.ts';
 import { RollCallsResource } from './resources/roll-calls.ts';
 import { ScanAgreementsResource } from './resources/scan-agreements.ts';
 import { ScanEventsResource } from './resources/scan-events.ts';
+import { ScanHelpResource } from './resources/scan-help.ts';
 import { ScanSetupsResource } from './resources/scan-setups.ts';
 import { ScanStaffResource } from './resources/scan-staff.ts';
 import { ScanZonesResource } from './resources/scan-zones.ts';
@@ -89,6 +90,7 @@ export class Resources {
   readonly rollCalls: RollCallsResource;
   readonly scanAgreements: ScanAgreementsResource;
   readonly scanEvents: ScanEventsResource;
+  readonly scanHelp: ScanHelpResource;
   readonly scanSetups: ScanSetupsResource;
   readonly scanStaff: ScanStaffResource;
   readonly scanZones: ScanZonesResource;
@@ -139,6 +141,7 @@ export class Resources {
     this.rollCalls = new RollCallsResource(core);
     this.scanAgreements = new ScanAgreementsResource(core);
     this.scanEvents = new ScanEventsResource(core);
+    this.scanHelp = new ScanHelpResource(core);
     this.scanSetups = new ScanSetupsResource(core);
     this.scanStaff = new ScanStaffResource(core);
     this.scanZones = new ScanZonesResource(core);

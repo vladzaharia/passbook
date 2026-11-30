@@ -1,4 +1,5 @@
 import { stampCountOf, stampedName, stampedView } from '../../../passkit/build-assets.ts';
+import { printArtSlot } from '../../../passkit/template/paper-assets.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import { safeMail, safeUrl } from '../../email/safe.ts';
 import { revealToken } from '../../platform/capability-token.ts';
@@ -127,7 +128,7 @@ export async function passImages(ctx: ServiceContext, pass: Pass): Promise<PassI
   // A stamp card shows the strip drawn for this pass's count under the plain strip name.
   const images = [
     ...(stampedView(template, pass.personalization) ?? template.assets)
-      .filter((a) => a.name.endsWith('.png') && !taken(a.name))
+      .filter((a) => a.name.endsWith('.png') && !printArtSlot(a.name) && !taken(a.name))
       .map((a) => image(a, a.sha1 || template.version)),
     ...orgFiles.map((f) => image(f, f.version)),
     ...passOverrides.map((a) => image(a, a.sha1)),
@@ -173,7 +174,9 @@ export async function openPublicAsset(
   pass: Pass,
   name: string,
 ): Promise<PublicAsset> {
-  if (!ASSET_NAME.test(name)) throw new NotFoundError('Image not found.', 'ASSET_NOT_FOUND');
+  // Print art is for the printed ticket: never a holder-visible image.
+  if (!ASSET_NAME.test(name) || printArtSlot(name))
+    throw new NotFoundError('Image not found.', 'ASSET_NOT_FOUND');
   const photo =
     name === 'thumbnail@3x.png' ? await memberPhotoAsset(ctx.env.DB, pass.orgId, pass.id) : null;
   if (photo) {

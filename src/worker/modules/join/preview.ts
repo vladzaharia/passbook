@@ -1,5 +1,6 @@
 import { bindPass } from '../../../passkit/template/bindings.ts';
 import { applyDefaults } from '../../../passkit/template/manifest.ts';
+import { printArtSlot } from '../../../passkit/template/paper-assets.ts';
 import type { Personalization } from '../../../passkit/types.ts';
 import { type LayoutView, normalize, type PassView } from '../../../shared/pass-view/index.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -76,7 +77,7 @@ export async function joinPreview(
   const branded = new Set(files.map((f) => f.name));
   const assets: Record<string, string> = {};
   for (const a of template.assets) {
-    if (!IMAGE.test(a.name) || branded.has(a.name)) continue;
+    if (!IMAGE.test(a.name) || printArtSlot(a.name) || branded.has(a.name)) continue;
     const slot = SLOT.exec(a.name)?.[1];
     if (slot && droppedImages.includes(slot)) continue;
     assets[a.name] = previewPath(token, a.name, a.sha1 || template.version);
@@ -104,7 +105,8 @@ export async function previewImage(
   open: OpenRelease,
   name: string,
 ): Promise<PreviewImage> {
-  if (!IMAGE.test(name)) throw new NotFoundError('Image not found.', 'ASSET_NOT_FOUND');
+  if (!IMAGE.test(name) || printArtSlot(name))
+    throw new NotFoundError('Image not found.', 'ASSET_NOT_FOUND');
   const base = await getOrg(ctx.env.DB, link.orgId);
   const org = base ? await brandedOrg(ctx.env.DB, base, open.brandId) : null;
   const own = (

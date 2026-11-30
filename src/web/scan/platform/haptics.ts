@@ -1,12 +1,8 @@
+import { HAPTIC } from '../sound/tones.ts';
 import { getNativeCapabilities } from './native-capabilities.ts';
 
-/** SA-14: one short pulse for ok, two for a heads-up, three for a refusal, one long one for a system verdict. Milliseconds on, off, on... */
-export const HAPTIC_PATTERNS = {
-  ok: [40],
-  heads_up: [40, 70, 40],
-  refused: [40, 70, 40, 70, 40],
-  system: [200],
-} as const;
+/** The one verdict map (unify spec 1.1): light tap, double tap, heavy tap, none for system. */
+export const HAPTIC_PATTERNS = HAPTIC;
 
 interface Bridge {
   postMessage(message: string): void;
@@ -47,7 +43,8 @@ export function buzz(
   native: boolean = getNativeCapabilities()?.haptics === true,
 ): boolean {
   if (!Object.hasOwn(HAPTIC_PATTERNS, kind)) return false;
-  const pattern = [...HAPTIC_PATTERNS[kind as keyof typeof HAPTIC_PATTERNS]];
+  const pattern = [...(HAPTIC_PATTERNS[kind as keyof typeof HAPTIC_PATTERNS] ?? [])];
+  if (!pattern.length) return false;
   if (sender) {
     sender(pattern);
     return true;

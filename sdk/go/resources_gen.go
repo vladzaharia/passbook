@@ -3839,6 +3839,30 @@ func (r *ScanEventsResource) Update(ctx context.Context, id string, body *ScanEv
 	return &out, nil
 }
 
+type ScanHelpResource struct {
+	c *core
+}
+
+func newScanHelpResource(c *core) *ScanHelpResource {
+	return &ScanHelpResource{
+		c: c,
+	}
+}
+
+// List Help requests `GET /api/v1/scan-help`
+func (r *ScanHelpResource) List(ctx context.Context, query *ScanHelpListQuery, opts ...RequestOption) *Pager[ScanHelpListItem] {
+	return newPager[ScanHelpListItem](r.c, call{method: "GET", path: "/api/v1/scan-help", query: queryValues(query)}, "cursor", opts)
+}
+
+// Retrieve Help request `GET /api/v1/scan-help/{id}`
+func (r *ScanHelpResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanHelpRetrieveResult, error) {
+	var out ScanHelpRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-help/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ScanSetupsResource struct {
 	c *core
 }
@@ -4810,6 +4834,7 @@ type Resources struct {
 	RollCalls            *RollCallsResource
 	ScanAgreements       *ScanAgreementsResource
 	ScanEvents           *ScanEventsResource
+	ScanHelp             *ScanHelpResource
 	ScanSetups           *ScanSetupsResource
 	ScanStaff            *ScanStaffResource
 	ScanZones            *ScanZonesResource
@@ -4863,6 +4888,7 @@ func newResources(c *core) Resources {
 		RollCalls:            newRollCallsResource(c),
 		ScanAgreements:       newScanAgreementsResource(c),
 		ScanEvents:           newScanEventsResource(c),
+		ScanHelp:             newScanHelpResource(c),
 		ScanSetups:           newScanSetupsResource(c),
 		ScanStaff:            newScanStaffResource(c),
 		ScanZones:            newScanZonesResource(c),

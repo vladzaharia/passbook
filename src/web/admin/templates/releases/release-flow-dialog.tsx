@@ -5,15 +5,8 @@ import type { ReleaseModePlan } from '@/shared/contracts/template-release-flow.t
 import { TEMPLATE_REVIEW_COPY } from '@/shared/copy/template-review.ts';
 import { errorMessage } from '../../../lib/errors.ts';
 import { prefersReducedMotion } from '../../../lib/motion.ts';
-import {
-  Button,
-  Callout,
-  Dialog,
-  DialogContent,
-  ErrorState,
-  Skeleton,
-  toast,
-} from '../../../ui/index.ts';
+import { Button, Callout, Dialog, DialogContent, Skeleton, toast } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { FirstRelease } from './first-release.tsx';
 import { useReleaseFlow, useReleasePlan } from './flow-api.ts';
 import { PlanSummary } from './plan-summary.tsx';
@@ -129,9 +122,9 @@ export default function ReleaseFlowDialog({
         }
       >
         {plan.isError ? (
-          <ErrorState
-            inline
-            subject="the release"
+          <QueryFailed
+            compact
+            subject="release"
             error={plan.error}
             onRetry={() => plan.refetch()}
           />

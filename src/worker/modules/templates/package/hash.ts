@@ -1,3 +1,4 @@
+import { printArtSlot } from '../../../../passkit/template/paper-assets.ts';
 import { isWalletArtName } from '../../../../passkit/template/wallets/schema.ts';
 import type { TemplateManifest } from '../../../../passkit/types.ts';
 
@@ -66,8 +67,9 @@ export async function contentVersion(input: VersionInput): Promise<string> {
 
 /**
  * SHA-256 of the inputs that can affect an issued pass, independently of the version ID. The
- * `wallets` block, `wallets/**` art and the `channels` defaults are for other wallets and the
- * channel resolver: Apple output ignores them, so they never change this key.
+ * `wallets` block, `wallets/**` art, print art and the `channels` defaults are for other wallets,
+ * the printed ticket and the channel resolver: Apple output ignores them, so they never change
+ * this key. The version hash (`contentVersion`) still counts print art: a new print look is a new version.
  */
 export async function buildKey(input: {
   passJson: unknown;
@@ -84,7 +86,10 @@ export async function buildKey(input: {
   } = input.manifest;
   const previewOnly = new Set(previewOnlyAssets);
   const assets = input.assets
-    .filter((asset) => !previewOnly.has(asset.name) && !isWalletArtName(asset.name))
+    .filter(
+      (asset) =>
+        !previewOnly.has(asset.name) && !isWalletArtName(asset.name) && !printArtSlot(asset.name),
+    )
     .map(({ name, sha1 }) => ({ name, sha1 }))
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   const { display: _display, ...scanForPass } = scan ?? {};
