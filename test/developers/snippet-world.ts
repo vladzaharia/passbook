@@ -1,3 +1,4 @@
+import { env as workerEnv } from 'cloudflare:test';
 import { MINTABLE_SCOPES } from '../../src/shared/contracts/api-keys.ts';
 import { SANDBOX_KEY_SCOPES } from '../../src/shared/contracts/developer-home.ts';
 import { SANDBOX_TERMINAL_NAME } from '../../src/shared/copy/developer.ts';
@@ -83,7 +84,16 @@ async function drainImports(env: BlueprintKit['env']) {
 export const kit = () => {
   shared ??= blueprintKit().then((k) => {
     // The import workflow runs here, after the request that started it has answered (see `drainImports`).
+    const baked = k.env.ASSETS;
     Object.assign(k.env, {
+      // The baked packages come from the kit; anything else (the PDF fonts) from the real static assets.
+      ASSETS: {
+        ...baked,
+        fetch: async (input: Request) => {
+          const res = await baked.fetch(input);
+          return res.ok ? res : (workerEnv as { ASSETS: Fetcher }).ASSETS.fetch(input);
+        },
+      },
       PASS_IMPORT: {
         create: async (o: { id: string; params: Instance['params'] }) => {
           instances.push({ ...o, done: false });
