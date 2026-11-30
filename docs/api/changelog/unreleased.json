@@ -6092,6 +6092,14 @@
     "note": "The one-time download of a device pass, for the code a QR carries. A used or expired code answers 410."
   },
   {
+    "key": "POST /api/v1/connections/{id}/void-hold new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdVoidHold",
+    "op": "POST /api/v1/connections/{id}/void-hold",
+    "change": "new operation",
+    "note": "Confirm or discard a sync held for voiding too many passes. Confirming needs a person with a recent sign-in."
+  },
+  {
     "key": "Pass input: required issue path",
     "class": "notable",
     "operationId": "",

@@ -241,6 +241,10 @@ __all__ = [
     "ConnectionsProbeParams",
     "ConnectionsProbeResponse",
     "ConnectionsProbeResult",
+    "ConnectionsResolveVoidHoldBody",
+    "ConnectionsResolveVoidHoldParams",
+    "ConnectionsResolveVoidHoldResponse",
+    "ConnectionsResolveVoidHoldResult",
     "ConnectionsRetrieveResponse",
     "ConnectionsRetrieveResponseMappingValue",
     "ConnectionsRetrieveResponseMappingValueTransform",
@@ -3771,6 +3775,12 @@ class ConnectionsProbeResponse(_Model):
     pruned: _Dict[str, _Any] | None
     detections: _Dict[str, _Any] | None
     page: _Dict[str, _Any] | None
+
+class ConnectionsResolveVoidHoldParams(_Model):
+    action: _Literal["confirm", "discard"] | str
+
+class ConnectionsResolveVoidHoldResponse(_Model):
+    ok: _Literal[True]
 
 class ConnectionsRetrieveResponse(_Model):
     id: str
@@ -17118,6 +17128,10 @@ ConnectionsProbeConfigBody = ConnectionsProbeConfigParams
 ConnectionsProbeConfigResult = ConnectionsProbeConfigResponse
 
 ConnectionsProbeResult = ConnectionsProbeResponse
+
+ConnectionsResolveVoidHoldBody = ConnectionsResolveVoidHoldParams
+
+ConnectionsResolveVoidHoldResult = ConnectionsResolveVoidHoldResponse
 
 ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 

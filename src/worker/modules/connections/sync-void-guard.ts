@@ -1,6 +1,8 @@
+import type { UpstreamRecord } from '../../connectors/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { ConnectionRow } from './repo.ts';
+import { listPassesByRefs } from './repo-passes.ts';
 import {
   countLinkedLive,
   countRecentConnectionVoids,
@@ -8,6 +10,7 @@ import {
   putVoidHold,
 } from './repo-void-hold.ts';
 import type { Failure } from './runtime.ts';
+import { matchesVoidWhen } from './void-when.ts';
 
 /** A window of voids is held when it passes both: more than this many passes ... */
 export const VOID_HOLD_MIN_PASSES = 50;
@@ -62,16 +65,23 @@ export async function voidHoldFailure(
   return VOID_HOLD_FAILURE;
 }
 
-/** The guard for one batch of changes: deleted refs count as voids when the policy voids them. */
-export function applyVoidHold(
+/**
+ * The guard for one batch of changes: refs the policy voids (deleted with onMissing void, or a
+ * record matching voidWhen) count when they are bound to a live pass.
+ */
+export async function applyVoidHold(
   sctx: ServiceContext,
   conn: ConnectionRow,
-  changes: readonly { deleted?: boolean }[],
+  changes: readonly { ref: string; deleted?: boolean; record?: UpstreamRecord | undefined }[],
 ): Promise<Failure | null> {
-  if (conn.onMissing !== 'void' && conn.voidWhen.length === 0) return Promise.resolve(null);
-  return voidHoldFailure(
-    sctx,
-    conn,
-    conn.onMissing === 'void' ? changes.filter((c) => c.deleted).length : 0,
-  );
+  if (conn.onMissing !== 'void' && conn.voidWhen.length === 0) return null;
+  const refs = changes
+    .filter(
+      (c) =>
+        (conn.onMissing === 'void' && c.deleted) ||
+        (!c.deleted && c.record && matchesVoidWhen(conn.voidWhen, c.record)),
+    )
+    .map((c) => c.ref);
+  const live = refs.length ? await listPassesByRefs(sctx.env.DB, conn.orgId, conn.id, refs) : null;
+  return voidHoldFailure(sctx, conn, live ? live.size : 0);
 }

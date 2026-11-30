@@ -524,6 +524,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.resolveVoidHold", "POST", "/api/v1/connections/id1/void-hold", false,
+		`{"action":"confirm"}`, `{"ok":true}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ConnectionsResolveVoidHoldBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Connections.ResolveVoidHold(ctx, "id1", &b)
+		},
+	},
+	{
 		"connections.webhookArrivals.list", "GET", "/api/v1/connections/id1/webhook-arrivals", false,
 		"", `{"items":[{"id":"x","receivedAt":0,"lastAt":0,"outcome":"accepted","reason":"signature_missing","topic":"x","contentClass":"json","eventRef":"x","retentionId":"x","usedPrevious":false,"count":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

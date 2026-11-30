@@ -1399,5 +1399,13 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "connections.postConnectionsByIdVoidHold": {
+    "request": {
+      "action": "confirm"
+    },
+    "response": {
+      "ok": true
+    }
   }
 }

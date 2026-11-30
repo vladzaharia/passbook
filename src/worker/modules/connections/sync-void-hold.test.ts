@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { getConnection } from './repo.ts';
 import { prepare } from './runtime.ts';
 import { applyChanges, type Change } from './sync-apply.ts';
+import { applyVoidHold } from './sync-void-guard.ts';
 import { createDemo, type Kit, linkedPass, makeKit } from './test-kit.ts';
 import { resolveHeldVoids } from './void-hold.ts';
 
@@ -94,5 +95,46 @@ describe('void blast radius', () => {
     await resolveHeldVoids(kit.sctx, kit.actor, dto.id, 'discard');
     expect(await holdRow(dto.id)).toBeNull();
     expect((await apply(dto.id, 60)).failure?.code).toBe('CONNECTION_VOID_HOLD');
+  });
+
+  it('does not count deleted refs that have no live pass', async () => {
+    const dto = await setup(30);
+    const conn = await getConnection(kit.env.DB, dto.id);
+    if (!conn) throw new Error('Missing connection');
+    const prep = await prepare(kit.sctx, conn);
+    const changes: Change[] = Array.from({ length: 60 }, (_, i) => ({
+      ref: `ghost-${i}`,
+      deleted: true,
+    }));
+    const result = await applyChanges(
+      kit.sctx,
+      conn,
+      prep,
+      changes,
+      { kind: 'approved', ...kit.seams.release },
+      undefined,
+      kit.credentialKeysetCommitment,
+    );
+    expect(result.failure).toBeNull();
+    expect(await holdRow(dto.id)).toBeNull();
+  });
+
+  it('counts voids already made in the last hour, read from the passes', async () => {
+    const dto = await setup(60);
+    for (let i = 0; i < 45; i++) {
+      await run(
+        kit.env.DB,
+        `UPDATE passes SET status = 'voided', sync_error_code = 'RECORD_MISSING', modified_at = ?
+         WHERE connection_id = ? AND external_ref = ?`,
+        [kit.sctx.clock.now(), dto.id, `r-${i}`],
+      );
+    }
+    const conn = await getConnection(kit.env.DB, dto.id);
+    if (!conn) throw new Error('Missing connection');
+    const refs = (from: number, to: number) =>
+      Array.from({ length: to - from }, (_, i) => ({ ref: `r-${from + i}`, deleted: true }));
+    expect(await applyVoidHold(kit.sctx, conn, refs(45, 49))).toBeNull();
+    const held = await applyVoidHold(kit.sctx, conn, refs(45, 60));
+    expect(held?.code).toBe('CONNECTION_VOID_HOLD');
   });
 });

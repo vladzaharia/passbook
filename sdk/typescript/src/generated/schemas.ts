@@ -1364,6 +1364,14 @@ export type ConnectionsProbeResponse = {
   } | null;
 };
 
+export type ConnectionsResolveVoidHoldParams = {
+  action: "confirm" | "discard";
+};
+
+export type ConnectionsResolveVoidHoldResponse = {
+  ok: true;
+};
+
 export type ConnectionsRetrieveResponse = {
   id: string;
   orgId: string;

@@ -2577,6 +2577,31 @@
   }
  },
  {
+  "id": "connections.postConnectionsByIdVoidHold",
+  "call": "connections.resolve_void_hold",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/void-hold",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "action": "confirm"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
+  }
+ },
+ {
   "id": "connections.getConnectionsByIdWebhookArrivals",
   "call": "connections.webhook_arrivals.list",
   "published": true,

@@ -59929,6 +59929,35 @@
           "ok"
         ]
       },
+      "ConnectionsResolveVoidHoldParams": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "confirm",
+              "discard"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "ConnectionsResolveVoidHoldResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "ConnectionsProbeConfigParams": {
         "type": "object",
         "properties": {
@@ -127147,6 +127176,10 @@
           }
         ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "BULK_RUN_ACTIVE",
@@ -127167,6 +127200,7 @@
           "SANDBOX_TEST_ONLY",
           "SELECTION_CHANGED",
           "SELECTION_USE_RUN",
+          "STEP_UP_REQUIRED",
           "TELL_ALREADY_SENT",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -130884,6 +130918,10 @@
           }
         ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
@@ -130938,6 +130976,7 @@
           "SELECTION_CHANGED",
           "SELECTION_USE_RUN",
           "STALE",
+          "STEP_UP_REQUIRED",
           "TELL_ALREADY_SENT",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
@@ -137844,6 +137883,10 @@
           }
         ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "BROADCAST_EMPTY",
@@ -137882,6 +137925,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SELECTION_CHANGED",
+          "STEP_UP_REQUIRED",
           "TELL_ALREADY_SENT",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
@@ -138234,6 +138278,10 @@
           }
         ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "BROADCAST_EMPTY",
@@ -138268,6 +138316,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SELECTION_CHANGED",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -143927,6 +143976,101 @@
           "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/void-hold": {
+      "post": {
+        "summary": "Confirm or discard a sync held for voiding too many passes",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionsResolveVoidHoldParams"
+              },
+              "example": {
+                "action": "confirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsResolveVoidHoldResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdVoidHold",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "resolveVoidHold"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VOID_HOLD_NOT_FOUND",
           "WORKBENCH_TEST_ONLY"
         ]
       }

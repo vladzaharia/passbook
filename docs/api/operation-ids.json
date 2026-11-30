@@ -83,6 +83,7 @@
   "connections.postConnectionsByIdProbe",
   "connections.postConnectionsByIdSync",
   "connections.postConnectionsByIdTest",
+  "connections.postConnectionsByIdVoidHold",
   "connections.postConnectionsByIdWebhookFailuresByRetentionIdReplay",
   "connections.postConnectionsByIdWebhookFailuresByRetentionIdResolve",
   "connections.postConnectionsByIdWebhookSecret",

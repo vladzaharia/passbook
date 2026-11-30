@@ -123,6 +123,7 @@ register(
 );
 
 broadcastsRoutes.post('/', stepUpWhen(voidChangeNeedsStepUp));
+broadcastsRoutes.patch('/:id', stepUpWhen(voidChangeNeedsStepUp));
 register(
   broadcastsRoutes,
   'broadcasts',

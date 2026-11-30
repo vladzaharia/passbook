@@ -337,6 +337,10 @@
     "resource": "connections.webhookFailures",
     "method": "resolve"
   },
+  "connections.postConnectionsByIdVoidHold": {
+    "resource": "connections",
+    "method": "resolveVoidHold"
+  },
   "connections.postConnectionsByIdWebhookSecret": {
     "resource": "connections",
     "method": "rotateWebhookSecret"

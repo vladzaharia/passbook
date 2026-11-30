@@ -1692,6 +1692,18 @@ type ConnectionsProbeResponse struct {
 
 type ConnectionsProbeResult = ConnectionsProbeResponse
 
+type ConnectionsResolveVoidHoldBody = ConnectionsResolveVoidHoldParams
+
+type ConnectionsResolveVoidHoldParams struct {
+	Action string `json:"action"`
+}
+
+type ConnectionsResolveVoidHoldResponse struct {
+	Ok bool `json:"ok"`
+}
+
+type ConnectionsResolveVoidHoldResult = ConnectionsResolveVoidHoldResponse
+
 type ConnectionsRetrieveResponse struct {
 	ID                     string                                             `json:"id"`
 	OrgID                  string                                             `json:"orgId"`
