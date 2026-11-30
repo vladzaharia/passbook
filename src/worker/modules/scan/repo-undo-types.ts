@@ -1,3 +1,4 @@
+import type { Grant } from '../../platform/authority.ts';
 import type { AfterRead } from '../../platform/authority-after.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
@@ -61,6 +62,8 @@ export interface UndoCommit {
   retention?: PreparedScanRetentionProof | null;
   /** The answer's reads: they commit with the grant, so the undo needs no trip of its own for them. */
   reads?: readonly AfterRead[];
+  /** More writes for the same grant, so they commit or roll back with the undo. */
+  extra?: (g: Grant) => void;
 }
 
 /** What an occupancy scan's undo read: its group, the rows the group still holds, and the zones. */

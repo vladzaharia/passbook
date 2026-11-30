@@ -1,6 +1,7 @@
 import { SCAN_HELP_RERING_MS } from '../../../shared/contracts/scan-help.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { ringHelp } from './help-raise-errors.ts';
+import { pushHelp } from './push.ts';
 import { type HelpRow, helpById, lapsedHelp, unclaimedHelp } from './repo-help.ts';
 import { transitionHelp } from './repo-help-transition.ts';
 
@@ -40,6 +41,13 @@ export async function expireIfLapsed(ctx: ServiceContext, row: HelpRow): Promise
   return (await helpById(ctx.env.DB, row.org_id, row.mode, row.id)) ?? row;
 }
 
+const ringAt = (row: HelpRow) => ({
+  orgId: row.org_id,
+  mode: row.mode,
+  sessionId: row.session_id,
+  scannerId: row.requester_scanner_id,
+});
+
 /**
  * The minute sweep: expire what lapsed, and re-ring unclaimed requests, at 45 s (the level turns
  * 'escalated') and once more near 90 s. A minute tick can only land the second ring in its window.
@@ -54,9 +62,13 @@ export async function sweepHelp(ctx: ServiceContext): Promise<void> {
     const help = { id: row.id, expiresAt: row.expires_at, level: 'escalated' };
     if (row.level === 'normal') {
       const at = { ...to, id: row.id, from: ['open'] as const, version: row.version, now };
-      if (await transitionHelp(ctx.env.DB, at, { level: 'escalated' }))
+      if (await transitionHelp(ctx.env.DB, at, { level: 'escalated' })) {
         await ringHelp(ctx, to, { sessionId: row.session_id }, help);
-    } else if (age >= second && age < second + 60_000)
+        await pushHelp(ctx, ringAt(row), row.id);
+      }
+    } else if (age >= second && age < second + 60_000) {
       await ringHelp(ctx, to, { sessionId: row.session_id }, help);
+      await pushHelp(ctx, ringAt(row), row.id);
+    }
   }
 }

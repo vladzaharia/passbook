@@ -260,3 +260,34 @@ describe('scanPolicy: Matrix B', () => {
     expect(allowed(door, { kind: 'card' })).toEqual({ allow: true });
   });
 });
+
+describe('remote_undo and remote_sign_out (D27, D28)', () => {
+  const now = 1_000_000_000;
+  const scan = (over: Partial<{ at: number; sameSession: boolean }> = {}) => ({
+    kind: 'remote_undo' as const,
+    now,
+    undoWindowMinutes: 10,
+    scan: {
+      actorKey: 's:9',
+      staffId: null,
+      at: now - 60_000,
+      sameScannerToday: false,
+      sameSession: true,
+      ...over,
+    },
+  });
+  it('allows a Manager in the same session inside the window only', () => {
+    expect(allowed(manager, scan()).allow).toBe(true);
+    expect(allowed(manager, scan({ sameSession: false })).allow).toBe(false);
+    expect(allowed(manager, scan({ at: now - 11 * 60_000 })).allow).toBe(false);
+  });
+  it('refuses a Desk, a Door, a terminal, and a Manager’s approval', () => {
+    for (const a of [desk, door, terminal]) expect(allowed(a, scan()).allow).toBe(false);
+    expect(allowed(desk, scan(), true).allow).toBe(false);
+  });
+  it('signs out only for a Manager of the session', () => {
+    expect(allowed(manager, { kind: 'remote_sign_out', sameSession: true }).allow).toBe(true);
+    expect(allowed(manager, { kind: 'remote_sign_out', sameSession: false }).allow).toBe(false);
+    expect(allowed(desk, { kind: 'remote_sign_out', sameSession: true }).allow).toBe(false);
+  });
+});

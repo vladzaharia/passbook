@@ -53,6 +53,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/orgs/{orgId}/wallet-health',
   // A sandbox's recent device passes: the newest 50, capped by the open-pass limit.
   '/api/v1/developer/device-passes',
+  // A session's open help requests: capped by its device count, not a page.
+  '/api/v1/scan/help',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

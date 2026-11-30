@@ -2021,6 +2021,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.deleteScanPush": {
+    "resource": "terminal.push",
+    "method": "removePush",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.deleteScanStaff": {
     "resource": "terminal.staff",
     "method": "signOut",
@@ -2090,6 +2096,12 @@
   "scan.getScanPassesByPassIdNotes": {
     "resource": "terminal.notes",
     "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanPush": {
+    "resource": "terminal.push",
+    "method": "retrievePush",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2166,6 +2178,12 @@
   "scan.postScanDevice": {
     "resource": "terminal",
     "method": "reportDevice",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanDevicesByIdSignOut": {
+    "resource": "terminal.devices",
+    "method": "signOut",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2349,6 +2367,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.putScanPush": {
+    "resource": "terminal.push",
+    "method": "savePush",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scanners.getScanSetups": {
     "resource": "scanSetups",
     "method": "list"
@@ -2432,6 +2456,10 @@
   "scanners.postScannersByIdSamplePass": {
     "resource": "scanners",
     "method": "createSamplePass"
+  },
+  "scanners.postScannersByIdSignOut": {
+    "resource": "scanners",
+    "method": "signOut"
   },
   "scanners.postScannersByIdToken": {
     "resource": "scanners",
