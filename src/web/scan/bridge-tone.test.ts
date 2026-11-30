@@ -12,19 +12,23 @@ describe('screen tones', () => {
         if (a === b) continue;
         expect(SCREEN[a].icon, `${a} vs ${b} icon`).not.toBe(SCREEN[b].icon);
         expect(SCREEN[a].title, `${a} vs ${b} title`).not.toBe(SCREEN[b].title);
-        expect(SCREEN[a].eyebrow, `${a} vs ${b} eyebrow`).not.toBe(SCREEN[b].eyebrow);
       }
-    expect(SCREEN.rejected.signal).toBe('danger');
-    expect(SCREEN.failed.signal).toBe('warning');
+    expect(SCREEN.accepted.eyebrow).not.toBe(SCREEN.checkedOut.eyebrow);
     expect(SCREEN.accepted.signal).toBe('success');
     expect(SCREEN.checkedOut.signal).toBe('info');
   });
+  it('held, refused and offline Screens are slate with no eyebrow', () => {
+    for (const tone of ['rejected', 'failed', 'attention', 'offline'] as const) {
+      expect(SCREEN[tone].signal, tone).toBe('slate');
+      expect(SCREEN[tone].eyebrow, tone).toBe('');
+    }
+  });
   it('every tone has copy; offline waits for the connection', () => {
     for (const tone of TONES) {
-      expect(SCREEN[tone].title.length).toBeGreaterThan(0);
-      expect(SCREEN[tone].eyebrow.length).toBeGreaterThan(0);
+      expect(SCREEN[tone].title.length, tone).toBeGreaterThan(0);
+      if (SCREEN[tone].signal !== 'slate')
+        expect(SCREEN[tone].eyebrow.length, tone).toBeGreaterThan(0);
     }
-    expect(SCREEN.offline.eyebrow).toBe('Offline');
     expect(SCREEN.offline.hint).toBe('Waiting for connection');
   });
   it('maps native status words and falls back to ready', () => {
