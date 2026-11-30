@@ -1777,6 +1777,38 @@
     "sdk": false,
     "reason": "Sends to the signed-in person's own verified address."
   },
+  "scan-agreements.getScanAgreements": {
+    "resource": "scanAgreements",
+    "method": "list"
+  },
+  "scan-agreements.getScanAgreementsById": {
+    "resource": "scanAgreements",
+    "method": "retrieve"
+  },
+  "scan-agreements.getScanAgreementsByIdVersions": {
+    "resource": "scanAgreements",
+    "method": "listVersions"
+  },
+  "scan-agreements.patchScanAgreementsById": {
+    "resource": "scanAgreements",
+    "method": "update"
+  },
+  "scan-agreements.patchScanAgreementsByIdVersionsByV": {
+    "resource": "scanAgreements",
+    "method": "updateVersion"
+  },
+  "scan-agreements.postScanAgreements": {
+    "resource": "scanAgreements",
+    "method": "create"
+  },
+  "scan-agreements.postScanAgreementsByIdVersions": {
+    "resource": "scanAgreements",
+    "method": "addVersion"
+  },
+  "scan-agreements.postScanAgreementsByIdVersionsByVPublish": {
+    "resource": "scanAgreements",
+    "method": "publishVersion"
+  },
   "scan-display.getScanDisplayPreview": {
     "resource": "scanDisplays",
     "method": "preview"
@@ -2110,6 +2142,12 @@
   "scan.postScanStaff": {
     "resource": "terminal.staff",
     "method": "signIn",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffExtend": {
+    "resource": "terminal.staff",
+    "method": "renewSignIn",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2930,6 +2968,48 @@
   "connections.getLinks": {
     "resource": "connections.links",
     "method": "search"
+  },
+  "scan.getScanHelp": {
+    "resource": "terminal.help",
+    "method": "listHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanHelpById": {
+    "resource": "terminal.help",
+    "method": "retrieveHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelp": {
+    "resource": "terminal.help",
+    "method": "requestHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdCancel": {
+    "resource": "terminal.help",
+    "method": "cancelHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdClaim": {
+    "resource": "terminal.help",
+    "method": "acceptHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdRelease": {
+    "resource": "terminal.help",
+    "method": "releaseHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdResolve": {
+    "resource": "terminal.help",
+    "method": "resolveHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   },
   "templates.postTemplatesByIdOps": {
     "resource": "templates",

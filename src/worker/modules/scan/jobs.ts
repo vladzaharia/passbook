@@ -28,7 +28,12 @@ import {
   parseBackfillState,
   saveBackfillState,
 } from './repo-lookup-backfill.ts';
-import { deleteNotesBefore, deleteScansBefore, pendingScans } from './repo-scans.ts';
+import {
+  deleteHelpBefore,
+  deleteNotesBefore,
+  deleteScansBefore,
+  pendingScans,
+} from './repo-scans.ts';
 
 const DAY = 86_400_000;
 const RECONCILE_AFTER_MS = 60_000;
@@ -228,6 +233,7 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
   const live = await sweepClass(ctx, 'scans', undefined, 'scans', byEpoch);
   const offline = await sweepClass(ctx, 'scans', undefined, 'scan_offline', byEpoch);
   const notes = await sweepClass(ctx, 'scans', undefined, 'pass_notes', byEpoch);
+  const help = await sweepClass(ctx, 'scans', undefined, 'scan_help', byEpoch);
   const test = await deleteScansBefore(
     ctx.env.DB,
     'test',
@@ -238,7 +244,12 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
     'test',
     now - settings['sandbox.purgeDays'] * DAY,
   );
-  ctx.log.info('scan.retention', { live, test, offline, notes, testNotes });
+  const testHelp = await deleteHelpBefore(
+    ctx.env.DB,
+    'test',
+    now - settings['sandbox.purgeDays'] * DAY,
+  );
+  ctx.log.info('scan.retention', { live, test, offline, notes, testNotes, help, testHelp });
   await sweepEnrollments(ctx);
   await dailyPinDigest(ctx);
 }

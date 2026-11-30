@@ -22,6 +22,7 @@ export const RACE_STAFF_BIND = '/* race:staff-bind */';
 export const RACE_STAFF_UNBIND = '/* race:staff-unbind */';
 export const RACE_STAFF_PIN_ROTATE = '/* race:staff-pin-rotate */';
 export const RACE_EVENT_PATCH = '/* race:event-patch */';
+export const RACE_HELP_TRANSITION = '/* race:help-transition */';
 export const RACE_EVENT_ASSIGN = '/* race:event-assign */';
 export const RACE_EVENT_BY_ID = '/* race:event-by-id */';
 export const RACE_EVENT_TARGET = '/* race:event-target */';

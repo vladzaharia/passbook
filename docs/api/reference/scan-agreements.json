@@ -1,0 +1,160 @@
+{
+  "scan-agreements.getScanAgreements": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-d7678b0b2fd3",
+          "mode": "live",
+          "kind": "agreement",
+          "title": "Monthly membership",
+          "minors": "guardian",
+          "archivedAt": null,
+          "current": {
+            "id": "0193a1b2-7c00-7000-8000-6e91318d25b0",
+            "version": 3,
+            "title": "Day pass",
+            "body": "I understand the risks of climbing and agree to follow the gym rules.",
+            "publishedAt": 1795570500000,
+            "requiresReaccept": false
+          }
+        }
+      ],
+      "nextCursor": "c1.4812"
+    },
+    "description": "Lists the organization's waivers and agreements in the key's mode, newest first, each with its current published version. Pages with `cursor`; filter with `kind`."
+  },
+  "scan-agreements.postScanAgreements": {
+    "request": {
+      "kind": "agreement",
+      "title": "Day pass",
+      "minors": "guardian"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-e68d2e2629a7",
+      "mode": "live",
+      "kind": "agreement",
+      "title": "Day pass",
+      "minors": "guardian",
+      "archivedAt": null,
+      "current": {
+        "id": "0193a1b2-7c00-7000-8000-b2c13a097c66",
+        "version": 3,
+        "title": "Day pass",
+        "body": "I understand the risks of climbing and agree to follow the gym rules.",
+        "publishedAt": 1795570500000,
+        "requiresReaccept": false
+      }
+    },
+    "description": "Creates a waiver or agreement with no versions. Add the wording with a version, then publish it."
+  },
+  "scan-agreements.getScanAgreementsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-4dfb0843807a",
+      "mode": "live",
+      "kind": "agreement",
+      "title": "Day pass",
+      "minors": "guardian",
+      "archivedAt": null,
+      "current": {
+        "id": "0193a1b2-7c00-7000-8000-b9711ecc5d0b",
+        "version": 3,
+        "title": "Day pass",
+        "body": "I understand the risks of climbing and agree to follow the gym rules.",
+        "publishedAt": 1795570500000,
+        "requiresReaccept": false
+      }
+    },
+    "description": "Returns one agreement with its current published version, or null while none is published."
+  },
+  "scan-agreements.patchScanAgreementsById": {
+    "request": {
+      "title": "Day pass",
+      "minors": "guardian",
+      "archived": false
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-f96e6e9e32b0",
+      "mode": "live",
+      "kind": "agreement",
+      "title": "Day pass",
+      "minors": "guardian",
+      "archivedAt": null,
+      "current": {
+        "id": "0193a1b2-7c00-7000-8000-0c1b36491cf5",
+        "version": 3,
+        "title": "Day pass",
+        "body": "I understand the risks of climbing and agree to follow the gym rules.",
+        "publishedAt": 1795570500000,
+        "requiresReaccept": false
+      }
+    },
+    "description": "Renames an agreement, sets how minors sign, or archives or restores it. An archived agreement takes no new versions."
+  },
+  "scan-agreements.getScanAgreementsByIdVersions": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0f12daad56bd",
+          "version": 3,
+          "title": "Day pass",
+          "body": "I understand the risks of climbing and agree to follow the gym rules.",
+          "publishedAt": 1795570500000,
+          "requiresReaccept": false
+        }
+      ],
+      "nextCursor": "c1.4812"
+    },
+    "description": "Lists every version of an agreement, drafts and published, newest first."
+  },
+  "scan-agreements.postScanAgreementsByIdVersions": {
+    "request": {
+      "title": "Day pass",
+      "body": "I understand the risks of climbing and agree to follow the gym rules.",
+      "requiresReaccept": false
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-5c4cb5051439",
+      "version": 3,
+      "title": "Day pass",
+      "body": "I understand the risks of climbing and agree to follow the gym rules.",
+      "publishedAt": 1795570500000,
+      "requiresReaccept": false
+    },
+    "description": "Adds a draft version with the next number. It is not current until published."
+  },
+  "scan-agreements.patchScanAgreementsByIdVersionsByV": {
+    "request": {
+      "title": "Day pass",
+      "body": "I understand the risks of climbing and agree to follow the gym rules.",
+      "requiresReaccept": false
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-89054e14e375",
+      "version": 3,
+      "title": "Day pass",
+      "body": "I understand the risks of climbing and agree to follow the gym rules.",
+      "publishedAt": 1795570500000,
+      "requiresReaccept": false
+    },
+    "description": "Edits a draft version. A published version is immutable and answers 409."
+  },
+  "scan-agreements.postScanAgreementsByIdVersionsByVPublish": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-ea08786385e2",
+      "mode": "live",
+      "kind": "agreement",
+      "title": "Day pass",
+      "minors": "guardian",
+      "archivedAt": null,
+      "current": {
+        "id": "0193a1b2-7c00-7000-8000-b5d3b2db7a0e",
+        "version": 3,
+        "title": "Day pass",
+        "body": "I understand the risks of climbing and agree to follow the gym rules.",
+        "publishedAt": 1795570500000,
+        "requiresReaccept": false
+      }
+    },
+    "description": "Publishes a draft version: it becomes current and can no longer change. Earlier published versions stay on record."
+  }
+}
