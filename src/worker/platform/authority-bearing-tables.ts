@@ -70,10 +70,6 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   // Outbound ops (0262): every row names its org; the connection's own mode gates what is sent.
   'connection_outbound',
   'connection_ops',
-  // Connector OAuth (0266): every row names its org.
-  'oauth_flows',
-  'connection_oauth',
-  'connection_oauth_history',
   // Org lifecycle (0136): a closed org's admins request exports, so no member grant exists to write it.
   'org_exports',
   'scan_group_members',
