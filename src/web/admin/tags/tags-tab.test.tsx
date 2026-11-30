@@ -1,8 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ENTITLEMENT_KEYS } from '@/shared/contracts/entitlements/registry.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
+import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { AXE_MATRIX, axeAt, calls, page, personTag, tagFixture } from './test-fixtures.tsx';
 
 const northwind = membershipFixture('o1', { orgName: 'Northwind', orgSlug: 'northwind' });
@@ -51,6 +53,31 @@ function open(extra: Record<string, () => Response> = {}, query = '') {
 afterEach(() => vi.restoreAllMocks());
 
 describe('Tags tab', () => {
+  it('shows no access without Try again on a 403', async () => {
+    await open({ '/api/v1/nfc/tags': () => problem(403, 'FORBIDDEN', 'No.') });
+    expect(await screen.findByText(STATE_COPY.forbidden)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Retry|Try again/ })).toBeNull();
+  });
+
+  it('shows Included from for a plan-gated refusal', async () => {
+    await open({
+      '/api/v1/nfc/tags': () =>
+        new Response(
+          JSON.stringify({
+            type: 'about:blank#FEATURE_NOT_INCLUDED',
+            title: 'FEATURE_NOT_INCLUDED',
+            status: 403,
+            code: 'FEATURE_NOT_INCLUDED',
+            detail: 'Not included.',
+            feature: ENTITLEMENT_KEYS[0],
+          }),
+          { status: 403, headers: { 'content-type': 'application/problem+json' } },
+        ),
+    });
+    expect(await screen.findByText(/^Included from /)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Retry|Try again/ })).toBeNull();
+  });
+
   it('lists the org tags with kind, holder and status', async () => {
     const { fetchMock } = await open();
     const table = await screen.findByRole('table', { name: 'Tags' });

@@ -46,7 +46,7 @@ export const HEALTH = {
   due: 'The provider may not have received them.',
   unknown: (n: number) => `${n} ${n === 1 ? 'update has' : 'updates have'} an unknown outcome`,
   failing: 'The provider rejected the credentials twice.',
-  loadError: 'Could not load health.',
+  loadError: 'Health did not load.',
 } as const;
 
 export const RELEASE = {

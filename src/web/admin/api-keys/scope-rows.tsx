@@ -29,7 +29,7 @@ export function TerminalRows({
         </span>
       </legend>
       {terminals.isError ? (
-        <p className="text-sm text-danger">Could not load terminals.</p>
+        <p className="text-sm text-danger">Terminals did not load.</p>
       ) : terminals.data?.length === 0 ? (
         <p className="text-sm text-fg-muted">No terminals. Add one in Scanning.</p>
       ) : (

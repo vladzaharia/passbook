@@ -258,7 +258,7 @@ describe('orgs list', () => {
       session: 'admin',
       handlers: { '/api/v1/orgs': () => problem(500, 'x', 'x') },
     });
-    expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument();
+    expect(await screen.findByText('Organizations did not load.')).toBeInTheDocument();
   });
 
   it('opens the creation dialog from a deep link and consumes only the new flag', async () => {

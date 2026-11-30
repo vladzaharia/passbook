@@ -309,6 +309,21 @@ adopter.
   primary in the footer, field errors under their fields, one line for the rest, `onClose` and a
   reset on close. It takes the same `result` and `notice`.
 
+#### Wizard page (`WizardFrame`)
+
+`ui/wizard/wizard-frame.tsx`: the dialog's frame in a page body, on the same `useWizard` model and
+`wizard-stepper.tsx`.
+
+- The page's `h1` is the constant `title`; the step heading is an `h2` under it. The rail shows from
+  a 43.5rem frame (a container query, not the viewport); narrower it is `Step 2 of 4 · Access` over
+  the 2px bar.
+- Cancel, Back and Next sit in a row under the step, after a hairline. Cancel only navigates; the
+  page guards unsaved input.
+- The review step (`review: { step, sections, onEdit }`) renders `WizardReview` in place of the
+  children.
+- A `result` ends the frame: a `DoneView` `md` under a centred title, or the key reveal. The steps
+  and the form are gone.
+
 ## Status pills
 
 Icon + Title Case text, always from `src/web/lib/status.ts`. Never render a raw enum.
@@ -513,6 +528,19 @@ A long action the server or the browser runs shows what it is doing, live. One k
 - Sheets: left for navigation (drag to close on touch), right for record detail (`w-96` at ≥640,
   full width minus 16px below).
 
+### Sheets and fact badges (U-K6)
+
+- `Sheet` takes `size` (`sm`, `md`, `lg`): a side panel is `w-72`, `w-96`, `w-[45rem]` (`md` and
+  `lg` are full width minus 16px below 640; left `lg` is `w-96`); a bottom sheet is at most 50dvh,
+  at most 88dvh, or 88dvh tall. Bottom sheets show a grip handle over the header.
+- `header` replaces the visible title; the title stays for screen readers.
+- `guard` is for a secret not yet copied: Esc and an outside tap do not close, the X is gone and
+  `onBlocked` hears the attempt.
+- Facts about a thing are `Badge`s (`ui/badge-facts.tsx`), not status pills: `EnvBadge` (mono),
+  `SdkBadge` (text, info), `PlanBadge` (plan icon, accent) and `TestBadge` (flask, warning).
+- `PALETTE_CLASS` in `command-palette.tsx` is the palette's markup; the developer search island
+  renders it and `src/generated/search-kit.css` is built from it by `npm run gen`.
+
 ## Typography
 
 | Role | Class |
@@ -709,6 +737,23 @@ Everything is exported from `src/web/ui/index.ts`; registries and hooks live in 
   column allows) and scaled to fit, so the 22rem aside never squeezes it.
 - Sign-in, magic-link confirm, link expired, no access, break-glass: one "hosted" shell shared by
   `/login` and the worker pages. See below.
+
+## State screens on SSR pages (U-D1)
+
+Dead links, refusals, throttles and ended passes render the app's own StateView at `hosted` size (`src/worker/ssr/state-view.tsx`); the pass and bundle pages use it inline. The page's action is the one outline button.
+
+| State | StateView | Art |
+| --- | --- | --- |
+| not found | `not-found` | lost wallet, peek |
+| no access | `no-access` | lock, tug |
+| failed (5xx) | `failed` | unplugged, plug |
+| throttled (429, join limits) | `failed` | wallet with the hourglass, sad |
+| ended (voided, expired, removed) | `ENDED_STATE` | drooping gold pass |
+
+- The ended props live once in `src/shared/state-presets.ts`: the SSR ended page, the pass page's `EndedCard`, the bundle page and My passes read them. Never restate them.
+- The ended card says the title, then `Ask {org} for a new pass.`; the org's contact stays in the Help block of the same page, not in the card.
+- Action HTML is slotted in after render at the last sentinel, so text from an org name cannot take its place.
+- `state-view.test.ts` compares each state's SSR markup with the SPA render of independently written props.
 
 ## Sign-in pages (owner reference)
 

@@ -1,11 +1,7 @@
-import { ChevronRight, RefreshCw } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { errorMessage, isApiError } from '../lib/errors.ts';
 import { useChangeCount } from '../lib/motion.ts';
-import { ACTED_STATES } from './art/state-acts.ts';
-import { UnpluggedArt } from './art/unplugged.tsx';
-import { Button } from './button.tsx';
 import { useInCard } from './in-card.ts';
 import { StateView } from './state-view.tsx';
 
@@ -31,6 +27,12 @@ export interface ErrorStateProps {
   className?: string;
 }
 
+/** The generic failure reads "Passes did not load."; a message of the error's own (403, unavailable) stays. */
+function failedLine(subject: string, message: string): string {
+  if (message !== STATE_COPY.error) return message;
+  return `${subject.charAt(0).toUpperCase()}${subject.slice(1)} did not load.`;
+}
+
 /** A dynamic import that failed: offline, or a deploy replaced the chunk. */
 export function isChunkLoadError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error ?? '');
@@ -40,16 +42,14 @@ export function isChunkLoadError(error: unknown): boolean {
 }
 
 /**
- * Slate card, one sentence, Try again; the request id hides under Details. The sad buddy stands inside
- * the box above the title beside the pulled plug (art/state-art.tsx, as on the SSR 500); inline, a danger tile on
- * the unplugged art. A failure after Try again shakes the art once; the first render never shakes.
+ * Adapter over StateView's failed state (slate card, unplugged art, Try again, a copyable `Ref` line). A failure after Try again shakes the art once; the first render never shakes.
  */
 export function ErrorState({
   error,
   title,
   subject,
   onRetry,
-  retryLabel = STATE_COPY.retry,
+  retryLabel,
   action,
   inline: inlineProp,
   titleClassName,
@@ -58,11 +58,7 @@ export function ErrorState({
 }: ErrorStateProps) {
   const inCard = useInCard();
   const inline = inlineProp ?? inCard;
-  const requestId = isApiError(error) ? error.requestId : undefined;
-  const code = isApiError(error) ? error.code : undefined;
-  const [retrying, setRetrying] = useState(false);
-  // Each Retry sends the buddy back to the plug.
-  const [tries, setTries] = useState(0);
+  const reference = isApiError(error) ? error.requestId : undefined;
   const failedAgain = useChangeCount(error);
   const art = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -73,61 +69,21 @@ export function ErrorState({
     svg.setAttribute('data-shake', '');
   }, [failedAgain]);
 
-  async function retry() {
-    setTries((n) => n + 1);
-    setRetrying(true);
-    try {
-      await onRetry?.();
-    } finally {
-      setRetrying(false);
-    }
-  }
-
   return (
     <StateView
       size={inline ? 'inline' : 'panel'}
       state="failed"
-      picture={<UnpluggedArt size="sm" />}
-      scene={ACTED_STATES.broken.scene}
-      replay={tries}
       artRef={art}
       alert
-      title={subject ? `Could not load ${subject}.` : (title ?? errorMessage(error))}
-      line={subject ? (title ?? errorMessage(error)) : undefined}
-      action={
-        onRetry ? (
-          <Button
-            variant="outline"
-            size="sm"
-            loading={retrying}
-            busy="spin"
-            iconStart={<RefreshCw aria-hidden />}
-            onClick={() => void retry()}
-          >
-            {retryLabel}
-          </Button>
-        ) : undefined
-      }
+      title={subject ? STATE_COPY.errorTitle : (title ?? errorMessage(error))}
+      line={subject ? failedLine(subject, title ?? errorMessage(error)) : undefined}
+      {...(onRetry ? { onRetry } : {})}
+      {...(retryLabel ? { retryLabel } : {})}
+      {...(reference ? { reference } : {})}
       secondary={action}
       canvas={surface === 'stage' && !inline}
       {...(titleClassName ? { titleClassName } : {})}
       className={className}
-    >
-      {requestId || code ? (
-        <details className="group text-xs text-fg-muted">
-          <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-sm px-1 hover:text-fg-strong pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
-            <ChevronRight
-              aria-hidden
-              className="size-3.5 motion-safe:transition-transform motion-safe:duration-(--wl-dur-enter) group-open:rotate-90"
-            />
-            Details
-          </summary>
-          <p className="flex flex-col px-1 font-mono text-xs text-fg-muted">
-            {code ? <span>Code {code}</span> : null}
-            {requestId ? <span>Request {requestId}</span> : null}
-          </p>
-        </details>
-      ) : null}
-    </StateView>
+    />
   );
 }

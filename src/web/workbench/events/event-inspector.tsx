@@ -133,7 +133,7 @@ export function EventInspector({
               loading={deliveries.isPending}
               fetching={deliveries.isFetching}
               error={deliveries.isError ? deliveries.error : undefined}
-              onRetry={() => void deliveries.refetch()}
+              onRetry={() => deliveries.refetch()}
               onOpen={pick}
               selected={selected}
               onReplay={() => undefined}

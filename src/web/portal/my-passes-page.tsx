@@ -15,11 +15,11 @@ import {
   Buddy,
   type BuddyScene,
   Button,
-  EmptyState,
-  ErrorState,
   LoadMore,
   PageHeader,
+  QueryFailed,
   Skeleton,
+  StateView,
   type WalletMood,
 } from '../ui/index.ts';
 import { myPassesQuery } from './api.ts';
@@ -27,7 +27,7 @@ import { browserDevice } from './device.ts';
 import { MyPassesStack, type StackItem } from './my-passes-stack.tsx';
 import { PassDetailPage } from './pass-detail-page.tsx';
 import { PassNotices } from './pass-notices.tsx';
-import { type MyPass, toView } from './pass-view.ts';
+import { holderState, type MyPass, toView } from './pass-view.ts';
 import { pickWithTransition, stackNavigation } from './stack-motion.ts';
 import { frontOf, groupPasses } from './stack-order.ts';
 import { StackPanel } from './stack-panel.tsx';
@@ -135,6 +135,15 @@ export function MyPassesPage({ selectedId }: { selectedId?: string }) {
     return <PassDetailPage passId={selectedId} />;
   }
 
+  // The URL selects a voided, expired or removed pass: its own page (the ended state), at every width.
+  if (
+    selectedId &&
+    front?.pass.id === selectedId &&
+    holderState(front.pass, front.view) !== 'active'
+  ) {
+    return <PassDetailPage passId={selectedId} />;
+  }
+
   const pick = (id: string) => {
     if (wide) {
       void navigate({
@@ -173,10 +182,11 @@ export function MyPassesPage({ selectedId }: { selectedId?: string }) {
       </div>
     );
   } else if (query.isError) {
-    body = <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+    body = <QueryFailed error={query.error} subject="passes" onRetry={() => query.refetch()} />;
   } else if (passes.length === 0) {
     body = (
-      <EmptyState
+      <StateView
+        state="empty"
         art="wallet"
         artState="empty"
         title="No passes"

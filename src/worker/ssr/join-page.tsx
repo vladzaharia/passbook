@@ -11,11 +11,12 @@ import hello from '../../web/ui/art/scenes/hello.css?raw';
 import { TestStrip } from '../../web/ui/layout/test-strip.tsx';
 import { GO_TO_MY_PASSES } from './error-page.tsx';
 import { documentStart, type PageTheme } from './head.ts';
-import { actionHtml, type HostedArt, hostedPage, REPLAY_SCRIPT } from './hosted.ts';
+import { actionHtml, hostedPage, REPLAY_SCRIPT } from './hosted.ts';
 import joinCss from './join-page.css?raw';
 import { OrgBar, OrgMark } from './org-bar.tsx';
 import { brandCss } from './org-brand-css.ts';
 import { PAGE_CSS } from './pass-page.tsx';
+import { type PageState, renderStatePage } from './state-view.tsx';
 
 /** What a join response says to a browser. */
 export type JoinPage =
@@ -41,12 +42,12 @@ export type JoinPage =
 
 export type Refusal = 'device_limit' | 'too_many' | 'daily_limit' | 'closed' | 'expired';
 
-const REFUSALS: Record<Refusal, { line: string; art: HostedArt }> = {
-  device_limit: { line: JOIN_COPY.refusal.deviceLimit, art: 'throttled' },
-  too_many: { line: JOIN_COPY.refusal.tooManyTries, art: 'throttled' },
-  daily_limit: { line: JOIN_COPY.refusal.dailyLimit, art: 'throttled' },
-  closed: { line: JOIN_COPY.refusal.closed, art: 'no-access' },
-  expired: { line: JOIN_COPY.refusal.expired, art: 'expired' },
+const REFUSALS: Record<Refusal, { line: string; state: PageState }> = {
+  device_limit: { line: JOIN_COPY.refusal.deviceLimit, state: 'throttled' },
+  too_many: { line: JOIN_COPY.refusal.tooManyTries, state: 'throttled' },
+  daily_limit: { line: JOIN_COPY.refusal.dailyLimit, state: 'throttled' },
+  closed: { line: JOIN_COPY.refusal.closed, state: 'no-access' },
+  expired: { line: JOIN_COPY.refusal.expired, state: 'ended' },
 };
 
 /** The status of each page state, as the design's table has it. */
@@ -183,13 +184,13 @@ export function renderJoinPage(page: JoinPage, nonce: string, theme?: PageTheme)
     // The first sentence heads the card; the rest is the one line under it.
     const [first = r.line, ...rest] = r.line.split('. ');
     const lede = rest.join('. ');
-    return hostedPage({
+    return renderStatePage({
       nonce,
       theme,
+      state: r.state,
       title: first.replace(/\.$/, ''),
-      art: r.art,
-      ...(lede ? { lede: escapeHtml(lede) } : {}),
-      body: page.reason === 'expired' ? actionHtml(GO_TO_MY_PASSES) : '',
+      ...(lede ? { line: lede } : {}),
+      ...(page.reason === 'expired' ? { action: actionHtml(GO_TO_MY_PASSES) } : {}),
     });
   }
   if (page.kind === 'check_email') {

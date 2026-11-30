@@ -4,8 +4,8 @@ import { formatDateTime } from '../../lib/format.ts';
 import { Button } from '../button.tsx';
 import { Callout } from '../callout.tsx';
 import { CodeBlock, JsonViewer } from '../code-block.tsx';
-import { ErrorState } from '../error-state.tsx';
 import { KeyValue } from '../key-value.tsx';
+import { QueryFailed } from '../query-failed.tsx';
 import { Skeleton } from '../skeleton.tsx';
 import { StatusPill } from '../status-pill.tsx';
 import { Timeline, type TimelineItem } from '../timeline.tsx';
@@ -55,7 +55,8 @@ export function DeliveryInspector({
         <Skeleton className="h-24 w-full" />
       </div>
     );
-  if (read.isError || !d) return <ErrorState error={read.error} onRetry={read.refetch} />;
+  if (read.isError || !d)
+    return <QueryFailed error={read.error} subject="delivery" onRetry={read.refetch} />;
   const attempts: TimelineItem[] = d.attemptLog.map((a) => {
     const ok = a.status !== null && a.status >= 200 && a.status < 300;
     return {

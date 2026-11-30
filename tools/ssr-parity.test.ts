@@ -2,6 +2,8 @@
 // These read the files: generated outputs are current and every colour matches the SPA per theme.
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createElement, type FunctionComponent } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EMAIL_TOKENS, THEME_COLOR } from '../src/generated/resolved-tokens.ts';
 import { type Env, parseCss, resolveTheme } from './lib/css-tokens.ts';
@@ -128,6 +130,39 @@ describe('generated SSR kit', () => {
     expect(css).toMatch(
       /@media \(pointer:coarse\)\{input:where\(:not\(\[type=hidden\],\[type=radio\],\[type=checkbox\]\)\)\{height:2\.75rem;font-size:max\(16px,1rem\)\}/,
     );
+  });
+
+  it('carries every utility class a hosted StateView uses', async () => {
+    // A computed path: the tools project has no JSX setting to typecheck the component.
+    const view = '../src/web/ui/state-view.tsx';
+    const { StateView } = (await import(view)) as {
+      StateView: FunctionComponent<Record<string, unknown>>;
+    };
+    const css = read('src/generated/ssr-controls.css');
+    const kinds = ['not-found', 'no-access', 'failed', 'empty'];
+    const classes = new Set<string>();
+    for (const state of kinds) {
+      const html = renderToStaticMarkup(
+        createElement(StateView, {
+          size: 'hosted',
+          state,
+          art: state === 'no-access' ? 'lock' : 'wallet',
+          title: 't',
+          line: 'l',
+          action: 'a',
+          secondary: 's',
+          heading: true,
+          alert: true,
+        }),
+      );
+      // The art's own classes (sd, st, c1) come from its sheets; utilities have a dash, colon or bracket.
+      for (const [, list] of html.matchAll(/class="([^"]*)"/g))
+        for (const c of (list ?? '').replaceAll('&amp;', '&').replaceAll('&gt;', '>').split(/\s+/))
+          if (/[-:[]/.test(c) && !/^(wl-|lucide)/.test(c)) classes.add(c);
+    }
+    const esc = (c: string) => c.replace(/[^\w-]/g, (ch) => `\\${ch}`);
+    const missing = [...classes].filter((c) => !css.includes(`.${esc(c)}`));
+    expect(missing).toEqual([]);
   });
 
   it('bundles public/pass-tilt.js from the current tilt.ts', () => {

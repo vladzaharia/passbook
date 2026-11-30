@@ -246,7 +246,7 @@ describe('lookup review and keyboard navigation', () => {
     });
     await search(user);
     await user.click(await screen.findByRole('button', { name: /Anna Popescu Gold/ }));
-    expect(await screen.findByText('Already checked in')).toBeVisible();
+    expect(await screen.findByText('Already in')).toBeVisible();
     expect(screen.queryByText(/\{done\}/)).not.toBeInTheDocument();
   });
 });

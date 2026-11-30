@@ -12,8 +12,8 @@ import './scan-duo.css';
 import './scan-phone.css';
 import './scan-landscape.css';
 import './scan-sun.css';
+import { type Tint, VerdictRing, VerdictWash } from '../result/verdict-ring.tsx';
 import { type Announcement, LiveAnnouncer } from './live-announcer.tsx';
-import { type Tint, VerdictRing, VerdictTint } from './verdict-tint.tsx';
 
 type PaneBox = { x: number; y: number; width: number; height: number };
 type DuoStyle = CSSProperties & {
@@ -122,7 +122,7 @@ export function ScanShell({
       <div className="scan-layer scan-cam" data-testid="scan-camera">
         {camera}
       </div>
-      <VerdictTint tint={tint} onDismiss={onTint} />
+      <VerdictWash tint={tint} onDismiss={onTint} />
       <div className="scan-layer scan-card-layer" data-mode={cardMode}>
         {card}
       </div>
