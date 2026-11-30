@@ -9148,7 +9148,7 @@
     "operationId": "connections.postConnectionsByIdVoidHold",
     "op": "POST /api/v1/connections/{id}/void-hold",
     "change": "new operation",
-    "note": ""
+    "note": "Confirm or discard a sync held for voiding too many passes. Confirming needs a person with a recent sign-in."
   },
   {
     "key": "POST /api/v1/connections/{id}/webhook-secret 200.firstVerifiedArrivalAt: field added",

@@ -4145,6 +4145,12 @@
     "fix": "Read the views again and save with the new revision.",
     "retryable": false
   },
+  "VOID_HOLD_NOT_FOUND": {
+    "title": "No void hold",
+    "when": "The connection has no held sync to confirm or discard.",
+    "fix": "Check the connection's sync status with GET /api/v1/connections/{id}.",
+    "retryable": false
+  },
   "WALLET_ACCOUNT_CONFLICT": {
     "title": "Wallet account changed",
     "when": "The wallet credential or enrolment changed while your request ran.",

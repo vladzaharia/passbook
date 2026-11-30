@@ -145931,6 +145931,7 @@
           "resource": "connections",
           "method": "resolveVoidHold"
         },
+        "description": "Confirms or discards a sync held for voiding too many passes. Confirming needs a person with step-up.",
         "security": [
           {
             "apiKey": [
