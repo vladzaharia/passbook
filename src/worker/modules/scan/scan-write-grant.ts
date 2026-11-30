@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import type { ScanActor } from './guard.ts';
+import { approveAsFences } from './repo-approve-as-fence.ts';
 import { redeemCheck, redeemSpentPart, type ScanRedeem } from './repo-redeem-grant.ts';
 import { credentialRefChecks } from './repo-scan-checks.ts';
 import type { ScanEventRow } from './repo-scope.ts';
@@ -35,6 +36,8 @@ export interface ApprovalDecision {
   requesterScannerId: string | null;
   approverScannerId: string | null;
   tappedByStaffId: string | null;
+  /** The person whose PIN approved, when it is not the one signed in. */
+  approverStaffId?: string;
   approveAsStaffId: string | null;
 }
 
@@ -84,6 +87,7 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
       ...credentialRefChecks(i.credentialRefs),
       ...(actor.tag ? [tagBindingCheck(actor.tag)] : []),
       ...(i.checks ?? []),
+      ...(i.approver?.approvedFor ? approveAsFences(actor, i.approver.approvedFor, i.now) : []),
       ...(i.approver?.redeem
         ? [redeemCheck(actor.orgId, actor.mode, i.approver, i.approver.redeem, i.now)]
         : i.approver

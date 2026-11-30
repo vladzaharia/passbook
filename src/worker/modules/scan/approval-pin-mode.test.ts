@@ -119,9 +119,12 @@ describe('GET /scan/approvers refusals', () => {
   it('refuses a kiosk and a Screen', async () => {
     await setMode('never');
     const s = await makeHelpSession();
-    for (const role of ['kiosk', 'customer'] as const) {
+    for (const [role, refusal] of [
+      ['kiosk', 'KIOSK_NOT_ALLOWED'],
+      ['customer', 'HELP_RESPONDER_DEVICE'],
+    ] as const) {
       const d = await s.device(role);
-      expect(await code(await get(d.headers))).toBe('HELP_RESPONDER_DEVICE');
+      expect(await code(await get(d.headers))).toBe(refusal);
     }
   });
 

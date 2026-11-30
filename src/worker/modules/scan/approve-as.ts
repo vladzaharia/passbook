@@ -1,15 +1,20 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scopeSessionId } from './actor.ts';
 import { approvalPinMode } from './approval-pin.ts';
+import { refuseCapped } from './approver-cap.ts';
 import type { ScanActor } from './guard.ts';
 import { responderOf } from './help-claim.ts';
+import { requireApprovalsReach } from './help-gate.ts';
 import { helpError } from './help-raise-errors.ts';
-import { APPROVALS_PER_HOUR } from './help-resolve.ts';
 import { scanHub } from './live.ts';
-import { approveAsUsed, type OnShift, onShiftStaff } from './repo-approvers.ts';
+import {
+  APPROVAL_HOUR_MS,
+  APPROVALS_PER_HOUR,
+  type OnShift,
+  onShiftStaff,
+} from './repo-approvers.ts';
 import { approvalsSince } from './repo-help-transition.ts';
 
-const HOUR_MS = 3_600_000;
 const refused = (why: string) => helpError('APPROVE_AS_NOT_ALLOWED', why);
 
 export interface ApproveAsSnapshot {
@@ -30,20 +35,18 @@ export const approveAsDecision = (a: ApproveAsSnapshot) => ({
   approveAsStaffId: a.named.id,
 });
 
-async function assertBothUnderCap(ctx: ServiceContext, actor: ScanActor, ids: string[]) {
-  const since = ctx.clock.now() - HOUR_MS;
+async function assertBothUnderCap(ctx: ServiceContext, actor: ScanActor, ids: [string, string]) {
+  const since = ctx.clock.now() - APPROVAL_HOUR_MS;
   for (const staffId of ids) {
-    const at = { orgId: actor.orgId, mode: actor.mode, staffId, since };
-    const used =
-      (await approvalsSince(ctx.env.DB, { ...at, userId: null })) +
-      (await approveAsUsed(ctx.env.DB, at));
-    if (used >= APPROVALS_PER_HOUR) {
-      ctx.log.warn('scan.help.approver_limited', {
-        orgId: actor.orgId,
-        code: 'HELP_APPROVER_LIMIT',
-      });
-      throw helpError('HELP_APPROVER_LIMIT', 'Too many approvals this hour. Ask a manager.');
-    }
+    const used = await approvalsSince(ctx.env.DB, {
+      orgId: actor.orgId,
+      mode: actor.mode,
+      staffId,
+      userId: null,
+      since,
+    });
+    if (used >= APPROVALS_PER_HOUR)
+      await refuseCapped(ctx, actor, { approverId: staffId, tapperId: ids[0], used });
   }
 }
 
@@ -58,6 +61,7 @@ export async function loadApproveAs(
   namedId: string,
   deskOk: boolean,
 ): Promise<ApproveAsSnapshot> {
+  await requireApprovalsReach(ctx, actor);
   if ((await approvalPinMode(ctx.env.DB, actor.orgId)) !== 'never')
     throw refused('Approve as is off for this organization. Enter a PIN.');
   const who = responderOf(actor);

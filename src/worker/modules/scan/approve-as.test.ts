@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { all, run } from '../../platform/db.ts';
 import { act, kit, out } from './act-test-fixtures.ts';
 import { code, makeHelpSession, raise, setupActionFixture } from './help-raise-test-fixtures.ts';
+import { approvalsSince } from './repo-help-transition.ts';
 import { codeOf, key } from './test-kit.ts';
 
 const rings = vi.hoisted(() => [] as { scannerId?: string; body: Record<string, unknown> }[]);
@@ -144,6 +145,57 @@ describe('approve as (D29)', () => {
       expect(await code(await w.go())).toBe('HELP_APPROVER_LIMIT');
     },
   );
+
+  it('writes a scan.approval.capped audit row when the cap refuses', async () => {
+    const w = await world();
+    const first = await out(await w.go());
+    const cols = (await all<{ name: string }>(kit.env.DB, 'PRAGMA table_info(scans)')).map(
+      (c) => c.name,
+    );
+    const rest = cols.filter((c) => c !== 'id' && c !== 'idempotency_key');
+    for (let i = 0; i < 60; i++)
+      await run(
+        kit.env.DB,
+        `INSERT INTO scans (id, idempotency_key, ${rest.join(',')})
+         SELECT ?, ?, ${rest.join(',')} FROM scans WHERE id = ?`,
+        [kit.fx.ids.id(), key(), first.scanId as string],
+      );
+    expect(await code(await w.go())).toBe('HELP_APPROVER_LIMIT');
+    const rows = await all(
+      kit.env.DB,
+      "SELECT 1 FROM audit_log WHERE action = 'scan.approval.capped'",
+    );
+    expect(rows.length).toBeGreaterThan(0);
+  });
+
+  it('counts Approve as in the same cap help decisions use', async () => {
+    const w = await world();
+    const before = await approvalsSince(kit.env.DB, {
+      orgId: kit.org.id,
+      mode: 'live',
+      staffId: w.named.id,
+      userId: null,
+      since: 0,
+    });
+    expect((await out(await w.go())).kind).toBe('ok');
+    const after = await approvalsSince(kit.env.DB, {
+      orgId: kit.org.id,
+      mode: 'live',
+      staffId: w.named.id,
+      userId: null,
+      since: 0,
+    });
+    expect(after).toBe(before + 1);
+  });
+
+  it('does not count a revoked device as on shift', async () => {
+    const w = await world();
+    await run(kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+      kit.clock.now(),
+      w.b.id,
+    ]);
+    expect(await code(await w.go())).toBe('APPROVE_AS_NOT_ALLOWED');
+  });
 
   it('lets only the named person raise approve_as_review', async () => {
     const w = await world();

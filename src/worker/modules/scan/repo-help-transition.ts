@@ -2,6 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanHelpState } from '../../../shared/contracts/scan-help.ts';
 import { batch, first, run, type SqlValue, stmt } from '../../platform/db.ts';
 import { RACE_HELP_TRANSITION } from './race-tags.ts';
+import { APPROVE_AS_COUNT_SQL, approveAsUsed } from './repo-approvers.ts';
 
 export interface HelpAt {
   orgId: string;
@@ -21,7 +22,7 @@ export interface HelpCap {
   limit: number;
 }
 
-const APPROVED = `resolved_by IN ('responder','admin') AND state IN ('approved','used','expired')`;
+export const APPROVED = `resolved_by IN ('responder','admin') AND state IN ('approved','used','expired')`;
 
 function transitionStmt(
   db: D1Database,
@@ -39,7 +40,8 @@ function transitionStmt(
      WHERE id=? AND org_id=? AND mode=? AND state IN (${marks}) AND version=?${at.now === null ? '' : ' AND expires_at>?'}${
        cap
          ? ` AND (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=? AND mode=? AND decided_at>? AND ${APPROVED}
-              AND decided_by_staff_id IS ? AND decided_by_user_id IS ?) < ?`
+              AND decided_by_staff_id IS ? AND decided_by_user_id IS ?)
+              + (${APPROVE_AS_COUNT_SQL}) < ?`
          : ''
      }`,
     [
@@ -50,7 +52,21 @@ function transitionStmt(
       ...at.from,
       at.version,
       ...(at.now === null ? [] : [at.now]),
-      ...(cap ? [at.orgId, at.mode, cap.since, cap.staffId, cap.userId, cap.limit] : []),
+      ...(cap
+        ? [
+            at.orgId,
+            at.mode,
+            cap.since,
+            cap.staffId,
+            cap.userId,
+            at.orgId,
+            at.mode,
+            cap.since,
+            cap.staffId,
+            cap.staffId,
+            cap.limit,
+          ]
+        : []),
     ],
   );
 }
@@ -100,7 +116,7 @@ export async function decideHelp(
   return done?.meta.changes === 1;
 }
 
-/** Approvals one approver (a staff member, or an admin) decided since `since`. */
+/** Approvals one approver (a staff member, or an admin) decided since `since`; a staff member's Approve as counts with them (D16, D29). */
 export async function approvalsSince(
   db: D1Database,
   at: { orgId: string; mode: Mode; staffId: string | null; userId: string | null; since: number },
@@ -111,7 +127,8 @@ export async function approvalsSince(
        AND ${APPROVED} AND (decided_by_staff_id IS ? AND decided_by_user_id IS ?)`,
     [at.orgId, at.mode, at.since, at.staffId, at.userId],
   );
-  return row?.n ?? 0;
+  const viaApproveAs = at.staffId ? await approveAsUsed(db, { ...at, staffId: at.staffId }) : 0;
+  return (row?.n ?? 0) + viaApproveAs;
 }
 
 /** A signed-out or expired claimer's claims go back to open, so someone else can take them. */

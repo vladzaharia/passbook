@@ -7,6 +7,7 @@ import type { SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
 import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
+import { refuseCapped } from './approver-cap.ts';
 import type { ScanActor } from './guard.ts';
 import {
   assertLive,
@@ -18,12 +19,14 @@ import {
 } from './help-claim.ts';
 import { requireApprovalsReach } from './help-gate.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
+import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
 import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
 
-export const APPROVALS_PER_HOUR = 60;
-const HOUR_MS = 3_600_000;
+export { APPROVALS_PER_HOUR };
+
+const HOUR_MS = APPROVAL_HOUR_MS;
 const stale = () => helpError('HELP_STALE', 'The request changed. Reload.');
 const OUTCOME_STATE = { approved: 'approved', denied: 'denied', handled: 'handled' } as const;
 
@@ -101,10 +104,7 @@ async function assertUnderCap(ctx: ServiceContext, actor: ScanActor, who: Respon
     userId: who.userId,
     since: ctx.clock.now() - HOUR_MS,
   });
-  if (used >= APPROVALS_PER_HOUR) {
-    ctx.log.warn('scan.help.approver_limited', { orgId: actor.orgId, code: 'HELP_APPROVER_LIMIT' });
-    throw helpError('HELP_APPROVER_LIMIT', 'Too many approvals this hour. Ask a manager.');
-  }
+  if (used >= APPROVALS_PER_HOUR) await refuseCapped(ctx, actor, { approverId: who.staffId, used });
 }
 
 /** Approve, deny or mark handled. Anything a second call repeats returns the row as it is. */

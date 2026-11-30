@@ -26,6 +26,7 @@ export const SCAN_PIN_ACTIONS = {
   'scan.approved_alone': a('Scan approved by its own requester', Lock, 'warning'),
   'scan.pin_only_off': a('PIN-only sign-in turned off', Lock, 'danger'),
   'scan.approval.decided': a('Approval decided', Lock, 'info'),
+  'scan.approval.capped': a('Approver hit the hourly limit', Lock, 'warning'),
   'scan.help.approved': a('Help request approved', Lock, 'info'),
   'scan.help.denied': a('Help request denied', Lock, 'info'),
   'scanner.sign_in_owner_refused': a('Sign-in refused: not the device owner', ShieldX, 'warning'),

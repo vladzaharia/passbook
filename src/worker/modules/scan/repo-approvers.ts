@@ -50,6 +50,7 @@ export function onShiftStaff(
        JOIN scanning_devices g ON g.scanner_id=d.id AND g.org_id=d.org_id
        JOIN scan_staff s ON s.id=d.staff_id AND s.org_id=d.org_id
       WHERE d.org_id=? AND d.mode=? AND g.session_id=? AND d.device_role='scan' AND d.id<>?
+        AND d.kind='device' AND d.revoked_at IS NULL
         AND s.id<>? AND s.disabled_at IS NULL AND s.role IN ('desk','manager')
         ${p.staffId ? 'AND s.id=?' : ''}
         AND ?-COALESCE(d.staff_seen_at,0)<=?
@@ -77,6 +78,13 @@ export const approvalPinValue = (db: D1Database, orgId: string, key: string) =>
     key,
   ]);
 
+export const APPROVALS_PER_HOUR = 60;
+export const APPROVAL_HOUR_MS = 3_600_000;
+
+/** Approve as decisions a person gave (named) or took (tapped) since a time; binds org, mode, since, staff, staff. */
+export const APPROVE_AS_COUNT_SQL = `SELECT COUNT(*) FROM scans WHERE org_id=? AND mode=? AND at>? AND state='done'
+       AND approved_for IS NOT NULL AND (approved_for=? OR approved_by=?)`;
+
 /**
  * Approvals a person gave inside the hour through Approve as, as the named approver or as the tapper:
  * they count with the help approvals against the same hourly cap (D16, D29).
@@ -85,11 +93,12 @@ export async function approveAsUsed(
   db: D1Database,
   p: { orgId: string; mode: Mode; staffId: string; since: number },
 ): Promise<number> {
-  const row = await first<{ n: number }>(
-    db,
-    `SELECT COUNT(*) AS n FROM scans WHERE org_id=? AND mode=? AND at>? AND state='done'
-       AND approved_for IS NOT NULL AND (approved_for=? OR approved_by=?)`,
-    [p.orgId, p.mode, p.since, p.staffId, p.staffId],
-  );
+  const row = await first<{ n: number }>(db, `SELECT (${APPROVE_AS_COUNT_SQL}) AS n`, [
+    p.orgId,
+    p.mode,
+    p.since,
+    p.staffId,
+    p.staffId,
+  ]);
   return row?.n ?? 0;
 }
