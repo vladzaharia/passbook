@@ -4,10 +4,13 @@ import { ID } from './registry.ts';
 import type { Routes } from './routes.ts';
 import { IdpError } from './types.ts';
 
+const PAGES = 10;
+
 /** Groups that exist in Polaris ID under an exact name. Names are unique there, so at most one. */
 export async function exactHit(r: Routes, req: Req, name: string): Promise<string | null> {
   const ids: string[] = [];
-  for (let page = 1; page <= 3; page++) {
+  let complete = false;
+  for (let page = 1; page <= PAGES; page++) {
     const res = await req('GET', r.groupSearch(name, page));
     if (!ok(res)) throw failure(res);
     const data = (res.body as { data?: unknown } | null)?.data;
@@ -17,8 +20,14 @@ export async function exactHit(r: Routes, req: Req, name: string): Promise<strin
         throw unexpected();
       if (g.name === name) ids.push(g.id);
     }
-    if (data.length < 100) break;
+    if (data.length < 100) {
+      complete = true;
+      break;
+    }
   }
+  // A full last page proves nothing: an exact group may sit beyond it, so absence is not decided.
+  if (!complete && ids.length === 0)
+    throw new IdpError('IDP_UPSTREAM', 'The group search was cut short; absence is not proven.');
   if (ids.length > 1) throw new IdpError('IDP_CONFLICT', 'The group name is not unique.');
   return ids[0] ?? null;
 }

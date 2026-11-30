@@ -58,6 +58,8 @@ export function UserDetailPage({ userId }: { userId: string }) {
   const user = query.data;
   const disabled = user.status === 'disabled';
   const self = authed?.user.id === user.id;
+  // The server decides (it asks Polaris ID); the last sign-in's roles tell the page.
+  const admin = !disabled && user.lastRoles.includes('admin');
   const name = personLabel(user);
   // Disable is undone from its toast (it also ends their sessions); Enable just runs.
   const toggle = async () => {
@@ -94,7 +96,9 @@ export function UserDetailPage({ userId }: { userId: string }) {
         }
         actions={
           // Your own account is not disabled from here (the server refuses it too).
-          self ? null : disabled ? (
+          self ? null : admin ? (
+            <StatusPill status="active">Managed in Polaris ID</StatusPill>
+          ) : disabled ? (
             <Button
               loading={setStatus.isPending}
               iconStart={<UserCheck aria-hidden />}

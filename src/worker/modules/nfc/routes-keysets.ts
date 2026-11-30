@@ -15,7 +15,7 @@ import {
 } from '../../../shared/contracts/nfc-tag-keysets.ts';
 import { CreateTagKeysetSchema } from '../../../shared/contracts/nfc-tags.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
+import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { ipPrefix } from '../../platform/ip.ts';
 import { register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
@@ -77,6 +77,12 @@ async function managing(c: C, id: string) {
 
 const LIST = { scope: 'nfc:keys' } as const;
 const WRITE = { scope: 'nfc:keys', capability: 'scanning:manage' } as const;
+/** Permanent for every tag on the keyset: a session with a recent sign-in, never a key. */
+const IRREVERSIBLE = { ...WRITE, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
+const personOnly = (c: C) => {
+  if (c.var.auth?.kind === 'api_key')
+    throw new ForbiddenError('This needs a signed-in person, not an API key.', 'PERSON_REQUIRED');
+};
 const orgMissing = () => new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
 
 /**
@@ -188,13 +194,14 @@ export function registerKeysetRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
       method: 'post',
       path: '/keysets/{id}/keys/{version}/revoke',
       summary: 'Revoke a key version: tags on it must be written again',
-      auth: WRITE,
+      auth: IRREVERSIBLE,
       params: TagKeyVersionParamSchema,
       response: TagKeysetViewSchema,
     },
     async (c) => {
       const { id, version } = c.req.valid('param');
       const { ctx, authority } = await managing(c, id);
+      personOnly(c);
       return c.json(
         await chargedKeysetWrite(ctx, authority, () =>
           revokeKeyVersion(ctx, authority, id, version),
@@ -210,7 +217,7 @@ export function registerKeysetRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
       method: 'post',
       path: '/keysets/{id}/reenrol',
       summary: 'Move the tags of a keyset to another keyset',
-      auth: WRITE,
+      auth: IRREVERSIBLE,
       params: IdParam,
       body: ReenrolTagKeysetSchema,
       response: ReenrolledTagKeysetSchema,
@@ -218,6 +225,7 @@ export function registerKeysetRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
     async (c) => {
       const { id } = c.req.valid('param');
       const { ctx, authority } = await managing(c, id);
+      personOnly(c);
       const { toKeysetId } = c.req.valid('json');
       return c.json(
         await chargedKeysetWrite(ctx, authority, () => reenrolTags(ctx, authority, id, toKeysetId)),
@@ -264,13 +272,14 @@ export function registerKeysetRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
       method: 'post',
       path: '/keysets/{id}/disable',
       summary: 'Disable a keyset',
-      auth: WRITE,
+      auth: IRREVERSIBLE,
       params: IdParam,
       response: TagKeysetViewSchema,
     },
     async (c) => {
       const { id } = c.req.valid('param');
       const { ctx, authority } = await managing(c, id);
+      personOnly(c);
       return c.json(
         await chargedKeysetWrite(ctx, authority, () => disableKeyset(ctx, authority, id)),
       );

@@ -1,6 +1,9 @@
 package passbook
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -86,5 +89,28 @@ func TestTheToleranceIsConfigurable(t *testing.T) {
 	_, err := VerifyWebhook([]byte(v.Body), header(v), v.Secrets[0], WithNow(time.Unix(v.Now+3600, 0)), WithTolerance(2*time.Hour))
 	if err != nil {
 		t.Error(err)
+	}
+}
+
+func TestAnEmptySecretNeverVerifies(t *testing.T) {
+	v := vectors(t)[0]
+	// A body signed with the empty key, as an attacker would.
+	mac := hmac.New(sha256.New, nil)
+	mac.Write([]byte(v.Headers["x-passbook-timestamp"] + "." + v.Body))
+	h := http.Header{}
+	h.Set("X-Passbook-Timestamp", v.Headers["x-passbook-timestamp"])
+	h.Set("X-Passbook-Signature", "v1="+hex.EncodeToString(mac.Sum(nil)))
+	for name, secrets := range map[string][]string{"empty": {""}, "empty previous": {"", ""}} {
+		_, err := VerifyWebhook([]byte(v.Body), h, "", WithNow(time.Unix(v.Now, 0)), WithSecrets(secrets...))
+		var sig *WebhookSignatureError
+		if !errors.As(err, &sig) || sig.Reason != "no_secret" {
+			t.Errorf("%s: err %v, want no_secret", name, err)
+		}
+	}
+	// An empty previous secret beside a real one is dropped, and does not verify the forgery.
+	_, err := VerifyWebhook([]byte(v.Body), h, v.Secrets[0], WithNow(time.Unix(v.Now, 0)), WithSecrets(""))
+	var sig *WebhookSignatureError
+	if !errors.As(err, &sig) || sig.Reason != "mismatch" {
+		t.Errorf("err %v, want mismatch", err)
 	}
 }

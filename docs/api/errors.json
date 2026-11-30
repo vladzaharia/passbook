@@ -775,6 +775,15 @@
       ]
     },
     {
+      "code": "BREAK_GLASS_USER",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "users"
+      ]
+    },
+    {
       "code": "BROADCAST_EMPTY",
       "statuses": [
         422
@@ -4780,6 +4789,7 @@
         403
       ],
       "modules": [
+        "nfc",
         "platform"
       ]
     },
