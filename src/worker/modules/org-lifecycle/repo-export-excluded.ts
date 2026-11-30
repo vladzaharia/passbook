@@ -21,6 +21,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   channel_apply_marks: BOOKKEEPING,
   channel_apply_runs: BOOKKEEPING,
   dlq_outcomes: BOOKKEEPING,
+  org_entitlement_grants: 'derived from billing_purchases, which are exported',
+  entitlement_value_ranks: 'platform rank table, no org_id',
   connection_files:
     'uploaded files of a connection, stored in R2: upload them again after a restore',
   connection_inbox: BOOKKEEPING,
