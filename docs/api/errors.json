@@ -3669,15 +3669,6 @@
       ]
     },
     {
-      "code": "LAST_PLATFORM_ADMIN",
-      "statuses": [
-        409
-      ],
-      "modules": [
-        "users"
-      ]
-    },
-    {
       "code": "LINEAGE_CHANGED",
       "statuses": [
         409

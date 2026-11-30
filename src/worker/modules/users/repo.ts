@@ -183,16 +183,6 @@ export async function setStatusAsAdmin(
   return (result?.results.length ?? 0) > 0;
 }
 
-/** Active users whose last sign-in named admin. */
-export async function activeAdminCount(db: Db): Promise<number> {
-  const row = await first<{ n: number }>(
-    db,
-    `SELECT COUNT(*) AS n FROM users WHERE status = 'active' AND json_valid(last_roles)
-     AND EXISTS (SELECT 1 FROM json_each(users.last_roles) WHERE value = 'admin')`,
-  );
-  return row?.n ?? 0;
-}
-
 export async function hasBreakglassIdentity(db: Db, userId: string): Promise<boolean> {
   return (
     (await first(

@@ -27,33 +27,6 @@ const patch = (id: string, headers: Record<string, string>, status: string) =>
   h.call(`/api/v1/users/${id}`, { method: 'PATCH', headers, json: { status } });
 
 describe('disabling a platform admin', () => {
-  it('needs a recent sign-in; a plain user does not', async () => {
-    const stale = await person(['admin', 'user'], h.clock.now() - 3 * HOUR);
-    const fresh = await person(['admin', 'user']);
-    const other = await makeUser(f());
-    await asAdmin(other.id);
-    await asAdmin(fresh.user.id);
-    await expectProblem(await patch(other.id, stale.headers, 'disabled'), 403, 'STEP_UP_REQUIRED');
-    const plain = await makeUser(f());
-    expect((await patch(plain.id, stale.headers, 'disabled')).status).toBe(200);
-    expect((await patch(other.id, fresh.headers, 'disabled')).status).toBe(200);
-  });
-
-  it('refuses the last enabled platform admin', async () => {
-    const caller = await person(['admin', 'user']);
-    const only = await makeUser(f());
-    await run(h.env.DB, "UPDATE users SET last_roles = '[]'");
-    await asAdmin(only.id);
-    await expectProblem(
-      await patch(only.id, caller.headers, 'disabled'),
-      409,
-      'LAST_PLATFORM_ADMIN',
-    );
-    const second = await makeUser(f());
-    await asAdmin(second.id);
-    expect((await patch(only.id, caller.headers, 'disabled')).status).toBe(200);
-  });
-
   it('refuses the break-glass user', async () => {
     const caller = await person(['admin', 'user']);
     const glass = await makeUser(f());

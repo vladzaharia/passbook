@@ -399,7 +399,6 @@ export type ErrorCode =
   | 'KEY_TEST_ONLY'
   | 'LAST_EMAIL'
   | 'LAST_ORG_ADMIN'
-  | 'LAST_PLATFORM_ADMIN'
   | 'LINEAGE_CHANGED'
   | 'LINK_EXISTS'
   | 'LINK_INVALID'

@@ -4303,8 +4303,8 @@
   },
   "IDP_PLATFORM_ADMIN": {
     "title": "Platform admin",
-    "when": "The user is a platform admin. A key never changes a platform admin.",
-    "fix": "Change it in Polaris ID.",
+    "when": "The user is a platform admin, or Polaris ID could not say. Disabling a platform admin is refused for everyone; a key never signs one out.",
+    "fix": "Remove them from the admin group in Polaris ID.",
     "retryable": false
   },
   "SELF_DISABLE": {
@@ -4419,12 +4419,6 @@
     "title": "Break-glass account",
     "when": "The request tried to disable the break-glass account.",
     "fix": "Leave this account enabled. To stop break-glass sign-in, turn the feature off.",
-    "retryable": false
-  },
-  "LAST_PLATFORM_ADMIN": {
-    "title": "Last platform admin",
-    "when": "The request would disable the last enabled platform admin.",
-    "fix": "Enable another platform admin first, then send the request again.",
     "retryable": false
   }
 }

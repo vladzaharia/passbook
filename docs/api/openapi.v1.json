@@ -152195,7 +152195,6 @@
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "LAST_ORG_ADMIN",
-          "LAST_PLATFORM_ADMIN",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "OPERATION_RUNNING",
@@ -152557,10 +152556,6 @@
           "method": "update"
         },
         "x-sign-in": "idp",
-        "x-step-up": {
-          "maxAgeSec": 600,
-          "conditional": true
-        },
         "x-codes": [
           "API_KEY_MISSING",
           "BREAK_GLASS_USER",
@@ -152576,7 +152571,6 @@
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
-          "LAST_PLATFORM_ADMIN",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_CONFLICT",
@@ -152584,7 +152578,6 @@
           "ORG_PERSONAL",
           "RATE_LIMITED",
           "SELF_DISABLE",
-          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -153212,6 +153205,10 @@
           "method": "revokeAll"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
@@ -153229,6 +153226,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -153305,6 +153303,10 @@
           "method": "revoke"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
@@ -153323,6 +153325,7 @@
           "NOT_FOUND",
           "RATE_LIMITED",
           "SESSION_NOT_FOUND",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"

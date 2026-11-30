@@ -16,7 +16,6 @@ import { recordAudit } from '../audit/service.ts';
 import { BREAKGLASS_PROVIDER } from '../auth/breakglass-service.ts';
 import { emailsOf } from '../auth/repo.ts';
 import { OIDC_PROVIDER } from '../auth/service.ts';
-import { isPlatformAdmin } from '../idp/desired.ts';
 import { isLiveAdmin } from '../idp/platform-admin.ts';
 import { viewerOrgName } from '../orgs/personal-names.ts';
 import { suspendPersonalOrgOf } from '../orgs/personal-suspend.ts';
@@ -179,14 +178,11 @@ export async function setUserStatus(
   if (status === 'disabled') {
     if (await repo.hasBreakglassIdentity(ctx.env.DB, id))
       throw new ConflictError('The break-glass account cannot be disabled.', 'BREAK_GLASS_USER');
-    if (
-      user.status === 'active' &&
-      isPlatformAdmin(user.last_roles) &&
-      (await repo.activeAdminCount(ctx.env.DB)) <= 1
-    )
+    // Admin access comes only from Polaris ID groups; a PassBook status must not override it, for any caller.
+    if (await isLiveAdmin(ctx, id, user.last_roles))
       throw new ConflictError(
-        'The last enabled platform admin cannot be disabled.',
-        'LAST_PLATFORM_ADMIN',
+        'Platform admins are managed in Polaris ID. Remove them from the admin group there.',
+        'IDP_PLATFORM_ADMIN',
       );
   }
   // Disabling suspends a personal org, which is a person's call (P3): refuse before anything changes.
