@@ -9,12 +9,31 @@ export function destructiveFailures(
   const out: string[] = [];
   for (const { name, sql } of added) {
     for (const d of findDestructive(sql)) {
-      if (allowlist.some((a) => a.file === name && a.kind === d.kind)) continue;
+      if (
+        allowlist.some(
+          (a) =>
+            a.file === name &&
+            a.kind === d.kind &&
+            a.table === d.table &&
+            (a.column ?? '') === (d.column ?? ''),
+        )
+      )
+        continue;
       const text = d.statement.length > 80 ? `${d.statement.slice(0, 80)}...` : d.statement;
       out.push(
-        `migrations/${name}: ${d.kind}: ${text} (destructive on the shared database; name it in tools/destructive-migrations-allowlist.ts with a reason)`,
+        `migrations/${name}: ${d.kind} on ${d.table}${d.column ? `.${d.column}` : ''}: ${text} (destructive on the shared database; name it in tools/destructive-migrations-allowlist.ts with a reason; run git fetch if the base ref is stale)`,
       );
     }
   }
   return out;
+}
+
+/** In CI a missing base ref must fail, not skip: a shallow clone would otherwise turn the gate off. */
+export function missingBaseVerdict(env: Record<string, string | undefined>): 'fail' | 'skip' {
+  return env.CI ? 'fail' : 'skip';
+}
+
+/** An all-zero ref (first push of a branch) has no base; compare against the parent commit. */
+export function normalizeRef(ref: string): string {
+  return /^0+$/.test(ref) ? 'HEAD^' : ref;
 }

@@ -5,10 +5,14 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DESTRUCTIVE_ALLOWLIST } from './destructive-migrations-allowlist.ts';
-import { destructiveFailures } from './lib/destructive-failures.ts';
+import {
+  destructiveFailures,
+  missingBaseVerdict,
+  normalizeRef,
+} from './lib/destructive-failures.ts';
 
 const root = resolve(import.meta.dirname, '..');
-const ref = process.env.MIGRATIONS_BASE ?? process.env.OPENAPI_BASE ?? 'origin/main';
+const ref = normalizeRef(process.env.MIGRATIONS_BASE ?? process.env.OPENAPI_BASE ?? 'origin/main');
 
 let onBase: Set<string>;
 try {
@@ -19,6 +23,12 @@ try {
   });
   onBase = new Set(out.split('\n'));
 } catch {
+  if (missingBaseVerdict(process.env) === 'fail') {
+    console.error(
+      `check-destructive-migrations: base ref ${ref} not available in CI (fetch the history)`,
+    );
+    process.exit(1);
+  }
   console.log(`check-destructive-migrations: ${ref} not available, skipped`);
   process.exit(0);
 }

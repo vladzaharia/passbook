@@ -1,9 +1,14 @@
 import type { DestructiveKind } from './lib/destructive-sql.ts';
 
-/** Reviewed destructive migrations. A new migration with DROP TABLE, DROP COLUMN, a rename, an unfiltered DELETE or UPDATE, or a table rebuild must be named here. */
+/**
+ * Reviewed destructive statements. Each entry names one target (table, plus column where the statement has one) in one
+ * migration, so a later destructive statement in the same file still fails. A new entry needs a second reviewer.
+ */
 export interface DestructiveAllowance {
   file: string;
   kind: DestructiveKind;
+  table: string;
+  column?: string;
   reason: string;
 }
 
