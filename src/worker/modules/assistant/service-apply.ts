@@ -12,7 +12,7 @@ import { tenantPassForWrite } from '../passes/pass-access.ts';
 import { updatePass } from '../passes/service.ts';
 import { applyTemplateOps } from '../templates/ops-service.ts';
 import { getTemplate } from '../templates/repo.ts';
-import { ownerOf } from './owner.ts';
+import { ownerOfRun, proveRunCapability } from './owner.ts';
 import { loadOwnRun, proposalOf } from './service-run.ts';
 import { loadDraft, saveDraft } from './tools/repo-draft.ts';
 
@@ -37,8 +37,9 @@ export async function applyProposal(
   orgId: string,
   id: string,
 ): Promise<ApplyRunResponse> {
-  const owner = await ownerOf(ctx, auth, orgId, 'templates:author');
+  const owner = await ownerOfRun(ctx, auth, orgId);
   const row = await loadOwnRun(ctx, orgId, owner, id);
+  await proveRunCapability(ctx, auth, orgId, row.target_kind);
   const proposal = proposalOf(row);
   if (!proposal) throw new ConflictError('This run has no proposal to apply.', 'AI_NO_PROPOSAL');
   if (proposal.kind === 'pass') return applyPassProposal(ctx, auth, orgId, id, proposal);
@@ -103,7 +104,15 @@ async function applyPassProposal(
   runId: string,
   proposal: Extract<NonNullable<ReturnType<typeof proposalOf>>, { kind: 'pass' }>,
 ): Promise<ApplyRunResponse> {
-  if (auth.kind !== 'session') throw new ForbiddenError();
+  if (auth.kind !== 'session')
+    throw new ForbiddenError(
+      'The pass assistant changes a pass as a signed-in member, not a key.',
+      'AI_PRINCIPAL_UNSUPPORTED',
+    );
+  const done = (await loadDraft(ctx.env.DB, orgId, runId))?.applied;
+  if (done?.passId === proposal.passId && done.revision !== undefined)
+    return { passId: proposal.passId, revision: done.revision };
+  // `principal: 'api_key'` is deliberate: it puts the Test-mode filter in SQL, so a Live pass is 404, not MODE_MISMATCH.
   const { pass, authority, scope } = await tenantPassForWrite(ctx, auth, proposal.passId, {
     orgId,
     mode: 'test',
@@ -114,6 +123,7 @@ async function applyPassProposal(
     proposal.changes.map((c) => [c.field, c.after]),
   ) as Personalization;
   try {
+    // The assistant.apply audit below cannot join updatePass's write batch without a passes-service change (owner d); a failed audit leaves only pass.update recorded.
     const detail = await updatePass(
       ctx,
       { type: 'user', id: auth.userId },
@@ -133,6 +143,15 @@ async function applyPassProposal(
       targetId: pass.id,
       detail: { runId, revision: detail.version, fields: proposal.changes.map((c) => c.field) },
     });
+    const draft = await loadDraft(ctx.env.DB, orgId, runId);
+    if (draft)
+      await saveDraft(
+        ctx.env.DB,
+        orgId,
+        runId,
+        { ...draft, applied: { ...draft.applied, passId: pass.id, revision: detail.version } },
+        ctx.clock.now(),
+      );
     return { passId: pass.id, revision: detail.version };
   } catch (error) {
     if (error instanceof PreconditionFailedError) throw new AiProposalStaleError();

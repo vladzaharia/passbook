@@ -122,4 +122,34 @@ describe('GET /assistant/templates/{id}/history', () => {
     expect(body.versions[0].prompt).toBeNull();
     expect((await history('nope')).status).toBe(404);
   });
+
+  async function memberOf(roles: ('org_admin' | 'pass_operator' | 'read_only')[]) {
+    const user = await makeUser(kit.fx);
+    const session = await makeSession(kit.fx, { userId: user.id });
+    await grantKitMembership(kit, kit.org.id, user.id, roles);
+    return { ...session.headers, origin: 'https://wallet.test' };
+  }
+
+  it('hides another member run id and credits from a caller who does not manage the org', async () => {
+    const t = await seedEditableTemplate(kit, 'tpl-hist3');
+    const ran = await applyOps(t.id, [{ op: 'meta', name: 'Renamed' }]);
+    const reader = await json(await history(t.id, await memberOf(['pass_operator'])));
+    expect(reader.versions[0]).toMatchObject({ runId: null, credits: null, prompt: null });
+    const manager = await json(await history(t.id, await memberOf(['org_admin'])));
+    expect(manager.versions[0]).toMatchObject({ runId: ran.runId, prompt: null });
+    expect(manager.versions[0].credits).not.toBeNull();
+    const own = await json(await history(t.id));
+    expect(own.versions[0]).toMatchObject({ runId: ran.runId, prompt: 'Change the name' });
+  });
+
+  it('keeps a key run prompt from its creator session', async () => {
+    const t = await seedEditableTemplate(kit, 'tpl-hist4');
+    const ran = await applyOps(t.id, [{ op: 'meta', name: 'Renamed' }]);
+    await run(kit.env.DB, 'UPDATE ai_runs SET principal = ? WHERE id = ?', [
+      JSON.stringify({ kind: 'api_key', keyId: 'key-1' }),
+      ran.runId,
+    ]);
+    const body = await json(await history(t.id));
+    expect(body.versions[0].prompt).toBeNull();
+  });
 });

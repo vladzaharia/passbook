@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { MODE_HEADER } from '../../../shared/contracts/common.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
@@ -116,15 +117,20 @@ describe('pass target on POST /assistant/runs', () => {
     const pass = await kit.pass({ mode: 'test' });
     const reader = await member(['read_only']);
     const res = await startOn(pass.id, reader.headers);
-    expect([401, 403]).toContain(res.status);
+    expect(res.status).toBe(403);
     expect(await credits()).toBe(0);
   });
 
   it('refuses a Test API key', async () => {
     const pass = await kit.pass({ mode: 'test' });
-    const key = await auth.apiKey({ orgId: kit.org.id, scopes: ['templates:write'], mode: 'test' });
+    const key = await auth.apiKey({
+      orgId: kit.org.id,
+      scopes: ['assistant:run', 'templates:write'],
+      mode: 'test',
+    });
     const res = await startOn(pass.id, key);
     expect(res.status).toBe(403);
+    expect((await json(res)).code).toBe('AI_PRINCIPAL_UNSUPPORTED');
     expect(await credits()).toBe(0);
   });
 });
@@ -160,7 +166,7 @@ describe('pass run to proposal, apply and stale', () => {
     });
   });
 
-  it('applies through the passes service, audits it, then is 409 once the pass moved', async () => {
+  it('applies through the passes service, audits it', async () => {
     const { pass, runId } = await proposeRename();
     const res = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
     expect(res.status).toBe(200);
@@ -181,9 +187,27 @@ describe('pass run to proposal, apply and stale', () => {
     expect(audits).toHaveLength(1);
     expect(audits[0]).toMatchObject({ target_type: 'pass', target_id: pass.id });
     expect(audits[0]?.detail).not.toContain('Sam Rivera');
+  });
+
+  it('returns the same result for a retried apply and writes nothing twice', async () => {
+    const { pass, runId } = await proposeRename();
+    const first1 = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
     const again = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
-    expect(again.status).toBe(409);
-    expect((await json(again)).code).toBe('AI_PROPOSAL_STALE');
+    expect(again.status).toBe(200);
+    const firstBody = await json(first1);
+    expect(await json(again)).toEqual(firstBody);
+    const audits = await all<{ id: string }>(
+      kit.env.DB,
+      "SELECT id FROM audit_log WHERE action = 'assistant.apply' AND target_id = ?",
+      [pass.id],
+    );
+    expect(audits).toHaveLength(1);
+    const row = await first<{ version: number }>(
+      kit.env.DB,
+      'SELECT version FROM passes WHERE id = ?',
+      [pass.id],
+    );
+    expect(row?.version).toBe(firstBody.revision);
   });
 
   it('is 409 when the pass changed after the run read it', async () => {
@@ -217,7 +241,7 @@ describe('pass run to proposal, apply and stale', () => {
     expect(res.status).toBe(404);
   });
 
-  it('rejects a link the member did not write and an unknown field', async () => {
+  it('rejects a link the member did not write', async () => {
     const pass = await kit.pass({ mode: 'test' });
     const { runId } = await json(await startOn(pass.id));
     const s: Seeded = { orgId: kit.org.id, runId, membershipId: '', userId: '' };
@@ -227,7 +251,6 @@ describe('pass run to proposal, apply and stale', () => {
           changes: [{ field: 'memberName', valueJson: '"see https://evil.example/x"' }],
         }),
       ]),
-      message([use('b', 'check_pass_change', { changes: [{ field: 'nope', valueJson: '"x"' }] })]),
       message([finish('c', { outcome: 'proposal', summary: 'Done.' })]),
     );
     await drive(kit, s, {});
@@ -238,5 +261,77 @@ describe('pass run to proposal, apply and stale', () => {
     );
     expect(row?.status).toBe('question');
     expect(JSON.parse(row?.draft ?? 'null')?.links).toEqual(['https://evil.example/x']);
+  });
+});
+
+describe('pass runs need passes:operate, not templates:author', () => {
+  it('lets a pass operator run on and apply to a Test pass, and refuses a template run', async () => {
+    const operator = await member(['pass_operator']);
+    const pass = await kit.pass({ mode: 'test' });
+    const started = await startOn(pass.id, { ...operator.headers, [MODE_HEADER]: 'test' });
+    expect(started.status).toBe(202);
+    const { runId } = await json(started);
+    model.script(
+      message([
+        use('b', 'check_pass_change', {
+          changes: [{ field: 'memberName', valueJson: '"Sam Rivera"' }],
+        }),
+      ]),
+      message([finish('c', { outcome: 'proposal', summary: 'Renamed.' })]),
+    );
+    await drive(kit, { orgId: kit.org.id, runId, membershipId: '', userId: '' }, {});
+    const headers = { ...operator.headers, [MODE_HEADER]: 'test' };
+    const read = await app.request(url(`/runs/${runId}?${q()}`), { headers }, kit.env);
+    expect(read.status).toBe(200);
+    const applied = await post(`/runs/${runId}/apply?${q()}`, {}, headers);
+    expect(applied.status).toBe(200);
+    expect((await json(applied)).passId).toBe(pass.id);
+
+    const onTemplate = await post(
+      '/runs',
+      { orgId: kit.org.id, target: { kind: 'template', id: 'tpl-1' }, message: 'Add a field' },
+      { 'idempotency-key': `k-${++n}`, ...headers },
+    );
+    expect(onTemplate.status).toBe(403);
+    expect(await credits()).toBe(1);
+  });
+});
+
+describe('pass run checks', () => {
+  async function runWith(...turns: ReturnType<typeof message>[]) {
+    const pass = await kit.pass({ mode: 'test' });
+    const { runId } = await json(await startOn(pass.id));
+    model.script(...turns);
+    await drive(kit, { orgId: kit.org.id, runId, membershipId: '', userId: '' }, {});
+    const row = await first<{ status: string; draft: string | null }>(
+      kit.env.DB,
+      'SELECT status, draft FROM ai_runs WHERE id = ?',
+      [runId],
+    );
+    return row;
+  }
+  const check = (id: string, field: string, valueJson: string) =>
+    message([use(id, 'check_pass_change', { changes: [{ field, valueJson }] })]);
+  const done = message([finish('z', { outcome: 'proposal', summary: 'Done.' })]);
+
+  it('refuses a prototype key as an input field', async () => {
+    const row = await runWith(check('a', 'constructor', '"x"'), done);
+    expect(row?.status).toBe('done');
+    expect(row?.draft).toBeNull();
+  });
+
+  it('proposes nothing when the last check failed after a valid one', async () => {
+    const row = await runWith(
+      check('a', 'memberName', '"Sam Rivera"'),
+      check('b', 'memberName', '""'),
+      done,
+    );
+    expect(row?.status).toBe('done');
+    expect(row?.draft).toBeNull();
+  });
+
+  it('ends a proposal with no checked draft as done, not a null proposal', async () => {
+    const row = await runWith(done);
+    expect(row?.status).toBe('done');
   });
 });

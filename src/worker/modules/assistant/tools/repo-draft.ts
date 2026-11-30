@@ -33,6 +33,8 @@ export interface StoredDraft {
     releaseId?: string;
     releaseGeneration?: number;
     passId?: string | null;
+    /** A pass proposal's committed revision: a retried apply returns it instead of reporting stale. */
+    revision?: number;
   };
 }
 
@@ -58,6 +60,20 @@ export async function saveDraft(
 ): Promise<void> {
   await run(db, 'UPDATE ai_runs SET draft = ?, updated_at = ? WHERE org_id = ? AND id = ?', [
     JSON.stringify(draft),
+    now,
+    orgId,
+    runId,
+  ]);
+}
+
+/** Drops the stored draft: the run's last check failed, so an earlier draft must not be proposed. */
+export async function clearDraft(
+  db: D1Database,
+  orgId: string,
+  runId: string,
+  now: number,
+): Promise<void> {
+  await run(db, 'UPDATE ai_runs SET draft = NULL, updated_at = ? WHERE org_id = ? AND id = ?', [
     now,
     orgId,
     runId,

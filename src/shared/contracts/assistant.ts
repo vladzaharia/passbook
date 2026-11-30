@@ -209,18 +209,19 @@ export const TemplateIdParamSchema = z.object({ id: z.string().min(1).max(100) }
 /**
  * `GET /assistant/templates/{id}/history`: what the assistant did to a template's versions. A client joins it
  * to the versions list by `version`. Only versions an assistant run saved, and the head when it was moved back
- * to an older version, are listed.
+ * to an older version, are listed. Run ids and prompts come from the run's draft and thread text, which are
+ * purged after 30 days: a version older than that is no longer listed, though its template version stays.
  */
 export const AssistantTemplateHistorySchema = z.object({
   headVersion: z.string().nullable(),
   versions: z.array(
     z.object({
       version: z.string(),
-      /** The run that saved this version; null for a restored head no run made. */
+      /** The run that saved this version; null for a restored head no run made, and for another member's run unless the caller manages the org. */
       runId: z.string().nullable(),
       /** The run's first member message; null when the thread text was purged. */
       prompt: z.string().nullable(),
-      /** Credits the run was charged. */
+      /** Credits the run was charged; null for another member's run unless the caller manages the org. */
       credits: z.number().int().nonnegative().nullable(),
       /** The head was moved back onto this older version (a restore). */
       restored: z.boolean(),

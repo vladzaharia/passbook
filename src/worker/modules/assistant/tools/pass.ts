@@ -1,3 +1,4 @@
+import { PassBuildError } from '../../../../passkit/build.ts';
 import { checkInput } from '../../../../passkit/template/manifest.ts';
 import type { Personalization, TemplateManifest } from '../../../../passkit/types.ts';
 import { ForbiddenError, NotFoundError } from '../../../platform/errors.ts';
@@ -5,12 +6,13 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import type { ReissuePrincipal } from '../../passes/repo-bulk-principal.ts';
 import type { Pass } from '../../passes/repo-map.ts';
 import { getPass } from '../../passes/repo-read-pass.ts';
+import { resolveTemplate } from '../../passes/template-resolve.ts';
 import { getVersion } from '../../templates/repo.ts';
 import { holdsCapability, requireCapability, runAuthorityOf } from './authority.ts';
 import type { CheckPassChangeInput } from './inputs.ts';
 import { LINK_UNCONFIRMED } from './link-gate.ts';
 import { passLinks } from './link-gate-pass.ts';
-import { memberTextOf, type PassChange, saveDraft } from './repo-draft.ts';
+import { clearDraft, memberTextOf, type PassChange, saveDraft } from './repo-draft.ts';
 import { toolData, toolError } from './results.ts';
 import type { ToolResult, ToolScope } from './types.ts';
 
@@ -42,7 +44,7 @@ export async function assertTestPass(
 ): Promise<void> {
   const authority = runAuthorityOf(principal, 'pass');
   if (!(await holdsCapability(ctx, orgId, authority)))
-    throw new ForbiddenError('You cannot change passes in this organization.');
+    throw new ForbiddenError('You cannot change passes in this organization.', 'AI_PASS_FORBIDDEN');
   await readTestPass(ctx, orgId, passId);
 }
 
@@ -55,7 +57,7 @@ async function loadRunPass(
   if (!scope.passId) throw notFound();
   const pass = await readTestPass(ctx, scope.orgId, scope.passId);
   const version = await getVersion(ctx.env.DB, pass.templateId, pass.templateVersion);
-  if (!version) throw notFound();
+  if (!version) throw new NotFoundError('Template not found.', 'TEMPLATE_NOT_FOUND');
   return { pass, manifest: version.manifest as unknown as TemplateManifest };
 }
 
@@ -88,19 +90,24 @@ export async function checkPassChange(
 ): Promise<ToolResult> {
   const { pass, manifest } = await loadRunPass(ctx, scope);
   const known = inputFields(manifest);
+  // A check that fails leaves no draft: an earlier valid one must not be proposed after it.
+  const refuse = async (message: string): Promise<ToolResult> => {
+    await clearDraft(ctx.env.DB, scope.orgId, scope.runId, ctx.clock.now());
+    return toolError(message);
+  };
   const merged: Record<string, unknown> = { ...pass.personalization };
   const changes: PassChange[] = [];
   const seen = new Set<string>();
   for (const { field, valueJson } of input.changes) {
-    if (!(field in known))
-      return toolError(`FIELD_UNKNOWN: ${field} is not an input of this pass.`);
-    if (seen.has(field)) return toolError(`FIELD_DUPLICATE: ${field} is set twice.`);
+    if (!Object.hasOwn(known, field))
+      return refuse(`FIELD_UNKNOWN: ${field} is not an input of this pass.`);
+    if (seen.has(field)) return refuse(`FIELD_DUPLICATE: ${field} is set twice.`);
     seen.add(field);
     let after: unknown;
     try {
       after = JSON.parse(valueJson);
     } catch {
-      return toolError(`INPUT_JSON: the value of ${field} is not valid JSON.`);
+      return refuse(`INPUT_JSON: the value of ${field} is not valid JSON.`);
     }
     if (after === null) delete merged[field];
     else merged[field] = after;
@@ -111,17 +118,31 @@ export async function checkPassChange(
     code: 'INPUT_INVALID',
     message: `${i.path ? `${i.path}: ` : ''}${i.message}`,
   }));
-  const links = passLinks(
-    changes,
-    await memberTextOf(ctx.env.DB, scope.orgId, scope.runId),
-    manifest,
-  );
+  let links: string[] = [];
+  let unrenderable = false;
+  if (issues.length === 0)
+    try {
+      links = passLinks(
+        ctx,
+        await resolveTemplate(ctx, scope.orgId, pass.templateId, pass.templateVersion),
+        pass.personalization,
+        merged as Personalization,
+        changes,
+        await memberTextOf(ctx.env.DB, scope.orgId, scope.runId),
+      );
+    } catch (error) {
+      if (!(error instanceof PassBuildError)) throw error;
+      unrenderable = true;
+      errors.push({ code: 'INPUT_INVALID', message: error.message });
+    }
   if (links.length > 0)
     errors.push({
       code: LINK_UNCONFIRMED,
       message: `The change adds links the member did not write: ${links.join(', ')}. Remove them, or finish with outcome question to ask the member.`,
     });
-  if (issues.length === 0 && changes.length > 0) {
+  if (issues.length > 0 || unrenderable || changes.length === 0)
+    await clearDraft(ctx.env.DB, scope.orgId, scope.runId, ctx.clock.now());
+  else {
     await saveDraft(
       ctx.env.DB,
       scope.orgId,
