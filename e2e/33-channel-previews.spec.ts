@@ -19,7 +19,7 @@ test('a blueprint previews Apple, Google, Samsung, Mobile and Paper from sample 
     'Google',
     'Samsung',
     'Mobile',
-    'Paper and card',
+    'Paper',
   ]);
 
   await stage.getByRole('radio', { name: 'Google', exact: true }).click();
