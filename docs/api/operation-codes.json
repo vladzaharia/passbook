@@ -3953,6 +3953,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass setup get /{orgId}/pass-setup": [
+    "BRAND_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3963,7 +3964,9 @@
   ],
   "pass setup patch /{orgId}/pass-setup": [
     "BRAND_ASSET_NOT_FOUND",
+    "BRAND_CHANGED",
     "BRAND_MARK_NOT_ALLOWED",
+    "BRAND_NOT_FOUND",
     "CONFLICT",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
@@ -3982,6 +3985,7 @@
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "ORG_NOT_FOUND",
+    "PASS_SETUP_BRAND_FIELD",
     "PASS_SETUP_CHANGED",
     "PASS_SETUP_EMPTY",
     "SANDBOX_TEST_ONLY",

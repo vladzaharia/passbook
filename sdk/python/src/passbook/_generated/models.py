@@ -8783,7 +8783,7 @@ class PassSetupBrand(_Model):
 
 class PassSetupBrandAccent(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandEmail(_Model):
     fromName: PassSetupBrandEmailFromName
@@ -8791,21 +8791,21 @@ class PassSetupBrandEmail(_Model):
 
 class PassSetupBrandEmailFromName(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandIcon(_Model):
     value: _Dict[str, _Any] | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     templatesOwn: int
 
 class PassSetupBrandLogo(_Model):
     value: _Dict[str, _Any] | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     templatesOwn: int
 
 class PassSetupBrandLogoHasName(_Model):
     value: bool | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandMark(_Model):
     chosen: _Literal["full", "small", "none"] | str
@@ -8814,11 +8814,11 @@ class PassSetupBrandMark(_Model):
 
 class PassSetupBrandName(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandPassColors(_Model):
     value: _Dict[str, _Any] | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     templatesOwn: int
 
 class PassSetupBrandSupport(_Model):
@@ -8827,15 +8827,15 @@ class PassSetupBrandSupport(_Model):
 
 class PassSetupBrandSupportEmail(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandSupportUrl(_Model):
     value: str | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
 class PassSetupBrandWebLogo(_Model):
     value: _Dict[str, _Any] | None
-    source: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     sameAsLogo: bool
 
 class PassSetupChannels(_Model):
@@ -8877,7 +8877,7 @@ class PassSetupChannelsAppleAccountPrerequisites(_Model):
     roundTrip: bool | None
 
 class PassSetupChannelsAppleLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -8919,7 +8919,7 @@ class PassSetupChannelsGoogleAccountPrerequisites(_Model):
     roundTrip: bool | None
 
 class PassSetupChannelsGoogleLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -8961,7 +8961,7 @@ class PassSetupChannelsMobileAccountPrerequisites(_Model):
     roundTrip: bool | None
 
 class PassSetupChannelsMobileLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -9003,7 +9003,7 @@ class PassSetupChannelsNfcAccountPrerequisites(_Model):
     roundTrip: bool | None
 
 class PassSetupChannelsNfcLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -9045,7 +9045,7 @@ class PassSetupChannelsPaperAccountPrerequisites(_Model):
     roundTrip: bool | None
 
 class PassSetupChannelsPaperLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -9087,7 +9087,7 @@ class PassSetupChannelsSamsungAccountPrerequisites(_Model):
     roundTrip: bool | None
 
 class PassSetupChannelsSamsungLevelsItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -9519,37 +9519,37 @@ class PassesChannelsRetrieveResponseLevels(_Model):
     nfc: _List[PassesChannelsRetrieveResponseLevelsNfcItem] | None = None
 
 class PassesChannelsRetrieveResponseLevelsAppleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsGoogleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsMobileItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsNfcItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsPaperItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsRetrieveResponseLevelsSamsungItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -9657,37 +9657,37 @@ class PassesChannelsUpdateResponseLevels(_Model):
     nfc: _List[PassesChannelsUpdateResponseLevelsNfcItem] | None = None
 
 class PassesChannelsUpdateResponseLevelsAppleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsGoogleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsMobileItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsNfcItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsPaperItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class PassesChannelsUpdateResponseLevelsSamsungItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -15633,37 +15633,37 @@ class TemplatesChannelsRetrieveResponseLevels(_Model):
     nfc: _List[TemplatesChannelsRetrieveResponseLevelsNfcItem] | None = None
 
 class TemplatesChannelsRetrieveResponseLevelsAppleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsGoogleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsMobileItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsNfcItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsPaperItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsRetrieveResponseLevelsSamsungItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
@@ -15780,37 +15780,37 @@ class TemplatesChannelsUpdateResponseLevels(_Model):
     nfc: _List[TemplatesChannelsUpdateResponseLevelsNfcItem] | None = None
 
 class TemplatesChannelsUpdateResponseLevelsAppleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsGoogleItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsMobileItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsNfcItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsPaperItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool
 
 class TemplatesChannelsUpdateResponseLevelsSamsungItem(_Model):
-    level: _Literal["passbook", "plan", "org", "template", "pass"] | str
+    level: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
     state: _Literal["ok", "partial", "off", "needs", "locked"] | str
     reason: _Literal["not_released", "not_enrolled", "no_design", "tags_off", "printing_off", "not_included", "blocked", "never", "template_off", "pass_off"] | str | None = None
     canChange: bool

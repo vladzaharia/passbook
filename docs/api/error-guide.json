@@ -1811,6 +1811,12 @@
     "fix": "Fetch it again with GET /api/v1/orgs/{orgId}/pass-setup and send your change with the new revision.",
     "retryable": true
   },
+  "PASS_SETUP_BRAND_FIELD": {
+    "title": "Not a brand setting",
+    "when": "A pass-setup change with brandId names channels or a field only the organization sets.",
+    "fix": "Send name, passColors, logoHasName, accent or support; change the rest without brandId.",
+    "retryable": false
+  },
   "PASS_SETUP_EMPTY": {
     "title": "Nothing to change",
     "when": "The pass-setup change has no brand or channels entry.",
