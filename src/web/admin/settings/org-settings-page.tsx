@@ -3,6 +3,7 @@ import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { zoneLabel } from '@/web/lib/timezones.ts';
 import { Card, CardBody, CardHeader, KeyValue, SkeletonRows } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
+import { AssistantCard } from '../assistant/assistant-card.tsx';
 import { useOrgPlan } from '../plan/queries.ts';
 import { ORG_FIELDS } from './fields-org.ts';
 import { useSettings } from './queries.ts';
@@ -82,6 +83,7 @@ export function OrgSettingsSections({
       <FormCard title="Privacy">
         <SettingsForm scope={scope} fields={privacy} />
       </FormCard>
+      <AssistantCard orgId={orgId} />
     </>
   );
 }
