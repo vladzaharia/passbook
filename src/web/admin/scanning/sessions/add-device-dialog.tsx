@@ -241,7 +241,7 @@ function AddReview({
         {
           id: 'kind',
           title: 'Kind',
-          items: [{ label: 'Kind', value: staff ? 'Staff device' : 'Screen' }],
+          items: [{ label: 'Type', value: staff ? 'Staff device' : 'Screen' }],
         },
         {
           id: 'device',
@@ -277,7 +277,7 @@ function AddReview({
                 title: 'Alerts',
                 items: [
                   {
-                    label: 'Alerts',
+                    label: 'Rings',
                     value:
                       draft.alerts === 'default' ? 'Default' : SCAN_HELP_COPY.alerts[draft.alerts],
                   },
