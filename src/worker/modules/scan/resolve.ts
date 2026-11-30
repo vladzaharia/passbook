@@ -10,6 +10,7 @@ import {
   type ResolvedScanManifest,
   scanOf,
 } from '../../../shared/scan-defaults.ts';
+import { type Entitlements, entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isNotFound } from '../passes/builder.ts';
 import type { Pass } from '../passes/repo-map.ts';
@@ -178,6 +179,13 @@ export function candidateInScope(actor: ScanActor, candidate: Candidate): boolea
 const eventOnce = (action: ResolvedScanAction, access: boolean): ResolvedScanAction =>
   access && action.kind === 'check_in' ? { ...action, repeat: 'once' } : action;
 
+const customScreens = async (
+  ctx: ServiceContext,
+  orgId: string,
+  read?: Entitlements,
+): Promise<boolean> =>
+  isEntitled(read ?? (await entitlementsOf(ctx, orgId)), 'scanning.displayCustom');
+
 export async function foundOf(
   ctx: ServiceContext,
   c: Candidate,
@@ -187,6 +195,8 @@ export async function foundOf(
     verifiedTemplates?: { pinned: ResolvedTemplate; active: ResolvedTemplate };
     /** The scan may be a tap-out: a voided or ended pass comes back as `inactive` instead of null (OC4). */
     exit?: boolean;
+    /** The org's entitlements, when the caller read them in its own batch. */
+    entitlements?: Entitlements;
   },
 ): Promise<Found | null> {
   if (c.pass.connectionId !== null && c.connectionGeneration === null) return null;
@@ -215,6 +225,14 @@ export async function foundOf(
     if (state === null || (state !== 'active' && !options?.exit)) return null;
     const rules = c.checkInRules ?? {};
     const scan = scanOf(template.manifest);
+    // A custom scan screen rides the plan in Live (Test is waived): without it the default screen shows.
+    const configured = scanOf(activeTemplate.manifest).display;
+    const display =
+      configured &&
+      c.pass.mode === 'live' &&
+      !(await customScreens(ctx, c.pass.orgId, options?.entitlements))
+        ? undefined
+        : configured;
     const found: Found = {
       pass: c.pass,
       orgRevision: c.orgRevision,
@@ -247,7 +265,7 @@ export async function foundOf(
       activeTemplate,
       scan: {
         ...scan,
-        display: scanOf(activeTemplate.manifest).display,
+        display,
         actions: currentActions(scan.actions, scanOf(activePolicy.manifest).actions).map((action) =>
           eventOnce(
             policyAction(action, {

@@ -6,6 +6,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { createJobContext, createServiceContext } from '../../platform/service-context.ts';
 import { BACKFILL_DONE, backfillScanLookups, dailyScans } from './jobs.ts';
+import { minuteScanRetention } from './jobs-epochs.ts';
 import { registerReconcileFinalizeCases } from './repo-jobs-reconcile-finalize-cases-fixtures.ts';
 import { registerReconcileHolderCases } from './repo-jobs-reconcile-holder-cases-fixtures.ts';
 import { registerReconcilePresenceCases } from './repo-jobs-reconcile-presence-cases-fixtures.ts';
@@ -125,7 +126,9 @@ describe('scan.retention', () => {
         id,
       ]);
     const counter = countQueries(kit.env);
-    await dailyScans(createServiceContext(counter.env, { clock: kit.clock }));
+    const ctx = createServiceContext(counter.env, { clock: kit.clock });
+    await dailyScans(ctx);
+    await minuteScanRetention(ctx);
     expect(counter.count()).toBeLessThan(CRON_QUERY_BUDGET);
     const present = async (id: string) =>
       (await first(kit.env.DB, 'SELECT id FROM scans WHERE id = ?', [id])) !== null;

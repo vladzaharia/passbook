@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { countingRandom } from './ntag424/sim/fixtures.ts';
 import { Ntag424Sim } from './ntag424/sim/tag.ts';
 import { type ProgramFixture, programFixture } from './program-test-fixtures.ts';
@@ -67,6 +67,37 @@ describe('programming a blank tag through the service', () => {
     expect(actions.map((x) => x.action).sort()).toEqual([
       'nfc_tag.program_started',
       'nfc_tag.programmed',
+    ]);
+  });
+
+  it('refuses a tag past the nfc.tags cap, and keeps no tag row', async () => {
+    const orgId = f.o.org.id;
+    const held = async () =>
+      (
+        await first<{ n: number }>(db(), 'SELECT COUNT(*) AS n FROM nfc_tags WHERE org_id = ?', [
+          orgId,
+        ])
+      )?.n;
+    const before = await held();
+    await run(
+      db(),
+      `INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at)
+       VALUES (?, 'nfc.tags', '0', 1)`,
+      [orgId],
+    );
+    const sim = new Ntag424Sim({
+      isoInSession: 'refuse',
+      random: countingRandom(),
+      uid: new Uint8Array([0x04, 0x51, 0x8d, 0xfa, 0xa9, 0x61, 0x99]),
+    });
+    await expect(f.finish(sim, f.port(await f.authority()))).rejects.toMatchObject({
+      status: 403,
+      code: 'FEATURE_LIMIT_REACHED',
+      feature: 'nfc.tags',
+    });
+    expect(await held()).toBe(before);
+    await run(db(), "DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = 'nfc.tags'", [
+      orgId,
     ]);
   });
 });

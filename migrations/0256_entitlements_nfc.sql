@@ -1,0 +1,27 @@
+-- NFC gates: `nfc.tags` (tags in use), `nfc.lending` and `nfc.wallet` per plan, Appendix A. Literal rows, held
+-- equal to the registry in src/shared/contracts/entitlements/area-nfc.ts. The `nfc` level is unchanged.
+INSERT OR IGNORE INTO entitlement_presets (preset, key, value) VALUES
+  ('trial', 'nfc.tags', '0'),
+  ('starter', 'nfc.tags', '0'),
+  ('standard', 'nfc.tags', '1000'),
+  ('business', 'nfc.tags', '5000'),
+  ('premium', 'nfc.tags', '20000'),
+  ('enterprise', 'nfc.tags', 'null'),
+  ('legacy', 'nfc.tags', 'null'),
+  ('developer', 'nfc.tags', '0'),
+  ('trial', 'nfc.lending', '0'),
+  ('starter', 'nfc.lending', '0'),
+  ('standard', 'nfc.lending', '0'),
+  ('business', 'nfc.lending', '1'),
+  ('premium', 'nfc.lending', '1'),
+  ('enterprise', 'nfc.lending', '1'),
+  ('legacy', 'nfc.lending', '1'),
+  ('developer', 'nfc.lending', '0'),
+  ('trial', 'nfc.wallet', '0'),
+  ('starter', 'nfc.wallet', '0'),
+  ('standard', 'nfc.wallet', '0'),
+  ('business', 'nfc.wallet', '0'),
+  ('premium', 'nfc.wallet', '1'),
+  ('enterprise', 'nfc.wallet', '1'),
+  ('legacy', 'nfc.wallet', '1'),
+  ('developer', 'nfc.wallet', '0');

@@ -144,6 +144,25 @@ async function sweepTarget(
   return { removed, capped };
 }
 
+/** One org's rows created in `window`, kept `days` days: the pass for one retention epoch. Returns rows removed and whether it stopped at `maxChunks` with rows left. */
+export async function sweepEpochWindow(
+  ctx: ServiceContext,
+  cls: SweepClass,
+  table: SweepTable,
+  orgId: string,
+  days: number,
+  window: { from: number; to: number | null },
+  maxChunks = SWEEP_LIMITS.orgChunks,
+): Promise<{ removed: number; capped: boolean }> {
+  return sweepTarget(ctx, cls, {
+    table,
+    scope: { kind: 'org', orgId, window },
+    orgId,
+    days,
+    maxChunks,
+  });
+}
+
 /**
  * Deletes what `cls` allows today. A blocked class (invalid platform value) deletes nothing. Orgs with
  * their own value are taken from a rotating cursor, 25 a day and within a time budget: an org not reached
@@ -155,19 +174,27 @@ export async function sweepClass(
   limits = SWEEP_LIMITS,
   /** A table that ages with the class (offline reads with scans): same plan, holds and receipt chain. */
   table: SweepTable = cls,
+  /** Orgs another pass owns (retention epochs): the platform pass leaves them alone. */
+  alsoExclude: readonly string[] = [],
 ): Promise<{ platform: number; orgs: number }> {
   const plan = await retentionPlan(ctx, cls);
   if (plan.blocked) return { platform: 0, orgs: 0 };
   const { removed: platform } = await sweepTarget(ctx, cls, {
     table,
-    scope: { kind: 'platform', exclude: excludedFromPlatformPass(plan) },
+    scope: {
+      kind: 'platform',
+      exclude: [...new Set([...excludedFromPlatformPass(plan), ...alsoExclude])].sort(),
+    },
     orgId: null,
     days: plan.platformDays,
     maxChunks: limits.platformChunks,
   });
   const key = `retention.cursor:${table}`;
   const stored = await readSystemValue(ctx.env.DB, key);
-  const next = nextBatch(plan.special, typeof stored === 'string' ? stored : null);
+  const next = nextBatch(
+    plan.special.filter((o) => !alsoExclude.includes(o.orgId)),
+    typeof stored === 'string' ? stored : null,
+  );
   const started = performance.now();
   let orgs = 0;
   let visited = 0;

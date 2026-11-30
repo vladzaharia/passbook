@@ -2,6 +2,7 @@ import type { ScanRoleChange } from '../../../shared/contracts/scan-role.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { surfaceFor } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
+import { requireEntitled } from '../../platform/entitlements.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
@@ -115,6 +116,9 @@ export async function changeRole(
     unlocker = await unlockWithPin(ctx, scanner.id, actor.orgId, input.unlock.pin);
   }
   if (scanner.deviceRole !== to) {
+    // A Customer screen rides the plan in Live; a Test scanner is waived (billing E6), and the grant checks it again.
+    if (to === 'customer' && actor.mode === 'live')
+      await requireEntitled(ctx, actor.orgId, 'scanning.display');
     const device = await scanningDeviceRow(ctx.env.DB, actor.orgId, scanner.id);
     const caps = readStoredCapabilities(device?.capabilities ?? null, (issue) =>
       ctx.log.warn('scan.device_caps_unreadable', { code: 'SCAN_DEVICE_CAPS_UNREADABLE', issue }),

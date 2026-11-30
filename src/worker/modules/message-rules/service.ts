@@ -6,17 +6,21 @@ import type {
   UpdateMessageRuleBody,
 } from '../../../shared/contracts/message-rules.ts';
 import { batch } from '../../platform/db.ts';
+import { entitlementsOf } from '../../platform/entitlements.ts';
 import {
   ConflictError,
+  FeatureLimitError,
   ForbiddenError,
   NotFoundError,
   RateLimitedError,
+  SandboxQuotaError,
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { insertAuthorizedBroadcastStmt } from '../broadcasts/repo.ts';
 import { getBroadcastDto, listBroadcastDtos } from '../broadcasts/service.ts';
 import { launchBroadcast } from '../broadcasts/start.ts';
+import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
@@ -24,6 +28,7 @@ import type { Actor } from '../passes/service.ts';
 import { anchorOf, offsetOf, toRuleDto } from './dto.ts';
 import * as repo from './repo.ts';
 import { recentTestSends } from './repo.ts';
+import { activeRules } from './repo-room.ts';
 import { checkRuleTemplates } from './validate.ts';
 import { firstCheckAt } from './windows.ts';
 
@@ -52,12 +57,6 @@ function valuesOf(body: Body, now: number): repo.RuleValues {
 
 const TEST_SENDS_PER_HOUR = 10;
 
-const capReached = () =>
-  new ConflictError(
-    `Turn one off first: ${repo.MAX_ACTIVE_RULES} automatic messages are on.`,
-    'RULE_LIMIT',
-  );
-
 export async function createRule(
   ctx: ServiceContext,
   actor: Actor,
@@ -85,7 +84,7 @@ export async function createRule(
     ),
   ]);
   if ((inserted?.meta.changes ?? 0) !== 1) {
-    if (body.on && (await atCap(ctx, body.orgId, mode))) throw capReached();
+    if (body.on) await refuseAtCap(ctx, body.orgId, mode);
     throw new ForbiddenError();
   }
   await recordAudit(ctx, {
@@ -100,14 +99,16 @@ export async function createRule(
   return getRuleDto(ctx, id, body.orgId);
 }
 
-async function atCap(ctx: ServiceContext, orgId: string, mode: Mode): Promise<boolean> {
-  const { rows } = await repo.listRules(ctx.env.DB, {
-    orgId,
-    mode,
-    state: 'on',
-    limit: repo.MAX_ACTIVE_RULES,
-  });
-  return rows.length >= repo.MAX_ACTIVE_RULES;
+/** A refused write is the plan's cap on active rules when the org is at it; otherwise the caller goes on. */
+async function refuseAtCap(ctx: ServiceContext, orgId: string, mode: Mode): Promise<void> {
+  const key = 'messages.rules';
+  const limit = (await entitlementsOf(ctx, orgId))[key];
+  if (typeof limit !== 'number') return;
+  const used = await activeRules(ctx.env.DB, orgId, mode);
+  if (used < limit) return;
+  throw (await isPreviewOnlyOrg(ctx.env.DB, orgId))
+    ? new SandboxQuotaError({ key, limit, used })
+    : new FeatureLimitError({ key, limit, used });
 }
 
 export async function requireRule(ctx: ServiceContext, id: string, orgId: string | null) {
@@ -160,7 +161,7 @@ export async function updateRule(
     const current = await requireRule(ctx, id, authority.orgId);
     if (current.version !== body.version)
       throw new ConflictError('Someone else changed this. Reload and try again.', 'RULE_VERSION');
-    if (body.on && (await atCap(ctx, row.org_id, row.mode))) throw capReached();
+    if (body.on) await refuseAtCap(ctx, row.org_id, row.mode);
     throw new ForbiddenError();
   }
   await recordAudit(ctx, {
