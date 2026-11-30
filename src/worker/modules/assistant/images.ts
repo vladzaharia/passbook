@@ -7,6 +7,7 @@ import { ownerTag, type RunOwner } from './owner.ts';
 import {
   claimImage,
   countUnclaimed,
+  deleteImageRows,
   getFreeImage,
   type ImageRow,
   insertImage,
@@ -15,6 +16,8 @@ import {
 
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_UNCLAIMED = 6;
+/** The longest side accepted, so a tiny file cannot declare a huge decode. */
+export const MAX_IMAGE_SIDE = 4096;
 /** D13: the model sees the image no larger than this. */
 const MODEL_SIDE = 768;
 
@@ -38,12 +41,17 @@ export async function uploadImage(
     throw bad('The image is over 2 MB. Use a smaller one.', 'AI_IMAGE_TOO_LARGE');
   const png = readPng(bytes);
   if (!png) throw bad('Use a PNG file.', 'AI_IMAGE_TYPE');
+  if (png.width > MAX_IMAGE_SIDE || png.height > MAX_IMAGE_SIDE)
+    throw bad(
+      `The image is over ${MAX_IMAGE_SIDE} px on a side. Use a smaller one.`,
+      'AI_IMAGE_DIMENSIONS',
+    );
   const tag = ownerTag(owner);
   if ((await countUnclaimed(ctx.env.DB, orgId, tag)) >= MAX_UNCLAIMED)
     throw bad('Too many unused images. Start a run with them first.', 'AI_IMAGE_TOO_MANY');
   const id = ctx.ids.id();
   const r2Key = `assistant-images/${orgId}/${id}.png`;
-  await ctx.env.BUCKET.put(r2Key, bytes);
+  // The row first: an object with no row is one the sweep cannot name, a row with no object is dropped by it.
   await insertImage(
     ctx.env.DB,
     {
@@ -58,6 +66,12 @@ export async function uploadImage(
     },
     ctx.clock.now(),
   );
+  try {
+    await ctx.env.BUCKET.put(r2Key, bytes);
+  } catch (error) {
+    await deleteImageRows(ctx.env.DB, [id]);
+    throw error;
+  }
   return { id, width: png.width, height: png.height, size: bytes.length };
 }
 

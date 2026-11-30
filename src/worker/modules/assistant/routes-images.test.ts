@@ -84,6 +84,32 @@ describe('POST /assistant/images', () => {
     expect((await json(res)).code).toBe('AI_IMAGE_TYPE');
   });
 
+  it('refuses a PNG that declares more than 4096 px a side', async () => {
+    for (const data of [png(4097, 100), png(100, 4097)]) {
+      const res = await upload(data);
+      expect(res.status).toBe(422);
+      expect((await json(res)).code).toBe('AI_IMAGE_DIMENSIONS');
+    }
+    expect((await upload(png(4096, 4096))).status).toBe(201);
+  });
+
+  it('leaves no object when the row cannot be written', async () => {
+    await run(
+      kit.env.DB,
+      `CREATE TRIGGER ai_images_block BEFORE INSERT ON ai_images BEGIN SELECT RAISE(ABORT, 'blocked'); END`,
+    );
+    const before = (await kit.env.BUCKET.list({ prefix: 'assistant-images/' })).objects.length;
+    try {
+      const res = await upload();
+      expect(res.status).toBeGreaterThanOrEqual(500);
+      expect((await kit.env.BUCKET.list({ prefix: 'assistant-images/' })).objects).toHaveLength(
+        before,
+      );
+    } finally {
+      await run(kit.env.DB, 'DROP TRIGGER ai_images_block');
+    }
+  });
+
   it('refuses an image over 2 MB', async () => {
     const res = await upload(png(512, 512, 2.1 * 1024 * 1024));
     expect(res.status).toBe(422);

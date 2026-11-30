@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ASSISTANT_OP_NAMES } from '../../../../shared/designer-ops/index.ts';
-import { run } from '../../../platform/db.ts';
+import { first, run } from '../../../platform/db.ts';
+import { makePng } from '../../templates/package/fixtures.ts';
 import { SAMPLE, STORE, type ToolKit, toolKit } from './tools-test-fixtures.ts';
 
 let t: ToolKit;
@@ -95,6 +96,34 @@ describe('check_draft', () => {
       expect(r.content, op.op).toContain('not available to the assistant');
       expect(await t.draftOf(s.scope), op.op).toBeNull();
     }
+  });
+
+  it('keeps no image bytes in the stored draft and still builds from the run image', async () => {
+    const s = await t.start();
+    const key = `assistant-images/${t.kit.org.id}/img-1.png`;
+    await t.kit.env.BUCKET.put(key, makePng(300, 90));
+    await run(
+      t.kit.env.DB,
+      `INSERT INTO ai_images (id, org_id, owner, run_id, r2_key, width, height, size, created_at)
+       VALUES ('img-1', ?, 'user:u', ?, ?, 300, 90, 100, ?)`,
+      [t.kit.org.id, s.scope.runId, key, t.kit.clock.now()],
+    );
+    const r = await s.use('check_draft', {
+      base: { blueprintId: STORE },
+      ops: [{ op: 'image', slot: 'logo', asset: { name: 'image1.png' } }],
+    });
+    expect(parsed(r.content).ok, r.content).toBe(true);
+    const stored = await t.draftOf(s.scope);
+    expect(stored?.assets).toBeUndefined();
+    const row = await first<{ draft: string }>(
+      t.kit.env.DB,
+      'SELECT draft FROM ai_runs WHERE id = ?',
+      [s.scope.runId],
+    );
+    expect(row?.draft.length).toBeLessThan(1000);
+    expect((await s.use('set_test_input', { inputJson: JSON.stringify(SAMPLE) })).isError).toBe(
+      false,
+    );
   });
 
   it('rejects an image name that is not on the run or the template', async () => {

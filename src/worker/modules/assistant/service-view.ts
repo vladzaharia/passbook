@@ -111,10 +111,7 @@ export async function runView(ctx: ServiceContext, orgId: string, row: Raw): Pro
           { label: 'Fields', value: String(view.fields) },
           {
             label: 'Images',
-            value: String(
-              (draft.assets ?? []).filter((a) => JSON.stringify(draft.ops).includes(`"${a.name}"`))
-                .length,
-            ),
+            value: String(new Set(JSON.stringify(draft.ops).match(/image\d+\.png/g)).size),
           },
           { label: 'Credits', value: String(row.credits_charged) },
         ]

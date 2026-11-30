@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import { checkInput } from '../../../../passkit/template/manifest.ts';
 import type { Personalization, TemplateManifest } from '../../../../passkit/types.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
-import { loadRunImages } from '../images.ts';
 import { buildDraft, validateDraft } from './draft-build.ts';
 import type { CheckDraftInput } from './inputs.ts';
 import { builtLinks, LINK_UNCONFIRMED, refusedKeyIn } from './link-gate.ts';
@@ -47,14 +46,8 @@ export async function checkDraft(
   const refused = refusedKeyIn(input.ops);
   if (refused) return toolError(`OP_REFUSED: ${refused} cannot be set by the assistant.`);
   const prior = await loadDraft(ctx.env.DB, scope.orgId, scope.runId);
-  // The run's own images become draft files the ops point at by name (D13).
-  const assets =
-    prior?.assets ?? (await loadRunImages(ctx, scope.orgId, scope.runId)).map((i) => i.asset);
-  const draft: StoredDraft = {
-    base: input.base,
-    ops: input.ops,
-    ...(assets.length > 0 ? { assets } : {}),
-  };
+  // The draft keeps no image bytes (D13): `buildDraft` loads the run's own images by name while they live.
+  const draft: StoredDraft = { base: input.base, ops: input.ops };
   const built = await buildDraft(ctx, scope, draft);
   const checked = await validateDraft(ctx, scope, built);
   const errors: Array<{ code: string; message: string; path?: string }> =

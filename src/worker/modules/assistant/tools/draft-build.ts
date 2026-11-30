@@ -15,6 +15,7 @@ import {
   refusedResponse,
   type VersionResponse,
 } from '../../templates/version-check.ts';
+import { loadRunImages } from '../images.ts';
 import { loadOwned } from './read.ts';
 import type { StoredDraft } from './repo-draft.ts';
 import type { ToolScope } from './types.ts';
@@ -53,11 +54,14 @@ export async function buildDraft(
     blueprint ? undefined : base.version,
   );
   const doc = docOfVersion(v);
+  // The run's own images are draft files the ops point at by name (D13), read from R2 only while the run holds them.
+  const assets =
+    draft.assets ??
+    (/image\d+\.png/.test(JSON.stringify(draft.ops))
+      ? (await loadRunImages(ctx, scope.orgId, scope.runId)).map((i) => i.asset)
+      : []);
   const files = await withBytes(ctx, row.id, v.version, doc.assets, draft.ops);
-  const next = applyAll(
-    doc,
-    parseOps(draft.ops, [...files, ...(draft.assets ?? [])], AssistantOpSchema),
-  );
+  const next = applyAll(doc, parseOps(draft.ops, [...files, ...assets], AssistantOpSchema));
   const style = styleOf(next.passJson, next.target);
   if (blueprint || style !== styleOf(doc.passJson, doc.target))
     await requireEntitled(ctx, scope.orgId, 'templates.stylesBlocked', style);
