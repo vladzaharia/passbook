@@ -137,6 +137,7 @@ type CreateMutation = {
 export interface NewPassCreation {
   payload: DraftPayload;
   create: CreateMutation;
+  openCreated: () => void;
   onCancel: () => void;
 }
 

@@ -81,6 +81,7 @@ test("admin creates a Henry's pass with the wizard and downloads a valid .pkpass
     templateVersion: release.version,
   });
 
+  await page.getByRole('button', { name: 'Done' }).click();
   await page.waitForURL((url) => /^\/admin\/o\/[^/]+\/passes\/[0-9a-f-]+$/.test(url.pathname));
   expect(new URL(page.url()).pathname).toContain(`/admin/o/${encodeURIComponent(orgId)}/`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText(memberName);

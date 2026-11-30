@@ -606,6 +606,7 @@ describe('first pass for an organization', () => {
     await waitFor(() =>
       expect(marked).toHaveBeenCalledWith('pass:p9', { sent: true, first: true }),
     );
+    await user.click(await screen.findByRole('button', { name: 'Done' }));
     await waitFor(() =>
       expect(router.state.location.pathname).toMatch(/^\/admin\/o\/[^/]+\/passes\/p9$/),
     );
@@ -997,6 +998,7 @@ describe('first pass for an organization', () => {
     expect(router.state.location.pathname).toMatch(/^\/admin\/o\/[^/]+\/passes\/new$/);
     await act(async () => membershipReply.resolve(json({ items: [henry] })));
     await waitFor(() => expect(marked).toHaveBeenCalledWith('pass:p9', expect.anything()));
+    await user.click(await screen.findByRole('button', { name: 'Done' }));
     await waitFor(() =>
       expect(router.state.location.pathname).toMatch(/^\/admin\/o\/[^/]+\/passes\/p9$/),
     );

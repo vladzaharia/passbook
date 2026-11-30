@@ -1,20 +1,12 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
+import type { PassImportDto } from '@/shared/contracts/pass-imports.ts';
 import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useOrgScope } from '../../../lib/org-filter.tsx';
 import { orgPath } from '../../../lib/scope.ts';
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  PageHeader,
-  Skeleton,
-  StateView,
-  Stepper,
-} from '../../../ui/index.ts';
+import { Button, Card, CardBody, PageHeader, Skeleton, StateView } from '../../../ui/index.ts';
 import {
   type LocalOperationDef,
   OperationProgress,
@@ -25,10 +17,10 @@ import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useImport } from './api.ts';
 import { CheckStep } from './check-step.tsx';
 import { takeFresh } from './fresh.ts';
+import { ImportWizard, summaryOf } from './import-wizard.tsx';
 import { MatchStep } from './match-step.tsx';
 import { ImportResults } from './results.tsx';
-import { stateBadge } from './state-tone.ts';
-import { IMPORT_STEPS, STEP } from './steps.ts';
+import { STEP } from './steps.ts';
 
 const CHECK_DEF: LocalOperationDef = {
   kind: 'import.check',
@@ -37,18 +29,34 @@ const CHECK_DEF: LocalOperationDef = {
 };
 
 /** The check is one request with no status of its own: one running step until the state moves on. */
-function Checking({ onStep, orgId }: { onStep: (step: number) => void; orgId: string }) {
+function Checking({
+  imp,
+  onStep,
+  orgId,
+}: {
+  imp: PassImportDto;
+  onStep: (step: number) => void;
+  orgId: string;
+}) {
   const { operation, driver } = useLocalOperation(CHECK_DEF, useOrgTimeZone(orgId));
   useEffect(() => driver.step('check'), [driver]);
   return (
-    <div className="flex flex-col gap-6">
-      <Stepper steps={IMPORT_STEPS} current={STEP.check} onStep={onStep} />
+    <ImportWizard
+      orgId={orgId}
+      name={imp.source.name}
+      current={STEP.check}
+      summary={summaryOf(imp)}
+      onStep={onStep}
+      onCancel={() => onStep(STEP.source)}
+      nextLabel={C.match.checking}
+      busy
+    >
       <Card>
         <CardBody>
           <OperationProgress operation={operation} />
         </CardBody>
       </Card>
-    </div>
+    </ImportWizard>
   );
 }
 
@@ -84,7 +92,7 @@ export function ImportDetailPage({ importId }: { importId: string }) {
           }
         />
       );
-    else if (imp.state === 'checking') body = <Checking onStep={goto} orgId={orgId} />;
+    else if (imp.state === 'checking') body = <Checking imp={imp} onStep={goto} orgId={orgId} />;
     else if (
       imp.state === 'committing' ||
       ((imp.state === 'done' || imp.state === 'failed') && imp.progress)
@@ -122,20 +130,26 @@ export function ImportDetailPage({ importId }: { importId: string }) {
       );
   }
 
+  // The wizard states carry their own header (the frame's h1); the rest sit under the page's.
+  const framed =
+    imp !== undefined &&
+    (imp.state === 'checking' ||
+      imp.state === 'committing' ||
+      ((imp.state === 'done' || imp.state === 'failed') && imp.progress !== null) ||
+      ((imp.state === 'ready' || imp.state === 'stale') && !editing) ||
+      (canOperate && imp.state !== 'expired' && imp.state !== 'discarded'));
   return (
     <>
-      <PageHeader
-        title={imp?.source.name ?? 'Import'}
-        breadcrumbs={[
-          { label: 'Passes', to: orgId ? orgPath(orgId, '/passes') : '/admin/passes' },
-          {
-            label: 'Import',
-            to: orgId ? orgPath(orgId, '/passes/import') : '/admin/passes/import',
-          },
-          { label: imp?.source.name ?? 'Import' },
-        ]}
-        meta={imp ? <Badge tone={stateBadge(imp).tone}>{stateBadge(imp).label}</Badge> : undefined}
-      />
+      {framed ? null : (
+        <PageHeader
+          title={imp?.source.name ?? 'Import'}
+          breadcrumbs={[
+            { label: 'Passes', to: orgPath(orgId, '/passes') },
+            { label: 'Import', to: orgPath(orgId, '/passes/import') },
+            { label: imp?.source.name ?? 'Import' },
+          ]}
+        />
+      )}
       {body}
     </>
   );
