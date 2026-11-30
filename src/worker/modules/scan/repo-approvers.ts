@@ -51,7 +51,7 @@ export function onShiftStaff(
        JOIN scan_staff s ON s.id=d.staff_id AND s.org_id=d.org_id
       WHERE d.org_id=? AND d.mode=? AND g.session_id=? AND d.device_role='scan' AND d.id<>?
         AND s.id<>? AND s.disabled_at IS NULL AND s.role IN ('desk','manager')
-        AND (? IS NULL OR s.id=?)
+        ${p.staffId ? 'AND s.id=?' : ''}
         AND ?-COALESCE(d.staff_seen_at,0)<=?
         AND ?<=COALESCE(d.staff_until, COALESCE(d.staff_since,0)+?)
       ORDER BY s.name, s.id LIMIT 100`,
@@ -61,8 +61,7 @@ export function onShiftStaff(
       p.sessionId,
       p.exceptScannerId,
       p.exceptStaffId,
-      p.staffId ?? null,
-      p.staffId ?? null,
+      ...(p.staffId ? [p.staffId] : []),
       p.now,
       STAFF_IDLE_MS,
       p.now,

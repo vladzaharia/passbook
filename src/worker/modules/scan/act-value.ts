@@ -80,9 +80,8 @@ interface Planned {
 const json = (value: Json) => JSON.stringify(value);
 
 /**
- * A value action (SA 7.4): the pass is published and the scan row, gate and ledger event commit in
- * the same batch as its version, or none of them do. A pass that is already as asked closes the
- * scan in its own batch; a gate another scan took first closes it as that scan's heads-up.
+ * A value action (SA 7.4): the pass, scan row, gate and ledger event commit in one batch, or none
+ * do. A pass already as asked, or a gate another scan took first, closes the scan on its own.
  */
 export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
   const { ctx, actor, found, req, action, claim, gate, reservation } = i;
