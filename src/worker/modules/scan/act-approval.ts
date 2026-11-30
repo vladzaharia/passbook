@@ -19,6 +19,7 @@ import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { policyActor } from './dto.ts';
 import { amountOf, ScanEffectStop } from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
+import { needsOf } from './help-raise-facts.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import { hardLimited } from './occupancy/place.ts';
 import { approvalReservationPredicate } from './repo-act-approval.ts';
@@ -27,7 +28,7 @@ import { passAnswerFence, underAuthorityCtes } from './repo-read-fences.ts';
 import { ObservedScanAmbiguity } from './repo-scan-effect.ts';
 import { pristineClaimFence, releaseClaimStmt } from './repo-scans.ts';
 import type { Found } from './resolve.ts';
-import { deskMayApprove, overridePolicyKind, scanPolicy } from './rules.ts';
+import { overridePolicyKind, scanPolicy } from './rules.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { ANY_MANAGER, type PinStaffSnapshot, preparePinReservation } from './staff-pin.ts';
 
@@ -91,14 +92,14 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     );
   const sized = action.kind === 'add' || action.kind === 'take';
   const max = typeof action.amount === 'object' ? action.amount.max : null;
-  // A type that asks for a Manager is never satisfied by a Desk PIN, whatever the session allows for actions.
+  // A type that asks for a Manager, or an override that only a Manager may grant, is never satisfied by a Desk PIN or Approve as.
   const deskOk =
-    actor.tag?.confirm !== 'manager' &&
-    deskMayApprove(
-      pa.settings,
+    needsOf(
+      override ? overridePolicyKind(override.reason, override.scan.outcome) : 'act',
+      actor,
       action,
       sized && max !== null && amountOf(action, req.amount) > max,
-    );
+    ) === 'desk';
   const checks = [
     scanPolicy(pa, {
       kind: 'act',
@@ -233,7 +234,7 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     const decided = approvedAs
       ? approveAsDecision(approvedAs)
       : verified
-        ? await pinDecision(ctx, authorityActor)
+        ? await pinDecision(ctx, authorityActor, verified.id)
         : null;
     const commit = () =>
       commitCheckIn({
