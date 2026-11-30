@@ -261,7 +261,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
             guard ready,
                   let payload = request["branding"] as? [String: Any],
                   let branding = CustomerDisplayBranding(payload: payload) else { return }
-            customerDisplay.sound = request["sound"] as? Bool ?? false
+            customerDisplay.sound = CustomerDisplayModel.soundFlag(in: request)
             customerDisplay.branding = branding
         case "customerStatus":
             guard ready, armed, inForeground,

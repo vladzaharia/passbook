@@ -230,7 +230,29 @@ final class CustomerDisplaySoundTests: XCTestCase {
         XCTAssertFalse(model.sound)
         model.sound = true
         XCTAssertTrue(model.sound)
-        XCTAssertEqual(model.revision, 1)
+        XCTAssertEqual(model.revision, 0)
         XCTAssertEqual(changes, 1)
+    }
+
+    func testPayloadAlwaysCarriesSoundAndStatusBumpsRevision() {
+        let model = CustomerDisplayModel()
+        XCTAssertEqual(model.bridgePayload["sound"] as? Bool, false)
+        model.sound = true
+        XCTAssertEqual(model.bridgePayload["sound"] as? Bool, true)
+        model.status = .accepted
+        XCTAssertEqual(model.bridgePayload["revision"] as? Int, 1)
+    }
+
+    func testSoundFlagParsingNeverReturnsAbsent() {
+        XCTAssertTrue(CustomerDisplayModel.soundFlag(in: ["sound": true]))
+        XCTAssertFalse(CustomerDisplayModel.soundFlag(in: ["sound": false]))
+        XCTAssertFalse(CustomerDisplayModel.soundFlag(in: [:]))
+        XCTAssertFalse(CustomerDisplayModel.soundFlag(in: ["sound": "yes"]))
+    }
+
+    func testInjectedBridgeStartsOffAndReadsSoundStrictly() {
+        let script = CustomerDisplayModel.bridgeScript
+        XCTAssertTrue(script.contains("sound: false,"))
+        XCTAssertTrue(script.contains("this.sound = value.sound === true;"))
     }
 }

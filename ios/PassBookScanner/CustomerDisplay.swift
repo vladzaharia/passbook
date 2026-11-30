@@ -85,18 +85,13 @@ struct CustomerDisplayBranding: Equatable {
 
 @MainActor
 final class CustomerDisplayModel: NSObject {
+    /// `revision` marks a new verdict; the web replays its cue and animation on a change, so only `status` bumps it.
     var revision = 0
     var branding = CustomerDisplayBranding(name: "PassBook", accent: nil, logoSha: nil) {
-        didSet {
-            revision += 1
-            onChange?()
-        }
+        didSet { onChange?() }
     }
     var sound = false {
-        didSet {
-            revision += 1
-            onChange?()
-        }
+        didSet { onChange?() }
     }
     var status: CustomerScanStatus = .ready {
         didSet {
@@ -105,6 +100,33 @@ final class CustomerDisplayModel: NSObject {
         }
     }
     var onChange: (() -> Void)?
+
+    /// Always a Bool: an absent `sound` would leave the web display on its last value.
+    static func soundFlag(in request: [String: Any]) -> Bool { request["sound"] as? Bool ?? false }
+
+    var bridgePayload: [String: Any] {
+        ["status": status.rawValue, "revision": revision, "branding": branding.payload, "sound": sound]
+    }
+
+    static let bridgeScript = """
+      (() => {
+        const bridge = {
+          status: 'ready',
+          revision: 0,
+          branding: {name: 'PassBook', accent: null, logoSha: null},
+          sound: false,
+          onmessage: null,
+          update(value) {
+            this.status = value.status;
+            this.revision = value.revision;
+            this.branding = value.branding ?? this.branding;
+            this.sound = value.sound === true;
+            this.onmessage?.({data: JSON.stringify(value)});
+          }
+        };
+        Object.defineProperty(window, 'PassBookCustomerDisplay', {value: bridge, configurable: false});
+      })();
+      """
 }
 
 @available(iOS 27.0, *)
@@ -144,25 +166,7 @@ private final class CustomerDisplayViewController: UIViewController, WKNavigatio
         content.accessibilityIdentifier = "passbook-customer-display"
 
         let userContent = WKUserContentController()
-        userContent.addUserScript(WKUserScript(source: """
-          (() => {
-            const bridge = {
-              status: 'ready',
-              revision: 0,
-              branding: {name: 'PassBook', accent: null, logoSha: null},
-              sound: false,
-              onmessage: null,
-              update(value) {
-                this.status = value.status;
-                this.revision = value.revision;
-                this.branding = value.branding ?? this.branding;
-                this.sound = value.sound === true;
-                this.onmessage?.({data: JSON.stringify(value)});
-              }
-            };
-            Object.defineProperty(window, 'PassBookCustomerDisplay', {value: bridge, configurable: false});
-          })();
-          """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        userContent.addUserScript(WKUserScript(source: CustomerDisplayModel.bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.userContentController = userContent
@@ -226,12 +230,7 @@ private final class CustomerDisplayViewController: UIViewController, WKNavigatio
         symbol.tintColor = model.status.color
         guard webView.url?.host == trustedHost, webView.url?.scheme == "https",
               let data = try? JSONSerialization.data(
-                withJSONObject: [
-                    "status": model.status.rawValue,
-                    "revision": model.revision,
-                    "branding": model.branding.payload,
-                    "sound": model.sound,
-                ]
+                withJSONObject: model.bridgePayload
               ),
               let message = String(data: data, encoding: .utf8),
               let argumentData = try? JSONSerialization.data(withJSONObject: [message]),
