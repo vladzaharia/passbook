@@ -10,6 +10,12 @@ const budget = (over: Record<string, unknown> = {}) => ({
   thresholds: [50],
   killed: false,
   paused: false,
+  topOrgs: [],
+  daily: [],
+  forecastUsd: 190,
+  runs: 0,
+  credits: 0,
+  turnedOff: null,
   ...over,
 });
 
