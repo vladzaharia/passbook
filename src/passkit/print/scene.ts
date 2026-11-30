@@ -61,10 +61,22 @@ export interface SceneText {
   runs: SceneRun[];
 }
 
+/** SVG path data in the box's frame (mm from the box's top-left), for motifs and gauges. */
+export interface ScenePath extends SceneBox {
+  type: 'path';
+  d: string;
+  fill?: string;
+  stroke?: string;
+  /** Stroke width in mm. */
+  strokeWidth?: number;
+}
+
 /** A print code (QR or Code 128). `drawing` is the caller's drawing type; the engine only places it. */
 export interface SceneCode<D = unknown> extends SceneBox {
   type: 'code';
   drawing: D;
+  /** The door code or the second code. */
+  role: 'door' | 'second';
   /** One module in mm. */
   module: number;
 }
@@ -93,6 +105,8 @@ export interface SceneGroup {
   x: number;
   y: number;
   rotate?: number;
+  /** Draws the content n times, each moved by (dx, dy) mm from the last, as one PDF form XObject. */
+  repeat?: { n: number; dx: number; dy: number };
   items: SceneItem[];
 }
 
@@ -100,6 +114,7 @@ export type SceneItem<D = unknown> =
   | SceneRect
   | SceneImage
   | SceneText
+  | ScenePath
   | SceneCode<D>
   | SceneLine
   | SceneClip
