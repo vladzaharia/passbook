@@ -38,6 +38,15 @@
       ]
     },
     {
+      "code": "AI_APPLY_REFUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
       "code": "AI_BUDGET_PAUSED",
       "statuses": [
         503
@@ -62,6 +71,42 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "AI_DRAFT_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_KEY_RUN_UNSUPPORTED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_PRINCIPAL_REVOKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_PRINCIPAL_UNSUPPORTED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
       ]
     },
     {
@@ -6994,6 +7039,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -7049,6 +7095,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -7104,6 +7151,7 @@
         404
       ],
       "modules": [
+        "assistant",
         "broadcasts",
         "channels",
         "connections",
@@ -7259,6 +7307,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },

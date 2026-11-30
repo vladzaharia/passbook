@@ -17,7 +17,7 @@ export function templateAuthorityPredicate(
   now: number,
   deferred = false,
 ): { sql: string; params: SqlValue[] } {
-  if (deferred) return deferredPredicate(authority, orgSql);
+  if (deferred || authority.kind === 'deferred') return deferredPredicate(authority, orgSql);
   if (authority.kind === 'api_key')
     return {
       sql: `(${orgSql}) = ? AND (${tenantPassAuthoritySql(authority)}) AND ${creatorGrantsSql}`,
@@ -76,7 +76,7 @@ function deferredPredicate(
     sql: `(${orgSql}) = ? AND EXISTS (
       SELECT 1 FROM org_memberships m JOIN users u ON u.id = m.user_id JOIN orgs o ON o.id = m.org_id
       WHERE m.id = ? AND m.org_id = ? AND m.user_id = ? AND m.revoked_at IS NULL
-        AND u.status = 'active' AND ${orgEpochMatchSql('o')}
+        AND u.status = 'active' AND u.access_revision = ? AND ${orgEpochMatchSql('o')}
         AND EXISTS (SELECT 1 FROM json_each(m.roles) r JOIN json_each(?) g ON g.value = r.value WHERE r.type = 'text')
     )`,
     params: [
@@ -84,6 +84,7 @@ function deferredPredicate(
       authority.membershipId,
       authority.orgId,
       authority.userId,
+      authority.userAccessRevision ?? 0,
       ...orgEpochParams(authority.orgAccessRevision),
       JSON.stringify(rolesGranting(authority.capability)),
     ],
