@@ -126,6 +126,62 @@ describe('GET /platform/assistant/budget and status', () => {
     expect(await res.json()).toMatchObject({ month: PM, budgetUsd: 190, killed: false });
   });
 
+  it('reports top orgs, daily spend, forecast, counts and who turned it off', async () => {
+    const at = Date.UTC(2026, 10, 3, 12, 0, 0);
+    const seed = (id: string, orgId: string, usd: number, startedAt: number) =>
+      run(
+        db(),
+        `INSERT INTO ai_runs (id, org_id, thread_id, kind, status, reserved_credits, credits_charged, cost_micros,
+           platform_month, started_at, updated_at) VALUES (?, ?, 't', 'modify', 'done', 6, ?, ?, ?, ?, 1)`,
+        [id, orgId, usd * 100, usd * 1_000_000, PM, startedAt],
+      );
+    await seed('r1', kit.org.id, 10, at);
+    await seed('r2', kit.org.id, 5, at + DAY);
+    await seed('r3', 'other-org', 2, at + DAY);
+    // Nov 1 01:30 in Los Angeles (still PDT).
+    await seed('r4', 'other-org', 1, Date.UTC(2026, 10, 1, 8, 30, 0));
+    await run(
+      db(),
+      `INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, detail)
+       VALUES (?, NULL, 'user', 'adm-ai4', 'settings.update', 'settings', 'platform', ?)`,
+      [NOV15, JSON.stringify({ changes: { 'ai.enabled': { from: true, to: false } } })],
+    );
+    await setting('ai.enabled', false);
+    const body = (await (await get('/api/v1/platform/assistant/budget', auth.admin())).json()) as {
+      topOrgs: { orgId: string; name: string; credits: number; usd: number }[];
+      daily: { day: string; usd: number }[];
+      forecastUsd: number;
+      runs: number;
+      credits: number;
+      turnedOff: { by: string; at: number } | null;
+    };
+    expect(body.topOrgs.map((o) => [o.orgId, o.credits, o.usd])).toEqual([
+      [kit.org.id, 1500, 15],
+      ['other-org', 300, 3],
+    ]);
+    expect(body.topOrgs[0]?.name).toBe(kit.org.name);
+    expect(body.daily).toEqual([
+      { day: '2026-11-01', usd: 1 },
+      { day: '2026-11-03', usd: 10 },
+      { day: '2026-11-04', usd: 7 },
+    ]);
+    expect(body.runs).toBe(4);
+    expect(body.credits).toBe(1800);
+    // 18 dollars over 14.5 of 30 days, straight line.
+    expect(body.forecastUsd).toBeGreaterThan(36);
+    expect(body.forecastUsd).toBeLessThan(38.5);
+    expect(body.turnedOff).toEqual({ by: 'admin-ai4@example.test', at: NOV15 });
+  });
+
+  it('has no turnedOff while the assistant is on', async () => {
+    const body = (await (await get('/api/v1/platform/assistant/budget', auth.admin())).json()) as {
+      turnedOff: unknown;
+      topOrgs: unknown[];
+      forecastUsd: number;
+    };
+    expect(body).toMatchObject({ turnedOff: null, topOrgs: [], forecastUsd: 0 });
+  });
+
   it('reports spend and thresholds', async () => {
     await setting('ai.monthlyBudgetUsd', 100);
     await spend(60);

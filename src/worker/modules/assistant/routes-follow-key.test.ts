@@ -6,6 +6,7 @@ import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from '../passes/tenant-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { seedEditableTemplate } from './apply-test-fixtures.ts';
 
 let kit: Kit;
 let auth: TenantTestAuth;
@@ -17,7 +18,7 @@ beforeEach(async () => {
   kit = await setupKit();
   for (const table of ['ai_run_messages', 'ai_runs', 'ai_threads'])
     await run(kit.env.DB, `DELETE FROM ${table}`);
-  await run(kit.env.DB, `DELETE FROM templates WHERE id = 'tpl-1'`);
+  await run(kit.env.DB, `DELETE FROM templates WHERE id IN ('tpl-1', 'tpl-apply')`);
   await run(kit.env.DB, `DELETE FROM settings WHERE key LIKE 'ai.%' OR key = 'assistant.enabled'`);
   clearSettingsCache(kit.env.DB);
   auth = await setupTenantTestAuth(kit);
@@ -119,6 +120,28 @@ describe('follow-up routes for the key that started a run', () => {
     ]);
     const res = await call('POST', `/runs/${runId}/apply?${q()}`, key.headers, {});
     expect(((await res.json()) as { code: string }).code).toBe('AI_PROPOSAL_STALE');
+  });
+
+  it('applies a valid key proposal and saves a new template version', async () => {
+    const { runId, key } = await keyOwner();
+    const t = await seedEditableTemplate(kit, 'tpl-apply');
+    const count = () =>
+      first<{ n: number }>(
+        kit.env.DB,
+        'SELECT COUNT(*) AS n FROM template_versions WHERE template_id = ?',
+        [t.id],
+      ).then((r) => r?.n ?? 0);
+    const before = await count();
+    await run(kit.env.DB, `UPDATE ai_runs SET status = 'proposal', draft = ? WHERE id = ?`, [
+      t.proposal,
+      runId,
+    ]);
+    const res = await call('POST', `/runs/${runId}/apply?${q()}`, key.headers, {});
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { templateId: string; version: string };
+    expect(body.templateId).toBe(t.id);
+    expect(body.version).not.toBe('v1');
+    expect(await count()).toBe(before + 1);
   });
 
   it('is 404 to another key of the same org', async () => {

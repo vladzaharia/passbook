@@ -324,6 +324,7 @@ type AssistantRetrieveStatusResponse struct {
 	Available bool                                   `json:"available"`
 	Reason    *string                                `json:"reason"`
 	Credits   AssistantRetrieveStatusResponseCredits `json:"credits"`
+	NextPlan  map[string]any                         `json:"nextPlan"`
 	Paused    bool                                   `json:"paused"`
 	Banner    *string                                `json:"banner"`
 }
@@ -9521,12 +9522,30 @@ type PlatformAppleIdentityMovesStartTimerResponse struct {
 }
 
 type PlatformAssistantBudgetRetrieveResponse struct {
-	Month      string  `json:"month"`
-	SpentUsd   float64 `json:"spentUsd"`
-	BudgetUsd  float64 `json:"budgetUsd"`
-	Thresholds []int64 `json:"thresholds"`
-	Killed     bool    `json:"killed"`
-	Paused     bool    `json:"paused"`
+	Month       string                                               `json:"month"`
+	SpentUsd    float64                                              `json:"spentUsd"`
+	BudgetUsd   float64                                              `json:"budgetUsd"`
+	Thresholds  []int64                                              `json:"thresholds"`
+	Killed      bool                                                 `json:"killed"`
+	Paused      bool                                                 `json:"paused"`
+	TopOrgs     []PlatformAssistantBudgetRetrieveResponseTopOrgsItem `json:"topOrgs"`
+	Daily       []PlatformAssistantBudgetRetrieveResponseDailyItem   `json:"daily"`
+	ForecastUsd float64                                              `json:"forecastUsd"`
+	Runs        int64                                                `json:"runs"`
+	Credits     int64                                                `json:"credits"`
+	TurnedOff   map[string]any                                       `json:"turnedOff"`
+}
+
+type PlatformAssistantBudgetRetrieveResponseDailyItem struct {
+	Day string  `json:"day"`
+	Usd float64 `json:"usd"`
+}
+
+type PlatformAssistantBudgetRetrieveResponseTopOrgsItem struct {
+	OrgID   string  `json:"orgId"`
+	Name    string  `json:"name"`
+	Credits int64   `json:"credits"`
+	Usd     float64 `json:"usd"`
 }
 
 type PlatformAssistantBudgetRetrieveResult = PlatformAssistantBudgetRetrieveResponse

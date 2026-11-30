@@ -22,6 +22,8 @@ export const AssistantStatusSchema = z.object({
     resetsAt: TimestampSchema,
     timeZone: z.string(),
   }),
+  /** The next self-serve plan up when it grants more `ai.credits` than the current one; null on the top plan, Enterprise and off-ladder plans. */
+  nextPlan: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** The platform budget is spent. */
   paused: z.boolean(),
   /** Org banner: the platform budget is at 80% or more, or the org has no credits left. */
@@ -153,5 +155,22 @@ export const AssistantBudgetSchema = z.object({
   /** `ai.enabled` is false. */
   killed: z.boolean(),
   paused: z.boolean(),
+  /** Top orgs by spend this month (at most 10), highest first. */
+  topOrgs: z.array(
+    z.object({
+      orgId: z.string(),
+      name: z.string(),
+      credits: z.number().int().nonnegative(),
+      usd: z.number().nonnegative(),
+    }),
+  ),
+  /** Spend per day of the month, in the platform zone America/Los_Angeles, oldest first. */
+  daily: z.array(z.object({ day: z.string(), usd: z.number().nonnegative() })),
+  /** Month-end spend, a straight line from the month to date (spent so far / days elapsed x days in month). */
+  forecastUsd: z.number().nonnegative(),
+  runs: z.number().int().nonnegative(),
+  credits: z.number().int().nonnegative(),
+  /** Who switched the assistant off and when; null while it is on or when no audit row names it. */
+  turnedOff: z.object({ by: z.string().nullable(), at: TimestampSchema }).nullable(),
 });
 export type AssistantBudget = z.infer<typeof AssistantBudgetSchema>;
