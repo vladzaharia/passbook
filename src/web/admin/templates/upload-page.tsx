@@ -1,13 +1,9 @@
 import { useRef } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useSession } from '../../lib/session.ts';
-import {
-  DetailNotFound,
-  EmptyState,
-  ErrorState,
-  PageHeader,
-  SkeletonDetail,
-} from '../../ui/index.ts';
+import { DetailNotFound, PageHeader, SkeletonDetail, StateView } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { useTemplate } from './api.ts';
 import { UploadForm } from './upload-form.tsx';
 
@@ -47,7 +43,7 @@ export function TemplateUploadPage({
     return (
       <>
         {header}
-        <EmptyState art="torn" title="Choose an authorized organization" />
+        <StateView art="torn" title="Choose an authorized organization" />
       </>
     );
   }
@@ -55,11 +51,7 @@ export function TemplateUploadPage({
     return (
       <>
         {header}
-        <ErrorState
-          error={base.error}
-          title="Could not load the template"
-          onRetry={() => void base.refetch()}
-        />
+        <QueryFailed subject="template" error={base.error} onRetry={() => base.refetch()} />
       </>
     );
   }
@@ -83,11 +75,7 @@ export function TemplateUploadPage({
     return (
       <>
         {header}
-        <EmptyState
-          art="lock"
-          title="You do not have access"
-          description="Only platform administrators can change a shared template."
-        />
+        <StateView state="no-access" art="lock" title={STATE_COPY.forbidden} />
       </>
     );
   }

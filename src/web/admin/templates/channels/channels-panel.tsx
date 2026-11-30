@@ -12,13 +12,13 @@ import { isApiError } from '../../../lib/errors.ts';
 import {
   Card,
   CardBody,
-  ErrorState,
   SaveBar,
   type SaveResult,
   SegmentedControl,
   SkeletonRows,
   toast,
 } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { ChainBadge } from '../../brand/chain-badge.tsx';
 import { ChannelList, ChannelRow } from '../../channels/channel-row.tsx';
 import { usePutTemplateChannels, useTemplateChannels } from './api.ts';
@@ -78,7 +78,9 @@ export function TemplateChannelsPanel({
   const data = query.data;
   if (query.isPending) return <SkeletonRows rows={6} label="Loading channels" />;
   if (query.isError || !data)
-    return <ErrorState inline error={query.error} onRetry={() => void query.refetch()} />;
+    return (
+      <QueryFailed subject="channels" compact error={query.error} onRetry={() => query.refetch()} />
+    );
 
   const stored = (c: Channel): TemplateChannelState => data.channels?.[c] ?? data.defaults[c];
   const value = (c: Channel) => edits[c] ?? stored(c);
