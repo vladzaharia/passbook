@@ -15,8 +15,10 @@ import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { BRANDING_GC_GRACE_MS, sweepBrandingGc } from '../orgs/branding-gc.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 
 let appEnv: AppEnv;
@@ -122,7 +124,7 @@ describe('brand logo and icon', () => {
     const first = await keys();
     expect(first.length).toBeGreaterThan(0);
     await call(`${path}/branding/logo`, owner, 'PUT', logo);
-    expect((await keys()).map((o) => o.key)).not.toEqual(
+    expect((await keys()).map((o) => o.key)).toEqual(
       expect.arrayContaining(first.map((o) => o.key)),
     );
     expect((await call(`${path}/branding/icon`, owner, 'PUT', icon)).status).toBe(200);
@@ -145,6 +147,35 @@ describe('brand logo and icon', () => {
       'brand.updated',
       'brand.updated',
     ]);
+  });
+
+  it('keeps replaced and cleared objects until the grace period ends', async () => {
+    const path = await brandPath();
+    const keys = async () =>
+      (await env.BUCKET.list({ prefix: `orgs/${orgId}/brands/` })).objects.map((o) => o.key);
+    const sweep = () => sweepBrandingGc(createServiceContext(appEnv, { clock: fx.clock }));
+    await call(`${path}/branding/logo`, owner, 'PUT', logo);
+    const old = await keys();
+    await call(`${path}/branding/logo`, owner, 'PUT', logo);
+    const current = (await keys()).filter((k) => !old.includes(k));
+    expect(current.length).toBeGreaterThan(0);
+
+    fx.clock.advance(BRANDING_GC_GRACE_MS - 1);
+    await sweep();
+    expect(await keys()).toEqual(expect.arrayContaining(old));
+    fx.clock.advance(1);
+    await sweep();
+    expect(await keys()).toEqual(current.sort());
+
+    const fresh = await makeSession(fx, { userId: owner.userId });
+    await call(`${path}/branding/logo`, fresh, 'DELETE');
+    expect(await keys()).toEqual(current.sort());
+    fx.clock.advance(BRANDING_GC_GRACE_MS - 1);
+    await sweep();
+    expect(await keys()).toEqual(current.sort());
+    fx.clock.advance(1);
+    await sweep();
+    expect(await keys()).toEqual([]);
   });
 
   it('survives a look edit', async () => {

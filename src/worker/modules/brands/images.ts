@@ -10,6 +10,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { checkedImagePair } from '../orgs/branding.ts';
+import { queueSupersededKeys } from '../orgs/branding-gc.ts';
 import { imagesFromBinding } from '../templates/images-binding.ts';
 import { type BrandRow, getBrand, updateBrand } from './repo.ts';
 
@@ -66,6 +67,7 @@ async function commit(
 
 const stored = (row: BrandRow) => JSON.parse(row.branding) as Branding & Stored;
 
+/** Never-referenced objects of a failed upload: deleted at once. */
 async function dropKeys(ctx: ServiceContext, keys: string[]) {
   await Promise.allSettled(keys.map((key) => ctx.env.BUCKET.delete(key)));
 }
@@ -112,7 +114,7 @@ export async function putBrandImage(
     if (!committed) await dropKeys(ctx, keys);
     throw error;
   }
-  await dropKeys(ctx, keysOf(row, slot));
+  await queueSupersededKeys(ctx, orgId, keysOf(row, slot));
 }
 
 export async function deleteBrandImage(
@@ -126,7 +128,7 @@ export async function deleteBrandImage(
   if (!stored(row)[slot]) return;
   const { [slot]: _gone, ...rest } = stored(row);
   if (!(await commit(ctx, actor, row, slot, rest, null))) throw changed();
-  await dropKeys(ctx, keysOf(row, slot));
+  await queueSupersededKeys(ctx, orgId, keysOf(row, slot));
 }
 
 export async function getBrandImage(
