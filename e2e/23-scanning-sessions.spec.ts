@@ -192,9 +192,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     await refreshScannerSession(phone, paused);
     await expect(phone.getByRole('heading', { name: 'Paused', exact: true })).toBeVisible();
     await refreshScannerSession(customer, paused);
-    await expect(
-      customer.getByRole('heading', { name: 'Session paused', exact: true }),
-    ).toBeVisible();
+    await expect(customer.getByRole('heading', { name: 'Paused', exact: true })).toBeVisible();
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     await api.dispose();

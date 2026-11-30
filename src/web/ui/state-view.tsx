@@ -149,7 +149,7 @@ export function StateView({
   titleClassName,
   className,
 }: StateViewProps) {
-  const tone = toneProp ?? TONE[state];
+  const tone = toneProp ?? TONE[state] ?? 'neutral';
   const [retrying, setRetrying] = useState(false);
   const [tries, setTries] = useState(0);
   const filtered = state === 'filtered';

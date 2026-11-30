@@ -11,11 +11,8 @@ export type StateKind =
   | 'paused';
 export type StateTone = 'neutral' | 'system' | 'slate' | 'amber';
 
-export const TONE: Record<StateKind, StateTone> = {
-  empty: 'neutral',
-  filtered: 'neutral',
-  'not-found': 'neutral',
-  loading: 'neutral',
+/** Kinds not listed are neutral. */
+export const TONE: Partial<Record<StateKind, StateTone>> = {
   failed: 'system',
   'no-access': 'slate',
   closed: 'slate',
