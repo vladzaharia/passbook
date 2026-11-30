@@ -1,6 +1,6 @@
 import { persistTemplate } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
-import { type Kit, ICON_PNG } from '../passes/pass-test-fixtures.ts';
+import { ICON_PNG, type Kit } from '../passes/pass-test-fixtures.ts';
 
 /** An org-owned template at v1 that the ops route can edit, and the draft proposing a rename of it. */
 export async function seedEditableTemplate(kit: Kit, id: string) {

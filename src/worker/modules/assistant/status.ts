@@ -1,9 +1,9 @@
-import type { AssistantStatus } from '../../../shared/contracts/assistant.ts';
-import { resolveOrgTimeZone } from '../../../shared/time-zone.ts';
+import { nextPlan } from '../../../shared/catalog/rules.ts';
 import type { PlanId } from '../../../shared/catalog/types.ts';
 import { CATALOG_V1 } from '../../../shared/catalog/v1.ts';
-import { nextPlan } from '../../../shared/catalog/rules.ts';
+import type { AssistantStatus } from '../../../shared/contracts/assistant.ts';
 import { AREA_AI } from '../../../shared/contracts/entitlements/area-ai.ts';
+import { resolveOrgTimeZone } from '../../../shared/time-zone.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
