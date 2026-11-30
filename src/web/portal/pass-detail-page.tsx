@@ -120,7 +120,8 @@ export function PassDetailPage({ passId }: { passId: string }) {
     ...(seed
       ? {
           initialData: seed,
-          initialDataUpdatedAt: client.getQueryState(myPassesKey)?.dataUpdatedAt,
+          // A list row carries no support contacts: read the detail again for them.
+          initialDataUpdatedAt: seed.support ? client.getQueryState(myPassesKey)?.dataUpdatedAt : 0,
         }
       : {}),
   });
