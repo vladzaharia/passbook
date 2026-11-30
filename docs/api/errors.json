@@ -4978,6 +4978,15 @@
       ]
     },
     {
+      "code": "PLAN_ORG_KIND_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PLATFORM_INVITE_CONFLICT",
       "statuses": [
         409
