@@ -2,11 +2,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { run } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
 import { createScannerStore } from './auth-store.ts';
 import { kit, makeHelpSession, raised, setupActionFixture } from './help-raise-test-fixtures.ts';
 
 const fake = fakeAuth('https://wallet.test');
+let app: ReturnType<typeof createApp>;
 let call: (path: string, headers?: Record<string, string>) => Promise<Response>;
 let session: Awaited<ReturnType<typeof makeHelpSession>>;
 let other: Awaited<ReturnType<typeof makeHelpSession>>;
@@ -21,7 +22,7 @@ beforeAll(async () => {
   await setupActionFixture();
   fake.bindSessions(kit.env.DB, kit.clock);
   fake.bindApiKeys(kit.env, kit.clock);
-  const app = createApp({
+  app = createApp({
     stores: { ...fake.stores, scanners: createScannerStore(kit.env, kit.clock) },
     clock: kit.clock,
   });
@@ -137,5 +138,53 @@ describe('GET /scan-help/{id}', () => {
       403,
       'MISSING_SCOPE',
     );
+  });
+});
+
+describe('POST /scan-help/{id}/resolve', () => {
+  const post = (id: string, outcome: string, headers: Record<string, string> = fake.admin()) =>
+    Promise.resolve(
+      app.request(
+        `https://wallet.test/api/v1/scan-help/${id}/resolve`,
+        {
+          method: 'POST',
+          headers: { ...headers, 'content-type': 'application/json' },
+          body: JSON.stringify({ outcome }),
+        },
+        kit.env,
+      ),
+    );
+
+  it('refuses an API key even with the scope', async () => {
+    const key = fake.apiKey({ orgId: kit.org.id, scopes: ['scanning:write'] });
+    await expectProblem(await post(mine.id, 'handled', key), 403, 'API_KEY_NO_APPROVAL');
+  });
+
+  it('is a 404 for another org and for an outsider', async () => {
+    await expectProblem(await post(theirs.id, 'handled'), 404, 'HELP_NOT_FOUND');
+    await expectProblem(await post(mine.id, 'handled', outsider), 404, 'HELP_NOT_FOUND');
+  });
+
+  it('refuses approve and deny', async () => {
+    await expectProblem(await post(mine.id, 'approved'), 422, 'VALIDATION');
+  });
+
+  it('closes a request, audits it, repeats as a no-op and refuses a second outcome', async () => {
+    const res = await post(mine.id, 'handled');
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(await res.json()).toMatchObject({ id: mine.id, state: 'handled', resolvedBy: 'admin' });
+    const rows = await all<{ action: string }>(
+      kit.env.DB,
+      "SELECT action FROM audit_log WHERE target_id = ? AND action LIKE 'scan.help.%'",
+      [mine.id],
+    );
+    expect(rows.map((r) => r.action)).toEqual(['scan.help.handled']);
+    expect((await post(mine.id, 'handled')).status).toBe(200);
+    await expectProblem(await post(mine.id, 'cancelled'), 409, 'HELP_STALE');
+  });
+
+  it('cancels another request', async () => {
+    const res = await post(second.id, 'cancelled');
+    expect(await res.json()).toMatchObject({ state: 'cancelled', resolvedBy: 'admin' });
   });
 });

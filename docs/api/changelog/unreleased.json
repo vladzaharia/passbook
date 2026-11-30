@@ -10786,6 +10786,14 @@
     "note": "Publish a draft version, which makes it current and immutable."
   },
   {
+    "key": "POST /api/v1/scan-help/{id}/resolve new operation",
+    "class": "additive",
+    "operationId": "scanners.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan-help/{id}/resolve",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan-setups 200.staff.name, adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.postScanSetups",

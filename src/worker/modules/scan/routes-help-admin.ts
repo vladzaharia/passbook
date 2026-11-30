@@ -2,20 +2,27 @@ import { IdParamSchema, type Mode } from '../../../shared/contracts/common.ts';
 import {
   ScanHelpAdminListSchema,
   ScanHelpAdminQuerySchema,
+  ScanHelpAdminResolveSchema,
   ScanHelpRequestSchema,
 } from '../../../shared/contracts/scan-help.ts';
-import { type AuthContext, modeOf } from '../../platform/auth.ts';
-import { NotFoundError, UnauthenticatedError, ValidationError } from '../../platform/errors.ts';
+import { type AuthContext, currentUserId, modeOf } from '../../platform/auth.ts';
+import {
+  ForbiddenError,
+  NotFoundError,
+  UnauthenticatedError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
-import { findHelpForAdmin, listHelpForAdmin } from './help-admin.ts';
+import { findHelpForAdmin, listHelpForAdmin, resolveHelpForAdmin } from './help-admin.ts';
 import { orgOf } from './key-credentials.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import { sessionAuthority } from './target-authority.ts';
 
 /** Same scope as the session reads; the handler proves `scanning:read` in the target's org. */
 const READ = { scope: 'scan-setup:read' } as const;
+const WRITE = { scope: 'scanning:write' } as const;
 const notFound = () => new NotFoundError('Request not found.', 'HELP_NOT_FOUND');
 
 export const scanHelpAdminRoutes = createRouter();
@@ -81,5 +88,43 @@ register(
       throw error instanceof NotFoundError ? notFound() : error;
     }
     return c.json(await found.read());
+  },
+);
+
+register(
+  scanHelpAdminRoutes,
+  'scanners',
+  {
+    method: 'post',
+    path: '/{id}/resolve',
+    summary: 'Close a help request',
+    auth: WRITE,
+    params: IdParamSchema,
+    body: ScanHelpAdminResolveSchema,
+    response: ScanHelpRequestSchema,
+  },
+  async (c) => {
+    const ctx = serviceContext(c);
+    const auth = principal(authOf(c));
+    if (auth.kind === 'api_key')
+      throw new ForbiddenError('An API key cannot close a help request.', 'API_KEY_NO_APPROVAL');
+    const id = c.req.valid('param').id;
+    const found = await findHelpForAdmin(ctx, modeOf(auth), id);
+    if (!found) throw notFound();
+    try {
+      await sessionAuthority(ctx, auth, found.orgId, 'scanning:manage');
+    } catch (error) {
+      throw error instanceof NotFoundError ? notFound() : error;
+    }
+    return c.json(
+      await resolveHelpForAdmin(
+        ctx,
+        found.orgId,
+        modeOf(auth),
+        currentUserId(c),
+        id,
+        c.req.valid('json').outcome,
+      ),
+    );
   },
 );

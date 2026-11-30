@@ -528,6 +528,7 @@
   "scanners.patchScannersById",
   "scanners.patchScanningSessionsById",
   "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+  "scanners.postScanHelpByIdResolve",
   "scanners.postScanSetups",
   "scanners.postScanSetupsAdminSession",
   "scanners.postScanners",

@@ -181853,6 +181853,391 @@
         ]
       }
     },
+    "/api/v1/scan-help/{id}/resolve": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Close a help request",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": [
+                      "handled",
+                      "cancelled"
+                    ]
+                  }
+                },
+                "required": [
+                  "outcome"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "sessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "zoneId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "requesterScannerId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "requesterStaffId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "requesterRole": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "door",
+                        "desk",
+                        "manager",
+                        null
+                      ]
+                    },
+                    "requesterClass": {
+                      "type": "string",
+                      "enum": [
+                        "scan",
+                        "kiosk"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "approval",
+                        "help"
+                      ]
+                    },
+                    "topic": {
+                      "type": "string",
+                      "enum": [
+                        "act",
+                        "let_in_again",
+                        "cooldown",
+                        "capacity",
+                        "access",
+                        "tag_confirm",
+                        "undo",
+                        "kiosk_admit",
+                        "kiosk_help",
+                        "scanner_help",
+                        "approve_as_review"
+                      ]
+                    },
+                    "needs": {
+                      "type": "string",
+                      "enum": [
+                        "manager",
+                        "desk"
+                      ]
+                    },
+                    "requestHash": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "passId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "scanId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "reasonCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "actionId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "amount": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "max": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "claimed",
+                        "approved",
+                        "used",
+                        "denied",
+                        "handled",
+                        "cancelled",
+                        "expired"
+                      ]
+                    },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "normal",
+                        "escalated"
+                      ]
+                    },
+                    "raisedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "claimedByStaffId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "claimedByScannerId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "claimedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "decidedByStaffId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "decidedByScannerId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "decidedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "denyReason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "not_eligible",
+                        "see_desk",
+                        "already_used",
+                        "other",
+                        null
+                      ]
+                    },
+                    "resolvedBy": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "responder",
+                        "pin",
+                        "auto",
+                        "admin",
+                        "requester",
+                        null
+                      ]
+                    },
+                    "grantExpiresAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "usedScanId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sessionId",
+                    "zoneId",
+                    "requesterScannerId",
+                    "requesterStaffId",
+                    "requesterRole",
+                    "requesterClass",
+                    "kind",
+                    "topic",
+                    "needs",
+                    "requestHash",
+                    "passId",
+                    "scanId",
+                    "reasonCode",
+                    "actionId",
+                    "amount",
+                    "max",
+                    "state",
+                    "level",
+                    "raisedAt",
+                    "expiresAt",
+                    "claimedByStaffId",
+                    "claimedByScannerId",
+                    "claimedAt",
+                    "decidedByStaffId",
+                    "decidedByScannerId",
+                    "decidedAt",
+                    "denyReason",
+                    "resolvedBy",
+                    "grantExpiresAt",
+                    "usedScanId",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanHelpByIdResolve",
+        "x-sdk": {
+          "resource": "scanHelp",
+          "method": "resolve",
+          "sdk": false,
+          "reason": "Closing a request is a person at the admin console; a key never decides."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "API_KEY_NO_APPROVAL",
+          "FORBIDDEN",
+          "HELP_NOT_FOUND",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/scan/live": {
       "get": {
         "summary": "Live screen connection or catch-up",

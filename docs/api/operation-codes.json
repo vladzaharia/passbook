@@ -8974,6 +8974,18 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "scanners post /{id}/resolve": [
+    "API_KEY_NO_APPROVAL",
+    "FORBIDDEN",
+    "HELP_NOT_FOUND",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_NOT_FOUND",
+    "SCANNING_SESSION_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scanners post /{id}/revoke": [
     "FORBIDDEN",
     "NOT_FOUND",
