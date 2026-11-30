@@ -63,6 +63,7 @@ export function groupedDiff(from: Side | null, to: Side): ReleaseDiffGroup[] {
     group('barcode', diff.barcode, text),
     group('links', diff.links, text),
     group('strings', diff.strings, text),
+    group('other', diff.other, text),
   ];
   return groups.filter((g) => g.rows.length > 0 || g.more > 0);
 }

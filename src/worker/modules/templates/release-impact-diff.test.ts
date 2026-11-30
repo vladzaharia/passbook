@@ -41,6 +41,7 @@ describe('versionDiff', () => {
       colors: [],
       links: [],
       strings: [],
+      other: [],
     });
   });
 
@@ -134,14 +135,14 @@ describe('versionDiff', () => {
     ]);
   });
 
-  it('cuts a list at 50 and says how many more', () => {
+  it('cuts a list at 500 and says how many more', () => {
     const fields = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ key: `k${i}`, value: 'v' }));
     const { diff, more } = versionDiff(
       { passJson: pass({ generic: { primaryFields: [] } }), assets: [] },
-      { passJson: pass({ generic: { primaryFields: fields(60) } }), assets: [] },
+      { passJson: pass({ generic: { primaryFields: fields(510) } }), assets: [] },
     );
-    expect(diff.fields).toHaveLength(50);
+    expect(diff.fields).toHaveLength(500);
     expect(more.fields).toBe(10);
   });
 
@@ -162,8 +163,8 @@ describe('versionDiff', () => {
   });
 
   it('reports localized strings as was and now', () => {
-    const file = { 'en/pass.strings': '"a" = "one";\n"b" = "x";' };
-    const next = { 'en/pass.strings': '"a" = "two";\n"c" = "y";' };
+    const file = { 'en/pass.strings': { sha1: 'a', entries: { a: 'one', b: 'x' } } };
+    const next = { 'en/pass.strings': { sha1: 'b', entries: { a: 'two', c: 'y' } } };
     const { diff } = versionDiff(
       { passJson: pass(), assets: [], strings: file },
       { passJson: pass(), assets: [], strings: next },
@@ -178,16 +179,80 @@ describe('versionDiff', () => {
   it('counts the rows cut from every list', () => {
     const fields = (n: number) =>
       Array.from({ length: n }, (_, i) => ({ key: `k${i}`, value: 'v' }));
-    const urls = Array.from({ length: 53 }, (_, i) => `https://e${i}.example`).join(' ');
+    const urls = Array.from({ length: 503 }, (_, i) => `https://e${i}.example`).join(' ');
     const { diff, more } = versionDiff(
       { passJson: pass({ generic: { backFields: [] } }), assets: [] },
       {
-        passJson: pass({ generic: { backFields: [...fields(51), { key: 'u', value: urls }] } }),
+        passJson: pass({ generic: { backFields: [...fields(501), { key: 'u', value: urls }] } }),
         assets: [],
       },
     );
-    expect(diff.links).toHaveLength(50);
+    expect(diff.links).toHaveLength(500);
     expect(more.links).toBe(3);
     expect(more.fields).toBe(2);
+  });
+
+  it('shows attributedValue text, not only its links', () => {
+    const f = (text: string) =>
+      pass({
+        generic: {
+          backFields: [
+            { key: 'p', value: 'x', attributedValue: `<a href="https://a.example">${text}</a>` },
+          ],
+        },
+      });
+    const { diff } = versionDiff(
+      { passJson: f('Pay here'), assets: [] },
+      { passJson: f('Account locked, verify now'), assets: [] },
+    );
+    expect(diff.fields.map((c) => c.label)).toEqual(['Back: p (rich text)']);
+  });
+
+  it('lists every difference nothing else explains', () => {
+    const w = (over: Record<string, unknown>) => ({ passJson: pass(over), assets: [] });
+    const cases: [Record<string, unknown>, Record<string, unknown>, string][] = [
+      [
+        { upcomingPassInformation: [{ URLs: { guide: 'https://a.example' } }] },
+        { upcomingPassInformation: [{ URLs: { guide: 'https://b.example' } }] },
+        'pass.upcomingPassInformation[0].URLs.guide',
+      ],
+      [
+        { semantics: { venuePhoneNumber: '1' } },
+        { semantics: { venuePhoneNumber: '2' } },
+        'pass.semantics.venuePhoneNumber',
+      ],
+      [
+        { sharing: { url: 'https://a.example' } },
+        { sharing: { url: 'https://b.example' } },
+        'pass.sharing.url',
+      ],
+      [{ nfc: { message: 'a' } }, { nfc: { message: 'b' } }, 'pass.nfc.message'],
+      [{ userInfo: { a: 1 } }, { userInfo: { a: 2 } }, 'pass.userInfo.a'],
+      [
+        { beacons: [{ proximityUUID: 'a' }] },
+        { beacons: [{ proximityUUID: 'b' }] },
+        'pass.beacons[0].proximityUUID',
+      ],
+    ];
+    for (const [a, b, path] of cases)
+      expect(versionDiff(w(a), w(b)).diff.other.map((c) => c.label)).toEqual([path]);
+    const m = (config: unknown) => ({
+      passJson: pass(),
+      assets: [],
+      manifest: { behaviors: [{ use: 'upcoming-events', version: 1, config }] },
+    });
+    expect(versionDiff(m({ u: 'a' }), m({ u: 'b' })).diff.other.map((c) => c.label)).toEqual([
+      'template.behaviors[0].config.u',
+    ]);
+  });
+
+  it('leaves out what the build sets and what has its own row', () => {
+    const w = (over: Record<string, unknown>) => ({ passJson: pass(over), assets: [] });
+    expect(
+      versionDiff(
+        w({ serialNumber: 'a', backgroundColor: 'rgb(1,2,3)' }),
+        w({ serialNumber: 'b', backgroundColor: 'rgb(3,2,1)' }),
+      ).diff.other,
+    ).toEqual([]);
   });
 });

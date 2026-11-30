@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PassJson } from '../../../passkit/types.ts';
-import { linkChanges } from './release-link-diff.ts';
+import { clipPair, linkChanges } from './release-link-diff.ts';
 
 const pass = (over: Record<string, unknown> = {}): PassJson =>
   ({
@@ -110,5 +110,41 @@ describe('linkChanges', () => {
       { label: 'App URL', kind: 'changed', from: 'app://a', to: 'app://b' },
       { label: 'accessibilityURL', kind: 'removed', from: 'https://a.example', to: null },
     ]);
+  });
+
+  it('shows a changed host inside a text binding', () => {
+    const m = (host: string) => ({
+      inputs: { type: 'object', properties: { h: { type: 'string' } } },
+      bindings: [
+        {
+          to: { field: 'pay', prop: 'attributedValue' },
+          value: `<a href="https://{{h}}.${host}/pay">Pay</a>`,
+        },
+      ],
+    });
+    const r = linkChanges(side({}, m('real.example')), side({}, m('evil.example')));
+    expect(r).toEqual([
+      {
+        label: 'pay attributedValue reads',
+        kind: 'changed',
+        from: '<a href="https://{{h}}.real.example/pay">Pay</a>',
+        to: '<a href="https://{{h}}.evil.example/pay">Pay</a>',
+      },
+    ]);
+  });
+
+  it('lists a new host before bindings and before same-host changes', () => {
+    const r = linkChanges(
+      side(back('https://a.example/x https://c.example/z')),
+      side(back('https://a.example/y https://evil.example')),
+    );
+    expect(r[0]).toMatchObject({ to: 'https://evil.example' });
+  });
+
+  it('cuts long values around the first difference', () => {
+    const base = `https://a.example/${'p'.repeat(2500)}`;
+    const [f, t] = clipPair(`${base}A`, `${base}B`);
+    expect(f).not.toBe(t);
+    expect(f?.length).toBeLessThanOrEqual(2001);
   });
 });

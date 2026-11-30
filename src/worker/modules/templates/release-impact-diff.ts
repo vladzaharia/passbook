@@ -1,6 +1,7 @@
 import type { AssetEntry, PassJson } from '../../../passkit/types.ts';
 import type { ReleaseChange, TemplateReleaseImpact } from '../../../shared/contracts/index.ts';
 import { linkChanges } from './release-link-diff.ts';
+import { otherChanges, TOP_KEYS } from './release-other-diff.ts';
 import { type StringsFiles, stringsChanges } from './release-strings.ts';
 
 type Diff = TemplateReleaseImpact['diff'];
@@ -28,7 +29,8 @@ const COLORS = [
   ['stripColor', 'Strip'],
   ['footerBackgroundColor', 'Footer'],
 ] as const;
-const MAX_CHANGES = 50;
+/** Rows sent per list. The reviewer sees 50 and can expand to all of them; the true count of the rest is `more`. */
+const MAX_CHANGES = 500;
 
 const text = (value: unknown): string =>
   typeof value === 'string' ? value : value === undefined ? '' : JSON.stringify(value);
@@ -52,6 +54,7 @@ function fieldMap(pass: PassJson): Map<string, Side & { name: string }> {
         value?: unknown;
         changeMessage?: unknown;
         dataDetectorTypes?: unknown;
+        attributedValue?: unknown;
       }[])
         if (f.key) {
           const label = typeof f.label === 'string' && f.label ? f.label : null;
@@ -63,6 +66,7 @@ function fieldMap(pass: PassJson): Map<string, Side & { name: string }> {
           for (const [prop, name2] of [
             ['changeMessage', 'change message'],
             ['dataDetectorTypes', 'detectors'],
+            ['attributedValue', 'rich text'],
           ] as const)
             if (f[prop] !== undefined)
               out.set(`${area}:${f.key}:${prop}`, {
@@ -92,17 +96,6 @@ function fieldChanges(a: PassJson | null, b: PassJson): ReleaseChange[] {
   for (const [key, was] of before) if (!after.has(key)) out.push(change(was.name, was.value, null));
   return out;
 }
-
-const TOP_KEYS = [
-  'logoText',
-  'eventLogoText',
-  'description',
-  'organizationName',
-  'associatedStoreIdentifiers',
-  'locations',
-  'relevantDate',
-  'relevantDates',
-] as const;
 
 function topChanges(a: PassJson | null, b: PassJson): ReleaseChange[] {
   const out: ReleaseChange[] = [];
@@ -207,6 +200,7 @@ export function diffLists(
     barcode: barcodeChanges(from?.passJson ?? null, to.passJson),
     colors: colorChanges(from?.passJson ?? null, to.passJson),
     links: linkChanges(from, to),
+    other: otherChanges(from, to),
   };
 }
 

@@ -1,10 +1,11 @@
 import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
 import type {
   ReleaseDiffGroup,
   ReleaseDiffValue,
 } from '@/shared/contracts/template-release-flow.ts';
 import { formatColor, formatCount, formatDay, formatMaybeDate } from '../../../lib/format.ts';
-import { Badge } from '../../../ui/index.ts';
+import { Badge, Button } from '../../../ui/index.ts';
 
 const GROUP = {
   colors: 'Colors',
@@ -14,6 +15,7 @@ const GROUP = {
   barcode: 'Barcode',
   links: 'Links',
   strings: 'Strings',
+  other: 'Other changes',
 } as const;
 
 function Value({
@@ -56,6 +58,60 @@ function Value({
   );
 }
 
+const SHOWN = 50;
+const RAW = new Set(['links', 'strings', 'other']);
+type Image = (v: Extract<ReleaseDiffValue, { type: 'image' }>) => string;
+
+function Group({ g, image }: { g: ReleaseDiffGroup; image: Image }) {
+  const [all, setAll] = useState(false);
+  const raw = RAW.has(g.group);
+  const rows = all ? g.rows : g.rows.slice(0, SHOWN);
+  const hidden = g.rows.length - rows.length;
+  return (
+    <section aria-label={GROUP[g.group]} className="grid gap-1.5">
+      <h3 className="text-xs font-semibold text-fg-muted">{GROUP[g.group]}</h3>
+      <ul className="grid gap-1">
+        {rows.map((row, i) => (
+          <li
+            // biome-ignore lint/suspicious/noArrayIndexKey: rows repeat labels; the list is fixed
+            key={i}
+            className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)] items-center gap-3 rounded-md bg-surface-sunken px-3 py-2 text-sm"
+          >
+            <span className="break-words text-fg-muted">{row.label}</span>
+            <span className="flex min-w-0 flex-wrap items-center gap-2">
+              {row.kind === 'added' ? <Badge tone="success">Added</Badge> : null}
+              {row.kind === 'removed' ? <Badge tone="warning">Removed</Badge> : null}
+              {row.kind === 'changed' && row.from ? (
+                <>
+                  <Value value={row.from} struck image={image} raw={raw} />
+                  <ArrowRight aria-hidden className="size-3.5 text-fg-muted" />
+                </>
+              ) : null}
+              {row.kind === 'removed' && row.from ? (
+                <Value value={row.from} struck image={image} raw={raw} />
+              ) : null}
+              {row.kind !== 'removed' && row.to ? (
+                <Value value={row.to} image={image} raw={raw} />
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {hidden > 0 ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="justify-self-start"
+          onClick={() => setAll(true)}
+        >
+          Show {formatCount(hidden)} more
+        </Button>
+      ) : null}
+      {g.more > 0 ? <p className="text-xs text-fg-muted">and {formatCount(g.more)} more</p> : null}
+    </section>
+  );
+}
+
 /** Grouped, typed changes: swatches, thumbnails, Added and Removed. */
 export function ReleaseDiff({
   groups,
@@ -77,52 +133,7 @@ export function ReleaseDiff({
   return (
     <div className="grid gap-4">
       {shown.map((g) => (
-        <section key={g.group} aria-label={GROUP[g.group]} className="grid gap-1.5">
-          <h3 className="text-xs font-semibold text-fg-muted">{GROUP[g.group]}</h3>
-          <ul className="grid gap-1">
-            {g.rows.map((row) => (
-              <li
-                key={`${row.kind}:${row.label}`}
-                className="grid grid-cols-[minmax(0,6rem)_minmax(0,1fr)] items-center gap-3 rounded-md bg-surface-sunken px-3 py-2 text-sm"
-              >
-                <span className="text-fg-muted">{row.label}</span>
-                <span className="flex min-w-0 flex-wrap items-center gap-2">
-                  {row.kind === 'added' ? <Badge tone="success">Added</Badge> : null}
-                  {row.kind === 'removed' ? <Badge tone="warning">Removed</Badge> : null}
-                  {row.kind === 'changed' && row.from ? (
-                    <>
-                      <Value
-                        value={row.from}
-                        struck
-                        image={image}
-                        raw={g.group === 'links' || g.group === 'strings'}
-                      />
-                      <ArrowRight aria-hidden className="size-3.5 text-fg-muted" />
-                    </>
-                  ) : null}
-                  {row.kind === 'removed' && row.from ? (
-                    <Value
-                      value={row.from}
-                      struck
-                      image={image}
-                      raw={g.group === 'links' || g.group === 'strings'}
-                    />
-                  ) : null}
-                  {row.kind !== 'removed' && row.to ? (
-                    <Value
-                      value={row.to}
-                      image={image}
-                      raw={g.group === 'links' || g.group === 'strings'}
-                    />
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {g.more > 0 ? (
-            <p className="text-xs text-fg-muted">and {formatCount(g.more)} more</p>
-          ) : null}
-        </section>
+        <Group key={g.group} g={g} image={image} />
       ))}
     </div>
   );

@@ -265,10 +265,11 @@ export const TemplateReleaseImpactSchema = z.object({
     images: z.array(ReleaseChangeSchema),
     barcode: z.array(ReleaseChangeSchema),
     colors: z.array(ReleaseChangeSchema),
-    links: z.array(LinkChangeSchema).max(50),
-    strings: z.array(LinkChangeSchema).max(50),
+    links: z.array(LinkChangeSchema).max(500),
+    strings: z.array(LinkChangeSchema).max(500),
+    other: z.array(LinkChangeSchema).max(500),
   }),
-  /** Changes beyond the 50 listed per group. */
+  /** Changes beyond the 500 listed per group. */
   more: z.object({
     fields: z.number().int(),
     images: z.number().int(),
@@ -276,6 +277,7 @@ export const TemplateReleaseImpactSchema = z.object({
     colors: z.number().int(),
     links: z.number().int(),
     strings: z.number().int(),
+    other: z.number().int(),
   }),
 });
 export type TemplateReleaseImpact = z.infer<typeof TemplateReleaseImpactSchema>;

@@ -3,9 +3,6 @@ import { type Slot, slotTargets } from '../../../passkit/template/actionable.ts'
 import type { PassJson } from '../../../passkit/types.ts';
 import type { LinkChange } from '../../../shared/contracts/template-releases.ts';
 
-const MAX_TEXT = 2000;
-const clip = (s: string) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT - 1)}…` : s);
-
 interface Side {
   passJson: PassJson;
   manifest?: unknown;
@@ -37,42 +34,81 @@ function targetsOf(side: Side | null): Map<string, Set<string>> {
 const rec = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** What each barcode and featured action binding reads, by slot. */
+/** What every binding reads, by where it writes. A binding's value is its text: a host inside `{{ }}` is part of it. */
 function bindingsOf(side: Side | null): Map<string, string> {
   const out = new Map<string, string>();
   const list =
     rec(side?.manifest) && Array.isArray(side.manifest.bindings) ? side.manifest.bindings : [];
   for (const b of list) {
-    if (!rec(b) || !rec(b.to) || typeof b.value !== 'string') continue;
-    if ('barcode' in b.to) out.set(`Barcode ${String(b.to.barcode)} reads`, b.value);
-    else if ('action' in b.to)
-      out.set(
-        `Action ${String(b.to.action)} ${String(b.to.prop ?? '')} reads`.replace('  ', ' '),
-        b.value,
-      );
+    if (!rec(b) || !rec(b.to)) continue;
+    const to = b.to;
+    const where =
+      'barcode' in to
+        ? `Barcode ${String(to.barcode)}`
+        : 'action' in to
+          ? `Action ${String(to.action)} ${String(to.prop ?? '')}`.trim()
+          : 'field' in to
+            ? `${[to.field].flat().join('.')} ${String(to.prop ?? 'value')}`
+            : `Pointer ${String(to.pointer ?? '')}`;
+    let label = `${where} reads`;
+    for (let n = 2; out.has(label); n++) label = `${where} reads (${n})`;
+    out.set(label, typeof b.value === 'string' ? b.value : JSON.stringify(b.value));
   }
   return out;
 }
 
+const WINDOW = 2000;
+/** Cuts both sides to 2000 characters; when they share a long prefix, the window starts at the first difference. */
+export function clipPair(a: string | null, b: string | null): [string | null, string | null] {
+  if ((a?.length ?? 0) <= WINDOW && (b?.length ?? 0) <= WINDOW) return [a, b];
+  let at = 0;
+  if (a !== null && b !== null) while (at < a.length && a[at] === b[at]) at++;
+  const start = Math.max(0, at - 100);
+  const cut = (v: string | null) =>
+    v === null || v.length <= WINDOW
+      ? v
+      : `${start > 0 ? '…' : ''}${v.slice(start, start + WINDOW - 2)}…`;
+  return [cut(a), cut(b)];
+}
+
 /** Top-level keys that hold a link, kept as the author wrote them. */
-const URL_KEYS = ['appLaunchURL', 'webServiceURL', ...EVENT_URL_KEYS, ...AIRLINE_URL_KEYS] as const;
+export const URL_KEYS = [
+  'appLaunchURL',
+  'webServiceURL',
+  ...EVENT_URL_KEYS,
+  ...AIRLINE_URL_KEYS,
+] as const;
 const urlKey = (pass: PassJson | undefined, key: string): string | null => {
   const v = (pass as Record<string, unknown> | undefined)?.[key];
   return typeof v === 'string' ? v : null;
 };
 
-const make = (label: string, from: string | null, to: string | null): LinkChange => ({
-  label: clip(label),
-  kind: from === null ? 'added' : to === null ? 'removed' : 'changed',
-  from: from === null ? null : clip(from),
-  to: to === null ? null : clip(to),
-});
+const make = (label: string, from: string | null, to: string | null): LinkChange => {
+  const [f, t] = clipPair(from, to);
+  return {
+    label: label.slice(0, 200),
+    kind: from === null ? 'added' : to === null ? 'removed' : 'changed',
+    from: f,
+    to: t,
+  };
+};
+
+const hostOf = (target: string | null): string | null => {
+  try {
+    return target ? new URL(target).host || null : null;
+  } catch {
+    return null;
+  }
+};
 
 /** Every URL, email, phone number, URL barcode and featured action added, removed or changed, and every barcode or action binding that now reads something else. */
 export function linkChanges(from: Side | null, to: Side): LinkChange[] {
   const before = targetsOf(from);
   const after = targetsOf(to);
   const out: LinkChange[] = [];
+  const oldHosts = new Set(
+    [...before.values()].flatMap((set) => [...set].map(hostOf)).filter((h) => h !== null),
+  );
   for (const label of new Set([...before.keys(), ...after.keys()])) {
     const was = [...(before.get(label) ?? [])].filter((t) => !after.get(label)?.has(t)).sort();
     const now = [...(after.get(label) ?? [])].filter((t) => !before.get(label)?.has(t)).sort();
@@ -84,12 +120,18 @@ export function linkChanges(from: Side | null, to: Side): LinkChange[] {
     const b = urlKey(to.passJson, key);
     if (a !== b) out.push(make(key === 'appLaunchURL' ? 'App URL' : key, a, b));
   }
+  const bindings: LinkChange[] = [];
   const bFrom = bindingsOf(from);
   const bTo = bindingsOf(to);
   for (const label of new Set([...bFrom.keys(), ...bTo.keys()])) {
     const a = bFrom.get(label) ?? null;
     const b = bTo.get(label) ?? null;
-    if (a !== b) out.push(make(label, a, b));
+    if (a !== b) bindings.push(make(label, a, b));
   }
-  return out;
+  // The most telling rows first: a host the template did not link before, then bindings, then the rest.
+  const newHost = (c: LinkChange) => {
+    const h = hostOf(c.to);
+    return h !== null && !oldHosts.has(h);
+  };
+  return [...out.filter(newHost), ...bindings, ...out.filter((c) => !newHost(c))];
 }

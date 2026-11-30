@@ -16,14 +16,25 @@ describe('groupedDiff', () => {
     const back = Array.from({ length: 55 }, (_, i) => field(i));
     const groups = groupedDiff(side([]), side(back));
     const g = groups.find((x) => x.group === 'back');
-    expect(g?.rows).toHaveLength(50);
-    expect(g?.more).toBe(5);
+    expect(g?.rows).toHaveLength(55);
+    expect(g?.more).toBe(0);
+    const big = groupedDiff(side([]), side(Array.from({ length: 505 }, (_, i) => field(i)))).find(
+      (x) => x.group === 'back',
+    );
+    expect(big?.rows).toHaveLength(500);
+    expect(big?.more).toBe(5);
   });
 
   it('lists links and strings as their own groups', () => {
     const groups = groupedDiff(
-      { ...side([field(1, 'https://a.example')]), strings: { 'en/pass.strings': '"a" = "1";' } },
-      { ...side([field(1, 'https://b.example')]), strings: { 'en/pass.strings': '"a" = "2";' } },
+      {
+        ...side([field(1, 'https://a.example')]),
+        strings: { 'en/pass.strings': { sha1: 'a', entries: { a: '1' } } },
+      },
+      {
+        ...side([field(1, 'https://b.example')]),
+        strings: { 'en/pass.strings': { sha1: 'b', entries: { a: '2' } } },
+      },
     );
     expect(groups.map((g) => g.group)).toEqual(['back', 'links', 'strings']);
   });
