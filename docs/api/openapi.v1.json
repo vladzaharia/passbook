@@ -12293,6 +12293,19 @@
           "branding": {
             "$ref": "#/components/schemas/ScanBranding"
           },
+          "pausedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "door",
+              "desk",
+              "manager",
+              "admin",
+              null
+            ]
+          },
           "scanner": {
             "type": [
               "object",
@@ -13206,6 +13219,9 @@
                   "staff"
                 ]
               },
+              "sound": {
+                "type": "boolean"
+              },
               "customer": {
                 "type": "object",
                 "properties": {
@@ -13669,6 +13685,9 @@
               "public",
               "staff"
             ]
+          },
+          "sound": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -21169,6 +21188,9 @@
                             "staff"
                           ]
                         },
+                        "sound": {
+                          "type": "boolean"
+                        },
                         "customer": {
                           "type": "object",
                           "properties": {
@@ -21864,6 +21886,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               },
               "customer": {
                 "type": "object",
@@ -78051,6 +78076,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               }
             }
           }
@@ -78352,6 +78380,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               }
             }
           },
@@ -79117,6 +79148,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               }
             }
           },
@@ -80046,6 +80080,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               }
             }
           },
@@ -81080,6 +81117,9 @@
                         "staff"
                       ]
                     },
+                    "sound": {
+                      "type": "boolean"
+                    },
                     "customer": {
                       "type": "object",
                       "properties": {
@@ -81452,6 +81492,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               },
               "customer": {
                 "type": "object",
@@ -81881,6 +81924,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               },
               "customer": {
                 "type": "object",
