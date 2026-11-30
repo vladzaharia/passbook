@@ -265,9 +265,23 @@ export type AssistantRetrieveStatusResponse = {
   banner: "budget_low" | "credits_out" | null;
 };
 
+export type AssistantRetrieveTemplateHistoryResponse = {
+  headVersion: string | null;
+  versions: Array<{
+    version: string;
+    runId: string | null;
+    prompt: string | null;
+    credits: number | null;
+    restored: boolean;
+    appliedAt: number | null;
+  }>;
+};
+
 export type AssistantRunsApplyResponse = {
-  templateId: string;
-  version: string;
+  templateId?: string;
+  version?: string;
+  passId?: string;
+  revision?: number;
 };
 
 export type AssistantRunsCancelResponse = {
@@ -284,9 +298,17 @@ export type AssistantRunsCancelResponse = {
     charged: number;
   };
   proposal: {
-    templateId: string;
-    baseVersion: string;
-    ops: Array<Record<string, unknown>>;
+    kind: "template" | "pass";
+    templateId?: string;
+    baseVersion?: string;
+    ops?: Array<Record<string, unknown>>;
+    passId?: string;
+    baseRevision?: number;
+    changes?: Array<{
+      field: string;
+      before?: unknown;
+      after?: unknown;
+    }>;
   } | null;
   links: Array<string>;
   resultTemplateId: string | null;
@@ -318,9 +340,17 @@ export type AssistantRunsRetrieveResponse = {
     charged: number;
   };
   proposal: {
-    templateId: string;
-    baseVersion: string;
-    ops: Array<Record<string, unknown>>;
+    kind: "template" | "pass";
+    templateId?: string;
+    baseVersion?: string;
+    ops?: Array<Record<string, unknown>>;
+    passId?: string;
+    baseRevision?: number;
+    changes?: Array<{
+      field: string;
+      before?: unknown;
+      after?: unknown;
+    }>;
   } | null;
   links: Array<string>;
   resultTemplateId: string | null;
@@ -344,6 +374,9 @@ export type AssistantRunsStartParams = {
     kind: "new";
   } | {
     kind: "template";
+    id: string;
+  } | {
+    kind: "pass";
     id: string;
   };
   threadId?: string;

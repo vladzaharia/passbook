@@ -943,6 +943,14 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseRevision: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.baseRevision: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
     "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseVersion: field removed",
     "class": "breaking",
     "operationId": "assistant.getAssistantRunsById",
@@ -951,12 +959,36 @@
     "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
   },
   {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.changes: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.changes: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.kind: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.kind: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
     "key": "GET /api/v1/assistant/runs/{id} 200.proposal.ops: field removed",
     "class": "breaking",
     "operationId": "assistant.getAssistantRunsById",
     "op": "GET /api/v1/assistant/runs/{id}",
     "change": "200.proposal.ops: field removed",
     "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.passId: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
   },
   {
     "key": "GET /api/v1/assistant/runs/{id} 200.proposal.templateId: field removed",
@@ -8553,6 +8585,22 @@
     "note": "Starts a pass assistant run that creates a template or proposes edits. imageAssetIds takes up to two images added with POST /assistant/images."
   },
   {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.passId: field added",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal; the other fields are absent."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.revision: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.revision: field added",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal; the other fields are absent."
+  },
+  {
     "key": "POST /api/v1/assistant/runs/{id}/apply 200.templateId: field removed",
     "class": "breaking",
     "operationId": "assistant.postAssistantRunsByIdApply",
@@ -8577,6 +8625,14 @@
     "note": "Saves a run's proposal as a version, as the member or the key that started it; never a release or pass. 409 AI_PROPOSAL_STALE if the template moved."
   },
   {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseRevision: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.baseRevision: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
     "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseVersion: field removed",
     "class": "breaking",
     "operationId": "assistant.postAssistantRunsByIdCancel",
@@ -8585,12 +8641,36 @@
     "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
   },
   {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.changes: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.changes: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.kind: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.kind: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
     "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.ops: field removed",
     "class": "breaking",
     "operationId": "assistant.postAssistantRunsByIdCancel",
     "op": "POST /api/v1/assistant/runs/{id}/cancel",
     "change": "200.proposal.ops: field removed",
     "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.passId: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.templateId: field removed",

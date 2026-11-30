@@ -57076,6 +57076,69 @@
           "banner"
         ]
       },
+      "AssistantRetrieveTemplateHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "headVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prompt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "credits": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "restored": {
+                  "type": "boolean"
+                },
+                "appliedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "version",
+                "runId",
+                "prompt",
+                "credits",
+                "restored",
+                "appliedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "headVersion",
+          "versions"
+        ]
+      },
       "AssistantRunsUploadImageParams": {
         "type": "object",
         "properties": {
@@ -57305,79 +57368,56 @@
             ]
           },
           "proposal": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "template"
-                    ]
-                  },
-                  "templateId": {
-                    "type": "string"
-                  },
-                  "baseVersion": {
-                    "type": "string"
-                  },
-                  "ops": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": {}
-                    }
-                  }
-                },
-                "required": [
-                  "kind",
-                  "templateId",
-                  "baseVersion",
-                  "ops"
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "template",
+                  "pass"
                 ]
               },
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "pass"
-                    ]
-                  },
-                  "passId": {
-                    "type": "string"
-                  },
-                  "baseRevision": {
-                    "type": "integer"
-                  },
-                  "changes": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "field": {
-                          "type": "string"
-                        },
-                        "before": {},
-                        "after": {}
-                      },
-                      "required": [
-                        "field"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "kind",
-                  "passId",
-                  "baseRevision",
-                  "changes"
-                ]
+              "templateId": {
+                "type": "string"
               },
-              {
-                "type": "null"
+              "baseVersion": {
+                "type": "string"
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              },
+              "passId": {
+                "type": "string"
+              },
+              "baseRevision": {
+                "type": "integer"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "before": {},
+                    "after": {}
+                  },
+                  "required": [
+                    "field"
+                  ]
+                }
               }
+            },
+            "required": [
+              "kind"
             ]
           },
           "links": {
@@ -57562,79 +57602,56 @@
             ]
           },
           "proposal": {
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "template"
-                    ]
-                  },
-                  "templateId": {
-                    "type": "string"
-                  },
-                  "baseVersion": {
-                    "type": "string"
-                  },
-                  "ops": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": {}
-                    }
-                  }
-                },
-                "required": [
-                  "kind",
-                  "templateId",
-                  "baseVersion",
-                  "ops"
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "template",
+                  "pass"
                 ]
               },
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "pass"
-                    ]
-                  },
-                  "passId": {
-                    "type": "string"
-                  },
-                  "baseRevision": {
-                    "type": "integer"
-                  },
-                  "changes": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "field": {
-                          "type": "string"
-                        },
-                        "before": {},
-                        "after": {}
-                      },
-                      "required": [
-                        "field"
-                      ]
-                    }
-                  }
-                },
-                "required": [
-                  "kind",
-                  "passId",
-                  "baseRevision",
-                  "changes"
-                ]
+              "templateId": {
+                "type": "string"
               },
-              {
-                "type": "null"
+              "baseVersion": {
+                "type": "string"
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              },
+              "passId": {
+                "type": "string"
+              },
+              "baseRevision": {
+                "type": "integer"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "before": {},
+                    "after": {}
+                  },
+                  "required": [
+                    "field"
+                  ]
+                }
               }
+            },
+            "required": [
+              "kind"
             ]
           },
           "links": {
@@ -57738,38 +57755,21 @@
         ]
       },
       "AssistantRunsApplyResponse": {
-        "anyOf": [
-          {
-            "type": "object",
-            "properties": {
-              "templateId": {
-                "type": "string"
-              },
-              "version": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "templateId",
-              "version"
-            ]
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string"
           },
-          {
-            "type": "object",
-            "properties": {
-              "passId": {
-                "type": "string"
-              },
-              "revision": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "passId",
-              "revision"
-            ]
+          "version": {
+            "type": "string"
+          },
+          "passId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
           }
-        ]
+        }
       },
       "AssistantThreadsRetrieveResponse": {
         "type": "object",
@@ -142466,66 +142466,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "headVersion": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "versions": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "version": {
-                            "type": "string"
-                          },
-                          "runId": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "prompt": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "credits": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ],
-                            "minimum": 0
-                          },
-                          "restored": {
-                            "type": "boolean"
-                          },
-                          "appliedAt": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ],
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "version",
-                          "runId",
-                          "prompt",
-                          "credits",
-                          "restored",
-                          "appliedAt"
-                        ]
-                      }
+                  "$ref": "#/components/schemas/AssistantRetrieveTemplateHistoryResponse"
+                },
+                "example": {
+                  "headVersion": "3",
+                  "versions": [
+                    {
+                      "version": "3",
+                      "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                      "prompt": "Make the header copper",
+                      "credits": 17,
+                      "restored": false,
+                      "appliedAt": 1795570500000
                     }
-                  },
-                  "required": [
-                    "headVersion",
-                    "versions"
                   ]
                 }
               }
@@ -142543,6 +142496,11 @@
           }
         },
         "operationId": "assistant.getAssistantTemplatesByIdHistory",
+        "x-sdk": {
+          "resource": "assistant",
+          "method": "retrieveTemplateHistory"
+        },
+        "description": "Per template version an assistant run saved: the run, credits spent, the caller's own prompt, and a restored mark when the head moved back onto an older version.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -142810,11 +142768,21 @@
                     "charged": 3
                   },
                   "proposal": {
+                    "kind": "template",
                     "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                     "baseVersion": "3",
                     "ops": [
                       {
                         "tier": null
+                      }
+                    ],
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "baseRevision": 3,
+                    "changes": [
+                      {
+                        "field": "tier",
+                        "before": null,
+                        "after": null
                       }
                     ]
                   },
@@ -142963,11 +142931,21 @@
                     "charged": 3
                   },
                   "proposal": {
+                    "kind": "template",
                     "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                     "baseVersion": "3",
                     "ops": [
                       {
                         "tier": null
+                      }
+                    ],
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "baseRevision": 3,
+                    "changes": [
+                      {
+                        "field": "tier",
+                        "before": null,
+                        "after": null
                       }
                     ]
                   },
@@ -143082,7 +143060,9 @@
                 },
                 "example": {
                   "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
-                  "version": "3"
+                  "version": "3",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "revision": 3
                 }
               }
             }

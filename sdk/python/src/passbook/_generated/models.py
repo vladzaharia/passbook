@@ -46,6 +46,9 @@ __all__ = [
     "AssistantRetrieveStatusResponse",
     "AssistantRetrieveStatusResponseCredits",
     "AssistantRetrieveStatusResult",
+    "AssistantRetrieveTemplateHistoryResponse",
+    "AssistantRetrieveTemplateHistoryResponseVersionsItem",
+    "AssistantRetrieveTemplateHistoryResult",
     "AssistantRunsApplyResponse",
     "AssistantRunsApplyResult",
     "AssistantRunsCancelResponse",
@@ -60,6 +63,7 @@ __all__ = [
     "AssistantRunsStartParams",
     "AssistantRunsStartParamsTarget1",
     "AssistantRunsStartParamsTarget2",
+    "AssistantRunsStartParamsTarget3",
     "AssistantRunsStartResponse",
     "AssistantRunsStartResult",
     "AssistantRunsUploadImageBody",
@@ -2762,9 +2766,23 @@ class AssistantRetrieveStatusResponseCredits(_Model):
     resetsAt: int
     timeZone: str
 
-class AssistantRunsApplyResponse(_Model):
-    templateId: str
+class AssistantRetrieveTemplateHistoryResponse(_Model):
+    headVersion: str | None
+    versions: _List[AssistantRetrieveTemplateHistoryResponseVersionsItem]
+
+class AssistantRetrieveTemplateHistoryResponseVersionsItem(_Model):
     version: str
+    runId: str | None
+    prompt: str | None
+    credits: int | None
+    restored: bool
+    appliedAt: int | None
+
+class AssistantRunsApplyResponse(_Model):
+    templateId: str | None = None
+    version: str | None = None
+    passId: str | None = None
+    revision: int | None = None
 
 class AssistantRunsCancelResponse(_Model):
     id: str
@@ -2822,7 +2840,7 @@ class AssistantRunsRetrieveResponseSummaryItem(_Model):
 
 class AssistantRunsStartParams(_Model):
     orgId: str | None = None
-    target: AssistantRunsStartParamsTarget1 | AssistantRunsStartParamsTarget2
+    target: AssistantRunsStartParamsTarget1 | AssistantRunsStartParamsTarget2 | AssistantRunsStartParamsTarget3
     threadId: str | None = None
     message: str
     imageAssetIds: _List[str] | None = None
@@ -2832,6 +2850,10 @@ class AssistantRunsStartParamsTarget1(_Model):
 
 class AssistantRunsStartParamsTarget2(_Model):
     kind: _Literal["template"] | str
+    id: str
+
+class AssistantRunsStartParamsTarget3(_Model):
+    kind: _Literal["pass"] | str
     id: str
 
 class AssistantRunsStartResponse(_Model):
@@ -17158,6 +17180,8 @@ ApiKeysRotateCurrentResult = ApiKeyRotation
 ApiKeysRotateResult = ApiKeyRotation
 
 AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
+
+AssistantRetrieveTemplateHistoryResult = AssistantRetrieveTemplateHistoryResponse
 
 AssistantRunsApplyResult = AssistantRunsApplyResponse
 

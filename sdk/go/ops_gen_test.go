@@ -111,21 +111,21 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistantRuns.retrieve", "GET", "/api/v1/assistant/runs/id1", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"kind":"template"},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"assistantRuns.apply", "POST", "/api/v1/assistant/runs/id1/apply", false,
-		"", `{"templateId":"x","version":"x"}`,
+		"", `{}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Apply(ctx, "id1")
 		},
 	},
 	{
 		"assistantRuns.cancel", "POST", "/api/v1/assistant/runs/id1/cancel", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"kind":"template"},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Cancel(ctx, "id1")
 		},
@@ -135,6 +135,13 @@ var generatedOps = []opCase{
 		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"nextPlan":{"id":"x","name":"x"},"paused":false,"banner":"budget_low"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Assistant.RetrieveStatus(ctx)
+		},
+	},
+	{
+		"assistant.retrieveTemplateHistory", "GET", "/api/v1/assistant/templates/id1/history", false,
+		"", `{"headVersion":"x","versions":[{"version":"x","runId":"x","prompt":"x","credits":0,"restored":false,"appliedAt":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Assistant.RetrieveTemplateHistory(ctx, "id1")
 		},
 	},
 	{

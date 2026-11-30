@@ -1,6 +1,6 @@
 import { all, first } from '../../platform/db.ts';
 
-export interface AppliedRun {
+interface AppliedRun {
   runId: string;
   version: string;
   credits: number;
