@@ -8,11 +8,11 @@ import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { scopeSessionId } from './actor.ts';
+import { requireDecisionPin } from './approval-pin.ts';
 import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
 import { responderOf } from './help-claim.ts';
 import { scanHub } from './live.ts';
-import { requireFreshReach } from './reach-fresh.ts';
 import { inActorSession } from './remote-undo.ts';
 import { adminGrant, audited } from './repo-admin-grant.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
@@ -48,6 +48,7 @@ export async function setDevicePaused(
   actor: ScanActor,
   targetId: string,
   paused: boolean,
+  pin?: string,
 ): Promise<DevicePauseResult> {
   const device = actor.scanner;
   if (!device) throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in first.');
@@ -64,7 +65,7 @@ export async function setDevicePaused(
       targetKiosk ? 'Only a manager can pause a kiosk.' : 'Only a kiosk can be paused from here.',
     );
   const action = paused ? 'kiosk_pause' : 'kiosk_resume';
-  requireFreshReach(ctx, actor, action);
+  await requireDecisionPin(ctx, actor, action, pin);
   const current = await pausedAtOf(ctx.env.DB, actor.orgId, actor.mode, target.id);
   const now = ctx.clock.now();
   if ((current !== null) === paused) return { scannerId: target.id, paused, at: current ?? now };

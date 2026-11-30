@@ -6,6 +6,7 @@ import {
 import type { SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
+import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
 import type { ScanActor } from './guard.ts';
 import {
   assertLive,
@@ -17,7 +18,6 @@ import {
 } from './help-claim.ts';
 import { requireApprovalsReach } from './help-gate.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
-import { requireFreshReach } from './reach-fresh.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
 import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
@@ -36,6 +36,7 @@ function auditFor(
   who: Responder,
   epoch: number | null,
   denyReason: string | null,
+  decision: PinDecision | null,
 ) {
   return (applied: { sql: string; params: SqlValue[] }) =>
     auditStmtWhere(
@@ -56,6 +57,8 @@ function auditFor(
           staffId: who.staffId,
           userId: who.userId,
           authEpoch: epoch,
+          via: 'remote',
+          ...(decision ?? {}),
           ...(denyReason ? { denyReason } : {}),
         },
       },
@@ -86,8 +89,15 @@ export async function resolveHelp(
   body: ScanHelpResolve,
 ): Promise<ScanHelpRequest> {
   const who = responderOf(actor);
-  if (body.outcome !== 'handled')
-    requireFreshReach(ctx, actor, body.outcome === 'approved' ? 'approve' : 'deny');
+  const decision =
+    body.outcome === 'handled'
+      ? null
+      : await requireDecisionPin(
+          ctx,
+          actor,
+          body.outcome === 'approved' ? 'approve' : 'deny',
+          body.pin,
+        );
   const row = await helpInReach(ctx, actor, id);
   await requireApprovalsReach(ctx, actor);
   const state = OUTCOME_STATE[body.outcome];
@@ -146,6 +156,8 @@ export async function resolveHelp(
       resolved_by: by,
       deny_reason: denyReason,
       grant_expires_at: approving ? now + SCAN_HELP_LIFETIME_MS.grant : null,
+      decided_pin_mode: decision?.pinMode ?? null,
+      decided_with_pin: decision ? Number(decision.pinEntered) : null,
     },
     approving
       ? {
@@ -157,7 +169,7 @@ export async function resolveHelp(
       : null,
     body.outcome === 'handled'
       ? null
-      : auditFor(ctx, actor, row, body.outcome, who, epoch, denyReason),
+      : auditFor(ctx, actor, row, body.outcome, who, epoch, denyReason, decision),
   );
   if (!done) {
     if (approving) await assertUnderCap(ctx, actor, who);
