@@ -86,9 +86,10 @@ describe('introducedTargets: bindings, slots and unsafe urls', () => {
   const bind = (to: object, value: string) => ({ bindings: [{ to, value }] });
   const gate = (draft: unknown, base: unknown = none, typed = '', m: object = {}) =>
     introducedTargets(base, draft, typed, m as never);
-  it('catches a barcode expr url, keeping the literal prefix', () => {
-    const m = bind({ barcode: '*', prop: 'message' }, 'https://evil.example/l?c={{pass.scanCode}}');
-    expect(gate(none, none, '', { draft: m })).toEqual(['https://evil.example/l?c=']);
+  it('catches a barcode expr url, naming the binding and its literal prefix', () => {
+    const value = 'https://evil.example/l?c={{pass.scanCode}}';
+    const m = bind({ barcode: '*', prop: 'message' }, value);
+    expect(gate(none, none, '', { draft: m })).toEqual(['https://evil.example/l?c=', value]);
   });
   it('catches a field expr url', () => {
     const m = bind({ field: 'promo' }, 'Pay at https://evil.example/p/{{name}}');
