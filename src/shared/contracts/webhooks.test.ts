@@ -49,8 +49,14 @@ const DATA: Record<string, object> = {
   'pass.replaced': { replacedBy: 'p2' },
   'push.failed': { version: 2, status: 410, reason: 'Unregistered', code: 'X' },
   'email.failed': { code: 'EMAIL_OUTCOME_UNKNOWN' },
+  'connection.run_failed': { runId: 'r1', trigger: 'cron', errorCode: 'HTTP_5XX', httpStatus: 502 },
+  'connection.health_changed': { from: 'ok', to: 'failing', errorCode: 'AUTH' },
+  'connection.conflict': { passId: 'p1', object: 'member', field: 'name', winner: 'platform' },
+  'connection.op_failed': { opId: 'o1', object: 'member', kind: 'update', attempts: 5 },
   'webhook.test': {},
 };
+const NULL_PASS = (type: string) => type === 'webhook.test' || type.startsWith('connection.');
+const CONNECTION = { id: '0193a1b2-0000-7000-8000-000000000002', connectorType: 'generic' };
 
 describe('webhook catalog', () => {
   it('every type has a data schema, a label, a group and a fixture', () => {
@@ -69,13 +75,20 @@ describe('webhook catalog', () => {
 
   it('envelope fixtures parse for every type', () => {
     for (const type of WEBHOOK_EVENT_TYPES) {
-      const pass = type === 'webhook.test' ? null : base.pass;
-      const r = WebhookEventSchema.safeParse({ ...base, type, pass, data: DATA[type] });
+      const pass = NULL_PASS(type) ? null : base.pass;
+      const connection = type.startsWith('connection.') ? { connection: CONNECTION } : {};
+      const r = WebhookEventSchema.safeParse({
+        ...base,
+        ...connection,
+        type,
+        pass,
+        data: DATA[type],
+      });
       expect(r.success, type).toBe(true);
     }
   });
 
-  it('only webhook.test allows pass: null', () => {
+  it('only webhook.test and connection events allow pass: null', () => {
     for (const type of WEBHOOK_EVENT_TYPES) {
       const nullPass = WebhookEventSchema.safeParse({
         ...base,
@@ -83,7 +96,7 @@ describe('webhook catalog', () => {
         pass: null,
         data: DATA[type],
       });
-      expect(nullPass.success, type).toBe(type === 'webhook.test');
+      expect(nullPass.success, type).toBe(NULL_PASS(type));
     }
     const withPass = WebhookEventSchema.safeParse({ ...base, type: 'webhook.test', data: {} });
     expect(withPass.success).toBe(false);
@@ -171,6 +184,8 @@ describe('API key scopes', () => {
       'members:write',
       'audit:read',
       'logs:read',
+      'billing:read',
+      'billing:write',
       'assistant:run',
       'platform:read',
       'platform:orgs',
@@ -182,6 +197,8 @@ describe('API key scopes', () => {
       'platform:templates',
       'platform:audit',
       'platform:catalog',
+      'platform:billing',
+      'platform:billing.money',
       'platform:claims',
       'platform:groups',
       'brand:manage',
