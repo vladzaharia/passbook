@@ -62,6 +62,13 @@ const real: ConnectionDeps = {
 
 let current: ConnectionDeps = real;
 
+/** The managed-webhook store plugs in here at load; it sits above the sync engine, which imports this file. */
+export function bindUnregisterHooks(fn: ConnectionDeps['unregisterHooks']): void {
+  if (current.unregisterHooks === real.unregisterHooks)
+    current = { ...current, unregisterHooks: fn };
+  real.unregisterHooks = fn;
+}
+
 export function getDeps(): ConnectionDeps {
   return current;
 }

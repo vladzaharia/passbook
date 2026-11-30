@@ -1712,6 +1712,15 @@ class ConnectionsResource:
         self.webhook_arrivals = ConnectionsWebhookArrivalsResource(core)
         self.webhook_failures = ConnectionsWebhookFailuresResource(core)
 
+    def backfill(
+        self,
+        id: str,
+        body: m.ConnectionsBackfillBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsBackfillResult:
+        """Replay a window of the source through a run of its own `POST /api/v1/connections/{id}/backfill`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/backfill", body=body, result=m.ConnectionsBackfillResult, **opts)
+
     def create(
         self,
         body: m.ConnectionsCreateBody | _Dict[str, _Any],
@@ -1806,6 +1815,15 @@ class ConnectionsResource:
     ) -> m.ConnectionsRotateWebhookSecretResult:
         """Generate a new webhook secret (shown once) `POST /api/v1/connections/{id}/webhook-secret`"""
         return self._core.request("POST", f"/api/v1/connections/{_p(id)}/webhook-secret", query={"overlapSeconds": overlap_seconds}, result=m.ConnectionsRotateWebhookSecretResult, **opts)
+
+    def set_hooks(
+        self,
+        id: str,
+        action: _Literal["register", "unregister"],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsSetHooksResult:
+        """Register or unregister the vendor's webhooks `POST /api/v1/connections/{id}/hooks/{action}`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/hooks/{_p(action)}", result=m.ConnectionsSetHooksResult, **opts)
 
     def start_oauth(
         self,
