@@ -2597,13 +2597,48 @@ func (r *MembershipsResource) UpdateRoles(ctx context.Context, id string, member
 	return &out, nil
 }
 
-type BrandsResource struct {
+type BrandsImagesResource struct {
 	c *core
+}
+
+func newBrandsImagesResource(c *core) *BrandsImagesResource {
+	return &BrandsImagesResource{
+		c: c,
+	}
+}
+
+// Delete Remove the brand logo or icon `DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}`
+func (r *BrandsImagesResource) Delete(ctx context.Context, orgId string, brandId string, slot string, opts ...RequestOption) (*BrandsImagesDeleteResult, error) {
+	var out BrandsImagesDeleteResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId) + "/branding/" + pathEscape(slot)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Download the brand logo or icon `GET /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale}`
+func (r *BrandsImagesResource) Retrieve(ctx context.Context, orgId string, brandId string, slot string, scale string, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId) + "/branding/" + pathEscape(slot) + "/" + pathEscape(scale)}, opts)
+}
+
+// Upload Upload the brand logo or icon (@3x PNG; @2x derived), same rules as the organization’s `PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}`
+func (r *BrandsImagesResource) Upload(ctx context.Context, orgId string, brandId string, slot string, body *BrandsImagesUploadBody, opts ...RequestOption) (*BrandsImagesUploadResult, error) {
+	var out BrandsImagesUploadResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId) + "/branding/" + pathEscape(slot), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type BrandsResource struct {
+	c      *core
+	Images *BrandsImagesResource
 }
 
 func newBrandsResource(c *core) *BrandsResource {
 	return &BrandsResource{
-		c: c,
+		c:      c,
+		Images: newBrandsImagesResource(c),
 	}
 }
 

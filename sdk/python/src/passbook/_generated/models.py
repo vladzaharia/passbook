@@ -83,6 +83,12 @@ __all__ = [
     "BrandsCreateParamsBrandingPassColors",
     "BrandsCreateResponse",
     "BrandsCreateResult",
+    "BrandsImagesDeleteResponse",
+    "BrandsImagesDeleteResult",
+    "BrandsImagesUploadBody",
+    "BrandsImagesUploadParams",
+    "BrandsImagesUploadResponse",
+    "BrandsImagesUploadResult",
     "BrandsListItem",
     "BrandsListResponse",
     "BrandsListResponseItemsItem",
@@ -2907,6 +2913,8 @@ class BrandsArchiveResponse(_Model):
     default: bool
     name: str
     branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
     status: _Literal["active", "retiring", "archived"] | str
     apple: _Dict[str, _Any] | None
     google: _Dict[str, _Any] | None
@@ -2937,6 +2945,45 @@ class BrandsCreateResponse(_Model):
     default: bool
     name: str
     branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsImagesDeleteResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsImagesUploadParams(_Model):
+    x3: str
+    x2: str | None = None
+    configRevision: int | None = None
+
+class BrandsImagesUploadResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
     status: _Literal["active", "retiring", "archived"] | str
     apple: _Dict[str, _Any] | None
     google: _Dict[str, _Any] | None
@@ -2951,6 +2998,8 @@ class BrandsListItem(_Model):
     default: bool
     name: str
     branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
     status: _Literal["active", "retiring", "archived"] | str
     apple: _Dict[str, _Any] | None
     google: _Dict[str, _Any] | None
@@ -2970,6 +3019,8 @@ class BrandsListResponseItemsItem(_Model):
     default: bool
     name: str
     branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
     status: _Literal["active", "retiring", "archived"] | str
     apple: _Dict[str, _Any] | None
     google: _Dict[str, _Any] | None
@@ -2990,6 +3041,8 @@ class BrandsRetrieveResponse(_Model):
     default: bool
     name: str
     branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
     status: _Literal["active", "retiring", "archived"] | str
     apple: _Dict[str, _Any] | None
     google: _Dict[str, _Any] | None
@@ -3021,6 +3074,8 @@ class BrandsUpdateResponse(_Model):
     default: bool
     name: str
     branding: OrgBranding
+    logoUrl: str | None
+    iconUrl: str | None
     status: _Literal["active", "retiring", "archived"] | str
     apple: _Dict[str, _Any] | None
     google: _Dict[str, _Any] | None
@@ -17267,6 +17322,12 @@ BrandsArchiveResult = BrandsArchiveResponse
 BrandsCreateBody = BrandsCreateParams
 
 BrandsCreateResult = BrandsCreateResponse
+
+BrandsImagesDeleteResult = BrandsImagesDeleteResponse
+
+BrandsImagesUploadBody = BrandsImagesUploadParams
+
+BrandsImagesUploadResult = BrandsImagesUploadResponse
 
 BrandsListResult = BrandsListResponse
 

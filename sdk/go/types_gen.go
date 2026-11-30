@@ -543,6 +543,8 @@ type BrandsArchiveResponse struct {
 	Default   bool           `json:"default"`
 	Name      string         `json:"name"`
 	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
 	Status    string         `json:"status"`
 	Apple     map[string]any `json:"apple"`
 	Google    map[string]any `json:"google"`
@@ -581,6 +583,8 @@ type BrandsCreateResponse struct {
 	Default   bool           `json:"default"`
 	Name      string         `json:"name"`
 	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
 	Status    string         `json:"status"`
 	Apple     map[string]any `json:"apple"`
 	Google    map[string]any `json:"google"`
@@ -593,11 +597,59 @@ type BrandsCreateResponse struct {
 
 type BrandsCreateResult = BrandsCreateResponse
 
+type BrandsImagesDeleteResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsImagesDeleteResult = BrandsImagesDeleteResponse
+
+type BrandsImagesUploadBody = BrandsImagesUploadParams
+
+type BrandsImagesUploadParams struct {
+	X3             string  `json:"x3"`
+	X2             *string `json:"x2,omitempty"`
+	ConfigRevision *int64  `json:"configRevision,omitempty"`
+}
+
+type BrandsImagesUploadResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsImagesUploadResult = BrandsImagesUploadResponse
+
 type BrandsListItem struct {
 	ID        *string        `json:"id"`
 	Default   bool           `json:"default"`
 	Name      string         `json:"name"`
 	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
 	Status    string         `json:"status"`
 	Apple     map[string]any `json:"apple"`
 	Google    map[string]any `json:"google"`
@@ -624,6 +676,8 @@ type BrandsListResponseItemsItem struct {
 	Default   bool           `json:"default"`
 	Name      string         `json:"name"`
 	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
 	Status    string         `json:"status"`
 	Apple     map[string]any `json:"apple"`
 	Google    map[string]any `json:"google"`
@@ -646,6 +700,8 @@ type BrandsRetrieveResponse struct {
 	Default   bool           `json:"default"`
 	Name      string         `json:"name"`
 	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
 	Status    string         `json:"status"`
 	Apple     map[string]any `json:"apple"`
 	Google    map[string]any `json:"google"`
@@ -685,6 +741,8 @@ type BrandsUpdateResponse struct {
 	Default   bool           `json:"default"`
 	Name      string         `json:"name"`
 	Branding  OrgBranding    `json:"branding"`
+	LogoURL   *string        `json:"logoUrl"`
+	IconURL   *string        `json:"iconUrl"`
 	Status    string         `json:"status"`
 	Apple     map[string]any `json:"apple"`
 	Google    map[string]any `json:"google"`

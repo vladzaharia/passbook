@@ -2389,9 +2389,47 @@ class MembershipsResource:
         return self._core.request("PATCH", f"/api/v1/orgs/{_p(id)}/memberships/{_p(membership_id)}", body=body, result=m.MembershipsUpdateRolesResult, **opts)
 
 
+class BrandsImagesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def delete(
+        self,
+        org_id: str,
+        brand_id: str,
+        slot: _Literal["logo", "icon"],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsImagesDeleteResult:
+        """Remove the brand logo or icon `DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}/branding/{_p(slot)}", result=m.BrandsImagesDeleteResult, **opts)
+
+    def retrieve(
+        self,
+        org_id: str,
+        brand_id: str,
+        slot: _Literal["logo", "icon"],
+        scale: _Literal["2x", "3x"],
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """Download the brand logo or icon `GET /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale}`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}/branding/{_p(slot)}/{_p(scale)}", raw=True, **opts)
+
+    def upload(
+        self,
+        org_id: str,
+        brand_id: str,
+        slot: _Literal["logo", "icon"],
+        body: m.BrandsImagesUploadBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsImagesUploadResult:
+        """Upload the brand logo or icon (@3x PNG; @2x derived), same rules as the organization’s `PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}`"""
+        return self._core.request("PUT", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}/branding/{_p(slot)}", body=body, result=m.BrandsImagesUploadResult, **opts)
+
+
 class BrandsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.images = BrandsImagesResource(core)
 
     def archive(
         self,

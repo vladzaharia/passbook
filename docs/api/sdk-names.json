@@ -177,6 +177,10 @@
     "resource": "brands",
     "method": "archive"
   },
+  "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot": {
+    "resource": "brands.images",
+    "method": "delete"
+  },
   "brands.getOrgsByOrgIdBrands": {
     "resource": "brands",
     "method": "list"
@@ -185,9 +189,17 @@
     "resource": "brands",
     "method": "retrieve"
   },
+  "brands.getOrgsByOrgIdBrandsByBrandIdBrandingBySlotByScale": {
+    "resource": "brands.images",
+    "method": "retrieve"
+  },
   "brands.patchOrgsByOrgIdBrandsByBrandId": {
     "resource": "brands",
     "method": "update"
+  },
+  "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot": {
+    "resource": "brands.images",
+    "method": "upload"
   },
   "brands.postOrgsByOrgIdBrands": {
     "resource": "brands",

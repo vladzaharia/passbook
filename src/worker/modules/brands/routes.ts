@@ -1,4 +1,6 @@
 import {
+  BrandImageDownloadParamSchema,
+  BrandImageParamSchema,
   BrandListQuerySchema,
   BrandListSchema,
   BrandParamSchema,
@@ -7,12 +9,15 @@ import {
   UpdateBrandSchema,
 } from '../../../shared/contracts/brands.ts';
 import { OrgIdParamSchema } from '../../../shared/contracts/identities.ts';
+import { UploadBrandingImageSchema } from '../../../shared/contracts/orgs.ts';
 import { idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
 import { assertOrgBoundKey } from '../orgs/pass-setup-write.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
+import { deleteBrandImage, getBrandImage, putBrandImage } from './images.ts';
 import { createBrand, listOrgBrands, patchBrand, readBrand, removeBrand } from './service.ts';
 
 /** Mount at /api/v1/orgs, ahead of `orgsRoutes`. A key reads with `org:read` and writes with `brand:manage`. */
@@ -52,7 +57,7 @@ register(
     body: CreateBrandSchema,
     status: 201,
     response: BrandSchema,
-    auth: WRITE,
+    auth: { ...WRITE, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
   },
   async (c) => {
     const { orgId } = c.req.valid('param');
@@ -130,5 +135,70 @@ register(
     const ctx = serviceContext(c);
     assertOrgBoundKey(await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:manage'));
     return c.json(await removeBrand(ctx, requestActor(c), orgId, brandId));
+  },
+);
+
+register(
+  brandsRoutes,
+  'brands',
+  {
+    method: 'put',
+    path: '/{orgId}/brands/{brandId}/branding/{slot}',
+    summary:
+      'Upload the brand logo or icon (@3x PNG; @2x derived), same rules as the organization’s',
+    params: BrandImageParamSchema,
+    body: UploadBrandingImageSchema,
+    response: BrandSchema,
+    auth: WRITE,
+  },
+  async (c) => {
+    const { orgId, brandId, slot } = c.req.valid('param');
+    const ctx = serviceContext(c);
+    assertOrgBoundKey(await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:manage'));
+    await putBrandImage(ctx, requestActor(c), orgId, brandId, slot, c.req.valid('json'));
+    return c.json(await readBrand(ctx, orgId, brandId));
+  },
+);
+
+register(
+  brandsRoutes,
+  'brands',
+  {
+    method: 'delete',
+    path: '/{orgId}/brands/{brandId}/branding/{slot}',
+    summary: 'Remove the brand logo or icon',
+    params: BrandImageParamSchema,
+    response: BrandSchema,
+    auth: WRITE,
+  },
+  async (c) => {
+    const { orgId, brandId, slot } = c.req.valid('param');
+    const ctx = serviceContext(c);
+    assertOrgBoundKey(await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:manage'));
+    await deleteBrandImage(ctx, requestActor(c), orgId, brandId, slot);
+    return c.json(await readBrand(ctx, orgId, brandId));
+  },
+);
+
+register(
+  brandsRoutes,
+  'brands',
+  {
+    method: 'get',
+    path: '/{orgId}/brands/{brandId}/branding/{slot}/{scale}',
+    summary: 'Download the brand logo or icon',
+    params: BrandImageDownloadParamSchema,
+    auth: READ,
+  },
+  async (c) => {
+    const { orgId, brandId, slot, scale } = c.req.valid('param');
+    const ctx = serviceContext(c);
+    await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:read');
+    const bytes = await getBrandImage(ctx, orgId, brandId, slot, scale === '3x' ? 3 : 2);
+    return c.body(bytes, 200, {
+      'content-type': 'image/png',
+      'cache-control': 'private, no-cache',
+      'x-content-type-options': 'nosniff',
+    });
   },
 );

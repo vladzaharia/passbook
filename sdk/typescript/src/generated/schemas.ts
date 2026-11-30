@@ -386,6 +386,8 @@ export type BrandsArchiveResponse = {
   default: boolean;
   name: string;
   branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
   status: "active" | "retiring" | "archived";
   apple: {
     identityId: string;
@@ -423,6 +425,62 @@ export type BrandsCreateResponse = {
   default: boolean;
   name: string;
   branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsImagesDeleteResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsImagesUploadParams = {
+  x3: string;
+  x2?: string;
+  configRevision?: number;
+};
+
+export type BrandsImagesUploadResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
   status: "active" | "retiring" | "archived";
   apple: {
     identityId: string;
@@ -446,6 +504,8 @@ export type BrandsListResponse = {
     default: boolean;
     name: string;
     branding: OrgBranding;
+    logoUrl: string | null;
+    iconUrl: string | null;
     status: "active" | "retiring" | "archived";
     apple: {
       identityId: string;
@@ -476,6 +536,8 @@ export type BrandsRetrieveResponse = {
   default: boolean;
   name: string;
   branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
   status: "active" | "retiring" | "archived";
   apple: {
     identityId: string;
@@ -514,6 +576,8 @@ export type BrandsUpdateResponse = {
   default: boolean;
   name: string;
   branding: OrgBranding;
+  logoUrl: string | null;
+  iconUrl: string | null;
   status: "active" | "retiring" | "archived";
   apple: {
     identityId: string;

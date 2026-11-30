@@ -1236,14 +1236,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"brands.list", "GET", "/api/v1/orgs/id1/brands", false,
-		"", `{"items":[{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}],"nextCursor":null,"slots":{"limit":0,"apple":0,"google":0,"brands":0}}`,
+		"", `{"items":[{"id":"x","default":false,"name":"x","branding":{},"logoUrl":"x","iconUrl":"x","status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}],"nextCursor":null,"slots":{"limit":0,"apple":0,"google":0,"brands":0}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Brands.List(ctx, "id1", nil).All(ctx)
 		},
 	},
 	{
 		"brands.create", "POST", "/api/v1/orgs/id1/brands", false,
-		`{"name":"x"}`, `{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		`{"name":"x"}`, `{"id":"x","default":false,"name":"x","branding":{},"logoUrl":"x","iconUrl":"x","status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b BrandsCreateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -1254,14 +1254,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"brands.retrieve", "GET", "/api/v1/orgs/id1/brands/id2", false,
-		"", `{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		"", `{"id":"x","default":false,"name":"x","branding":{},"logoUrl":"x","iconUrl":"x","status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Brands.Retrieve(ctx, "id1", "id2")
 		},
 	},
 	{
 		"brands.update", "PATCH", "/api/v1/orgs/id1/brands/id2", false,
-		`{"expectedRevision":0}`, `{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		`{"expectedRevision":0}`, `{"id":"x","default":false,"name":"x","branding":{},"logoUrl":"x","iconUrl":"x","status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b BrandsUpdateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -1272,9 +1272,34 @@ var generatedOps = []opCase{
 	},
 	{
 		"brands.archive", "DELETE", "/api/v1/orgs/id1/brands/id2", false,
-		"", `{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		"", `{"id":"x","default":false,"name":"x","branding":{},"logoUrl":"x","iconUrl":"x","status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Brands.Archive(ctx, "id1", "id2")
+		},
+	},
+	{
+		"brands.images.upload", "PUT", "/api/v1/orgs/id1/brands/id2/branding/id3", false,
+		`{"x3":"x"}`, `{"id":"x","default":false,"name":"x","branding":{},"logoUrl":"x","iconUrl":"x","status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BrandsImagesUploadBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Brands.Images.Upload(ctx, "id1", "id2", "id3", &b)
+		},
+	},
+	{
+		"brands.images.delete", "DELETE", "/api/v1/orgs/id1/brands/id2/branding/id3", false,
+		"", `{"id":"x","default":false,"name":"x","branding":{},"logoUrl":"x","iconUrl":"x","status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Brands.Images.Delete(ctx, "id1", "id2", "id3")
+		},
+	},
+	{
+		"brands.images.retrieve", "GET", "/api/v1/orgs/id1/brands/id2/branding/id3/id4", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return downloaded(c.Brands.Images.Retrieve(ctx, "id1", "id2", "id3", "id4"))
 		},
 	},
 	{
