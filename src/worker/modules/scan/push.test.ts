@@ -242,13 +242,20 @@ describe('push endpoints', () => {
     const s = await makeHelpSession({ staffRole: 'door' });
     const desk = await deskIn(s);
     const urls: string[] = [];
-    globalThis.fetch = vi.fn(async (url: RequestInfo | URL) => {
+    // Like the runtime: follows a redirect unless the caller asked for 'manual'.
+    const fake = async (url: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       const u = String(url);
       urls.push(u);
       if (u.startsWith('https://cloudflare-dns.com/'))
         return new Response(JSON.stringify({ Answer: [{ type: 1, data: '93.184.216.34' }] }));
-      return new Response(null, { status: 307, headers: { location: 'https://wallet.test/api' } });
-    }) as typeof fetch;
+      if (u.startsWith('https://wallet.test/')) return new Response(null, { status: 201 });
+      const redirect = new Response(null, {
+        status: 307,
+        headers: { location: 'https://wallet.test/api' },
+      });
+      return init?.redirect === 'manual' ? redirect : fake('https://wallet.test/api', init);
+    };
+    globalThis.fetch = fake as typeof fetch;
     expect((await raise(s.first.headers as Hdrs)).status).toBe(200);
     expect(urls.filter((u) => u.includes('wallet.test'))).toEqual([]);
     expect((await rowOf(desk.id))?.failures).toBe(1);
