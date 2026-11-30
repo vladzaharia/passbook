@@ -1,7 +1,7 @@
 /* Scanner beats (src/web/scan/buddy/beats.css), lazy with /scan; spec: scanner-design/buddy-motion.md.
    A result beat answers one scan: ScanBuddy sets data-beat and restarts data-run (runScene), the beat
-   waits --wl-beat-at (150 ms: colour and sound land first), plays 550 ms and ends at rest, so the
-   buddy is still by 700 ms after the verdict. A new scan restarts or unmounts it: that is the cut.
+   waits --wl-beat-at (150 ms: colour and sound land first), plays 400 to 600 ms and ends at rest, so the
+   buddy is still by 750 ms after the verdict. A new scan restarts or unmounts it: that is the cut.
    Input beats (catch, glance, wake, rings) start at 0. Reused keyframes, never copied: wl-s-cheer-*
    (cheer.css), wl-s-sigh (common.css), wl-r-blink (rest.css), wl-w-droop and
    wl-w-glance (wallet-states.css), wl-shake (motion.css). Units are the art's (viewBox 96 x 72).
@@ -152,23 +152,23 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="hop"][data-run] [data-body] {
-    animation: wl-b-hop 550ms var(--art-mv) var(--wl-beat-at) backwards;
+    animation: wl-b-hop 600ms var(--art-mv) var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="hop"][data-run] [data-part="c3"] {
-    animation: wl-b-thumb 550ms var(--art-mv) var(--wl-beat-at) backwards;
+    animation: wl-b-thumb 600ms var(--art-mv) var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy:is([data-beat="hop"], [data-beat="fan"])[data-run] [data-part="joy"] {
-    animation: wl-s-cheer-joy 550ms var(--art-mv) var(--wl-beat-at) backwards;
+    animation: wl-s-cheer-joy 600ms var(--art-mv) var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy:is([data-beat="hop"], [data-beat="stash"])[data-run]
     :is([data-part="c1"], [data-part="c2"]) {
-    animation: wl-b-jolt 550ms ease-out var(--wl-beat-at) backwards;
+    animation: wl-b-jolt 600ms ease-out var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

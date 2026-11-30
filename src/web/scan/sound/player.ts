@@ -1,6 +1,6 @@
 import type { Tone } from '../machine/types.ts';
 import { createUnlock } from './audio-unlock.ts';
-import { GARNISH, type Garnish, type Note, TONES } from './tones.ts';
+import { GARNISH, type Garnish, HAPTIC, type Note, TONES } from './tones.ts';
 
 const KEY = 'passbook-scan-sound';
 
@@ -46,7 +46,9 @@ export function createPlayer() {
   const player = {
     enabled,
     unlock: audio.unlock,
-    play(tone: Tone, opts: { garnish?: Garnish; at?: number } = {}) {
+    /** `screen`: a Screen or the Kiosk, which play only ok. */
+    play(tone: Tone, opts: { garnish?: Garnish; at?: number; screen?: boolean } = {}) {
+      if (opts.screen && tone !== 'ok') return;
       const a = enabled() ? audio.get() : null;
       if (!a) return;
       const { ctx } = a;
@@ -56,6 +58,10 @@ export function createPlayer() {
         const lead = (opts.at ?? 350) / 1000 - (ctx.outputLatency || ctx.baseLatency);
         note(GARNISH[opts.garnish], ctx.currentTime + Math.max(0, lead));
       }
+    },
+    tap(tone: Tone, screen = false) {
+      const p = screen && tone !== 'ok' ? undefined : HAPTIC[tone];
+      return Boolean(p && typeof navigator !== 'undefined' && navigator.vibrate?.(p as number[]));
     },
     cut() {
       const now = audio.get()?.ctx.currentTime ?? 0;
