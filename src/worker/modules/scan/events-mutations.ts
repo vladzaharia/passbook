@@ -10,6 +10,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { admitsJson } from './admits.ts';
+import { ruleChanges } from './audit-changes.ts';
 import {
   checkTemplates,
   checkWindow,
@@ -39,15 +40,6 @@ import {
 } from './repo-events-write.ts';
 import { addScannerPatchSessionSync } from './repo-scanner-configuration-sync.ts';
 import { newCapture } from './setup-capture.ts';
-
-/** `{field: [before, after]}` for the rule-bearing fields that really change; never free text or PII. */
-function ruleChanges(
-  fields: Record<string, [unknown, unknown]>,
-): Record<string, [unknown, unknown]> {
-  return Object.fromEntries(
-    Object.entries(fields).filter(([, [a, b]]) => JSON.stringify(a) !== JSON.stringify(b)),
-  );
-}
 
 export async function createEvent(
   ctx: ServiceContext,

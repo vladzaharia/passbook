@@ -7,6 +7,7 @@ import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { admitsJson } from './admits.ts';
+import { ruleChanges, settingsChanges, sortedIds } from './audit-changes.ts';
 import { assertStandaloneSession } from './legacy-session.ts';
 import { kickScreen } from './live.ts';
 import {
@@ -175,7 +176,20 @@ export async function updateSetup(
       action: 'scanner.setup_update',
       targetType: 'scanner',
       targetId: id,
-      detail: { deviceRole: role },
+      detail: {
+        deviceRole: role,
+        changes: ruleChanges({
+          ...(input.deviceRole === undefined ? {} : { deviceRole: [row.deviceRole, role] }),
+          ...settingsChanges(
+            requireScannerSettings(row.settings),
+            settings,
+            Object.keys(input.settings ?? {}),
+          ),
+          ...(accepts
+            ? { accepts: [sortedIds(row.templateIds), sortedIds(accepts.templateIds)] }
+            : {}),
+        }),
+      },
     }),
   );
   try {

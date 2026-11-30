@@ -10,6 +10,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { admitsJson } from './admits.ts';
+import { ruleChanges, settingsChanges, sortedIds } from './audit-changes.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { assertStandaloneSession } from './legacy-session.ts';
@@ -242,6 +243,16 @@ export async function updateScanner(
           ...(input.accepts ? ['accepts'] : []),
           ...Object.keys(input.settings ?? {}).map((k) => `settings.${k}`),
         ],
+        changes: ruleChanges({
+          ...settingsChanges(
+            requireScannerSettings(row.settings),
+            settings,
+            Object.keys(input.settings ?? {}),
+          ),
+          ...(accepts
+            ? { accepts: [sortedIds(row.templateIds), sortedIds(accepts.templateIds)] }
+            : {}),
+        }),
       },
     }),
   );
