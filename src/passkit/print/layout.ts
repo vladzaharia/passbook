@@ -5,9 +5,17 @@
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
+import { drawChips } from './layout-chips.ts';
 import { drawCode, drawTyped } from './layout-code.ts';
+import { drawFacts } from './layout-facts.ts';
+import { drawFold } from './layout-fold.ts';
 import { drawCredit, drawMeta } from './layout-foot.ts';
+import { drawGrid } from './layout-grid.ts';
+import { drawList } from './layout-list.ts';
 import { drawArt, drawFill, drawLogo, drawPhoto } from './layout-media.ts';
+import { drawPerf } from './layout-perf.ts';
+import { drawRule } from './layout-rule.ts';
+import { drawSeat } from './layout-seat.ts';
 import { stackDraw } from './layout-stack.ts';
 import { drawLines, drawText } from './layout-text.ts';
 import type { Draw, Drawn, FaceCtx, LayoutInput } from './layout-types.ts';
@@ -45,15 +53,15 @@ const DRAW: Record<SlotType, Draw> = {
   typed: drawTyped,
   credit: drawCredit,
   meta: drawMeta,
-  facts: later,
-  seat: later,
-  list: later,
-  grid: later,
-  chips: later,
+  facts: drawFacts,
+  seat: drawSeat,
+  list: drawList,
+  grid: drawGrid,
+  chips: drawChips,
   back: later,
-  rule: later,
-  perf: later,
-  fold: later,
+  rule: drawRule,
+  perf: drawPerf,
+  fold: drawFold,
   buddy: later,
   motif: later,
   gauge: later,

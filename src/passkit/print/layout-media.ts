@@ -50,7 +50,18 @@ export const drawFill: Draw = (ctx, p) => {
 };
 
 /** Slots that set text: art under them is protected. */
-const TEXT_SLOTS = new Set<SlotType>(['text', 'lines', 'stack', 'meta', 'credit', 'typed']);
+const TEXT_SLOTS = new Set<SlotType>([
+  'text',
+  'lines',
+  'stack',
+  'meta',
+  'credit',
+  'typed',
+  'facts',
+  'seat',
+  'list',
+  'chips',
+]);
 
 /**
  * The edge the protect fade runs to (02 Art): where the text over the art sits, along the art's short

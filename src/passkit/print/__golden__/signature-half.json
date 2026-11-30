@@ -22,6 +22,126 @@
         },
         {
           "type": "rect",
+          "x": 10,
+          "y": 40,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 22,
+          "y": 40,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 34,
+          "y": 40,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 46,
+          "y": 40,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 58,
+          "y": 40,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 10,
+          "y": 52,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 22,
+          "y": 52,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 34,
+          "y": 52,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 46,
+          "y": 52,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 58,
+          "y": 52,
+          "w": 12,
+          "h": 12,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
           "x": 157.057,
           "y": 95.081,
           "w": 41.91,

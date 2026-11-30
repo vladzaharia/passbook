@@ -12,6 +12,8 @@ import type { Face, PrintDesign, PrintPart } from './schema.ts';
 export interface LayoutContent {
   roles: Readonly<Record<string, string | readonly string[] | undefined>>;
   fields?: Readonly<Record<string, string | readonly string[] | undefined>>;
+  /** Cell states by role, one token per cell or chip, row-major (`layout-state.ts`). */
+  states?: Readonly<Record<string, readonly string[] | undefined>>;
   /** The org name: logo initials. */
   brand: string;
 }
