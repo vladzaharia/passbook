@@ -119,7 +119,7 @@ async function currentAccount(
   scope: WalletProviderScope,
   expectedId: string,
 ): Promise<AccountRow> {
-  const row = await findAccountWithCredentialKeyset(ctx.env.DB, scope);
+  const row = await findAccountWithCredentialKeyset(ctx.env.DB, scope, expectedId);
   if (!row || row.id !== expectedId) throw corrupt();
   return row;
 }
@@ -128,11 +128,13 @@ async function currentAccount(
 export async function getWalletProviderReadiness(
   ctx: ServiceContext,
   scope: WalletProviderScope,
+  /** An instance's own enrolment (org or brand); omitted, the scope's. */
+  accountId?: string,
 ): Promise<WalletProviderReadiness> {
   ctx = snapshotWalletCredentialContext(ctx);
   const parsed = WalletProviderScopeSchema.safeParse(scope);
   if (!parsed.success) throw new ValidationError();
-  const row = await findAccount(ctx.env.DB, parsed.data);
+  const row = await findAccount(ctx.env.DB, parsed.data, accountId);
   if (!row) return readiness(parsed.data, null);
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
   return readiness(parsed.data, await currentAccount(ctx, parsed.data, row.id));

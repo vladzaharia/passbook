@@ -10,6 +10,7 @@ import { savePlatformCredential } from './credential-service.ts';
 import { disableEnrolment, enableEnrolment, setEnrolmentSource } from './enrolment-service.ts';
 import { newEnrolmentKeyColumns } from './enrolment-source-key.ts';
 import { setWalletProvidersEnabledForTest, walletEnrolmentIssuesSql } from './provider-policy.ts';
+import { brandRouteSql, releaseBrandId } from './repo-brand-route.ts';
 import { commitEnrolmentStep, ENROLMENT_TABLES } from './repo-enrolments.ts';
 import { addCheck } from './repo-wallet-credentials-test-fixtures.ts';
 import { type Kit, kit } from './wallet-wa1b-test-fixtures.ts';
@@ -168,5 +169,39 @@ describe('brand enrolments', () => {
     expect(await followOrgEnrolment(job, late.org.id)).toBe(1);
     expect(await enabledAt(late.brandAccount)).not.toBeNull();
     expect(await followOrgEnrolment(job, late.org.id)).toBe(0);
+  });
+});
+
+const routes = async (accountId: string, passId: string) =>
+  (
+    await first<{ ok: number }>(
+      env.DB,
+      `SELECT ${brandRouteSql('i')} AS ok FROM (SELECT ? AS account_id, ? AS pass_id) i`,
+      [accountId, passId],
+    )
+  )?.ok;
+
+describe('routing by brand', () => {
+  it("a candidate binds the release brand's enrolment only while it issues, else the org's", async () => {
+    const s = await setup('route');
+    const scope = { orgId: s.org.id, mode: 'test' as const, provider: 'google' };
+    // Off: the brand's passes fall back to the org enrolment.
+    expect(await releaseBrandId(env.DB, scope, 'b-route')).toBeNull();
+    await enableEnrolment(k.ctx, s.m.auth, s.org.id, 'google', { expectedRevision: 1 });
+    expect(await releaseBrandId(env.DB, scope, 'b-route')).toBe('b-route');
+    expect(await releaseBrandId(env.DB, scope, null)).toBeNull();
+    expect(await releaseBrandId(env.DB, { ...scope, provider: 'samsung' }, 'b-route')).toBeNull();
+  });
+
+  it('a brand enrolment takes no pass of another brand; the org enrolment takes any', async () => {
+    const s = await setup('guard');
+    await enableEnrolment(k.ctx, s.m.auth, s.org.id, 'google', { expectedRevision: 1 });
+    const org = await first<{ id: string }>(
+      env.DB,
+      'SELECT id FROM wallet_provider_accounts WHERE org_id = ? AND brand_id IS NULL',
+      [s.org.id],
+    );
+    expect(await routes(s.brandAccount, 'no-such-pass')).toBe(0);
+    expect(await routes(org?.id ?? '', 'no-such-pass')).toBe(1);
   });
 });
