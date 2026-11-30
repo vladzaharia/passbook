@@ -8,7 +8,7 @@ import { getOrgRow } from '../orgs/repo.ts';
 import { RESERVED_HANDLES } from './handles.ts';
 import { requireManagedSlot } from './identity-gates.ts';
 import type { PlatformSlot } from './provision-platform.ts';
-import { managedIdentityOf } from './repo-provision.ts';
+import { managedIdentityOf, managedIdentityRetired } from './repo-provision.ts';
 import { cancelRunRow, getRun, pageRuns, type RunRow } from './repo-runs.ts';
 import {
   type StartedRun,
@@ -77,6 +77,12 @@ async function assertCanProvision(
     throw new ConflictError(
       'This organization already has a managed identity.',
       'IDENTITY_ALREADY_PROVISIONED',
+    );
+  // Retirement is final for the brand: it gets no replacement, the org makes a new brand.
+  if (await managedIdentityRetired(ctx.env.DB, orgId, brandId))
+    throw new ConflictError(
+      'This brand’s Apple ID was retired and cannot be replaced. Create a new brand.',
+      'BRAND_ID_RETIRED',
     );
   await requireManagedSlot(ctx, orgId, 'apple', brandId);
 }

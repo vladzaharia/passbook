@@ -1,5 +1,5 @@
 import type { GoogleIssuerRun } from '../../../shared/contracts/wallet-providers.ts';
-import type { SessionAuth } from '../../platform/auth.ts';
+import type { AuthContext, SessionAuth } from '../../platform/auth.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireManagedSlot } from '../identities/identity-gates.ts';
@@ -14,17 +14,20 @@ function sessionOf(auth: SessionAuth): SessionAuth {
 /** An org owner asks for a managed issuer: a live session, `integrations:manage`, and a free slot of the `identity.managed` limit. */
 export async function requestManagedIssuer(
   ctx: ServiceContext,
-  auth: SessionAuth,
+  auth: AuthContext,
   orgId: string,
 ): Promise<GoogleIssuerRun> {
-  if (sessionOf(auth).mode !== 'live')
+  if (auth.kind !== 'session' && auth.kind !== 'api_key') throw new ForbiddenError();
+  if (auth.mode !== 'live')
     throw new ForbiddenError(
       'The requested mode does not match the session.',
       'WALLET_MODE_MISMATCH',
     );
-  await tenantAuthorityOf(ctx, auth, orgId, 'integrations:manage');
+  await tenantAuthorityOf(ctx, auth, orgId, 'org:manage');
   await requireManagedSlot(ctx, orgId, 'google');
-  return (await startManagedIssuer(ctx, { orgId, createdBy: auth.userId })).run;
+  const by =
+    auth.kind === 'session' ? { createdBy: auth.userId } : { createdBy: null, keyId: auth.keyId };
+  return (await startManagedIssuer(ctx, { orgId, ...by })).run;
 }
 
 export async function managedIssuerStatus(

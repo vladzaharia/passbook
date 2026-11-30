@@ -57,6 +57,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'audit:read': 'audit:read',
   'logs:read': 'logs:read',
   'brand:manage': 'org:manage',
+  'identities:write': 'org:manage',
 };
 
 /** A write scope that has always served the read capability of its area too. */

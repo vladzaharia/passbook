@@ -153,18 +153,44 @@ export interface DueIdentity {
   org_id: string | null;
 }
 
-/** Auto identities past their rotation time with no open rotate run. */
+/** Any managed Apple row of this org and brand was ever retired. */
+export async function managedIdentityRetired(
+  db: D1Database,
+  orgId: string,
+  brandId: string | null,
+): Promise<boolean> {
+  return (
+    (await first(
+      db,
+      `SELECT 1 AS x FROM signing_identities
+       WHERE org_id = ? AND provenance = 'managed' AND retired_at IS NOT NULL
+         AND COALESCE(brand_id, '') = COALESCE(?, '') LIMIT 1`,
+      [orgId, brandId],
+    )) !== null
+  );
+}
+
+/** Days a retired identity may sit with no active pass and no device before renewal stops. */
+export const DORMANT_AFTER_MS = 90 * 86_400_000;
+
+/**
+ * Auto identities past their rotation time with no open rotate run. A retired identity keeps renewing while in
+ * use (an active pass or a device registration); retired for 90 days with neither it is dormant and skipped.
+ */
 export function dueRotations(db: D1Database, now: number, limit: number): Promise<DueIdentity[]> {
   return all<DueIdentity>(
     db,
     `SELECT s.id, s.org_id FROM signing_identities s
      WHERE s.rotation = 'auto' AND s.next_rotation_at IS NOT NULL AND s.next_rotation_at <= ?
        AND s.cert_pem IS NOT NULL
+       AND NOT (s.retired_at IS NOT NULL AND s.retired_at <= ?
+         AND NOT EXISTS (SELECT 1 FROM passes p WHERE p.identity_id = s.id AND p.status = 'active' AND p.deleted_at IS NULL)
+         AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.identity_id = s.id AND d.updated_at > ?))
        AND NOT EXISTS (SELECT 1 FROM identity_runs r
          WHERE r.target_type = 'identity' AND r.target_id = s.id AND r.kind = 'rotate'
            AND r.state IN ('queued', 'running', 'waiting'))
      ORDER BY s.next_rotation_at, s.id LIMIT ?`,
-    [now, limit],
+    [now, now - DORMANT_AFTER_MS, now - DORMANT_AFTER_MS, limit],
   );
 }
 

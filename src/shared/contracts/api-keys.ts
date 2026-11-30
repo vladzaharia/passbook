@@ -65,6 +65,7 @@ export const MINTABLE_SCOPES = [
   'connections:write',
   'webhooks:manage',
   'brand:manage',
+  'identities:write',
   'org:read',
   'org:write',
   'wallet:write',
@@ -86,6 +87,7 @@ export const CREDENTIAL_SCOPES = [
   'scanning:admin',
   'nfc:keys',
   'members:write',
+  'identities:write',
 ] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
 /** Review and release run in Test only (a Live key may only request review): a Live key never holds these, named or through a role. */
 export const TEST_ONLY_SCOPES = [

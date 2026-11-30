@@ -49,11 +49,16 @@ register(
     body: GoogleManagedIssuerRequestSchema,
     response: GoogleIssuerRunSchema,
     status: 202,
-    xFeature: 'identity.managed',
+    auth: {
+      scope: 'identities:write',
+      capability: 'org:manage',
+      feature: 'identity.managed',
+      stepUp: { maxAgeSec: STEP_UP_SECONDS },
+    },
   },
   async (c) =>
     c.json(
-      await requestManagedIssuer(serviceContext(c), sessionOf(c), c.req.valid('param').orgId),
+      await requestManagedIssuer(serviceContext(c), authOf(c), c.req.valid('param').orgId),
       202,
     ),
 );

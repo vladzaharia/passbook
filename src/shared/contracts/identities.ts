@@ -105,6 +105,8 @@ export const UploadIdentitySchema = z.object({
   pkcs12Password: z.string().max(200).optional(),
   nfcEnabled: z.boolean().optional(),
 });
+/** `confirm` is the brand's name, or the organization's for its own ID. */
+export const RetireIdentitySchema = z.strictObject({ confirm: z.string().min(1).max(200) });
 export const UpdateIdentitySchema = z.object({
   label: z.string().min(1).max(120).optional(),
   isDefault: z.boolean().optional(),

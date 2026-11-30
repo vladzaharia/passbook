@@ -24,6 +24,11 @@ export interface PeekedIdentity {
   teamIdentifier?: string;
 }
 
+/** The brand a new pass belongs to (null is the organization): an explicit ID of another brand is refused, the brand's own ID comes before the org default. */
+export interface BrandScope {
+  brandId: string | null;
+}
+
 export interface IdentityResolver {
   /**
    * Identity for a new pass: explicit id, else the org default, else the platform identity.
@@ -34,6 +39,7 @@ export interface IdentityResolver {
     orgId: string,
     identityId: string | null | undefined,
     now: number,
+    opts?: BrandScope,
   ): Promise<ResolvedIdentity>;
   byId(identityId: string): Promise<ResolvedIdentity>;
   /** `byId` for a row the caller already read in a batch. */
@@ -47,6 +53,7 @@ export interface IdentityResolver {
     orgId: string,
     identityId: string | null | undefined,
     now: number,
+    opts?: BrandScope,
   ): Promise<PeekedIdentity>;
   peekById?(identityId: string): Promise<PeekedIdentity>;
 }

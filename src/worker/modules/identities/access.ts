@@ -33,7 +33,8 @@ export async function requireOrgAccess(
     }
     return;
   }
-  if (auth.kind !== 'session') throw new UnauthenticatedError();
+  // A key reaches here only through a route that declared its scope; `tenantAuthorityOf` checks the scope against the capability.
+  if (auth.kind !== 'session' && auth.kind !== 'api_key') throw new UnauthenticatedError();
   if (!orgId) throw new ForbiddenError();
   await tenantAuthorityOf(ctx, auth, orgId, capability);
 }

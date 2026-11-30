@@ -21,8 +21,12 @@ export function assertPatchable(
     isDefault?: boolean | undefined;
     apnsBinding?: string | null | undefined;
     rotation?: string | undefined;
+    issuing?: boolean | undefined;
   },
 ): void {
+  // Retirement is final; the 0314 trigger says the same at the database.
+  if (patch.issuing === true && row.retired_at !== null)
+    throw new ConflictError('This signing identity is retired for good.', 'IDENTITY_RETIRED');
   if (patch.isDefault === true && row.purpose !== 'passes')
     throw protectedRow('Only a passes identity can be the default.');
   if (
