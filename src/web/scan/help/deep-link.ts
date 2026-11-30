@@ -25,7 +25,11 @@ export function useHelpDeepLink(open: (id: string) => void): void {
     if (!sw) return;
     const onMessage = (e: MessageEvent) => {
       const d = e.data as { type?: unknown; id?: unknown } | null;
-      if (d?.type === 'scan-help-open' && typeof d.id === 'string' && helpIdOfSearch(`help=${d.id}`))
+      if (
+        d?.type === 'scan-help-open' &&
+        typeof d.id === 'string' &&
+        helpIdOfSearch(`help=${d.id}`)
+      )
         handler.current(d.id);
     };
     sw.addEventListener('message', onMessage);
