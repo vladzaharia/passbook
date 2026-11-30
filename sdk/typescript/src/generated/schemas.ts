@@ -1131,6 +1131,49 @@ export type ConnectionsListResponse = {
   nextCursor: string | null;
 };
 
+export type ConnectionsOpsListResponse = {
+  items: Array<{
+    id: string;
+    connectionId: string;
+    passId: string | null;
+    objectType: string;
+    kind: "create" | "update" | "delete";
+    externalId: string | null;
+    state: "pending" | "done" | "dead";
+    attempts: number;
+    dueAt: number | null;
+    lastErrorCode: string | null;
+    createdAt: number;
+    updatedAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ConnectionsOpsRetryResponse = {
+  id: string;
+  connectionId: string;
+  passId: string | null;
+  objectType: string;
+  kind: "create" | "update" | "delete";
+  externalId: string | null;
+  state: "pending" | "done" | "dead";
+  attempts: number;
+  dueAt: number | null;
+  lastErrorCode: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type ConnectionsOutboundSetParams = {
+  enabled: boolean;
+};
+
+export type ConnectionsOutboundSetResponse = {
+  enabled: boolean;
+  pending: number;
+  dead: number;
+};
+
 export type ConnectionsPreviewParams = {
   arrivalId?: string;
 };
@@ -1424,6 +1467,9 @@ export type ConnectionsRetrieveResponse = {
     passesCreated: number | null;
     passesVoided: number | null;
     recordsFailed: number | null;
+    opsSent: number | null;
+    opsFailed: number | null;
+    opsDead: number | null;
     errorCode: string | null;
     errorDetail?: string | null;
     httpStatus: number | null;
@@ -1563,6 +1609,9 @@ export type ConnectionsRunsListResponse = {
     passesCreated: number | null;
     passesVoided: number | null;
     recordsFailed: number | null;
+    opsSent: number | null;
+    opsFailed: number | null;
+    opsDead: number | null;
     errorCode: string | null;
     errorDetail?: string | null;
     httpStatus: number | null;

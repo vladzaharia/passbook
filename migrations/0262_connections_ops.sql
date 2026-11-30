@@ -35,3 +35,7 @@ CREATE INDEX connection_ops_due ON connection_ops (state, next_at, event_seq);
 CREATE INDEX connection_ops_lane ON connection_ops (connection_id, object, pass_id, state, event_seq);
 -- Retention deletes finished ops (done, dead) by age.
 CREATE INDEX connection_ops_finished ON connection_ops (state, updated_at);
+
+ALTER TABLE connection_runs ADD COLUMN ops_sent INTEGER;
+ALTER TABLE connection_runs ADD COLUMN ops_failed INTEGER;
+ALTER TABLE connection_runs ADD COLUMN ops_dead INTEGER;

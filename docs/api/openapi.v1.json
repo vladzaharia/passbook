@@ -60009,6 +60009,226 @@
           "ok"
         ]
       },
+      "ConnectionsOpsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "passId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "create",
+                    "update",
+                    "delete"
+                  ]
+                },
+                "externalId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "done",
+                    "dead"
+                  ]
+                },
+                "attempts": {
+                  "type": "integer"
+                },
+                "dueAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "lastErrorCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "updatedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "connectionId",
+                "passId",
+                "objectType",
+                "kind",
+                "externalId",
+                "state",
+                "attempts",
+                "dueAt",
+                "lastErrorCode",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ConnectionsOpsRetryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "objectType": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ]
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "dead"
+            ]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "dueAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastErrorCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "connectionId",
+          "passId",
+          "objectType",
+          "kind",
+          "externalId",
+          "state",
+          "attempts",
+          "dueAt",
+          "lastErrorCode",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ConnectionsOutboundSetParams": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "ConnectionsOutboundSetResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "dead": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "pending",
+          "dead"
+        ]
+      },
       "ConnectionsProbeConfigParams": {
         "type": "object",
         "properties": {
@@ -61698,6 +61918,24 @@
                     "null"
                   ]
                 },
+                "opsSent": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opsFailed": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opsDead": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
                 "errorCode": {
                   "type": [
                     "string",
@@ -61734,6 +61972,9 @@
                 "passesCreated",
                 "passesVoided",
                 "recordsFailed",
+                "opsSent",
+                "opsFailed",
+                "opsDead",
                 "errorCode",
                 "httpStatus",
                 "durationMs"
@@ -62801,6 +63042,24 @@
                     "null"
                   ]
                 },
+                "opsSent": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opsFailed": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opsDead": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
                 "errorCode": {
                   "type": [
                     "string",
@@ -62837,6 +63096,9 @@
                 "passesCreated",
                 "passesVoided",
                 "recordsFailed",
+                "opsSent",
+                "opsFailed",
+                "opsDead",
                 "errorCode",
                 "httpStatus",
                 "durationMs"
@@ -144040,6 +144302,324 @@
         ]
       }
     },
+    "/api/v1/connections/{id}/ops": {
+      "get": {
+        "summary": "List the outbound operations of a connection",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "done",
+                "dead"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOpsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-f1c9a45578b0",
+                      "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "objectType": "invoice",
+                      "kind": "create",
+                      "externalId": "booking_8841",
+                      "state": "done",
+                      "attempts": 1,
+                      "dueAt": 1795570500000,
+                      "lastErrorCode": null,
+                      "createdAt": 1794362400000,
+                      "updatedAt": 1795399200000
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.getConnectionsByIdOps",
+        "x-sdk": {
+          "resource": "connections.ops",
+          "method": "list"
+        },
+        "description": "Lists the outbound operations of a connection by event order. Filter with status: pending, done or dead. An operation is dead after 9 attempts or a repeated record-level error. Needs connections:read.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/ops/{opId}/retry": {
+      "post": {
+        "summary": "Retry a dead outbound operation",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "opId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOpsRetryResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-511d83d35162",
+                  "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "objectType": "invoice",
+                  "kind": "create",
+                  "externalId": "booking_8841",
+                  "state": "done",
+                  "attempts": 1,
+                  "dueAt": 1795570500000,
+                  "lastErrorCode": null,
+                  "createdAt": 1794362400000,
+                  "updatedAt": 1795399200000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdOpsByOpIdRetry",
+        "x-sdk": {
+          "resource": "connections.ops",
+          "method": "retry"
+        },
+        "description": "Puts a dead operation back in its lane with a fresh attempt count. A replay changes nothing; a finished operation is refused with 409. Needs connections:write.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "CONNECTION_OP_DONE",
+          "CONNECTION_OP_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/outbound": {
+      "put": {
+        "summary": "Turn outbound sync on or off",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionsOutboundSetParams"
+              },
+              "example": {
+                "enabled": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOutboundSetResponse"
+                },
+                "example": {
+                  "enabled": true,
+                  "pending": 7,
+                  "dead": 13
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.putConnectionsByIdOutbound",
+        "x-sdk": {
+          "resource": "connections.outbound",
+          "method": "set"
+        },
+        "description": "Turns outbound sync on or off. Turning it on starts at the newest event; nothing earlier is sent. Returns the backlog: pending and dead operations. Needs connections:write.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/connections/probe": {
       "post": {
         "summary": "Probe an unsaved REST configuration",
@@ -144613,6 +145193,9 @@
                       "passesCreated": 1,
                       "passesVoided": 0,
                       "recordsFailed": 0,
+                      "opsSent": 16,
+                      "opsFailed": 21,
+                      "opsDead": 16,
                       "errorCode": null,
                       "errorDetail": null,
                       "httpStatus": 200,
@@ -145363,6 +145946,9 @@
                       "passesCreated": 1,
                       "passesVoided": 0,
                       "recordsFailed": 0,
+                      "opsSent": 16,
+                      "opsFailed": 21,
+                      "opsDead": 16,
                       "errorCode": null,
                       "errorDetail": null,
                       "httpStatus": 200,

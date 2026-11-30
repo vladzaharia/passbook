@@ -9,6 +9,14 @@ import { classify } from './runtime.ts';
 
 export type Outcome = 'done' | 'skip' | 'stuck';
 
+/** What one tick did for one connection; it settles onto the tick's run row. */
+export interface OpTally {
+  orgId: string;
+  sent: number;
+  failed: number;
+  dead: number;
+}
+
 /** Never retried: the payload or the setup is wrong, not the moment. */
 const PERMANENT: ReadonlySet<string> = new Set<ConnectorErrorCode | 'INTERNAL'>([
   'INVALID_PAYLOAD',
@@ -54,6 +62,7 @@ export async function failOp(
   now: number,
   /** The error came from `def.write`, not from setup (`prepare`, links). */
   fromWrite: boolean,
+  tally: OpTally,
 ): Promise<Outcome> {
   const db = ctx.env.DB;
   const failure = classify(error);
@@ -69,7 +78,10 @@ export async function failOp(
     op.last_error_code === failure.code;
   const stops = permanent && failure.code !== 'INVALID_PAYLOAD' && !repeat;
   const delay = permanent ? null : retryDelay(attempt, randomUnit(), failure.retryAfterMs);
-  const dead = !stops && (delay === null || attempt >= MAX_ATTEMPTS);
+  // The one dead-letter rule: a record-level repeat, an error that never retries, or the ninth attempt.
+  const dead = !stops && (repeat || delay === null || attempt >= MAX_ATTEMPTS);
+  if (dead) tally.dead++;
+  else tally.failed++;
   if (stops) {
     const released = await releaseOp(
       db,

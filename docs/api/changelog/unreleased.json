@@ -1071,6 +1071,30 @@
     "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
   },
   {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsDead: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsDead: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsFailed: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsFailed: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsSent: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsSent: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/connections/{id} 200.runs[].passesCreated: field added",
     "class": "additive",
     "operationId": "connections.getConnectionsById",
@@ -1117,6 +1141,38 @@
     "op": "GET /api/v1/connections/{id}/links",
     "change": "new operation",
     "note": "List the upstream objects linked to a connection's passes."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/ops new operation",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdOps",
+    "op": "GET /api/v1/connections/{id}/ops",
+    "change": "new operation",
+    "note": "List a connection's outbound operations, filter by status (pending, done, dead)."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsDead: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsDead: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsFailed: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsFailed: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsSent: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsSent: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/connections/{id}/runs 200.items[].passesCreated: field added",
@@ -8887,6 +8943,14 @@
     "note": "Link a pass to an upstream object of a connection."
   },
   {
+    "key": "POST /api/v1/connections/{id}/ops/{opId}/retry new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOpsByOpIdRetry",
+    "op": "POST /api/v1/connections/{id}/ops/{opId}/retry",
+    "change": "new operation",
+    "note": "Put a dead outbound operation back in its lane; a replay changes nothing. Operations die after 9 attempts."
+  },
+  {
     "key": "POST /api/v1/connections/{id}/preview new operation",
     "class": "additive",
     "operationId": "connections.postConnectionsByIdPreview",
@@ -14320,6 +14384,14 @@
     "op": "PUT /api/v1/brand/web-logo",
     "change": "200.personal: field added",
     "note": "Organizations carry personal: true for a personal org."
+  },
+  {
+    "key": "PUT /api/v1/connections/{id}/outbound new operation",
+    "class": "additive",
+    "operationId": "connections.putConnectionsByIdOutbound",
+    "op": "PUT /api/v1/connections/{id}/outbound",
+    "change": "new operation",
+    "note": "Turn outbound sync on or off for a connection."
   },
   {
     "key": "PUT /api/v1/identities/{id}/push-key 200.handle: field added",

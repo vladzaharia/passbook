@@ -230,6 +230,16 @@ __all__ = [
     "ConnectionsListResponseItemsItemMappingValueTransform",
     "ConnectionsListResponseItemsItemVoidWhenItem",
     "ConnectionsListResult",
+    "ConnectionsOpsListItem",
+    "ConnectionsOpsListResponse",
+    "ConnectionsOpsListResponseItemsItem",
+    "ConnectionsOpsListResult",
+    "ConnectionsOpsRetryResponse",
+    "ConnectionsOpsRetryResult",
+    "ConnectionsOutboundSetBody",
+    "ConnectionsOutboundSetParams",
+    "ConnectionsOutboundSetResponse",
+    "ConnectionsOutboundSetResult",
     "ConnectionsPreviewBody",
     "ConnectionsPreviewParams",
     "ConnectionsPreviewResult",
@@ -3730,6 +3740,60 @@ class ConnectionsListResponseItemsItemVoidWhenItem(_Model):
     op: _Literal["in", "present"] | str
     values: _List[str | float | bool] | None = None
 
+class ConnectionsOpsListItem(_Model):
+    id: str
+    connectionId: str
+    passId: str | None
+    objectType: str
+    kind: _Literal["create", "update", "delete"] | str
+    externalId: str | None
+    state: _Literal["pending", "done", "dead"] | str
+    attempts: int
+    dueAt: int | None
+    lastErrorCode: str | None
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsOpsListResponse(_Model):
+    items: _List[ConnectionsOpsListResponseItemsItem]
+    nextCursor: str | None
+
+class ConnectionsOpsListResponseItemsItem(_Model):
+    id: str
+    connectionId: str
+    passId: str | None
+    objectType: str
+    kind: _Literal["create", "update", "delete"] | str
+    externalId: str | None
+    state: _Literal["pending", "done", "dead"] | str
+    attempts: int
+    dueAt: int | None
+    lastErrorCode: str | None
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsOpsRetryResponse(_Model):
+    id: str
+    connectionId: str
+    passId: str | None
+    objectType: str
+    kind: _Literal["create", "update", "delete"] | str
+    externalId: str | None
+    state: _Literal["pending", "done", "dead"] | str
+    attempts: int
+    dueAt: int | None
+    lastErrorCode: str | None
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsOutboundSetParams(_Model):
+    enabled: bool
+
+class ConnectionsOutboundSetResponse(_Model):
+    enabled: bool
+    pending: int
+    dead: int
+
 class ConnectionsPreviewParams(_Model):
     arrivalId: str | None = None
 
@@ -3836,6 +3900,9 @@ class ConnectionsRetrieveResponseRunsItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None
@@ -3969,6 +4036,9 @@ class ConnectionsRunsListItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None
@@ -3989,6 +4059,9 @@ class ConnectionsRunsListResponseItemsItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None
@@ -17108,6 +17181,14 @@ ConnectionsLinksListResult = ConnectionsLinksListResponse
 ConnectionsLinksSearchResult = ConnectionsLinksSearchResponse
 
 ConnectionsListResult = ConnectionsListResponse
+
+ConnectionsOpsListResult = ConnectionsOpsListResponse
+
+ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
+
+ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
+
+ConnectionsOutboundSetResult = ConnectionsOutboundSetResponse
 
 ConnectionsPreviewBody = ConnectionsPreviewParams
 

@@ -988,6 +988,17 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections get /{id}/ops": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "connections get /{id}/runs": [
     "CONNECTION_NOT_FOUND",
     "FORBIDDEN",
@@ -1312,6 +1323,18 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections post /{id}/ops/{opId}/retry": [
+    "CONNECTION_NOT_FOUND",
+    "CONNECTION_OP_DONE",
+    "CONNECTION_OP_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "connections post /{id}/preview": [
     "CONNECTION_NOT_FOUND",
     "FILE_CELL_TOO_LONG",
@@ -1490,6 +1513,16 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "TEMPLATE_RELEASE_CHANGED",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connections put /{id}/outbound": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],

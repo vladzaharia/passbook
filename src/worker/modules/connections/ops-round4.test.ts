@@ -6,6 +6,7 @@ import { countQueries } from '../../jobs/query-counter.ts';
 import { all, run } from '../../platform/db.ts';
 import { runFeeds } from './feed.ts';
 import { OP_QUERY_RESERVE, runOps, WRITE_TIMEOUT_MS } from './ops.ts';
+import { OP_RUN_QUERIES } from './ops-run.ts';
 import {
   addEvent,
   advance,
@@ -204,6 +205,6 @@ describe('query reserve with credentials', () => {
     const codes: string[] = [];
     await runOps({ ...logging(codes), env: counter.env } as typeof kit.sctx);
     expect(upstream.writes).toHaveLength(1);
-    expect(counter.count() - 1).toBeLessThanOrEqual(OP_QUERY_RESERVE);
+    expect(counter.count() - 1 - OP_RUN_QUERIES).toBeLessThanOrEqual(OP_QUERY_RESERVE);
   });
 });

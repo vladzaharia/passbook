@@ -2965,6 +2965,18 @@
     "resource": "connections.links",
     "method": "delete"
   },
+  "connections.getConnectionsByIdOps": {
+    "resource": "connections.ops",
+    "method": "list"
+  },
+  "connections.postConnectionsByIdOpsByOpIdRetry": {
+    "resource": "connections.ops",
+    "method": "retry"
+  },
+  "connections.putConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "set"
+  },
   "connections.getLinks": {
     "resource": "connections.links",
     "method": "search"

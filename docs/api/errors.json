@@ -1290,6 +1290,24 @@
       ]
     },
     {
+      "code": "CONNECTION_OP_DONE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_OP_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "CONNECTION_ORG",
       "statuses": [
         422

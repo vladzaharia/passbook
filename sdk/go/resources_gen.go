@@ -1590,6 +1590,49 @@ func (r *ConnectionsLinksResource) Search(ctx context.Context, query *Connection
 	return newPager[ConnectionsLinksSearchItem](r.c, call{method: "GET", path: "/api/v1/links", query: queryValues(query)}, "cursor", opts)
 }
 
+type ConnectionsOpsResource struct {
+	c *core
+}
+
+func newConnectionsOpsResource(c *core) *ConnectionsOpsResource {
+	return &ConnectionsOpsResource{
+		c: c,
+	}
+}
+
+// List List the outbound operations of a connection `GET /api/v1/connections/{id}/ops`
+func (r *ConnectionsOpsResource) List(ctx context.Context, id string, query *ConnectionsOpsListQuery, opts ...RequestOption) *Pager[ConnectionsOpsListItem] {
+	return newPager[ConnectionsOpsListItem](r.c, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/ops", query: queryValues(query)}, "cursor", opts)
+}
+
+// Retry Retry a dead outbound operation `POST /api/v1/connections/{id}/ops/{opId}/retry`
+func (r *ConnectionsOpsResource) Retry(ctx context.Context, id string, opId string, opts ...RequestOption) (*ConnectionsOpsRetryResult, error) {
+	var out ConnectionsOpsRetryResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/ops/" + pathEscape(opId) + "/retry"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ConnectionsOutboundResource struct {
+	c *core
+}
+
+func newConnectionsOutboundResource(c *core) *ConnectionsOutboundResource {
+	return &ConnectionsOutboundResource{
+		c: c,
+	}
+}
+
+// Set Turn outbound sync on or off `PUT /api/v1/connections/{id}/outbound`
+func (r *ConnectionsOutboundResource) Set(ctx context.Context, id string, body *ConnectionsOutboundSetBody, opts ...RequestOption) (*ConnectionsOutboundSetResult, error) {
+	var out ConnectionsOutboundSetResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/connections/" + pathEscape(id) + "/outbound", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ConnectionsRunsResource struct {
 	c *core
 }
@@ -1677,6 +1720,8 @@ type ConnectionsResource struct {
 	Uploads         *ConnectionsUploadsResource
 	Files           *ConnectionsFilesResource
 	Links           *ConnectionsLinksResource
+	Ops             *ConnectionsOpsResource
+	Outbound        *ConnectionsOutboundResource
 	Runs            *ConnectionsRunsResource
 	Setup           *ConnectionsSetupResource
 	WebhookArrivals *ConnectionsWebhookArrivalsResource
@@ -1689,6 +1734,8 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 		Uploads:         newConnectionsUploadsResource(c),
 		Files:           newConnectionsFilesResource(c),
 		Links:           newConnectionsLinksResource(c),
+		Ops:             newConnectionsOpsResource(c),
+		Outbound:        newConnectionsOutboundResource(c),
 		Runs:            newConnectionsRunsResource(c),
 		Setup:           newConnectionsSetupResource(c),
 		WebhookArrivals: newConnectionsWebhookArrivalsResource(c),

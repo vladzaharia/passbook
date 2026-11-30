@@ -6,7 +6,15 @@ import type { SafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { abortable } from './files-port.ts';
 import { type Budget, MINUTE_MS, takeBudget, windowOf } from './ops-budget.ts';
-import { CONNECTION_HOLD_MS, failOp, logLost, type Outcome, settleLogged } from './ops-fail.ts';
+import {
+  CONNECTION_HOLD_MS,
+  failOp,
+  logLost,
+  type OpTally,
+  type Outcome,
+  settleLogged,
+} from './ops-fail.ts';
+import { OP_RUN_QUERIES, recordOpRuns, tallyOf } from './ops-run.ts';
 import { type ConnectionRow, getConnection } from './repo.ts';
 import { insertLink } from './repo-links.ts';
 import { linkForObject, type OpRow } from './repo-ops.ts';
@@ -31,6 +39,7 @@ interface Tick {
   budget: Budget;
   conns: Map<string, ConnectionRow | null>;
   prepared: Map<string, Prepared>;
+  tally: Map<string, OpTally>;
 }
 
 /** The write went through: the link follows it. Never throws; a failure is logged and the op still settles. */
@@ -110,7 +119,6 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   try {
     over = await takeBudget(db, budget, conn, def, now);
   } catch {
-    // The budget could not be read: nothing was sent, so the claim goes back without an attempt spent.
     ctx.log.error('connection.op_budget_failed', {
       code: 'CONNECTION_OP_BUDGET_FAILED',
       connectionId: op.connection_id,
@@ -136,6 +144,7 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
     await deferConnection(db, op.org_id, conn.id, nextAt, now);
     return 'stuck';
   }
+  const tally = tallyOf(tick.tally, conn.id, conn.orgId);
   const signal = AbortSignal.timeout(WRITE_TIMEOUT_MS);
   let result: WriteResult;
   let own = false;
@@ -179,7 +188,7 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   } catch (error) {
     // Cut off at the claim deadline: a timeout whatever the connector or safe-fetch made of it.
     const cause = signal.aborted ? new ConnectorError('TIMEOUT') : error;
-    return failOp(ctx, op, conn, def, budget, attempt, cause, now, writing);
+    return failOp(ctx, op, conn, def, budget, attempt, cause, now, writing, tally);
   }
   // Past this point the vendor has the write: nothing below may send it again.
   const linked = await recordLink(ctx, op, result, own, now);
@@ -198,6 +207,7 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
       await markUnsettled(ctx, op, attempt, now);
     }
   }
+  tally.sent++;
   return 'done';
 }
 
@@ -261,7 +271,7 @@ const LANES_PER_CONNECTION = 20;
  * invocation, so ops get 250 and the feed step 100; the rest is left to the other hooks.
  */
 export const OPS_QUERY_SHARE = 250;
-/** One dispatch, measured worst case 13: a first dispatch that reads three credentials, then a settle that fails twice, with the mark. The tests hold it. */
+/** One dispatch, measured worst case 13: three credential reads, a settle that fails twice, the mark. Held by tests; each connection adds OP_RUN_QUERIES. */
 export const OP_QUERY_RESERVE = 13;
 
 /**
@@ -271,21 +281,34 @@ export const OP_QUERY_RESERVE = 13;
 export async function runOps(ctx: ServiceContext): Promise<void> {
   const counter = countQueries(ctx.env);
   const tickCtx: ServiceContext = { ...ctx, env: counter.env };
-  const tick: Tick = { budget: new Map(), conns: new Map(), prepared: new Map() };
-  const stuck = new Set<string>();
-  const share = (): boolean => {
-    if (counter.count() + OP_QUERY_RESERVE <= OPS_QUERY_SHARE) return true;
+  const tick: Tick = { budget: new Map(), conns: new Map(), prepared: new Map(), tally: new Map() };
+  const share = (connectionId?: string): boolean => {
+    const runs = tick.tally.size + (connectionId && !tick.tally.has(connectionId) ? 1 : 0);
+    if (counter.count() + OP_QUERY_RESERVE + runs * OP_RUN_QUERIES <= OPS_QUERY_SHARE) return true;
     ctx.log.info('connection.ops_query_share', { queries: counter.count() });
     return false;
   };
-  // The head read counts too: it must fit before it runs, so the share holds for the whole tick.
   if (!share()) return;
+  try {
+    await tickRounds(ctx, tickCtx, tick, share);
+  } finally {
+    await recordOpRuns(ctx, tick.tally);
+  }
+}
+
+async function tickRounds(
+  ctx: ServiceContext,
+  tickCtx: ServiceContext,
+  tick: Tick,
+  share: (connectionId?: string) => boolean,
+) {
+  const stuck = new Set<string>();
   let heads = await laneHeads(tickCtx.env.DB, ctx.clock.now(), OPS_PER_ROUND, LANES_PER_CONNECTION);
   for (let round = 0; round < ROUNDS && heads.length > 0; round++) {
     const following: OpRow[] = [];
     for (const op of heads) {
       if (stuck.has(op.connection_id)) continue;
-      if (!share()) return;
+      if (!share(op.connection_id)) return;
       try {
         const outcome = await dispatch(tickCtx, op, tick);
         if (outcome === 'stuck') stuck.add(op.connection_id);

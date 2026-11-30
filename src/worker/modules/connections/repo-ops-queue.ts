@@ -1,5 +1,5 @@
 import { deleteInBatches } from '../../platform/batched.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import type { OpRow, OpState } from './repo-ops.ts';
 
 /**
@@ -156,3 +156,69 @@ export const deleteOldOps = (db: D1Database, before: number): Promise<number> =>
          AND p.state = 'pending'))`,
     [before],
   );
+
+export type OpListRow = OpRow & { created_at: number; updated_at: number };
+
+/** Ops of one connection by event order; `after` is the `event_seq:id` of the last row seen. Never crosses the org. */
+export function listOps(
+  db: D1Database,
+  orgId: string,
+  connectionId: string,
+  filter: { state?: OpState | undefined; after?: { seq: number; id: string } | undefined },
+  limit: number,
+): Promise<OpListRow[]> {
+  const where = ['org_id = ?', 'connection_id = ?'];
+  const params: SqlValue[] = [orgId, connectionId];
+  if (filter.state) {
+    where.push('state = ?');
+    params.push(filter.state);
+  }
+  if (filter.after) {
+    where.push('(event_seq, id) > (?, ?)');
+    params.push(filter.after.seq, filter.after.id);
+  }
+  return all<OpListRow>(
+    db,
+    `SELECT * FROM connection_ops WHERE ${where.join(' AND ')} ORDER BY event_seq, id LIMIT ?`,
+    [...params, limit],
+  );
+}
+
+export const getOp = (db: D1Database, orgId: string, connectionId: string, opId: string) =>
+  first<OpListRow>(
+    db,
+    'SELECT * FROM connection_ops WHERE id = ? AND org_id = ? AND connection_id = ?',
+    [opId, orgId, connectionId],
+  );
+
+/**
+ * A dead op re-enters its lane as pending with a fresh attempt count, due now. The state guard makes
+ * a replay change nothing, so the lane holds the op once; false when it was not dead.
+ */
+export async function reviveOp(
+  db: D1Database,
+  orgId: string,
+  connectionId: string,
+  opId: string,
+  now: number,
+): Promise<boolean> {
+  const { changes } = await run(
+    db,
+    `UPDATE connection_ops SET state = 'pending', attempts = 0, next_at = ?, updated_at = ?
+     WHERE id = ? AND org_id = ? AND connection_id = ? AND state = 'dead'`,
+    [now, now, opId, orgId, connectionId],
+  );
+  return changes === 1;
+}
+
+/** Pending and dead ops of a connection, for the outbound totals. */
+export async function opTotals(db: D1Database, orgId: string, connectionId: string) {
+  const rows = await all<{ state: OpState; n: number }>(
+    db,
+    `SELECT state, COUNT(*) AS n FROM connection_ops
+     WHERE org_id = ? AND connection_id = ? AND state IN ('pending', 'dead') GROUP BY state`,
+    [orgId, connectionId],
+  );
+  const n = (s: OpState) => rows.find((r) => r.state === s)?.n ?? 0;
+  return { pending: n('pending'), dead: n('dead') };
+}
