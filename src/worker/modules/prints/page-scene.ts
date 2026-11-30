@@ -4,24 +4,17 @@
  * a scene the engine cannot complete, returns nothing after a logged `PRINT_SPEC_FALLBACK`, and
  * the caller draws the existing page.
  */
-import { composeSheet } from '../../../passkit/print/compose.ts';
-import { layoutScene } from '../../../passkit/print/layout.ts';
 import type { Scene } from '../../../passkit/print/scene.ts';
-import { sheetApplies } from '../../../passkit/template/paper.ts';
-import { sheetLayout } from '../../../passkit/template/paper-geometry.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import type { PrintPageModel } from './page.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
-import { SPEC_FALLBACK, type SpecSheet, specDesignOf } from './pdf-spec.ts';
-import { brandColours } from './pdf-spec-brand.ts';
-import { specInput } from './pdf-spec-input.ts';
-import { incompleteScene, unsupportedKey } from './pdf-spec-refuse.ts';
-import { doorSecrets } from './pdf-spec-secrets.ts';
+import { type SpecSheet, specDesignOf } from './pdf-spec.ts';
+import { specScene } from './pdf-spec-scene.ts';
+import { logSpecFallback, specSheetFor } from './pdf-spec-sheet.ts';
 
 /** The sheet without its image bytes: the page loads images by URL, so only their presence counts. */
-export type PageSheet = Omit<SpecSheet, 'images' | 'secrets' | 'brand'> & {
+export type PageSheet = Omit<SpecSheet, 'images' | 'secrets' | 'brand' | 'orgSite'> & {
   files: { logo?: string; art?: string; photo?: boolean; print?: Record<string, string> };
 };
 
@@ -32,61 +25,22 @@ export async function pageScene(
   pass: Pass,
   sheet: PageSheet,
 ): Promise<Scene<SceneDrawing> | undefined> {
-  const { design: paper, files, ...rest } = sheet;
-  const spec = specDesignOf(paper);
+  const { files, ...base } = sheet;
+  const spec = specDesignOf(base.design);
   if (!spec) return undefined;
   const refuse = (reason: string, error?: unknown) => {
-    ctx.log.warn('prints.page_spec_fallback', {
-      code: SPEC_FALLBACK,
-      reason,
-      design: spec.id,
-      passId: pass.id,
-      orgId: pass.orgId,
-      ...(error instanceof Error ? { errorClass: error.name } : {}),
-    });
+    logSpecFallback(ctx, 'prints.page_spec_fallback', pass, spec, reason, error);
     return undefined;
   };
-  const unsupported = unsupportedKey(paper, spec);
-  if (unsupported) return refuse(unsupported);
   try {
-    const brand = await brandColours(ctx, pass.orgId, paper, sheet.content.colors);
-    const full: SpecSheet = {
-      ...rest,
-      design: paper,
-      secrets: await doorSecrets(ctx, pass),
-      ...(brand ? { brand } : {}),
-      images: {
-        ...(files.logo ? { logo: present } : {}),
-        ...(files.art ? { art: present } : {}),
-        ...(files.photo ? { photo: present } : {}),
-        print: Object.fromEntries(Object.keys(files.print ?? {}).map((s) => [s, present])),
-      },
-    };
-    const base = specInput(pass, full, spec, await readOrgTimeZone(ctx.env.DB, pass.orgId));
-    const home = paper.sheet && sheetApplies(paper.size) ? paper.sheet : undefined;
-    const input = home
-      ? {
-          ...base,
-          faces:
-            sheetLayout(paper.size, home).faces.length > 1 ? ('both' as const) : ('front' as const),
-        }
-      : base;
-    const laid = layoutScene(input);
-    const incomplete = incompleteScene(laid, spec, paper);
-    if (incomplete) return refuse(incomplete);
-    if (!home) return laid;
-    return {
-      ...laid,
-      pages: [
-        composeSheet({
-          size: paper.size,
-          sheet: home,
-          faces: laid.pages,
-          carrier: { brand: sheet.content.brand },
-          credentials: input.credentials,
-        }),
-      ],
-    };
+    const { sheet: full, zone } = await specSheetFor(ctx, pass, base, {
+      ...(files.logo ? { logo: present } : {}),
+      ...(files.art ? { art: present } : {}),
+      ...(files.photo ? { photo: present } : {}),
+      print: Object.fromEntries(Object.keys(files.print ?? {}).map((s) => [s, present])),
+    });
+    const made = specScene(pass, full, spec, zone);
+    return 'refused' in made ? refuse(made.refused) : made.scene;
   } catch (error) {
     return refuse('engine', error);
   }
@@ -106,6 +60,6 @@ export function printPageScene(
     mode: model.mode,
     mark: model.mark,
     issued: { generation: model.generation, at: new Date(model.printedAt).toISOString() },
-    files: model.files,
+    files: { ...model.files, photo: Boolean(model.photo) },
   });
 }

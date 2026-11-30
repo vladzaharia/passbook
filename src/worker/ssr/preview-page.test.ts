@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { paperContent } from '../../passkit/template/paper-content.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
+import { PAPER_COPY } from '../../shared/copy/print.ts';
 import { normalize } from '../../shared/pass-view/index.ts';
 import { pageScene } from '../modules/prints/page-scene.ts';
 import {
@@ -20,6 +21,10 @@ vi.mock('../../generated/print-designs.ts', async (original) => {
 });
 vi.mock('../modules/scan/repo-org-clock.ts', () => ({
   readOrgTimeZone: async () => 'Pacific/Auckland',
+}));
+vi.mock('../modules/prints/pdf-spec-brand.ts', () => ({
+  brandColours: async () => undefined,
+  orgSiteOf: async () => 'https://harbour.test',
 }));
 vi.mock('../modules/prints/pdf-spec-secrets.ts', () => ({
   doorSecrets: async () => ({ barcodeMessages: ['MSG-12345678'] }),
@@ -76,7 +81,20 @@ describe('preview page paper pane', () => {
     expect(scene).toBeDefined();
     expect(html).toContain('data-scene');
     expect(html).toContain('PSAM, PLEA, BCDE, FGHI, JKLM, NOPQ, RST');
-    expect(html).toMatch(/TEST/);
+    expect(html.slice(html.indexOf('data-scene'))).toContain(PAPER_COPY.testMark);
+  });
+
+  it('has no Test watermark in a Live scene', async () => {
+    const { html } = await page('Night', paper(), 'live');
+    expect(html.slice(html.indexOf('data-scene'))).not.toContain(PAPER_COPY.testMark);
+  });
+
+  it('puts the print fonts in the nonced style', async () => {
+    const { html } = await page('Night');
+    const styles = [...html.matchAll(/<style([^>]*)>([\s\S]*?)<\/style>/g)];
+    const fonts = styles.filter((m) => m[2]?.includes('PB Print'));
+    expect(fonts).toHaveLength(1);
+    expect(fonts[0]?.[1]).toBe(' nonce="n0"');
   });
 
   it('keeps a guarded value off the pane', async () => {

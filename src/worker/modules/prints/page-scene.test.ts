@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { paperContent } from '../../../passkit/template/paper-content.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
+import { PAPER_COPY } from '../../../shared/copy/print.ts';
 import { renderPrintPage } from '../../ssr/print-page.tsx';
 import type { PrintPageModel } from './page.ts';
 import { pageScene, printPageScene } from './page-scene.ts';
@@ -13,6 +14,10 @@ vi.mock('../../../generated/print-designs.ts', async (original) => {
   return { ...real, PRINT_DESIGNS: [drawable(SIGNATURE)] };
 });
 vi.mock('../scan/repo-org-clock.ts', () => ({ readOrgTimeZone: async () => 'Pacific/Auckland' }));
+vi.mock('./pdf-spec-brand.ts', () => ({
+  brandColours: async () => undefined,
+  orgSiteOf: async () => 'https://harbour.test',
+}));
 vi.mock('./pdf-spec-secrets.ts', () => ({
   doorSecrets: async () => ({ barcodeMessages: ['MSG-12345678'] }),
 }));
@@ -89,6 +94,26 @@ describe('print page through the engine', () => {
     expect(withMode).toContain('href="/x/pdf?mode=test&amp;face=front"');
   });
 
+  it("puts the print fonts in the page's nonced style, never an unnonced one", async () => {
+    const out = await html(ready('Night'), { nonce: 'n0' });
+    const styles = [...out.matchAll(/<style([^>]*)>([\s\S]*?)<\/style>/g)];
+    const withFonts = styles.filter(
+      (m) => m[2]?.includes('@font-face') && m[2].includes('PB Print'),
+    );
+    expect(withFonts).toHaveLength(1);
+    expect(withFonts[0]?.[1]).toBe(' nonce="n0"');
+    expect(styles.every((m) => m[1]?.includes('nonce="n0"'))).toBe(true);
+  });
+
+  it('points print art at its own route, not the public asset route', async () => {
+    const model = ready('Night', { files: { print: { 'print-front': 'print-front.png' } } });
+    const out = await html(model, {
+      assetBase: '/p/t/assets/',
+      artBase: '/p/t/print/art/',
+    });
+    expect(out).not.toContain('/p/t/assets/print-front.png');
+  });
+
   it('prints paper after the fonts are ready', async () => {
     const design = paper({ size: 'a4', design: 'nope' });
     const out = await html(ready('Night', { design, content: realContent(design) }));
@@ -99,8 +124,9 @@ describe('print page through the engine', () => {
   it('marks a Test pass in the scene', async () => {
     const live = await html(ready('Night'));
     const test = await html(ready('Night', { mode: 'test' }));
-    expect(test).not.toBe(live);
-    expect(test).toMatch(/TEST/);
+    const inScene = (out: string) => out.slice(out.indexOf('data-scene'));
+    expect(inScene(test)).toContain(PAPER_COPY.testMark);
+    expect(inScene(live)).not.toContain(PAPER_COPY.testMark);
   });
 
   it('falls back to the existing page, with a logged code, when the design is not in the registry', async () => {
@@ -120,6 +146,7 @@ describe('print page through the engine', () => {
       design: paper({ punch: true, design: NAME }),
       content: content('x'),
       code: CODE,
+      mode: 'live',
       mark: 'none',
       files: {},
     });

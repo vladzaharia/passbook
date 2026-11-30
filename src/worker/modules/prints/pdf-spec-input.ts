@@ -11,10 +11,8 @@ import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { drawPaperCode, type SlotCodeDrawing } from '../../../web/paper/drawing.ts';
-import type { Pass } from '../passes/repo-map.ts';
 import type { ImageSource } from './pdf-images-types.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
-import type { DoorSecrets } from './pdf-spec-secrets.ts';
 
 /** The symbol alone: the engine places the quiet zone itself. */
 function symbolOnly(d: SlotCodeDrawing): {
@@ -87,6 +85,21 @@ const MOTIFS: ReadonlyMap<string, PrintMotif> = new Map(
   PRINT_MOTIFS.flatMap((m) => [m.id, ...m.aliases].map((n) => [n, m as PrintMotif] as const)),
 );
 
+/** The pass fields the credential guard needs: the playground has no pass, only samples. */
+export interface SpecPass {
+  scanCode: string | null;
+  serial: string;
+  authToken: string;
+  downloadToken: string;
+  webServiceUrl: string;
+}
+
+/** What the door reads beyond the scan code: barcode messages and a non-public lookup (01 4.2). */
+export interface DoorSecrets {
+  barcodeMessages: string[];
+  lookup?: string;
+}
+
 export interface SpecSheet {
   design: PaperDesign;
   content: PaperContent;
@@ -122,7 +135,7 @@ export function imageRefs(sheet: SpecSheet): Map<string, ImageSource> {
 
 /** What the engine lays out for one print. Throws when the code cannot be drawn. */
 export function specInput(
-  pass: Pass,
+  pass: SpecPass,
   sheet: SpecSheet,
   spec: PrintDesign,
   zone: string,

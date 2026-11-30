@@ -1,3 +1,4 @@
+import { PrintPdfQuerySchema } from '../../../shared/contracts/prints.ts';
 import { sameOriginOnly } from '../../platform/csrf.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import { createRouter } from '../../platform/openapi.ts';
@@ -12,6 +13,7 @@ import { printPageModel } from './page.ts';
 import { printPageScene } from './page-scene.ts';
 import { assertHolderMayPrint } from './paper.ts';
 import { PDF_HEADERS, ticketPdf } from './pdf-service.ts';
+import { openPrintArt, PRINT_ART_HEADERS } from './print-art.ts';
 import { linkWriter } from './repo-write.ts';
 import { HOLDER_PRINTS_PER_HOUR, mintPrint, refreshActivePrint, voidPrint } from './service.ts';
 
@@ -56,6 +58,7 @@ holderPrintRoutes.get('/:token/print', async (c) => {
       backHref: `/p/${token}`,
       pdfHref: `/p/${token}/print/pdf`,
       assetBase: `/p/${token}/assets/`,
+      artBase: `/p/${token}/print/art/`,
       nonce: c.var.nonce,
       brand,
       ...(theme ? { theme } : {}),
@@ -99,7 +102,19 @@ holderPrintRoutes.post('/:token/print/void', async (c) => {
 holderPrintRoutes.get('/:token/print/pdf', async (c) => {
   const ctx = svc(c);
   const pass = await passForToken(ctx, c.req.param('token') ?? '');
-  return new Response(await ticketPdf(ctx, pass, 'holder', linkWriter(pass)), {
-    headers: PDF_HEADERS,
+  const { face, turn } = PrintPdfQuerySchema.parse(c.req.query());
+  const pdf = await ticketPdf(ctx, pass, 'holder', linkWriter(pass), {
+    face,
+    turn: turn === '180' ? 180 : 0,
   });
+  return new Response(pdf, { headers: PDF_HEADERS });
+});
+
+/** A `print-*` file of the pass's template, under the same link as the page; never a public image. */
+holderPrintRoutes.get('/:token/print/art/:name', async (c) => {
+  const ctx = svc(c);
+  const pass = await passForToken(ctx, c.req.param('token') ?? '');
+  await assertHolderMayPrint(ctx, pass);
+  const asset = await openPrintArt(ctx, pass, c.req.param('name') ?? '');
+  return new Response(asset.body, { headers: { ...PRINT_ART_HEADERS, etag: asset.etag } });
 });

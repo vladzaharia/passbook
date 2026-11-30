@@ -1,5 +1,11 @@
 import { useId } from 'react';
-import type { Scene, SceneGradient, SceneItem, SceneStroke } from '../../passkit/print/scene.ts';
+import {
+  isBarDrawing,
+  type Scene,
+  type SceneGradient,
+  type SceneItem,
+  type SceneStroke,
+} from '../../passkit/print/scene.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { PRINT_FONT_CSS } from './scene-fonts.ts';
 import { SceneSvgImage } from './scene-svg-image.tsx';
@@ -92,7 +98,7 @@ function Item({ item, ctx }: { item: SceneItem; ctx: Ctx }) {
           width={item.w}
           height={item.h}
           viewBox={d.viewBox}
-          preserveAspectRatio={d.paths.some((p) => p.strokeWidth) ? 'none' : 'xMidYMid meet'}
+          preserveAspectRatio={isBarDrawing(d) ? 'none' : 'xMidYMid meet'}
           shapeRendering="crispEdges"
           aria-hidden="true"
           data-code-role={item.role}

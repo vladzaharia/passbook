@@ -1,4 +1,5 @@
 import type { Scene } from '../../passkit/print/scene.ts';
+import { printArtSlot } from '../../passkit/template/paper-assets.ts';
 import { PRINT_COPY, spellPrintCode } from '../../shared/copy/print.ts';
 import { SceneSvg } from '../../web/paper/scene-svg.tsx';
 import type { SceneDrawing } from '../modules/prints/pdf-scene-code.ts';
@@ -15,6 +16,7 @@ export interface SceneFiles {
 export function sceneImages(
   files: SceneFiles,
   url: (name: string) => string | undefined,
+  artUrl: (name: string) => string | undefined = url,
 ): Record<string, string> {
   const out: Record<string, string> = {};
   const put = (ref: string, u: string | undefined) => {
@@ -23,7 +25,9 @@ export function sceneImages(
   if (files.logo) put('logo', url(files.logo));
   if (files.art) put('art', url(files.art));
   if (files.photo) out.photo = files.photo;
-  for (const [slot, name] of Object.entries(files.print ?? {})) put(`art:${slot}`, url(name));
+  // Print art is never a public image: its own route, under the page's capability.
+  for (const [slot, name] of Object.entries(files.print ?? {}))
+    put(`art:${slot}`, printArtSlot(name) ? artUrl(name) : url(name));
   return out;
 }
 
@@ -46,7 +50,7 @@ export function SceneSheet({
     <div className="pp-scene-sheet" data-scene>
       {scene.pages.map((p, i) => (
         <div className="pp-face" key={p.face}>
-          <SceneSvg scene={scene} page={i} images={images} embedFonts={i === 0} label={label} />
+          <SceneSvg scene={scene} page={i} images={images} label={label} />
         </div>
       ))}
       {code ? (

@@ -106,7 +106,8 @@ export async function previewFor(
     ctx.log.warn('preview.wallets_failed', { orgId: pass.orgId, code: 'PREVIEW_WALLETS' });
   }
   const file = (name: string | undefined) =>
-    name ? (assets[name] ?? `${assetBase}${name}`) : undefined;
+    name ? (assets[name] ?? `${assetBase}${encodeURIComponent(name)}`) : undefined;
+  const artBase = `/preview/${link}/art/`;
   const scene = ticket
     ? await pageScene(ctx, pass, {
         design: ticket.design,
@@ -114,7 +115,7 @@ export async function previewFor(
         code: PREVIEW_SAMPLE_CODE,
         mode: 'test',
         mark,
-        files: ticket.files,
+        files: { ...ticket.files, photo: false },
       })
     : undefined;
   return {
@@ -132,7 +133,11 @@ export async function previewFor(
             ...(scene
               ? {
                   scene,
-                  images: sceneImages({ ...ticket.files, photo: undefined }, (name) => file(name)),
+                  images: sceneImages(
+                    { ...ticket.files, photo: undefined },
+                    (name) => file(name),
+                    (name) => `${artBase}${encodeURIComponent(name)}`,
+                  ),
                 }
               : {}),
           }

@@ -13,6 +13,7 @@ import type { PassView } from '../../shared/pass-view/index.ts';
 import type { WalletTargetOut } from '../../web/channel-previews/wallet-kit.ts';
 import { PAPER_CSS } from '../../web/paper/css.ts';
 import type { PaperDrawing } from '../../web/paper/drawing.ts';
+import { PRINT_FONT_CSS } from '../../web/paper/scene-fonts.ts';
 import { PaperTicket } from '../../web/paper/ticket.tsx';
 import { PassCardStage } from '../../web/pass-card/index.tsx';
 import cardBase from '../../web/pass-card/pass-card-base.css?raw';
@@ -223,7 +224,7 @@ const HEAD =
 export function renderPreviewPage(props: PreviewPageProps): string {
   const bar = `<header class="pv-bar"><div>${wordmarkHtml()}<span class="pv-tag">${escapeHtml(PREVIEW_PAGE_COPY.tag)}</span></div></header>`;
   const tilt = '<script src="/pass-tilt.js" defer></script>';
-  return `${documentStart(props.theme)}${HEAD}<title>${escapeHtml(PREVIEW_PAGE_COPY.title)}</title>${tilt}<style nonce="${props.nonce}">${PAGE_CSS}</style></head><body>${bar}${renderToStaticMarkup(<PreviewBody {...props} />)}</body></html>`;
+  return `${documentStart(props.theme)}${HEAD}<title>${escapeHtml(PREVIEW_PAGE_COPY.title)}</title>${tilt}<style nonce="${props.nonce}">${PAGE_CSS}${props.paper?.scene ? `\n${PRINT_FONT_CSS}` : ''}</style></head><body>${bar}${renderToStaticMarkup(<PreviewBody {...props} />)}</body></html>`;
 }
 
 /** An expired or unknown link: the hosted card, with one way on. It never says which it was beyond the date rule. */
