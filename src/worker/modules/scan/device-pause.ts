@@ -65,7 +65,7 @@ export async function setDevicePaused(
       targetKiosk ? 'Only a manager can pause a kiosk.' : 'Only a kiosk can be paused from here.',
     );
   const action = paused ? 'kiosk_pause' : 'kiosk_resume';
-  await requireDecisionPin(ctx, actor, action, pin);
+  const decided = await requireDecisionPin(ctx, actor, action, pin);
   const current = await pausedAtOf(ctx.env.DB, actor.orgId, actor.mode, target.id);
   const now = ctx.clock.now();
   if ((current !== null) === paused) return { scannerId: target.id, paused, at: current ?? now };
@@ -121,6 +121,7 @@ export async function setDevicePaused(
         actorStaffId: who.staffId,
         targetScannerId: target.id,
         status,
+        ...decided,
       },
     }),
   );

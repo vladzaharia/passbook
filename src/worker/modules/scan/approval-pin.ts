@@ -3,7 +3,10 @@ import {
   ScanApprovalPinModeSchema,
   type ScanReachFreshAction,
 } from '../../../shared/contracts/scan-help.ts';
+import { isRecentSignIn } from '../../../shared/sign-in.ts';
+import { StepUpRequiredError } from '../../platform/errors-denial.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import type { ScanActor } from './guard.ts';
 import { helpError } from './help-raise-errors.ts';
 import { requireFreshReach } from './reach-fresh.ts';
@@ -17,6 +20,8 @@ export const APPROVAL_PIN_SETTING = 'scan.approvalPin';
 export interface PinDecision {
   pinMode: ScanApprovalPinMode;
   pinEntered: boolean;
+  /** An admin joined to the device decided on a fresh step-up. */
+  stepUp?: true;
 }
 
 /**
@@ -39,7 +44,7 @@ export async function approvalPinMode(db: D1Database, orgId: string): Promise<Sc
  * actions. `always` needs the person's own PIN (401 `APPROVAL_PIN_REQUIRED`, a wrong one is
  * `PIN_INVALID`); `shared` keeps the 2-minute freshness on Shared devices; `never` asks nothing more
  * than the binding. A PIN that is sent is always checked, and under `shared` it counts as fresh. An
- * admin joined to the device has no PIN: the platform session's step-up stands in.
+ * admin joined to the device has no PIN: the platform session's step-up (`STEP_UP_SECONDS`) stands in under every mode.
  */
 export async function requireDecisionPin(
   ctx: ServiceContext,
@@ -48,7 +53,11 @@ export async function requireDecisionPin(
   pin: string | undefined,
 ): Promise<PinDecision> {
   const pinMode = await approvalPinMode(ctx.env.DB, actor.orgId);
-  if (actor.principal === 'admin') return { pinMode, pinEntered: false };
+  if (actor.principal === 'admin') {
+    if (!isRecentSignIn(actor.authTime, ctx.clock.now(), STEP_UP_SECONDS))
+      throw new StepUpRequiredError('/auth/oidc/start?prompt=login&max_age=0');
+    return { pinMode, pinEntered: false, stepUp: true };
+  }
   const device = actor.scanner;
   if (pin === undefined) {
     if (pinMode === 'always') {
@@ -69,7 +78,7 @@ export async function requireDecisionPin(
 }
 
 /** The `scan.approval.decided` detail of a PIN approval typed on the requesting device. */
-export async function pinDecision(ctx: ServiceContext, actor: ScanActor) {
+export async function pinDecision(ctx: ServiceContext, actor: ScanActor, approverStaffId: string) {
   return {
     pinMode: await approvalPinMode(ctx.env.DB, actor.orgId),
     pinEntered: true,
@@ -77,6 +86,7 @@ export async function pinDecision(ctx: ServiceContext, actor: ScanActor) {
     requesterScannerId: actor.scanner?.id ?? null,
     approverScannerId: actor.scanner?.id ?? null,
     tappedByStaffId: actor.staff?.id ?? null,
+    approverStaffId,
     approveAsStaffId: null,
   };
 }
