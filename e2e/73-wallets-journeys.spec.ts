@@ -792,7 +792,8 @@ test('an event that has ended rolls over on the Google object and the Samsung ca
     endsAt: at(10_800_000),
     ...venue,
   };
-  const openingStart = at(4_000);
+  // Started an hour ago, so nothing depends on the clock between the adds and the start.
+  const openingStart = at(-3_600_000);
   const holder = await samplePass(admin, events, {
     venueTimeZone: 'UTC',
     startsAt: closing.startsAt,
@@ -814,7 +815,6 @@ test('an event that has ended rolls over on the Google object and the Samsung ca
   };
   const samsungStart = async () =>
     Number((await ticketKit.card(cardRef)).card.data[0]?.attributes?.startDate ?? 0);
-  // Samsung first, before the opening night's start (seconds away) has passed.
   const cardRef = await ticketKit.add(holder.path);
   const shown = await samsungStart();
   expect(shown).toBe(Date.parse(openingStart));

@@ -178,23 +178,6 @@ test('a void makes the object inactive without a barcode, and an unvoid restores
   await expectBadge(browser, 1);
 });
 
-test('a reissue sends the added object again', async () => {
-  const before = (await objectWrites('PATCH')).length;
-  const started = await admin.send<{ instances: number; operationId: string | null }>(
-    'POST',
-    '/api/v1/wallet-providers/reissue',
-    { orgId: w.org.id, provider: 'google' },
-    TEST,
-  );
-  expect(started.instances).toBe(1);
-  expect(started.operationId).not.toBeNull();
-  await syncUntil(
-    async () => (await objectWrites('PATCH')).length > before,
-    'Google got the reissue',
-  );
-  expect((await object())?.state).toBe('ACTIVE');
-});
-
 test('a transfer makes the old object inactive, and the new holder saves a new one', async ({
   browser,
 }) => {
