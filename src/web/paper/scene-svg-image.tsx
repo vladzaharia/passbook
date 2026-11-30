@@ -76,7 +76,14 @@ export function SceneSvgImage({ item, src, id }: { item: SceneImage; src: string
         </defs>
       )}
       {crop ? (
-        <svg x={item.x} y={item.y} width={item.w} height={item.h} overflow="hidden">
+        <svg
+          x={item.x}
+          y={item.y}
+          width={item.w}
+          height={item.h}
+          overflow="hidden"
+          aria-hidden="true"
+        >
           <image
             href={src}
             x={crop.x}

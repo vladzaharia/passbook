@@ -46,6 +46,44 @@ describe('scene images', () => {
     expect(shrunk.stats.decodes).toBe(1);
   });
 
+  it('picks the use that needs the most pixels, not the largest area', async () => {
+    const doc = await PDFDocument.create();
+    const wide = { id: 'wide', bytes: makePng({ width: 2000, height: 500, type: 2 }) };
+    const cover = image('a', 20, 20);
+    const contain = image('a', 30, 30, { fit: 'contain' });
+    const scene = sceneOf(cover, contain);
+    expect(
+      largestBoxes(
+        [scene],
+        () => 'wide',
+        () => ({ w: 2000, h: 500 }),
+      ).get('wide'),
+    ).toEqual({
+      wMm: 20,
+      hMm: 20,
+      mode: 'cover',
+    });
+    const out = embedSceneImages(doc, [scene], new Map([['a', wide]]), { dpi: 300 });
+    // 20 mm cover over a 500 px edge: 0.04 mm per pixel, so 945 px wide.
+    expect(out.pictureOf(cover)?.width).toBe(945);
+  });
+
+  it('caps member photos apart from shared images', async () => {
+    const doc = await PDFDocument.create();
+    const refs = Array.from({ length: 20 }, (_, i) => `p${i}`);
+    const sources = new Map(refs.map((r, i) => [r, source(`photo${i}`, 16)]));
+    const scene = sceneOf(...refs.map((r) => image(r, 10, 10)));
+    const refused: string[] = [];
+    const out = embedSceneImages(doc, [scene], sources, {
+      dpi: 150,
+      photos: new Set(refs),
+      onImageError: (id) => refused.push(id),
+    });
+    for (const i of scene.pages[0]?.items ?? []) out.pictureOf(i as SceneImage);
+    expect(out.stats.decodes).toBe(20);
+    expect(refused).toEqual([]);
+  });
+
   it('counts distinct images by id, not by ref or box', async () => {
     const doc = await PDFDocument.create();
     const refs = Array.from({ length: MAX_DISTINCT_IMAGES + 3 }, (_, i) => `r${i}`);

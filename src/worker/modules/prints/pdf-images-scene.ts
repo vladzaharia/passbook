@@ -4,6 +4,7 @@
  * draws the same embedded picture, so the cap counts distinct images and not their sizes.
  */
 import type { PDFDocument, PDFRef } from 'pdf-lib';
+import { PRINT_BULK_MAX } from '../../../shared/contracts/prints.ts';
 import type { Scene, SceneGradient, SceneImage, SceneItem } from '../../../passkit/print/scene.ts';
 import { type ImageSource, MAX_DISTINCT_IMAGES } from './pdf-images-types.ts';
 import { PT } from './pdf-kit.ts';
@@ -18,11 +19,15 @@ import {
 } from './pdf-png.ts';
 import { embedGrey, fadeAlpha } from './pdf-png-effects.ts';
 
+const MAX_PHOTOS = PRINT_BULK_MAX;
+
 export interface SceneImageOptions {
   /** 300 on a card, 150 on paper: the resolution the largest box is decoded for. */
   dpi: number;
   /** Refs of print art, which may be up to 4 MP and 4 MB; other images keep the smaller caps. */
   art?: ReadonlySet<string>;
+  /** Refs of member photos: one per pass, so a bulk of badges has its own cap, not the shared one. */
+  photos?: ReadonlySet<string>;
   /** Mono output: every image is embedded as greyscale. */
   mono?: boolean;
   onImageError?: (id: string, reason: 'invalid' | 'limit') => void;
@@ -46,20 +51,35 @@ function walk(items: readonly SceneItem[], visit: (item: SceneImage) => void): v
   }
 }
 
-/** The largest-area use of each image id across the scenes, as the fit the decoder shrinks to. */
+/** Millimetres one source pixel covers: the larger it is, the more pixels the use needs. */
+function mmPerPixel(item: SceneImage, size: { w: number; h: number } | undefined): number {
+  if (!size) return item.w * item.h;
+  const [rw, rh] = [item.w / size.w, item.h / size.h];
+  return item.fit === 'cover' ? Math.max(rw, rh) : Math.min(rw, rh);
+}
+
+/**
+ * The use of each image id across the scenes that needs the most pixels, as the fit the decoder
+ * shrinks to. That depends on the fit mode and the aspect ratio, not on the box area.
+ */
 export function largestBoxes(
   scenes: readonly Scene[],
   idOf: (ref: string) => string | undefined,
+  sizeOf: (ref: string) => { w: number; h: number } | undefined = () => undefined,
 ): Map<string, PictureFit> {
   const best = new Map<string, PictureFit>();
+  const need = new Map<string, number>();
   for (const scene of scenes)
     for (const page of scene.pages)
       walk(page.items, (item) => {
         const id = idOf(item.ref);
         if (id === undefined) return;
-        const known = best.get(id);
-        if (!known || item.w * item.h > known.wMm * known.hMm)
+        const mm = mmPerPixel(item, sizeOf(item.ref));
+        const known = need.get(id);
+        if (known === undefined || mm > known) {
+          need.set(id, mm);
           best.set(id, { wMm: item.w, hMm: item.h, mode: item.fit });
+        }
       });
   return best;
 }
@@ -72,22 +92,36 @@ export function embedSceneImages(
 ): SceneImages {
   const stats: SceneImageStats = { decodes: 0, pixels: 0 };
   const idOf = (ref: string) => sources.get(ref)?.id;
-  const boxes = largestBoxes(scenes, idOf);
-  const isArt = new Set<string>();
-  for (const ref of options.art ?? []) {
-    const id = idOf(ref);
-    if (id !== undefined) isArt.add(id);
-  }
+  const boxes = largestBoxes(scenes, idOf, (ref) => {
+    const b = sources.get(ref)?.bytes;
+    if (!b || b.length < 24) return undefined;
+    const head = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    return { w: head.getUint32(16), h: head.getUint32(20) };
+  });
+  const idsOf = (refs: ReadonlySet<string> | undefined) => {
+    const ids = new Set<string>();
+    for (const ref of refs ?? []) {
+      const id = idOf(ref);
+      if (id !== undefined) ids.add(id);
+    }
+    return ids;
+  };
+  const isArt = idsOf(options.art);
+  const isPhoto = idsOf(options.photos);
   const pixelsById = new Map<string, Pixels | undefined>();
   let distinct = 0;
+  let photos = 0;
   const decode = (src: ImageSource): Pixels | undefined => {
     if (pixelsById.has(src.id)) return pixelsById.get(src.id);
     let pixels: Pixels | undefined;
     const fit = boxes.get(src.id);
     if (!fit) return undefined;
-    if (distinct >= MAX_DISTINCT_IMAGES) options.onImageError?.(src.id, 'limit');
+    const photo = isPhoto.has(src.id);
+    if (photo ? photos >= MAX_PHOTOS : distinct >= MAX_DISTINCT_IMAGES)
+      options.onImageError?.(src.id, 'limit');
     else {
-      distinct++;
+      if (photo) photos++;
+      else distinct++;
       const limits = isArt.has(src.id)
         ? { maxPixels: PRINT_ART_MAX_PIXELS, maxBytes: PRINT_ART_MAX_BYTES }
         : undefined;

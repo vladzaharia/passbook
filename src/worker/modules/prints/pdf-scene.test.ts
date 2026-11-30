@@ -270,7 +270,9 @@ describe('renderScene', () => {
         (o.dict as PDFDict).get(PDFName.of('Subtype')) === PDFName.of('Form'),
     );
     expect(forms).toHaveLength(1);
-    const box = ((forms[0]?.[1] as { dict: PDFDict }).dict.lookup(PDFName.of('BBox')) as PDFArray)
+    const box = (
+      (forms[0] as [unknown, { dict: PDFDict }])[1].dict.lookup(PDFName.of('BBox')) as PDFArray
+    )
       .asArray()
       .map((n) => (n as PDFNumber).asNumber());
     // the content is drawn below the group origin, so the box has to reach below it
