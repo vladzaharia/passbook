@@ -1,12 +1,15 @@
 import {
   AssistantStatusQuerySchema,
   AssistantStatusSchema,
+  AssistantTemplateHistorySchema,
+  TemplateIdParamSchema,
 } from '../../../shared/contracts/assistant.ts';
 import { defaultBodyLimit, limitBody } from '../../platform/body-limit.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
 import { registerAssistantRuns } from './routes-runs.ts';
 import { registerAssistantThreads } from './routes-threads.ts';
+import { templateHistory } from './service-history.ts';
 import { assistantStatus } from './status.ts';
 
 /** Mount at /api/v1/assistant. */
@@ -32,6 +35,29 @@ register(
     const orgId = orgIdOf(auth, c.req.valid('query').orgId);
     await tenantAuthorityOf(ctx, auth, orgId, 'org:read');
     return c.json(await assistantStatus(ctx, orgId));
+  },
+);
+
+register(
+  assistantRoutes,
+  'assistant',
+  {
+    method: 'get',
+    auth: { scope: 'templates:read', capability: 'templates:read' },
+    path: '/templates/{id}/history',
+    summary: 'The assistant runs that saved versions of a template, with credits and restores',
+    params: TemplateIdParamSchema,
+    query: AssistantStatusQuerySchema,
+    response: AssistantTemplateHistorySchema,
+    codes: ['TEMPLATE_NOT_FOUND'],
+  },
+  async (c) => {
+    const ctx = svc(c);
+    const auth = authOf(c);
+    const orgId = orgIdOf(auth, c.req.valid('query').orgId);
+    await tenantAuthorityOf(ctx, auth, orgId, 'templates:read');
+    const userId = auth.kind === 'session' ? auth.userId : '';
+    return c.json(await templateHistory(ctx, orgId, userId, c.req.valid('param').id));
   },
 );
 

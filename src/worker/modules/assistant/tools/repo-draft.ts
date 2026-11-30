@@ -2,12 +2,24 @@ import type { DraftAsset } from '../../../../shared/designer-ops/doc.ts';
 import { writePart } from '../../../platform/authority-include.ts';
 import { all, first, run } from '../../../platform/db.ts';
 
-export type DraftBase = { blueprintId: string } | { templateId: string; version: string };
+export type DraftBase =
+  | { blueprintId: string }
+  | { templateId: string; version: string }
+  | { passId: string; revision: number };
+
+/** One input field a pass run would change: its value now and after. `after` null removes the field. */
+export interface PassChange {
+  field: string;
+  before: unknown;
+  after: unknown;
+}
 
 /** What a run keeps in `ai_runs.draft`: the base and ops (not the built files), so apply can rebuild them. */
 export interface StoredDraft {
   base: DraftBase;
   ops: Record<string, unknown>[];
+  /** A pass run's proposed input changes; `base` names the pass and the revision they were made on. */
+  changes?: PassChange[];
   /** Legacy: image bytes older drafts kept. New drafts keep none; the run's images are read by name. */
   assets?: DraftAsset[];
   testInput?: Record<string, unknown>;

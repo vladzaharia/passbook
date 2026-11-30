@@ -398,6 +398,24 @@
       ]
     },
     {
+      "code": "API_KEY_RATE_ABOVE_PLAN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "API_KEY_RATE_PLATFORM",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_REQUIRED",
       "statuses": [
         401
@@ -808,6 +826,15 @@
       ],
       "modules": [
         "auth"
+      ]
+    },
+    {
+      "code": "BREAK_GLASS_USER",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "users"
       ]
     },
     {
@@ -4489,6 +4516,15 @@
       ]
     },
     {
+      "code": "OVERAGE_CAP_REACHED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "PAIRING_INVALID",
       "statuses": [
         400
@@ -4612,6 +4648,7 @@
         404
       ],
       "modules": [
+        "assistant",
         "broadcasts",
         "bundles",
         "channels",
@@ -4762,6 +4799,7 @@
         403
       ],
       "modules": [
+        "nfc",
         "platform"
       ]
     },

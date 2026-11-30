@@ -111,21 +111,21 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistantRuns.retrieve", "GET", "/api/v1/assistant/runs/id1", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"kind":"template"},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"assistantRuns.apply", "POST", "/api/v1/assistant/runs/id1/apply", false,
-		"", `{"templateId":"x","version":"x"}`,
+		"", `{}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Apply(ctx, "id1")
 		},
 	},
 	{
 		"assistantRuns.cancel", "POST", "/api/v1/assistant/runs/id1/cancel", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"kind":"template"},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Cancel(ctx, "id1")
 		},
@@ -135,6 +135,13 @@ var generatedOps = []opCase{
 		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"nextPlan":{"id":"x","name":"x"},"paused":false,"banner":"budget_low"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Assistant.RetrieveStatus(ctx)
+		},
+	},
+	{
+		"assistant.retrieveTemplateHistory", "GET", "/api/v1/assistant/templates/id1/history", false,
+		"", `{"headVersion":"x","versions":[{"version":"x","runId":"x","prompt":"x","credits":0,"restored":false,"appliedAt":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Assistant.RetrieveTemplateHistory(ctx, "id1")
 		},
 	},
 	{
@@ -1253,7 +1260,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"orgs.plan.retrieve", "GET", "/api/v1/orgs/id1/plan", false,
-		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"features":[{"key":"apple","level":"x"}],"footer":"full"}`,
+		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"features":[{"key":"apple","level":"x"}],"footer":"full","rateTier":"t60"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Orgs.Plan.Retrieve(ctx, "id1")
 		},
@@ -1910,13 +1917,6 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.assistantBudget.retrieve", "GET", "/api/v1/platform/assistant/budget", false,
-		"", `{"month":"x","spentUsd":0,"budgetUsd":0,"thresholds":[50],"killed":false,"paused":false,"topOrgs":[{"orgId":"x","name":"x","credits":0,"usd":0}],"daily":[{"day":"x","usd":0}],"forecastUsd":0,"runs":0,"credits":0,"turnedOff":{"by":"x","at":0}}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.AssistantBudget.Retrieve(ctx)
-		},
-	},
-	{
 		"platform.orgs.listClosed", "GET", "/api/v1/platform/closed-orgs", false,
 		"", `{"items":[{"id":"x","slug":"x","name":"x","closedAt":0,"purgeAfter":0,"purging":false,"held":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2035,46 +2035,10 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.groups.members.create", "POST", "/api/v1/platform/idp/groups/id1/members", false,
-		`{"userId":"x"}`, `{"id":"x","subject":"x","userId":"x","source":"manual","createdAt":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformGroupsMembersCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Groups.Members.Create(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.groups.members.delete", "DELETE", "/api/v1/platform/idp/groups/id1/members/id2", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Groups.Members.Delete(ctx, "id1", "id2")
-		},
-	},
-	{
 		"platform.groups.rules.list", "GET", "/api/v1/platform/idp/groups/id1/rules", false,
 		"", `{"items":[{"id":"x","orgId":"x","orgRoles":["org_admin"],"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Groups.Rules.List(ctx, "id1", nil).All(ctx)
-		},
-	},
-	{
-		"platform.groups.rules.create", "POST", "/api/v1/platform/idp/groups/id1/rules", false,
-		`{"orgId":"x"}`, `{"id":"x","orgId":"x","orgRoles":["org_admin"],"createdAt":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformGroupsRulesCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Groups.Rules.Create(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.groups.rules.delete", "DELETE", "/api/v1/platform/idp/groups/id1/rules/id2", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Groups.Rules.Delete(ctx, "id1", "id2")
 		},
 	},
 	{
@@ -2122,31 +2086,6 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
-		},
-	},
-	{
-		"platform.invitations.create", "POST", "/api/v1/platform/invitations", false,
-		`{"email":"x"}`, `{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformInvitationsCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Invitations.Create(ctx, &b)
-		},
-	},
-	{
-		"platform.invitations.revoke", "DELETE", "/api/v1/platform/invitations/id1", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Invitations.Revoke(ctx, "id1")
-		},
-	},
-	{
-		"platform.invitations.resend", "POST", "/api/v1/platform/invitations/id1/resend", false,
-		"", `{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Invitations.Resend(ctx, "id1")
 		},
 	},
 	{

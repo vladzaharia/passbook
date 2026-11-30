@@ -47,7 +47,8 @@ export interface SqlText {
 
 /**
  * Write once: an existing row is left alone (callers compare it first). Must follow the version insert.
- * With `candidateId` the row is written only if that candidate was inserted in the same batch.
+ * With `candidateId` the row is written only if that candidate was inserted in the same batch; `tenant`
+ * (a tenant grant's part) reaches the version only through a template of `{org}`.
  */
 export function versionHashesSql(
   templateId: string,
@@ -55,11 +56,13 @@ export function versionHashesSql(
   hashes: VersionHashes,
   now: number,
   candidateId?: string,
+  tenant = false,
 ): SqlText {
   return {
     sql: `INSERT INTO template_version_hashes (template_id, version, content_hash, asset_hashes, created_at)
      SELECT v.template_id, v.version, ?, ?, ? FROM template_versions v
      WHERE v.template_id = ? AND v.version = ?
+       ${tenant ? 'AND v.template_id IN (SELECT t.id FROM templates t WHERE t.org_id = {org})' : ''}
        AND NOT EXISTS (SELECT 1 FROM template_version_hashes h
          WHERE h.template_id = v.template_id AND h.version = v.version)
        ${candidateId === undefined ? '' : 'AND EXISTS (SELECT 1 FROM template_candidates c WHERE c.id = ?)'}`,

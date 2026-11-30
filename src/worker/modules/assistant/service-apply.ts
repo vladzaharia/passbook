@@ -1,13 +1,20 @@
+import type { Personalization } from '../../../passkit/types.ts';
 import type { ApplyRunResponse } from '../../../shared/contracts/assistant.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import { capabilityState, verifiedScopes } from '../../platform/auth-capability.ts';
-import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
+import { actorOf } from '../../platform/context.ts';
+import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { AiProposalStaleError } from '../../platform/errors-ai.ts';
+import { PreconditionFailedError } from '../../platform/errors-core.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
+import { tenantPassForWrite } from '../passes/pass-access.ts';
+import { updatePass } from '../passes/service.ts';
 import { applyTemplateOps } from '../templates/ops-service.ts';
 import { getTemplate } from '../templates/repo.ts';
 import { ownerOf } from './owner.ts';
 import { loadOwnRun, proposalOf } from './service-run.ts';
+import { loadDraft, saveDraft } from './tools/repo-draft.ts';
 
 /** A copy of the key that also reads templates, carrying the scope and capability tags of the original. */
 function withReadScope(auth: AuthContext): AuthContext {
@@ -34,6 +41,7 @@ export async function applyProposal(
   const row = await loadOwnRun(ctx, orgId, owner, id);
   const proposal = proposalOf(row);
   if (!proposal) throw new ConflictError('This run has no proposal to apply.', 'AI_NO_PROPOSAL');
+  if (proposal.kind === 'pass') return applyPassProposal(ctx, auth, orgId, id, proposal);
   const template = await getTemplate(ctx.env.DB, proposal.templateId);
   if (!template || template.orgId !== orgId)
     throw new NotFoundError('Template not found.', 'TEMPLATE_NOT_FOUND');
@@ -48,11 +56,86 @@ export async function applyProposal(
       { baseVersion: proposal.baseVersion, ops: proposal.ops },
       false,
     );
-    return { templateId: proposal.templateId, version: saved.version ?? proposal.baseVersion };
+    const version = saved.version ?? proposal.baseVersion;
+    await recordAudit(ctx, {
+      orgId,
+      ...auditActorOf(auth),
+      action: 'assistant.apply',
+      targetType: 'template',
+      targetId: proposal.templateId,
+      detail: { runId: id, version },
+    });
+    const draft = await loadDraft(ctx.env.DB, orgId, id);
+    if (draft)
+      await saveDraft(
+        ctx.env.DB,
+        orgId,
+        id,
+        {
+          ...draft,
+          applied: { ...draft.applied, templateId: proposal.templateId, versionId: version },
+        },
+        ctx.clock.now(),
+      );
+    return { templateId: proposal.templateId, version };
   } catch (error) {
     // A save that lost a race with another editor is the same stale proposal.
     if (error instanceof AppError && error.code === 'TEMPLATE_VERSION_CONFLICT')
       throw new AiProposalStaleError();
+    throw error;
+  }
+}
+
+const auditActorOf = (auth: AuthContext) => {
+  const actor = actorOf(auth);
+  return { actorType: actor.type, actorId: actor.id };
+};
+
+/**
+ * A pass proposal applied as the caller, through the passes service (the `PATCH /passes/{id}` path). A
+ * Test pass only: the read filters the mode in SQL, so a Live pass is not found. The caller must hold
+ * `passes:operate` now (before the base is compared), and the pass must still be at the revision the run read.
+ */
+async function applyPassProposal(
+  ctx: ServiceContext,
+  auth: AuthContext,
+  orgId: string,
+  runId: string,
+  proposal: Extract<NonNullable<ReturnType<typeof proposalOf>>, { kind: 'pass' }>,
+): Promise<ApplyRunResponse> {
+  if (auth.kind !== 'session') throw new ForbiddenError();
+  const { pass, authority, scope } = await tenantPassForWrite(ctx, auth, proposal.passId, {
+    orgId,
+    mode: 'test',
+    principal: 'api_key',
+  });
+  if (pass.version !== proposal.baseRevision) throw new AiProposalStaleError();
+  const input = Object.fromEntries(
+    proposal.changes.map((c) => [c.field, c.after]),
+  ) as Personalization;
+  try {
+    const detail = await updatePass(
+      ctx,
+      { type: 'user', id: auth.userId },
+      pass.id,
+      { input },
+      {
+        scope,
+        authority,
+        ifMatch: proposal.baseRevision,
+      },
+    );
+    await recordAudit(ctx, {
+      orgId,
+      ...auditActorOf(auth),
+      action: 'assistant.apply',
+      targetType: 'pass',
+      targetId: pass.id,
+      detail: { runId, revision: detail.version, fields: proposal.changes.map((c) => c.field) },
+    });
+    return { passId: pass.id, revision: detail.version };
+  } catch (error) {
+    if (error instanceof PreconditionFailedError) throw new AiProposalStaleError();
     throw error;
   }
 }

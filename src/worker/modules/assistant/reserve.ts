@@ -1,4 +1,4 @@
-import { DEFAULT_TIME_ZONE, resolveOrgTimeZone } from '../../../shared/time-zone.ts';
+import { CALENDAR_ZONE, DEFAULT_TIME_ZONE, resolveOrgTimeZone } from '../../../shared/time-zone.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import {
@@ -158,7 +158,7 @@ function busyMessage(platformMonth: string): string {
   const [y, m] = platformMonth.split('-').map(Number) as [number, number];
   const next = new Date(Date.UTC(y, m, 1)).toLocaleString('en-US', {
     month: 'short',
-    timeZone: 'UTC',
+    timeZone: CALENDAR_ZONE,
   });
   return `The assistant is busy this month. It resets ${next} 1.`;
 }

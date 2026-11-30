@@ -95,11 +95,21 @@
         "charged": 3
       },
       "proposal": {
+        "kind": "template",
         "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
         "baseVersion": "3",
         "ops": [
           {
             "tier": null
+          }
+        ],
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "baseRevision": 3,
+        "changes": [
+          {
+            "field": "tier",
+            "before": null,
+            "after": null
           }
         ]
       },
@@ -124,7 +134,7 @@
     }
   },
   "assistant.postAssistantRunsByIdCancel": {
-    "description": "Stops a running run and refunds unused credits. Returns the run.",
+    "description": "Stops a running run and charges the credits it used. Returns the run.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-99a2c856e791",
       "threadId": "0193a1b2-7c00-7000-8000-c285a619ebb0",
@@ -139,11 +149,21 @@
         "charged": 3
       },
       "proposal": {
+        "kind": "template",
         "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
         "baseVersion": "3",
         "ops": [
           {
             "tier": null
+          }
+        ],
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "baseRevision": 3,
+        "changes": [
+          {
+            "field": "tier",
+            "before": null,
+            "after": null
           }
         ]
       },
@@ -171,7 +191,9 @@
     "description": "Saves a finished modify run's proposal as a new template version. Fails if the template moved on since the run began or a plan limit is reached.",
     "response": {
       "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
-      "version": "3"
+      "version": "3",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "revision": 3
     }
   },
   "assistant.getAssistantThreadsById": {
@@ -203,6 +225,22 @@
     "description": "Deletes a thread and its turns.",
     "response": {
       "ok": true
+    }
+  },
+  "assistant.getAssistantTemplatesByIdHistory": {
+    "description": "Per template version an assistant run saved: the run, credits spent, the caller's own prompt, and a restored mark when the head moved back onto an older version.",
+    "response": {
+      "headVersion": "3",
+      "versions": [
+        {
+          "version": "3",
+          "runId": "0193a1b2-7c00-7000-8000-000000000023",
+          "prompt": "Make the header copper",
+          "credits": 17,
+          "restored": false,
+          "appliedAt": 1795570500000
+        }
+      ]
     }
   }
 }

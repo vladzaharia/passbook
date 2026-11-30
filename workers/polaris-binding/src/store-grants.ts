@@ -103,15 +103,24 @@ export async function endedSince(
   return results;
 }
 
-/** The account was seen enabled, so a disable mark of the binding's is stale. */
+/** D1 allows 100 bound parameters a statement; the mark filter uses none besides the subjects. */
+const CLEAR_CHUNK = 90;
+
+/** The account was seen enabled, so a disable mark of the binding's is stale. Any number of subjects. */
 export async function clearDisabledMarks(db: D1Database, subjects: string[]): Promise<void> {
-  if (!subjects.length) return;
-  await db
-    .prepare(
-      `UPDATE idp_subjects SET disabled_by_binding_at = NULL WHERE disabled_by_binding_at IS NOT NULL AND subject IN (${subjects.map(() => '?').join(',')})`,
-    )
-    .bind(...subjects)
-    .run();
+  const unique = [...new Set(subjects)];
+  const statements: D1PreparedStatement[] = [];
+  for (let i = 0; i < unique.length; i += CLEAR_CHUNK) {
+    const part = unique.slice(i, i + CLEAR_CHUNK);
+    statements.push(
+      db
+        .prepare(
+          `UPDATE idp_subjects SET disabled_by_binding_at = NULL WHERE disabled_by_binding_at IS NOT NULL AND subject IN (${part.map(() => '?').join(',')})`,
+        )
+        .bind(...part),
+    );
+  }
+  if (statements.length) await db.batch(statements);
 }
 
 export async function endGrants(

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 from pathlib import Path
 
@@ -82,3 +84,24 @@ def test_non_ascii_digits_in_the_timestamp_are_malformed():
     with pytest.raises(WebhookSignatureError) as caught:
         verify_webhook(v["body"], headers, v["secrets"], now=v["now"])
     assert caught.value.reason == "malformed"
+
+
+@pytest.mark.parametrize("secret", ["", [""], ["", ""], []])
+def test_an_empty_secret_never_verifies(secret):
+    v = VECTORS[0]
+    ts = v["headers"]["x-passbook-timestamp"]
+    forged = hmac.new(b"", f"{ts}.{v['body']}".encode(), hashlib.sha256).hexdigest()
+    headers = {"x-passbook-timestamp": ts, "x-passbook-signature": f"v1={forged}"}
+    with pytest.raises(WebhookSignatureError) as caught:
+        verify_webhook(v["body"], headers, secret, now=v["now"])
+    assert caught.value.reason == "no_secret"
+
+
+def test_an_empty_previous_secret_is_dropped_not_trusted():
+    v = VECTORS[0]
+    ts = v["headers"]["x-passbook-timestamp"]
+    forged = hmac.new(b"", f"{ts}.{v['body']}".encode(), hashlib.sha256).hexdigest()
+    headers = {"x-passbook-timestamp": ts, "x-passbook-signature": f"v1={forged}"}
+    with pytest.raises(WebhookSignatureError) as caught:
+        verify_webhook(v["body"], headers, [v["secrets"][0], ""], now=v["now"])
+    assert caught.value.reason == "mismatch"

@@ -218,7 +218,7 @@ export interface IdpRpc {
     opts?: { subject?: string; email?: string },
   ): Promise<ProofResult | null>;
   findByVerifiedEmail(email: string, ctx: WriteCtx): Promise<{ subject: string } | null>;
-  lookup(subject: string): Promise<IdpLookup>;
+  lookup(subject: string, opts?: { source?: 'scim' }): Promise<IdpLookup>;
   apply(
     subject: string,
     delta: { add?: Target[]; remove?: Target[] },

@@ -1,6 +1,6 @@
 import { WizardReview, type WizardReviewSection } from '@/web/ui/index.ts';
 import { ROLE_LABELS } from '../orgs/org-roles.ts';
-import { EXPIRY, PLATFORM_KEY_NEVER } from './key-kind-fields.ts';
+import { EXPIRY, PLATFORM_KEY_NEVER, RATE_TIERS } from './key-kind-fields.ts';
 import { SCOPE_LABEL } from './queries.ts';
 import type { KeyForm, StepId } from './use-key-form.ts';
 
@@ -66,6 +66,14 @@ export function KeyReview({
           value: form.ipAllow.length ? form.ipAllow.join(', ') : 'Any',
           mono: form.ipAllow.length > 0,
         },
+        ...(orgId !== null
+          ? [
+              {
+                label: 'Rate',
+                value: RATE_TIERS.find((o) => o.value === form.rate)?.label ?? form.rate,
+              },
+            ]
+          : []),
         { label: 'Mode', value: modeName },
       ],
     },

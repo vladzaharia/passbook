@@ -25,6 +25,7 @@ import { UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf } from '../passes/http.ts';
 import { readCredentialCheck, requestCredentialCheck } from './account-check-request.ts';
 import { setPlatformSamsungCard } from './credential-cards.ts';
@@ -79,7 +80,7 @@ register(
   'wallet platform',
   {
     method: 'put',
-    auth: { platform: 'platform:wallet', key: true },
+    auth: { platform: 'platform:wallet', key: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     path: '/wallet-credentials',
     summary: 'Create or rotate a platform wallet credential',
     body: SavePlatformWalletCredentialSchema,

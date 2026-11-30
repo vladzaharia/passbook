@@ -187,7 +187,7 @@ describe('GET /p/:token', () => {
     expect([...html.matchAll(row)].map((m) => m[1])).toEqual([`/passes/${mailed.id}`]);
   });
 
-  it('names the org on a voided pass and leaves the contact to the ended card', async () => {
+  it('names the org on a voided pass with Contact {org} when the org has a contact', async () => {
     const pass = await kit.pass();
     await run(
       kit.env.DB,
@@ -200,9 +200,18 @@ describe('GET /p/:token', () => {
     const note = /<div role="status"[^>]*>[\s\S]*?<\/div><\/div><\/div>/.exec(html)?.[0] ?? '';
     expect(note).toContain('Pass voided');
     expect(note).toContain('Ask Test Gym for a new pass.');
-    expect(html).not.toContain('mailto:help@gym.test');
+    expect(note).toContain('Contact Test Gym');
+    expect(note).toContain('href="mailto:help@gym.test"');
     await run(kit.env.DB, 'DELETE FROM settings WHERE scope = ?', [`org:${kit.org.id}`]);
     clearSettingsCache(kit.env.DB);
+  });
+
+  it('a voided pass with no org contact has no Contact link', async () => {
+    const pass = await kit.pass();
+    await voidPass(jobCtxOf(kit), actor, pass.id, null);
+    const html = await (await get(`/p/${await linkToken(kit.env, pass)}`)).text();
+    expect(html).toContain('Pass voided');
+    expect(html).not.toContain('Contact Test Gym');
   });
 
   it('shows a voided banner and no download for a voided pass', async () => {

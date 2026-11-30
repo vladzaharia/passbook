@@ -23,6 +23,7 @@ export const PART_CURRENT = walletOpCurrentSql('i', 'op');
 // Keep the scoped candidate and its epoch proof in separate SELECTs. Joining
 // the materialized result once prevents SQLite expanding the proof in every CASE.
 // The unique (instance_id, version) key and primary-key joins yield at most one row.
+// The tenant tie is grouped: it is its own WHERE expression, not part of the CASE chain the depth test measures.
 // Parameters: instanceId, version, then partScope.
 export const PART_CURRENT_OPERATION = `scoped_operation AS MATERIALIZED (
     SELECT op.id FROM wallet_provider_instance_operations op
@@ -33,5 +34,6 @@ export const PART_CURRENT_OPERATION = `scoped_operation AS MATERIALIZED (
     FROM scoped_operation scoped
     JOIN wallet_provider_instance_operations op ON op.id = scoped.id
     JOIN wallet_provider_instances i ON i.id = op.instance_id
+    WHERE (i.org_id = {org} AND i.mode = {mode})
   )`;
 export const RETRY_DELAY = `MIN(300000, MAX(1000 * (1 << MIN(op.attempts - 1, 8)), ?))`;

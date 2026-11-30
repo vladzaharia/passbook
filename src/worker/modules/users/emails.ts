@@ -1,4 +1,5 @@
 import { strictEmail } from '../../../shared/email.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
@@ -14,8 +15,24 @@ function parseEmail(raw: string): string {
   return email;
 }
 
-const audit = (ctx: ServiceContext, actorId: string, userId: string, action: string) =>
-  recordAudit(ctx, { actorType: 'user', actorId, action, targetType: 'user', targetId: userId });
+const EMAIL_AUDIT_LABEL = 'audit.user-email.v1';
+
+/** The audit row names an address by a keyed digest, never the address. */
+const audit = async (
+  ctx: ServiceContext,
+  actorId: string,
+  userId: string,
+  action: string,
+  email?: string,
+) =>
+  recordAudit(ctx, {
+    actorType: 'user',
+    actorId,
+    action,
+    targetType: 'user',
+    targetId: userId,
+    ...(email ? { detail: { emailId: await keyedDigest(ctx.env, EMAIL_AUDIT_LABEL, email) } } : {}),
+  });
 
 /**
  * Sends the address a verification link for this user. The address joins the account only when
@@ -57,7 +74,7 @@ export async function removeEmail(
   if (!(await repo.removeEmail(ctx.env.DB, id, email))) {
     throw new NotFoundError('Email not found.', 'EMAIL_NOT_FOUND');
   }
-  await audit(ctx, actorId, id, 'user.email_remove');
+  await audit(ctx, actorId, id, 'user.email_remove', email);
   return getUserDetail(ctx, id, currentSessionId, actorId);
 }
 
@@ -75,7 +92,7 @@ export async function makePrimaryEmail(
     if (!(await repo.setPrimaryEmail(ctx.env.DB, id, email))) {
       throw new NotFoundError('Email not found.', 'EMAIL_NOT_FOUND');
     }
-    await audit(ctx, actorId, id, 'user.email_primary');
+    await audit(ctx, actorId, id, 'user.email_primary', email);
   }
   return getUserDetail(ctx, id, currentSessionId, actorId);
 }

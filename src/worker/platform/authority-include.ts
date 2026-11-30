@@ -1,22 +1,26 @@
 // Parts built by side builders (retention proofs, counters, history) that commit only in a grant's batch.
 // A part is inert data; markers bind the grant row, and the lints below tie it to the grant's tenant.
 import { AuthorityError } from './authority-error.ts';
+import { defTied, type TieContext, tieMessage } from './authority-part-class.ts';
+import { scopeOf } from './authority-part-scope.ts';
 import {
-  insertExpressions,
-  lintColumn,
-  lintPassTie,
-  lintTransferPin,
-  tied,
-} from './authority-part-ties.ts';
+  PART_EDGES,
+  PART_EXEMPT,
+  PART_READ_ORG,
+  PART_SHARED_INSERTS,
+  PLATFORM_PART_TABLES,
+  PLATFORM_SHARED_TABLES,
+} from './authority-part-tables.ts';
+import { insertExpressions, lintTarget, upsertUpdates } from './authority-part-ties.ts';
 import type { GrantScope } from './authority-principal.ts';
 import {
   assertPlainParams,
   assertReadOnly,
   assertSqlText,
+  depthZero,
   hasCommaJoin,
   hasConjunct,
   mapOutsideLiterals,
-  openOf,
   stripLiterals,
   writeTargetsOf,
 } from './authority-sqltext.ts';
@@ -101,6 +105,11 @@ const KNOWN_TABLES = () =>
     ...MODE_BEARING_TABLES,
     ...PASS_BEARING_TABLES,
     ...Object.keys(HOLDER_PART_PINS),
+    ...Object.keys(PART_EDGES),
+    ...Object.keys(PART_EXEMPT),
+    ...Object.keys(PART_READ_ORG),
+    ...PLATFORM_PART_TABLES,
+    ...PLATFORM_SHARED_TABLES,
   ]);
 
 function lintPart(part: GrantPart, scope: GrantScope, holder: boolean): string {
@@ -121,7 +130,7 @@ function lintPart(part: GrantPart, scope: GrantScope, holder: boolean): string {
   if (hasCommaJoin(text)) throw override('A part joins with JOIN ... ON, not a comma.');
   const tables = KNOWN_TABLES();
   for (const m of text.matchAll(
-    /\b([a-z_]\w*)\s*(?:\([^()]*\))?\s+AS\s*(?:NOT\s+)?(?:MATERIALIZED\s+)?\(/gi,
+    /\b([a-z_]\w*)\s*(?:\([^()]*\))?\s*AS\s*(?:NOT\s+)?(?:MATERIALIZED\s+)?\(/gi,
   ))
     if (tables.has((m[1] ?? '').toLowerCase())) throw override(`A CTE cannot shadow ${m[1]}.`);
   return text;
@@ -137,39 +146,17 @@ function afterTenantForms(text: string): string {
   return rest;
 }
 
-/** Each org-bearing table named in FROM or JOIN carries its `org_id = {org}` term. */
-function lintRead(part: GrantPart, text: string, scope: GrantScope): void {
+/** Every table a read names, at any level, carries its own tenant tie at its own level. */
+function lintRead(part: GrantPart, text: string, scope: GrantScope, holder: boolean): void {
   assertReadOnly(part.sql, 'A read part');
   if (!/^\s*(?:select|with)\b/i.test(text)) throw override('A read part is a SELECT.');
   if (!text.includes('{org}') && !(scope === 'platform' && text.includes('{grant}')))
     throw override('A read part takes its tenant from {org}.');
   afterTenantForms(text);
+  const s = scopeOf(text);
   if (scope === 'platform') return;
-  for (const m of text.matchAll(
-    /\b(?:from|join)\s+([a-z_][a-z0-9_]*)(?:\s+(?:as\s+)?([a-z_][a-z0-9_]*))?/gi,
-  )) {
-    const table = (m[1] ?? '').toLowerCase();
-    const alias =
-      /^(?:where|join|left|inner|on|group|order|limit|union|cross|natural|using)$/i.test(m[2] ?? '')
-        ? table
-        : (m[2] ?? table);
-    const t = GUARDED_TABLES[table];
-    if (t && t.org !== null && t.org !== 'org_id')
-      throw override(`${table} cannot be read in a part.`);
-    // The term holds where the alias is defined: a subquery's own WHERE or ON, else the statement's.
-    const level = openOf(text, m.index ?? 0);
-    if (
-      ((t && t.org === 'org_id') || ORG_BEARING_TABLES.has(table)) &&
-      !tied(text, alias, 'org_id', 'org', level)
-    )
-      throw override(`${table} is read with ${alias}.org_id = {org} as a conjunct.`);
-    if (
-      scope === 'org_mode' &&
-      (t?.mode || MODE_BEARING_TABLES.has(table)) &&
-      !tied(text, alias, 'mode', 'mode', level)
-    )
-      throw override(`${table} is read with ${alias}.mode = {mode} under an org_mode grant.`);
-  }
+  const c: TieContext = { s, scope, holder };
+  for (const d of s.defs) if (!defTied(c, d)) throw override(tieMessage(d, c));
 }
 
 function lintWrite(text: string, scope: GrantScope, holder: boolean): string {
@@ -177,27 +164,44 @@ function lintWrite(text: string, scope: GrantScope, holder: boolean): string {
   const [target] = targets;
   if (targets.length !== 1 || !target) throw override('A write part has exactly one write target.');
   const { kind, table } = target;
-  if (banned().has(table))
+  const platformOnly =
+    scope !== 'platform' &&
+    (PLATFORM_PART_TABLES.includes(table) ||
+      (PLATFORM_SHARED_TABLES.includes(table) &&
+        !(kind === 'insert' && table in PART_SHARED_INSERTS)));
+  if (banned().has(table) || platformOnly)
     throw new AuthorityError(
       'GRANT_UNGUARDED_TABLE',
-      `${table} is written through the typed builder, not a part.`,
+      platformOnly
+        ? `${table} is platform data: only a platform grant writes it.`
+        : `${table} is written through the typed builder, not a part.`,
     );
+  if (!KNOWN_TABLES().has(table))
+    throw override(`${table} is on no table list, so a part cannot write it.`);
+  // REPLACE deletes the row holding any conflicting key, whoever owns it, before the new row's ties count.
+  if (/\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i.test(text))
+    throw override('A write part cannot REPLACE: use ON CONFLICT DO UPDATE.');
+  // A rowid names a row by position, outside every tie: it could reach another tenant's row.
+  if (/\b(?:rowid|oid|_rowid_)\b/i.test(text))
+    throw override('A write part cannot name rowid, oid or _rowid_.');
   if (!hasConjunct(text, /\{grant\}/g))
     throw override('A write part must carry {grant} as a conjunct.');
+  // insertExpressions reads the first SELECT only, so a compound would hide later rows from the ties.
+  // INTERSECT only narrows the first SELECT's rows.
+  if (kind === 'insert' && /\b(?:UNION|EXCEPT)\b/i.test(depthZero(text)))
+    throw override('An insert part selects from one SELECT: no UNION or EXCEPT.');
+  const s = scopeOf(text);
+  const c: TieContext = { s, scope, holder };
   const ins = kind === 'insert' ? insertExpressions(text) : null;
-  if (ORG_BEARING_TABLES.has(table) || ins?.columns.includes('org_id'))
-    lintColumn(kind, table, text, 'org_id', 'org', ins);
-  if (MODE_BEARING_TABLES.has(table) || ins?.columns.includes('mode'))
-    lintColumn(kind, table, text, 'mode', 'mode', ins);
-  if (holder) {
-    const pin = HOLDER_PART_PINS[table];
-    if (pin?.via === 'transfer') lintTransferPin(kind, table, text, pin.column, ins);
-    else if (pin) lintColumn(kind, table, text, pin.column, 'pass', ins);
-    else if (!PASS_BEARING_TABLES.has(table))
-      throw override(`${table} is not written under a holder grant.`);
-    else lintColumn(kind, table, text, 'pass_id', 'pass', ins);
-  } else if (scope !== 'platform' && PASS_BEARING_TABLES.has(table))
-    lintPassTie(kind, table, text, scope, ins);
+  lintTarget(c, kind, table, ins);
+  if (kind === 'insert' && !(table in PART_EXEMPT))
+    for (const update of upsertUpdates(text, table))
+      lintTarget({ ...c, s: scopeOf(update) }, 'update', table, null, ins?.columns ?? [], true);
+  // Every other table the write reads (a source, a scalar or RETURNING subquery, a CTE body) is tied too;
+  // an EXISTS or IN body only narrows the rows it touches.
+  if (scope !== 'platform')
+    for (const d of s.defs)
+      if (d !== s.target && !d.filter && !defTied(c, d)) throw override(tieMessage(d, c));
   afterTenantForms(text);
   return table;
 }
@@ -211,8 +215,12 @@ export function buildPart(
 ): BuiltStatement {
   const holder = options.holder === true;
   const text = lintPart(part, scope, holder);
-  if (part.kind === 'read') lintRead(part, text, scope);
-  else options.onWrite?.(lintWrite(text, scope, holder));
+  if (part.kind === 'read') lintRead(part, text, scope, holder);
+  else {
+    // `onWrite?.(lintWrite(...))` would skip the lint when no callback is passed.
+    const table = lintWrite(text, scope, holder);
+    options.onWrite?.(table);
+  }
   const params: SqlValue[] = [];
   let i = 0;
   const sql = mapOutsideLiterals(part.sql, (seg) =>

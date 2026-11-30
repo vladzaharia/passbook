@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, makeSession } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { systemClock } from '../../platform/clock.ts';
@@ -142,6 +143,69 @@ describe('wallet credential and enrolment routes', () => {
     expect(await (await call(adminH, 'POST', `${hold}/release`)).json()).toEqual({
       status: 'released',
     });
+  });
+
+  it('asks a person for a recent sign-in to replace a platform credential and to revoke an enrolment', async () => {
+    const admin = await k.admin();
+    const old = await makeSession(k.f, {
+      userId: admin.user.id,
+      roles: ['admin', 'user'],
+      authTime: Date.now() - 3 * 3600_000,
+    });
+    const stale = { ...old.headers, 'x-passbook-mode': 'test' };
+    const listed = await call(
+      await headers(admin.user.id, ['admin', 'user']),
+      'GET',
+      '/api/v1/platform/wallet-credentials',
+    );
+    const rows = (
+      (await listed.json()) as { items: { provider: string; mode?: string; revision: number }[] }
+    ).items;
+    const body = {
+      mode: 'test',
+      provider: 'google',
+      expectedRevision:
+        rows.find((r) => r.provider === 'google' && (r.mode ?? 'test') === 'test')?.revision ?? 0,
+      credentials: k.google('444000333'),
+    };
+    await expectProblem(
+      await call(stale, 'PUT', '/api/v1/platform/wallet-credentials', body),
+      403,
+      'STEP_UP_REQUIRED',
+    );
+    const fresh = await headers(admin.user.id, ['admin', 'user']);
+    const ok = await call(fresh, 'PUT', '/api/v1/platform/wallet-credentials', body);
+    expect(ok.status).toBe(200);
+
+    const org = await k.org();
+    const m = await k.member(org.id);
+    const oldMember = await makeSession(k.f, {
+      userId: m.user.id,
+      roles: ['user'],
+      authTime: Date.now() - 3 * 3600_000,
+    });
+    const path = `/api/v1/orgs/${org.id}/wallet-enrolments/google`;
+    await expectProblem(
+      await call({ ...oldMember.headers, 'x-passbook-mode': 'test' }, 'POST', `${path}/revoke`, {
+        expectedRevision: 0,
+      }),
+      403,
+      'STEP_UP_REQUIRED',
+    );
+    // The reversible actions ask nothing of an old sign-in.
+    const disable = await call(
+      { ...oldMember.headers, 'x-passbook-mode': 'test' },
+      'POST',
+      `${path}/disable`,
+      {
+        expectedRevision: 0,
+      },
+    );
+    expect(disable.status).not.toBe(403);
+    const revoke = await call(await headers(m.user.id, ['user']), 'POST', `${path}/revoke`, {
+      expectedRevision: 0,
+    });
+    expect(await revoke.text()).not.toContain('STEP_UP_REQUIRED');
   });
 
   it('pages the platform enrolment list by keyset and hides deleted orgs', async () => {

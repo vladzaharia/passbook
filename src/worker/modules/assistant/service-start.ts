@@ -17,6 +17,7 @@ import { settleRun } from './settle.ts';
 import { assistantStatus } from './status.ts';
 import { assertTemplateSlot } from './tools/apply.ts';
 import { captureRunPrincipal, type KeyRunPrincipal } from './tools/authority.ts';
+import { assertTestPass } from './tools/pass.ts';
 
 export interface Started {
   runId: string;
@@ -68,7 +69,10 @@ export async function startAssistantRun(
     ? { kind: existing.targetKind, id: existing.targetId }
     : body.target.kind === 'template'
       ? { kind: 'template' as const, id: body.target.id }
-      : { kind: 'new' as const, id: null };
+      : body.target.kind === 'pass'
+        ? { kind: 'pass' as const, id: body.target.id }
+        : { kind: 'new' as const, id: null };
+  if (target.kind === 'pass') await assertTestPass(ctx, orgId, principal, target.id as string);
   const kind = target.kind === 'new' ? 'create' : 'modify';
   if (kind === 'create') await assertTemplateSlot(ctx, orgId);
   const thread = {

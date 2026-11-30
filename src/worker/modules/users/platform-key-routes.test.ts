@@ -223,7 +223,7 @@ describe('PATCH /users/:id by a key', () => {
     ).toBe('disabled');
   });
 
-  it('refuses a platform admin target with 409 IDP_PLATFORM_ADMIN, and a person may', async () => {
+  it('refuses a platform admin target with 409 IDP_PLATFORM_ADMIN, a person too', async () => {
     const key = await platformKey(['platform:users']);
     const target = await user();
     await run(h.env.DB, `UPDATE users SET last_roles = '["admin"]' WHERE id = ?`, [target]);
@@ -236,10 +236,11 @@ describe('PATCH /users/:id by a key', () => {
       (await first<{ status: string }>(h.env.DB, 'SELECT status FROM users WHERE id = ?', [target]))
         ?.status,
     ).toBe('active');
-    expect(
-      (await send('PATCH', `/api/v1/users/${target}`, await person(), { status: 'disabled' }))
-        .status,
-    ).toBe(200);
+    await expectProblem(
+      await send('PATCH', `/api/v1/users/${target}`, await person(), { status: 'disabled' }),
+      409,
+      'IDP_PLATFORM_ADMIN',
+    );
   });
 
   it('refuses to disable the owner of a personal org: that is a person', async () => {

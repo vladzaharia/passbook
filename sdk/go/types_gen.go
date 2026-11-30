@@ -215,6 +215,7 @@ type ApiKeysCreateParams struct {
 	TerminalIds []string `json:"terminalIds,omitempty"`
 	Mode        *string  `json:"mode,omitempty"`
 	ExpiresAt   *int64   `json:"expiresAt,omitempty"`
+	RateTier    *string  `json:"rateTier,omitempty"`
 }
 
 type ApiKeysCreateResult = ApiKeyMinted
@@ -338,9 +339,27 @@ type AssistantRetrieveStatusResponseCredits struct {
 
 type AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
 
+type AssistantRetrieveTemplateHistoryResponse struct {
+	HeadVersion *string                                                `json:"headVersion"`
+	Versions    []AssistantRetrieveTemplateHistoryResponseVersionsItem `json:"versions"`
+}
+
+type AssistantRetrieveTemplateHistoryResponseVersionsItem struct {
+	Version   string  `json:"version"`
+	RunID     *string `json:"runId"`
+	Prompt    *string `json:"prompt"`
+	Credits   *int64  `json:"credits"`
+	Restored  bool    `json:"restored"`
+	AppliedAt *int64  `json:"appliedAt"`
+}
+
+type AssistantRetrieveTemplateHistoryResult = AssistantRetrieveTemplateHistoryResponse
+
 type AssistantRunsApplyResponse struct {
-	TemplateID string `json:"templateId"`
-	Version    string `json:"version"`
+	TemplateID *string `json:"templateId,omitempty"`
+	Version    *string `json:"version,omitempty"`
+	PassID     *string `json:"passId,omitempty"`
+	Revision   *int64  `json:"revision,omitempty"`
 }
 
 type AssistantRunsApplyResult = AssistantRunsApplyResponse
@@ -424,6 +443,11 @@ type AssistantRunsStartParamsTarget1 struct {
 }
 
 type AssistantRunsStartParamsTarget2 struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type AssistantRunsStartParamsTarget3 struct {
 	Kind string `json:"kind"`
 	ID   string `json:"id"`
 }
@@ -6217,6 +6241,7 @@ type OrgsPlanRetrieveResponse struct {
 	Limits   []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
 	Features []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
 	Footer   string                                 `json:"footer"`
+	RateTier *string                                `json:"rateTier"`
 }
 
 type OrgsPlanRetrieveResponseFeaturesItem struct {
@@ -9550,8 +9575,6 @@ type PlatformAssistantBudgetRetrieveResponseTopOrgsItem struct {
 	Usd     float64 `json:"usd"`
 }
 
-type PlatformAssistantBudgetRetrieveResult = PlatformAssistantBudgetRetrieveResponse
-
 type PlatformAuditEntriesExportQuery struct {
 	ActorID       *string `json:"actorId,omitempty"`
 	Action        *string `json:"action,omitempty"`
@@ -9757,8 +9780,6 @@ type PlatformGroupsListResponseItemsItem struct {
 	Manual       int64    `json:"manual"`
 }
 
-type PlatformGroupsMembersCreateBody = PlatformGroupsMembersCreateParams
-
 type PlatformGroupsMembersCreateParams = any
 
 type PlatformGroupsMembersCreateParams1 struct {
@@ -9777,13 +9798,9 @@ type PlatformGroupsMembersCreateResponse struct {
 	CreatedAt int64   `json:"createdAt"`
 }
 
-type PlatformGroupsMembersCreateResult = PlatformGroupsMembersCreateResponse
-
 type PlatformGroupsMembersDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformGroupsMembersDeleteResult = PlatformGroupsMembersDeleteResponse
 
 type PlatformGroupsMembersListItem struct {
 	ID        string  `json:"id"`
@@ -9810,8 +9827,6 @@ type PlatformGroupsMembersListResponseItemsItem struct {
 	CreatedAt int64   `json:"createdAt"`
 }
 
-type PlatformGroupsRulesCreateBody = PlatformGroupsRulesCreateParams
-
 type PlatformGroupsRulesCreateParams struct {
 	OrgID    string   `json:"orgId"`
 	OrgRoles []string `json:"orgRoles,omitempty"`
@@ -9824,13 +9839,9 @@ type PlatformGroupsRulesCreateResponse struct {
 	CreatedAt int64    `json:"createdAt"`
 }
 
-type PlatformGroupsRulesCreateResult = PlatformGroupsRulesCreateResponse
-
 type PlatformGroupsRulesDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformGroupsRulesDeleteResult = PlatformGroupsRulesDeleteResponse
 
 type PlatformGroupsRulesListItem struct {
 	ID        string   `json:"id"`
@@ -10181,8 +10192,6 @@ type PlatformIdpSetupStartResponseOperationStepsItem struct {
 
 type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
-type PlatformInvitationsCreateBody = PlatformInvitationsCreateParams
-
 type PlatformInvitationsCreateParams struct {
 	Email     string   `json:"email"`
 	Groups    []string `json:"groups,omitempty"`
@@ -10208,8 +10217,6 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 	ID   string  `json:"id"`
 	Name *string `json:"name"`
 }
-
-type PlatformInvitationsCreateResult = PlatformInvitationsCreateResponse
 
 type PlatformInvitationsListItem struct {
 	ID         string                               `json:"id"`
@@ -10278,13 +10285,9 @@ type PlatformInvitationsResendResponseCreatedBy struct {
 	Name *string `json:"name"`
 }
 
-type PlatformInvitationsResendResult = PlatformInvitationsResendResponse
-
 type PlatformInvitationsRevokeResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformInvitationsRevokeResult = PlatformInvitationsRevokeResponse
 
 type PlatformMetricsRetrieveDeveloperResponse struct {
 	WindowDays  int64    `json:"windowDays"`

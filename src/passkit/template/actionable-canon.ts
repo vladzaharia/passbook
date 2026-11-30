@@ -1,11 +1,12 @@
 const SCHEME_URL = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/gi;
-const OPAQUE_URL = /\b(?:mailto|tel|sms):[^\s<>"'`]+/gi;
+const OPAQUE_URL = /\b(?:mailto|tel|sms):(?:\{\{[^}]*\}\}|[^\s<>"'`])+/gi;
+const PHONE_BODY = /^[\d+\-().\s]+$/;
 const WWW_URL =
   /(?<![\p{L}\p{N}_./@-])www\.[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?:[/?#][^\s<>"'`]*)?/giu;
 const EMAIL = /[\p{L}\p{N}_.+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
 /** A schemeless domain with an alphabetic TLD: Wallet's data detectors link these in text. */
 const DOMAIN =
-  /(?<![\p{L}\p{N}.@{-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:xn--[a-z0-9-]+|\p{L}{2,})(?![\p{L}\p{N}_}-])(?::\d+)?(?:[/?#][^\s<>"'`]*)?/giu;
+  /(?<![\p{L}\p{N}.-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:xn--[a-z0-9-]+|\p{L}{2,})(?![\p{L}\p{N}-])(?::\d+)?(?:[/?#][^\s<>"'`]*)?/giu;
 const PHONE = /(?<![\w@./-])\+?\d(?:[\d\s().-]{5,}\d)/g;
 const TRAILING = /[.,;:!?)\]}]+$/;
 const BARE_DOMAIN = /^[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?(?:[/?#]\S*)?$/iu;
@@ -71,12 +72,17 @@ export function canonicalTargets(text: string): string[] {
   };
   take(SCHEME_URL, (m) => canonicalUrl(clean(m)));
   take(OPAQUE_URL, (m) => {
-    const c = clean(m);
+    // A path stands for a character here too. Only a plain number reduces to digits; any other body
+    // (an address, `/open?addresses=`) stays whole with its query: `?cc=` adds a recipient.
+    const c = m.replace(/\{\{[^}]*\}\}/g, 'x').replace(TRAILING, '');
     const scheme = c.slice(0, c.indexOf(':')).toLowerCase();
-    const body = c.slice(scheme.length + 1).split('?')[0] as string;
-    if (body === '') return null;
-    return scheme === 'mailto' ? `mailto:${body.toLowerCase()}` : `${scheme}:${phoneDigits(body)}`;
+    const [body = '', ...q] = c.slice(scheme.length + 1).split('?');
+    if (body === '') return `${UNSAFE}${c}`;
+    if (scheme !== 'mailto' && PHONE_BODY.test(body)) return `${scheme}:${phoneDigits(body)}`;
+    return `${scheme}:${body.toLowerCase()}${q.length > 0 ? `?${q.join('?').toLowerCase()}` : ''}`;
   });
+  // A template path stands for at least one character: `{{a}}.evil.com` renders as a domain.
+  rest = rest.replace(/\{\{[^}]*\}\}/g, 'x');
   take(WWW_URL, (m) => canonicalUrl(`https://${clean(m)}`));
   take(EMAIL, (m) => `mailto:${m.toLowerCase()}`);
   take(DOMAIN, (m) => canonicalUrl(`https://${clean(m)}`));
