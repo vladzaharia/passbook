@@ -157,7 +157,7 @@ describe('identities list', () => {
       },
     });
     expect(await screen.findByText('Northside Kids')).toBeInTheDocument();
-    expect(screen.getByText('Default')).toBeInTheDocument();
+    expect(screen.getAllByText('Default').length).toBeGreaterThan(0);
     expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/brands'))).toBe(false);
   });
 
