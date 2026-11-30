@@ -8,6 +8,7 @@ import {
   UploadImageResponseSchema,
   UploadImageSchema,
 } from '../../../shared/contracts/assistant.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
@@ -78,6 +79,8 @@ export function registerAssistantRuns(router: Router): void {
         'AI_THREAD_NOT_FOUND',
         'AI_PRINCIPAL_UNSUPPORTED',
         'PASS_NOT_FOUND',
+        'TEMPLATE_NOT_FOUND',
+        'AI_PASS_FORBIDDEN',
         'AI_KEY_SCOPE_MISSING',
         'KEY_TEST_ONLY',
         'AI_IMAGE_NOT_FOUND',
@@ -91,6 +94,12 @@ export function registerAssistantRuns(router: Router): void {
       const auth = authOf(c);
       const body = c.req.valid('json');
       const orgId = orgIdOf(auth, body.orgId);
+      // The route table gives a key templates:write only, which does not reach a pass: a key never runs on one.
+      if (body.target.kind === 'pass' && auth.kind !== 'session')
+        throw new ForbiddenError(
+          'The pass assistant changes a pass as a signed-in member, not a key.',
+          'AI_PRINCIPAL_UNSUPPORTED',
+        );
       const authority = await tenantAuthorityOf(ctx, auth, orgId, runCapability(body.target.kind));
       const key = idempotencyKeyHeader(c.req.header('idempotency-key')) ?? null;
       return idempotentJson(
@@ -171,6 +180,7 @@ export function registerAssistantRuns(router: Router): void {
         'AI_RUN_NOT_FOUND',
         'AI_PROPOSAL_STALE',
         'AI_NO_PROPOSAL',
+        'AI_PRINCIPAL_UNSUPPORTED',
         'PASS_NOT_FOUND',
         'TEMPLATE_NOT_FOUND',
         'AI_KEY_SCOPE_MISSING',

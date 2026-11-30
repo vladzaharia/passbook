@@ -117,15 +117,20 @@ describe('pass target on POST /assistant/runs', () => {
     const pass = await kit.pass({ mode: 'test' });
     const reader = await member(['read_only']);
     const res = await startOn(pass.id, reader.headers);
-    expect([401, 403]).toContain(res.status);
+    expect(res.status).toBe(403);
     expect(await credits()).toBe(0);
   });
 
   it('refuses a Test API key', async () => {
     const pass = await kit.pass({ mode: 'test' });
-    const key = await auth.apiKey({ orgId: kit.org.id, scopes: ['templates:write'], mode: 'test' });
+    const key = await auth.apiKey({
+      orgId: kit.org.id,
+      scopes: ['assistant:run', 'templates:write'],
+      mode: 'test',
+    });
     const res = await startOn(pass.id, key);
     expect(res.status).toBe(403);
+    expect((await json(res)).code).toBe('AI_PRINCIPAL_UNSUPPORTED');
     expect(await credits()).toBe(0);
   });
 });

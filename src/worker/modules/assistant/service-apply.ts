@@ -104,7 +104,11 @@ async function applyPassProposal(
   runId: string,
   proposal: Extract<NonNullable<ReturnType<typeof proposalOf>>, { kind: 'pass' }>,
 ): Promise<ApplyRunResponse> {
-  if (auth.kind !== 'session') throw new ForbiddenError();
+  if (auth.kind !== 'session')
+    throw new ForbiddenError(
+      'The pass assistant changes a pass as a signed-in member, not a key.',
+      'AI_PRINCIPAL_UNSUPPORTED',
+    );
   const done = (await loadDraft(ctx.env.DB, orgId, runId))?.applied;
   if (done?.passId === proposal.passId && done.revision !== undefined)
     return { passId: proposal.passId, revision: done.revision };
@@ -119,6 +123,7 @@ async function applyPassProposal(
     proposal.changes.map((c) => [c.field, c.after]),
   ) as Personalization;
   try {
+    // The assistant.apply audit below cannot join updatePass's write batch without a passes-service change (owner d); a failed audit leaves only pass.update recorded.
     const detail = await updatePass(
       ctx,
       { type: 'user', id: auth.userId },

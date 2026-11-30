@@ -44,7 +44,7 @@ export async function assertTestPass(
 ): Promise<void> {
   const authority = runAuthorityOf(principal, 'pass');
   if (!(await holdsCapability(ctx, orgId, authority)))
-    throw new ForbiddenError('You cannot change passes in this organization.');
+    throw new ForbiddenError('You cannot change passes in this organization.', 'AI_PASS_FORBIDDEN');
   await readTestPass(ctx, orgId, passId);
 }
 
@@ -57,7 +57,7 @@ async function loadRunPass(
   if (!scope.passId) throw notFound();
   const pass = await readTestPass(ctx, scope.orgId, scope.passId);
   const version = await getVersion(ctx.env.DB, pass.templateId, pass.templateVersion);
-  if (!version) throw notFound();
+  if (!version) throw new NotFoundError('Template not found.', 'TEMPLATE_NOT_FOUND');
   return { pass, manifest: version.manifest as unknown as TemplateManifest };
 }
 
