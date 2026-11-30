@@ -11,6 +11,7 @@ import {
   latestPublishedVersion,
   listVersionRows,
   loadCatalog,
+  type VersionRow,
 } from './repo-catalog.ts';
 
 type PublicCatalog = z.infer<typeof PublicCatalogSchema>;
@@ -60,7 +61,14 @@ export async function getCatalogVersion(
 ): Promise<z.infer<typeof CatalogVersionDetailSchema>> {
   const row = await getVersionRow(ctx.env.DB, version);
   if (!row) throw new NotFoundError('Catalog version not found.', 'CATALOG_NOT_FOUND');
-  const { catalog: c, planValues } = await loadCatalog(ctx.env.DB, row);
+  return versionDetail(ctx.env.DB, row);
+}
+
+export async function versionDetail(
+  db: D1Database,
+  row: VersionRow,
+): Promise<z.infer<typeof CatalogVersionDetailSchema>> {
+  const { catalog: c, planValues } = await loadCatalog(db, row);
   return CatalogVersionDetailSchema.parse({
     version: row.version,
     status: row.status,

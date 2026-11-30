@@ -758,6 +758,29 @@
   "catalog get /versions/{id}": [
     "CATALOG_NOT_FOUND"
   ],
+  "catalog get /versions/{id}/diff": [
+    "CATALOG_NOT_FOUND"
+  ],
+  "catalog patch /versions/{id}": [
+    "CATALOG_NOT_DRAFT",
+    "CATALOG_NOT_FOUND",
+    "CATALOG_PATCH_UNKNOWN",
+    "CATALOG_VERSION_CONFLICT",
+    "FORBIDDEN",
+    "IF_MATCH_REQUIRED",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "catalog post /versions": [
+    "CATALOG_DRAFT_EXISTS",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "catalog post /versions/{id}/validate": [
+    "CATALOG_NOT_FOUND"
+  ],
   "cli delete /tokens/{id}": [
     "NOT_FOUND",
     "UNAUTHENTICATED"

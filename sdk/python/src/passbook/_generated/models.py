@@ -1343,6 +1343,29 @@ __all__ = [
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
     "PlatformAuditEntriesListResult",
+    "PlatformCatalogCheckVersionResponse",
+    "PlatformCatalogCheckVersionResponseViolationsItem",
+    "PlatformCatalogCheckVersionResult",
+    "PlatformCatalogCreateVersionResponse",
+    "PlatformCatalogCreateVersionResponseAddonsItem",
+    "PlatformCatalogCreateVersionResponseAddonsItemGrantsItem1",
+    "PlatformCatalogCreateVersionResponseAddonsItemGrantsItem2",
+    "PlatformCatalogCreateVersionResponseAddonsItemPlansValue",
+    "PlatformCatalogCreateVersionResponseEventPass",
+    "PlatformCatalogCreateVersionResponseEventPassSizesItem",
+    "PlatformCatalogCreateVersionResponseGroupsItem",
+    "PlatformCatalogCreateVersionResponsePlansItem",
+    "PlatformCatalogCreateVersionResponsePlansItemMetersValue",
+    "PlatformCatalogCreateVersionResponseRowsItem",
+    "PlatformCatalogCreateVersionResponseRowsItemCellsValue",
+    "PlatformCatalogCreateVersionResponseTerms",
+    "PlatformCatalogCreateVersionResponseTermsDiscountClass",
+    "PlatformCatalogCreateVersionResponseTermsHold",
+    "PlatformCatalogCreateVersionResponseTermsOverageCap",
+    "PlatformCatalogCreateVersionResult",
+    "PlatformCatalogDiffVersionResponse",
+    "PlatformCatalogDiffVersionResponseChangesItem",
+    "PlatformCatalogDiffVersionResult",
     "PlatformCatalogListVersionsItem",
     "PlatformCatalogListVersionsResponse",
     "PlatformCatalogListVersionsResponseItemsItem",
@@ -1364,6 +1387,29 @@ __all__ = [
     "PlatformCatalogRetrieveVersionResponseTermsHold",
     "PlatformCatalogRetrieveVersionResponseTermsOverageCap",
     "PlatformCatalogRetrieveVersionResult",
+    "PlatformCatalogUpdateVersionBody",
+    "PlatformCatalogUpdateVersionParams",
+    "PlatformCatalogUpdateVersionParamsAddonsValue",
+    "PlatformCatalogUpdateVersionParamsPlansValue",
+    "PlatformCatalogUpdateVersionParamsRowsItem",
+    "PlatformCatalogUpdateVersionParamsRowsItemCellsValue",
+    "PlatformCatalogUpdateVersionResponse",
+    "PlatformCatalogUpdateVersionResponseAddonsItem",
+    "PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem1",
+    "PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem2",
+    "PlatformCatalogUpdateVersionResponseAddonsItemPlansValue",
+    "PlatformCatalogUpdateVersionResponseEventPass",
+    "PlatformCatalogUpdateVersionResponseEventPassSizesItem",
+    "PlatformCatalogUpdateVersionResponseGroupsItem",
+    "PlatformCatalogUpdateVersionResponsePlansItem",
+    "PlatformCatalogUpdateVersionResponsePlansItemMetersValue",
+    "PlatformCatalogUpdateVersionResponseRowsItem",
+    "PlatformCatalogUpdateVersionResponseRowsItemCellsValue",
+    "PlatformCatalogUpdateVersionResponseTerms",
+    "PlatformCatalogUpdateVersionResponseTermsDiscountClass",
+    "PlatformCatalogUpdateVersionResponseTermsHold",
+    "PlatformCatalogUpdateVersionResponseTermsOverageCap",
+    "PlatformCatalogUpdateVersionResult",
     "PlatformEntitlementPresetsListResponse",
     "PlatformEntitlementPresetsListResponsePresetsItem",
     "PlatformEntitlementPresetsListResult",
@@ -10738,6 +10784,139 @@ class PlatformAuditEntriesListResponseItemsItem(_Model):
     requestId: str | None
     detail: _Any | None = None
 
+class PlatformCatalogCheckVersionResponse(_Model):
+    version: int
+    valid: bool
+    violations: _List[PlatformCatalogCheckVersionResponseViolationsItem]
+
+class PlatformCatalogCheckVersionResponseViolationsItem(_Model):
+    rule: str
+    severity: _Literal["error", "warning"] | str
+    message: str
+
+class PlatformCatalogCreateVersionResponse(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+    plans: _List[PlatformCatalogCreateVersionResponsePlansItem]
+    planValues: _Dict[str, _Dict[str, _Any]]
+    addons: _List[PlatformCatalogCreateVersionResponseAddonsItem]
+    eventPass: PlatformCatalogCreateVersionResponseEventPass
+    groups: _List[PlatformCatalogCreateVersionResponseGroupsItem]
+    rows: _List[PlatformCatalogCreateVersionResponseRowsItem]
+    switches: _Dict[str, _Any]
+    terms: PlatformCatalogCreateVersionResponseTerms
+    etag: str
+
+class PlatformCatalogCreateVersionResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    grants: _List[PlatformCatalogCreateVersionResponseAddonsItemGrantsItem1 | PlatformCatalogCreateVersionResponseAddonsItemGrantsItem2]
+    includedFrom: str | None
+    requires: _List[str]
+    discountable: bool
+    sellable: bool
+    listed: bool
+    perUnit: bool
+    iconKey: str
+    plans: _Dict[str, PlatformCatalogCreateVersionResponseAddonsItemPlansValue]
+
+class PlatformCatalogCreateVersionResponseAddonsItemGrantsItem1(_Model):
+    key: str
+    add: float
+
+class PlatformCatalogCreateVersionResponseAddonsItemGrantsItem2(_Model):
+    key: str
+    set: float | str
+
+class PlatformCatalogCreateVersionResponseAddonsItemPlansValue(_Model):
+    priceMinor: int
+
+class PlatformCatalogCreateVersionResponseEventPass(_Model):
+    sizes: _List[PlatformCatalogCreateVersionResponseEventPassSizesItem]
+    doorDays: int
+    plans: _List[str]
+    doorFeaturesOf: str
+    discountable: bool
+    annual: _Literal[False]
+    iconKey: str
+
+class PlatformCatalogCreateVersionResponseEventPassSizesItem(_Model):
+    id: str
+    priceMinor: int
+    attendees: int
+    scanners: int
+    staff: int
+    emails: int
+    extraPer100Minor: int | None
+
+class PlatformCatalogCreateVersionResponseGroupsItem(_Model):
+    id: str
+    label: str
+    iconKey: str
+
+class PlatformCatalogCreateVersionResponsePlansItem(_Model):
+    id: str
+    name: str
+    rank: int | None
+    monthlyMinor: int | None
+    annualMinor: int | None
+    sellable: bool
+    quoted: bool
+    billable: bool
+    iconKey: str | None
+    meters: _Dict[str, PlatformCatalogCreateVersionResponsePlansItemMetersValue] | None
+    quoteFloorMinor: int | None
+
+class PlatformCatalogCreateVersionResponsePlansItemMetersValue(_Model):
+    kind: _Literal["hard", "blocks", "review", "agreed"] | str
+    included: float | None = None
+    blockSize: float | None = None
+    blockMinor: float | None = None
+    upTo: float | None = None
+
+class PlatformCatalogCreateVersionResponseRowsItem(_Model):
+    group: str
+    label: str
+    iconKey: str
+    cells: _Dict[str, PlatformCatalogCreateVersionResponseRowsItemCellsValue]
+    listed: bool
+
+class PlatformCatalogCreateVersionResponseRowsItemCellsValue(_Model):
+    kind: str
+
+class PlatformCatalogCreateVersionResponseTerms(_Model):
+    overageCap: PlatformCatalogCreateVersionResponseTermsOverageCap
+    discountClass: PlatformCatalogCreateVersionResponseTermsDiscountClass
+    hold: PlatformCatalogCreateVersionResponseTermsHold
+
+class PlatformCatalogCreateVersionResponseTermsDiscountClass(_Model):
+    pct: float
+    onPlan: _Literal[True]
+    onAddons: _Literal[True]
+    onExtras: _Literal[False]
+    withAnnual: _Literal[False]
+
+class PlatformCatalogCreateVersionResponseTermsHold(_Model):
+    months: int
+    undoDays: int
+
+class PlatformCatalogCreateVersionResponseTermsOverageCap(_Model):
+    default: _Literal["next_plan_price"] | str
+    alertsPct: _List[float]
+
+class PlatformCatalogDiffVersionResponse(_Model):
+    version: int
+    against: int
+    changes: _List[PlatformCatalogDiffVersionResponseChangesItem]
+
+class PlatformCatalogDiffVersionResponseChangesItem(_Model):
+    path: str
+    before: _Any | None = None
+    after: _Any | None = None
+
 class PlatformCatalogListVersionsItem(_Model):
     version: int
     status: _Literal["draft", "published"] | str
@@ -10863,6 +11042,154 @@ class PlatformCatalogRetrieveVersionResponseTermsHold(_Model):
     undoDays: int
 
 class PlatformCatalogRetrieveVersionResponseTermsOverageCap(_Model):
+    default: _Literal["next_plan_price"] | str
+    alertsPct: _List[float]
+
+class PlatformCatalogUpdateVersionParams(_Model):
+    plans: _Dict[str, PlatformCatalogUpdateVersionParamsPlansValue] | None = None
+    planValues: _Dict[str, _Dict[str, _Any]] | None = None
+    meters: _Dict[str, _Dict[str, _Dict[str, _Any] | None]] | None = None
+    addons: _Dict[str, PlatformCatalogUpdateVersionParamsAddonsValue] | None = None
+    rows: _List[PlatformCatalogUpdateVersionParamsRowsItem] | None = None
+    switches: _Dict[str, _Any] | None = None
+
+class PlatformCatalogUpdateVersionParamsAddonsValue(_Model):
+    name: str | None = None
+    sellable: bool | None = None
+    listed: bool | None = None
+    discountable: bool | None = None
+    includedFrom: str | None = None
+    plans: _Dict[str, _Dict[str, _Any] | None] | None = None
+
+class PlatformCatalogUpdateVersionParamsPlansValue(_Model):
+    name: str | None = None
+    monthlyMinor: int | None = None
+    annualMinor: int | None = None
+    sellable: bool | None = None
+    quoted: bool | None = None
+    billable: bool | None = None
+    iconKey: str | None = None
+    quoteFloorMinor: int | None = None
+
+class PlatformCatalogUpdateVersionParamsRowsItem(_Model):
+    ord: int
+    label: str | None = None
+    listed: bool | None = None
+    cells: _Dict[str, PlatformCatalogUpdateVersionParamsRowsItemCellsValue] | None = None
+
+class PlatformCatalogUpdateVersionParamsRowsItemCellsValue(_Model):
+    kind: str
+
+class PlatformCatalogUpdateVersionResponse(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+    plans: _List[PlatformCatalogUpdateVersionResponsePlansItem]
+    planValues: _Dict[str, _Dict[str, _Any]]
+    addons: _List[PlatformCatalogUpdateVersionResponseAddonsItem]
+    eventPass: PlatformCatalogUpdateVersionResponseEventPass
+    groups: _List[PlatformCatalogUpdateVersionResponseGroupsItem]
+    rows: _List[PlatformCatalogUpdateVersionResponseRowsItem]
+    switches: _Dict[str, _Any]
+    terms: PlatformCatalogUpdateVersionResponseTerms
+    etag: str
+
+class PlatformCatalogUpdateVersionResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    grants: _List[PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem1 | PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem2]
+    includedFrom: str | None
+    requires: _List[str]
+    discountable: bool
+    sellable: bool
+    listed: bool
+    perUnit: bool
+    iconKey: str
+    plans: _Dict[str, PlatformCatalogUpdateVersionResponseAddonsItemPlansValue]
+
+class PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem1(_Model):
+    key: str
+    add: float
+
+class PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem2(_Model):
+    key: str
+    set: float | str
+
+class PlatformCatalogUpdateVersionResponseAddonsItemPlansValue(_Model):
+    priceMinor: int
+
+class PlatformCatalogUpdateVersionResponseEventPass(_Model):
+    sizes: _List[PlatformCatalogUpdateVersionResponseEventPassSizesItem]
+    doorDays: int
+    plans: _List[str]
+    doorFeaturesOf: str
+    discountable: bool
+    annual: _Literal[False]
+    iconKey: str
+
+class PlatformCatalogUpdateVersionResponseEventPassSizesItem(_Model):
+    id: str
+    priceMinor: int
+    attendees: int
+    scanners: int
+    staff: int
+    emails: int
+    extraPer100Minor: int | None
+
+class PlatformCatalogUpdateVersionResponseGroupsItem(_Model):
+    id: str
+    label: str
+    iconKey: str
+
+class PlatformCatalogUpdateVersionResponsePlansItem(_Model):
+    id: str
+    name: str
+    rank: int | None
+    monthlyMinor: int | None
+    annualMinor: int | None
+    sellable: bool
+    quoted: bool
+    billable: bool
+    iconKey: str | None
+    meters: _Dict[str, PlatformCatalogUpdateVersionResponsePlansItemMetersValue] | None
+    quoteFloorMinor: int | None
+
+class PlatformCatalogUpdateVersionResponsePlansItemMetersValue(_Model):
+    kind: _Literal["hard", "blocks", "review", "agreed"] | str
+    included: float | None = None
+    blockSize: float | None = None
+    blockMinor: float | None = None
+    upTo: float | None = None
+
+class PlatformCatalogUpdateVersionResponseRowsItem(_Model):
+    group: str
+    label: str
+    iconKey: str
+    cells: _Dict[str, PlatformCatalogUpdateVersionResponseRowsItemCellsValue]
+    listed: bool
+
+class PlatformCatalogUpdateVersionResponseRowsItemCellsValue(_Model):
+    kind: str
+
+class PlatformCatalogUpdateVersionResponseTerms(_Model):
+    overageCap: PlatformCatalogUpdateVersionResponseTermsOverageCap
+    discountClass: PlatformCatalogUpdateVersionResponseTermsDiscountClass
+    hold: PlatformCatalogUpdateVersionResponseTermsHold
+
+class PlatformCatalogUpdateVersionResponseTermsDiscountClass(_Model):
+    pct: float
+    onPlan: _Literal[True]
+    onAddons: _Literal[True]
+    onExtras: _Literal[False]
+    withAnnual: _Literal[False]
+
+class PlatformCatalogUpdateVersionResponseTermsHold(_Model):
+    months: int
+    undoDays: int
+
+class PlatformCatalogUpdateVersionResponseTermsOverageCap(_Model):
     default: _Literal["next_plan_price"] | str
     alertsPct: _List[float]
 
@@ -18377,9 +18704,19 @@ PlatformAppleIdentityMovesPreviewResult = PlatformAppleIdentityMovesPreviewRespo
 
 PlatformAuditEntriesListResult = PlatformAuditEntriesListResponse
 
+PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
+
+PlatformCatalogCreateVersionResult = PlatformCatalogCreateVersionResponse
+
+PlatformCatalogDiffVersionResult = PlatformCatalogDiffVersionResponse
+
 PlatformCatalogListVersionsResult = PlatformCatalogListVersionsResponse
 
 PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
+
+PlatformCatalogUpdateVersionBody = PlatformCatalogUpdateVersionParams
+
+PlatformCatalogUpdateVersionResult = PlatformCatalogUpdateVersionResponse
 
 PlatformEntitlementPresetsListResult = PlatformEntitlementPresetsListResponse
 

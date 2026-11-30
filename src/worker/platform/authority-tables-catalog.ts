@@ -1,11 +1,15 @@
 /** Catalog (0265): global and platform-written; drafts only, a published version is immutable by trigger. */
 export const CATALOG_TABLES: Readonly<
-  Record<string, { org: null; platform: { columns: string[] } }>
+  Record<string, { org: null; platform: { columns: string[]; rows: true } }>
 > = {
-  catalog_versions: { org: null, platform: { columns: ['doc_json', 'status', 'published_at'] } },
+  catalog_versions: {
+    org: null,
+    platform: { rows: true, columns: ['doc_json', 'status', 'published_at'] },
+  },
   catalog_plans: {
     org: null,
     platform: {
+      rows: true,
       columns: [
         'name',
         'rank',
@@ -19,14 +23,15 @@ export const CATALOG_TABLES: Readonly<
       ],
     },
   },
-  catalog_plan_values: { org: null, platform: { columns: ['value'] } },
+  catalog_plan_values: { org: null, platform: { rows: true, columns: ['value'] } },
   catalog_meters: {
     org: null,
-    platform: { columns: ['kind', 'included', 'block_size', 'block_minor'] },
+    platform: { rows: true, columns: ['kind', 'included', 'block_size', 'block_minor'] },
   },
   catalog_addons: {
     org: null,
     platform: {
+      rows: true,
       columns: [
         'ord',
         'name',
@@ -42,10 +47,11 @@ export const CATALOG_TABLES: Readonly<
       ],
     },
   },
-  catalog_addon_plans: { org: null, platform: { columns: ['price_minor'] } },
+  catalog_addon_plans: { org: null, platform: { rows: true, columns: ['price_minor'] } },
   catalog_event_passes: {
     org: null,
     platform: {
+      rows: true,
       columns: [
         'ord',
         'price_minor',
@@ -59,7 +65,7 @@ export const CATALOG_TABLES: Readonly<
   },
   catalog_rows: {
     org: null,
-    platform: { columns: ['group_id', 'label', 'icon_key', 'cells', 'listed'] },
+    platform: { rows: true, columns: ['group_id', 'label', 'icon_key', 'cells', 'listed'] },
   },
-  catalog_switches: { org: null, platform: { columns: ['value'] } },
+  catalog_switches: { org: null, platform: { rows: true, columns: ['value'] } },
 };

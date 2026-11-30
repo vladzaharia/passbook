@@ -4,6 +4,7 @@ export * from './audit.ts';
 export * from './broadcasts.ts';
 export * from './bundles.ts';
 export * from './catalog.ts';
+export * from './catalog-drafts.ts';
 export * from './channels.ts';
 export * from './cli.ts';
 export * from './common.ts';

@@ -157,7 +157,10 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     // Pausing Polaris ID changes, and the ledger's reason for a call.
     reason: ['Unexpected role changes in Polaris ID.'],
     // shared/copy/pass-setup.ts: the setup checks.
-    message: ["Apple passes sign with PassBook's shared ID."],
+    message: [
+      "Apple passes sign with PassBook's shared ID.",
+      'Annual price is not ten times the monthly price.',
+    ],
     // An operation's current line and a waiting step's words (shared/operations/text.ts).
     'operation.text': ['Removing Test passes · 4 of 12'],
     'step.detail': ['Waiting for Apple'],

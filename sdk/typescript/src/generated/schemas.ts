@@ -8418,6 +8418,126 @@ export type PlatformAuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogCheckVersionResponse = {
+  version: number;
+  valid: boolean;
+  violations: Array<{
+    rule: string;
+    severity: "error" | "warning";
+    message: string;
+  }>;
+};
+
+export type PlatformCatalogCreateVersionResponse = {
+  version: number;
+  status: "draft" | "published";
+  createdAt: number;
+  publishedAt: number | null;
+  plans: Array<{
+    id: string;
+    name: string;
+    rank: number | null;
+    monthlyMinor: number | null;
+    annualMinor: number | null;
+    sellable: boolean;
+    quoted: boolean;
+    billable: boolean;
+    iconKey: string | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+    quoteFloorMinor: number | null;
+  }>;
+  planValues: Record<string, Record<string, unknown>>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    grants: Array<{
+      key: string;
+      add: number;
+    } | {
+      key: string;
+      set: number | string;
+    }>;
+    includedFrom: string | null;
+    requires: Array<string>;
+    discountable: boolean;
+    sellable: boolean;
+    listed: boolean;
+    perUnit: boolean;
+    iconKey: string;
+    plans: Record<string, {
+      priceMinor: number;
+    }>;
+  }>;
+  eventPass: {
+    sizes: Array<{
+      id: string;
+      priceMinor: number;
+      attendees: number;
+      scanners: number;
+      staff: number;
+      emails: number;
+      extraPer100Minor: number | null;
+    }>;
+    doorDays: number;
+    plans: Array<string>;
+    doorFeaturesOf: string;
+    discountable: boolean;
+    annual: false;
+    iconKey: string;
+  };
+  groups: Array<{
+    id: string;
+    label: string;
+    iconKey: string;
+  }>;
+  rows: Array<{
+    group: string;
+    label: string;
+    iconKey: string;
+    cells: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+    listed: boolean;
+  }>;
+  switches: Record<string, unknown>;
+  terms: {
+    overageCap: {
+      default: "next_plan_price";
+      alertsPct: Array<number>;
+    };
+    discountClass: {
+      pct: number;
+      onPlan: true;
+      onAddons: true;
+      onExtras: false;
+      withAnnual: false;
+    };
+    hold: {
+      months: number;
+      undoDays: number;
+    };
+  };
+  etag: string;
+};
+
+export type PlatformCatalogDiffVersionResponse = {
+  version: number;
+  against: number;
+  changes: Array<{
+    path: string;
+    before?: unknown;
+    after?: unknown;
+  }>;
+};
+
 export type PlatformCatalogListVersionsResponse = {
   items: Array<{
     version: number;
@@ -8525,6 +8645,147 @@ export type PlatformCatalogRetrieveVersionResponse = {
       undoDays: number;
     };
   };
+};
+
+export type PlatformCatalogUpdateVersionParams = {
+  plans?: Record<string, {
+    name?: string;
+    monthlyMinor?: number | null;
+    annualMinor?: number | null;
+    sellable?: boolean;
+    quoted?: boolean;
+    billable?: boolean;
+    iconKey?: string | null;
+    quoteFloorMinor?: number | null;
+  }>;
+  planValues?: Record<string, Record<string, unknown>>;
+  meters?: Record<string, Record<string, {
+    kind: "hard" | "blocks" | "review" | "agreed";
+    included?: number;
+    blockSize?: number;
+    blockMinor?: number;
+    upTo?: number;
+  } | null>>;
+  addons?: Record<string, {
+    name?: string;
+    sellable?: boolean;
+    listed?: boolean;
+    discountable?: boolean;
+    includedFrom?: string | null;
+    plans?: Record<string, {
+      priceMinor: number;
+    } | null>;
+  }>;
+  rows?: Array<{
+    ord: number;
+    label?: string;
+    listed?: boolean;
+    cells?: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+  }>;
+  switches?: Record<string, unknown>;
+};
+
+export type PlatformCatalogUpdateVersionResponse = {
+  version: number;
+  status: "draft" | "published";
+  createdAt: number;
+  publishedAt: number | null;
+  plans: Array<{
+    id: string;
+    name: string;
+    rank: number | null;
+    monthlyMinor: number | null;
+    annualMinor: number | null;
+    sellable: boolean;
+    quoted: boolean;
+    billable: boolean;
+    iconKey: string | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+    quoteFloorMinor: number | null;
+  }>;
+  planValues: Record<string, Record<string, unknown>>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    grants: Array<{
+      key: string;
+      add: number;
+    } | {
+      key: string;
+      set: number | string;
+    }>;
+    includedFrom: string | null;
+    requires: Array<string>;
+    discountable: boolean;
+    sellable: boolean;
+    listed: boolean;
+    perUnit: boolean;
+    iconKey: string;
+    plans: Record<string, {
+      priceMinor: number;
+    }>;
+  }>;
+  eventPass: {
+    sizes: Array<{
+      id: string;
+      priceMinor: number;
+      attendees: number;
+      scanners: number;
+      staff: number;
+      emails: number;
+      extraPer100Minor: number | null;
+    }>;
+    doorDays: number;
+    plans: Array<string>;
+    doorFeaturesOf: string;
+    discountable: boolean;
+    annual: false;
+    iconKey: string;
+  };
+  groups: Array<{
+    id: string;
+    label: string;
+    iconKey: string;
+  }>;
+  rows: Array<{
+    group: string;
+    label: string;
+    iconKey: string;
+    cells: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+    listed: boolean;
+  }>;
+  switches: Record<string, unknown>;
+  terms: {
+    overageCap: {
+      default: "next_plan_price";
+      alertsPct: Array<number>;
+    };
+    discountClass: {
+      pct: number;
+      onPlan: true;
+      onAddons: true;
+      onExtras: false;
+      withAnnual: false;
+    };
+    hold: {
+      months: number;
+      undoDays: number;
+    };
+  };
+  etag: string;
 };
 
 export type PlatformEntitlementPresetsListResponse = {

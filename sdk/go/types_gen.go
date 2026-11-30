@@ -10037,6 +10037,169 @@ type PlatformAuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type PlatformCatalogCheckVersionResponse struct {
+	Version    int64                                               `json:"version"`
+	Valid      bool                                                `json:"valid"`
+	Violations []PlatformCatalogCheckVersionResponseViolationsItem `json:"violations"`
+}
+
+type PlatformCatalogCheckVersionResponseViolationsItem struct {
+	Rule     string `json:"rule"`
+	Severity string `json:"severity"`
+	Message  string `json:"message"`
+}
+
+type PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
+
+type PlatformCatalogCreateVersionResponse struct {
+	Version     int64                                            `json:"version"`
+	Status      string                                           `json:"status"`
+	CreatedAt   int64                                            `json:"createdAt"`
+	PublishedAt *int64                                           `json:"publishedAt"`
+	Plans       []PlatformCatalogCreateVersionResponsePlansItem  `json:"plans"`
+	PlanValues  map[string]map[string]any                        `json:"planValues"`
+	Addons      []PlatformCatalogCreateVersionResponseAddonsItem `json:"addons"`
+	EventPass   PlatformCatalogCreateVersionResponseEventPass    `json:"eventPass"`
+	Groups      []PlatformCatalogCreateVersionResponseGroupsItem `json:"groups"`
+	Rows        []PlatformCatalogCreateVersionResponseRowsItem   `json:"rows"`
+	Switches    map[string]any                                   `json:"switches"`
+	Terms       PlatformCatalogCreateVersionResponseTerms        `json:"terms"`
+	Etag        string                                           `json:"etag"`
+}
+
+type PlatformCatalogCreateVersionResponseAddonsItem struct {
+	ID           string                                                              `json:"id"`
+	Name         string                                                              `json:"name"`
+	Kind         string                                                              `json:"kind"`
+	Grants       []any                                                               `json:"grants"`
+	IncludedFrom *string                                                             `json:"includedFrom"`
+	Requires     []string                                                            `json:"requires"`
+	Discountable bool                                                                `json:"discountable"`
+	Sellable     bool                                                                `json:"sellable"`
+	Listed       bool                                                                `json:"listed"`
+	PerUnit      bool                                                                `json:"perUnit"`
+	IconKey      string                                                              `json:"iconKey"`
+	Plans        map[string]PlatformCatalogCreateVersionResponseAddonsItemPlansValue `json:"plans"`
+}
+
+type PlatformCatalogCreateVersionResponseAddonsItemGrantsItem1 struct {
+	Key string  `json:"key"`
+	Add float64 `json:"add"`
+}
+
+type PlatformCatalogCreateVersionResponseAddonsItemGrantsItem2 struct {
+	Key string `json:"key"`
+	Set any    `json:"set"`
+}
+
+type PlatformCatalogCreateVersionResponseAddonsItemPlansValue struct {
+	PriceMinor int64 `json:"priceMinor"`
+}
+
+type PlatformCatalogCreateVersionResponseEventPass struct {
+	Sizes          []PlatformCatalogCreateVersionResponseEventPassSizesItem `json:"sizes"`
+	DoorDays       int64                                                    `json:"doorDays"`
+	Plans          []string                                                 `json:"plans"`
+	DoorFeaturesOf string                                                   `json:"doorFeaturesOf"`
+	Discountable   bool                                                     `json:"discountable"`
+	Annual         bool                                                     `json:"annual"`
+	IconKey        string                                                   `json:"iconKey"`
+}
+
+type PlatformCatalogCreateVersionResponseEventPassSizesItem struct {
+	ID               string `json:"id"`
+	PriceMinor       int64  `json:"priceMinor"`
+	Attendees        int64  `json:"attendees"`
+	Scanners         int64  `json:"scanners"`
+	Staff            int64  `json:"staff"`
+	Emails           int64  `json:"emails"`
+	ExtraPer100Minor *int64 `json:"extraPer100Minor"`
+}
+
+type PlatformCatalogCreateVersionResponseGroupsItem struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	IconKey string `json:"iconKey"`
+}
+
+type PlatformCatalogCreateVersionResponsePlansItem struct {
+	ID              string                                                              `json:"id"`
+	Name            string                                                              `json:"name"`
+	Rank            *int64                                                              `json:"rank"`
+	MonthlyMinor    *int64                                                              `json:"monthlyMinor"`
+	AnnualMinor     *int64                                                              `json:"annualMinor"`
+	Sellable        bool                                                                `json:"sellable"`
+	Quoted          bool                                                                `json:"quoted"`
+	Billable        bool                                                                `json:"billable"`
+	IconKey         *string                                                             `json:"iconKey"`
+	Meters          map[string]PlatformCatalogCreateVersionResponsePlansItemMetersValue `json:"meters"`
+	QuoteFloorMinor *int64                                                              `json:"quoteFloorMinor"`
+}
+
+type PlatformCatalogCreateVersionResponsePlansItemMetersValue struct {
+	Kind       string   `json:"kind"`
+	Included   *float64 `json:"included,omitempty"`
+	BlockSize  *float64 `json:"blockSize,omitempty"`
+	BlockMinor *float64 `json:"blockMinor,omitempty"`
+	UpTo       *float64 `json:"upTo,omitempty"`
+}
+
+type PlatformCatalogCreateVersionResponseRowsItem struct {
+	Group   string                                                            `json:"group"`
+	Label   string                                                            `json:"label"`
+	IconKey string                                                            `json:"iconKey"`
+	Cells   map[string]PlatformCatalogCreateVersionResponseRowsItemCellsValue `json:"cells"`
+	Listed  bool                                                              `json:"listed"`
+}
+
+type PlatformCatalogCreateVersionResponseRowsItemCellsValue struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformCatalogCreateVersionResponseTerms struct {
+	OverageCap    PlatformCatalogCreateVersionResponseTermsOverageCap    `json:"overageCap"`
+	DiscountClass PlatformCatalogCreateVersionResponseTermsDiscountClass `json:"discountClass"`
+	Hold          PlatformCatalogCreateVersionResponseTermsHold          `json:"hold"`
+}
+
+type PlatformCatalogCreateVersionResponseTermsDiscountClass struct {
+	Pct        float64 `json:"pct"`
+	OnPlan     bool    `json:"onPlan"`
+	OnAddons   bool    `json:"onAddons"`
+	OnExtras   bool    `json:"onExtras"`
+	WithAnnual bool    `json:"withAnnual"`
+}
+
+type PlatformCatalogCreateVersionResponseTermsHold struct {
+	Months   int64 `json:"months"`
+	UndoDays int64 `json:"undoDays"`
+}
+
+type PlatformCatalogCreateVersionResponseTermsOverageCap struct {
+	Default   string    `json:"default"`
+	AlertsPct []float64 `json:"alertsPct"`
+}
+
+type PlatformCatalogCreateVersionResult = PlatformCatalogCreateVersionResponse
+
+type PlatformCatalogDiffVersionQuery struct {
+	Against string `json:"against"`
+}
+
+type PlatformCatalogDiffVersionResponse struct {
+	Version int64                                           `json:"version"`
+	Against int64                                           `json:"against"`
+	Changes []PlatformCatalogDiffVersionResponseChangesItem `json:"changes"`
+}
+
+type PlatformCatalogDiffVersionResponseChangesItem struct {
+	Path   string `json:"path"`
+	Before any    `json:"before,omitempty"`
+	After  any    `json:"after,omitempty"`
+}
+
+type PlatformCatalogDiffVersionResult = PlatformCatalogDiffVersionResponse
+
 type PlatformCatalogListVersionsItem struct {
 	Version     int64  `json:"version"`
 	Status      string `json:"status"`
@@ -10189,6 +10352,179 @@ type PlatformCatalogRetrieveVersionResponseTermsOverageCap struct {
 }
 
 type PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
+
+type PlatformCatalogUpdateVersionBody = PlatformCatalogUpdateVersionParams
+
+type PlatformCatalogUpdateVersionParams struct {
+	Plans      map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
+	PlanValues map[string]map[string]any                                `json:"planValues,omitempty"`
+	Meters     map[string]map[string]map[string]any                     `json:"meters,omitempty"`
+	Addons     map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
+	Rows       []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
+	Switches   map[string]any                                           `json:"switches,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionParamsAddonsValue struct {
+	Name         *string                   `json:"name,omitempty"`
+	Sellable     *bool                     `json:"sellable,omitempty"`
+	Listed       *bool                     `json:"listed,omitempty"`
+	Discountable *bool                     `json:"discountable,omitempty"`
+	IncludedFrom *string                   `json:"includedFrom,omitempty"`
+	Plans        map[string]map[string]any `json:"plans,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionParamsPlansValue struct {
+	Name            *string `json:"name,omitempty"`
+	MonthlyMinor    *int64  `json:"monthlyMinor,omitempty"`
+	AnnualMinor     *int64  `json:"annualMinor,omitempty"`
+	Sellable        *bool   `json:"sellable,omitempty"`
+	Quoted          *bool   `json:"quoted,omitempty"`
+	Billable        *bool   `json:"billable,omitempty"`
+	IconKey         *string `json:"iconKey,omitempty"`
+	QuoteFloorMinor *int64  `json:"quoteFloorMinor,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionParamsRowsItem struct {
+	Ord    int64                                                           `json:"ord"`
+	Label  *string                                                         `json:"label,omitempty"`
+	Listed *bool                                                           `json:"listed,omitempty"`
+	Cells  map[string]PlatformCatalogUpdateVersionParamsRowsItemCellsValue `json:"cells,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionParamsRowsItemCellsValue struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformCatalogUpdateVersionResponse struct {
+	Version     int64                                            `json:"version"`
+	Status      string                                           `json:"status"`
+	CreatedAt   int64                                            `json:"createdAt"`
+	PublishedAt *int64                                           `json:"publishedAt"`
+	Plans       []PlatformCatalogUpdateVersionResponsePlansItem  `json:"plans"`
+	PlanValues  map[string]map[string]any                        `json:"planValues"`
+	Addons      []PlatformCatalogUpdateVersionResponseAddonsItem `json:"addons"`
+	EventPass   PlatformCatalogUpdateVersionResponseEventPass    `json:"eventPass"`
+	Groups      []PlatformCatalogUpdateVersionResponseGroupsItem `json:"groups"`
+	Rows        []PlatformCatalogUpdateVersionResponseRowsItem   `json:"rows"`
+	Switches    map[string]any                                   `json:"switches"`
+	Terms       PlatformCatalogUpdateVersionResponseTerms        `json:"terms"`
+	Etag        string                                           `json:"etag"`
+}
+
+type PlatformCatalogUpdateVersionResponseAddonsItem struct {
+	ID           string                                                              `json:"id"`
+	Name         string                                                              `json:"name"`
+	Kind         string                                                              `json:"kind"`
+	Grants       []any                                                               `json:"grants"`
+	IncludedFrom *string                                                             `json:"includedFrom"`
+	Requires     []string                                                            `json:"requires"`
+	Discountable bool                                                                `json:"discountable"`
+	Sellable     bool                                                                `json:"sellable"`
+	Listed       bool                                                                `json:"listed"`
+	PerUnit      bool                                                                `json:"perUnit"`
+	IconKey      string                                                              `json:"iconKey"`
+	Plans        map[string]PlatformCatalogUpdateVersionResponseAddonsItemPlansValue `json:"plans"`
+}
+
+type PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem1 struct {
+	Key string  `json:"key"`
+	Add float64 `json:"add"`
+}
+
+type PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem2 struct {
+	Key string `json:"key"`
+	Set any    `json:"set"`
+}
+
+type PlatformCatalogUpdateVersionResponseAddonsItemPlansValue struct {
+	PriceMinor int64 `json:"priceMinor"`
+}
+
+type PlatformCatalogUpdateVersionResponseEventPass struct {
+	Sizes          []PlatformCatalogUpdateVersionResponseEventPassSizesItem `json:"sizes"`
+	DoorDays       int64                                                    `json:"doorDays"`
+	Plans          []string                                                 `json:"plans"`
+	DoorFeaturesOf string                                                   `json:"doorFeaturesOf"`
+	Discountable   bool                                                     `json:"discountable"`
+	Annual         bool                                                     `json:"annual"`
+	IconKey        string                                                   `json:"iconKey"`
+}
+
+type PlatformCatalogUpdateVersionResponseEventPassSizesItem struct {
+	ID               string `json:"id"`
+	PriceMinor       int64  `json:"priceMinor"`
+	Attendees        int64  `json:"attendees"`
+	Scanners         int64  `json:"scanners"`
+	Staff            int64  `json:"staff"`
+	Emails           int64  `json:"emails"`
+	ExtraPer100Minor *int64 `json:"extraPer100Minor"`
+}
+
+type PlatformCatalogUpdateVersionResponseGroupsItem struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	IconKey string `json:"iconKey"`
+}
+
+type PlatformCatalogUpdateVersionResponsePlansItem struct {
+	ID              string                                                              `json:"id"`
+	Name            string                                                              `json:"name"`
+	Rank            *int64                                                              `json:"rank"`
+	MonthlyMinor    *int64                                                              `json:"monthlyMinor"`
+	AnnualMinor     *int64                                                              `json:"annualMinor"`
+	Sellable        bool                                                                `json:"sellable"`
+	Quoted          bool                                                                `json:"quoted"`
+	Billable        bool                                                                `json:"billable"`
+	IconKey         *string                                                             `json:"iconKey"`
+	Meters          map[string]PlatformCatalogUpdateVersionResponsePlansItemMetersValue `json:"meters"`
+	QuoteFloorMinor *int64                                                              `json:"quoteFloorMinor"`
+}
+
+type PlatformCatalogUpdateVersionResponsePlansItemMetersValue struct {
+	Kind       string   `json:"kind"`
+	Included   *float64 `json:"included,omitempty"`
+	BlockSize  *float64 `json:"blockSize,omitempty"`
+	BlockMinor *float64 `json:"blockMinor,omitempty"`
+	UpTo       *float64 `json:"upTo,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionResponseRowsItem struct {
+	Group   string                                                            `json:"group"`
+	Label   string                                                            `json:"label"`
+	IconKey string                                                            `json:"iconKey"`
+	Cells   map[string]PlatformCatalogUpdateVersionResponseRowsItemCellsValue `json:"cells"`
+	Listed  bool                                                              `json:"listed"`
+}
+
+type PlatformCatalogUpdateVersionResponseRowsItemCellsValue struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformCatalogUpdateVersionResponseTerms struct {
+	OverageCap    PlatformCatalogUpdateVersionResponseTermsOverageCap    `json:"overageCap"`
+	DiscountClass PlatformCatalogUpdateVersionResponseTermsDiscountClass `json:"discountClass"`
+	Hold          PlatformCatalogUpdateVersionResponseTermsHold          `json:"hold"`
+}
+
+type PlatformCatalogUpdateVersionResponseTermsDiscountClass struct {
+	Pct        float64 `json:"pct"`
+	OnPlan     bool    `json:"onPlan"`
+	OnAddons   bool    `json:"onAddons"`
+	OnExtras   bool    `json:"onExtras"`
+	WithAnnual bool    `json:"withAnnual"`
+}
+
+type PlatformCatalogUpdateVersionResponseTermsHold struct {
+	Months   int64 `json:"months"`
+	UndoDays int64 `json:"undoDays"`
+}
+
+type PlatformCatalogUpdateVersionResponseTermsOverageCap struct {
+	Default   string    `json:"default"`
+	AlertsPct []float64 `json:"alertsPct"`
+}
+
+type PlatformCatalogUpdateVersionResult = PlatformCatalogUpdateVersionResponse
 
 type PlatformEntitlementPresetsListResponse struct {
 	Presets []PlatformEntitlementPresetsListResponsePresetsItem `json:"presets"`
