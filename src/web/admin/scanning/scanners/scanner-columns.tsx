@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import type { ScannerSetup as ScannerDto } from '@/shared/contracts/scan-setups.ts';
+import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { Badge, RowLink, StatusPill } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
@@ -43,6 +44,12 @@ export function scannerColumns(
           </div>
         );
       },
+    },
+    {
+      header: 'Kind',
+      id: 'kind',
+      meta: { hideBelow: 'lg', stackHidden: true, nowrap: true },
+      cell: ({ row }) => SCAN_HELP_COPY.kind[row.original.deviceRole],
     },
     {
       header: 'Status',
