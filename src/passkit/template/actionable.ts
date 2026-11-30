@@ -8,7 +8,13 @@ import {
   strings,
 } from './actionable-canon.ts';
 
-export { canonicalTargets, type Slot, type SlotTarget, UNSAFE } from './actionable-canon.ts';
+export {
+  canonicalTargets,
+  OPAQUE,
+  type Slot,
+  type SlotTarget,
+  UNSAFE,
+} from './actionable-canon.ts';
 
 function walk(node: unknown, out: SlotTarget[]): void {
   if (Array.isArray(node)) {

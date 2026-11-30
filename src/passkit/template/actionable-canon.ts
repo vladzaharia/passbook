@@ -1,13 +1,23 @@
 const SCHEME_URL = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/gi;
 const OPAQUE_URL = /\b(?:mailto|tel|sms):[^\s<>"'`]+/gi;
-const WWW_URL = /(?<![\w./@-])www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#][^\s<>"'`]*)?/gi;
-const EMAIL = /[\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
+const WWW_URL =
+  /(?<![\p{L}\p{N}_./@-])www\.[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?:[/?#][^\s<>"'`]*)?/giu;
+const EMAIL = /[\p{L}\p{N}_.+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
+/** A schemeless domain with an alphabetic TLD: Wallet's data detectors link these in text. */
+const DOMAIN =
+  /(?<![\p{L}\p{N}_./@:{-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}(?![\p{L}\p{N}_}-])(?::\d+)?(?:[/?#][^\s<>"'`]*)?/giu;
 const PHONE = /(?<![\w@./-])\+?\d(?:[\d\s().-]{5,}\d)/g;
 const TRAILING = /[.,;:!?)\]}]+$/;
-const BARE_DOMAIN = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?::\d+)?(?:[/?#]\S*)?$/i;
+const BARE_DOMAIN = /^[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?(?:[/?#]\S*)?$/iu;
+const ANY_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 /** Marks a target that is never known: it has userinfo or does not parse. The value is the raw text. */
 export const UNSAFE = 'unsafe:';
+/** Marks a barcode payload with a scheme the other forms do not read (`WIFI:`, `javascript:`). Raw text. */
+export const OPAQUE = 'opaque:';
+
+/** Full-width and compatibility forms fold to ASCII, ideographic full stops to `.`. */
+const fold = (s: string) => s.normalize('NFKC').replace(/[\u3002\uff0e\uff61]/g, '.');
 
 export type Slot = 'text' | 'barcode' | 'action';
 /**
@@ -48,7 +58,7 @@ export function canonicalTargets(text: string): string[] {
     if (v) out.add(v);
   };
   const clean = (s: string) => literalPart(s).replace(TRAILING, '');
-  let rest = text;
+  let rest = fold(text);
   const take = (re: RegExp, to: (m: string) => string | null) => {
     rest = rest.replace(re, (m) => {
       add(to(m));
@@ -65,6 +75,7 @@ export function canonicalTargets(text: string): string[] {
   });
   take(WWW_URL, (m) => canonicalUrl(`https://${clean(m)}`));
   take(EMAIL, (m) => `mailto:${m.toLowerCase()}`);
+  take(DOMAIN, (m) => canonicalUrl(`https://${clean(m)}`));
   take(PHONE, (m) => {
     const digits = phoneDigits(m);
     return digits.replace('+', '').length >= 7 ? `tel:${digits}` : null;
@@ -75,10 +86,11 @@ export function canonicalTargets(text: string): string[] {
 /** Targets of a barcode message or an action url: any scheme, `www.` or a bare domain counts. */
 export function strictTargets(v: unknown): string[] {
   if (typeof v !== 'string') return [];
-  const t = v.trim();
+  const t = fold(v.trim());
   const found = canonicalTargets(t);
   if (found.length > 0) return found;
-  return BARE_DOMAIN.test(literalPart(t)) ? canonicalTargets(`https://${t}`) : [];
+  if (BARE_DOMAIN.test(literalPart(t))) return canonicalTargets(`https://${t}`);
+  return ANY_SCHEME.test(t) ? [`${OPAQUE}${t}`] : [];
 }
 
 export const isRec = (v: unknown): v is Record<string, unknown> =>
