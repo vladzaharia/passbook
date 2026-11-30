@@ -125579,13 +125579,26 @@
                         "from": "#0b2545",
                         "to": "#112a4a"
                       }
-                    ]
+                    ],
+                    "links": [
+                      {
+                        "label": "Website",
+                        "kind": "changed",
+                        "from": "https://example.com/members",
+                        "to": "https://example.com/account"
+                      }
+                    ],
+                    "strings": [],
+                    "other": []
                   },
                   "more": {
                     "fields": 0,
                     "images": 0,
                     "barcode": 0,
-                    "colors": 0
+                    "colors": 0,
+                    "links": 0,
+                    "strings": 0,
+                    "other": 0
                   }
                 }
               }
