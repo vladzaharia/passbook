@@ -105,8 +105,7 @@ describe('progress and results', () => {
     });
     await user.click(await screen.findByRole('button', { name: '1 skipped row' }));
     await waitFor(() => expect(seen).toEqual(['/api/v1/pass-imports/imp1/errors.csv']));
-    const link = screen.getByRole('link', { name: 'View passes' });
-    expect(link.getAttribute('href')).toContain('importId=imp1');
+    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
   });
 
   it('emails the rest through the server, page by page, and says how many were held back', async () => {
@@ -388,7 +387,7 @@ describe('other states', () => {
   it('shows the checking state', async () => {
     await open(importDto({ state: 'checking' }));
     // The shell has its own empty live region, so the role alone matches two nodes and findBy retries to timeout.
-    expect(await screen.findByText('Checking rows')).toBeTruthy();
+    expect((await screen.findAllByText('Checking rows')).length).toBeGreaterThan(0);
   });
 
   it('shows a load failure with retry', async () => {

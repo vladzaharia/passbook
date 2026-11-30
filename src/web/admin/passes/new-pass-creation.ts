@@ -117,21 +117,22 @@ export function useNewPassCreation({
     release,
     setConflict,
   ]);
-  // The pass's page replaces the wizard in history; it leads with "Pass created".
-  useEffect(() => {
-    if (
-      created &&
-      sessionReady &&
-      grantsReady &&
-      principalId === created.principalId &&
-      canReadCreatedPass
-    )
+  // Done opens the pass's page in place of the wizard; without read access it goes to the list.
+  const openCreated = () => {
+    if (!created) return;
+    if (canReadCreatedPass && principalId === created.principalId)
       void navigate({
         to: '/admin/o/$orgId/passes/$passId',
         params: { orgId: created.orgId, passId: created.id },
         replace: true,
       });
-  }, [created, principalId, sessionReady, grantsReady, canReadCreatedPass, navigate]);
+    else void navigate({ to: '/admin/passes', replace: true });
+  };
 
-  return { payload, create, onCancel: () => void navigate({ to: '/admin/passes' }) };
+  return {
+    payload,
+    create,
+    openCreated,
+    onCancel: () => void navigate({ to: '/admin/passes' }),
+  };
 }

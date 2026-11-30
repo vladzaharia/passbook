@@ -13,16 +13,16 @@ export function ImportPage() {
   const { orgId, membership } = useOrgScope();
   const canOperate = membership?.capabilities.includes('passes:operate') ?? false;
   if (!orgId) return <OrgChooser title={C.chooseOrg} />;
-  return (
-    <>
-      <PageHeader title={C.title} breadcrumbs={CRUMBS} />
-      {!canOperate ? (
+  if (!canOperate)
+    return (
+      <>
+        <PageHeader title={C.title} breadcrumbs={CRUMBS} />
         <StateView state="no-access" art="lock" title={STATE_COPY.forbidden} />
-      ) : (
-        <SourceStep orgId={orgId}>
-          <RecentImports orgId={orgId} />
-        </SourceStep>
-      )}
-    </>
+      </>
+    );
+  return (
+    <SourceStep orgId={orgId}>
+      <RecentImports orgId={orgId} />
+    </SourceStep>
   );
 }

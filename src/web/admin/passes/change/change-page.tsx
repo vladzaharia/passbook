@@ -9,15 +9,14 @@ import {
   Button,
   Callout,
   ConfirmDialog,
-  Form,
-  PageHeader,
   Skeleton,
   StateView,
-  Wizard,
+  WizardFrame,
 } from '../../../ui/index.ts';
 import { ForbiddenPage } from '../../../ui/layout/error-pages.tsx';
 import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useImport } from '../import/api.ts';
+import { WizardCrumbs } from '../wizard-crumbs.tsx';
 import { BeforeAfter } from './before-after.tsx';
 import { ChangeStep } from './change-step.tsx';
 import { CHANGE_COPY as C } from './copy.ts';
@@ -82,20 +81,13 @@ function Wiz({
   if (loading) return <Skeleton className="h-64" />;
   return (
     <>
-      <Wizard
-        {...wiz.frame}
+      <WizardFrame
+        title={C.title}
+        wizard={wiz}
+        finishLabel={kind === 'void' ? C.review.void(targeted) : C.review.run(targeted)}
+        {...(kind === 'void' ? { finishTone: 'danger' as const } : {})}
+        busy={w.submitting}
         onCancel={toList}
-        nextLabel={
-          wiz.primary === 'finish'
-            ? kind === 'void'
-              ? C.review.void(targeted)
-              : C.review.run(targeted)
-            : wiz.primary === 'review'
-              ? 'Review'
-              : 'Next'
-        }
-        {...(wiz.primary === 'finish' && kind === 'void' ? { nextTone: 'danger' as const } : {})}
-        busy={wiz.finishing || w.submitting}
         asideLabel="Before and after"
         aside={
           at !== 'review' ? (
@@ -107,35 +99,33 @@ function Wiz({
           ) : undefined
         }
       >
-        <Form {...wiz.form} className="flex min-w-0 flex-col gap-6">
-          {at === 'change' ? (
-            <ChangeStep w={w} which={which} showErrors={Boolean(wiz.errors.fields)} />
-          ) : null}
-          {at === 'holders' ? (
-            <HoldersStep w={w} org={{ id: orgId, name: orgName }} error={wiz.errors.message} />
-          ) : null}
-          {at === 'review' ? (
-            <ReviewStep
-              w={w}
-              which={which}
-              picked={selection.kind === 'filter' ? selection.count : undefined}
-              onEdit={wiz.go}
-            />
-          ) : null}
-          {w.refusal ? (
-            <Callout
-              tone="danger"
-              actions={
-                <Button size="sm" variant="outline" onClick={() => w.setRefusal(null)}>
-                  Dismiss
-                </Button>
-              }
-            >
-              {w.refusal}
-            </Callout>
-          ) : null}
-        </Form>
-      </Wizard>
+        {at === 'change' ? (
+          <ChangeStep w={w} which={which} showErrors={Boolean(wiz.errors.fields)} />
+        ) : null}
+        {at === 'holders' ? (
+          <HoldersStep w={w} org={{ id: orgId, name: orgName }} error={wiz.errors.message} />
+        ) : null}
+        {at === 'review' ? (
+          <ReviewStep
+            w={w}
+            which={which}
+            picked={selection.kind === 'filter' ? selection.count : undefined}
+            onEdit={wiz.go}
+          />
+        ) : null}
+        {w.refusal ? (
+          <Callout
+            tone="danger"
+            actions={
+              <Button size="sm" variant="outline" onClick={() => w.setRefusal(null)}>
+                Dismiss
+              </Button>
+            }
+          >
+            {w.refusal}
+          </Callout>
+        ) : null}
+      </WizardFrame>
       <ConfirmDialog
         open={w.drift !== null}
         onOpenChange={(open) => !open && w.setDrift(null)}
@@ -190,9 +180,9 @@ export function ChangePage({ search }: { search: ChangeSearch }) {
   // A filter a run cannot take is refused, never widened to the template.
   const selection = candidate && targetOf(candidate) === null ? undefined : candidate;
   const header = (
-    <PageHeader
+    <WizardCrumbs
       title={C.title}
-      breadcrumbs={[
+      items={[
         { label: 'Passes', to: orgId ? orgPath(orgId, '/passes') : '/admin/passes' },
         { label: 'Change' },
       ]}

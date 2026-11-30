@@ -538,6 +538,7 @@ describe('new pass wizard', () => {
     // Every later step is still done: the primary goes straight back to Review.
     await user.click(screen.getByRole('button', { name: 'Review' }));
     await user.click(screen.getByRole('button', { name: 'Create and send' }));
+    await user.click(await screen.findByRole('button', { name: 'Done' }));
 
     await waitFor(() =>
       expect(router.state.location.pathname).toMatch(/^\/admin\/o\/[^/]+\/passes\/p9$/),

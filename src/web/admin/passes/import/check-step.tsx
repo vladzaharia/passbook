@@ -5,7 +5,7 @@ import { inputFields } from '@/shared/issuing/fields.ts';
 import { errorMessage } from '../../../lib/errors.ts';
 import { useMediaQuery } from '../../../lib/media.ts';
 import { useSession } from '../../../lib/session.ts';
-import { Button, Callout, Card, CardHeader, KeyValue, toast } from '../../../ui/index.ts';
+import { Button, Callout, Card, CardHeader, toast, WizardReview } from '../../../ui/index.ts';
 import { useTemplate } from '../../templates/api.ts';
 import { downloadImportFile, useCheckImport, useDiscardImport } from './api.ts';
 import { HOLD_CHOICES, isUndone, useCommitRun } from './api-run.ts';
@@ -15,7 +15,7 @@ import { FixTable } from './fix-table.tsx';
 import { ImportWizard, summaryOf } from './import-wizard.tsx';
 import { findLabel } from './match-sample.ts';
 import { NewFan } from './new-fan.tsx';
-import { STEP } from './steps.ts';
+import { IMPORT_STEPS, STEP } from './steps.ts';
 import { UpdatesList } from './updates-list.tsx';
 
 /** Counts, fixes, diffs and cards of a checked draft; Create starts the run. */
@@ -73,22 +73,36 @@ export function CheckStep({
     return undefined;
   }
 
-  const facts = (
-    <KeyValue
-      items={[
-        { label: C.check.template, value: template.data?.name },
+  const review = (
+    <WizardReview
+      level={3}
+      onEdit={(id) => onStep(id === 'source' ? STEP.source : STEP.match)}
+      sections={[
         {
-          label: C.check.matchBy,
-          value: findLabel(imp.plan, imp.columns, template.data?.inputSchema),
+          id: 'source',
+          title: IMPORT_STEPS[STEP.source].title,
+          items: [
+            { label: C.check.template, value: template.data?.name },
+            { label: C.source.file, value: imp.source.name },
+          ],
         },
-        { label: C.check.rows, value: String(counts.rows) },
+        {
+          id: 'match',
+          title: IMPORT_STEPS[STEP.match].title,
+          items: [
+            {
+              label: C.check.matchBy,
+              value: findLabel(imp.plan, imp.columns, template.data?.inputSchema),
+            },
+            { label: C.check.rows, value: String(counts.rows) },
+          ],
+        },
       ]}
     />
   );
   const settings = (
     <div className="flex flex-col gap-6">
       <EmailSettings imp={imp} value={email} onChange={setEmail} />
-      {facts}
       {canOperate && !undone ? (
         <div>
           <Button
@@ -105,6 +119,8 @@ export function CheckStep({
 
   return (
     <ImportWizard
+      orgId={orgId}
+      name={imp.source.name}
       current={STEP.check}
       summary={summaryOf(imp)}
       onStep={onStep}
@@ -118,6 +134,7 @@ export function CheckStep({
       asideQuiet
       aside={settings}
     >
+      {review}
       <CheckTiles counts={counts} filter={filter} onFilter={setFilter} />
       {undone ? <Callout tone="warning">{C.undo.gone}</Callout> : null}
       {stale && imp.plan && canOperate && !undone ? (

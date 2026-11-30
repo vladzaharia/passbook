@@ -117,6 +117,7 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
 
   return (
     <ImportWizard
+      orgId={orgId}
       current={STEP.source}
       onStep={() => undefined}
       onCancel={() => void navigate({ href: orgPath(orgId, '/passes') })}

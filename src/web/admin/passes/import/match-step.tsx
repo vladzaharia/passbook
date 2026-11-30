@@ -108,6 +108,8 @@ function MatchForm({
 
   return (
     <ImportWizard
+      orgId={orgId}
+      name={imp.source.name}
       current={STEP.match}
       summary={summaryOf(imp)}
       onStep={onStep}
