@@ -9785,62 +9785,6 @@
   }
  },
  {
-  "id": "polaris-groups.postPlatformIdpGroupsByKeyMembers",
-  "call": "platform.groups.members.create",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/idp/groups/{key}/members",
-  "pathParams": [
-   {
-    "name": "key",
-    "py": "key",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "body": {
-   "userId": "x"
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "subject": "x",
-   "userId": "x",
-   "source": "manual",
-   "createdAt": 0
-  }
- },
- {
-  "id": "polaris-groups.deletePlatformIdpGroupsByKeyMembersById",
-  "call": "platform.groups.members.delete",
-  "published": false,
-  "http": "DELETE",
-  "path": "/api/v1/platform/idp/groups/{key}/members/{id}",
-  "pathParams": [
-   {
-    "name": "key",
-    "py": "key",
-    "integer": false
-   },
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "ok": true
-  }
- },
- {
   "id": "polaris-groups.getPlatformIdpGroupsByKeyRules",
   "call": "platform.groups.rules.list",
   "published": false,
@@ -10192,40 +10136,6 @@
   }
  },
  {
-  "id": "platform-invitations.postPlatformInvitations",
-  "call": "platform.invitations.create",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/invitations",
-  "pathParams": [],
-  "query": [],
-  "body": {
-   "email": "x"
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "email": "x",
-   "groups": [
-    "x"
-   ],
-   "developer": false,
-   "state": "pending",
-   "createdAt": 0,
-   "expiresAt": 0,
-   "acceptedAt": 0,
-   "revokedAt": 0,
-   "createdBy": {
-    "kind": "user",
-    "id": "x",
-    "name": "x"
-   }
-  }
- },
- {
   "id": "platform-invitations.deletePlatformInvitationsById",
   "call": "platform.invitations.revoke",
   "published": false,
@@ -10245,43 +10155,6 @@
   "cursor": null,
   "result": {
    "ok": true
-  }
- },
- {
-  "id": "platform-invitations.postPlatformInvitationsByIdResend",
-  "call": "platform.invitations.resend",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/invitations/{id}/resend",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "email": "x",
-   "groups": [
-    "x"
-   ],
-   "developer": false,
-   "state": "pending",
-   "createdAt": 0,
-   "expiresAt": 0,
-   "acceptedAt": 0,
-   "revokedAt": 0,
-   "createdBy": {
-    "kind": "user",
-    "id": "x",
-    "name": "x"
-   }
   }
  },
  {
