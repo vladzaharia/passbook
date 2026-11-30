@@ -1,0 +1,127 @@
+import { jobGrant } from '../../platform/authority.ts';
+import { BILLING_PROJECTION_PURPOSE } from '../../platform/authority-restricted/billing-projection.ts';
+import { all } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import type { AuditEntry } from '../audit/types.ts';
+
+export const BATCH = 25;
+
+export interface GrantRow {
+  key: string;
+  kind: 'add' | 'raise';
+  value: string;
+  rank: number;
+  source: string;
+  source_id: string;
+  expires_at: number | null;
+  held: number;
+}
+
+export const storedGrants = (db: D1Database, orgId: string) =>
+  all<GrantRow>(
+    db,
+    `SELECT key, kind, value, rank, source, source_id, expires_at, held FROM org_entitlement_grants
+     WHERE org_id = ? ORDER BY source, source_id, key`,
+    [orgId],
+  );
+
+/** Rank of each `key` + JSON value of a flag or level, as the view reads it. */
+export const valueRanks = async (db: D1Database): Promise<Map<string, number>> =>
+  new Map(
+    (
+      await all<{ key: string; value: string; rank: number }>(
+        db,
+        'SELECT key, value, rank FROM entitlement_value_ranks',
+      )
+    ).map((r) => [`${r.key}\u0000${r.value}`, r.rank]),
+  );
+
+/**
+ * Orgs a projection has work for: a pack grant that expired or lost its purchase, a started purchase with no
+ * grant row, or a plan newer than the org's preset. Held rows count as projected, so they are not due.
+ */
+export const dueOrgs = (db: D1Database, now: number, limit: number) =>
+  all<{ org_id: string }>(
+    db,
+    `SELECT DISTINCT d.org_id FROM (
+       SELECT g.org_id FROM org_entitlement_grants g
+       WHERE g.source = 'pack' AND ((g.expires_at IS NOT NULL AND g.expires_at <= ?)
+         OR NOT EXISTS (SELECT 1 FROM billing_purchases p WHERE p.id = g.source_id AND p.org_id = g.org_id
+              AND p.status = 'active' AND p.starts_at <= ?))
+       UNION
+       SELECT p.org_id FROM billing_purchases p
+       JOIN catalog_addons a ON a.version = p.catalog_version AND a.id = p.addon_id AND a.grants <> '[]'
+       WHERE p.status = 'active' AND p.starts_at <= ? AND (p.ends_at IS NULL OR p.ends_at > ?)
+         AND NOT EXISTS (SELECT 1 FROM org_entitlement_grants g
+              WHERE g.org_id = p.org_id AND g.source = 'pack' AND g.source_id = p.id)
+       UNION
+       SELECT s.org_id FROM billing_subscriptions s
+       JOIN org_entitlements e ON e.org_id = s.org_id
+       WHERE s.status = 'active' AND s.plan_id <> e.preset AND s.starts_at >= e.updated_at
+     ) d JOIN orgs o ON o.id = d.org_id WHERE o.status = 'active' ORDER BY d.org_id LIMIT ?`,
+    [now, now, now, now, limit],
+  );
+
+export interface PackRow {
+  id: string;
+  quantity: number;
+  ends_at: number | null;
+  grants: string;
+  requires: string;
+}
+
+/** Purchases standing now with the grants and requirements their add-on declares in the version bought. */
+export const standingPacks = (db: D1Database, orgId: string, now: number) =>
+  all<PackRow>(
+    db,
+    `SELECT p.id, p.quantity, p.ends_at, a.grants, a.requires FROM billing_purchases p
+     JOIN catalog_addons a ON a.version = p.catalog_version AND a.id = p.addon_id
+     WHERE p.org_id = ? AND p.status = 'active' AND p.starts_at <= ?
+       AND (p.ends_at IS NULL OR p.ends_at > ?) AND a.grants <> '[]' ORDER BY p.id`,
+    [orgId, now, now],
+  );
+
+export interface ProjectionWrite {
+  orgId: string;
+  revision: number;
+  now: number;
+  /** Set when the plan moves the preset. */
+  preset: { id: string; revision: number } | null;
+  grants: readonly Omit<GrantRow, 'source'>[];
+  audit: AuditEntry;
+}
+
+/**
+ * `billing.projection`: the org's revision, its pack grants (replaced whole) and the audit row land in one
+ * batch, only while the revision is the one the projection read.
+ */
+export async function writeProjection(ctx: ServiceContext, w: ProjectionWrite): Promise<void> {
+  const g = jobGrant(ctx, {
+    purpose: BILLING_PROJECTION_PURPOSE,
+    job: 'billing-projection',
+    orgId: w.orgId,
+    tables: ['org_entitlements', 'org_entitlement_grants'],
+    codes: { lineage: 'ENTITLEMENTS_CHANGED' },
+  });
+  g.update('org_entitlements', {
+    set: {
+      ...(w.preset ? { preset: w.preset.id, preset_revision: w.preset.revision } : {}),
+      updated_at: w.now,
+      updated_by: null,
+    },
+    inc: ['revision'],
+    where: { revision: w.revision },
+    require: 'one',
+  });
+  g.delete('org_entitlement_grants', { where: { source: 'pack' } });
+  for (const r of w.grants)
+    g.upsert(
+      'org_entitlement_grants',
+      ['key', 'kind', 'value', 'rank', 'source', 'source_id', 'expires_at', 'held', 'updated_at'],
+      [r.key, r.kind, r.value, r.rank, 'pack', r.source_id, r.expires_at, r.held, w.now],
+      { update: ['kind', 'value', 'rank', 'expires_at', 'held', 'updated_at'] },
+    );
+  grantedAudit(g, ctx, w.audit);
+  await g.commit();
+}
