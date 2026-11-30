@@ -64,6 +64,9 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   // Gauge (0264).
   'usage_gauge_daily',
   'usage_gauge_state',
+  // Outbound ops (0262): every row names its org; the connection's own mode gates what is sent.
+  'connection_outbound',
+  'connection_ops',
   // Org lifecycle (0136): a closed org's admins request exports, so no member grant exists to write it.
   'org_exports',
   'scan_group_members',
@@ -136,6 +139,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   // Usage spans (0250) follow a pass by id with no foreign key.
+  'connection_ops',
   'pass_live_spans',
   'pass_usage',
   'pass_versions',

@@ -5,11 +5,14 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { progressOf } from '../operations/progress.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { getDeps } from './deps.ts';
+import { runFeeds } from './feed.ts';
 import { dailyConnectionFiles } from './files-retention.ts';
 import { type ConnectionRefresh, refreshFromConnection } from './job-refresh-connection.ts';
 import { syncKeysetCurrent } from './keyset-current.ts';
 import { quarantineLegacyWebhookEvents } from './legacy-quarantine.ts';
+import { runOps } from './ops.ts';
 import { getConnection } from './repo.ts';
+import { deleteOldOps } from './repo-ops-queue.ts';
 import { type RefreshSnapshot, refreshSnapshotCurrent } from './repo-pass-refresh.ts';
 import { getPassById } from './repo-passes.ts';
 import { deleteIdleRefVersions } from './repo-ref-versions.ts';
@@ -25,6 +28,8 @@ export const RUN_RETENTION_MS = 30 * DAY_MS;
 export const RUNS_KEPT_PER_CONNECTION = 1000;
 export const WEBHOOK_RETENTION_MS = 7 * DAY_MS;
 export const ARRIVAL_RETENTION_MS = 7 * DAY_MS;
+/** Finished outbound ops: a month is longer than the feed keeps the events behind them. */
+export const OPS_RETENTION_MS = 30 * DAY_MS;
 /** A ref's source version is kept this long after its last write. */
 export const REF_VERSION_IDLE_MS = 30 * DAY_MS;
 /** Failed, blocked and ignored retained payloads expire after this, unless an item is unresolved. */
@@ -119,13 +124,18 @@ export async function handleConnectionWebhook(
 }
 
 /** Each retention step runs on its own: one failing step is logged and cannot cancel the others. */
-async function step<T>(ctx: ServiceContext, name: string, fn: () => Promise<T>): Promise<T | null> {
+async function step<T>(
+  ctx: ServiceContext,
+  name: string,
+  fn: () => Promise<T>,
+  fallbackCode = 'RETENTION_STEP_FAILED',
+): Promise<T | null> {
   try {
     return await fn();
   } catch (error) {
     ctx.log.error('connections.retention_step_failed', {
       step: name,
-      code: error instanceof AppError ? error.code : 'RETENTION_STEP_FAILED',
+      code: error instanceof AppError ? error.code : fallbackCode,
     });
     return null;
   }
@@ -154,11 +164,25 @@ export async function dailyConnections(ctx: ServiceContext): Promise<void> {
     await clearOldArrivalRefs(ctx.env.DB, before);
     return deleteOldArrivals(ctx.env.DB, before);
   });
+  const ops = await step(
+    ctx,
+    'ops_history',
+    () => deleteOldOps(ctx.env.DB, now - OPS_RETENTION_MS),
+    'CONNECTION_OPS_RETENTION_FAILED',
+  );
   const secrets = await step(ctx, 'previous_secrets', () => dropExpiredPreviousSecrets(ctx, now));
   await step(ctx, 'prev_secret_counters', () =>
     prune(ctx.env.DB, 'webhook-prev-secret:%', now - DAY_MS),
   );
-  ctx.log.info('connections.retention', { runs, events, workflows, versions, secrets, arrivals });
+  ctx.log.info('connections.retention', {
+    runs,
+    events,
+    workflows,
+    versions,
+    secrets,
+    arrivals,
+    ops,
+  });
 }
 
 /**
@@ -167,6 +191,8 @@ export async function dailyConnections(ctx: ServiceContext): Promise<void> {
  */
 export async function reconcileConnections(ctx: ServiceContext): Promise<void> {
   await step(ctx, 'schedule', () => schedule(ctx));
+  await step(ctx, 'feed', () => runFeeds(ctx), 'CONNECTION_FEED_STEP_FAILED');
+  await step(ctx, 'ops', () => runOps(ctx), 'CONNECTION_OPS_STEP_FAILED');
   await step(ctx, 'dispatch_sweep', () => sweepUndispatchedWebhooks(ctx));
   await step(ctx, 'replay_sweep', () => sweepStalledReplays(ctx));
   try {

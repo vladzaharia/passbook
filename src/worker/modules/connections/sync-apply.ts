@@ -1,6 +1,7 @@
 import type { UpstreamRecord } from '../../connectors/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
+import { applyInboundDelete } from './ops-inbound.ts';
 import { noteUnboundRecord } from './record-gates.ts';
 import type { Incoming } from './record-helpers.ts';
 import {
@@ -243,13 +244,7 @@ export async function applyChanges(
       let result: ChangeItemResult;
       try {
         if (change.deleted) {
-          result = await applyIncoming(
-            sctx,
-            workConn,
-            change.ref,
-            { kind: 'missing' },
-            itemOptions,
-          );
+          result = await applyInboundDelete(sctx, workConn, change.ref, itemOptions);
           recordOutcome(totals, extra, result);
         } else if (change.record) {
           const incoming: Incoming = { kind: 'record', record: change.record };
