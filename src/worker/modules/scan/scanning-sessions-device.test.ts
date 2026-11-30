@@ -340,7 +340,7 @@ describe('session device authorization and live configuration', () => {
   });
 
   it('refuses a layout on a Screen and Staff-only fields on any device', async () => {
-    const { parent, device, call } = fixture;
+    const { parent, call } = fixture;
     const session = await parent('Kind fixed');
     const created = await call('POST', `/scanning-sessions/${session.id}/devices`, {
       deviceRole: 'customer',
@@ -353,17 +353,7 @@ describe('session device authorization and live configuration', () => {
       deviceRole: 'monitor',
     });
     const monitor = CreatedScanningDeviceSchema.parse(await monitorMade.json());
-    await expectProblem(
-      await patch(monitor.id, { alerts: 'off' }),
-      422,
-      'STAFF_DEVICE_FIELDS_UNAVAILABLE',
-    );
-    const staff = await device(session.id, 'Staff device', 'phone');
-    await expectProblem(
-      await patch(staff.id, { alerts: 'off' }),
-      422,
-      'STAFF_DEVICE_FIELDS_UNAVAILABLE',
-    );
+    await expectProblem(await patch(monitor.id, { alerts: 'off' }), 422, 'DEVICE_KIND_FIXED');
     await expectProblem(
       await call('POST', `/scanning-sessions/${session.id}/devices`, { signInCeiling: 'manager' }),
       422,

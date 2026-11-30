@@ -16,6 +16,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getUser } from '../users/repo.ts';
 import { resolveFollows } from './device-follows.ts';
+import { hasStaffFields, staffFieldPatch } from './device-staff-fields.ts';
 import { planScanningDevice, scanningDeviceStatements } from './device-statements.ts';
 import { kickScreen } from './live.ts';
 import { deskChecks } from './live-features.ts';
@@ -115,12 +116,14 @@ export async function updateScanningDevice(
   input: z.infer<typeof UpdateScanningDeviceSchema>,
   authority: TenantPassWrite,
 ) {
-  refuseStaffFields(input);
   const parent = await loadScanningSession(ctx, sessionId);
   const device = await scanningDeviceRow(ctx.env.DB, parent.org_id, id);
   if (!device || device.session_id !== sessionId || device.revoked_at !== null)
     throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
   refuseScreenLayout(roleOfStoredSurface(device.surface), input);
+  const staff = hasStaffFields(input)
+    ? await staffFieldPatch(ctx.env.DB, device, input)
+    : { patch: {}, checks: [] };
   if (input.revision !== undefined && input.revision !== deviceConfigRevision(device))
     throw new ConflictError(
       'This device changed. Reload its settings and try again.',
@@ -195,6 +198,7 @@ export async function updateScanningDevice(
       sessionEpoch(parent.id, parent.config_epoch),
       // Only choosing the Console layout is gated: one already set keeps it after a downgrade.
       ...deskChecks(input.surface === 'operator' && device.surface !== 'operator'),
+      ...staff.checks,
       ...(input.revision === undefined
         ? []
         : [rowIs('scanners', id, { name: device.name }, 'stale')]),
@@ -210,6 +214,7 @@ export async function updateScanningDevice(
     {
       ...(input.name === undefined ? {} : { name: input.name }),
       ...(settings ? { settings: JSON.stringify(settings) } : {}),
+      ...staff.patch,
     },
     now,
   );
@@ -222,7 +227,14 @@ export async function updateScanningDevice(
       action: 'scanning.device_update',
       targetType: 'scanner',
       targetId: id,
-      detail: { surface },
+      detail: {
+        surface,
+        ownership: input.ownership,
+        personalStaffId: input.personalStaffId,
+        signInCeiling: input.signInCeiling,
+        alerts: input.alerts,
+        coverage: input.coverage?.length,
+      },
     }),
   );
   try {

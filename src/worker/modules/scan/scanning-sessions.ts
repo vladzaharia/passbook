@@ -47,6 +47,7 @@ import {
 import { insertScanningSession, SESSION_CODES } from './scanning-session-insert.ts';
 import { scanningSessionActivity } from './session-activity.ts';
 import { addHoursAudit, timingPatch } from './session-hours-write.ts';
+import { remoteApprovalChecks, remoteApprovalPatch } from './session-remote-approvals.ts';
 import {
   assertNoZonesLeft,
   eventOfAccepts,
@@ -226,6 +227,7 @@ export async function applyScanningSessionUpdate(
       ...eventsOpen([...(accepted?.eventIds ?? []), input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepted?.templateIds ?? [], attached),
       ...zoneChecks,
+      ...remoteApprovalChecks(row, input),
     ],
     SESSION_CODES,
     id,
@@ -241,6 +243,7 @@ export async function applyScanningSessionUpdate(
       ...(input.timeZone === undefined ? {} : { time_zone: input.timeZone }),
       ...(accepted === undefined ? {} : { accepts: next.accepts }),
       ...(settings ? { settings: next.settings } : {}),
+      ...remoteApprovalPatch(input),
       ...timingPatch(row, input, now),
     },
     now,
