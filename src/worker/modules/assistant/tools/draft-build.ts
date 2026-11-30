@@ -25,6 +25,8 @@ export interface BuiltDraft {
   baseVersion: string;
   blueprint: boolean;
   name: string;
+  /** The blueprint's or template's own name. */
+  sourceName: string;
 }
 
 type Source = Pick<StoredDraft, 'base' | 'ops' | 'assets'>;
@@ -54,7 +56,14 @@ export async function buildDraft(
   if (blueprint || style !== styleOf(doc.passJson, doc.target))
     await requireEntitled(ctx, scope.orgId, 'templates.stylesBlocked', style);
   const name = typeof next.manifest.name === 'string' ? next.manifest.name : row.name;
-  return { doc: next, sourceId: row.id, baseVersion: v.version, blueprint, name };
+  return {
+    doc: next,
+    sourceId: row.id,
+    baseVersion: v.version,
+    blueprint,
+    name,
+    sourceName: row.name,
+  };
 }
 
 /** The dry-run check of a built draft: the report and the pass the sample input builds. Saves nothing. */

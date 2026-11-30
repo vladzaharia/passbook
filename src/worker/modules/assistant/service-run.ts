@@ -39,6 +39,17 @@ export async function loadOwnRun(
   return row;
 }
 
+/** What a finished create made, from the draft's apply progress. */
+export function resultOf(row: Raw): AssistantRun['result'] {
+  if (!row.result_template_id || !row.draft) return null;
+  const applied = (JSON.parse(row.draft) as StoredDraft).applied;
+  return {
+    templateId: row.result_template_id,
+    testReleaseId: applied?.releaseId ?? null,
+    testPassId: applied?.passId ?? null,
+  };
+}
+
 export const runDto = (row: Raw): AssistantRun => ({
   id: row.id,
   threadId: row.thread_id,
@@ -51,6 +62,9 @@ export const runDto = (row: Raw): AssistantRun => ({
   credits: { reserved: row.reserved_credits, charged: row.credits_charged },
   proposal: proposalOf(row),
   resultTemplateId: row.result_template_id,
+  result: resultOf(row),
+  preview: null,
+  summary: null,
   startedAt: row.started_at,
   endedAt: row.ended_at,
 });

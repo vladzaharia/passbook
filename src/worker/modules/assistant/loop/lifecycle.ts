@@ -1,6 +1,7 @@
 import { AppError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { chargesOrg } from '../refund.ts';
+import { runImageRows } from '../repo-images.ts';
 import { startRun } from '../repo-runs.ts';
 import { settleRun } from '../settle.ts';
 import { applyCreate } from '../tools/index.ts';
@@ -29,7 +30,12 @@ export async function runContext(
     return { next: 'end', end: { outcome: 'failed', stopReason: 'principal' } };
   await startRun(ctx.env.DB, p.orgId, p.runId, ctx.clock.now());
   await recordPhase(ctx, p.orgId, p.runId, 'reading');
-  return { next: 'go', orgContext: await buildOrgContext(ctx, p.orgId, run) };
+  const images = (await runImageRows(ctx.env.DB, p.orgId, p.runId)).map((r, i) => ({
+    name: `image${i + 1}.png`,
+    width: r.width,
+    height: r.height,
+  }));
+  return { next: 'go', orgContext: await buildOrgContext(ctx, p.orgId, run, images) };
 }
 
 /**

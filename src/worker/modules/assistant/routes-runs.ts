@@ -5,14 +5,18 @@ import {
   RunIdParamSchema,
   StartRunResponseSchema,
   StartRunSchema,
+  UploadImageResponseSchema,
+  UploadImageSchema,
 } from '../../../shared/contracts/assistant.ts';
 import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
+import { uploadImage } from './images.ts';
 import { ownerOf } from './owner.ts';
 import { applyProposal } from './service-apply.ts';
-import { cancelRun, loadOwnRun, runDto } from './service-run.ts';
+import { cancelRun, loadOwnRun } from './service-run.ts';
 import { startAssistantRun } from './service-start.ts';
+import { runView } from './service-view.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
@@ -21,6 +25,36 @@ const WRITE = { scope: 'templates:write', capability: 'templates:author' } as co
 const READ = { scope: 'templates:write', capability: 'templates:author' } as const;
 
 export function registerAssistantRuns(router: Router): void {
+  register(
+    router,
+    'assistant',
+    {
+      method: 'post',
+      auth: WRITE,
+      path: '/images',
+      summary: 'Add a PNG (at most 2 MB) for a run to use; pass its id in imageAssetIds',
+      body: UploadImageSchema,
+      response: UploadImageResponseSchema,
+      status: 201,
+      codes: [
+        'AI_IMAGE_INVALID',
+        'AI_IMAGE_TYPE',
+        'AI_IMAGE_TOO_LARGE',
+        'AI_IMAGE_TOO_MANY',
+        'AI_KEY_SCOPE_MISSING',
+        'KEY_TEST_ONLY',
+      ],
+    },
+    async (c) => {
+      const ctx = svc(c);
+      const auth = authOf(c);
+      const body = c.req.valid('json');
+      const orgId = orgIdOf(auth, body.orgId);
+      const owner = await ownerOf(ctx, auth, orgId, 'templates:author');
+      return c.json(await uploadImage(ctx, orgId, owner, body.data), 201);
+    },
+  );
+
   register(
     router,
     'assistant',
@@ -43,7 +77,8 @@ export function registerAssistantRuns(router: Router): void {
         'AI_PRINCIPAL_UNSUPPORTED',
         'AI_KEY_SCOPE_MISSING',
         'KEY_TEST_ONLY',
-        'AI_IMAGES_UNSUPPORTED',
+        'AI_IMAGE_NOT_FOUND',
+        'AI_IMAGE_DUPLICATE',
         'FEATURE_LIMIT',
         'RATE_LIMITED',
       ],
@@ -83,7 +118,9 @@ export function registerAssistantRuns(router: Router): void {
       const auth = authOf(c);
       const orgId = orgIdOf(auth, c.req.valid('query').orgId);
       const owner = await ownerOf(ctx, auth, orgId, 'templates:author');
-      return c.json(runDto(await loadOwnRun(ctx, orgId, owner, c.req.valid('param').id)));
+      return c.json(
+        await runView(ctx, orgId, await loadOwnRun(ctx, orgId, owner, c.req.valid('param').id)),
+      );
     },
   );
 

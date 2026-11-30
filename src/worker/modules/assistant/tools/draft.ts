@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { checkInput } from '../../../../passkit/template/manifest.ts';
 import type { Personalization, TemplateManifest } from '../../../../passkit/types.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { loadRunImages } from '../images.ts';
 import { buildDraft, validateDraft } from './draft-build.ts';
 import type { CheckDraftInput } from './inputs.ts';
 import { loadDraft, type StoredDraft, saveDraft } from './repo-draft.ts';
@@ -43,10 +44,13 @@ export async function checkDraft(
   input: Input,
 ): Promise<ToolResult> {
   const prior = await loadDraft(ctx.env.DB, scope.orgId, scope.runId);
+  // The run's own images become draft files the ops point at by name (D13).
+  const assets =
+    prior?.assets ?? (await loadRunImages(ctx, scope.orgId, scope.runId)).map((i) => i.asset);
   const draft: StoredDraft = {
     base: input.base,
     ops: input.ops,
-    ...(prior?.assets ? { assets: prior.assets } : {}),
+    ...(assets.length > 0 ? { assets } : {}),
   };
   const built = await buildDraft(ctx, scope, draft);
   const checked = await validateDraft(ctx, scope, built);

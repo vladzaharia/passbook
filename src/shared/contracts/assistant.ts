@@ -45,6 +45,19 @@ export const StartRunSchema = z.object({
 });
 export type StartRun = z.infer<typeof StartRunSchema>;
 
+export const UploadImageSchema = z.object({
+  orgId: OrgIdSchema.optional(),
+  /** A PNG, base64, at most 2 MB. */
+  data: z.string().min(1).max(3_000_000),
+});
+export const UploadImageResponseSchema = z.object({
+  /** Pass it in `imageAssetIds` when starting a run. */
+  id: z.string(),
+  width: z.number().int(),
+  height: z.number().int(),
+  size: z.number().int(),
+});
+
 export const StartRunResponseSchema = z.object({
   runId: z.string(),
   operationId: z.string(),
@@ -90,6 +103,18 @@ export const AssistantRunSchema = z.object({
     .nullable(),
   /** The template a finished create run made. */
   resultTemplateId: z.string().nullable(),
+  /** What a finished create made; the release and pass are null when the member could not make them. */
+  result: z
+    .object({
+      templateId: z.string(),
+      testReleaseId: z.string().nullable(),
+      testPassId: z.string().nullable(),
+    })
+    .nullable(),
+  /** The current valid draft as the pass-view data PassCard renders; absent before Drafting has one. */
+  preview: z.record(z.string(), z.unknown()).nullable(),
+  /** Short label/value rows for the result card, built from the draft; null until the run is done. */
+  summary: z.array(z.object({ label: z.string(), value: z.string() })).nullable(),
   startedAt: TimestampSchema,
   endedAt: TimestampSchema.nullable(),
 });
