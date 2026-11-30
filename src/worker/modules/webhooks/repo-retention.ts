@@ -1,5 +1,6 @@
 import { WEBHOOK_CAPTURE_LIMITS } from '../../../shared/contracts/webhook-captures.ts';
 import { connectors } from '../../connectors/registry.ts';
+import type { AnyConnector } from '../../connectors/types.ts';
 import { deleteInBatches } from '../../platform/batched.ts';
 import { all, stmt } from '../../platform/db.ts';
 import type { Scope } from '../retention/repo-sweep.ts';
@@ -53,12 +54,16 @@ function scopeSql(table: string, scope: Scope): { sql: string; params: string[] 
       };
 }
 
+/** The feed step only sends for a connector that maps events and writes: only those pin rows. */
+const sendsOutbound = (d: AnyConnector): boolean =>
+  Boolean(d.capabilities.outbound && d.capabilities.write && d.mapEvent && d.write);
+
 /** Binds ahead of the scope: the feed's guard also takes the connector types that send and the lag floor. */
 const lead = (kind: PurgeKind, cutoff: number): (string | number)[] =>
   kind === 'feed'
     ? [
         cutoff,
-        JSON.stringify(connectors.list().flatMap((d) => (d.capabilities.outbound ? [d.type] : []))),
+        JSON.stringify(connectors.list().flatMap((d) => (sendsOutbound(d) ? [d.type] : []))),
         cutoff - FEED_MAX_LAG_MS,
       ]
     : [cutoff];

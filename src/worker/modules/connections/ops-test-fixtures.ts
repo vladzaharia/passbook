@@ -29,7 +29,7 @@ export interface Upstream {
   /** When set, only writes of this connection throw `failure`. */
   failureFor: string | null;
   /** Runs inside each write, before it answers: lets a test hold a write open. */
-  gate: (() => Promise<void>) | null;
+  gate: ((signal: AbortSignal) => Promise<void>) | null;
   /** What a write returns when it does not throw. */
   result: 'ok' | 'not_found';
 }
@@ -66,7 +66,7 @@ export function installWriter(requestsPerMinute = 600): Upstream {
     ],
     write: async (cc, op) => {
       upstream.writes.push(op);
-      await upstream.gate?.();
+      await upstream.gate?.(cc.signal);
       if (upstream.failure && (!upstream.failureFor || upstream.failureFor === cc.connection.id))
         throw upstream.failure;
       if (upstream.result === 'not_found') return { status: 'not_found' };

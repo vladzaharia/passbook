@@ -227,13 +227,16 @@ describe('dispatch safety', () => {
     ]);
   });
 
-  it('kills the op and stops the connection on a permanent upstream error', async () => {
+  it('stops the connection on a permanent upstream error and leaves its op pending, unspent', async () => {
     const { id, passIds } = await outboundConnection(kit, 2);
     for (const p of passIds) await addEvent(kit, p, 'pass.updated', 1);
     upstream.failure = new ConnectorError('FORBIDDEN', { permanent: true });
     await tick();
     expect(upstream.writes).toHaveLength(1);
-    expect((await opRows()).map((o) => o.state)).toEqual(['dead', 'pending']);
+    expect((await opRows()).map((o) => [o.state, o.attempts, o.last_error_code])).toEqual([
+      ['pending', 0, 'FORBIDDEN'],
+      ['pending', 0, null],
+    ]);
     const conn = await getConnection(kit.env.DB, id);
     expect(conn).toMatchObject({ enabled: false, lastErrorCode: 'FORBIDDEN' });
     advance(kit, 3_600_000);
@@ -282,7 +285,7 @@ describe('shared provider budget and fairness', () => {
   it('keeps a paused connection with many lanes from stopping another connection', async () => {
     const a = await outboundConnection(kit, 1);
     const b = await outboundConnection(kit, 1);
-    await seedOps(kit, a.id, 250);
+    await seedOps(kit, a.id, 250, -1000);
     await run(kit.env.DB, 'UPDATE connections SET enabled = 0 WHERE id = ?', [a.id]);
     await addEvent(kit, b.passIds[0] as string, 'pass.updated', 7);
     await runFeeds(kit.sctx);
@@ -293,7 +296,7 @@ describe('shared provider budget and fairness', () => {
   it('keeps an AUTH-failing connection with many lanes from stopping another connection', async () => {
     const a = await outboundConnection(kit, 1);
     const b = await outboundConnection(kit, 1);
-    await seedOps(kit, a.id, 250);
+    await seedOps(kit, a.id, 250, -1000);
     upstream.failure = new ConnectorError('AUTH');
     upstream.failureFor = a.id;
     await addEvent(kit, b.passIds[0] as string, 'pass.updated', 7);

@@ -184,11 +184,14 @@ describe('retention plan', () => {
   describe('feed rows an outbound connection has not consumed', () => {
     afterEach(() => vi.restoreAllMocks());
     const outbound = (types: string[]) =>
-      vi
-        .spyOn(connectors, 'list')
-        .mockReturnValue(
-          types.map((type) => ({ type, capabilities: { outbound: { events: [] } } })) as never,
-        );
+      vi.spyOn(connectors, 'list').mockReturnValue(
+        types.map((type) => ({
+          type,
+          capabilities: { outbound: { events: [] }, write: { objects: {} } },
+          mapEvent: () => [],
+          write: async () => ({ status: 'ok' }),
+        })) as never,
+      );
     const connect = async (orgId: string, cursor: number, enabled = 1, type = 'x') => {
       const conn = rig.kit.fx.ids.id();
       await run(
@@ -226,6 +229,24 @@ describe('retention plan', () => {
       await set(org.orgId, 'retention.webhooksDays', 10);
       await connect(org.orgId, 0, 0);
       await connect(org.orgId, 0, 1, 'cannot-send');
+      await dailyWebhooks(rig.ctx);
+      expect(await there(org.seq)).toBe(false);
+    });
+
+    it('does not hold rows for a connector with outbound but no mapper or writer', async () => {
+      vi.spyOn(connectors, 'list').mockReturnValue([
+        { type: 'x', capabilities: { outbound: { events: [] }, write: { objects: {} } } },
+        {
+          type: 'y',
+          capabilities: { outbound: { events: [] } },
+          mapEvent: () => [],
+          write: async () => ({}),
+        },
+      ] as never);
+      const org = await seed(15);
+      await set(org.orgId, 'retention.webhooksDays', 10);
+      await connect(org.orgId, 0, 1, 'x');
+      await connect(org.orgId, 0, 1, 'y');
       await dailyWebhooks(rig.ctx);
       expect(await there(org.seq)).toBe(false);
     });

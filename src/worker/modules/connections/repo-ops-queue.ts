@@ -1,5 +1,5 @@
 import { deleteInBatches } from '../../platform/batched.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import type { OpRow, OpState } from './repo-ops.ts';
 
 /**
@@ -27,6 +27,26 @@ export const laneHeads = (db: D1Database, now: number, limit: number, perConnect
   );
 
 /**
+ * The op after one just finished in its lane, when it is due: an indexed read of the lane, so the
+ * tick's later rounds follow lanes without scanning every due op again.
+ */
+export const laneNext = (db: D1Database, op: OpRow, now: number) =>
+  first<OpRow>(
+    db,
+    `SELECT o.id, o.org_id, o.connection_id, o.op_key, o.event_seq, o.pass_id, o.object, o.kind,
+       o.external_id, o.fields, o.state, o.attempts, o.next_at, o.last_error_code
+     FROM connection_ops o
+     JOIN connection_outbound b ON b.connection_id = o.connection_id AND b.enabled = 1
+     WHERE o.connection_id = ?1 AND o.object = ?2 AND o.pass_id IS ?3 AND o.event_seq > ?4
+       AND o.state = 'pending' AND o.next_at <= ?5
+       AND NOT EXISTS (SELECT 1 FROM connection_ops p
+         WHERE p.connection_id = o.connection_id AND p.object = o.object AND p.pass_id IS o.pass_id
+           AND p.event_seq < o.event_seq AND p.state <> 'done')
+     ORDER BY o.event_seq LIMIT 1`,
+    [op.connection_id, op.object, op.pass_id, op.event_seq, now],
+  );
+
+/**
  * Takes an op before its vendor write: one runner moves `attempts` from the value it read, and the
  * op is not due again until the hold ends. A second runner (an overlapping tick) loses and skips it.
  */
@@ -48,6 +68,7 @@ export async function claimOp(
 /** Leaves a connection's due ops alone until `until`, so it cannot hold the tick's row limit. */
 export async function deferConnection(
   db: D1Database,
+  orgId: string,
   connectionId: string,
   until: number,
   now: number,
@@ -55,8 +76,8 @@ export async function deferConnection(
   await run(
     db,
     `UPDATE connection_ops SET next_at = ?, updated_at = ?
-     WHERE connection_id = ? AND state = 'pending' AND next_at < ?`,
-    [until, now, connectionId, until],
+     WHERE org_id = ? AND connection_id = ? AND state = 'pending' AND next_at < ?`,
+    [until, now, orgId, connectionId, until],
   );
 }
 
@@ -73,6 +94,26 @@ export async function settleOp(
     `UPDATE connection_ops SET state = ?, next_at = ?, last_error_code = ?, updated_at = ?
      WHERE id = ? AND org_id = ? AND state = 'pending' AND attempts = ?`,
     [to.state, to.nextAt, to.errorCode, now, op.id, op.org_id, attempt],
+  );
+  return changes === 1;
+}
+
+/**
+ * Gives a claim back: the op is pending again with the attempt the claim took returned, due at
+ * `to.nextAt`. For an op that was not sent (over budget, connection stopped); false when it moved.
+ */
+export async function releaseOp(
+  db: D1Database,
+  op: Pick<OpRow, 'id' | 'org_id'>,
+  attempt: number,
+  to: { nextAt: number; errorCode: string | null },
+  now: number,
+): Promise<boolean> {
+  const { changes } = await run(
+    db,
+    `UPDATE connection_ops SET attempts = attempts - 1, next_at = ?, last_error_code = ?, updated_at = ?
+     WHERE id = ? AND org_id = ? AND state = 'pending' AND attempts = ?`,
+    [to.nextAt, to.errorCode, now, op.id, op.org_id, attempt],
   );
   return changes === 1;
 }
@@ -97,6 +138,19 @@ export const markSettleFailed = (
     [SETTLE_FAILED, now, op.id, op.org_id, attempt],
   );
 
-/** Finished ops (done or dead) are history after a while; their fields go with them. */
+/**
+ * Finished ops (done or dead) are history after a while; their fields go with them. A dead op stays
+ * while a pending op follows it in its lane: it is what holds that backlog, so it is never dropped
+ * out from under it.
+ */
 export const deleteOldOps = (db: D1Database, before: number): Promise<number> =>
-  deleteInBatches(db, 'connection_ops', "state <> 'pending' AND updated_at < ?", [before]);
+  deleteInBatches(
+    db,
+    'connection_ops',
+    `state <> 'pending' AND updated_at < ?
+     AND NOT (state = 'dead' AND EXISTS (SELECT 1 FROM connection_ops p
+       WHERE p.connection_id = connection_ops.connection_id AND p.object = connection_ops.object
+         AND p.pass_id IS connection_ops.pass_id AND p.event_seq > connection_ops.event_seq
+         AND p.state = 'pending'))`,
+    [before],
+  );

@@ -1,11 +1,11 @@
 import { connectors } from '../../connectors/registry.ts';
-import type { AnyConnector, ConnectorErrorCode, WriteResult } from '../../connectors/types.ts';
+import type { WriteResult } from '../../connectors/types.ts';
 import { countQueries } from '../../jobs/query-counter.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { MAX_ATTEMPTS, randomUnit, retryDelay } from '../webhooks/schedule.ts';
-import { type Budget, closeProvider, MINUTE_MS, takeBudget, windowOf } from './ops-budget.ts';
-import { type ConnectionRow, getConnection, patchConnection } from './repo.ts';
+import { type Budget, MINUTE_MS, takeBudget, windowOf } from './ops-budget.ts';
+import { CONNECTION_HOLD_MS, failOp, logLost, type Outcome, settleLogged } from './ops-fail.ts';
+import { type ConnectionRow, getConnection } from './repo.ts';
 import { insertLink } from './repo-links.ts';
 import { linkForObject, type OpRow } from './repo-ops.ts';
 import { tombstoneLink } from './repo-ops-links.ts';
@@ -13,25 +13,16 @@ import {
   claimOp,
   deferConnection,
   laneHeads,
+  laneNext,
   markSettleFailed,
+  releaseOp,
   SETTLE_FAILED,
-  settleOp,
 } from './repo-ops-queue.ts';
-import { classify, type Prepared, prepare } from './runtime.ts';
-
-/** Never retried: the payload or the setup is wrong, not the moment. */
-const PERMANENT: ReadonlySet<string> = new Set<ConnectorErrorCode | 'INTERNAL'>([
-  'INVALID_PAYLOAD',
-  'CONFIG',
-]);
-/** The whole connection is stuck, so its other ops wait for the next tick too. */
-const CONNECTION_WIDE: ReadonlySet<string> = new Set(['AUTH', 'FORBIDDEN', 'TIMEOUT']);
+import { type Prepared, prepare } from './runtime.ts';
 
 const CLAIM_HOLD_MS = 5 * MINUTE_MS;
-/** How long a connection that cannot send (gone connector, hard failure) is left alone. */
-const CONNECTION_HOLD_MS = 5 * MINUTE_MS;
-
-type Outcome = 'done' | 'skip' | 'stuck';
+/** A write is aborted before its claim lapses, so a second tick can never send it while it is in flight. */
+export const WRITE_TIMEOUT_MS = CLAIM_HOLD_MS - 30_000;
 
 /** What one tick keeps between ops: spent budgets and each connection's row and prepared context. */
 interface Tick {
@@ -93,74 +84,6 @@ async function recordLink(
   }
 }
 
-/** The vendor call failed: settle for retry or death, and say how far the failure reaches. */
-async function failOp(
-  ctx: ServiceContext,
-  op: OpRow,
-  conn: ConnectionRow,
-  def: AnyConnector,
-  budget: Budget,
-  attempt: number,
-  error: unknown,
-  now: number,
-): Promise<Outcome> {
-  const db = ctx.env.DB;
-  const failure = classify(error);
-  const permanent = failure.permanent === true || PERMANENT.has(failure.code);
-  const delay = permanent ? null : retryDelay(attempt, randomUnit(), failure.retryAfterMs);
-  const dead = delay === null || attempt >= MAX_ATTEMPTS;
-  await settleOp(
-    db,
-    op,
-    attempt,
-    {
-      state: dead ? 'dead' : 'pending',
-      nextAt: now + (delay ?? 0),
-      errorCode: failure.code,
-    },
-    now,
-  );
-  ctx.log.warn('connection.op_failed', {
-    code: failure.code,
-    connectionId: op.connection_id,
-    object: op.object,
-    attempt,
-    dead,
-  });
-  if (failure.permanent === true && failure.code !== 'INVALID_PAYLOAD') {
-    await stopConnection(ctx, conn, failure.code);
-    return 'stuck';
-  }
-  if (failure.code === 'RATE_LIMITED') {
-    await closeProvider(db, budget, def, now);
-    const until = Math.max(windowOf(now) + MINUTE_MS, now + (failure.retryAfterMs ?? 0));
-    await deferConnection(db, conn.id, until, now);
-    return 'stuck';
-  }
-  if (CONNECTION_WIDE.has(failure.code)) {
-    await deferConnection(db, conn.id, now + (delay ?? CONNECTION_HOLD_MS), now);
-    return 'stuck';
-  }
-  return 'skip';
-}
-
-/** A permanent upstream error: nothing is sent until someone fixes the setup and turns it back on. */
-async function stopConnection(ctx: ServiceContext, conn: ConnectionRow, code: string) {
-  const now = ctx.clock.now();
-  const stopped = await patchConnection(
-    ctx,
-    conn.id,
-    { enabled: false, health: 'failing', lastErrorCode: code, lastErrorAt: now, updatedAt: now },
-    { actor: { orgId: conn.orgId }, enabled: true },
-  );
-  ctx.log.error('connection.op_stopped', {
-    code: 'CONNECTION_OP_PERMANENT',
-    connectionId: conn.id,
-    upstream: code,
-    stopped: stopped === 1,
-  });
-}
-
 /** One op: budget, claim, write, bookkeeping, settle. 'stuck' means the connection is not tried again this tick. */
 async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Outcome> {
   const { budget } = tick;
@@ -173,19 +96,22 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   }
   const def = conn ? connectors.get(conn.connectorType) : undefined;
   if (!conn?.enabled || !def?.write) {
-    await deferConnection(db, op.connection_id, now + CONNECTION_HOLD_MS, now);
-    return 'stuck';
-  }
-  const spent = await takeBudget(db, budget, conn, def, now);
-  if (spent) {
-    await deferConnection(db, conn.id, windowOf(now) + MINUTE_MS, now);
+    await deferConnection(db, op.org_id, op.connection_id, now + CONNECTION_HOLD_MS, now);
     return 'stuck';
   }
   // Claimed before the vendor write: an overlapping tick cannot send the same attempt twice.
   if (!(await claimOp(db, op, now, CLAIM_HOLD_MS))) return 'skip';
-  if (op.last_error_code === SETTLE_FAILED) return confirmSent(ctx, op, op.attempts + 1, now);
-
   const attempt = op.attempts + 1;
+  if (op.last_error_code === SETTLE_FAILED) return confirmSent(ctx, op, attempt, now);
+  // Only a claimed op takes budget; one over budget gives its claim back, unsent and unspent.
+  if (await takeBudget(db, budget, conn, def, now)) {
+    const nextAt = windowOf(now) + MINUTE_MS;
+    if (!(await releaseOp(db, op, attempt, { nextAt, errorCode: op.last_error_code }, now)))
+      logLost(ctx, op);
+    await deferConnection(db, op.org_id, conn.id, nextAt, now);
+    return 'stuck';
+  }
+  const signal = AbortSignal.timeout(WRITE_TIMEOUT_MS);
   let result: WriteResult;
   let own = false;
   try {
@@ -199,16 +125,19 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
       tick.prepared.set(conn.id, prepared);
     }
     const { cc } = prepared;
-    result = await def.write(cc, {
-      object: op.object,
-      kind: op.kind,
-      ...(link?.external_id || op.external_id
-        ? { externalId: link?.external_id ?? (op.external_id as string) }
-        : {}),
-      fields: JSON.parse(op.fields),
-      opId: op.op_key,
-      attempt,
-    });
+    result = await def.write(
+      { ...cc, signal },
+      {
+        object: op.object,
+        kind: op.kind,
+        ...(link?.external_id || op.external_id
+          ? { externalId: link?.external_id ?? (op.external_id as string) }
+          : {}),
+        fields: JSON.parse(op.fields),
+        opId: op.op_key,
+        attempt,
+      },
+    );
   } catch (error) {
     return failOp(ctx, op, conn, def, budget, attempt, error, now);
   }
@@ -216,10 +145,10 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   const linked = await recordLink(ctx, op, result, own, now);
   const settled = { state: 'done', nextAt: now, errorCode: linked ? null : 'LINK_FAILED' } as const;
   try {
-    await settleOp(db, op, attempt, settled, now);
+    await settleLogged(ctx, op, attempt, settled, now);
   } catch {
     try {
-      await settleOp(db, op, attempt, settled, now);
+      await settleLogged(ctx, op, attempt, settled, now);
     } catch {
       ctx.log.error('connection.op_settle_failed', {
         code: 'CONNECTION_OP_SETTLE_FAILED',
@@ -260,7 +189,7 @@ async function confirmSent(
     connectionId: op.connection_id,
     object: op.object,
   });
-  await settleOp(ctx.env.DB, op, attempt, { state: 'done', nextAt: now, errorCode: null }, now);
+  await settleLogged(ctx, op, attempt, { state: 'done', nextAt: now, errorCode: null }, now);
   return 'done';
 }
 
@@ -274,7 +203,7 @@ const LANES_PER_CONNECTION = 20;
  * invocation, so ops get 250 and the feed step 100; the rest is left to the other hooks.
  */
 export const OPS_QUERY_SHARE = 250;
-/** Worst case for one dispatch: two counters, claim, link read, bookkeeping, settle, failure paths. */
+/** One dispatch and its lane follow-up, measured worst case 10 (a settle that fails twice, with the mark); the tests hold it. */
 export const OP_QUERY_RESERVE = 12;
 
 /**
@@ -286,25 +215,26 @@ export async function runOps(ctx: ServiceContext): Promise<void> {
   const tickCtx: ServiceContext = { ...ctx, env: counter.env };
   const tick: Tick = { budget: new Map(), conns: new Map(), prepared: new Map() };
   const stuck = new Set<string>();
-  for (let round = 0; round < ROUNDS; round++) {
-    let progress = 0;
-    for (const op of await laneHeads(
-      tickCtx.env.DB,
-      ctx.clock.now(),
-      OPS_PER_ROUND,
-      LANES_PER_CONNECTION,
-    )) {
+  const share = (): boolean => {
+    if (counter.count() + OP_QUERY_RESERVE <= OPS_QUERY_SHARE) return true;
+    ctx.log.info('connection.ops_query_share', { queries: counter.count() });
+    return false;
+  };
+  // The head read counts too: it must fit before it runs, so the share holds for the whole tick.
+  if (!share()) return;
+  let heads = await laneHeads(tickCtx.env.DB, ctx.clock.now(), OPS_PER_ROUND, LANES_PER_CONNECTION);
+  for (let round = 0; round < ROUNDS && heads.length > 0; round++) {
+    const following: OpRow[] = [];
+    for (const op of heads) {
       if (stuck.has(op.connection_id)) continue;
-      if (counter.count() + OP_QUERY_RESERVE > OPS_QUERY_SHARE) {
-        ctx.log.info('connection.ops_query_share', { queries: counter.count() });
-        return;
-      }
+      if (!share()) return;
       try {
         const outcome = await dispatch(tickCtx, op, tick);
-        if (outcome === 'stuck') {
-          stuck.add(op.connection_id);
-          progress += 1;
-        } else if (outcome === 'done') progress += 1;
+        if (outcome === 'stuck') stuck.add(op.connection_id);
+        else if (outcome === 'done') {
+          const next = await laneNext(tickCtx.env.DB, op, ctx.clock.now());
+          if (next) following.push(next);
+        }
       } catch (error) {
         stuck.add(op.connection_id);
         ctx.log.error('connection.op_dispatch_failed', {
@@ -314,6 +244,6 @@ export async function runOps(ctx: ServiceContext): Promise<void> {
         });
       }
     }
-    if (progress === 0) return;
+    heads = following;
   }
 }
