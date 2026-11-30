@@ -75,6 +75,42 @@ const platformSetting = async (key: string, value: unknown) => {
 const limitOf = (body: OrgPlanDto, key: string) => body.limits.find((l) => l.key === key);
 
 describe('GET /orgs/{id}/plan', () => {
+  it('counts every countable limit key and lists the period meters', async () => {
+    const p = await setup();
+    await moveTo(p, 'business');
+    const body = await plan(p);
+    const counted = [
+      'passes.live',
+      'templates',
+      'scanning.devices',
+      'scanning.staff',
+      'scanning.zones',
+      'nfc.tags',
+      'messages.rules',
+      'members.developers',
+      'identity.managed',
+      'api.keys',
+      'webhooks.endpoints',
+      'connections',
+      'passes.issuedPerMonth',
+      'email.perMonth',
+      'ai.credits',
+    ];
+    const keys = body.limits.map((l) => l.key);
+    for (const key of counted.filter((k) => keys.includes(k as never)))
+      expect(limitOf(body, key)?.used, key).toEqual(expect.any(Number));
+    expect(keys).toEqual(
+      expect.arrayContaining(['scanning.staff', 'scanning.zones', 'ai.credits']),
+    );
+    expect(body.meters.map((m) => m.key)).toEqual(
+      expect.arrayContaining(['ai.credits', 'email.perMonth']),
+    );
+    for (const m of body.meters) {
+      expect(m.period).toMatch(/^\d{4}-\d{2}$/);
+      expect(limitOf(body, m.key)?.used).toBe(m.used);
+    }
+  });
+
   it('lists the limits above zero with use, and the features the plan has', async () => {
     const p = await setup();
     await moveTo(p, 'trial');

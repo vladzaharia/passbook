@@ -1,5 +1,8 @@
 import type { Hono } from 'hono';
 import { assistantPlatformRoutes } from './modules/assistant/routes-platform.ts';
+import { platformBillingRoutes } from './modules/billing/routes-accounts.ts';
+import { catalogPlatformRoutes } from './modules/billing/routes-catalog.ts';
+import { catalogDraftRoutes } from './modules/billing/routes-catalog-draft.ts';
 import { platformIdentityRoutes } from './modules/identities/routes-platform.ts';
 import { platformAppleRoutes } from './modules/identities/routes-wallet.ts';
 import { platformInvitationRoutes } from './modules/idp/invitations/platform-routes.ts';
@@ -15,6 +18,7 @@ import { identityMoveRoutes } from './modules/passes/routes-identity-moves.ts';
 import { retentionPlatformRoutes } from './modules/retention/routes.ts';
 import { retentionPlatformReleaseRoutes } from './modules/retention/routes-platform-release.ts';
 import { platformSettingsRoutes } from './modules/settings/routes-platform.ts';
+import { usagePlatformRoutes } from './modules/usage/routes.ts';
 import { walletPlatformRoutes } from './modules/wallet-providers/routes-platform-credentials.ts';
 import { devicePassPlatformRoutes } from './modules/workbench/routes-device-pass-platform.ts';
 import type { AppBindings } from './platform/context.ts';
@@ -29,6 +33,9 @@ export const platformMounts: readonly (readonly Mount[])[] = [
   [
     // Platform routes that declare their own key access.
     ['/api/v1/platform', platformSettingsRoutes],
+    ['/api/v1/platform/catalog', catalogPlatformRoutes],
+    ['/api/v1/platform/catalog', catalogDraftRoutes],
+    ['/api/v1/platform', platformBillingRoutes],
     ['/api/v1/platform', assistantPlatformRoutes],
     ['/api/v1/platform', devicePassPlatformRoutes],
     ['/api/v1/platform', retentionPlatformReleaseRoutes],
@@ -44,6 +51,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform/apple/identity-moves', identityMoveRoutes],
     ['/api/v1/platform', walletPlatformRoutes],
     ['/api/v1/platform', platformEntitlementsRoutes],
+    ['/api/v1/platform', usagePlatformRoutes],
     ['/api/v1/platform', platformPersonalLabelsRoutes],
     ['/api/v1/platform', retentionPlatformRoutes],
     ['/api/v1/platform', orgClosedRoutes],

@@ -150,6 +150,7 @@ export async function update(
     if (moved) changed.add('config');
   }
   if (input.secrets !== undefined) {
+    if (def.oauth) throw new ValidationError('Disconnect first.', [], 'OAUTH_SECRETS_REFUSED');
     const json = secretsFor(def, input.secrets);
     if (json === '{}') patch.credentialId = null;
     else connectorCredential = json;
@@ -313,7 +314,6 @@ export async function update(
     },
   });
   const fresh = await requireConnection(sctx, id);
-  // A file connection has no schedule: nothing re-applies until someone starts a sync.
   if (patch.cursor === null && def.capabilities.upload && fresh.enabled) {
     try {
       await startRelist(sctx, actor, fresh, authority);

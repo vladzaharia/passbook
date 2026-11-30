@@ -1,0 +1,107 @@
+import type { z } from 'zod';
+import type { OpDto, OpListQuerySchema } from '../../../shared/contracts/connections-ops.ts';
+import type { Actor } from '../../platform/context.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
+import { getOutbound, setOutbound } from './repo-ops.ts';
+import { getOp, listOps, type OpListRow, opTotals, reviveOp } from './repo-ops-queue.ts';
+import { auditActor, requireConnection } from './service-shared.ts';
+
+type Query = z.infer<typeof OpListQuerySchema>;
+
+const opNotFound = () => new NotFoundError('Operation not found.', 'CONNECTION_OP_NOT_FOUND');
+
+export const opDto = (r: OpListRow): OpDto => ({
+  id: r.id,
+  connectionId: r.connection_id,
+  passId: r.pass_id,
+  objectType: r.object,
+  kind: r.kind,
+  externalId: r.external_id,
+  state: r.state,
+  attempts: r.attempts,
+  dueAt: r.state === 'pending' ? r.next_at : null,
+  lastErrorCode: r.last_error_code,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+
+/** The cursor is the last row's `event_seq:id`. */
+function parseCursor(cursor: string | undefined): { seq: number; id: string } | undefined {
+  if (cursor === undefined) return undefined;
+  const at = cursor.indexOf(':');
+  const seq = Number(cursor.slice(0, at));
+  if (at < 1 || !Number.isInteger(seq) || at === cursor.length - 1)
+    throw new ValidationError('The cursor is not valid.', [
+      { path: 'cursor', message: 'Not a cursor from this list', code: 'custom' },
+    ]);
+  return { seq, id: cursor.slice(at + 1) };
+}
+
+export async function listConnectionOps(ctx: ServiceContext, connectionId: string, q: Query) {
+  const conn = await requireConnection(ctx, connectionId);
+  const rows = await listOps(
+    ctx.env.DB,
+    conn.orgId,
+    connectionId,
+    { state: q.status, after: parseCursor(q.cursor) },
+    q.limit + 1,
+  );
+  const page = rows.slice(0, q.limit);
+  const last = page.at(-1);
+  return {
+    items: page.map(opDto),
+    nextCursor: rows.length > q.limit && last ? `${last.event_seq}:${last.id}` : null,
+  };
+}
+
+/** Puts a dead op back in its lane. A replay returns the op as it stands; a finished op is refused. */
+export async function retryConnectionOp(
+  ctx: ServiceContext,
+  actor: Actor,
+  connectionId: string,
+  opId: string,
+): Promise<OpDto> {
+  const conn = await requireConnection(ctx, connectionId);
+  const before = await getOp(ctx.env.DB, conn.orgId, connectionId, opId);
+  if (!before) throw opNotFound();
+  if (before.state === 'done')
+    throw new ConflictError('That operation already finished.', 'CONNECTION_OP_DONE');
+  const now = ctx.clock.now();
+  if (await reviveOp(ctx.env.DB, conn.orgId, connectionId, opId, now)) {
+    await recordAudit(ctx, {
+      orgId: conn.orgId,
+      ...auditActor(actor),
+      action: 'connection.op_retry',
+      targetType: 'connection',
+      targetId: connectionId,
+      detail: { opId },
+    });
+  }
+  const after = await getOp(ctx.env.DB, conn.orgId, connectionId, opId);
+  if (!after) throw opNotFound();
+  return opDto(after);
+}
+
+export async function setConnectionOutbound(
+  ctx: ServiceContext,
+  actor: Actor,
+  connectionId: string,
+  enabled: boolean,
+) {
+  const conn = await requireConnection(ctx, connectionId);
+  const before = await getOutbound(ctx.env.DB, conn.orgId, connectionId);
+  await setOutbound(ctx.env.DB, conn.orgId, connectionId, enabled, ctx.clock.now());
+  if ((before?.enabled === 1) !== enabled) {
+    await recordAudit(ctx, {
+      orgId: conn.orgId,
+      ...auditActor(actor),
+      action: 'connection.outbound',
+      targetType: 'connection',
+      targetId: connectionId,
+      detail: { enabled },
+    });
+  }
+  return { enabled, ...(await opTotals(ctx.env.DB, conn.orgId, connectionId)) };
+}

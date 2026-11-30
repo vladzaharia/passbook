@@ -1,5 +1,6 @@
 import {
   auditScopeAllowed,
+  LIVE_ONLY_SCOPES,
   MINTABLE_SCOPES,
   PLATFORM_KEY_SCOPES,
   TEMPLATE_ACT_AS_SCOPES,
@@ -80,19 +81,22 @@ export function fullAccess(mode: Mode) {
     id: 'full',
     label: 'Full access',
     scopes: SANDBOX_KEY_SCOPES.filter(
-      (s) => s !== 'audit:read' && (mode === 'test' || !isTestOnly(s)),
+      (s) => s !== 'audit:read' && s !== 'billing:write' && (mode === 'test' || !isTestOnly(s)),
     ),
   } as const;
 }
 
 const isPlatformKeyScope = (s: string): s is (typeof PLATFORM_KEY_SCOPES)[number] =>
   (PLATFORM_KEY_SCOPES as readonly string[]).includes(s);
+const isLiveOnly = (s: string) => (LIVE_ONLY_SCOPES as readonly string[]).includes(s);
 const isTestOnly = (s: string) => (TEST_ONLY_SCOPES as readonly string[]).includes(s);
 const ORG_ONLY: readonly string[] = [
   'org:write',
   'wallet:write',
   'audit:read',
   'logs:read',
+  'billing:read',
+  'billing:write',
   'nfc:read',
   'nfc:write',
   ...TEMPLATE_ACT_AS_SCOPES,
@@ -131,6 +135,8 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'logs:read': 'logs:read',
   'members:read': 'members:read',
   'members:write': 'members:manage',
+  'billing:read': 'billing:read',
+  'billing:write': 'billing:manage',
   'assistant:run': 'templates:author',
 };
 
@@ -152,6 +158,7 @@ export function holdableScopes(
       (kind === 'service' || s !== 'scans:write') &&
       (kind !== 'platform' || !ORG_ONLY.includes(s)) &&
       (mode === 'test' || !isTestOnly(s)) &&
+      (mode === 'live' || !isLiveOnly(s)) &&
       (s !== 'audit:read' || auditScopeAllowed(mode, developerOrg)) &&
       (capabilities === null || capabilities.includes(MINTABLE_SCOPE_CAPABILITY[s])),
   );

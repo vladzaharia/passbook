@@ -31,6 +31,7 @@ describe('role presets', () => {
         'members:read',
         'logs:read',
         'brand:manage',
+        'billing:read',
       ],
       integration_admin: [
         'templates:read',
@@ -63,6 +64,7 @@ describe('role presets', () => {
         'connections:read',
         'org:read',
         'logs:read',
+        'billing:read',
       ],
     });
   });

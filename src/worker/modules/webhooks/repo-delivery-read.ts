@@ -41,8 +41,10 @@ interface DueRaw {
   event_id: string;
   org_id: string;
   mode: Mode;
-  pass_id: string;
-  template_id: string;
+  pass_id: string | null;
+  template_id: string | null;
+  connection_id: string | null;
+  connector_type: string | null;
   external_id: string | null;
   type: string;
   kind: string;
@@ -63,10 +65,11 @@ export async function nextDue(
     db,
     `SELECT d.attempts, d.replays, p.test_data_quarantined AS quarantined, p.id AS pass_found, p.deleted_at AS pass_deleted_at, o.status AS org_status, o.kind AS org_kind,
        f.seq, f.event_id, f.org_id, f.mode, f.pass_id, f.template_id, f.external_id, f.type, f.kind,
-       f.device, f.device_count, f.actor_type, f.data, f.at
+       f.device, f.device_count, f.actor_type, f.data, f.at, f.connection_id, cn.connector_type
      FROM webhook_deliveries d
      JOIN event_feed f ON f.seq = d.event_seq AND f.org_id = d.org_id AND f.mode = d.mode
      LEFT JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
+     LEFT JOIN connections cn ON cn.id = f.connection_id AND cn.org_id = f.org_id
      LEFT JOIN orgs o ON o.id = d.org_id
      WHERE d.endpoint_id = ? AND d.org_id = ? AND d.mode = ? AND d.state = 'pending' AND d.next_at <= ?
      ORDER BY d.next_at, d.event_seq LIMIT 1`,
@@ -77,8 +80,8 @@ export async function nextDue(
     key: { ...lane, eventSeq: r.seq },
     attempts: r.attempts,
     replays: r.replays,
-    quarantined: r.quarantined !== 0,
-    passGone: r.pass_found === null || r.pass_deleted_at !== null,
+    quarantined: r.pass_id !== null && r.quarantined !== 0,
+    passGone: r.pass_id !== null && (r.pass_found === null || r.pass_deleted_at !== null),
     orgActive: r.org_status === 'active',
     sandbox: r.org_kind === 'developer',
     feed: {
@@ -88,6 +91,8 @@ export async function nextDue(
       mode: r.mode,
       passId: r.pass_id,
       templateId: r.template_id,
+      connectionId: r.connection_id,
+      connectorType: r.connector_type,
       externalId: r.external_id,
       type: r.type,
       kind: r.kind,

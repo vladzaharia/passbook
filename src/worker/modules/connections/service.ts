@@ -3,6 +3,7 @@ import type {
   ConnectionDetailSchema,
   ConnectionListQuerySchema,
 } from '../../../shared/contracts/index.ts';
+import { connectors } from '../../connectors/registry.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -15,6 +16,7 @@ import { deleteFileObjects } from './files-store.ts';
 import { schedules } from './health.ts';
 import { assertMayIssue, createIssues } from './issuing.ts';
 import { validateMapping } from './mapping.ts';
+import { revokeOAuth } from './oauth-tokens.ts';
 import { type ConnectionRow, deleteConnection, insertConnection } from './repo.ts';
 import { fileIdsOf } from './repo-files.ts';
 import { listConnections } from './repo-list.ts';
@@ -262,6 +264,9 @@ export async function remove(
   if (authority && authority.orgId !== conn.orgId) throw new ForbiddenError();
   const credentials = [conn.credentialId, conn.webhookCredentialId];
   const fileIds = await fileIdsOf(sctx.env.DB, conn.orgId, id);
+  // The tokens live outside the connection row: revoke at the vendor and drop them, even if the vendor fails.
+  const def = connectors.get(conn.connectorType);
+  if (def?.oauth) await revokeOAuth(sctx, def, conn);
   try {
     const deleted = await deleteConnection(
       sctx,

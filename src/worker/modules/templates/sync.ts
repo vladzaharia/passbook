@@ -133,7 +133,8 @@ async function sync(
     const org = { id: stored?.id ?? ctx.ids.id(), name: t.org.name };
     orgs.set(slug, org);
     head.checks.push(bakedOrgUnchanged(slug, stored?.id ?? null));
-    if (!stored) head.steps.push((g) => addBakedOrg(g, { id: org.id, slug, name: org.name, now }));
+    if (!stored)
+      head.steps.push((g) => addBakedOrg(g, ctx.ids, { id: org.id, slug, name: org.name, now }));
   }
 
   let settled = true;

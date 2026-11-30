@@ -175,3 +175,26 @@ export function filesPort(ctx: ServiceContext, binding: FilesBinding): Connectio
     ? storedPort(ctx, binding.orgId, binding.connectionId)
     : draftPort(ctx, binding.orgId, binding.draftId, binding.idPointer);
 }
+
+/** The port with every read cut off when `signal` aborts: a late read is dropped, and none starts after. */
+export function abortable(port: ConnectionFilesPort, signal: AbortSignal): ConnectionFilesPort {
+  const guard = <A extends unknown[], T>(read: (...args: A) => Promise<T>) => {
+    return (...args: A): Promise<T> => {
+      if (signal.aborted) return Promise.reject(new ConnectorError('TIMEOUT'));
+      const work = read(...args);
+      work.catch(() => undefined);
+      return new Promise<T>((resolve, reject) => {
+        const abort = () => reject(new ConnectorError('TIMEOUT'));
+        signal.addEventListener('abort', abort, { once: true });
+        work.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+      });
+    };
+  };
+  return {
+    current: guard(() => port.current()),
+    previous: guard((limit: number) => port.previous(limit)),
+    page: guard((id: string, n: number) => port.page(id, n)),
+    refs: guard((id: string) => port.refs(id)),
+    find: guard((id: string, ref: string) => port.find(id, ref)),
+  };
+}
