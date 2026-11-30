@@ -38,3 +38,15 @@ export async function mintRateTier(
     );
   return asked;
 }
+
+/** The tier a stored key effectively runs at, for capping a child key. */
+export async function effectiveKeyTier(
+  ctx: ServiceContext,
+  key: { rate_tier: ApiRateTier | null; org_id: string | null },
+): Promise<ApiRateTier> {
+  return apiRateTier(
+    key.rate_tier,
+    ctx.env,
+    key.org_id ? await planRate(ctx, key.org_id) : undefined,
+  );
+}
