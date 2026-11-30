@@ -79,6 +79,21 @@ function queryString(...parts: Array<object | undefined>): string {
 const jsonBody = (body: unknown): string | undefined =>
   body === undefined ? undefined : JSON.stringify(body);
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1']);
+
+/** The key rides in a header on every call, so a base URL must be https, or plain http only for this machine. */
+function assertSecure(baseUrl: string): void {
+  let url: URL;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    throw new PassBookError(`baseUrl is not a valid URL: ${baseUrl}`);
+  }
+  if (url.protocol === 'https:') return;
+  if (url.protocol === 'http:' && LOCAL_HOSTS.has(url.hostname)) return;
+  throw new PassBookError('baseUrl must be https, or http only for localhost or 127.0.0.1.');
+}
+
 export class Core {
   private readonly apiKey: string;
   private readonly baseUrl: string;
@@ -94,6 +109,7 @@ export class Core {
       throw new PassBookError('apiKey is required: pass a pbp_live_ or pbp_test_ key.');
     this.apiKey = options.apiKey;
     this.baseUrl = (options.baseUrl ?? 'https://passbook.mobile').replace(/\/+$/, '');
+    assertSecure(this.baseUrl);
     this.fetchImpl = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
     this.maxRetries = options.maxRetries ?? 2;
     this.timeoutMs = options.timeoutMs ?? 60_000;
@@ -116,7 +132,8 @@ export class Core {
     const onAbort = () => controller.abort(options.signal?.reason);
     options.signal?.addEventListener('abort', onAbort, { once: true });
     try {
-      return await this.fetchImpl(url, { ...init, signal: controller.signal });
+      // The API never redirects an authenticated call; following one could send the key to another host.
+      return await this.fetchImpl(url, { ...init, redirect: 'manual', signal: controller.signal });
     } finally {
       clearTimeout(timer);
       options.signal?.removeEventListener('abort', onAbort);

@@ -110,8 +110,7 @@ export function PassesTool() {
 
   let body: ReactNode;
   if (list.isPending) body = <BenchSkeleton rows={6} />;
-  else if (list.isError)
-    body = <ToolFailed error={list.error} onRetry={() => void list.refetch()} />;
+  else if (list.isError) body = <ToolFailed error={list.error} onRetry={() => list.refetch()} />;
   else if (showPhone)
     body = (
       <Suspense fallback={<BenchSkeleton rows={3} />}>

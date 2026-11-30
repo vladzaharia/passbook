@@ -9,8 +9,8 @@ import { readTabScope, useRememberedScope } from '../../lib/scope-store.ts';
 import { useSession } from '../../lib/session.ts';
 import { Buddy, EntityArt } from '../art/index.ts';
 import { EmptyState } from '../empty-state.tsx';
-import { ErrorState } from '../error-state.tsx';
 import { FilterBar } from '../filter-bar.tsx';
+import { QueryFailed } from '../query-failed.tsx';
 import {
   type Choice,
   columnsOf,
@@ -76,7 +76,9 @@ export function OrgChooser({ next, title = C.choose, inline = false }: OrgChoose
 
   if (scope.isLoading) return <ChooserSkeleton />;
   if (scope.isError) {
-    return <ErrorState subject="organization access" error={scope.error} onRetry={scope.refetch} />;
+    return (
+      <QueryFailed subject="organization access" error={scope.error} onRetry={scope.refetch} />
+    );
   }
   const none = memberships.length === 0;
   const filtering = memberships.length > FILTER_FROM;

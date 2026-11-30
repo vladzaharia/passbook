@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SCAN_SHELL_CACHE, scanSwSource } from './scan-sw.ts';
 
 describe('scan shell worker', () => {
@@ -18,5 +18,45 @@ describe('scan shell worker', () => {
 
   it('keeps only whole 200 answers', () => {
     expect(source).toContain('res.status === 200 && !res.redirected');
+  });
+});
+
+describe('scan shell worker push', () => {
+  const source = scanSwSource('build-7');
+
+  it('shows ids-only help alerts and opens the scanner on tap', () => {
+    expect(source).toContain("addEventListener('push'");
+    expect(source).toContain("'Help needed'");
+    expect(source).toContain("addEventListener('notificationclick'");
+    expect(source).toContain('openWindow');
+    expect(source).not.toMatch(/approve/i);
+  });
+
+  it('shows a notification for a help payload and ignores anything else', async () => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const shown: unknown[] = [];
+    const self = {
+      addEventListener: (n: string, h: (e: unknown) => void) => {
+        handlers[n] = h;
+      },
+      registration: { showNotification: async (...a: unknown[]) => void shown.push(a) },
+    };
+    new Function('self', 'caches', 'fetch', 'location', source)(self, {}, vi.fn(), {
+      origin: 'https://x.test',
+    });
+    const fire = async (data: unknown) => {
+      let p: Promise<unknown> | undefined;
+      handlers.push?.({
+        data: { json: () => data },
+        waitUntil: (x: Promise<unknown>) => {
+          p = x;
+        },
+      });
+      await p;
+    };
+    await fire({ type: 'help', id: 'h1', scannerId: 's1' });
+    await fire({ type: 'other' });
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toEqual(['Help needed', expect.objectContaining({ tag: 'help-h1' })]);
   });
 });

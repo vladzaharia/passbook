@@ -87,6 +87,7 @@ export const addSetupWatch = (g: Grant, scannerId: string, watch: unknown): Gran
     g,
     `INSERT INTO scanner_setups(scanner_id, org_id, mode, watch)
      SELECT id, {org}, {mode}, ? FROM scanners WHERE org_id = {org} AND mode = {mode} AND id = ? AND {grant}
-     ON CONFLICT(scanner_id) DO UPDATE SET watch = excluded.watch`,
+     ON CONFLICT(scanner_id) DO UPDATE SET watch = excluded.watch
+     WHERE scanner_setups.org_id = {org} AND scanner_setups.mode = {mode}`,
     [watch ? JSON.stringify(watch) : null, scannerId],
   );

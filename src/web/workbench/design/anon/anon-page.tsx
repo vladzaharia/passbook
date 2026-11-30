@@ -51,7 +51,7 @@ export function AnonPage() {
         {previews.data ? (
           <Loaded data={previews.data} />
         ) : previews.isError ? (
-          <ToolFailed error={previews.error} onRetry={() => void previews.refetch()} />
+          <ToolFailed error={previews.error} onRetry={() => previews.refetch()} />
         ) : (
           <DesignerSkeleton />
         )}

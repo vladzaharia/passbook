@@ -129,7 +129,7 @@ describe('pass detail', () => {
           json(passFixture({ status: 'voided', walletOffers: nativeOffers })),
       },
     });
-    await screen.findByText(/^This pass was voided( on .+)?\./);
+    await screen.findByText('Pass voided');
     expect(screen.queryByRole('link', { name: 'Add to Google Wallet' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Add to Samsung Wallet' })).toBeNull();
   });
@@ -263,27 +263,54 @@ describe('pass detail', () => {
     expect(container.querySelector('.pc-sync-rail')).not.toBeNull();
   });
 
-  it('shows a voided note with the org contact and no wallet actions', async () => {
+  it('shows the ended state with Go to My passes and no wallet actions', async () => {
     await renderApp('/passes/p1', {
       handlers: {
         '/api/v1/me/passes/p1': () =>
           json(passFixture({ status: 'voided', support: { email: 'help@gym.test', url: null } })),
       },
     });
-    expect(await screen.findByText(/^This pass was voided( on .+)?\./)).toBeInTheDocument();
+    expect(await screen.findByText('Pass voided')).toBeInTheDocument();
+    expect(screen.getByText('Ask Henrys for a new pass.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to My passes' })).toHaveAttribute(
+      'href',
+      '/passes',
+    );
     expect(screen.getByRole('link', { name: 'Contact Henrys' })).toHaveAttribute(
       'href',
       'mailto:help@gym.test',
     );
-    // The help line gives way to the note: the address is linked once.
-    expect(document.querySelectorAll('a[href="mailto:help@gym.test"]')).toHaveLength(1);
     expect(screen.queryByRole('link', { name: 'Add to Apple Wallet' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Show barcode' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Refresh/ })).toBeNull();
     expect(screen.getAllByText('Voided').length).toBeGreaterThan(0);
-    // The buddy sits on the note, sad.
     expect(document.querySelector('[data-scene="nudge"]')).toBeNull();
-    expect(document.querySelector('[data-buddy]')?.getAttribute('data-scene')).toBe('tear');
+  });
+
+  it('shows the ended state for an expired pass, with Go to My passes and no wallet actions', async () => {
+    await renderApp('/passes/p1', {
+      handlers: {
+        '/api/v1/me/passes/p1': () =>
+          json(
+            passFixture({
+              passJson: {
+                organizationName: 'Henrys',
+                description: 'Membership',
+                expirationDate: '2020-01-01T00:00:00Z',
+                generic: { primaryFields: [{ key: 'name', label: 'Member', value: 'Sam Smith' }] },
+              },
+            }),
+          ),
+      },
+    });
+    expect(await screen.findByText('Pass expired')).toBeInTheDocument();
+    expect(screen.getByText('Ask Henrys for a new pass.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to My passes' })).toHaveAttribute(
+      'href',
+      '/passes',
+    );
+    expect(screen.queryByText('Pass voided')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Add to Apple Wallet' })).toBeNull();
   });
 
   it('names the org, not the platform, when a voided pass has no contact of its own', async () => {
@@ -318,10 +345,10 @@ describe('pass detail', () => {
       },
     });
     // Never on a device: no Wallet jargon (the /p page cannot know and keeps it).
-    expect(await screen.findByText('This pass was removed.')).toBeInTheDocument();
+    expect(await screen.findByText('Pass removed')).toBeInTheDocument();
     expect(screen.queryByText(/Expired passes/)).toBeNull();
     expect(screen.getByText('The season ended.')).toBeInTheDocument();
-    expect(screen.queryByText(/^This pass was voided/)).toBeNull();
+    expect(screen.queryByText('Pass voided')).toBeNull();
     expect(screen.getAllByText('Removed').length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: 'Add to Apple Wallet' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Show barcode' })).toBeNull();

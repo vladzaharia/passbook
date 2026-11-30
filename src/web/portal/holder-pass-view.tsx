@@ -63,12 +63,12 @@ export interface HolderPassViewProps {
   onAdd?: () => void;
   /** Deal the side column in after the card (a deep link). */
   rise?: boolean;
-  /** When a voided or expired pass stopped working, formatted. */
-  endedOn?: string | null;
   /** Something the holder must know before they go: the code changed. */
   notice?: string;
   /** /p: Send it again posts here; the portal has it in its menu instead. */
   resend?: { action: string; again: 'sent' | 'wait' | null };
+  /** The portal: an ended pass offers Go to My passes here. */
+  myPassesHref?: string;
   /** /p, an ended pass with a holder email: "Email me my passes" posts here. */
   signin?: EndedSignIn;
   /** The app's Buddy (its scene in view, click replay); /p's plays once on load. */
@@ -146,7 +146,7 @@ export function HolderPassView(props: HolderPassViewProps) {
       {props.panel ? null : (
         <div className="wl-holder-pass">
           <div
-            className={`relative isolate w-full ${state === 'active' ? 'max-w-[22rem]' : 'max-w-[16rem]'}`}
+            className={`relative isolate w-full ${state === 'active' ? 'max-w-[22rem]' : 'mx-auto max-w-[16rem] sm:mx-0'}`}
           >
             {props.pass}
           </div>
@@ -162,21 +162,15 @@ export function HolderPassView(props: HolderPassViewProps) {
           </div>
         ) : null}
         {state === 'active' ? null : (
-          // A pass that cannot be added: the buddy sits on the card's edge, sad (glad once the
-          // sign-in link is on its way).
+          // A pass that cannot be added: the ended state, with the way on.
           <div className="wl-add-seat">
-            {props.signin?.state === 'sent'
-              ? buddy({ size: 'sm', mood: 'happy', scene: 'cheer', at: 'end' })
-              : state === 'voided'
-                ? buddy({ size: 'sm', mood: 'sad', scene: 'tear', at: 'end' })
-                : buddy({ size: 'sm', mood: 'sad', state: 'expired', at: 'end' })}
             <EndedCard
               state={state}
               orgName={props.orgName}
-              support={support}
               message={props.removalMessage}
-              endedOn={props.endedOn}
+              myPassesHref={props.myPassesHref}
               signin={props.signin}
+              support={support}
             />
           </div>
         )}

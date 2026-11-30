@@ -219,3 +219,27 @@ export async function reissueDrained(
     )) !== null
   );
 }
+
+/** Managed identities of one provider the org holds: issued Apple Pass Type IDs or active Google issuers made for it. */
+export async function managedIdentityCount(
+  db: D1Database,
+  orgId: string,
+  provider: 'apple' | 'google',
+): Promise<number> {
+  const row =
+    provider === 'apple'
+      ? await first<{ n: number }>(
+          db,
+          `SELECT COUNT(*) AS n FROM signing_identities
+           WHERE org_id = ? AND provenance = 'managed' AND cert_pem IS NOT NULL`,
+          [orgId],
+        )
+      : await first<{ n: number }>(
+          db,
+          `SELECT COUNT(*) AS n FROM wallet_credentials
+           WHERE scope = 'org' AND org_id = ? AND provider = 'google' AND provenance = 'managed'
+             AND revoked_at IS NULL`,
+          [orgId],
+        );
+  return row?.n ?? 0;
+}

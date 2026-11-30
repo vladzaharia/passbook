@@ -29,6 +29,8 @@ function isHttpsUrl(value: string): boolean {
 /** Defaults for the email caps: per recipient per hour, per org per day. */
 export const EMAIL_RECIPIENT_HOURLY_CAP = 3;
 export const EMAIL_ORG_DAILY_CAP = 500;
+/** The settings ceiling and default for the daily cap: the largest `email.perDay` any plan carries (All Access). */
+export const EMAIL_ORG_DAILY_MAX = 50_000;
 /** Whole days inside the class's floor and hard ceiling. */
 const daysOf = (cls: RetentionClass) =>
   z.number().int().min(DATA_CLASSES[cls].floor).max(DATA_CLASSES[cls].ceiling);
@@ -47,7 +49,12 @@ export const PlatformSettingsSchema = z.object({
   'auth.consoleEmailUntil': z.number().int().positive().nullable().default(null),
   'email.senderName': PlainLineSchema(80).default('PassBook'),
   /** The most any org may set its daily pass-email cap to; an org's own value is clamped to it. */
-  'email.orgCapPerDayMax': z.number().int().min(10).max(5000).default(EMAIL_ORG_DAILY_CAP),
+  'email.orgCapPerDayMax': z
+    .number()
+    .int()
+    .min(10)
+    .max(EMAIL_ORG_DAILY_MAX)
+    .default(EMAIL_ORG_DAILY_MAX),
   'refresh.userCooldownSeconds': z.number().int().min(5).max(3600).default(30),
   'retention.passVersionsKeep': z.number().int().min(1).max(50).default(3),
   'retention.auditDays': z.number().int().min(365).max(3650).default(365),
@@ -100,6 +107,10 @@ export const PlatformSettingsSchema = z.object({
   'ai.monthlyBudgetUsd': z.number().int().min(0).max(2000).default(190),
   /** Percent of the budget Stub and developer orgs may spend together. */
   'ai.freeShare': z.number().int().min(0).max(100).default(25),
+  /** Percent of the budget past which only orgs below `ai.heavyOrgPercent` of it may start a run. */
+  'ai.reservePercent': z.number().int().min(50).max(100).default(80),
+  /** Percent of the budget one org may draw in a month before the reserve is closed to it. */
+  'ai.heavyOrgPercent': z.number().int().min(1).max(100).default(5),
   /** Credits one org may spend per local day. */
   'ai.orgDailyMax': z.number().int().min(10).max(10000).default(500),
   /** Assistant runs one org may have open at once. */
@@ -143,7 +154,12 @@ export const OrgSettingsSchema = z.object({
   /** Pass emails one recipient may get per hour from this org. */
   'email.recipientCapPerHour': z.number().int().min(1).max(20).default(EMAIL_RECIPIENT_HOURLY_CAP),
   /** Pass emails this org may send per day. */
-  'email.orgCapPerDay': z.number().int().min(10).max(5000).default(EMAIL_ORG_DAILY_CAP),
+  'email.orgCapPerDay': z
+    .number()
+    .int()
+    .min(10)
+    .max(EMAIL_ORG_DAILY_MAX)
+    .default(EMAIL_ORG_DAILY_MAX),
   // Privacy (trust pack): retention per class, absent means the platform default; contacts for the about page.
   'retention.scansDays': daysOf('scans').optional(),
   'retention.eventsDays': daysOf('events').optional(),

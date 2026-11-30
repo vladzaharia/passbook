@@ -1,0 +1,76 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import '../../lib/test-utils.tsx';
+import { AskHelp } from './ask-help.tsx';
+import { req } from './help-store.test-support.ts';
+import { type AskStage, type RequesterHelp, stageOf } from './requester.ts';
+
+const show = (stage: AskStage) => {
+  const help: RequesterHelp = { stage, busy: false, ask: vi.fn(), cancel: vi.fn() };
+  const onPin = vi.fn();
+  render(<AskHelp help={help} onPin={onPin} />);
+  return { help, onPin };
+};
+const of = (state: Parameters<typeof req>[0], rang: number | null = 1) =>
+  stageOf(req(state), null, rang);
+
+describe('the requester tray states', () => {
+  it('offers Ask a manager and sends the ask', () => {
+    const { help } = show({ s: 'idle' });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask a manager' }));
+    expect(help.ask).toHaveBeenCalledOnce();
+  });
+
+  it('waiting shows the line and Cancel request, and Cancel cancels', () => {
+    const { help } = show(of({ state: 'open' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Waiting for a manager');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
+    expect(help.cancel).toHaveBeenCalledOnce();
+  });
+
+  it('claimed still allows Cancel', () => {
+    show(of({ state: 'claimed' }));
+    expect(screen.getByRole('status')).toHaveTextContent('A manager is coming');
+    expect(screen.getByRole('button', { name: 'Cancel request' })).toBeEnabled();
+  });
+
+  it('approved is redeeming, with no actions; used is Approved', () => {
+    const { unmount } = render(<div />);
+    unmount();
+    show(of({ state: 'approved' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Approved. Finishing.');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('used reads Approved', () => {
+    show(of({ state: 'used' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/^Approved$/);
+  });
+
+  it('denied names the preset reason and offers the PIN, not Ask again', () => {
+    const { onPin } = show(of({ state: 'denied', denyReason: 'see_desk' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Denied. See the desk');
+    expect(screen.queryByRole('button', { name: 'Ask again' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
+    expect(onPin).toHaveBeenCalledOnce();
+  });
+
+  it('expired, and a lapsed grant, offer Ask again and the PIN', () => {
+    const { help } = show(of({ state: 'expired' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Request expired');
+    fireEvent.click(screen.getByRole('button', { name: 'Ask again' }));
+    expect(help.ask).toHaveBeenCalledOnce();
+    expect(stageOf(req({ state: 'approved' }), { lapsed: true }, 1).s).toBe('expired');
+  });
+
+  it('cancelled reads Request cancelled', () => {
+    show(of({ state: 'cancelled' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Request cancelled');
+  });
+
+  it('with no responder reached it hides Ask and Cancel and says to use the PIN', () => {
+    show(of({ state: 'open' }, 0));
+    expect(screen.getByTestId('scan-ask-none')).toHaveTextContent('No manager online. Use a PIN.');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});

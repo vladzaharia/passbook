@@ -120,13 +120,11 @@ describe('pass page add block', () => {
     expect(within(add).getByRole('link', { name: 'Add to Apple Wallet' })).toBeVisible();
   });
 
-  it('expired: the note, the buddy sad on it, nothing to add', async () => {
+  it('expired: the ended state, nothing to add', async () => {
     await open(MAC, { passJson: { ...passFixture().passJson, expirationDate: '2020-01-01' } });
-    expect(screen.getByText(/^This pass (has expired|expired on .+)\./)).toBeVisible();
+    expect(screen.getByText(/^Ask .+ for a new pass\./)).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Add to Apple Wallet' })).toBeNull();
-    const [buddy] = buddies();
-    expect(buddy?.closest('.wl-add-seat')).not.toBeNull();
-    expect(buddy?.querySelector('[data-art="wallet"]')).toHaveAttribute('data-state', 'expired');
+    expect(screen.getByText('Pass expired').closest('.wl-add-seat')).not.toBeNull();
     expect(screen.getAllByText('Expired').length).toBeGreaterThan(0);
   });
 });

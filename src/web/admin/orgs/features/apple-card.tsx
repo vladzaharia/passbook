@@ -12,10 +12,10 @@ import {
   Dialog,
   DialogContent,
   DropdownMenuItem,
-  ErrorState,
   MoreMenu,
   SkeletonRows,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePassSetup } from '../../brand/api.ts';
 import { CertificatesTable } from '../../wallet-accounts/apple/identity-history.tsx';
 import {
@@ -76,7 +76,12 @@ export function PlatformAppleCard({ orgId }: { orgId: string }) {
         {setup.isPending ? (
           <SkeletonRows rows={1} label="Loading Apple ID" />
         ) : !apple ? (
-          <ErrorState inline error={setup.error} onRetry={() => void setup.refetch()} />
+          <QueryFailed
+            error={setup.error}
+            subject="Setup"
+            onRetry={() => setup.refetch()}
+            compact
+          />
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <span

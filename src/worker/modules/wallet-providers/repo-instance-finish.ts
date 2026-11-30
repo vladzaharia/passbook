@@ -106,7 +106,7 @@ export async function finishOperation(
       (operation_id, instance_id, version, outcome, outcome_id, confirmed_at, credential_keyset_commitment)
     SELECT op.id, op.instance_id, op.version, ?, read_back.id, ?, op.credential_keyset_commitment
     FROM wallet_provider_instance_operations op JOIN current_operation proven ON proven.id = op.id
-    JOIN wallet_provider_instance_outcomes read_back ON read_back.id = (
+    JOIN wallet_provider_instance_outcomes read_back ON read_back.operation_id = op.id AND read_back.id = (
       SELECT last.id FROM wallet_provider_instance_outcomes last
       WHERE last.operation_id = op.id AND last.attempt = op.attempts ORDER BY last.sequence DESC LIMIT 1)
     WHERE proven.is_current = 1 AND op.kind = 'revoke' AND ${claimedWhere}

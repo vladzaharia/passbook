@@ -51,6 +51,7 @@ describe('scan CSV', () => {
     expect(csvRow(['-2', '+x', '\tx', 'a,b', 'say "hi"'])).toBe(
       `'-2,'+x,'\tx,"a,b","say ""hi"""\r\n`,
     );
+    expect(csvRow([' =1', '\n=cmd', '  @x'])).toBe(`' =1,"'\n=cmd",'  @x\r\n`);
     // A number is not text: a negative amount stays a number.
     expect(csvRow([-5])).toBe('-5\r\n');
   });
@@ -58,7 +59,7 @@ describe('scan CSV', () => {
   it('fills the reason headline from the row, never a raw marker', () => {
     const reason = (over: Partial<ScanRecordDto>) => exportCells(record(over))[2];
     expect(reason({ outcome: 'heads_up', reason: 'already_done', kind: 'check_in' })).toBe(
-      'Already checked in',
+      'Already in',
     );
     expect(reason({ outcome: 'refused', reason: 'ended', eventName: 'Gala' })).toBe('Gala ended');
     expect(reason({ outcome: 'refused', reason: 'ended', eventName: null })).toBe('Ended');

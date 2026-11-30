@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { type Grant, grant, jobGrant } from '../../platform/authority.ts';
 import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts';
+import { entitled } from '../../platform/authority-entitled.ts';
 import { type IssuedToken, type SealRow, sealPart } from '../../platform/capability-token.ts';
 import type { DenialOptions } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -105,6 +106,8 @@ export function createBundleGrant(
     codes: CREATE_CODES,
     tables: ['bundles', 'bundle_passes', 'bundle_token_seals'],
     checks: [
+      // Create only: an existing bundle keeps working after a downgrade.
+      entitled('bundles', undefined, { testWaived: true }),
       ...b.passes.map((p) => rowIs('passes', p.id)),
       rawCheck(
         'lineage',
@@ -126,7 +129,7 @@ export function createBundleGrant(
     ['id', 'name', 'token', 'holder_email', 'created_by_type', 'created_by_id', 'created_at'],
     [b.id, b.name, b.token, b.holderEmail, b.actor.type, b.actor.id, b.now],
   );
-  g.include(sealPart('bundle', b.id, b.token, b.tokenSeal));
+  g.include(...sealPart('bundle', b.id, b.token, b.tokenSeal));
   for (const [position, pass] of b.passes.entries())
     g.insertJoined('bundle_passes', {
       parents: { bundle_id: b.id, pass_id: pass.id },
@@ -187,7 +190,7 @@ export function bundleMutationGrant(
       where: { id: o.id },
       require: 'one',
     });
-    g.include(sealPart('bundle', o.id, o.token.mac, o.token.seal));
+    g.include(...sealPart('bundle', o.id, o.token.mac, o.token.seal));
   } else g.delete('bundles', { where: { id: o.id }, require: 'one' });
   return g;
 }

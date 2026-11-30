@@ -481,6 +481,10 @@ const FIELD: Record<string, Maker> = {
   requestBody: t('{"limit":25}'),
   responseBody: t('{"items":[],"nextCursor":null}'),
   orgSlug: t(ORG_SLUG),
+  publicKey: t(
+    'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',
+  ),
+  endpoint: t('https://push.example.net/send/northwind-device'),
   confirm: t(ORG_SLUG),
   nameInput: t(ORG),
   revision: t('4'),
@@ -509,6 +513,8 @@ const FIELD: Record<string, Maker> = {
   pkcs12Base64: t('MIIKcQIBAzCCCjcGCSqGSIb3DQEHAaCC…'),
   p8: t(pem('PRIVATE KEY')),
   phase: t('active'),
+  phaseDetail: t('Reading the template.'),
+  interim: t('Choosing a layout for the stamp card.'),
   caller: t('terminal'),
   status: t('ok'),
   provider: t('google'),
@@ -770,6 +776,7 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
       : /support|help/i.test(key)
         ? 'help@example.com'
         : 'ada@example.com';
+  if (key === 'endpoint' && f === 'uri') return 'https://push.example.net/send/northwind-device';
   if (f === 'uri' || f === 'url') return PASS.publicUrl;
   const uuidPattern =
     (!s.pattern || s.pattern.startsWith('^[0-9a-fA-F]{8}-')) && (!s.maxLength || s.maxLength >= 36);

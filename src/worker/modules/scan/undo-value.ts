@@ -42,6 +42,7 @@ export async function commitValueUndo(c: UndoCommit): Promise<D1Result[]> {
     when: [],
     async add(g) {
       addUndoWrites(g, c);
+      c.extra?.(g);
       return {
         reads: c.reads ?? [],
         settle(r) {

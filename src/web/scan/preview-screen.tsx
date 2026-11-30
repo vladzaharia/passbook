@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 import type { ScanCard } from '../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
@@ -14,11 +14,12 @@ import { ScanStoreContext } from './machine/use-scan-machine.ts';
 import { OperatorPanel } from './operator/operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
-import { ResultCard } from './result/result-card.tsx';
+import { CheckingCard } from './result/checking-card.tsx';
+import { VerdictCard } from './result/verdict-card.tsx';
+import type { Tint } from './result/verdict-ring.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
-import type { Tint } from './ui/verdict-tint.tsx';
 import './visual-gallery.css';
 
 const DEMO_BRANDING: ScanBranding = {
@@ -38,6 +39,8 @@ function useStaticStore(recent: Recent[], at: number) {
 export interface ScanPreviewScreenProps {
   /** None: the door is ready for the next code. */
   outcome: ScanOutcome | null;
+  /** The read is out and the verdict is not back: the card slot shows Checking… */
+  checking?: boolean;
   /** The camera layer; a plain stage when absent. */
   camera?: ReactNode;
   /** The way the scanner reads, for the dock button and the state line. */
@@ -75,6 +78,8 @@ export interface ScanPreviewScreenProps {
   look?: ScanAppViewProps['look'];
   /** A handheld's Manager PIN: the dock offers the tray for a `needs_approval` hold. */
   approval?: DockApproval;
+  /** The console card's Manager PIN and Ask a manager. */
+  desk?: ComponentProps<typeof VerdictCard>['desk'];
   /** The dock's Look up; the gallery opens its fixture lookup, a preview leaves it inert. */
   onLookup?: () => void;
   /** A Manager's PIN let this through: the sub names them. */
@@ -135,6 +140,7 @@ function OperatorSidebar({
  */
 export function ScanPreviewScreen({
   outcome,
+  checking = false,
   camera,
   direction,
   surface = 'phone',
@@ -155,6 +161,7 @@ export function ScanPreviewScreen({
   onTint,
   clock,
   approval,
+  desk,
   onLookup,
   approvedBy,
   look,
@@ -211,8 +218,10 @@ export function ScanPreviewScreen({
           />
         }
         card={
-          outcome ? (
-            <ResultCard
+          checking ? (
+            <CheckingCard />
+          ) : outcome ? (
+            <VerdictCard
               outcome={outcome}
               phase={phase}
               onPass={onPass}
@@ -220,6 +229,7 @@ export function ScanPreviewScreen({
               addPhoto={addPhoto}
               density={density}
               approvedBy={approvedBy}
+              {...(desk ? { desk } : {})}
               {...(clock ? { clock } : {})}
             />
           ) : null

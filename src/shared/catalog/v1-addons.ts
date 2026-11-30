@@ -10,12 +10,13 @@ interface Spec {
   id: string;
   name: string;
   kind: AddonKind;
-  grant: AddonGrant | null;
+  grants: readonly AddonGrant[];
   iconKey: string;
   plans: Addon['plans'];
   sellable?: boolean;
   listed?: boolean;
   perUnit?: boolean;
+  includedFrom?: PlanId | null;
 }
 
 const addon = (s: Spec): Addon => ({
@@ -23,13 +24,15 @@ const addon = (s: Spec): Addon => ({
   sellable: true,
   listed: true,
   perUnit: false,
+  includedFrom: null,
+  requires: [],
   ...s,
 });
 
 const pack =
   (id: string, name: string, key: string, add: number, iconKey: string) =>
   (plans: Addon['plans']): Addon =>
-    addon({ id, name, kind: 'pack', grant: { key, add }, iconKey, plans });
+    addon({ id, name, kind: 'pack', grants: [{ key, add }], iconKey, plans });
 
 /** Add-ons in catalog version 1 (42-gating-final.md and 10-plan.md §10). Enterprise gets them by quote. */
 export const ADDONS_V1: readonly Addon[] = [
@@ -101,85 +104,85 @@ export const ADDONS_V1: readonly Addon[] = [
   )(at(2500, ...SEASON_UP)),
   addon({
     id: 'audit-7y',
+    includedFrom: 'enterprise',
     name: 'Audit log kept 7 years',
     kind: 'feature',
-    grant: { key: 'audit.retentionDays', set: 2555 },
+    grants: [{ key: 'audit.retentionDays', set: 2555 }],
     iconKey: 'audit-log',
     plans: at(9900, 'business', 'premium'),
   }),
   addon({
     id: 'own-pass-type-id',
+    includedFrom: 'business',
     name: 'Your own Pass Type ID',
     kind: 'feature',
-    grant: { key: 'identity.own', set: 1 },
+    grants: [{ key: 'identity.own', set: 1 }],
     iconKey: 'bring-your-own-pass-type-id',
     plans: at(1900, 'standard'),
   }),
   addon({
     id: 'managed-pass-type-id',
-    name: 'Managed Pass Type ID',
+    name: 'Managed Pass Type ID, each',
     kind: 'feature',
-    grant: { key: 'identity.managed', add: 1 },
+    grants: [{ key: 'identity.managed', add: 1 }],
     iconKey: 'managed-pass-type-id-in-your-name',
     plans: at(2900, ...SEASON_UP),
     perUnit: true,
   }),
   addon({
     id: 'remove-footer',
+    includedFrom: 'business',
     name: 'Remove the PassBook footer',
     kind: 'feature',
-    grant: { key: 'brand.mark', set: 'none' },
+    grants: [{ key: 'brand.mark', set: 'none' }],
     iconKey: 'no-passbook-footer',
     plans: at(2900, 'standard'),
   }),
   addon({
-    id: 'capacity-rules',
-    name: 'Entry rules: capacity and auto tap-out',
-    kind: 'feature',
-    grant: { key: 'scanning.rules', set: 'capacity' },
-    iconKey: 'entry-rules-capacity-and-auto-tap-out',
-    plans: at(1900, 'standard'),
-  }),
-  addon({
     id: 'advanced-roles',
+    includedFrom: 'business',
     name: 'Author, reviewer, publisher and integration roles',
     kind: 'feature',
-    grant: { key: 'roles.advanced', set: 1 },
+    grants: [{ key: 'roles.advanced', set: 1 }],
     iconKey: 'author-reviewer-publisher-and-integration-roles',
     plans: at(1900, 'standard'),
   }),
   addon({
     id: 'copy-proof-nfc',
+    includedFrom: 'premium',
     name: 'Copy-proof NFC tags',
     kind: 'feature',
-    grant: { key: 'nfc', set: 'secure' },
+    grants: [{ key: 'nfc', set: 'secure' }],
     iconKey: 'copy-proof-nfc-tags',
     plans: at(9900, 'standard', 'business'),
     sellable: false,
   }),
   addon({
     id: 'wallet-tap',
+    includedFrom: 'premium',
     name: "Tap with the phone's wallet",
     kind: 'feature',
-    grant: { key: 'nfc.wallet', set: 1 },
+    grants: [{ key: 'nfc.wallet', set: 1 }],
     iconKey: 'tap-with-the-phone-s-wallet',
     plans: at(9900, 'business'),
     sellable: false,
   }),
   addon({
     id: 'priority-support',
+    includedFrom: 'premium',
     name: 'Priority support',
     kind: 'feature',
-    grant: null,
+    grants: [],
     iconKey: 'priority-support',
     plans: at(4900, 'standard', 'business'),
     sellable: false,
   }),
   addon({
     id: 'team-sync',
+    includedFrom: 'enterprise',
     name: 'Add and remove team members automatically',
     kind: 'feature',
-    grant: { key: 'members.sync', set: 1 },
+    grants: [{ key: 'members.sync', set: 1 }],
     iconKey: 'add-and-remove-team-members-automatically',
     plans: at(4900, ...SEASON_UP),
     sellable: false,
@@ -188,16 +191,17 @@ export const ADDONS_V1: readonly Addon[] = [
     id: 'extra-org',
     name: 'Another organization on the bill',
     kind: 'feature',
-    grant: { key: 'account.orgs', add: 1 },
+    grants: [{ key: 'account.orgs', add: 1 }],
     iconKey: 'organizations-on-one-bill-sharing-the-allowance',
     plans: at(2000, 'business', 'premium'),
     sellable: false,
   }),
   addon({
     id: 'staging-org',
+    includedFrom: 'premium',
     name: 'A staging organization',
     kind: 'feature',
-    grant: { key: 'account.staging', set: 1 },
+    grants: [{ key: 'account.staging', set: 1 }],
     iconKey: 'a-staging-organization',
     plans: at(2000, 'business'),
     sellable: false,
@@ -206,7 +210,7 @@ export const ADDONS_V1: readonly Addon[] = [
     id: 'web-address',
     name: 'Another web address',
     kind: 'feature',
-    grant: { key: 'domains', add: 1 },
+    grants: [{ key: 'domains', add: 1 }],
     iconKey: 'your-own-web-address-for-pass-pages',
     plans: at(1500, 'business', 'premium'),
     sellable: false,
@@ -215,7 +219,7 @@ export const ADDONS_V1: readonly Addon[] = [
     id: 'locations-10',
     name: '10 more locations',
     kind: 'pack',
-    grant: null,
+    grants: [],
     iconKey: 'locations-with-their-own-staff-and-counts',
     plans: at(3500, ...SEASON_UP),
     sellable: false,

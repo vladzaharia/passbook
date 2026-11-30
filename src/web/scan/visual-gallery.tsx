@@ -86,6 +86,14 @@ function LiveVisual({ session, status }: { session: ScanSession; status: string 
   const face = LIVE_FACE[status] ?? OK_FACE;
   useEffect(() => {
     if (!installed) return;
+    if (status === 'offline') {
+      const up = window.setTimeout(() => VisualSocket.instances.at(-1)?.snapshot([], []), 40);
+      const down = window.setTimeout(() => VisualSocket.instances.at(-1)?.close(), 120);
+      return () => {
+        window.clearTimeout(up);
+        window.clearTimeout(down);
+      };
+    }
     const id = `${ID.slice(0, -1)}2`;
     const row: ScanLiveRow = {
       id,
@@ -203,6 +211,7 @@ function ScanResultVisual({
   return (
     <ScanPreviewScreen
       outcome={outcome}
+      checking={params.get('kind') === 'checking'}
       surface={surface === 'operator' ? 'operator' : 'phone'}
       phase={phase}
       density={handheld ? 'glance' : 'full'}

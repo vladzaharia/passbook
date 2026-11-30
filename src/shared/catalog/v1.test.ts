@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PLAN_ICONS, ROW_ICONS } from '../../generated/plan-icons.ts';
 import { formatCell } from './format.ts';
@@ -86,6 +88,12 @@ describe('catalog v1', () => {
     expect(offers('nfc-tags-50')).toEqual({ starter: 500 });
     expect(offers('audit-7y')).toEqual({ business: 9900, premium: 9900 });
     expect(offers('remove-footer')).toEqual({ standard: 2900 });
+    expect(offers('desk-approvals')).toEqual({ starter: 2900 });
+    expect(offers('customer-screen')).toEqual({ starter: 1900 });
+    expect(offers('self-check-in')).toEqual({ starter: 3900 });
+    expect(offers('capacity-rules')).toEqual({ starter: 1900, standard: 1900 });
+    expect(offers('staff-views')).toEqual({ starter: 1900, standard: 1900 });
+    expect(offers('kiosk-walk-ins')).toEqual({ starter: 2900, standard: 2900 });
     expect(c.addons.find((a) => a.id === 'locations-10')).toMatchObject({
       sellable: false,
       listed: false,
@@ -135,43 +143,24 @@ describe('catalog v1', () => {
     expect(planKeys.filter((k) => !PLAN_ICONS[k])).toEqual([]);
   });
 
-  it('maps add-ons to the row icons in pricing/icons/rows/addons.json', () => {
-    expect(Object.fromEntries(c.addons.map((a) => [a.id, a.iconKey]))).toEqual({
-      'scanners-5': 'scanners',
-      'scanners-50': 'scanners',
-      'staff-25': 'door-staff-with-pins',
-      'members-5': 'team-members',
-      'developer-seat': 'developer-seats',
-      'templates-5': 'templates',
-      'templates-50': 'templates',
-      connection: 'connections',
-      'webhook-endpoints-5': 'webhook-endpoints',
-      'zones-5': 'zones-and-gates',
-      'nfc-tags-50': 'nfc-tags-cards-fobs-stickers-wristbands',
-      'nfc-tags-1000': 'nfc-tags-cards-fobs-stickers-wristbands',
-      'audit-7y': 'audit-log',
-      'own-pass-type-id': 'bring-your-own-pass-type-id',
-      'managed-pass-type-id': 'managed-pass-type-id-in-your-name',
-      'remove-footer': 'no-passbook-footer',
-      'capacity-rules': 'entry-rules-capacity-and-auto-tap-out',
-      'advanced-roles': 'author-reviewer-publisher-and-integration-roles',
-      'copy-proof-nfc': 'copy-proof-nfc-tags',
-      'wallet-tap': 'tap-with-the-phone-s-wallet',
-      'priority-support': 'priority-support',
-      'team-sync': 'add-and-remove-team-members-automatically',
-      'extra-org': 'organizations-on-one-bill-sharing-the-allowance',
-      'staging-org': 'a-staging-organization',
-      'web-address': 'your-own-web-address-for-pass-pages',
-      'locations-10': 'locations-with-their-own-staff-and-counts',
-    });
+  it('maps add-ons to the row icons in assets/icons/rows/addons.json', () => {
+    const map: Record<string, string> = JSON.parse(
+      readFileSync(join(import.meta.dirname, '../../../assets/icons/rows/addons.json'), 'utf8'),
+    );
+    const labelled = Object.fromEntries(c.addons.map((a) => [`${a.name} (${a.kind})`, a.iconKey]));
+    expect(Object.fromEntries(Object.entries(map).filter(([k]) => k in labelled))).toEqual(
+      labelled,
+    );
+    expect(Object.keys(labelled).filter((k) => !(k in map))).toEqual([]);
+    expect(c.addons.find((a) => a.id === 'desk-approvals')?.iconKey).toBe('desk-console');
   });
 
-  it('has 102 rows in 10 groups, each row in a known group', () => {
-    expect(c.rows).toHaveLength(102);
+  it('has 104 rows in 10 groups, each row in a known group', () => {
+    expect(c.rows).toHaveLength(104);
     const groups = new Set(c.groups.map((g) => g.id));
     expect(groups.size).toBe(10);
     expect(c.rows.filter((r) => !groups.has(r.group))).toEqual([]);
-    expect(new Set(c.rows.map((r) => r.label)).size).toBe(102);
+    expect(new Set(c.rows.map((r) => r.label)).size).toBe(104);
   });
 
   it('points add-on cells at add-ons offered on that plan', () => {

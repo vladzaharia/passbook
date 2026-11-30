@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, makeUser } from '../../../../test/helpers/index.ts';
 import { AuditQuerySchema } from '../../../shared/contracts/audit.ts';
 import { createApp } from '../../app.ts';
@@ -136,6 +137,36 @@ describe('audit export', () => {
     expect((await get('/api/v1/audit/export', p.admin)).status).toBe(422);
   });
 
+  it('refuses the export on Season Pass and allows it on Backstage', async () => {
+    const p = await setup(1);
+    const setPlan = (preset: string) =>
+      run(rk.kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [
+        preset,
+        p.orgId,
+      ]);
+    await setPlan('standard');
+    await expectProblem(
+      await get(`/api/v1/audit/export?orgId=${p.orgId}`, p.admin),
+      403,
+      'FEATURE_NOT_INCLUDED',
+    );
+    await setPlan('business');
+    expect((await get(`/api/v1/audit/export?orgId=${p.orgId}`, p.admin)).status).toBe(200);
+  });
+
+  it('does not waive the export in Test: a Test org below the plan is refused', async () => {
+    const p = await setup(1);
+    await run(rk.kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [
+      'standard',
+      p.orgId,
+    ]);
+    await expectProblem(
+      await get(`/api/v1/audit/export?orgId=${p.orgId}`, { ...p.admin, 'x-passbook-mode': 'test' }),
+      403,
+      'FEATURE_NOT_INCLUDED',
+    );
+  });
+
   it('the platform export is for administrators and spans orgs', async () => {
     const p = await setup(2);
     expect((await get('/api/v1/audit/platform/export', p.admin)).status).toBe(403);
@@ -204,5 +235,31 @@ describe('audit csv cap', () => {
     const out = await auditCsv(pages(450), async () => {}, 450);
     expect(out.truncated).toBe(false);
     expect(out.csv).not.toContain('# truncated');
+  });
+});
+
+describe('auditCsv formula guard', () => {
+  it('prefixes a quote when spaces or a line break come before =, +, - or @', async () => {
+    const entry = (label: string) =>
+      ({
+        at: 0,
+        action: 'x.y',
+        actorType: 'user',
+        actorLabel: label,
+        targetLabel: null,
+        targetType: null,
+        orgId: null,
+      }) as never;
+    const items = [' =1', '\n=cmd', '  @x', '+1', '=1'].map(entry);
+    const { csv } = await auditCsv(
+      async () => ({ items, nextCursor: null }),
+      async () => {},
+    );
+    const rows = csv.split('\r\n').slice(1);
+    expect(rows[0]).toContain(",' =1,");
+    expect(csv).toContain(`,"'\n=cmd",`);
+    expect(csv).toContain(",'  @x,");
+    expect(csv).toContain(",'+1,");
+    expect(csv).toContain(",'=1,");
   });
 });

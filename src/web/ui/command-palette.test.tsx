@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import '../lib/test-utils.tsx';
-import { type CommandGroup, CommandPalette } from './command-palette.tsx';
+import { type CommandGroup, CommandPalette, PALETTE_CLASS } from './command-palette.tsx';
 
 const item = (id: string) => ({ id, label: id, onSelect: () => {} });
 const selected = () => screen.getByRole('option', { selected: true }).textContent;
@@ -153,5 +155,29 @@ describe('CommandPalette preview, banner and new tab', () => {
       />,
     );
     expect(screen.queryByText(/No results/)).toBeNull();
+  });
+});
+
+describe('palette markup export', () => {
+  it('renders rows with the exported classes', () => {
+    render(<Palette groups={[{ heading: 'Docs', items: [item('Guide')] }]} />);
+    expect(screen.getByRole('option').className).toBe(PALETTE_CLASS.item);
+  });
+
+  it('renders the exported list class', () => {
+    render(<Palette groups={[{ heading: 'Docs', items: [item('Guide')] }]} />);
+    expect(screen.getByRole('listbox').className).toContain(PALETTE_CLASS.list);
+  });
+
+  it('has every exported class in the search island sheet', () => {
+    const css = readFileSync(
+      resolve(import.meta.dirname, '../../generated/search-kit.css'),
+      'utf8',
+    );
+    const cssEscape = (token: string) => token.replace(/[^\w-]/g, (ch) => `\\${ch}`);
+    const missing = Object.values(PALETTE_CLASS)
+      .flatMap((value) => value.split(/\s+/))
+      .filter((token) => !css.includes(`.${cssEscape(token)}`));
+    expect(missing).toEqual([]);
   });
 });

@@ -239,7 +239,7 @@ describe('overview page', () => {
       session: 'admin',
       handlers: { ...ok, '/api/v1/metrics/platform/overview': () => problem(500, 'x', 'x') },
     });
-    expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument();
+    expect(await screen.findByText('Metrics did not load.')).toBeInTheDocument();
     expect(await screen.findByText('Box office feed')).toBeInTheDocument();
   });
 

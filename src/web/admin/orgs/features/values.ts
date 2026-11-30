@@ -10,7 +10,7 @@ import { formatCount } from '@/web/lib/format.ts';
 
 /** The Features tab's sections; every registry key is in exactly one (a test holds it). */
 export const FEATURE_GROUPS: readonly { title: string; keys: readonly EntitlementKey[] }[] = [
-  { title: 'API', keys: ['api', 'api.rateTier', 'api.keys'] },
+  { title: 'API', keys: ['api', 'api.rateTier', 'api.orgRate', 'api.keys', 'api.ipAllow'] },
   { title: 'Integrations', keys: ['webhooks', 'webhooks.endpoints', 'connections', 'connectors'] },
   {
     title: 'Wallets and delivery',
@@ -35,6 +35,8 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'scanning.approvals',
       'scanning.display',
       'scanning.displayCustom',
+      'scanning.selfCheckIn',
+      'scanning.kioskWalkIn',
       'scans.retentionDays',
     ],
   },
@@ -43,10 +45,13 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
     keys: [
       'passes.live',
       'passes.test',
+      'passes.issuedPerMonth',
+      'passes.issuePaused',
       'passes.locations',
       'passes.beacons',
       'templates',
       'templates.uploads',
+      'bundles',
       'templates.stylesBlocked',
       'join.perDay',
       'messages.perDay',
@@ -54,10 +59,13 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'messages.rules',
       'passes.changesPerDay',
       'email.perDay',
+      'email.perMonth',
       'members',
       'members.developers',
+      'roles.advanced',
     ],
   },
+  { title: 'Data', keys: ['audit.retentionDays', 'audit.export', 'reports.full'] },
   {
     title: 'Brand and identity',
     keys: ['brand.mark', 'domains', 'identity.own', 'identity.managed'],

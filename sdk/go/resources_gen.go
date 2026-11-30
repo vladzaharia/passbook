@@ -127,6 +127,61 @@ func (r *ApiKeysResource) RotateCurrent(ctx context.Context, body *ApiKeysRotate
 	return &out, nil
 }
 
+type AssistantRunsResource struct {
+	c *core
+}
+
+func newAssistantRunsResource(c *core) *AssistantRunsResource {
+	return &AssistantRunsResource{
+		c: c,
+	}
+}
+
+// Apply Save the run's proposal to the template as the caller `POST /api/v1/assistant/runs/{id}/apply`
+func (r *AssistantRunsResource) Apply(ctx context.Context, id string, opts ...RequestOption) (*AssistantRunsApplyResult, error) {
+	var out AssistantRunsApplyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/runs/" + pathEscape(id) + "/apply"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Cancel Stop a run; the credits it used are charged `POST /api/v1/assistant/runs/{id}/cancel`
+func (r *AssistantRunsResource) Cancel(ctx context.Context, id string, opts ...RequestOption) (*AssistantRunsCancelResult, error) {
+	var out AssistantRunsCancelResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/runs/" + pathEscape(id) + "/cancel"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Where a run is: phase, credits and its proposal `GET /api/v1/assistant/runs/{id}`
+func (r *AssistantRunsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*AssistantRunsRetrieveResult, error) {
+	var out AssistantRunsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/assistant/runs/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Start Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs`
+func (r *AssistantRunsResource) Start(ctx context.Context, body *AssistantRunsStartBody, opts ...RequestOption) (*AssistantRunsStartResult, error) {
+	var out AssistantRunsStartResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/runs", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UploadImage Add a PNG (at most 2 MB) for a run to use; pass its id in imageAssetIds `POST /api/v1/assistant/images`
+func (r *AssistantRunsResource) UploadImage(ctx context.Context, body *AssistantRunsUploadImageBody, opts ...RequestOption) (*AssistantRunsUploadImageResult, error) {
+	var out AssistantRunsUploadImageResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/images", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type AssistantResource struct {
 	c *core
 }
@@ -141,6 +196,34 @@ func newAssistantResource(c *core) *AssistantResource {
 func (r *AssistantResource) RetrieveStatus(ctx context.Context, opts ...RequestOption) (*AssistantRetrieveStatusResult, error) {
 	var out AssistantRetrieveStatusResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/assistant/status"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type AssistantThreadsResource struct {
+	c *core
+}
+
+func newAssistantThreadsResource(c *core) *AssistantThreadsResource {
+	return &AssistantThreadsResource{
+		c: c,
+	}
+}
+
+// Delete Delete a thread of the caller's; its text is purged now `DELETE /api/v1/assistant/threads/{id}`
+func (r *AssistantThreadsResource) Delete(ctx context.Context, id string, opts ...RequestOption) (*AssistantThreadsDeleteResult, error) {
+	var out AssistantThreadsDeleteResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/assistant/threads/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve A thread of the caller's: its runs and messages `GET /api/v1/assistant/threads/{id}`
+func (r *AssistantThreadsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*AssistantThreadsRetrieveResult, error) {
+	var out AssistantThreadsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/assistant/threads/" + pathEscape(id)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -605,24 +688,6 @@ func newPlatformGroupsMembersResource(c *core) *PlatformGroupsMembersResource {
 	}
 }
 
-// Create Add a manual member, by user or Polaris ID subject `POST /api/v1/platform/idp/groups/{key}/members`
-func (r *PlatformGroupsMembersResource) Create(ctx context.Context, key string, body *PlatformGroupsMembersCreateBody, opts ...RequestOption) (*PlatformGroupsMembersCreateResult, error) {
-	var out PlatformGroupsMembersCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Delete Remove a manual member `DELETE /api/v1/platform/idp/groups/{key}/members/{id}`
-func (r *PlatformGroupsMembersResource) Delete(ctx context.Context, key string, id string, opts ...RequestOption) (*PlatformGroupsMembersDeleteResult, error) {
-	var out PlatformGroupsMembersDeleteResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // List List a group's manual members `GET /api/v1/platform/idp/groups/{key}/members`
 func (r *PlatformGroupsMembersResource) List(ctx context.Context, key string, query *PlatformGroupsMembersListQuery, opts ...RequestOption) *Pager[PlatformGroupsMembersListItem] {
 	return newPager[PlatformGroupsMembersListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members", query: queryValues(query)}, "cursor", opts)
@@ -636,24 +701,6 @@ func newPlatformGroupsRulesResource(c *core) *PlatformGroupsRulesResource {
 	return &PlatformGroupsRulesResource{
 		c: c,
 	}
-}
-
-// Create Add an org rule: members of the org join the group `POST /api/v1/platform/idp/groups/{key}/rules`
-func (r *PlatformGroupsRulesResource) Create(ctx context.Context, key string, body *PlatformGroupsRulesCreateBody, opts ...RequestOption) (*PlatformGroupsRulesCreateResult, error) {
-	var out PlatformGroupsRulesCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/rules", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Delete End an org rule `DELETE /api/v1/platform/idp/groups/{key}/rules/{id}`
-func (r *PlatformGroupsRulesResource) Delete(ctx context.Context, key string, id string, opts ...RequestOption) (*PlatformGroupsRulesDeleteResult, error) {
-	var out PlatformGroupsRulesDeleteResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/rules/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 // List List a group's org rules `GET /api/v1/platform/idp/groups/{key}/rules`
@@ -728,36 +775,9 @@ func newPlatformInvitationsResource(c *core) *PlatformInvitationsResource {
 	}
 }
 
-// Create Invite a person to Polaris ID groups `POST /api/v1/platform/invitations`
-func (r *PlatformInvitationsResource) Create(ctx context.Context, body *PlatformInvitationsCreateBody, opts ...RequestOption) (*PlatformInvitationsCreateResult, error) {
-	var out PlatformInvitationsCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/invitations", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // List List platform invitations `GET /api/v1/platform/invitations`
 func (r *PlatformInvitationsResource) List(ctx context.Context, query *PlatformInvitationsListQuery, opts ...RequestOption) *Pager[PlatformInvitationsListItem] {
 	return newPager[PlatformInvitationsListItem](r.c, call{method: "GET", path: "/api/v1/platform/invitations", query: queryValues(query)}, "cursor", opts)
-}
-
-// Resend Send a platform invitation again with a new link `POST /api/v1/platform/invitations/{id}/resend`
-func (r *PlatformInvitationsResource) Resend(ctx context.Context, id string, opts ...RequestOption) (*PlatformInvitationsResendResult, error) {
-	var out PlatformInvitationsResendResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/invitations/" + pathEscape(id) + "/resend"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Revoke Revoke a platform invitation `DELETE /api/v1/platform/invitations/{id}`
-func (r *PlatformInvitationsResource) Revoke(ctx context.Context, id string, opts ...RequestOption) (*PlatformInvitationsRevokeResult, error) {
-	var out PlatformInvitationsRevokeResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/platform/invitations/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 type PlatformWalletAccountsGoogleManagedResource struct {
@@ -4573,7 +4593,9 @@ func (r *WebhookEndpointsResource) Update(ctx context.Context, id string, body *
 // Resources are every resource, named as in docs/api/sdk-names.json.
 type Resources struct {
 	APIKeys              *ApiKeysResource
+	AssistantRuns        *AssistantRunsResource
 	Assistant            *AssistantResource
+	AssistantThreads     *AssistantThreadsResource
 	AuditEntries         *AuditEntriesResource
 	Platform             *PlatformResource
 	Brand                *BrandResource
@@ -4620,7 +4642,9 @@ type Resources struct {
 func newResources(c *core) Resources {
 	return Resources{
 		APIKeys:              newApiKeysResource(c),
+		AssistantRuns:        newAssistantRunsResource(c),
 		Assistant:            newAssistantResource(c),
+		AssistantThreads:     newAssistantThreadsResource(c),
 		AuditEntries:         newAuditEntriesResource(c),
 		Platform:             newPlatformResource(c),
 		Brand:                newBrandResource(c),

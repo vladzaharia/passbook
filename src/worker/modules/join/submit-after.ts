@@ -67,6 +67,7 @@ const CLOSED_CODES = new Set([
   'ORG_ACCESS_CHANGED',
   'ORG_NOT_FOUND',
   'CREATE_STALE',
+  'OVERAGE_CAP_REACHED',
 ]);
 
 /** A refusal of the create batch: the grant's reason says what the visitor sees. */

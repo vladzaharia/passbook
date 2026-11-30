@@ -83,6 +83,21 @@ describe('GET /assistant/status', () => {
     expect(body.credits.timeZone).toBe('America/Los_Angeles');
   });
 
+  it.each([
+    ['starter', 'standard', 'Standard'],
+    ['premium', null, null],
+    ['enterprise', null, null],
+    ['legacy', null, null],
+  ])('offers the next plan up from %s', async (preset, id, name) => {
+    await run(kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [
+      preset,
+      kit.org.id,
+    ]);
+    const { body } = await status();
+    expect(body.nextPlan).toEqual(id ? { id, name: expect.any(String) } : null);
+    if (name) expect(body.nextPlan.name).not.toBe('');
+  });
+
   it('is not for a caller without access to the org', async () => {
     const { res, body } = await status(auth.user());
     expect(res.status).toBe(DENIED);

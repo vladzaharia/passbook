@@ -2,35 +2,35 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { fixtureCard, fixtureDisplay, fixtureOutcome } from '../machine/fixtures.test-support.ts';
-import { ResultCard } from './result-card.tsx';
+import { VerdictCard } from './verdict-card.tsx';
 
 describe('the glance card', () => {
   const ok = fixtureOutcome('ok', null, { card: fixtureCard(), display: fixtureDisplay('ok') });
   it('keeps the verdict, who and one fact; panels wait in the sheet', () => {
-    render(<ResultCard outcome={ok} density="glance" />);
+    render(<VerdictCard outcome={ok} density="glance" />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Checked in|Add stamp/);
     expect(screen.getByText('Anna Popescu')).toBeVisible();
     expect(screen.getByTestId('scan-keyfact')).toHaveTextContent('6 of 10');
     expect(document.querySelector('.sd-panel')).toBeNull();
   });
   it('names the card with the verdict and the holder', () => {
-    render(<ResultCard outcome={ok} density="glance" />);
+    render(<VerdictCard outcome={ok} density="glance" />);
     expect(
       screen.getByRole('button', { name: /^(Checked in|Add stamp)\. Anna Popescu\. Details$/ }),
     ).toBeVisible();
   });
   it('names the manager whose PIN let it through', () => {
-    render(<ResultCard outcome={ok} density="glance" approvedBy="Maya R." />);
+    render(<VerdictCard outcome={ok} density="glance" approvedBy="Maya R." />);
     expect(screen.getByText('Approved by Maya R.')).toBeVisible();
   });
   it('says nothing of an approval on a hold', () => {
     const hold = fixtureOutcome('heads_up', 'already_done', { card: fixtureCard() });
-    render(<ResultCard outcome={hold} density="glance" approvedBy="Maya R." />);
+    render(<VerdictCard outcome={hold} density="glance" approvedBy="Maya R." />);
     expect(screen.queryByText(/Approved by/)).toBeNull();
   });
   it('is one button that opens the pass with its outcome', () => {
     const onPass = vi.fn();
-    render(<ResultCard outcome={ok} density="glance" onPass={onPass} />);
+    render(<VerdictCard outcome={ok} density="glance" onPass={onPass} />);
     screen.getByRole('button', { name: /Details$/ }).click();
     expect(onPass).toHaveBeenCalledWith(ok.card, ok);
   });
@@ -39,7 +39,7 @@ describe('the glance card', () => {
       card: fixtureCard(),
       display: fixtureDisplay('heads_up'),
     });
-    render(<ResultCard outcome={outcome} density="glance" />);
+    render(<VerdictCard outcome={outcome} density="glance" />);
     expect(screen.getByTestId('scan-glance-note')).toHaveTextContent('Check ID.');
     expect(screen.queryByTestId('scan-keyfact')).toBeNull();
   });
@@ -48,12 +48,12 @@ describe('the glance card', () => {
       card: fixtureCard(),
       display: fixtureDisplay('ok'),
     });
-    render(<ResultCard outcome={outcome} density="glance" />);
+    render(<VerdictCard outcome={outcome} density="glance" />);
     expect(screen.getByText('Tap for details')).toBeVisible();
     expect(screen.queryByTestId('scan-keyfact')).toBeNull();
   });
   it('leaves the full card alone by default', () => {
-    render(<ResultCard outcome={ok} />);
+    render(<VerdictCard outcome={ok} />);
     expect(screen.getByText('Coffee card')).toBeVisible();
     expect(screen.queryByTestId('scan-keyfact')).toBeNull();
   });
@@ -67,7 +67,7 @@ describe('the glance card', () => {
       display: fixtureDisplay('heads_up'),
       bundle,
     });
-    const { unmount } = render(<ResultCard outcome={heads} density="glance" onGroup={onGroup} />);
+    const { unmount } = render(<VerdictCard outcome={heads} density="glance" onGroup={onGroup} />);
     screen.getByRole('button', { name: 'Check in 3 more' }).click();
     expect(onGroup).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Details$/ })).toBeVisible();
@@ -77,7 +77,7 @@ describe('the glance card', () => {
       display: fixtureDisplay('heads_up'),
     });
     render(
-      <ResultCard
+      <VerdictCard
         outcome={needs}
         density="glance"
         desk={{
@@ -100,7 +100,7 @@ describe('the glance card', () => {
       card: fixtureCard(),
       display: fixtureDisplay('ok'),
     });
-    render(<ResultCard outcome={needs} density="glance" />);
+    render(<VerdictCard outcome={needs} density="glance" />);
     expect(screen.queryByTestId('scan-keyfact')).toBeNull();
   });
 });

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import { PASS_FIX_COPY } from '@/shared/copy/pass-setup-fix.ts';
 import { UserMessageError } from '@/web/lib/errors.ts';
-import { ErrorState, FormDialog, SkeletonRows, useFormErrors } from '@/web/ui/index.ts';
+import { FormDialog, SkeletonRows, useFormErrors } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { HEX } from '../orgs/branding.ts';
 import { ColorField } from '../orgs/color-field.tsx';
 import { brandingUrl } from '../orgs/queries.ts';
@@ -109,11 +110,11 @@ export function BrandColorSheet({
       {setup.isPending ? (
         <SkeletonRows rows={2} label="Loading brand" />
       ) : setup.isError ? (
-        <ErrorState
-          inline
-          subject="the brand"
+        <QueryFailed
           error={setup.error}
+          subject="The brand"
           onRetry={() => setup.refetch()}
+          compact
         />
       ) : kind === 'accent' ? (
         <div className="flex flex-col gap-3">

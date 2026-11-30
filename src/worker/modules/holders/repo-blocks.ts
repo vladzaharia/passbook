@@ -211,7 +211,8 @@ export async function markHolderReissueGranted(
          credential_generation = excluded.credential_generation, version = excluded.version,
          revision = excluded.revision, lifecycle_generation = excluded.lifecycle_generation,
          link_generation = excluded.link_generation, release_id = excluded.release_id,
-         detected_at = excluded.detected_at`,
+         detected_at = excluded.detected_at
+       WHERE pass_holder_reissue_required.org_id = {org} AND pass_holder_reissue_required.mode = {mode}`,
       [userId, ctx.clock.now(), passId],
     ),
   );

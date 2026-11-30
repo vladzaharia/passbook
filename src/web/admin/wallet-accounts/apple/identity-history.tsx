@@ -12,13 +12,13 @@ import {
   CardBody,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
   RelTime,
+  StateView,
   StatusPill,
   TypedConfirmDialog,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import {
   useIdentityCertificates,
   useIdentityRuns,
@@ -134,7 +134,9 @@ export function RunsTable({
     [canCancel, now],
   );
   if (query.isError)
-    return <ErrorState subject="runs" error={query.error} onRetry={() => query.refetch()} />;
+    return (
+      <QueryFailed error={query.error} subject="Runs" onRetry={() => query.refetch()} compact />
+    );
   return (
     <DataTable
       caption="Runs"
@@ -142,7 +144,7 @@ export function RunsTable({
       loading={query.isPending}
       data={query.data?.items ?? []}
       getRowId={(r) => r.id}
-      empty={<EmptyState inline art="certificate" title="No runs" />}
+      empty={<StateView size="inline" art="certificate" title="No runs" />}
       columns={columns}
     />
   );
@@ -197,7 +199,12 @@ export function CertificatesTable({
   );
   if (query.isError)
     return (
-      <ErrorState subject="certificates" error={query.error} onRetry={() => query.refetch()} />
+      <QueryFailed
+        error={query.error}
+        subject="Certificates"
+        onRetry={() => query.refetch()}
+        compact
+      />
     );
   return (
     <>
@@ -207,7 +214,7 @@ export function CertificatesTable({
         loading={query.isPending}
         data={query.data?.items ?? []}
         getRowId={(c) => c.id}
-        empty={<EmptyState inline art="certificate" title="No certificates" />}
+        empty={<StateView size="inline" art="certificate" title="No certificates" />}
         columns={columns}
       />
       <TypedConfirmDialog

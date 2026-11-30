@@ -1,4 +1,9 @@
-import { MINTABLE_PLATFORM_SCOPES, PLATFORM_KEY_SCOPES } from '@/shared/contracts/api-keys.ts';
+import {
+  API_KEY_RATE_TIERS,
+  MINTABLE_PLATFORM_SCOPES,
+  PLATFORM_KEY_SCOPES,
+} from '@/shared/contracts/api-keys.ts';
+import { LEVEL_LABEL_API } from '@/shared/copy/entitlements/area-api.ts';
 
 /** A personal or platform key lives at most 90 days. */
 export const SHORT_EXPIRY = [
@@ -6,6 +11,20 @@ export const SHORT_EXPIRY = [
   { value: '30', label: '30 days' },
   { value: '90', label: '90 days' },
 ];
+/** Calls a minute a key may make; the plan's `api.rateTier` is the most it allows. */
+export const RATE_TIERS = [
+  { value: 'default', label: 'Plan default' },
+  ...API_KEY_RATE_TIERS.map((t) => ({ value: t, label: LEVEL_LABEL_API['api.rateTier'][t] })),
+] as const;
+
+/** The tiers a plan allows: up to its `api.rateTier`, or t600 when it names none. */
+export const rateOptions = (max: (typeof API_KEY_RATE_TIERS)[number] | null | undefined) => {
+  const last = API_KEY_RATE_TIERS.indexOf(max ?? 't600');
+  return RATE_TIERS.filter(
+    (o) => o.value === 'default' || API_KEY_RATE_TIERS.indexOf(o.value) <= last,
+  );
+};
+
 export const EXPIRY = [
   ...SHORT_EXPIRY,
   { value: '180', label: '6 months' },

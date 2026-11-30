@@ -29,7 +29,9 @@ describe('entitlement registry', () => {
     const legacy = presetValues('legacy');
     for (const key of ENTITLEMENT_KEYS) {
       const def = entitlementDef(key);
-      if (def.kind === 'flag') expect(legacy[key], key).toBe(1);
+      if (def.kind === 'flag' && key !== 'passes.issuePaused') expect(legacy[key], key).toBe(1);
+      // The pause flag is off for everyone, Unlimited included.
+      if (key === 'passes.issuePaused') expect(legacy[key], key).toBe(0);
       // ai.credits is never unlimited: every call spends real money.
       if (def.kind === 'limit' && key !== 'ai.credits') expect(legacy[key], key).toBeNull();
       if (key === 'ai.credits') expect(legacy[key], key).toBe(1000);
@@ -65,10 +67,9 @@ describe('entitlement registry', () => {
     for (const [i, higher] of ladder.entries()) {
       const lower = ladder[i - 1];
       if (!lower) continue;
-      // identity.managed is owned by E11 and is off on Backstage by design (Appendix A).
       // ai.credits is capped on Unlimited by design (never null), below Backstage.
-      const { 'identity.managed': _a, 'ai.credits': _c, ...below } = presetValues(lower);
-      const { 'identity.managed': _b, 'ai.credits': _d, ...above } = presetValues(higher);
+      const { 'ai.credits': _c, ...below } = presetValues(lower);
+      const { 'ai.credits': _d, ...above } = presetValues(higher);
       const { counts } = entitlementImpact(below, above);
       expect({
         step: `${lower} -> ${higher}`,

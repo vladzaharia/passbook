@@ -346,6 +346,43 @@ describe('manual members', () => {
     return { user, subject };
   }
 
+  it('asks a person for a recent sign-in, and refuses a key', async () => {
+    const { headers, user } = await person();
+    await send('POST', BASE, headers, { key: crew, friendlyName: 'Crew' });
+    const a = await linked();
+    const old = await makeSession(f(), {
+      userId: user.id,
+      roles: ['admin', 'user'],
+      authTime: h.clock.now() - 3 * 3600_000,
+    });
+    await expectProblem(
+      await send('POST', `${BASE}/${crew}/members`, old.headers, { userId: a.user.id }),
+      403,
+      'STEP_UP_REQUIRED',
+    );
+    await expectProblem(
+      await send('DELETE', `${BASE}/${crew}/members/x`, old.headers),
+      403,
+      'STEP_UP_REQUIRED',
+    );
+    const key = await makeApiKey(f(), {
+      orgId: null,
+      kind: 'platform',
+      scopes: ['platform:groups'],
+      expiresAt: h.clock.now() + 86_400_000,
+      ipAllow: ['198.51.100.0/24'],
+    });
+    const keyed = { ...key.headers, 'cf-connecting-ip': '198.51.100.7' };
+    await expectProblem(
+      await send('POST', `${BASE}/${crew}/members`, keyed, { userId: a.user.id }),
+      403,
+      'PERSON_REQUIRED',
+    );
+    expect(
+      (await send('POST', `${BASE}/${crew}/members`, headers, { userId: a.user.id })).status,
+    ).toBe(201);
+  });
+
   it('adds by user or by subject, once, and removes', async () => {
     const { headers } = await person();
     await send('POST', BASE, headers, { key: crew, friendlyName: 'Crew' });

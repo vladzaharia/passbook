@@ -122,6 +122,26 @@ describe('create and read', () => {
     );
   });
 
+  it('keeps the holder links out of the stored idempotent response and still returns them on replay', async () => {
+    const key = { 'idempotency-key': `k-${kit.fx.ids.token(6)}` };
+    const a = (await (await create(auth.admin(), {}, key)).json()) as {
+      id: string;
+      publicUrl: string;
+    };
+    const stored = await all<{ body: string }>(
+      kit.env.DB,
+      'SELECT body FROM idempotent_requests WHERE key = ?',
+      [key['idempotency-key']],
+    );
+    expect(stored).toHaveLength(1);
+    const token = a.publicUrl.split('/p/')[1];
+    expect(token).toBeTruthy();
+    expect(stored[0]?.body).not.toContain(token);
+    expect(stored[0]?.body).not.toContain('/p/');
+    const b = (await (await create(auth.admin(), {}, key)).json()) as { publicUrl: string };
+    expect(b.publicUrl).toBe(a.publicUrl);
+  });
+
   it('validates the body and reports problem+json', async () => {
     const res = await create(auth.admin(), { input: {} });
     expect(res.status).toBe(422);

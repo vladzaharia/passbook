@@ -11,7 +11,7 @@ import {
   CardHeader,
   ConfirmDialog,
   EmailList,
-  ErrorState,
+  QueryFailed,
   SkeletonRows,
   toast,
 } from '../ui/index.ts';
@@ -141,7 +141,12 @@ export function EmailsSection({
         <div ref={root} className="wl-account-emails">
           {query.isPending ? <SkeletonRows rows={2} /> : null}
           {query.isError ? (
-            <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+            <QueryFailed
+              error={query.error}
+              subject="emails"
+              onRetry={() => query.refetch()}
+              compact
+            />
           ) : null}
           {query.data ? (
             <EmailList

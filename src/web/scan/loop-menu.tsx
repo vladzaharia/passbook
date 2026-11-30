@@ -8,6 +8,8 @@ import type { ScanState } from './machine/types.ts';
 import { saveDevicePref } from './platform/device-prefs.ts';
 import { canBuzz } from './platform/haptics.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
+import { usePush } from './push/use-push.ts';
+import { dropPush } from './push/web-push.ts';
 import { type CameraChoice, ScanMenu } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 
@@ -34,6 +36,7 @@ export function LoopMenu(p: {
     saveDevicePref(key, value);
     dispatch({ type: 'prefs', prefs: { [key]: value } });
   };
+  const push = usePush(api, session.principal === 'scanner' && Boolean(session.staff));
   const menu = (
     <ScanMenu
       sound={s.prefs.sound}
@@ -51,7 +54,9 @@ export function LoopMenu(p: {
       cameraAvailable={!p.operator || p.duoLayout}
       canSwitchStaff={Boolean(session.staff)}
       onSwitchStaff={() =>
-        void api.staffSignOut().then(refetch, (error) => p.setCameraError(errorMessage(error)))
+        void dropPush(api)
+          .then(() => api.staffSignOut())
+          .then(refetch, (error) => p.setCameraError(errorMessage(error)))
       }
       flip={session.scanner?.kind === 'device' ? { api, refetch } : undefined}
       hasWide={runtime.camera.hasWide()}
@@ -59,6 +64,7 @@ export function LoopMenu(p: {
         p.setCameraChoice(choice);
         runtime.camera.choose(choice);
       }}
+      push={push}
       tags={p.tags.menu}
       hasReader={p.readerUsable}
       cameraOff={s.camera === 'disabled'}

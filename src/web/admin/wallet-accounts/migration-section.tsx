@@ -9,12 +9,12 @@ import {
   Callout,
   ConfirmDialog,
   DataTable,
-  EmptyState,
-  ErrorState,
   LoadMore,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgNames } from '../orgs/queries.ts';
 import { MIGRATION_REASON, PROVIDER_NAME, safeError } from './copy.ts';
 import { actionsFor } from './migration-actions.ts';
@@ -122,7 +122,7 @@ export function MigrationSection() {
   ];
 
   if (report.isError && rows.length === 0)
-    return <ErrorState error={report.error} onRetry={() => report.refetch()} />;
+    return <QueryFailed error={report.error} subject="report" onRetry={() => report.refetch()} />;
   return (
     <div className="flex flex-col gap-4">
       <Callout
@@ -152,7 +152,7 @@ export function MigrationSection() {
         fetching={report.isFetching && !report.isPending && !report.isFetchingNextPage}
         data={rows}
         getRowId={(i) => i.accountId}
-        empty={<EmptyState art="wallet" title="Nothing to migrate" />}
+        empty={<StateView size="panel" art="wallet" title="Nothing to migrate" />}
         footer={<LoadMore query={report} shown={rows.length} noun={['account', 'accounts']} />}
         columns={columns}
       />

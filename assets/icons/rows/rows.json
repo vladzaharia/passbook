@@ -638,6 +638,18 @@
   {
     "kind": "row",
     "area": "door",
+    "key": "self-check-in-kiosk",
+    "label": "Self check-in kiosk"
+  },
+  {
+    "kind": "row",
+    "area": "door",
+    "key": "kiosk-walk-ins-and-waivers",
+    "label": "Kiosk walk-ins and waivers"
+  },
+  {
+    "kind": "row",
+    "area": "door",
     "key": "scan-history-kept",
     "label": "Scan history kept",
     "was": "history"

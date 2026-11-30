@@ -7,7 +7,7 @@ import { ManualClock } from '../../platform/clock.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { dailyAudit } from './jobs.ts';
+import { minuteAudit } from './jobs.ts';
 import { diffFields, redact, redactDetail, redactForRead, safeLabel } from './redact.ts';
 import { recordAudit } from './service.ts';
 
@@ -233,7 +233,7 @@ describe('audit org labels for orgs no directory lists', () => {
 });
 
 describe('audit retention', () => {
-  it('deletes rows older than retention.auditDays and records the cron run', async () => {
+  it('deletes rows older than retention.auditDays', async () => {
     const day = 86_400_000;
     const now = 1000 * day;
     for (const age of [400, 366, 364, 1]) {
@@ -244,16 +244,11 @@ describe('audit retention', () => {
       );
     }
     const ctx = createServiceContext(appEnv, { clock: new ManualClock(now) });
-    await dailyAudit(ctx);
+    await minuteAudit(ctx);
     const left = await all<{ at: number }>(
       env.DB,
       "SELECT at FROM audit_log WHERE action = 'old.row' ORDER BY at",
     );
     expect(left.map((r) => (now - r.at) / day)).toEqual([364, 1]);
-    const cron = await first<{ value: string }>(
-      env.DB,
-      "SELECT value FROM settings WHERE scope = 'system' AND key = 'cron.daily'",
-    );
-    expect(JSON.parse(cron?.value ?? '{}')).toEqual({ at: now });
   });
 });
