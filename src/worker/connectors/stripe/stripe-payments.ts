@@ -1,4 +1,4 @@
-import { ignored, num, obj, type Recipe, record, str } from './shared.ts';
+import { ignored, num, obj, type Recipe, record, str } from '../webhook-push/recipes/shared.ts';
 import { stripePaymentsSetup } from './stripe-payments.setup.ts';
 import { idOf, isEvent, one, stripeEvent } from './stripe-shared.ts';
 

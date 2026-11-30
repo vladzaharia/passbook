@@ -1,4 +1,14 @@
-import { HOUR_MS, ignored, isoMs, num, obj, type Recipe, record, ref, str } from './shared.ts';
+import {
+  HOUR_MS,
+  ignored,
+  isoMs,
+  num,
+  obj,
+  type Recipe,
+  record,
+  ref,
+  str,
+} from '../webhook-push/recipes/shared.ts';
 import { shopifyOrdersSetup } from './shopify-orders.setup.ts';
 
 const TOPICS = [

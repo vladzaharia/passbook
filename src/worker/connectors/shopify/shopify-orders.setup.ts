@@ -1,4 +1,4 @@
-import { CHECKED_AT, defineGuide } from './setup-define.ts';
+import { CHECKED_AT, defineGuide } from '../webhook-push/recipes/setup-define.ts';
 import {
   SHOPIFY_PROVIDER,
   SHOPIFY_SECRET,
@@ -8,9 +8,9 @@ import {
   SHOPIFY_TROUBLE,
 } from './shopify.setup-shared.ts';
 
-export const shopifyCustomersSetup = defineGuide({
+export const shopifyOrdersSetup = defineGuide({
   direction: 'inbound',
-  recipe: 'shopify-customers',
+  recipe: 'shopify-orders',
   version: '2026-11-27',
   checkedAt: CHECKED_AT,
   provider: SHOPIFY_PROVIDER,
@@ -18,8 +18,11 @@ export const shopifyCustomersSetup = defineGuide({
   subscriptions: {
     perWebhook: 'one',
     topics: [
-      { id: 'customers/create', label: 'Customer creation', required: true, verified: true },
-      { id: 'customers/update', label: null, required: true, verified: false },
+      { id: 'orders/create', label: 'Order creation', required: true, verified: true },
+      { id: 'orders/updated', label: null, required: true, verified: false },
+      { id: 'orders/paid', label: null, required: false, verified: false },
+      { id: 'orders/cancelled', label: null, required: false, verified: false },
+      { id: 'orders/fulfilled', label: null, required: false, verified: false },
     ],
   },
   steps: [
@@ -43,6 +46,6 @@ export const shopifyCustomersSetup = defineGuide({
   troubleshooting: {
     ...SHOPIFY_TROUBLE,
     unknown_type: 'Shopify sent a topic this connection does not read. Remove it or ignore it.',
-    unrecognized_shape: "Signed correctly, but it isn't a customer. Check the topic.",
+    unrecognized_shape: "Signed correctly, but it isn't an order. Check the topic.",
   },
 });

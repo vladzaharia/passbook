@@ -1,4 +1,4 @@
-import { ignored, num, obj, type RecipeOutcome, ref, str } from './shared.ts';
+import { ignored, num, obj, type RecipeOutcome, ref, str } from '../webhook-push/recipes/shared.ts';
 
 export interface StripeEvent {
   id: string;

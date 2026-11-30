@@ -1,4 +1,14 @@
-import { HOUR_MS, ignored, isoMs, num, obj, type Recipe, record, ref, str } from './shared.ts';
+import {
+  HOUR_MS,
+  ignored,
+  isoMs,
+  num,
+  obj,
+  type Recipe,
+  record,
+  ref,
+  str,
+} from '../webhook-push/recipes/shared.ts';
 import { woocommerceOrdersSetup } from './woocommerce-orders.setup.ts';
 
 // Order payload and statuses: https://woocommerce.github.io/woocommerce-rest-api-docs/#order-properties

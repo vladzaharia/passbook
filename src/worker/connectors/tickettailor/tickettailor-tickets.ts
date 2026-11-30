@@ -1,4 +1,12 @@
-import { ignored, num, obj, type Recipe, record, ref, str } from './shared.ts';
+import {
+  ignored,
+  num,
+  obj,
+  type Recipe,
+  record,
+  ref,
+  str,
+} from '../webhook-push/recipes/shared.ts';
 import { tickettailorTicketsSetup } from './tickettailor-tickets.setup.ts';
 
 // Envelope `{ id, created_at, event, resource_url, payload }`, signature, events:
