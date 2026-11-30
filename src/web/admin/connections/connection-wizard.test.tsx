@@ -580,8 +580,6 @@ describe('create connection wizard', () => {
     const entries = router.history.length;
     await toConfig(user, /Webhook push/);
     await user.type(await screen.findByLabelText(/^Name/), 'Hooked');
-    expect(screen.getByRole('group', { name: 'In PassBook' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'In your system' })).toBeInTheDocument();
     // The payload shape draws as an example body that follows its pointers.
     expect(screen.getByText(/"records": \[/)).toBeInTheDocument();
     await user.clear(screen.getByLabelText('Records'));
@@ -641,8 +639,6 @@ describe('create connection wizard', () => {
     await user.type(await screen.findByLabelText(/^Name/), 'Upstream');
     await user.type(screen.getByLabelText(/Base URL/), 'https://10.0.0.1');
     for (let i = 0; i < 4; i++) await next(user);
-    expect(await screen.findByText('Fix the highlighted fields on Setup.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Edit setup' }));
     expect(await screen.findByText('Host is not allowed.')).toBeInTheDocument();
   });
 });

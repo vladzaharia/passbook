@@ -118,7 +118,7 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'hooks.example.com is set up' })).toBeVisible();
   await check(page, 'outbound-finish');
-  await page.getByRole('button', { name: 'Open endpoint' }).click();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'hooks.example.com' })).toBeVisible();
   const endpointId = new URL(page.url()).pathname.split('/').pop() as string;

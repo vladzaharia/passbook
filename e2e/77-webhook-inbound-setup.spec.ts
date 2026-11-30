@@ -135,10 +135,11 @@ test('Shopify: create, paste the secret, a signed delivery is caught, finish', a
   });
   await check(page, 'webhook-caught');
   await viewportShots(page, 'webhook-caught', [390, 844]);
-  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await next(page);
+  await page.getByRole('button', { name: 'Finish', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Shopify is connected' })).toBeVisible();
   await check(page, 'webhook-finish');
-  await page.getByRole('button', { name: 'Open connection' }).click();
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
   await page.waitForURL((u) => u.pathname === `/admin/o/${org}/connections/${id}`);
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 

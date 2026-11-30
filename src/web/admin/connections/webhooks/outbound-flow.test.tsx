@@ -24,7 +24,7 @@ describe('every way in lands in the wizard, on the outbound path', () => {
   ])('%s', async (path) => {
     await open(path, []);
     expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
-    expect(screen.getByRole('group', { name: 'On your server' })).toBeVisible();
+    expect(screen.getByRole('group', { name: 'In PassBook' })).toBeVisible();
   });
 
   it('opens in Test, where endpoints live, with no picker to go back to', async () => {
@@ -47,7 +47,7 @@ describe('every way in lands in the wizard, on the outbound path', () => {
     }
   });
 
-  it('is the Send events tile of the picker, and Back returns to it', async () => {
+  it('is the Send events tile of the picker, and Change source returns to it', async () => {
     const user = userEvent.setup();
     const calls: Calls[] = [];
     await open(
@@ -64,7 +64,7 @@ describe('every way in lands in the wizard, on the outbound path', () => {
     await user.click(await screen.findByRole('radio', { name: /Send to your server/ }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(screen.getByRole('button', { name: 'Change source' }));
     expect(await screen.findByRole('radio', { name: /Send to your server/ })).toBeVisible();
   });
 });
@@ -167,7 +167,7 @@ describe('the way back', () => {
       expect(screen.getByRole('button', { name: 'Done' })).not.toHaveAttribute('aria-disabled'),
     );
     await user.click(screen.getByRole('button', { name: 'Done' }));
-    await user.click(await screen.findByRole('button', { name: 'Open endpoint' }));
+    await user.click(await screen.findByRole('button', { name: 'Done' }));
     expect(assign).toHaveBeenCalledWith('/workbench/o/org1/events?tab=endpoints#we-new');
     vi.unstubAllGlobals();
   });

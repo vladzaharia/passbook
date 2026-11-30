@@ -74,7 +74,7 @@ describe('add endpoint (the outbound path of the wizard)', () => {
       await screen.findByRole('heading', { name: 'hooks.example.com is set up' }),
     ).toBeVisible();
     expect(screen.getByText(/Delivered · 200 in 140 ms/)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Open endpoint' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     expect(
       await screen.findByRole('heading', { name: 'hooks.example.com', level: 1 }),
     ).toBeVisible();

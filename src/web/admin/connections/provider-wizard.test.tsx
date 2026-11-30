@@ -58,10 +58,11 @@ describe.each(RECIPE_IDS)('setup page: %s', (recipe) => {
     expect(
       await screen.findByRole('heading', { name: 'Signed delivery seen', level: 4 }),
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: 'Finish' }));
     expect(await screen.findByRole('heading', { name: `${provider} is connected` })).toBeVisible();
     expect(screen.getByText('Signature OK')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Open connection' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Set up another' })).toBeVisible();
   });
 
@@ -70,15 +71,17 @@ describe.each(RECIPE_IDS)('setup page: %s', (recipe) => {
     expect(
       await screen.findByText(`Samples prove the setup. Real ${recordNoun(recipe)} issue passes.`),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Done' })).not.toHaveAttribute('aria-disabled');
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Next' })).not.toHaveAttribute('aria-disabled'),
+    );
   });
 
-  it('waits, without Done, while nothing has arrived', async () => {
+  it('waits, without Next, while nothing has arrived', async () => {
     await open(recipe);
     expect(
       await screen.findByRole('heading', { name: 'Listening · nothing yet', level: 4 }),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Done' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
   });
 });
 
@@ -302,7 +305,7 @@ describe('setup page: the pieces', () => {
   it('Skip for now goes once a signed delivery is caught', async () => {
     await open('shopify-orders', { rows: [ledgerRow({ topic: 'orders/create' })] });
     await screen.findByRole('heading', { name: 'Signed delivery seen', level: 4 });
-    expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull());
   });
 
   it('an accepted delivery whose work failed reads Accepted, not issued, with Open failures', async () => {
