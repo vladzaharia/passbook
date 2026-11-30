@@ -2627,6 +2627,12 @@
     "fix": "Ask a manager, or the operator who made the scan, to undo it.",
     "retryable": false
   },
+  "SCAN_UNDO_SPENT": {
+    "title": "Value already spent",
+    "when": "The value this scan added or took has since been spent or changed, so undoing it would erase one side only.",
+    "fix": "Leave the scan as it is, or have a manager adjust the balance by hand.",
+    "retryable": false
+  },
   "SCAN_WINDOW_INVALID": {
     "title": "Scan window invalid",
     "when": "The scan window ends before it starts, counting dates inherited from the template.",

@@ -2,6 +2,7 @@ import { seedEntitlements } from '../../platform/entitlements.ts';
 import {
   AppError,
   ConflictError,
+  ForbiddenError,
   UnavailableError,
   ValidationError,
 } from '../../platform/errors.ts';
@@ -37,6 +38,7 @@ import {
   credentialInputValid,
   credentialTombstoneRefsForInput,
 } from './credential-input.ts';
+import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
 import { refuseKeyApproval } from './guard-api-key.ts';
 import { notAcceptedOutcome, unknownOutcome } from './outcome.ts';
@@ -46,6 +48,7 @@ import { credentialTombstonesClearStmt } from './repo-credential-tombstones.ts';
 import { scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
+import { scanPolicy } from './rules.ts';
 import { afterReads, capturingContext } from './scan-capture.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
@@ -63,6 +66,13 @@ export async function act(
 ): Promise<ScanEvaluation> {
   ctx = capturingContext(ctx);
   refuseKeyApproval(actor, request);
+  // A picked pass skips the code search, so it answers to the same lookup rule as searching.
+  if (
+    'passId' in request.input &&
+    !('tag' in request.input) &&
+    !scanPolicy(policyActor(actor), { kind: 'search' }).allow
+  )
+    throw new ForbiddenError('Lookup is disabled for this scanner.', 'SCAN_LOOKUP_DISABLED');
   if (request.approval && !request.approval.staffId && actor.settings.staffSignIn)
     throw new ValidationError('Choose the manager.', [], 'PIN_MANAGER_REQUIRED');
   // `alone` is the signed-in requester's own approval: naming anyone else checks no one's PIN.

@@ -40,6 +40,15 @@ import {
 import { addScannerPatchSessionSync } from './repo-scanner-configuration-sync.ts';
 import { newCapture } from './setup-capture.ts';
 
+/** `{field: [before, after]}` for the rule-bearing fields that really change; never free text or PII. */
+function ruleChanges(
+  fields: Record<string, [unknown, unknown]>,
+): Record<string, [unknown, unknown]> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([, [a, b]]) => JSON.stringify(a) !== JSON.stringify(b)),
+  );
+}
+
 export async function createEvent(
   ctx: ServiceContext,
   userId: string,
@@ -151,7 +160,29 @@ export async function updateEvent(
       action: archive ? 'scan_event.archive' : 'scan_event.update',
       targetType: 'scan_event',
       targetId: id,
-      detail: { fields: Object.keys(fields), ...(restore ? { restored: true } : {}) },
+      detail: {
+        fields: Object.keys(fields),
+        ...(restore ? { restored: true } : {}),
+        changes: ruleChanges({
+          ...(input.match === undefined
+            ? {}
+            : {
+                accepts: [
+                  row.matchInput ? { input: row.matchInput, values: row.matchValues } : null,
+                  match,
+                ],
+              }),
+          ...(input.templateIds ? { templates: [row.templateIds, templateIds] } : {}),
+          ...(input.capacity === undefined ? {} : { capacity: [row.capacity, capacity] }),
+          ...(hardLimit === row.hardLimit ? {} : { hardLimit: [row.hardLimit, hardLimit] }),
+          ...(input.reentry === undefined ? {} : { reentry: [row.reentry, input.reentry] }),
+          ...(input.opensAt === undefined ? {} : { opensAt: [row.opensAt, opensAt] }),
+          ...(input.closesAt === undefined ? {} : { closesAt: [row.closesAt, closesAt] }),
+          ...(input.timeZone === undefined ? {} : { timeZone: [row.timeZone, input.timeZone] }),
+          ...(archive ? { status: ['active', 'archived'] } : {}),
+          ...(restore ? { status: ['archived', 'active'] } : {}),
+        }),
+      },
     }),
   );
   const committed = await commitEvent(ctx, g, id, row.orgId);
@@ -194,7 +225,10 @@ export async function archiveEvent(
         action: 'scan_event.archive',
         targetType: 'scan_event',
         targetId: id,
-        detail: { detached: row.scanners },
+        detail: {
+          detached: row.scanners,
+          changes: { status: ['active', 'archived'] },
+        },
       }),
     );
   } else {
@@ -263,7 +297,12 @@ export async function assignScanners(
         action: 'scan_event.assign',
         targetType: 'scan_event',
         targetId: id,
-        detail: { scanners: ids.length },
+        // The scanners' earlier accepts are not read here; the after value is the event's own rule.
+        detail: {
+          scanners: ids.length,
+          scannerIds: ids,
+          changes: { accepts: [null, { eventIds: [id] }] },
+        },
       }),
     );
   } else {
