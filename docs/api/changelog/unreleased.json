@@ -902,7 +902,7 @@
     "operationId": "assistant.getAssistantRunsById",
     "op": "GET /api/v1/assistant/runs/{id}",
     "change": "new operation",
-    "note": "Reads a run: phase, credits, proposal, the links a question waits on, and once there is one preview, result ids and summary rows. Only its starter sees it; others get 404."
+    "note": "Reads a run: phase, credits, proposal, links, and once there is one, preview, result ids and summary. Only its starter sees it; others get 404."
   },
   {
     "key": "GET /api/v1/assistant/status 200.banner: field added",
