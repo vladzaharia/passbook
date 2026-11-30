@@ -75,9 +75,9 @@ export function useAccessUi({
         counts: { ...counts, place: { ...counts.place, inNow: now.inNow } },
       });
   };
-  // A person picked from the list is a pick by id, which a scanner with lookup off refuses.
-  const deskInside =
-    place !== null && isDeskRole(session) && (session.scanner?.settings.lookup ?? true);
+  const deskInside = place !== null && isDeskRole(session);
+  // Opening a row is a pick by id, which a scanner with lookup off refuses; Mark as out stays.
+  const canPick = session.scanner?.settings.lookup ?? true;
   const shown = shownDirection(setting, pin, scopeDirection);
   const direction =
     place !== null || setting !== 'in'
@@ -119,10 +119,14 @@ export function useAccessUi({
             onClose={() => show(null)}
             onOpen={() => show('inside')}
             store={runtime.rollCallQueue as KeyValue<QueuedMark[]>}
-            onOpenRow={(row) => {
-              show(null);
-              runtime.emit({ method: 'manual', passId: row.passId });
-            }}
+            onOpenRow={
+              canPick
+                ? (row) => {
+                    show(null);
+                    runtime.emit({ method: 'manual', passId: row.passId });
+                  }
+                : undefined
+            }
             onFail={(info) => dispatch({ type: 'fail', key: '', ...info })}
             onPlaces={syncPlaces}
           />
