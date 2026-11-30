@@ -894,7 +894,7 @@
     "operationId": "assistant.getAssistantRunsById",
     "op": "GET /api/v1/assistant/runs/{id}",
     "change": "new operation",
-    "note": "Reads a run: phase, credits and its proposal. Only the member or the key that started it sees it; anyone else gets 404. It also returns preview (the draft as pass-view data, once there is a valid draft), result (templateId, testReleaseId, testPassId of a finished create) and summary (label and value rows)."
+    "note": "Reads a run: phase, credits, proposal, and once there is one preview, result ids and summary rows. Only its starter sees it; others get 404."
   },
   {
     "key": "GET /api/v1/assistant/status 200.banner: field added",
@@ -8216,7 +8216,7 @@
     "operationId": "assistant.postAssistantImages",
     "op": "POST /api/v1/assistant/images",
     "change": "new operation",
-    "note": "Adds a PNG (at most 2 MB, base64) for a run to use. Pass the returned id in imageAssetIds when starting a run; only the member or key that added it can use it, once."
+    "note": "Adds a PNG (2 MB at most, base64) for a run. Pass the returned id in imageAssetIds when starting a run; only the adder can use it, once."
   },
   {
     "key": "POST /api/v1/assistant/runs new operation",
@@ -8224,7 +8224,7 @@
     "operationId": "assistant.postAssistantRuns",
     "op": "POST /api/v1/assistant/runs",
     "change": "new operation",
-    "note": "Starts a pass assistant run that creates a template or proposes edits; a Test key with assistant:run may start one. imageAssetIds takes up to two images added with POST /assistant/images."
+    "note": "Starts a pass assistant run that creates a template or proposes edits. imageAssetIds takes up to two images added with POST /assistant/images."
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
