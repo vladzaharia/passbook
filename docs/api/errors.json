@@ -757,6 +757,15 @@
       ]
     },
     {
+      "code": "BREAK_GLASS_USER",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "users"
+      ]
+    },
+    {
       "code": "BROADCAST_EMPTY",
       "statuses": [
         422
@@ -3660,6 +3669,15 @@
       ]
     },
     {
+      "code": "LAST_PLATFORM_ADMIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "users"
+      ]
+    },
+    {
       "code": "LINEAGE_CHANGED",
       "statuses": [
         409
@@ -4706,6 +4724,7 @@
         403
       ],
       "modules": [
+        "nfc",
         "platform"
       ]
     },

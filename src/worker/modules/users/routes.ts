@@ -20,8 +20,10 @@ import type { AppBindings } from '../../platform/context.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { assertStrictSignIn, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { assertStrictSignIn, peekBody, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { isPlatformAdmin } from '../idp/desired.ts';
 import { makePrimaryEmail, removeEmail, requestEmailProof } from './emails.ts';
+import { getUser } from './repo.ts';
 import { getUserDetail, listUsers, setUserStatus } from './service.ts';
 import { revokeUserSession, revokeUserSessions } from './sessions.ts';
 import { listPassesOfUser } from './user-passes.ts';
@@ -104,7 +106,18 @@ register(
   'users',
   {
     method: 'patch',
-    auth: KEY,
+    // Disabling another platform admin is how responders get locked out: a person needs a recent sign-in.
+    auth: {
+      ...KEY,
+      stepUp: {
+        maxAgeSec: STEP_UP_SECONDS,
+        when: async (c) => {
+          if ((await peekBody(c)).status !== 'disabled') return false;
+          const target = await getUser(serviceContext(c).env.DB, c.req.param('id') ?? '');
+          return target !== null && isPlatformAdmin(target.last_roles);
+        },
+      },
+    },
     path: '/{id}',
     summary: 'Disable or enable a user',
     params: IdParamSchema,
@@ -146,7 +159,7 @@ register(
   'users',
   {
     method: 'delete',
-    auth: { platform: 'platform:users' },
+    auth: { platform: 'platform:users', stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     path: '/{id}/emails/{email}',
     summary: 'Remove an email',
     params: IdParamSchema.extend({ email: z.string() }),
@@ -168,7 +181,7 @@ register(
   'users',
   {
     method: 'post',
-    auth: { platform: 'platform:users' },
+    auth: { platform: 'platform:users', stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     path: '/{id}/emails/{email}/primary',
     summary: 'Make an email primary',
     params: IdParamSchema.extend({ email: z.string() }),
