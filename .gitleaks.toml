@@ -48,7 +48,8 @@ regexes = [
   '''^whsec_demo_northwind_[0-9a-f]{6}$''',
   # The same value cut short where a scanner fragment ends inside it: any leading part of the exact shape.
   '''^pb_test_[A-Za-z0-9]{8}_(?:northwind-demo-key-do-not-use-[0-9a-f]{0,12}|(?:n(?:o(?:r(?:t(?:h(?:w(?:i(?:n(?:d(?:-(?:d(?:e(?:m(?:o(?:-(?:k(?:e(?:y(?:-(?:d(?:o(?:-(?:n(?:o(?:t(?:-(?:u(?:s(?:e(?:-)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)?)$''',
-  '''^pb_test_(?:k3Qx9Zt2|p7Wm4Hn8)$''',
+  # The bare prefix, and the same cut short at a fragment boundary: a leading part of six or more of its eight characters.
+  '''^pb_test_(?:k3Qx9Z(?:t2?)?|p7Wm4H(?:n8?)?)$''',
   '''^demo-token-northwind-[0-9a-f]{22}$''',
   '''^c0ffee00c0ffee00c0ffee00c0ffee01$''',
   '''^00112233445566778899aabbccddeeff$''',
