@@ -112983,14 +112983,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "Add an org rule: members of the org join the group",
         "tags": [
@@ -113064,7 +113060,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "GROUP_NOT_FOUND",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -113075,7 +113070,6 @@
           "IDP_RULE_LIMIT",
           "IDP_RULE_ORG_REFUSED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
@@ -113090,14 +113084,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "End an org rule",
         "tags": [
@@ -113160,13 +113150,11 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
@@ -113665,14 +113653,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "platform:users"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:users",
         "summary": "Revoke a platform invitation",
         "tags": [
@@ -113726,7 +113710,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -113737,7 +113720,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "PLATFORM_INVITE_CONFLICT",

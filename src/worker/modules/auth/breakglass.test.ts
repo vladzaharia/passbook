@@ -4,6 +4,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { clearStatusCache, getStatus } from '../status/service.ts';
+import { sweepBreakglassEpoch } from './breakglass-live.ts';
 import { fakeLimiter, harness, type Jar, type TestHarness } from './test-support.ts';
 
 const TOKEN = 'wbg_test-token-0123456789abcdefghijklmnopqrstuv';
@@ -242,6 +243,23 @@ describe('break-glass containment and alert', () => {
     expect((await session(jar)).authenticated).toBe(false);
     (h.env as { BREAKGLASS_TOKEN_SHA256?: string }).BREAKGLASS_TOKEN_SHA256 =
       await sha256Hex(TOKEN);
+    expect((await session(jar)).authenticated).toBe(false);
+  });
+
+  it('revokes the session rows when the sweep sees the feature off, though no request came in between', async () => {
+    h = await enabled();
+    const jar: Jar = new Map();
+    await submit(TOKEN, jar);
+    const env = h.env as { BREAKGLASS_TOKEN_SHA256?: string };
+    env.BREAKGLASS_TOKEN_SHA256 = 'off';
+    await sweepBreakglassEpoch({ env: h.env, clock: h.clock });
+    expect(
+      await first<{ n: number }>(
+        h.env.DB,
+        "SELECT count(*) AS n FROM sessions WHERE amr = 'breakglass' AND revoked_at IS NULL",
+      ),
+    ).toEqual({ n: 0 });
+    env.BREAKGLASS_TOKEN_SHA256 = await sha256Hex(TOKEN);
     expect((await session(jar)).authenticated).toBe(false);
   });
 

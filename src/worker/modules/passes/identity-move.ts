@@ -159,7 +159,7 @@ export async function tellOldPass(ctx: ServiceContext, row: MoveRow): Promise<vo
   let toldAt: number | null = null;
   if (key !== null) {
     // The old pass's text sits in plaintext columns and every version copy: it names the portal, never the bearer link.
-    const link = `${baseUrl(ctx.env)}/account/passes`;
+    const link = `${baseUrl(ctx.env)}/`;
     if (old.personalization[key] !== link)
       await publishPass(ctx, {
         passId: old.id,

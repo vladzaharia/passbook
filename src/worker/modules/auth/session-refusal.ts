@@ -2,6 +2,7 @@ import type { Clock } from '../../platform/clock.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createDetachedContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { breakglassSessionLive } from './breakglass-live.ts';
 import { bumpCounter } from './repo-magic.ts';
 import * as repo from './repo-sessions.ts';
 
@@ -25,15 +26,18 @@ export async function auditSessionRefusal(
     const row = await repo.getSession(env.DB, idHash);
     if (!row) return;
     const now = clock.now();
+    // Ending break-glass revokes its rows, so a revoked break-glass session is named for the switch first.
+    const bgOff =
+      row.amr === 'breakglass' && !(await breakglassSessionLive(env, row.created_at, now));
     const reason =
-      row.revoked_at !== null
-        ? 'revoked'
-        : row.user_status !== 'active'
-          ? 'user_disabled'
-          : now >= row.expires_at || now >= row.idle_expires_at
-            ? 'expired'
-            : row.amr === 'breakglass'
-              ? 'breakglass_off'
+      bgOff && row.user_status === 'active'
+        ? 'breakglass_off'
+        : row.revoked_at !== null
+          ? 'revoked'
+          : row.user_status !== 'active'
+            ? 'user_disabled'
+            : now >= row.expires_at || now >= row.idle_expires_at
+              ? 'expired'
               : null;
     if (reason === null) return;
     const counter = `audit:session_refused:${idHash.slice(0, 16)}`;

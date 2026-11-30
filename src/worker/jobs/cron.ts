@@ -1,5 +1,6 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { dailyAudit } from '../modules/audit/jobs.ts';
+import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
 import { failStuckBroadcasts, startDueBroadcasts } from '../modules/broadcasts/start.ts';
 import { dailyChannels, sweepChannelApply } from '../modules/channels/apply-start.ts';
@@ -118,6 +119,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'developer.request_log_purge', run: minutelyRequestLogPurge },
     { name: 'nfc.binding_expiry', run: async (ctx) => void (await expireBindings(ctx)) },
     { name: 'idp.drain', run: drainIdp },
+    { name: 'auth.breakglass_epoch', run: sweepBreakglassEpoch },
     { name: 'usage.periods', run: usagePeriods },
   ],
   [DAILY_CRON]: [

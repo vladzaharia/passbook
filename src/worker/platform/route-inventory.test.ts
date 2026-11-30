@@ -371,8 +371,6 @@ function platformKeyRoutes(): {
 const PLATFORM_KEY_ROUTES: string[] = [
   'DELETE /api/v1/identities/:id/push-key',
   'DELETE /api/v1/platform/idp/groups/:key',
-  'DELETE /api/v1/platform/idp/groups/:key/rules/:id',
-  'DELETE /api/v1/platform/invitations/:id',
   'DELETE /api/v1/users/:id/sessions/:sessionId',
   'GET /api/v1/audit/platform',
   'GET /api/v1/audit/platform/export',
@@ -427,7 +425,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/identities/:id/rotate',
   'POST /api/v1/orgs',
   'POST /api/v1/platform/idp/groups',
-  'POST /api/v1/platform/idp/groups/:key/rules',
   'POST /api/v1/platform/idp/groups/ensure',
   'POST /api/v1/platform/idp/reconcile',
   // AS-4: setup only tightens PassBook's own app and connection; the freeze still stops it.
@@ -467,6 +464,9 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
 const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   // Step-up parity: group membership and invitations decide who gets access; a key may not make them.
   'DELETE /api/v1/platform/idp/groups/:key/members/:id',
+  'DELETE /api/v1/platform/idp/groups/:key/rules/:id',
+  'DELETE /api/v1/platform/invitations/:id',
+  'POST /api/v1/platform/idp/groups/:key/rules',
   'POST /api/v1/platform/idp/groups/:key/members',
   'POST /api/v1/platform/invitations',
   'POST /api/v1/platform/invitations/:id/resend',

@@ -11,6 +11,8 @@ const HOSTILE = [
   'a\nb; id',
   '1);require("child_process").execSync("id")//',
   '$(x)\';"`',
+  String.raw`$` + '{process.exit()}',
+  '{__import__("os")}',
 ];
 const SDKS = { typescript: true, python: true, go: true };
 const PLAIN = { typescript: false, python: false, go: false };
@@ -68,7 +70,9 @@ describe('snippets with hostile ids', () => {
           for (const s of samplesFor(op(call, path, type, id), 'https://x.test', flags)) {
             const where = `${s.lang} ${call} ${JSON.stringify(id)}`;
             if (s.lang === 'curl') {
-              expect(stripSh(s.code), where).not.toMatch(/[$`;|]\s*\w*\(?/);
+              // Double quotes still expand `$(...)` and backticks: the URL must be one single-quoted word.
+              const url = s.code.split(' \\\n')[0] ?? '';
+              expect(url.replace(/'(?:[^']|'\\'')*'/g, "''"), where).not.toMatch(/[$`;|]/);
               continue;
             }
             // Strip JSON-style string literals; nothing hostile may remain as code.
@@ -77,6 +81,9 @@ describe('snippets with hostile ids', () => {
               '""',
             );
             expect(rest, where).not.toContain('child_process');
+            // A template literal or f-string would run an interpolation in the id.
+            expect(s.code, where).not.toMatch(/`[^`\n]*process\.exit[^`\n]*`/);
+            expect(s.code, where).not.toMatch(/\bf(?:"[^"\n]*|'[^'\n]*)__import__/);
             expect(rest, where).not.toMatch(/execSync|rm -rf|touch pwned|curl evil/);
             expect(
               s.code.split('\n').some((l) => /^b; id/.test(l)),

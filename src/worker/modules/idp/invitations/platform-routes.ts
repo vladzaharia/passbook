@@ -89,7 +89,7 @@ register(
     method: 'delete',
     path: '/invitations/{id}',
     summary: 'Revoke a platform invitation',
-    auth: { ...READ, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
+    auth: WRITE,
     params: IdParamSchema,
     response: OkSchema,
     codes: ['PLATFORM_INVITE_CONFLICT'],

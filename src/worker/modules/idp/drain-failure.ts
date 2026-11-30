@@ -42,7 +42,7 @@ export async function failure(
       ctx.log.error('idp.drain.drift', { code, subject });
       for (const target of touched.targets)
         await noteDrift(ctx, env.runId, who, target, 'apply_failed');
-      return { mark: 'fail', stop: false };
+      return { mark: 'fail', stop: false, slow: true };
     case 'IDP_REFUSED':
     case 'IDP_NOT_MANAGED':
     case 'IDP_IN_USE':

@@ -361,7 +361,10 @@ describe('drain: failures', () => {
     await drainIdp(r.ctx);
     expect(await driftKinds(p.subject)).toEqual(['apply_failed:console']);
     // The mark stays for a retry: a removal that met drift must not be dropped.
-    expect(await dirtyRow(p.subject)).not.toBeNull();
+    // A drift retried every minute would trip the binding's drift storm: the first retry waits 30 minutes.
+    const marked = await dirtyRow(p.subject);
+    expect(marked).not.toBeNull();
+    expect((marked?.next_at ?? 0) - r.ctx.clock.now()).toBeGreaterThanOrEqual(1_800_000);
     expect(
       r.logs.some(
         (l) => l.event === 'idp.drain.drift' && l.code === 'IDP_DRIFT' && l.subject === p.subject,
