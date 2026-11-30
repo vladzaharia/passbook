@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { useMediaQuery } from '../../lib/media.ts';
 import { DoneView } from '../done-view.tsx';
 import { Form } from '../form.tsx';
@@ -86,7 +86,13 @@ export function WizardFrame<Id extends string>({
         >
           <WizardResultTitle title={r.title} icon={r.icon} />
         </h1>
-        <DoneView title={r.title} line={r.line} onDone={r.onDone} showTitle={false}>
+        <DoneView
+          title={r.title}
+          line={r.line}
+          onDone={r.onDone}
+          showTitle={false}
+          {...(r.mood ? { mood: r.mood } : {})}
+        >
           {r.body}
         </DoneView>
       </div>
@@ -107,6 +113,7 @@ export function WizardFrame<Id extends string>({
   return (
     <div
       data-staged={staged || undefined}
+      style={{ '--wl-wizard-bar': '0px' } as CSSProperties}
       className={`flex min-w-0 flex-col gap-5${staged ? ' wl-wizard' : ''}`}
     >
       <h1 className="text-xl font-semibold text-fg-strong">{title}</h1>

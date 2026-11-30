@@ -15,10 +15,12 @@ const STEPS = [
 
 function Harness({
   reveal = false,
+  mood,
   onCancel = () => undefined,
   extra = {},
 }: {
   reveal?: boolean;
+  mood?: 'happy' | 'sad';
   onCancel?: () => void;
   extra?: Partial<ComponentProps<typeof WizardFrame<Id>>>;
 }) {
@@ -46,7 +48,12 @@ function Harness({
         done
           ? reveal
             ? { title: 'Copy it', body: <p>The secret</p> }
-            : { title: 'Thing created', line: 'It is live.', onDone: () => undefined }
+            : {
+                title: 'Thing created',
+                line: 'It is live.',
+                onDone: () => undefined,
+                ...(mood ? { mood } : {}),
+              }
           : undefined
       }
     >
@@ -131,6 +138,23 @@ describe('WizardFrame', () => {
     await waitFor(() => expect(h1).toHaveFocus());
   });
 
+  it('seats a sad buddy when the result says mood sad, and a happy one otherwise', async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = render(<Harness mood="sad" />);
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Create thing' }));
+    await screen.findByRole('heading', { level: 1, name: /Thing created/ });
+    await waitFor(() => expect(container.querySelector('[data-mood="sad"]')).not.toBeNull());
+    unmount();
+    const happy = render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Create thing' }));
+    await screen.findByRole('heading', { level: 1, name: /Thing created/ });
+    await waitFor(() =>
+      expect(happy.container.querySelector('[data-mood="happy"]')).not.toBeNull(),
+    );
+  });
+
   it('shows the aside as a stage at 1024 and up only', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query === '(min-width: 1024px)',
@@ -142,6 +166,11 @@ describe('WizardFrame', () => {
     );
     expect(screen.getByRole('complementary', { name: 'Pass' })).toHaveTextContent('Live view');
     expect(container.querySelector('[data-staged]')).not.toBeNull();
+    expect(
+      container
+        .querySelector<HTMLElement>('[data-staged]')
+        ?.style.getPropertyValue('--wl-wizard-bar'),
+    ).toBe('0px');
   });
 
   it('hides the aside below 1024', () => {

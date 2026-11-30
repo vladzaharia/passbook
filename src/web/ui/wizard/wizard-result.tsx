@@ -14,6 +14,8 @@ export interface ResultSpec {
   line?: ReactNode;
   /** A Done button under the body. Leave it out when the body has its own gate (SecretReveal). */
   onDone?: () => void;
+  /** `sad` for a failed or undone run; the default is the happy buddy. */
+  mood?: 'happy' | 'sad';
 }
 
 /** The icon and title as the dialog's heading. */
@@ -60,7 +62,13 @@ export function ResultDialogContent({
       onInteractOutside={(e) => e.preventDefault()}
       onEscapeKeyDown={(e) => e.preventDefault()}
     >
-      <DoneView title={result.title} line={result.line} onDone={result.onDone} showTitle={false}>
+      <DoneView
+        title={result.title}
+        line={result.line}
+        onDone={result.onDone}
+        showTitle={false}
+        {...(result.mood ? { mood: result.mood } : {})}
+      >
         {result.body}
       </DoneView>
     </DialogContent>

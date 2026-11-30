@@ -9,7 +9,7 @@ const Sparks = lazy(() => import('./sparks.tsx').then((m) => ({ default: m.Spark
  * The end of a flow: a buddy hops with a spark burst, `{Thing} {past verb}`, a line only for a
  * consequence, `children` (a report, a link), and Done. `ring` is a timed-return countdown beside
  * Done. A dialog that already shows the title in its header passes `showTitle={false}`. A run that
- * failed or was undone passes `mood`, `scene` and `sparks={false}`.
+ * failed or was undone passes `mood="sad"`, which seats the sorry scene and drops the sparks.
  */
 export function DoneView({
   title,
@@ -20,8 +20,8 @@ export function DoneView({
   showTitle = true,
   titleIcon,
   mood = 'happy',
-  scene = 'cheer',
-  sparks = true,
+  scene = mood === 'sad' ? 'sorry' : 'cheer',
+  sparks = mood !== 'sad',
   buddy = true,
 }: {
   title: string;
