@@ -1,58 +1,29 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Copy, SkipForward } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { ConnectionSetup } from '@/shared/contracts/connection-setup.ts';
 import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
 import { copyText } from '../../lib/clipboard.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
-import { CodeBlock, ConfirmDialog, toast, Wizard } from '../../ui/index.ts';
-import type { SetupTopic } from '../../ui/webhook-setup/index.ts';
-import {
-  SetupFinish,
-  SetupSources,
-  SetupSteps,
-  TwoSided,
-  topicProgress,
-  useRotateSecret,
-} from '../../ui/webhook-setup/index.ts';
+import { CodeBlock, ConfirmDialog, toast, useWizard, WizardFrame } from '../../ui/index.ts';
+import { TwoSided, useRotateSecret } from '../../ui/webhook-setup/index.ts';
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { useTemplate } from '../templates/api.ts';
 import { useConnectionActions } from './api.ts';
+import { ConnectGuide } from './connect-guide.tsx';
 import { providerGroup, providerOrder, railSteps } from './create-wizard-steps.ts';
-import { exampleBody } from './payload-example.ts';
 import { ProviderLive, ProviderPanel, ProviderStrip } from './provider-panel.tsx';
+import { finishFacts, providerResult, providerSections } from './provider-review.tsx';
 import { signingSecretError } from './recipe-copy.ts';
 import { SecretStep } from './secret-step.tsx';
-import { SendSnippets } from './send-snippets.tsx';
 import { arrivalLoader, useNotIssued } from './setup-api.ts';
 import { dropSecret, heldSecret } from './setup-handoff.ts';
 import { generateSecret } from './webhook.tsx';
-
-/** What the test saw, in lines: the signature, the topics and what the connection issues. */
-function finishFacts(
-  topics: readonly SetupTopic[],
-  seen: readonly string[],
-  issues: string | undefined,
-): string[] {
-  const progress = topicProgress(topics, seen);
-  const missing = topics.filter((t) => t.required && !seen.includes(t.id)).map((t) => t.id);
-  return [
-    'Signature OK',
-    ...(progress.of > 0
-      ? [
-          progress.seen >= progress.of
-            ? `${progress.seen} of ${progress.of} required topics seen`
-            : `${progress.seen} of ${progress.of} seen · ${missing.join(', ')} not seen yet`,
-        ]
-      : []),
-    ...(issues ? [`Issues: ${issues}`] : []),
-  ];
-}
+import { WizardCrumbs } from './wizard-page.tsx';
 
 type Detail = z.infer<typeof ConnectionDetailSchema>;
 type Overlap = 0 | 3600 | 86_400 | 604_800;
-const FIRST_PHASE = 5;
 
 /**
  * The provider's side of a webhook: the first phase is done and locked (it is edited on the
@@ -80,9 +51,6 @@ export function ProviderWizard({
   const order = providerOrder(origin);
   const secretAt = order.indexOf('secret');
   const [held, setHeld] = useState(() => heldSecret(connection.id));
-  const [at, setAt] = useState(() =>
-    openAt === 'secret' ? secretAt : held || !setup.values.hasSecret ? 0 : order.length - 1,
-  );
   const [replacing, setReplacing] = useState(openAt === 'secret');
   const [saved, setSaved] = useState(false);
   const [pasted, setPasted] = useState('');
@@ -91,7 +59,6 @@ export function ProviderWizard({
   const [seen, setSeen] = useState<string[]>([]);
   const [head, setHead] = useState<string | undefined>(undefined);
   const [verified, setVerified] = useState(connection.firstVerifiedArrivalAt !== null);
-  const id = order[at] ?? 'test';
   const hasSecret = setup.values.hasSecret;
   const pasteError = signingSecretError(setup.secret, pasted, provider);
   const rotate = useRotateSecret(async (hours) => {
@@ -120,14 +87,54 @@ export function ProviderWizard({
       params: { connectionId: connection.id },
       replace: true,
     });
+  const holding = origin === 'passbook' && Boolean(held);
+  const pasting = origin === 'provider' && (!hasSecret || replacing);
+  const wizard = useWizard<string>({
+    steps: [
+      ...railSteps({ provider, origin, locked: true, summary: sourceLabel }),
+      { id: 'wrap', title: 'Review', group: providerGroup(provider) },
+    ],
+    errors: {
+      secret: {
+        ...(holding && !saved ? { copy: 'Copy the secret.' } : {}),
+        ...(pasting ? { paste: pasteError ?? 'Save the secret.' } : {}),
+      },
+      test: verified ? {} : { sent: 'Send a test first.' },
+    },
+    hints: {
+      secret: holding ? 'Copy the secret.' : 'Save the secret.',
+      test: 'Send a test first.',
+    },
+    fieldStep: {},
+    lockedBefore: order[0] as string,
+    lockedReason: 'Change this on the connection.',
+    onFinish: () => setFinished(true),
+  });
+  const id = wizard.id;
+  const advance = () =>
+    wizard.jump(order[Math.min(order.indexOf(id as never) + 1, order.length - 1)] ?? 'test');
   const goSecret = () => {
     setReplacing(true);
-    setAt(secretAt);
+    wizard.jump('secret');
   };
-  const advance = () => setAt((n) => Math.min(n + 1, order.length - 1));
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, on mount
+  useLayoutEffect(() => {
+    const start = openAt === 'secret' ? 'secret' : held || !hasSecret ? undefined : 'test';
+    if (start) wizard.jump(start);
+  }, []);
+  // The held secret is shown once: copied, it is dropped as the step is left.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on step change
+  useEffect(() => {
+    if (holding && saved && order.indexOf(id as never) > secretAt) {
+      dropSecret(connection.id);
+      setHeld(undefined);
+      setSaved(false);
+    }
+  }, [id]);
 
   async function savePasted(): Promise<void> {
-    if (pasteError) return;
+    if (pasteError || !pasted.trim()) return;
     try {
       await actions.update.mutateAsync({ webhookSecret: pasted.trim() });
       setPasted('');
@@ -137,32 +144,6 @@ export function ProviderWizard({
       toast.error(cause, 'The secret was not saved');
     }
   }
-
-  const holding = origin === 'passbook' && id === 'secret' && Boolean(held);
-  function next(): boolean | undefined {
-    if (id === 'test') setFinished(true);
-    else if (holding) {
-      dropSecret(connection.id);
-      setHeld(undefined);
-      setSaved(false);
-      advance();
-    } else if (id === 'secret' && origin === 'provider' && (!hasSecret || replacing)) {
-      if (pasteError) return false;
-      void savePasted();
-    } else advance();
-    return undefined;
-  }
-
-  if (finished)
-    return (
-      <SetupFinish
-        title={`${provider} is connected`}
-        facts={finishFacts(setup.subscriptions.topics, seen, template.data?.name)}
-        openLabel="Open connection"
-        onOpen={open}
-        onAnother={() => void navigate({ to: '/admin/connections/new' })}
-      />
-    );
 
   const live = () => (
     <ProviderLive
@@ -191,45 +172,15 @@ export function ProviderWizard({
     />
   );
 
-  // The Secret and Test steps have their own pages: Connect shows the rest of the guide.
-  const guideSteps = setup.steps.filter(
-    (s) => s.id !== setup.secret.whereStep && !['test', 'send'].includes(s.id),
-  );
-  const labelsMayDiffer =
-    setup.steps.some((s) => s.verified === false) ||
-    setup.subscriptions.topics.some((t) => t.verified === false);
   const connectGuide = (
-    <div className="flex min-w-0 flex-col gap-6">
-      <SetupSteps
-        steps={guideSteps}
-        values={{
-          endpointUrl: url,
-          ...(setup.values.signatureHeader
-            ? { signatureHeader: setup.values.signatureHeader }
-            : {}),
-          ...(setup.values.timestampHeader
-            ? { timestampHeader: setup.values.timestampHeader }
-            : {}),
-        }}
-        topics={setup.subscriptions.topics}
-        storageKey={`wallet-setup:${connection.id}`}
-      />
-      {custom ? (
-        <SendSnippets
-          url={url}
-          signatureHeader={setup.values.signatureHeader}
-          timestampHeader={setup.values.timestampHeader}
-          body={exampleBody(connection.config)}
-        />
-      ) : null}
-      <SetupSources
-        provider={provider}
-        consoleUrl={setup.provider.consoleUrl}
-        docs={setup.provider.docs}
-        checkedAt={setup.checkedAt}
-        labelsMayDiffer={labelsMayDiffer}
-      />
-    </div>
+    <ConnectGuide
+      setup={setup}
+      connectionId={connection.id}
+      config={connection.config}
+      url={url}
+      custom={custom}
+      provider={provider}
+    />
   );
   const secretGuide = (
     <SecretStep
@@ -241,6 +192,7 @@ export function ProviderWizard({
       pasted={pasted}
       onPaste={setPasted}
       pasteError={pasteError}
+      onSave={() => void savePasted()}
       rotate={rotate}
       saved={saved}
       onSaved={setSaved}
@@ -260,12 +212,6 @@ export function ProviderWizard({
     </div>
   );
 
-  const label =
-    id === 'test'
-      ? 'Done'
-      : id === 'secret' && origin === 'provider' && (!hasSecret || replacing)
-        ? 'Save secret'
-        : 'Next';
   const barMenu =
     id === 'connect'
       ? [
@@ -279,21 +225,43 @@ export function ProviderWizard({
       : id === 'test' && !verified
         ? [{ label: 'Skip for now', icon: SkipForward, onSelect: open }]
         : [];
+  const facts = finishFacts(setup.subscriptions.topics, seen, template.data?.name);
+  const crumbs = [
+    { label: 'Connections', to: '/admin/connections' },
+    { label: connection.name, to: `/admin/connections/${connection.id}` },
+    { label: 'Set up' },
+  ];
   return (
     <>
-      <Wizard
-        steps={railSteps({ provider, origin, locked: true, summary: sourceLabel })}
-        current={FIRST_PHASE + at}
-        onStep={(i) => i >= FIRST_PHASE && setAt(i - FIRST_PHASE)}
-        lockedReason="Change this on the connection."
-        onCancel={() => setLeaving(true)}
-        onBack={at > 0 ? () => setAt(at - 1) : undefined}
-        onNext={next}
-        nextLabel={label}
-        nextDisabled={(holding && !saved) || (id === 'test' && !verified)}
-        nextHint={holding ? 'Copy the secret.' : undefined}
-        barMenu={barMenu}
+      <WizardCrumbs title={`Set up ${provider}`} crumbs={crumbs} />
+      <WizardFrame
+        title={`Set up ${provider}`}
+        wizard={wizard}
+        finishLabel="Finish"
         busy={actions.update.isPending}
+        review={{
+          step: 'wrap',
+          sections: providerSections({
+            url,
+            secret: hasSecret ? 'Saved' : 'Not set',
+            topics: setup.subscriptions.topics,
+            seen,
+            issues: template.data?.name,
+          }),
+          onEdit: wizard.go,
+        }}
+        result={
+          finished
+            ? providerResult({
+                provider,
+                facts,
+                onOpen: open,
+                onAnother: () => void navigate({ to: '/admin/connections/new' }),
+              })
+            : undefined
+        }
+        barMenu={barMenu}
+        onCancel={() => setLeaving(true)}
       >
         <TwoSided
           guideLabel={providerGroup(provider)}
@@ -309,7 +277,7 @@ export function ProviderWizard({
             />
           }
         />
-      </Wizard>
+      </WizardFrame>
       <ConfirmDialog
         open={leaving}
         onOpenChange={setLeaving}

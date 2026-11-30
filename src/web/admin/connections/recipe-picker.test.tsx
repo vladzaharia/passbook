@@ -111,8 +111,6 @@ describe('webhook sender picker', () => {
     expect(screen.queryByRole('radiogroup', { name: 'Sender' })).toBeNull();
     // The sender makes the secret after the webhook exists there: nothing to paste yet.
     expect(screen.queryByLabelText(/Signing secret/)).toBeNull();
-    // The rail names the sender's side from its guide.
-    expect(await screen.findByRole('group', { name: 'In Stripe' })).toBeInTheDocument();
     await next(user);
     await next(user);
     // Issuing: holder email and the void rule come from the sender.

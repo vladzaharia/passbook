@@ -1,4 +1,4 @@
-import { WizardReview, type WizardReviewSection } from '../../../ui/wizard/wizard-review.tsx';
+import type { WizardReviewSection } from '../../../ui/wizard/wizard-review.tsx';
 import { UrlField } from './endpoint-fields.tsx';
 import { EventFields, type TemplateChoices } from './event-fields.tsx';
 import type { FormErrors, FormState } from './form-state.ts';
@@ -57,15 +57,9 @@ export function OutboundStepEvents({
   return <EventFields value={form} onChange={onChange} errors={errors} templates={templates} />;
 }
 
-/** Everything the endpoint will have, by step, each with a way back. */
-export function OutboundReview({
-  form,
-  onEdit,
-}: {
-  form: FormState;
-  onEdit: (step: 'where' | 'events') => void;
-}) {
-  const sections: WizardReviewSection<'where' | 'events'>[] = [
+/** Everything the endpoint will have, by step. */
+export function outboundSections(form: FormState): WizardReviewSection<'where' | 'events'>[] {
+  return [
     {
       id: 'where',
       title: 'Endpoint',
@@ -92,5 +86,4 @@ export function OutboundReview({
       ],
     },
   ];
-  return <WizardReview level={3} sections={sections} onEdit={onEdit} />;
 }

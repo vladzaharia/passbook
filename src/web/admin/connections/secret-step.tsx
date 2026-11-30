@@ -25,6 +25,7 @@ export function SecretStep({
   pasted,
   onPaste,
   pasteError,
+  onSave,
   rotate,
   saved,
   onSaved,
@@ -39,6 +40,7 @@ export function SecretStep({
   pasted: string;
   onPaste: (value: string) => void;
   pasteError: string | undefined;
+  onSave: () => void;
   rotate: RotateSecretState;
   /** The held secret was copied: the bar's Next waits on it. */
   saved: boolean;
@@ -80,17 +82,27 @@ export function SecretStep({
           onChange={onPaste}
           error={pasted ? pasteError : undefined}
         />
+        <Button
+          className="self-start"
+          disabled={!pasted.trim() || Boolean(pasteError)}
+          onClick={onSave}
+        >
+          Save secret
+        </Button>
       </div>
     );
   }
   return (
-    <HeldSecret
-      held={held}
-      saved={saved}
-      onSaved={onSaved}
-      rotate={rotate}
-      onRotated={onRotated}
-      choices={INBOUND_CHOICES}
-    />
+    // The rotation form submits on its own: it must not reach the wizard's form and press Next.
+    <div onSubmit={(e) => e.stopPropagation()}>
+      <HeldSecret
+        held={held}
+        saved={saved}
+        onSaved={onSaved}
+        rotate={rotate}
+        onRotated={onRotated}
+        choices={INBOUND_CHOICES}
+      />
+    </div>
   );
 }

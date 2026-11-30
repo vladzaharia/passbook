@@ -1,16 +1,18 @@
 import type { z } from 'zod';
 import type { SetupGuideSchema } from '@/shared/contracts/connection-setup.ts';
 import { pluralize } from '../../../lib/format.ts';
+import { Button } from '../../../ui/button.tsx';
 import {
   CopyRow,
   HeldSecret,
   type RotateSecretState,
   type SendResult,
-  SetupFinish,
   SetupSteps,
   TwoSided,
 } from '../../../ui/webhook-setup/index.ts';
 import { VerifyGuide } from '../../../ui/webhook-setup/verify-guide.tsx';
+import type { ResultSpec } from '../../../ui/wizard/wizard-result.tsx';
+import { DoneFacts } from '../wizard-page.tsx';
 
 type Guide = z.infer<typeof SetupGuideSchema>;
 
@@ -105,7 +107,7 @@ export function OutboundVerifyStep({
 }
 
 /** Done: the test passed, so say what was proven. */
-export function OutboundFinish({
+export function outboundResult({
   host,
   result,
   events,
@@ -117,18 +119,21 @@ export function OutboundFinish({
   events: number;
   onOpen: () => void;
   onAnother: () => void;
-}) {
-  return (
-    <SetupFinish
-      title={`${host} is set up`}
-      facts={[
-        `Delivered · ${result.status ?? 200} in ${result.durationMs} ms`,
-        `Sends ${pluralize(events, 'event')}`,
-      ]}
-      openLabel="Open endpoint"
-      onOpen={onOpen}
-      onAnother={onAnother}
-      anotherLabel="Add another"
-    />
-  );
+}): ResultSpec {
+  return {
+    title: `${host} is set up`,
+    onDone: onOpen,
+    body: (
+      <DoneFacts
+        facts={[
+          `Delivered · ${result.status ?? 200} in ${result.durationMs} ms`,
+          `Sends ${pluralize(events, 'event')}`,
+        ]}
+      >
+        <Button variant="outline" onClick={onAnother}>
+          Add another
+        </Button>
+      </DoneFacts>
+    ),
+  };
 }
