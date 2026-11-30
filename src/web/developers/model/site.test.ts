@@ -109,7 +109,9 @@ describe('portal model', () => {
     const json = JSON.stringify(
       site.pages.flatMap((p) =>
         p.ops
-          .filter((o) => !o.scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s)))
+          .filter(
+            (o) => !o.scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s)),
+          )
           .map((o) => [o.requestExample, o.returns?.example]),
       ),
     );

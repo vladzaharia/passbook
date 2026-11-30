@@ -1,6 +1,7 @@
 -- MI-1: Apple runs per brand. brand_id NULL means the organization itself (the default brand).
 ALTER TABLE signing_identities ADD COLUMN brand_id TEXT REFERENCES brands (id);
 ALTER TABLE signing_identities ADD COLUMN retired_at INTEGER;
+ALTER TABLE signing_identities ADD COLUMN dormant_at INTEGER; -- set once, when the planner first finds a retired identity dormant
 ALTER TABLE identity_handles ADD COLUMN brand_id TEXT; -- no foreign key, like org_id: the reservation outlives its owner
 
 -- Dedupe before the unique index: an org that holds more than one managed row keeps the one managedIdentityOf

@@ -23,7 +23,8 @@ const SET_BRAND = /^\/api\/v1\/templates\/[^/]+\/brand\/?$/;
 /** The router's one guard: who may call which template route. */
 export const templatesGuard = declareKeyAccess(
   async (c, next) =>
-    (c.req.method === 'POST' && (SCAN_SETUP.test(c.req.path) || OWN_AUTH_WRITES.test(c.req.path))) ||
+    (c.req.method === 'POST' &&
+      (SCAN_SETUP.test(c.req.path) || OWN_AUTH_WRITES.test(c.req.path))) ||
     (c.req.method === 'PUT' && SET_BRAND.test(c.req.path))
       ? next()
       : c.req.method === 'POST' &&

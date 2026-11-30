@@ -194,6 +194,23 @@ export function dueRotations(db: D1Database, now: number, limit: number): Promis
   );
 }
 
+/** Stamps `dormant_at` on retired identities that are dormant now and were not before; the UPDATE is the once-only guard. */
+export function markDormantRows(
+  db: D1Database,
+  now: number,
+): Promise<{ id: string; org_id: string | null; brand_id: string | null }[]> {
+  const cutoff = now - DORMANT_AFTER_MS;
+  return all(
+    db,
+    `UPDATE signing_identities SET dormant_at = ?
+     WHERE retired_at IS NOT NULL AND retired_at <= ? AND dormant_at IS NULL
+       AND NOT EXISTS (SELECT 1 FROM passes p WHERE p.identity_id = signing_identities.id AND p.status = 'active' AND p.deleted_at IS NULL)
+       AND NOT EXISTS (SELECT 1 FROM devices d WHERE d.identity_id = signing_identities.id AND d.updated_at > ?)
+     RETURNING id, org_id, brand_id`,
+    [now, cutoff, cutoff],
+  );
+}
+
 export interface AutoIdentity {
   id: string;
   org_id: string | null;
