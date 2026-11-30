@@ -3,10 +3,10 @@ import { BRAND_MOVE_COPY, fill } from '@/shared/copy/brand-move.ts';
 import { formatCount } from '../../../lib/format.ts';
 import { Button, FormField, Select, toast } from '../../../ui/index.ts';
 import { useBrands } from '../../brands/api.ts';
-import { useCanMovePasses, useMoveCount } from '../../brands/move-api.ts';
+import { useCanMovePasses } from '../../brands/move-api.ts';
 import { brandKey, MovePassesDialog } from '../../brands/move-passes-dialog.tsx';
 import { useTemplate } from '../api.ts';
-import { useBrandPreview, useLiveBrands, useSetTemplateBrand } from './brand-api.ts';
+import { useBrandPreview, useSetTemplateBrand } from './brand-api.ts';
 import { BrandChangeDialog } from './brand-change-dialog.tsx';
 
 const COPY = BRAND_MOVE_COPY;
@@ -29,31 +29,17 @@ export function TemplateBrandSelect({
   const list = useMemo(() => brands.data?.pages.flatMap((p) => p.items) ?? [], [brands.data]);
   const set = useSetTemplateBrand(templateId);
   const canMove = useCanMovePasses();
-  const brandsNow = useLiveBrands(templateId, orgId);
   const current = template.data?.brandId ?? null;
   const [next, setNext] = useState<string | null>();
   const [moving, setMoving] = useState<{ from?: string; to: string } | null>(null);
   const nextId = next === undefined || next === 'org' ? null : next;
   const confirm = useBrandPreview(templateId, nextId, next !== undefined);
-  // Passes left on the brand an earlier release carried: the move's own count, a platform read.
-  const left = brandsNow?.left;
-  const leftBrand = left === undefined ? undefined : list.find((b) => b.id === left);
-  const stayMove =
-    canMove && leftBrand?.apple && brandsNow
-      ? {
-          orgId,
-          fromIdentityId: leftBrand.apple.identityId,
-          ...(leftBrand.id ? { brandId: leftBrand.id } : {}),
-          templateId,
-          toBrandId: brandsNow.live ?? 'org',
-        }
-      : null;
-  const stay = useMoveCount(stayMove);
+  // The brand the Live passes carry and how many there are, from the server.
+  const live = useBrandPreview(templateId, current).data;
   const name = (id: string | null) => list.find((b) => b.id === id)?.name ?? '';
   if (!template.data || list.length < 2) return null;
-  const stays = stay.data?.passes ?? 0;
-  const fromName = leftBrand?.name ?? '';
-  const live = brandsNow?.live ?? null;
+  const stayId = live?.stayBrandId ?? null;
+  const stays = live && stayId !== current ? live.livePasses : 0;
   const options = list.map((b) => ({
     value: brandKey(b),
     label:
@@ -65,13 +51,21 @@ export function TemplateBrandSelect({
   const count = confirm.data?.livePassesStay ?? 0;
   const lines = [
     count > 0
-      ? fill(COPY.change.body, { to: name(nextId), n: formatCount(count), from: name(live) })
+      ? fill(COPY.change.body, {
+          to: name(nextId),
+          n: formatCount(count),
+          from: name(confirm.data?.stayBrandId ?? null),
+        })
       : fill(COPY.change.bodyNone, { to: name(nextId) }),
   ];
   const apply = async (move: boolean) => {
     await set.mutateAsync(nextId);
     toast.success(COPY.change.done);
-    if (move) setMoving({ from: brandKey({ id: live }), to: brandKey({ id: nextId }) });
+    if (move)
+      setMoving({
+        from: brandKey({ id: confirm.data?.stayBrandId ?? null }),
+        to: brandKey({ id: nextId }),
+      });
   };
   return (
     <div className="mb-4 flex flex-col gap-3">
@@ -91,7 +85,7 @@ export function TemplateBrandSelect({
           <span>
             {fill(stays === 1 ? COPY.stay.lineOne : COPY.stay.line, {
               n: formatCount(stays),
-              from: fromName,
+              from: name(stayId),
             })}
           </span>
           {canMove && canEdit ? (
@@ -99,10 +93,7 @@ export function TemplateBrandSelect({
               variant="link"
               size="sm"
               onClick={() =>
-                setMoving({
-                  ...(left === undefined ? {} : { from: brandKey({ id: left }) }),
-                  to: brandKey({ id: live }),
-                })
+                setMoving({ from: brandKey({ id: stayId }), to: brandKey({ id: current }) })
               }
             >
               {COPY.stay.move}

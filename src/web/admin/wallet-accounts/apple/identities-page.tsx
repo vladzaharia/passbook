@@ -17,7 +17,6 @@ import {
   StatusPill,
 } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
-import { useBrands } from '../../brands/api.ts';
 import { useOrgList, useOrgNames } from '../../orgs/queries.ts';
 import { ATTENTION_COPY, expiryPhrase, identityAttention } from './attention.ts';
 import { IdentityStatusPill, KIND_LABEL, renewalText, STATUS_OPTIONS } from './identity-status.tsx';
@@ -27,13 +26,11 @@ import { PlatformSection } from './platform-section.tsx';
 import { UploadIdentityDialog } from './upload-dialog.tsx';
 
 /** The brand an identity signs for; the org's own ID reads Default. */
-function BrandCell({ orgId, brandId }: { orgId: string | null; brandId: string | null }) {
-  const brands = useBrands(orgId ?? '', Boolean(orgId && brandId));
-  if (!orgId) return '—';
-  if (!brandId) return 'Default';
-  const found = brands.data?.pages.flatMap((p) => p.items).find((b) => b.id === brandId);
-  return found?.name ?? '—';
-}
+const brandLabel = (r: {
+  orgId: string | null;
+  brandId: string | null;
+  brandName: string | null;
+}) => (r.orgId ? (r.brandId ? (r.brandName ?? '—') : 'Default') : '—');
 
 type Row = z.infer<typeof WalletIdentitySchema>;
 const Icon = ENTITY.identity.icon;
@@ -104,7 +101,7 @@ export function IdentitiesPanel() {
         header: 'Brand',
         id: 'brand',
         meta: { nowrap: true, hideBelow: 'lg' },
-        cell: ({ row }) => <BrandCell orgId={row.original.orgId} brandId={row.original.brandId} />,
+        cell: ({ row }) => brandLabel(row.original),
       },
       {
         header: 'Kind',

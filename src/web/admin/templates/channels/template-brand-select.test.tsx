@@ -17,36 +17,12 @@ const brands = listFixture(
   ],
   { limit: 3 },
 );
-const release = (id: string, brandId: string | null) => ({
-  id,
-  templateId: 't1',
-  orgId: 'o1',
-  mode: 'live',
-  provider: 'apple',
-  version: '1',
-  generation: 1,
-  candidateHash: 'h',
-  source: 'approved',
-  action: 'release',
-  previousReleaseId: null,
-  createdBy: null,
-  createdAt: 1,
-  candidateId: null,
-  approvalId: null,
-  brandId,
-});
-
-const show = (over: { draft?: string | null; live?: string | null; older?: string | null }) =>
+const show = (over: { draft?: string | null; stay?: string | null }) =>
   renderTags(<TemplateBrandSelect templateId="t1" orgId="o1" canEdit />, {
     '/api/v1/templates/t1': () => json(templateDetail({ id: 't1', brandId: over.draft ?? null })),
     '/api/v1/orgs/o1/brands': () => json(brands),
-    '/api/v1/templates/t1/brand/preview': () => json({ livePassesStay: 120 }),
-    '/api/v1/templates/t1/releases': () =>
-      json({
-        active: release('r2', over.live ?? null),
-        items: [release('r2', over.live ?? null), release('r1', over.older ?? null)],
-        nextCursor: null,
-      }),
+    '/api/v1/templates/t1/brand/preview': () =>
+      json({ livePassesStay: 120, livePasses: 120, stayBrandId: over.stay ?? null }),
     '/api/v1/platform/apple/identity-moves/preview': () =>
       json({ toIdentityId: 'i1', passes: 120, registered: 0, holders: 0, kept: {} }),
   });
@@ -73,7 +49,7 @@ describe('Template brand select', () => {
 
   it('shows the stay line after a Live release and opens Move', async () => {
     const user = userEvent.setup();
-    show({ draft: 'b1', live: 'b1', older: null });
+    show({ draft: 'b1', stay: null });
     expect(await screen.findByText('120 passes stay on Northside Climbing')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Move' }));
     const dialog = await screen.findByRole('dialog', { name: 'Move passes' });
@@ -81,5 +57,16 @@ describe('Template brand select', () => {
       expect(within(dialog).getByRole('button', { name: 'Move 120 passes' })).toBeEnabled(),
     );
     expect(within(dialog).getByText('Holders get the new pass by email.')).toBeVisible();
+  });
+
+  it('hides the stay line when the Live passes carry the draft brand', async () => {
+    show({ draft: 'b1', stay: 'b1' });
+    await screen.findByRole('combobox');
+    await waitFor(() => expect(screen.queryByText(/passes stay on/)).toBeNull());
+  });
+
+  it('names the brand the server says the Live passes carry', async () => {
+    show({ draft: null, stay: 'b1' });
+    expect(await screen.findByText('120 passes stay on Northside Kids')).toBeVisible();
   });
 });

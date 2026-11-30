@@ -50,7 +50,7 @@ export function MovePassesDialog({
       ? {
           orgId,
           fromIdentityId: source.apple.identityId,
-          ...(source.id ? { brandId: source.id } : {}),
+          brandId: source.id,
           ...(template ? { templateId: template.id } : {}),
           toBrandId: brandKey(target),
         }

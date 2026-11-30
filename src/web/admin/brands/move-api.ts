@@ -10,8 +10,8 @@ const MOVES = '/api/v1/platform/apple/identity-moves';
 export interface PassMove {
   orgId: string;
   fromIdentityId: string;
-  /** The source brand; absent for the organization's own passes. */
-  brandId?: string;
+  /** The source brand: an id, null for the organization's own passes, absent for any. */
+  brandId?: string | null;
   templateId?: string;
   /** A brand id, or `org`. */
   toBrandId: string;
@@ -32,7 +32,7 @@ export function useMoveCount(move: PassMove | null) {
         query: {
           orgId: move?.orgId ?? '',
           fromIdentityId: move?.fromIdentityId ?? '',
-          ...(move?.brandId ? { brandId: move.brandId } : {}),
+          ...(move?.brandId === undefined ? {} : { brandId: move.brandId ?? 'org' }),
           ...(move?.templateId ? { templateId: move.templateId } : {}),
           ...(move ? { toBrandId: move.toBrandId } : {}),
         },
