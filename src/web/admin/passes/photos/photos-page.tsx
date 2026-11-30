@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { pluralize } from '@/web/lib/format.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
@@ -11,11 +12,11 @@ import {
   CardBody,
   CardHeader,
   CheckboxField,
-  EmptyState,
   FileDrop,
   ListRow,
   ListRows,
   PageHeader,
+  StateView,
   toast,
 } from '../../../ui/index.ts';
 import { LocalOperation } from '../../../ui/operation/index.ts';
@@ -116,7 +117,7 @@ export function PhotosPage() {
     <>
       <PageHeader title="Photos" breadcrumbs={CRUMBS} />
       {!canOperate ? (
-        <EmptyState art="lock" title="You cannot change passes in this organization." />
+        <StateView state="no-access" art="lock" title={STATE_COPY.forbidden} />
       ) : (
         <div className="flex flex-col gap-6">
           <Card>
