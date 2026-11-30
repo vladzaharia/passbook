@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { run } from '../../platform/db.ts';
+import { editSessionAuthority } from '../../../../test/helpers/triggers.ts';
 import { workbenchKit } from './workbench-test-fixtures.ts';
 
 let t: Awaited<ReturnType<typeof workbenchKit>>;
@@ -14,20 +14,24 @@ describe('Sandbox person admission', () => {
     const d = await t.developer();
     const { token } = await t.wbMint(d.browser, d.made.orgId);
     // Authority is immutable in normal operation; a row edited out of band must still not be served.
-    await run(t.kit.env.DB, 'DROP TRIGGER sessions_authority_immutable');
-    await run(t.kit.env.DB, 'UPDATE sessions SET roles = ?1 WHERE user_id = ?2', [
+    await editSessionAuthority(t.kit.env.DB, 'UPDATE sessions SET roles = ?1 WHERE user_id = ?2', [
       JSON.stringify(roles),
       d.user.id,
     ]);
-    t.kit.env.OIDC_CONSOLE_GROUP_REQUIRED = 'true';
-    try {
-      return await t.call('GET', `/api-keys?orgId=${d.made.orgId}`, t.asClient(token));
-    } finally {
-      t.kit.env.OIDC_CONSOLE_GROUP_REQUIRED = 'false';
-    }
+    return t.call('GET', `/api-keys?orgId=${d.made.orgId}`, t.asClient(token));
   }
 
   it('refuses a person who no longer holds the developer capability', async () => {
-    expect((await keys(['user'])).status).toBeGreaterThanOrEqual(401);
+    const res = await keys(['user']);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('admits a platform admin without the developer group: the capability is implied', async () => {
+    expect((await keys(['admin'])).status).toBe(200);
+  });
+
+  it('admits a person who holds the developer group', async () => {
+    expect((await keys(['developer'])).status).toBe(200);
   });
 });

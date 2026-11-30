@@ -3,9 +3,13 @@ import { expectSecretAbsent } from '../../../../test/helpers/secret-absent.ts';
 import { BODY_MAX_BYTES, redactBody, redactQuery } from './request-log-redact.ts';
 
 const S = 'SENTINEL';
-const redacted = (body: unknown, type = 'application/json') => {
+const redacted = (
+  body: unknown,
+  type = 'application/json',
+  side: 'request' | 'response' = 'response',
+) => {
   const text = JSON.stringify(body);
-  return redactBody(text, type, text.length).text;
+  return redactBody(text, type, text.length, side).text;
 };
 
 describe('redactBody keeps only what is known to be safe', () => {
@@ -251,6 +255,21 @@ describe('redactBody blanks caller-shaped maps, nested and in arrays', () => {
       expect(out[key]).toBe('[redacted]');
     expect(out.items[0]).toEqual({ id: 'x', Scope: '[redacted]', nested: '[redacted]' });
     expect(out.key.Manifest).toBe('[redacted]');
+    expect(JSON.stringify(out)).not.toContain(S);
+  });
+});
+
+describe('the problem shape is ours only', () => {
+  it('blanks a caller request body that looks like a problem answer', () => {
+    const out = JSON.parse(
+      redacted(
+        { status: 400, title: 'x', detail: `${S}-d`, code: `${S}-c` },
+        'application/json',
+        'request',
+      ),
+    );
+    expect(out.detail).toBe('[redacted]');
+    expect(out.title).toBe('[redacted]');
     expect(JSON.stringify(out)).not.toContain(S);
   });
 });

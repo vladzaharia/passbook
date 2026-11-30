@@ -61,8 +61,6 @@ export async function listAuditRows(
   };
   if (filter.orgId) add('org_id = ?', filter.orgId);
   if (filter.tenant) {
-    // Only the tenant's own rows: a NULL-org row that merely targets this org is the platform's.
-    add('org_id = ?', filter.tenant.authority.orgId);
     // The authority captured for this request, repeated at the row read (session row, org epoch, role, sandbox Test-only).
     where.push(tenantPassAuthoritySql(filter.tenant.authority, 'audit_log'));
     params.push(...tenantPassAuthorityParams(filter.tenant.authority, filter.tenant.now));
