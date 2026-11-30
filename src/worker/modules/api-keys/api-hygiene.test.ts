@@ -58,7 +58,7 @@ describe('GET /api-keys/me', () => {
 
 describe('rate-limit headers', () => {
   it('sends the budget on success and Retry-After on 429', async () => {
-    const own = await makeApiKey(kit.fx, { orgId: kit.org.id, mode: 'test' });
+    const own = await makeApiKey(kit.fx, { orgId: kit.org.id, mode: 'test', rateTier: 't600' });
     const ok = await call('/api/v1/api-keys/me', own.headers);
     expect(ok.status).toBe(200);
     expect(ok.headers.get('ratelimit-policy')).toBe('600;w=60');

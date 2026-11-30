@@ -90,6 +90,24 @@ export function shimHash(hash: string, search: string): string | null {
   return `?${q}`;
 }
 
+/** What a logged path value may look like to become an id: no shell or path characters, no `.` or `..`. */
+const ID_SHAPE = /^(?!\.{1,2}$)[A-Za-z0-9_:.-]{1,128}$/;
+
+/** The decoded values, or null when one is malformed or not an id shape (a hostile or garbled log row). */
+function idsOf(names: string[], m: RegExpExecArray): Record<string, string> | null {
+  const ids: Record<string, string> = {};
+  for (const [i, n] of names.entries()) {
+    try {
+      const v = decodeURIComponent(m[i + 1] ?? '');
+      if (!ID_SHAPE.test(v)) return null;
+      ids[n] = v;
+    } catch {
+      return null;
+    }
+  }
+  return ids;
+}
+
 /** The operation whose path template matches a logged call, with the ids it carried. */
 export function matchOp(
   ops: readonly { id: string; method: string; path: string }[],
@@ -107,11 +125,9 @@ export function matchOp(
       })}$`,
     );
     const m = rx.exec(bare);
-    if (m)
-      return {
-        id: op.id,
-        ids: Object.fromEntries(names.map((n, i) => [n, decodeURIComponent(m[i + 1] ?? '')])),
-      };
+    if (!m) continue;
+    const ids = idsOf(names, m);
+    if (ids) return { id: op.id, ids };
   }
   return null;
 }

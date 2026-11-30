@@ -175,6 +175,16 @@ export async function setUserStatus(
   if (status === 'disabled' && id === who.userId) {
     throw new ConflictError('You cannot disable your own account.', 'SELF_DISABLE');
   }
+  if (status === 'disabled') {
+    if (await repo.hasBreakglassIdentity(ctx.env.DB, id))
+      throw new ConflictError('The break-glass account cannot be disabled.', 'BREAK_GLASS_USER');
+    // Admin access comes only from Polaris ID groups; a PassBook status must not override it, for any caller.
+    if (await isLiveAdmin(ctx, id, user.last_roles))
+      throw new ConflictError(
+        'Platform admins are managed in Polaris ID. Remove them from the admin group there.',
+        'IDP_PLATFORM_ADMIN',
+      );
+  }
   // Disabling suspends a personal org, which is a person's call (P3): refuse before anything changes.
   if (status === 'disabled' && who.userId === null && (await personalOrgIdOf(ctx.env.DB, id)))
     throw new PersonRequiredError();

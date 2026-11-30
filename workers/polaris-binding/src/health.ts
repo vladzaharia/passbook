@@ -282,8 +282,16 @@ export function createGate(env: BindingEnv, deps: Deps, call: Call, r: Routes) {
     const h = await currentHealth();
     const frozen = await isFrozen(db);
     const { keySubject: _k, ...core } = h;
+    // The newest snapshot ended in a failure: a removal made in Polaris ID may not have reached PassBook.
+    const snap = await db
+      .prepare(
+        "SELECT status FROM idp_calls WHERE phase = 'end' AND method = 'snapshot' ORDER BY id DESC LIMIT 1",
+      )
+      .first<{ status: string | null }>();
+    const failedSnapshot = snap?.status != null && !/^\d+$/.test(snap.status);
     return {
       ...core,
+      warnings: failedSnapshot ? [...core.warnings, 'snapshot_failed'] : core.warnings,
       ok: h.unsafe.length === 0 && !frozen,
       layout: env.POCKET_ID_API,
       transport: deps.transport ?? 'https',

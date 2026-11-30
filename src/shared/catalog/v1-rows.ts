@@ -34,7 +34,8 @@ export const rowsOf =
   });
 
 export const AG: Cell = { kind: 'agreed' };
-export const ad = (addonId: string): Cell => ({ kind: 'addon', addonId });
+export const ad = (addonId: string, base?: Cell): Cell =>
+  base ? { kind: 'addon', addonId, base } : { kind: 'addon', addonId };
 export const tier = (level: number, text: string): Cell => ({ kind: 'tier', level, text });
 export const days = (n: number): Cell => ({ kind: 'period', days: n });
 const inc = (meter: MeterId): Cell => ({ kind: 'meter', meter, show: 'included' });

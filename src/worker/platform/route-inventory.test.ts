@@ -371,9 +371,6 @@ function platformKeyRoutes(): {
 const PLATFORM_KEY_ROUTES: string[] = [
   'DELETE /api/v1/identities/:id/push-key',
   'DELETE /api/v1/platform/idp/groups/:key',
-  'DELETE /api/v1/platform/idp/groups/:key/members/:id',
-  'DELETE /api/v1/platform/idp/groups/:key/rules/:id',
-  'DELETE /api/v1/platform/invitations/:id',
   'DELETE /api/v1/users/:id/sessions/:sessionId',
   'GET /api/v1/audit/platform',
   'GET /api/v1/audit/platform/export',
@@ -429,15 +426,11 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/identities/:id/rotate',
   'POST /api/v1/orgs',
   'POST /api/v1/platform/idp/groups',
-  'POST /api/v1/platform/idp/groups/:key/members',
-  'POST /api/v1/platform/idp/groups/:key/rules',
   'POST /api/v1/platform/idp/groups/ensure',
   'POST /api/v1/platform/idp/reconcile',
   // AS-4: setup only tightens PassBook's own app and connection; the freeze still stops it.
   'POST /api/v1/platform/idp/scim-token/rotate',
   'POST /api/v1/platform/idp/setup',
-  'POST /api/v1/platform/invitations',
-  'POST /api/v1/platform/invitations/:id/resend',
   'POST /api/v1/platform/orgs/:orgId/retention/holds',
   'POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed',
   'POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed/complete',
@@ -470,6 +463,14 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
  * Person-only by design (§2.3): no `key`, each with its criterion. A follow-up that adds keys never touches this list.
  */
 const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
+  // Step-up parity: group membership and invitations decide who gets access; a key may not make them.
+  'DELETE /api/v1/platform/idp/groups/:key/members/:id',
+  'DELETE /api/v1/platform/idp/groups/:key/rules/:id',
+  'DELETE /api/v1/platform/invitations/:id',
+  'POST /api/v1/platform/idp/groups/:key/rules',
+  'POST /api/v1/platform/idp/groups/:key/members',
+  'POST /api/v1/platform/invitations',
+  'POST /api/v1/platform/invitations/:id/resend',
   // S6: the CLI kill switch ends other people's CLI tokens: a platform admin with a recent Polaris ID sign-in.
   'POST /api/v1/platform/cli-tokens/revoke',
   // P3: PassBook's own Apple signing identities: adding one or choosing the default decides who signs passes.

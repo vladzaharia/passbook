@@ -8009,6 +8009,7 @@
                   "queued",
                   "deferred",
                   "limited_org",
+                  "limited_month",
                   "limited_recipient",
                   "cancelled",
                   "none"
@@ -11020,9 +11021,12 @@
                       "null"
                     ],
                     "enum": [
-                      "standard",
-                      "high",
-                      "bulk",
+                      "t60",
+                      "t120",
+                      "t600",
+                      "t3000",
+                      "t6000",
+                      "t12000",
                       null
                     ],
                     "default": null
@@ -11265,9 +11269,12 @@
                       "null"
                     ],
                     "enum": [
-                      "standard",
-                      "high",
-                      "bulk",
+                      "t60",
+                      "t120",
+                      "t600",
+                      "t3000",
+                      "t6000",
+                      "t12000",
                       null
                     ],
                     "default": null
@@ -11508,9 +11515,12 @@
                   "null"
                 ],
                 "enum": [
-                  "standard",
-                  "high",
-                  "bulk",
+                  "t60",
+                  "t120",
+                  "t600",
+                  "t3000",
+                  "t6000",
+                  "t12000",
                   null
                 ],
                 "default": null
@@ -11755,9 +11765,12 @@
               "null"
             ],
             "enum": [
-              "standard",
-              "high",
-              "bulk",
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
               null
             ],
             "default": null
@@ -12179,9 +12192,12 @@
               "null"
             ],
             "enum": [
-              "standard",
-              "high",
-              "bulk",
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
               null
             ],
             "default": null
@@ -23807,6 +23823,9 @@
                     "passes.changesPerDay",
                     "passes.live",
                     "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
                     "messages.perDay",
                     "messages.scheduled",
                     "messages.rules",
@@ -23830,6 +23849,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -23941,6 +23961,9 @@
                     "passes.changesPerDay",
                     "passes.live",
                     "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
                     "messages.perDay",
                     "messages.scheduled",
                     "messages.rules",
@@ -23964,6 +23987,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -24039,6 +24063,21 @@
               "quiet",
               "none"
             ]
+          },
+          "rateTier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
+              null
+            ]
           }
         },
         "required": [
@@ -24047,7 +24086,8 @@
           "label",
           "limits",
           "features",
-          "footer"
+          "footer",
+          "rateTier"
         ]
       },
       "WalletHealthListResponse": {
@@ -34556,6 +34596,9 @@
                     "passes.changesPerDay",
                     "passes.live",
                     "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
                     "messages.perDay",
                     "messages.scheduled",
                     "messages.rules",
@@ -34579,6 +34622,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -34852,6 +34896,9 @@
                     "passes.changesPerDay",
                     "passes.live",
                     "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
                     "messages.perDay",
                     "messages.scheduled",
                     "messages.rules",
@@ -34875,6 +34922,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -74290,9 +74338,12 @@
                     "null"
                   ],
                   "enum": [
-                    "standard",
-                    "high",
-                    "bulk",
+                    "t60",
+                    "t120",
+                    "t600",
+                    "t3000",
+                    "t6000",
+                    "t12000",
                     null
                   ],
                   "default": null
@@ -74500,6 +74551,17 @@
               "null"
             ],
             "minimum": 0
+          },
+          "rateTier": {
+            "type": "string",
+            "enum": [
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000"
+            ]
           }
         },
         "required": [
@@ -96582,9 +96644,12 @@
                     "tier": {
                       "type": "string",
                       "enum": [
-                        "standard",
-                        "high",
-                        "bulk"
+                        "t60",
+                        "t120",
+                        "t600",
+                        "t3000",
+                        "t6000",
+                        "t12000"
                       ]
                     },
                     "limitPerMinute": {
@@ -96647,7 +96712,7 @@
                     "templates:read",
                     "webhooks:manage"
                   ],
-                  "tier": "standard",
+                  "tier": "t60",
                   "limitPerMinute": 60,
                   "callsLastHour": 11,
                   "series": [
@@ -97988,6 +98053,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -101429,6 +101496,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -102222,6 +102291,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -103834,7 +103905,8 @@
                       "level": "basic"
                     }
                   ],
-                  "footer": "quiet"
+                  "footer": "quiet",
+                  "rateTier": "t60"
                 }
               }
             }
@@ -110667,6 +110739,12 @@
     },
     "/api/v1/orgs/{orgId}/wallet-enrolments/{provider}/revoke": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Revoke a wallet provider enrollment",
         "tags": [
           "wallet-enrolments"
@@ -110753,12 +110831,11 @@
           "resource": "walletEnrollments",
           "method": "revoke"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "FORBIDDEN",
           "GOOGLE_CALLBACK_INVALID",
@@ -110777,6 +110854,7 @@
           "SAMSUNG_FIELDS_INVALID",
           "SAMSUNG_UNAUTHENTICATED",
           "SAMSUNG_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_MODE_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -112052,19 +112130,10 @@
       "get": {
         "security": [
           {
-            "apiKey": [
-              "platform:status"
-            ]
-          },
-          {
-            "apiKey": [
-              "platform:read"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:status",
         "summary": "Assistant spend against the monthly budget, thresholds hit and the kill switch",
         "tags": [
@@ -112132,11 +112201,8 @@
         "description": "Assistant spend against the monthly budget, the thresholds hit this month and the kill switch.",
         "x-sign-in": "idp",
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "RATE_LIMITED",
           "UNAUTHENTICATED"
         ]
@@ -113975,14 +114041,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "Add an org rule: members of the org join the group",
         "tags": [
@@ -114056,7 +114118,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "GROUP_NOT_FOUND",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -114067,7 +114128,6 @@
           "IDP_RULE_LIMIT",
           "IDP_RULE_ORG_REFUSED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
@@ -114082,14 +114142,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "End an org rule",
         "tags": [
@@ -114152,13 +114208,11 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
@@ -114267,14 +114321,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "Add a manual member, by user or Polaris ID subject",
         "tags": [
@@ -114344,7 +114394,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "GROUP_NOT_FOUND",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -114362,7 +114411,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MEMBER_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
@@ -114378,14 +114426,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "Remove a manual member",
         "tags": [
@@ -114448,13 +114492,11 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MEMBER_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
@@ -114469,14 +114511,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:users"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:users",
         "summary": "Invite a person to Polaris ID groups",
         "tags": [
@@ -114551,7 +114589,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -114566,7 +114603,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "PLATFORM_INVITE_PENDING",
@@ -114675,14 +114711,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "platform:users"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:users",
         "summary": "Revoke a platform invitation",
         "tags": [
@@ -114736,7 +114768,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -114747,7 +114778,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "PLATFORM_INVITE_CONFLICT",
@@ -114762,14 +114792,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:users"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:users",
         "summary": "Send a platform invitation again with a new link",
         "tags": [
@@ -114839,7 +114865,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -114854,7 +114879,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "PLATFORM_INVITE_CONFLICT",
@@ -116573,6 +116597,10 @@
           "method": "upsert"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
@@ -116581,6 +116609,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WALLET_ACCOUNT_CONFLICT",
@@ -127829,6 +127858,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERAGE_CAP_REACHED",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
@@ -151621,6 +151651,10 @@
           "method": "delete"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
@@ -151631,6 +151665,7 @@
           "NOT_FOUND",
           "PUSH_KEY_NONE",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -154026,6 +154061,7 @@
           "API_KEY_CHANGED",
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
+          "BREAK_GLASS_USER",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
@@ -154404,6 +154440,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BREAK_GLASS_USER",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -154825,6 +154862,10 @@
           "method": "delete"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "EMAIL_INVALID",
           "EMAIL_NOT_FOUND",
@@ -154833,6 +154874,7 @@
           "NOT_FOUND",
           "PRIMARY_EMAIL",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -154967,6 +155009,10 @@
           "method": "makePrimary"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "EMAIL_INVALID",
           "EMAIL_NOT_FOUND",
@@ -154974,6 +155020,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -155040,6 +155087,10 @@
           "method": "revokeAll"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
@@ -155057,6 +155108,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -155133,6 +155185,10 @@
           "method": "revoke"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
@@ -155151,6 +155207,7 @@
           "NOT_FOUND",
           "RATE_LIMITED",
           "SESSION_NOT_FOUND",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -155285,7 +155342,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": "0193a1b2-7c00-7000-8000-000000000021",
                     "secret": "pb_test_p7Wm4Hn8_northwind-demo-key-do-not-use-b270a237a93e"
@@ -155313,7 +155370,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": null
                   }
@@ -155446,7 +155503,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": "0193a1b2-7c00-7000-8000-000000000021",
                     "secret": "pb_test_p7Wm4Hn8_northwind-demo-key-do-not-use-b270a237a93e"
@@ -155474,7 +155531,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": null
                   }
@@ -155613,7 +155670,7 @@
                   "ipAllow": [],
                   "templateIds": [],
                   "passStyles": [],
-                  "rateTier": "standard",
+                  "rateTier": "t600",
                   "parentKeyId": null,
                   "rotatedFrom": null,
                   "lastIpPrefix": "203.0.113",
@@ -156030,7 +156087,7 @@
                       "ipAllow": [],
                       "templateIds": [],
                       "passStyles": [],
-                      "rateTier": "standard",
+                      "rateTier": "t600",
                       "parentKeyId": null,
                       "rotatedFrom": null
                     }
@@ -156144,7 +156201,7 @@
                   "ipAllow": [],
                   "templateIds": [],
                   "passStyles": [],
-                  "rateTier": "standard",
+                  "rateTier": "t600",
                   "parentKeyId": null,
                   "rotatedFrom": null,
                   "secret": "pb_test_k3Qx9Zt2_northwind-demo-key-do-not-use-3eae7039cab3"
@@ -156196,6 +156253,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -176341,6 +176400,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "OVERAGE_CAP_REACHED",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
@@ -191062,6 +191122,10 @@
         },
         "description": "Revokes a key version. Tags on it must be written again.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
@@ -191074,8 +191138,10 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PERSON_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -191175,6 +191241,10 @@
         },
         "description": "Moves the tags of a keyset to another keyset.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
@@ -191186,8 +191256,10 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PERSON_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -191382,6 +191454,10 @@
         },
         "description": "Disables a keyset.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
@@ -191393,8 +191469,10 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PERSON_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -193434,6 +193512,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_NOT_FOUND",
+          "OVERAGE_CAP_REACHED",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
           "PASS_INVALID",

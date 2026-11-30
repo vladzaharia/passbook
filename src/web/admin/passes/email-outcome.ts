@@ -8,10 +8,10 @@ import { toast } from '../../ui/index.ts';
 
 export type EmailState = 'sent' | 'retrying' | 'failed' | 'unknown';
 
-/** The cap a 429 hit, when the API says so (`limit` is `org` or `recipient`). */
+/** The cap a 429 hit, when the API says so (`limit` is `org`, `month` or `recipient`). */
 function limitOf(error: { status: number; fields: Record<string, string> }) {
   const limit = error.status === 429 ? error.fields.limit : undefined;
-  return limit === 'org' || limit === 'recipient' ? limit : null;
+  return limit === 'org' || limit === 'month' || limit === 'recipient' ? limit : null;
 }
 
 /** What a failed send request says about the email, and what to do next. */
@@ -51,6 +51,11 @@ export function reportEmailError(error: unknown, prefix = ''): void {
 export function reportIssuanceOutcome(outcome: IssuanceOutcome): void {
   const line = ISSUANCE_OUTCOME_COPY[outcome];
   if (outcome === 'queued') toast.success(line);
-  else if (outcome === 'limited_org' || outcome === 'limited_recipient') toast.warning(line);
+  else if (
+    outcome === 'limited_org' ||
+    outcome === 'limited_month' ||
+    outcome === 'limited_recipient'
+  )
+    toast.warning(line);
   else toast.info(line);
 }
