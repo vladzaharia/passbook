@@ -8,7 +8,7 @@ import {
 } from './projection-contract.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
 
-export interface ProjectionCandidate extends Omit<CandidateRow, 'orgId' | 'provider'> {
+export interface ProjectionCandidate extends Omit<CandidateRow, 'orgId' | 'provider' | 'brandId'> {
   orgId: string;
   /** The keyset the candidate was authored under; the insert guard requires it to be the pinned one. */
   credentialKeysetCommitment: string;

@@ -101,6 +101,7 @@ export async function reviewTemplate(
         c.version === body.version &&
         !released.has(c.id) &&
         c.contentHash === contentHash &&
+        c.brandId === template.brandId &&
         currentPolicy(c) &&
         (await hashCandidate(snapshot(c))) === c.candidateHash
       )

@@ -2877,6 +2877,24 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"templates.brand.set", "PUT", "/api/v1/templates/id1/brand", false,
+		`{"brandId":"x"}`, `{"template":{"id":"x","orgId":"x","orgName":"x","slug":"x","name":"x","description":"x","origin":"baked","status":"active","activeVersion":"x","styles":["generic"],"passCount":0,"createdAt":0,"updatedAt":0,"headVersion":"x","sample":{},"versions":[{"version":"x","createdAt":0,"createdBy":"x","assets":[{"name":"x","slot":"x","scale":1,"size":0,"sha1":"x","crc32":0}],"report":{"ok":false,"issues":[{"severity":"error","code":"x","message":"x"}]},"active":false,"displayOnly":false}]}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b TemplatesBrandSetBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Templates.Brand.Set(ctx, "id1", &b)
+		},
+	},
+	{
+		"templates.brand.preview", "GET", "/api/v1/templates/id1/brand/preview", false,
+		"", `{"livePassesStay":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Templates.Brand.Preview(ctx, "id1", nil)
+		},
+	},
+	{
 		"templates.candidates.list", "GET", "/api/v1/templates/id1/candidates", false,
 		"", `{"items":[{"id":"x","templateId":"x","orgId":"x","mode":"live","provider":"apple","version":"x","contentHash":"x","candidateHash":"x","adapterRevision":0,"adapterCapabilities":["x"],"audiencePolicyRevision":0,"authorId":"x","versionAuthorId":"x","createdAt":0,"approvals":[{"id":"x","candidateId":"x","candidateHash":"x","reviewerId":"x","createdAt":0}]}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3004,7 +3022,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"templates.retrieveRollout", "GET", "/api/v1/templates/id1/rollout", false,
-		"", `{"releaseVersion":"x","releaseId":"x","fromVersion":"x","total":0,"onRelease":0,"remaining":0,"updating":[{"version":"x","count":0}],"failedCount":0,"failed":[{"passId":"x","title":"x","reason":"x"}],"startedAt":0,"runId":"x","running":false,"stalled":false,"changes":[{"group":"colors","rows":[{"label":"x","kind":"added","from":{"type":"text","text":"x"},"to":{"type":"text","text":"x"}}],"more":0}],"tell":{"text":"x","until":0,"key":"x"}}`,
+		"", `{"releaseVersion":"x","releaseId":"x","fromVersion":"x","total":0,"onRelease":0,"remaining":0,"updating":[{"version":"x","count":0}],"failedCount":0,"failed":[{"passId":"x","title":"x","reason":"x"}],"startedAt":0,"runId":"x","running":false,"stalled":false,"changes":[{"group":"brand","rows":[{"label":"x","kind":"added","from":{"type":"text","text":"x"},"to":{"type":"text","text":"x"}}],"more":0}],"tell":{"text":"x","until":0,"key":"x"}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Templates.RetrieveRollout(ctx, "id1", nil)
 		},

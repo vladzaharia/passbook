@@ -50,6 +50,8 @@ export function snapshot(candidate: CandidateRow) {
     audiencePolicyRevision: candidate.audiencePolicyRevision,
     authorId: candidate.authorId,
     versionAuthorId: candidate.versionAuthorId,
+    // Why: candidates sealed before brands have no key, so their hashes stay valid.
+    ...(candidate.brandId === null ? {} : { brandId: candidate.brandId }),
     createdAt: candidate.createdAt,
   };
 }

@@ -10228,7 +10228,7 @@ export type ReleaseResponse = {
     };
   };
   diff: Array<{
-    group: "colors" | "front" | "back" | "images" | "barcode";
+    group: "brand" | "colors" | "front" | "back" | "images" | "barcode";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -13548,6 +13548,7 @@ export type TemplateDetail = {
   icon?: string | null;
   group?: string | null;
   aliases?: Array<string>;
+  brandId?: string | null;
   fromBlueprint?: {
     id: string;
     name: string;
@@ -13705,7 +13706,7 @@ export type TemplateRollout = {
   running: boolean;
   stalled: boolean;
   changes: Array<{
-    group: "colors" | "front" | "back" | "images" | "barcode";
+    group: "brand" | "colors" | "front" | "back" | "images" | "barcode";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -13763,6 +13764,7 @@ export type TemplateSummary = {
   icon?: string | null;
   group?: string | null;
   aliases?: Array<string>;
+  brandId?: string | null;
   fromBlueprint?: {
     id: string;
     name: string;
@@ -13812,6 +13814,18 @@ export type TemplatesApplyOpsResponse = {
   template: (TemplateDetail) & (Record<string, unknown> | null);
 };
 
+export type TemplatesBrandPreviewResponse = {
+  livePassesStay: number;
+};
+
+export type TemplatesBrandSetParams = {
+  brandId: string | null;
+};
+
+export type TemplatesBrandSetResponse = {
+  template: TemplateDetail;
+};
+
 export type TemplatesCandidatesApproveParams = {
   orgId: string;
   mode: "live" | "test";
@@ -13853,6 +13867,7 @@ export type TemplatesCandidatesCreateResponse = {
   audiencePolicyRevision: number;
   authorId: string;
   versionAuthorId: string | null;
+  brandId?: string | null;
   authorName?: string | null;
   versionAuthorName?: string | null;
   createdAt: number;
@@ -13890,6 +13905,7 @@ export type TemplatesCandidatesListResponse = {
     audiencePolicyRevision: number;
     authorId: string;
     versionAuthorId: string | null;
+    brandId?: string | null;
     authorName?: string | null;
     versionAuthorName?: string | null;
     createdAt: number;
@@ -13966,6 +13982,7 @@ export type TemplatesCandidatesPromoteResponse = {
   audiencePolicyRevision: number;
   authorId: string;
   versionAuthorId: string | null;
+  brandId?: string | null;
   authorName?: string | null;
   versionAuthorName?: string | null;
   createdAt: number;
@@ -14385,6 +14402,7 @@ export type TemplatesReleasesCreateResponse = {
   createdAt: number;
   candidateId: string | null;
   approvalId: string | null;
+  brandId?: string | null;
   sourceReleaseId?: string;
   sourceReleaseGeneration?: number;
   sourceReleaseHash?: string;
@@ -14412,6 +14430,7 @@ export type TemplatesReleasesListResponse = {
     createdAt: number;
     candidateId: string | null;
     approvalId: string | null;
+    brandId?: string | null;
     sourceReleaseId?: string;
     sourceReleaseGeneration?: number;
     sourceReleaseHash?: string;
@@ -14437,6 +14456,7 @@ export type TemplatesReleasesListResponse = {
     createdAt: number;
     candidateId: string | null;
     approvalId: string | null;
+    brandId?: string | null;
     sourceReleaseId?: string;
     sourceReleaseGeneration?: number;
     sourceReleaseHash?: string;
@@ -14517,6 +14537,7 @@ export type TemplatesReleasesRollbackResponse = {
   createdAt: number;
   candidateId: string | null;
   approvalId: string | null;
+  brandId?: string | null;
   sourceReleaseId?: string;
   sourceReleaseGeneration?: number;
   sourceReleaseHash?: string;

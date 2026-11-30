@@ -14943,6 +14943,100 @@
   }
  },
  {
+  "id": "templates.putTemplatesByIdBrand",
+  "call": "templates.brand.set",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/templates/{id}/brand",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "brandId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "template": {
+    "id": "x",
+    "orgId": "x",
+    "orgName": "x",
+    "slug": "x",
+    "name": "x",
+    "description": "x",
+    "origin": "baked",
+    "status": "active",
+    "activeVersion": "x",
+    "styles": [
+     "generic"
+    ],
+    "passCount": 0,
+    "createdAt": 0,
+    "updatedAt": 0,
+    "headVersion": "x",
+    "sample": {},
+    "versions": [
+     {
+      "version": "x",
+      "createdAt": 0,
+      "createdBy": "x",
+      "assets": [
+       {
+        "name": "x",
+        "slot": "x",
+        "scale": 1,
+        "size": 0,
+        "sha1": "x",
+        "crc32": 0
+       }
+      ],
+      "report": {
+       "ok": false,
+       "issues": [
+        {
+         "severity": "error",
+         "code": "x",
+         "message": "x"
+        }
+       ]
+      },
+      "active": false,
+      "displayOnly": false
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "templates.getTemplatesByIdBrandPreview",
+  "call": "templates.brand.preview",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/templates/{id}/brand/preview",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "livePassesStay": 0
+  }
+ },
+ {
   "id": "templates.getTemplatesByIdCandidates",
   "call": "templates.candidates.list",
   "published": true,
@@ -15623,7 +15717,7 @@
    "stalled": false,
    "changes": [
     {
-     "group": "colors",
+     "group": "brand",
      "rows": [
       {
        "label": "x",

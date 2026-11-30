@@ -19,6 +19,7 @@ export const CANDIDATE_COLUMNS = [
   'audience_policy_revision',
   'author_id',
   'version_author_id',
+  'brand_id',
   'created_at',
 ];
 export const RELEASE_COLUMNS = [
@@ -40,6 +41,7 @@ export const RELEASE_COLUMNS = [
   'previous_release_id',
   'rollback_of_release_id',
   'created_by',
+  'brand_id',
   'created_at',
 ];
 
@@ -57,6 +59,7 @@ export function candidateValues(c: CandidateRow): SqlValue[] {
     c.audiencePolicyRevision,
     c.authorId,
     c.versionAuthorId,
+    c.brandId,
     c.createdAt,
   ];
 }
@@ -82,6 +85,7 @@ export function releaseValues(input: ActivateReleaseArgs): SqlValue[] {
     input.expectedReleaseId,
     input.targetReleaseId,
     input.createdBy,
+    c.brandId,
     input.createdAt,
   ];
 }

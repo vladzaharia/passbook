@@ -19,6 +19,8 @@ export interface BakedSystemRelease {
   audiencePolicyRevision: number;
   replaceExistingHead: boolean;
   allowLegacyBackfill: boolean;
+  /** Copied from the head, else the template's latest Live release, else the template (trigger 0315). */
+  brandId: string | null;
   createdAt: number;
 }
 
@@ -32,6 +34,7 @@ export interface BakedHead {
   adapterRevision: number;
   adapterCapabilities: string;
   audiencePolicyRevision: number;
+  brandId: string | null;
 }
 
 export async function bakedHeadOf(
@@ -44,7 +47,7 @@ export async function bakedHeadOf(
     db,
     `SELECT id, generation, source, action, version, content_hash AS contentHash,
        adapter_revision AS adapterRevision, adapter_capabilities AS adapterCapabilities,
-       audience_policy_revision AS audiencePolicyRevision
+       audience_policy_revision AS audiencePolicyRevision, brand_id AS brandId
      FROM template_releases
      WHERE template_id = ? AND org_id IS ? AND mode = ? AND provider = 'apple'
      ORDER BY generation DESC LIMIT 1`,
@@ -53,6 +56,25 @@ export async function bakedHeadOf(
   if (!row) return null;
   const { source, action, ...rest } = row;
   return { ...rest, system: source === 'system' && action === 'system' };
+}
+
+/** The brand a system release carries when the scope has no head: the latest Live release's, else the template's. */
+export async function bakedBrandOf(
+  db: D1Database,
+  templateId: string,
+  head: BakedHead | null,
+): Promise<string | null> {
+  if (head) return head.brandId;
+  const row = await first<{ brandId: string | null }>(
+    db,
+    `SELECT CASE WHEN EXISTS (SELECT 1 FROM template_releases
+         WHERE template_id = ?1 AND mode = 'live' AND provider = 'apple')
+       THEN (SELECT brand_id FROM template_releases WHERE template_id = ?1 AND mode = 'live'
+         AND provider = 'apple' ORDER BY created_at DESC, generation DESC, id DESC LIMIT 1)
+       ELSE (SELECT brand_id FROM templates WHERE id = ?1) END AS brandId`,
+    [templateId],
+  );
+  return row?.brandId ?? null;
 }
 
 /**
@@ -93,6 +115,7 @@ const BAKED_COLUMNS = [
   'previous_release_id',
   'rollback_of_release_id',
   'created_by',
+  'brand_id',
   'created_at',
 ];
 
@@ -121,6 +144,7 @@ function bakedValues(
     head?.id ?? null,
     null,
     null,
+    r.brandId,
     r.createdAt,
   ];
 }

@@ -4,7 +4,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { candidateHash as hashCandidate } from './release-content.ts';
 import { approvalMatches, currentPolicy, snapshot } from './releases-candidate.ts';
-import type { VersionRow } from './repo.ts';
+import { getTemplate, type VersionRow } from './repo.ts';
 import { releasedCandidateIds } from './repo-release-state.ts';
 import {
   type ApprovalRow,
@@ -77,12 +77,14 @@ export async function pickCandidate(
     listCandidates(db, scope),
     releasedCandidateIds(db, p.templateId, p.orgId, mode),
   ]);
+  const brandId = (await getTemplate(db, p.templateId))?.brandId ?? null;
   const open: CandidateRow[] = [];
   for (const c of [...rows].sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1)))
     if (
       !released.has(c.id) &&
       c.version === p.version.version &&
       c.contentHash === p.contentHash &&
+      c.brandId === brandId &&
       currentPolicy(c) &&
       (await hashCandidate(snapshot(c))) === c.candidateHash
     )

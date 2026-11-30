@@ -2150,6 +2150,12 @@ __all__ = [
     "TemplatesApplyOpsResponseReport",
     "TemplatesApplyOpsResponseReportIssuesItem",
     "TemplatesApplyOpsResponseReportIssuesItemFix",
+    "TemplatesBrandPreviewResponse",
+    "TemplatesBrandPreviewResult",
+    "TemplatesBrandSetBody",
+    "TemplatesBrandSetParams",
+    "TemplatesBrandSetResponse",
+    "TemplatesBrandSetResult",
     "TemplatesCandidatesApproveBody",
     "TemplatesCandidatesApproveParams",
     "TemplatesCandidatesApproveResponse",
@@ -12431,7 +12437,7 @@ class ReleaseResponse2(_Model):
     state: ReleaseResponse2State
 
 class ReleaseResponse2DiffItem(_Model):
-    group: _Literal["colors", "front", "back", "images", "barcode"] | str
+    group: _Literal["brand", "colors", "front", "back", "images", "barcode"] | str
     rows: _List[ReleaseResponse2DiffItemRowsItem]
     more: int
 
@@ -15035,6 +15041,7 @@ class TemplateDetail(_Model):
     icon: str | None = None
     group: str | None = None
     aliases: _List[str] | None = None
+    brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
     openReview: bool | None = None
     passCount: int
@@ -15174,7 +15181,7 @@ class TemplateRollout(_Model):
     tell: _Dict[str, _Any] | None
 
 class TemplateRolloutChangesItem(_Model):
-    group: _Literal["colors", "front", "back", "images", "barcode"] | str
+    group: _Literal["brand", "colors", "front", "back", "images", "barcode"] | str
     rows: _List[TemplateRolloutChangesItemRowsItem]
     more: int
 
@@ -15243,6 +15250,7 @@ class TemplateSummary(_Model):
     icon: str | None = None
     group: str | None = None
     aliases: _List[str] | None = None
+    brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
     openReview: bool | None = None
     passCount: int
@@ -15290,6 +15298,15 @@ class TemplatesApplyOpsResponseReportIssuesItem(_Model):
 class TemplatesApplyOpsResponseReportIssuesItemFix(_Model):
     action: _Literal["upload_logo", "upload_icon"] | str
 
+class TemplatesBrandPreviewResponse(_Model):
+    livePassesStay: int
+
+class TemplatesBrandSetParams(_Model):
+    brandId: str | None
+
+class TemplatesBrandSetResponse(_Model):
+    template: TemplateDetail
+
 class TemplatesCandidatesApproveParams(_Model):
     orgId: str
     mode: _Literal["live", "test"] | str
@@ -15328,6 +15345,7 @@ class TemplatesCandidatesCreateResponse(_Model):
     audiencePolicyRevision: float
     authorId: str
     versionAuthorId: str | None
+    brandId: str | None = None
     authorName: str | None = None
     versionAuthorName: str | None = None
     createdAt: int
@@ -15364,6 +15382,7 @@ class TemplatesCandidatesListItem(_Model):
     audiencePolicyRevision: float
     authorId: str
     versionAuthorId: str | None
+    brandId: str | None = None
     authorName: str | None = None
     versionAuthorName: str | None = None
     createdAt: int
@@ -15442,6 +15461,7 @@ class TemplatesCandidatesListResponseItemsItem(_Model):
     audiencePolicyRevision: float
     authorId: str
     versionAuthorId: str | None
+    brandId: str | None = None
     authorName: str | None = None
     versionAuthorName: str | None = None
     createdAt: int
@@ -15484,6 +15504,7 @@ class TemplatesCandidatesPromoteResponse(_Model):
     audiencePolicyRevision: float
     authorId: str
     versionAuthorId: str | None
+    brandId: str | None = None
     authorName: str | None = None
     versionAuthorName: str | None = None
     createdAt: int
@@ -15917,6 +15938,7 @@ class TemplatesReleasesCreateResponse(_Model):
     createdAt: int
     candidateId: str | None
     approvalId: str | None
+    brandId: str | None = None
     sourceReleaseId: str | None = None
     sourceReleaseGeneration: int | None = None
     sourceReleaseHash: str | None = None
@@ -15942,6 +15964,7 @@ class TemplatesReleasesListItem(_Model):
     createdAt: int
     candidateId: str | None
     approvalId: str | None
+    brandId: str | None = None
     sourceReleaseId: str | None = None
     sourceReleaseGeneration: int | None = None
     sourceReleaseHash: str | None = None
@@ -15973,6 +15996,7 @@ class TemplatesReleasesListResponseItemsItem(_Model):
     createdAt: int
     candidateId: str | None
     approvalId: str | None
+    brandId: str | None = None
     sourceReleaseId: str | None = None
     sourceReleaseGeneration: int | None = None
     sourceReleaseHash: str | None = None
@@ -16054,6 +16078,7 @@ class TemplatesReleasesRollbackResponse(_Model):
     createdAt: int
     candidateId: str | None
     approvalId: str | None
+    brandId: str | None = None
     sourceReleaseId: str | None = None
     sourceReleaseGeneration: int | None = None
     sourceReleaseHash: str | None = None
@@ -18079,6 +18104,12 @@ TemplateImportsListResult = TemplateImportsListResponse
 TemplateImportsRetrieveResult = TemplateImportsRetrieveResponse
 
 TemplateInputSchema = _Dict[str, _Any]
+
+TemplatesBrandPreviewResult = TemplatesBrandPreviewResponse
+
+TemplatesBrandSetBody = TemplatesBrandSetParams
+
+TemplatesBrandSetResult = TemplatesBrandSetResponse
 
 TemplatesCandidatesApproveBody = TemplatesCandidatesApproveParams
 
