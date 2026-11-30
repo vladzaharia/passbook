@@ -46,8 +46,10 @@ async function commit(
   slot: Slot,
   next: Branding,
   change: unknown,
+  archivedOk = false,
 ): Promise<boolean> {
   return updateBrand(ctx.env.DB, ctx, {
+    archivedOk,
     id: row.id,
     orgId: row.org_id,
     name: row.name,
@@ -124,10 +126,12 @@ export async function deleteBrandImage(
   brandId: string,
   slot: Slot,
 ): Promise<void> {
-  const row = await requireActive(ctx, orgId, brandId);
+  // An archived brand still serves its logo, so a takedown must not need it un-archived.
+  const row = await getBrand(ctx.env.DB, orgId, brandId);
+  if (!row) throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
   if (!stored(row)[slot]) return;
   const { [slot]: _gone, ...rest } = stored(row);
-  if (!(await commit(ctx, actor, row, slot, rest, null))) throw changed();
+  if (!(await commit(ctx, actor, row, slot, rest, null, true))) throw changed();
   await queueSupersededKeys(ctx, orgId, keysOf(row, slot));
 }
 

@@ -2,7 +2,7 @@ import type { IdentityDto } from '../../../shared/contracts/identities.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditActor, recordAudit } from '../audit/service.ts';
+import { auditActor } from '../audit/service.ts';
 import { getBrand } from '../brands/repo.ts';
 import { getOrgRow } from '../orgs/repo.ts';
 import { toDto } from './dto.ts';
@@ -39,9 +39,7 @@ export async function retireIdentity(
       [{ path: 'confirm', message: 'Does not match.' }],
       'IDENTITY_RETIRE_CONFIRM',
     );
-  if (!(await retireIdentityRow(ctx.env.DB, row.id, ctx.clock.now())))
-    throw new ConflictError('This signing identity is already retired.', 'IDENTITY_RETIRED');
-  await recordAudit(ctx, {
+  const retired = await retireIdentityRow(ctx.env.DB, ctx, row.id, ctx.clock.now(), {
     ...auditActor(actor),
     orgId,
     action: 'identity.retired',
@@ -49,5 +47,7 @@ export async function retireIdentity(
     targetId: row.id,
     detail: { brandId: row.brand_id },
   });
+  if (!retired)
+    throw new ConflictError('This signing identity is already retired.', 'IDENTITY_RETIRED');
   return toDto(ctx, (await getIdentityRow(ctx.env.DB, row.id)) as IdentityRow);
 }

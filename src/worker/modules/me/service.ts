@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { Personalization } from '../../../passkit/types.ts';
+import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import type { MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
 import { revealToken } from '../../platform/capability-token.ts';
 import { baseUrl } from '../../platform/env.ts';
@@ -71,6 +72,8 @@ async function toPass(
   row: repo.MyPassRow,
   tags: MyTag[],
   known?: HolderChannels,
+  brandOf: (orgId: string, brandId: string) => Promise<OrgBrand> = (orgId, brandId) =>
+    orgBrandOf(ctx, orgId, brandId),
 ): Promise<MyPassDto> {
   // A stored link that cannot be shown (logged by the reveal) lists without links: rotate it.
   const plainToken = await revealToken(
@@ -84,7 +87,7 @@ async function toPass(
     throw error;
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
-  const brand = row.brand_id ? await orgBrandOf(ctx, row.org_id, row.brand_id) : null;
+  const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
   const passJson = parsePassJson(ctx, row);
   const readOnly = row.read_only === 1;
   const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
@@ -166,8 +169,16 @@ export async function listMyPasses(
   const page = rows.slice(0, query.limit);
   const tags = await tagsByPass(ctx.env.DB, userId, page, ctx.clock.now());
   const known = await holderChannelsMany(ctx, page.map(gateKey));
+  // One brand read per distinct (org, brand) on the page, not four per pass.
+  const brands = new Map<string, Promise<OrgBrand>>();
+  const brandOf = (orgId: string, brandId: string) => {
+    const key = `${orgId}:${brandId}`;
+    const hit = brands.get(key) ?? orgBrandOf(ctx, orgId, brandId);
+    brands.set(key, hit);
+    return hit;
+  };
   const build = (row: repo.MyPassRow) =>
-    toPass(ctx, row, tags.get(row.id) ?? [], known.get(row.id));
+    toPass(ctx, row, tags.get(row.id) ?? [], known.get(row.id), brandOf);
   const built = await Promise.all(page.map(build));
   const snapshot = await repo.portfolioSnapshot(
     ctx.env.DB,

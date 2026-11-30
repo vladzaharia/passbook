@@ -51,6 +51,8 @@ export async function brandingFiles(
   const found = await Promise.all(
     images.flatMap((image) =>
       ([3, 2] as const).map(async (scale): Promise<BrandingFile | null> => {
+        // A brand image without a version has no file: never fall back to the org's own.
+        if (image.brandId && !image.storageVersion) return null;
         const r2Key =
           image.brandId && image.storageVersion
             ? brandKey(orgId, image.brandId, image.slot, scale, image.storageVersion)

@@ -250,6 +250,10 @@ Run it with [Local Mock Wallets](runbooks/local-mock-wallets.md) (`WALLET_MOCKS=
   both open against the fake (`docs/design/wallet-providers/e2e-release.md`). No other build can open them, and
   deploy refuses a Worker that carries that path.
 
+## Brand logos
+
+A brand logo URL names the image by its digest, so a replaced logo gets a new URL and the old one is cached for a year (`immutable`). For a takedown (trademark, wrong image), delete the image (allowed on an archived brand too), then purge the old URL in Cloudflare: Caching, Purge by URL, `/brand/<orgId>/<brandId>/<digest>.png`. Emails already sent lose the logo once it is replaced.
+
 ## Domains
 
 `vars.PUBLIC_BASE_URL` (`https://passbook.mobile`) is the only origin the app serves; pass

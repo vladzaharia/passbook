@@ -1,4 +1,7 @@
-import { all, first, placeholders, run } from '../../platform/db.ts';
+import { all, batch, first, placeholders, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 
 /** The brand's own live Apple ID for new passes, oldest first. */
 export async function brandPassIdentityId(
@@ -16,14 +19,29 @@ export async function brandPassIdentityId(
   return row?.id ?? null;
 }
 
-/** Retires one row for good; false when it was already retired. */
-export async function retireIdentityRow(db: D1Database, id: string, at: number): Promise<boolean> {
-  const { changes } = await run(
-    db,
-    'UPDATE signing_identities SET retired_at = ?, issuing = 0 WHERE id = ? AND retired_at IS NULL',
-    [at, id],
-  );
-  return changes > 0;
+/** Retires one row for good, with its audit entry in the same batch; false when it was already retired. */
+export async function retireIdentityRow(
+  db: D1Database,
+  ctx: ServiceContext,
+  id: string,
+  at: number,
+  audit: AuditEntry,
+): Promise<boolean> {
+  const [update] = await batch(db, [
+    stmt(
+      db,
+      'UPDATE signing_identities SET retired_at = ?, issuing = 0 WHERE id = ? AND retired_at IS NULL',
+      [at, id],
+    ),
+    auditStmtWhere(
+      db,
+      ctx,
+      audit,
+      'EXISTS (SELECT 1 FROM signing_identities WHERE id = ? AND retired_at = ?)',
+      [id, at],
+    ),
+  ]);
+  return (update?.meta.changes ?? 0) > 0;
 }
 
 /** Names of the brands, by id; a brand that is not found has no entry. */

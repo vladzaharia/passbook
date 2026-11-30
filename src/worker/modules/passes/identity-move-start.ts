@@ -3,7 +3,9 @@ import type { OperationDto } from '../../../shared/contracts/operations.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { getBrand } from '../brands/repo.ts';
 import { intermediatePem } from '../identities/env-identity.ts';
+import { getIdentityRow } from '../identities/repo.ts';
 import { sendOperationRun } from '../operations/jobs.ts';
 import { startOperation } from '../operations/start.ts';
 import { depsOf } from './deps.ts';
@@ -79,6 +81,13 @@ async function assertTargetSigns(
 async function checked(ctx: ServiceContext, input: MoveInput, keyless = false) {
   const org = await getOrg(ctx.env.DB, input.orgId);
   if (org?.status !== 'active') throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+  // The brands belong to this org (the target one is active); a foreign id never reaches a pass row.
+  if (input.brandId && !(await getBrand(ctx.env.DB, input.orgId, input.brandId)))
+    throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
+  if (input.toBrandId) {
+    const target = await getBrand(ctx.env.DB, input.orgId, input.toBrandId);
+    if (target?.status !== 'active') throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
+  }
   const { identities } = depsOf(ctx.env);
   // A dry run reads metadata only: the signing key is checked when the move starts and when it issues.
   const peek = keyless && identities.peekById && identities.peekForOrg;
@@ -92,6 +101,9 @@ async function checked(ctx: ServiceContext, input: MoveInput, keyless = false) {
     ? await identities.peekForOrg?.(input.orgId, input.toIdentityId, ctx.clock.now(), scope)
     : await identities.forOrg(input.orgId, input.toIdentityId, ctx.clock.now(), scope);
   if (!from || !to) throw new NotFoundError('Signing identity not found.', 'IDENTITY_NOT_FOUND');
+  // With no brand named, a brand's own identity has no pass it could sign for.
+  if (scope === undefined && (await getIdentityRow(ctx.env.DB, to.id))?.brand_id)
+    throw new ConflictError('This identity belongs to a brand.', 'IDENTITY_BRAND_MISMATCH');
   if (from.id === to.id)
     throw new ConflictError('The passes are already on that identity.', 'IDENTITY_MOVE_SAME');
   await assertTargetSigns(

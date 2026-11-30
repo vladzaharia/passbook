@@ -96,7 +96,7 @@ export async function preparePublishAttempt(
   // Re-rendering a pass at its own version is use, not issuance: it needs no head, so a newer,
   // withdrawn or missing release (archived template) never refuses it.
   if (!reads.org) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  const org = await brandedOrg(ctx.env.DB, reads.org, current.brandId);
+  const org = await brandedOrg(ctx.env.DB, reads.org, current.brandId, ctx.log);
   // Once Wallet has personalized the pass, personalization.json must stay out of every build.
   const buildCtx = reads.personalized ? withoutPersonalizationFiles(ctx) : ctx;
   const previousJson = reads.previousJson;

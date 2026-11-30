@@ -5,7 +5,7 @@ ALTER TABLE signing_identities ADD COLUMN dormant_at INTEGER; -- set once, when 
 ALTER TABLE identity_handles ADD COLUMN brand_id TEXT; -- no foreign key, like org_id: the reservation outlives its owner
 
 -- Dedupe before the unique index: an org that holds more than one managed row keeps the one managedIdentityOf
--- picks (issued first, then oldest, then id). Its open provision runs are cancelled, the other rows retired.
+-- picks (the org's default, then issued, then oldest, then id). Its open provision runs are cancelled, the other rows retired.
 UPDATE identity_runs
 SET state = 'cancelled', error_code = 'MIGRATION_0314', waiting_for = NULL, finished_at = updated_at
 WHERE provider = 'apple' AND kind = 'provision' AND state IN ('queued', 'running', 'waiting')
@@ -19,7 +19,7 @@ WHERE provenance = 'managed' AND org_id IS NOT NULL
   AND id != (
     SELECT k.id FROM signing_identities k
     WHERE k.org_id = signing_identities.org_id AND k.provenance = 'managed'
-    ORDER BY k.cert_pem IS NULL, k.created_at, k.id LIMIT 1
+    ORDER BY k.id = (SELECT o.default_identity_id FROM orgs o WHERE o.id = k.org_id) DESC, k.cert_pem IS NULL, k.created_at, k.id LIMIT 1
   );
 
 CREATE UNIQUE INDEX signing_identities_one_managed
@@ -88,3 +88,7 @@ CREATE TRIGGER identity_runs_developer_no_live BEFORE INSERT ON identity_runs
 WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
 BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live identity run'); END;
 -- rebuild:end
+CREATE TRIGGER identity_runs_brand_org_insert BEFORE INSERT ON identity_runs
+WHEN NEW.brand_id IS NOT NULL
+  AND (NEW.org_id IS NULL OR NEW.org_id IS NOT (SELECT org_id FROM brands WHERE id = NEW.brand_id))
+BEGIN SELECT RAISE(ABORT, 'BRAND_ORG_MISMATCH'); END;

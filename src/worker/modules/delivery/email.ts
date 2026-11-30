@@ -1,5 +1,6 @@
 import { renderEmailSubject } from '../../../passkit/template/email.ts';
 import { EMAIL_BADGE } from '../../../shared/email-art.ts';
+import { PLATFORM_NAME } from '../../../shared/email-from-name.ts';
 import { emailBrandOf } from '../../email/brand.ts';
 import { emailAssetUrl } from '../../email/buddy.ts';
 import { renderPassEmail } from '../../email/pass.ts';
@@ -151,9 +152,14 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     ? emailSupport(ctx.env, {}, brand)
     : emailSupport(ctx.env, orgSettings, branding);
   const fromName = pass.brandId
-    ? null
+    ? (orgFromName(ctx, brand.name, platform['email.senderName']) ?? PLATFORM_NAME)
     : orgFromName(ctx, orgSettings['email.fromName'], platform['email.senderName']);
-  const replyTo = await replyToFor(ctx, pass.orgId, orgSettings['support.email']);
+  // A brand's replies go to its own address only when that is the org's confirmed reply-to; otherwise none.
+  const replyTo = await replyToFor(
+    ctx,
+    pass.orgId,
+    pass.brandId ? brand.supportEmail : orgSettings['support.email'],
+  );
   const orgName = pass.brandId
     ? await holderOrgName(db, pass.orgId, undefined, pass.brandId)
     : passEmailOrgName(org);

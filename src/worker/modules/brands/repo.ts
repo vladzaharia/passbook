@@ -88,13 +88,15 @@ export async function updateBrand(
     revision: number;
     now: number;
     audit: AuditEntry;
+    /** Lets a takedown change an archived brand (an image delete); other edits need an active one. */
+    archivedOk?: boolean;
   },
 ): Promise<boolean> {
   const [update] = await batch(db, [
     stmt(
       db,
       `UPDATE brands SET name = ?, branding = ?, revision = revision + 1, updated_at = ?
-       WHERE id = ? AND org_id = ? AND revision = ? AND status = 'active'`,
+       WHERE id = ? AND org_id = ? AND revision = ?${b.archivedOk ? '' : " AND status = 'active'"}`,
       [b.name, b.branding, b.now, b.id, b.orgId, b.revision],
     ),
     auditStmtWhere(
@@ -108,7 +110,7 @@ export async function updateBrand(
   return written(update) > 0;
 }
 
-/** Archives an active brand nothing uses; the check and the write are one statement. */
+/** Archives an active brand nothing uses (no template, no current Live release, no Live pass); the check and the write are one statement. */
 export async function archiveBrand(
   db: D1Database,
   ctx: ServiceContext,
@@ -119,7 +121,12 @@ export async function archiveBrand(
       db,
       `UPDATE brands SET status = 'archived', archived_at = ?, updated_at = ?, revision = revision + 1
        WHERE id = ? AND org_id = ? AND status = 'active'
-         AND NOT EXISTS (SELECT 1 FROM templates t WHERE t.brand_id = brands.id AND t.status != 'deleted')`,
+         AND NOT EXISTS (SELECT 1 FROM templates t WHERE t.brand_id = brands.id AND t.status != 'deleted')
+         AND NOT EXISTS (SELECT 1 FROM template_releases r WHERE r.brand_id = brands.id AND r.mode = 'live'
+           AND NOT EXISTS (SELECT 1 FROM template_releases n WHERE n.template_id = r.template_id
+             AND n.mode = r.mode AND n.provider = r.provider AND n.generation > r.generation))
+         AND NOT EXISTS (SELECT 1 FROM passes p WHERE p.brand_id = brands.id AND p.mode = 'live'
+           AND p.status = 'active' AND p.deleted_at IS NULL)`,
       [b.now, b.now, b.id, b.orgId],
     ),
     auditStmtWhere(

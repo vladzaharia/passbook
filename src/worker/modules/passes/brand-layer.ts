@@ -16,6 +16,7 @@ export async function brandedOrg(
   db: D1Database,
   org: PassOrg,
   brandId: string | null,
+  log?: { warn: (event: string, fields: Record<string, unknown>) => void },
 ): Promise<PassOrg> {
   if (!brandId) return org;
   const brand = await getBrand(db, org.id, brandId);
@@ -24,6 +25,7 @@ export async function brandedOrg(
   try {
     own = JSON.parse(brand.branding);
   } catch {
+    log?.warn('brand.look_invalid', { orgId: org.id, brandId, code: 'BRAND_LOOK_PARSE' });
     own = {};
   }
   const branding = objectOf(own);

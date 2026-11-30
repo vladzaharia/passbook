@@ -62,14 +62,6 @@ const LIVE_ONLY = new Map([
   ['pass-setup.postOrgsByOrgIdBrandAssets', 'MODE_LIVE_REQUIRED'],
 ]);
 
-/** `identities:write` is a live-key scope: the world's test key is refused it, by design. */
-const LIVE_KEY_SCOPE = new Set([
-  'identities.postIdentitiesByIdRetire',
-  'identity-runs.postOrgsByOrgIdIdentitiesApple',
-  'wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged',
-  'wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire',
-]);
-
 /** Google and Samsung ship dark: the reissue route answers WALLET_PROVIDER_DISABLED until a provider is released. */
 const DARK_PROVIDER = new Set([
   'wallet-providers.postWalletProvidersReissue',
@@ -91,7 +83,6 @@ function failures(id: string, calls: Call[]): string[] {
       (c) =>
         !reached(c) &&
         !(LIVE_ONLY.get(id) === c.code) &&
-        !(LIVE_KEY_SCOPE.has(id) && c.code === 'MISSING_SCOPE') &&
         !(id.startsWith('assistant.') && ASSISTANT_KEY_REFUSALS.has(c.code ?? '')) &&
         !(DARK_PROVIDER.has(id) && c.code === 'WALLET_PROVIDER_DISABLED'),
     )

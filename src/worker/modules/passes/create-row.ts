@@ -94,7 +94,7 @@ export async function createPassRowWithRelease(
   await assertAccessInput(ctx, p.orgId, template, input);
   // The pass pins the brand of its issuing release for good; the resolver refuses another brand's identity.
   const brandId = p.brandId !== undefined ? p.brandId : (release.brandId ?? null);
-  const issuer = await brandedOrg(db, org, brandId);
+  const issuer = await brandedOrg(db, org, brandId, ctx.log);
   // A developer org's pass row names the platform identity (the foreign key needs one) but never loads it:
   // nothing is signed for it, so no certificate or key is read.
   const identity = (await isPreviewOnlyOrg(db, p.orgId))

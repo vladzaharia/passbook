@@ -176,6 +176,39 @@ describe('brand lifecycle', () => {
     expect((await create(orgA, ownerA, 'Replacement')).status).toBe(201);
   });
 
+  it('refuses to archive a brand a moved template still releases under', async () => {
+    await setLimit(env.DB, orgA, 'identity.managed', 2);
+    const brand = (await (await create(orgA, ownerA)).json()) as { id: string };
+    const tpl = `rel-${brand.id}`;
+    await run(
+      env.DB,
+      `INSERT INTO templates (id, org_id, slug, name, origin, created_at, updated_at, brand_id)
+       VALUES (?, ?, 'rel', 'Rel', 'baked', 1, 1, ?)`,
+      [tpl, orgA, brand.id],
+    );
+    await run(
+      env.DB,
+      `INSERT INTO template_versions (template_id, version, manifest, pass_json, created_at)
+       VALUES (?, '1', '{}', '{}', 1)`,
+      [tpl],
+    );
+    await run(env.DB, "UPDATE templates SET active_version = '1' WHERE id = ?", [tpl]);
+    const hex = (n: number) => n.toString(16).padStart(64, '0');
+    await run(
+      env.DB,
+      `INSERT INTO template_releases (id, template_id, org_id, mode, provider, generation, version, candidate_hash,
+         content_hash, adapter_revision, adapter_capabilities, audience_policy_revision, source, action, created_at, brand_id)
+       VALUES (?, ?, ?, 'live', 'apple', 1, '1', ?, ?, 1, '["apple-passkit"]', 1, 'system', 'system', 1, ?)`,
+      [`${tpl}-r`, tpl, orgA, hex(1), hex(2), brand.id],
+    );
+    await run(env.DB, 'UPDATE templates SET brand_id = NULL WHERE id = ?', [tpl]);
+    await expectProblem(
+      await call(`/api/v1/orgs/${orgA}/brands/${brand.id}`, ownerA.headers, { method: 'DELETE' }),
+      409,
+      'BRAND_IN_USE',
+    );
+  });
+
   it('refuses a template of another org or a global template carrying a brand', async () => {
     const brand = (await (await create(orgA, ownerA)).json()) as { id: string };
     const insert = (org: string | null) =>

@@ -55,8 +55,10 @@ function toDto(row: BrandRow): Brand {
   };
 }
 
-function pickImages({ logo, icon }: Brand['branding']) {
-  return { ...(logo && { logo }), ...(icon && { icon }) };
+/** The stored images as written, with their storage versions; the parsed DTO strips them. */
+function pickImages(text: string) {
+  const { logo, icon } = JSON.parse(text) as { logo?: unknown; icon?: unknown };
+  return { ...(logo ? { logo } : {}), ...(icon ? { icon } : {}) };
 }
 
 async function limitOf(ctx: ServiceContext, orgId: string): Promise<number | null> {
@@ -171,7 +173,7 @@ export async function patchBrand(
     name,
     // The look is set here; the images have their own endpoints and survive an edit.
     branding: input.branding
-      ? JSON.stringify({ ...input.branding, ...pickImages(parseBranding(row.branding)) })
+      ? JSON.stringify({ ...input.branding, ...pickImages(row.branding) })
       : row.branding,
     revision: row.revision,
     now: ctx.clock.now(),
@@ -211,6 +213,9 @@ export async function removeBrand(
     },
   });
   if (!ok)
-    throw new ConflictError('Move this brand’s templates to another brand first.', 'BRAND_IN_USE');
+    throw new ConflictError(
+      'Move this brand’s templates and passes to another brand first.',
+      'BRAND_IN_USE',
+    );
   return readBrand(ctx, orgId, id);
 }
