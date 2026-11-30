@@ -3775,6 +3775,61 @@ type IdentitiesRenewResponse struct {
 
 type IdentitiesRenewResult = IdentitiesRenewResponse
 
+type IdentitiesRetireBody = IdentitiesRetireParams
+
+type IdentitiesRetireParams struct {
+	Confirm string `json:"confirm"`
+}
+
+type IdentitiesRetireResponse struct {
+	ID                 string                                `json:"id"`
+	OrgID              *string                               `json:"orgId"`
+	Label              string                                `json:"label"`
+	PassTypeIdentifier string                                `json:"passTypeIdentifier"`
+	TeamIdentifier     string                                `json:"teamIdentifier"`
+	Source             string                                `json:"source"`
+	CertSha256         *string                               `json:"certSha256"`
+	CertSubject        *string                               `json:"certSubject"`
+	CertSerial         *string                               `json:"certSerial"`
+	NotBefore          *int64                                `json:"notBefore"`
+	NotAfter           *int64                                `json:"notAfter"`
+	DaysRemaining      *int64                                `json:"daysRemaining"`
+	ApnsBinding        *string                               `json:"apnsBinding"`
+	ApnsAvailable      bool                                  `json:"apnsAvailable"`
+	PushMethod         *string                               `json:"pushMethod,omitempty"`
+	PushKey            map[string]any                        `json:"pushKey,omitempty"`
+	ApnsHealth         string                                `json:"apnsHealth"`
+	ApnsCheckedAt      *int64                                `json:"apnsCheckedAt,omitempty"`
+	ApnsReason         *string                               `json:"apnsReason,omitempty"`
+	PassCount          *int64                                `json:"passCount,omitempty"`
+	NFCEnabled         bool                                  `json:"nfcEnabled"`
+	NFCKeys            []IdentitiesRetireResponseNfcKeysItem `json:"nfcKeys,omitempty"`
+	IsDefault          bool                                  `json:"isDefault"`
+	CreatedAt          int64                                 `json:"createdAt"`
+	Kind               *string                               `json:"kind,omitempty"`
+	Status             *string                               `json:"status,omitempty"`
+	Rotation           *string                               `json:"rotation,omitempty"`
+	Issuing            *bool                                 `json:"issuing,omitempty"`
+	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
+	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
+}
+
+type IdentitiesRetireResponseNfcKeysItem struct {
+	ID          string `json:"id"`
+	IdentityID  string `json:"identityId"`
+	OrgID       string `json:"orgId"`
+	KeyID       string `json:"keyId"`
+	State       string `json:"state"`
+	CreatedAt   int64  `json:"createdAt"`
+	ActivatedAt int64  `json:"activatedAt"`
+	RetiredAt   *int64 `json:"retiredAt"`
+	PassCount   int64  `json:"passCount"`
+	PassesLeft  *int64 `json:"passesLeft"`
+}
+
+type IdentitiesRetireResult = IdentitiesRetireResponse
+
 type IdentitiesRetrieveResponse struct {
 	ID                 string                                  `json:"id"`
 	OrgID              *string                                 `json:"orgId"`
@@ -4015,6 +4070,8 @@ type IdentityRunsRetryResponse struct {
 	FinishedAt *int64  `json:"finishedAt"`
 }
 
+type IdentityRunsStartManagedBody = IdentityRunsStartManagedParams
+
 type IdentityRunsStartManagedParams struct {
 	Handle  *string `json:"handle,omitempty"`
 	BrandID *string `json:"brandId,omitempty"`
@@ -4036,6 +4093,8 @@ type IdentityRunsStartManagedResponse struct {
 	UpdatedAt  int64   `json:"updatedAt"`
 	FinishedAt *int64  `json:"finishedAt"`
 }
+
+type IdentityRunsStartManagedResult = IdentityRunsStartManagedResponse
 
 type InvitationsCreateBody = InvitationsCreateParams
 
@@ -17274,6 +17333,8 @@ type TestEmailsRetrieveQuery struct {
 
 type TestEmailsRetrieveResult = CapturedEmailDetail
 
+type WalletAccountsGoogleManagedCreateBody = WalletAccountsGoogleManagedCreateParams
+
 type WalletAccountsGoogleManagedCreateParams struct {
 	Mode string `json:"mode"`
 }
@@ -17287,6 +17348,8 @@ type WalletAccountsGoogleManagedCreateResponse struct {
 	IssuerID   *string `json:"issuerId"`
 	UpdatedAt  int64   `json:"updatedAt"`
 }
+
+type WalletAccountsGoogleManagedCreateResult = WalletAccountsGoogleManagedCreateResponse
 
 type WalletAccountsGoogleManagedRetrieveResponse struct {
 	Run map[string]any `json:"run"`

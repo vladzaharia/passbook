@@ -739,6 +739,15 @@
       ]
     },
     {
+      "code": "BRAND_ID_RETIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
       "code": "BRAND_IMAGE_NOT_FOUND",
       "statuses": [
         404
@@ -2348,6 +2357,15 @@
       ]
     },
     {
+      "code": "IDENTITY_BRAND_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
       "code": "IDENTITY_CERT_CAP",
       "statuses": [
         409
@@ -2626,6 +2644,15 @@
       "code": "IDENTITY_RETIRED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
+      "code": "IDENTITY_RETIRE_CONFIRM",
+      "statuses": [
+        422
       ],
       "modules": [
         "identities"

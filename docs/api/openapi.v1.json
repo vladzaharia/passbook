@@ -10800,7 +10800,8 @@
                 "platform:audit",
                 "platform:claims",
                 "platform:groups",
-                "brand:manage"
+                "brand:manage",
+                "identities:write"
               ]
             }
           },
@@ -10951,7 +10952,8 @@
                         "platform:audit",
                         "platform:claims",
                         "platform:groups",
-                        "brand:manage"
+                        "brand:manage",
+                        "identities:write"
                       ]
                     }
                   },
@@ -11195,7 +11197,8 @@
                         "platform:audit",
                         "platform:claims",
                         "platform:groups",
-                        "brand:manage"
+                        "brand:manage",
+                        "identities:write"
                       ]
                     }
                   },
@@ -11437,7 +11440,8 @@
                     "platform:audit",
                     "platform:claims",
                     "platform:groups",
-                    "brand:manage"
+                    "brand:manage",
+                    "identities:write"
                   ]
                 }
               },
@@ -11683,7 +11687,8 @@
                 "platform:audit",
                 "platform:claims",
                 "platform:groups",
-                "brand:manage"
+                "brand:manage",
+                "identities:write"
               ]
             }
           },
@@ -12106,7 +12111,8 @@
                 "platform:audit",
                 "platform:claims",
                 "platform:groups",
-                "brand:manage"
+                "brand:manage",
+                "identities:write"
               ]
             }
           },
@@ -69368,6 +69374,337 @@
           "finishedAt"
         ]
       },
+      "IdentitiesRetireParams": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "additionalProperties": false
+      },
+      "IdentitiesRetireResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "orgId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "label": {
+            "type": "string"
+          },
+          "passTypeIdentifier": {
+            "type": "string"
+          },
+          "teamIdentifier": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "env",
+              "db"
+            ]
+          },
+          "certSha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "certSubject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "certSerial": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notBefore": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "notAfter": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "daysRemaining": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "apnsBinding": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "apnsAvailable": {
+            "type": "boolean"
+          },
+          "pushMethod": {
+            "type": "string",
+            "enum": [
+              "certificate",
+              "key",
+              "none"
+            ],
+            "default": "none"
+          },
+          "pushKey": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "keyId": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rotatedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "identityCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dependentCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "default": null,
+            "required": [
+              "keyId",
+              "createdAt",
+              "rotatedAt",
+              "identityCount",
+              "dependentCount"
+            ]
+          },
+          "apnsHealth": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "healthy",
+              "failing"
+            ]
+          },
+          "apnsCheckedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "default": null
+          },
+          "apnsReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "passCount": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "nfcEnabled": {
+            "type": "boolean"
+          },
+          "nfcKeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "identityId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "orgId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "keyId": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}$"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "retiring",
+                    "retired"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "activatedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "retiredAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "passCount": {
+                  "type": "integer"
+                },
+                "passesLeft": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "identityId",
+                "orgId",
+                "keyId",
+                "state",
+                "createdAt",
+                "activatedAt",
+                "retiredAt",
+                "passCount",
+                "passesLeft"
+              ]
+            },
+            "default": []
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "managed",
+              "own"
+            ],
+            "default": "own"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "provisioning",
+              "active",
+              "renewing",
+              "expiring",
+              "expired",
+              "retired",
+              "failed"
+            ],
+            "default": "active"
+          },
+          "rotation": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "csr",
+              "manual"
+            ],
+            "default": "manual"
+          },
+          "issuing": {
+            "type": "boolean",
+            "default": true
+          },
+          "nextRotationAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "default": null
+          },
+          "handle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "label",
+          "passTypeIdentifier",
+          "teamIdentifier",
+          "source",
+          "certSha256",
+          "certSubject",
+          "certSerial",
+          "notBefore",
+          "notAfter",
+          "daysRemaining",
+          "apnsBinding",
+          "apnsAvailable",
+          "apnsHealth",
+          "nfcEnabled",
+          "isDefault",
+          "createdAt"
+        ]
+      },
       "IdentitiesCertificatesListResponse": {
         "type": "object",
         "properties": {
@@ -74364,7 +74701,8 @@
                       "platform:audit",
                       "platform:claims",
                       "platform:groups",
-                      "brand:manage"
+                      "brand:manage",
+                      "identities:write"
                     ]
                   }
                 },
@@ -74594,6 +74932,7 @@
                 "connections:write",
                 "webhooks:manage",
                 "brand:manage",
+                "identities:write",
                 "org:read",
                 "org:write",
                 "wallet:write",
@@ -92107,6 +92446,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -92394,6 +92734,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -93660,6 +94001,7 @@
         "x-codes": [
           "ASSET_SLOT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -93738,6 +94080,7 @@
           "BUNDLE_SNAPSHOT_INVALID",
           "BUNDLE_TOO_LARGE",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -94488,6 +94831,7 @@
         "x-codes": [
           "ASSET_SLOT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -95004,6 +95348,7 @@
           "FORBIDDEN",
           "HOLDER_TRANSFER_PENDING",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -96769,7 +97114,8 @@
                           "platform:audit",
                           "platform:claims",
                           "platform:groups",
-                          "brand:manage"
+                          "brand:manage",
+                          "identities:write"
                         ]
                       }
                     },
@@ -97464,6 +97810,7 @@
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -98654,6 +99001,7 @@
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -99163,6 +99511,7 @@
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -100710,7 +101059,8 @@
                                 "platform:audit",
                                 "platform:claims",
                                 "platform:groups",
-                                "brand:manage"
+                                "brand:manage",
+                                "identities:write"
                               ]
                             }
                           },
@@ -106463,6 +106813,7 @@
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -106709,6 +107060,7 @@
                       "revision": 3
                     }
                   ],
+                  "nextCursor": "c1.4812",
                   "slots": {
                     "limit": 25,
                     "apple": 38,
@@ -109753,6 +110105,7 @@
         "x-codes": [
           "ASSET_SLOT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -110254,6 +110607,16 @@
     },
     "/api/v1/orgs/{orgId}/wallet-accounts/google/managed": {
       "post": {
+        "security": [
+          {
+            "apiKey": [
+              "identities:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
         "x-feature": "identity.managed",
         "summary": "Ask PassBook for a managed Google issuer",
         "tags": [
@@ -110320,20 +110683,22 @@
           "resource": "walletAccounts.googleManaged",
           "method": "create"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "ACTOR_CHANGED",
+          "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
           "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
@@ -110345,6 +110710,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -116124,6 +116490,7 @@
           "IDEMPOTENCY_KEY_REQUIRED",
           "IDEMPOTENCY_KEY_REUSED",
           "IDENTITY_ALREADY_PROVISIONED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_CERT_MISMATCH",
           "IDENTITY_CHAIN_INVALID",
           "IDENTITY_EXPIRED",
@@ -116317,6 +116684,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_CERT_MISMATCH",
           "IDENTITY_CHAIN_INVALID",
           "IDENTITY_EXPIRED",
@@ -116610,6 +116978,7 @@
           "IDEMPOTENCY_KEY_REQUIRED",
           "IDEMPOTENCY_KEY_REUSED",
           "IDENTITY_ALREADY_PROVISIONED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_CERT_MISMATCH",
           "IDENTITY_CHAIN_INVALID",
           "IDENTITY_EXPIRED",
@@ -121526,6 +121895,7 @@
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -121762,6 +122132,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -123496,6 +123867,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -123881,6 +124253,7 @@
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -124210,6 +124583,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -124558,6 +124932,7 @@
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -124941,6 +125316,7 @@
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -125071,6 +125447,7 @@
           "EVENT_TEMPLATE_NO_CHECK_IN",
           "EVENT_TEMPLATE_RELEASE_REQUIRED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -128151,6 +128528,11 @@
             ]
           },
           {
+            "apiKey": [
+              "identities:write"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -128362,6 +128744,11 @@
           {
             "apiKey": [
               "brand:manage"
+            ]
+          },
+          {
+            "apiKey": [
+              "identities:write"
             ]
           },
           {
@@ -128971,6 +129358,7 @@
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_RESERVED",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -129797,6 +130185,7 @@
           "API_KEY_MISSING",
           "ASSET_SLOT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -129890,6 +130279,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -130127,6 +130517,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -130358,6 +130749,7 @@
           "ASSET_SLOT",
           "CONNECTION_ORG",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -130927,6 +131319,7 @@
           "API_KEY_MISSING",
           "ASSET_SLOT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -131134,6 +131527,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -131479,6 +131873,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -131601,6 +131996,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -131711,6 +132107,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -131822,6 +132219,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -131957,6 +132355,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -132078,6 +132477,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -132359,6 +132759,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -132468,6 +132869,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -132683,6 +133085,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -132918,6 +133321,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -133056,6 +133460,7 @@
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -133178,6 +133583,7 @@
           "BULK_RUN_ACTIVE",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -133313,6 +133719,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -133938,6 +134345,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -134057,6 +134465,7 @@
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -134327,6 +134736,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -134424,6 +134834,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -134593,6 +135004,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -134668,6 +135080,7 @@
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -134761,6 +135174,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -134845,6 +135259,7 @@
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -135216,6 +135631,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -135354,6 +135770,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -136320,6 +136737,7 @@
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -136880,6 +137298,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -137281,6 +137700,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -137768,6 +138188,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -138047,6 +138468,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -138990,6 +139412,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -139132,6 +139555,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -139265,6 +139689,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -139685,6 +140110,7 @@
         "x-codes": [
           "CAPTURED_EMAIL_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -140023,6 +140449,7 @@
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_RESERVED",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -140152,6 +140579,7 @@
           "BROADCAST_TOO_MANY_TEMPLATES",
           "BROADCAST_UNSUPPORTED_FILTER",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -140410,6 +140838,7 @@
           "BROADCAST_UNKNOWN_TOKEN",
           "BROADCAST_UNSUPPORTED_FILTER",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -140786,6 +141215,7 @@
           "BROADCAST_UNKNOWN_TOKEN",
           "EXPECT_COUNT_REQUIRED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -141370,6 +141800,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -141625,6 +142056,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -142061,6 +142493,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -142193,6 +142626,7 @@
           "API_KEY_MISSING",
           "BROADCAST_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -142524,6 +142958,7 @@
           "HOLDER_CHANGED",
           "HOLDER_OWNED",
           "HOLDER_TRANSFER_PENDING",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -142674,6 +143109,7 @@
           "HOLDER_CHANGED",
           "HOLDER_OWNED",
           "HOLDER_TRANSFER_PENDING",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -142799,6 +143235,7 @@
           "FORBIDDEN",
           "HOLDER_CHANGED",
           "HOLDER_TRANSFER_PENDING",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -142923,6 +143360,7 @@
           "FORBIDDEN",
           "HOLDER_CHANGED",
           "HOLDER_TRANSFER_PENDING",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -143040,6 +143478,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "HOLDER_TRANSFER_PENDING",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -143173,6 +143612,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -151485,6 +151925,7 @@
           "IDENTITY_NOT_READY",
           "IDENTITY_NOT_ROTATABLE",
           "IDENTITY_PROTECTED",
+          "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
@@ -152076,6 +152517,135 @@
         ]
       }
     },
+    "/api/v1/identities/{id}/retire": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "identities:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Retire an identity of the organization for good (Idempotency-Key)",
+        "tags": [
+          "identities"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentitiesRetireParams"
+              },
+              "example": {
+                "confirm": "northwind-climbing"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitiesRetireResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0000000000d1",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "label": "Northwind signing identity",
+                  "passTypeIdentifier": "pass.mobile.passbook.northwind",
+                  "teamIdentifier": "A1B2C3D4E5",
+                  "source": "db",
+                  "certSha256": "7e8ff4610157decfb257d5d756086d648ee31efdfc023064c64cb2c2d17ee1e5",
+                  "certSubject": "CN=Pass Type ID: pass.mobile.passbook.northwind",
+                  "certSerial": "2e91b094e6a40a1f",
+                  "notBefore": 1767168000000,
+                  "notAfter": 1798790399999,
+                  "daysRemaining": 37,
+                  "apnsBinding": "production",
+                  "apnsAvailable": true,
+                  "pushMethod": "certificate",
+                  "pushKey": null,
+                  "apnsHealth": "healthy",
+                  "apnsCheckedAt": 1795570500000,
+                  "apnsReason": "BadDeviceToken",
+                  "passCount": 131,
+                  "nfcEnabled": false,
+                  "nfcKeys": [],
+                  "isDefault": true,
+                  "createdAt": 1767168000000,
+                  "kind": "managed",
+                  "status": "active",
+                  "rotation": "auto",
+                  "issuing": true,
+                  "nextRotationAt": 1796198399999,
+                  "handle": "northwind"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "identities.postIdentitiesByIdRetire",
+        "x-sdk": {
+          "resource": "identities",
+          "method": "retire"
+        },
+        "description": "Retires an identity of the organization for good: it stops signing new passes and cannot be reopened. Passes already issued keep updating, and the certificate keeps renewing while a pass or device uses it. Send the brand's name, or the organization's for its own ID, as confirm. Needs identities:write and a recent step-up.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDENTITY_RETIRE_CONFIRM",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/identities/{id}/certificates": {
       "get": {
         "summary": "Certificate history of an identity, newest first",
@@ -152427,6 +152997,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "AUTHORITY_DENIED",
+          "BRAND_ID_RETIRED",
           "BRAND_NOT_FOUND",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
@@ -152694,10 +153265,14 @@
       "post": {
         "security": [
           {
+            "apiKey": [
+              "identities:write"
+            ]
+          },
+          {
             "session": []
           }
         ],
-        "x-human-only": true,
         "x-feature": "identity.managed",
         "summary": "Start the managed Apple identity of an organization (Idempotency-Key)",
         "tags": [
@@ -152781,7 +153356,9 @@
         },
         "x-codes": [
           "ACTOR_CHANGED",
+          "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "BRAND_ID_RETIRED",
           "BRAND_NOT_FOUND",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
@@ -152794,7 +153371,9 @@
           "IDENTITY_HANDLE_RESERVED",
           "IDENTITY_RUN_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
           "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
@@ -156856,6 +157435,7 @@
         },
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -157051,6 +157631,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -160260,6 +160841,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -160718,6 +161300,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -161260,6 +161843,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -161655,6 +162239,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -162063,6 +162648,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -162482,6 +163068,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -162824,6 +163411,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -163176,6 +163764,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -163548,6 +164137,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -164024,6 +164614,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -164395,6 +164986,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -165266,6 +165858,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -165933,6 +166526,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -166055,6 +166649,7 @@
           "ASSET_SLOT",
           "DEVICE_REQUIRED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -166823,6 +167418,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -167638,6 +168234,7 @@
         "x-codes": [
           "CONFLICT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -168085,6 +168682,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -168332,6 +168930,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -169911,6 +170510,7 @@
           "ACTOR_CHANGED",
           "ASSET_SLOT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -173814,6 +174414,7 @@
           "API_KEY_MISSING",
           "ASSET_SLOT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -174183,6 +174784,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -174696,6 +175298,7 @@
         "x-codes": [
           "ASSET_NOT_FOUND",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -174851,6 +175454,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -175217,6 +175821,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -176684,6 +177289,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -182133,6 +182739,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -187280,6 +187887,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -187456,6 +188064,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -187649,6 +188258,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -187867,6 +188477,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -188059,6 +188670,7 @@
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -191906,6 +192518,7 @@
         "x-public": true,
         "x-codes": [
           "BAD_REQUEST",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -191974,6 +192587,7 @@
         "x-public": true,
         "x-codes": [
           "BAD_REQUEST",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -192253,6 +192867,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -192330,6 +192945,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -192479,6 +193095,7 @@
         "x-codes": [
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -192548,6 +193165,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -192608,6 +193226,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -192777,6 +193396,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -192894,6 +193514,7 @@
         "x-public": true,
         "x-codes": [
           "CHANNEL_OFF",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -192960,6 +193581,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193017,6 +193639,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193090,6 +193713,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193147,6 +193771,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193212,6 +193837,7 @@
         "x-codes": [
           "BUNDLE_EMPTY",
           "BUNDLE_TOO_LARGE",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193278,6 +193904,7 @@
         "x-public": true,
         "x-codes": [
           "CHANNEL_OFF",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193355,6 +193982,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193500,6 +194128,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193566,6 +194195,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193644,6 +194274,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193707,6 +194338,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193778,6 +194410,7 @@
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
@@ -193873,6 +194506,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",

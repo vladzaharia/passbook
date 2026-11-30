@@ -1055,6 +1055,24 @@
     "fix": "Reissue the identity's passes or wait 72 hours, then send the request again.",
     "retryable": true
   },
+  "IDENTITY_BRAND_MISMATCH": {
+    "title": "Identity belongs to another brand",
+    "when": "The signing identity named for a pass belongs to a different brand.",
+    "fix": "Use the brand's own identity, the organization's, or leave identityId out.",
+    "retryable": false
+  },
+  "IDENTITY_RETIRE_CONFIRM": {
+    "title": "Name does not match",
+    "when": "confirm is not the brand's name, or the organization's name for its own identity.",
+    "fix": "Send the exact name in confirm, then retry the retire.",
+    "retryable": false
+  },
+  "BRAND_ID_RETIRED": {
+    "title": "Brand identity retired",
+    "when": "This brand's identity of that provider was retired, and a retirement is final.",
+    "fix": "Create a new brand and start the identity there.",
+    "retryable": false
+  },
   "IDENTITY_RETIRED": {
     "title": "Identity retired",
     "when": "The signing identity no longer issues passes.",

@@ -3603,6 +3603,48 @@
   }
  },
  {
+  "id": "identities.postIdentitiesByIdRetire",
+  "call": "identities.retire",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/identities/{id}/retire",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "confirm": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "label": "x",
+   "passTypeIdentifier": "x",
+   "teamIdentifier": "x",
+   "source": "env",
+   "certSha256": "x",
+   "certSubject": "x",
+   "certSerial": "x",
+   "notBefore": 0,
+   "notAfter": 0,
+   "daysRemaining": 0,
+   "apnsBinding": "x",
+   "apnsAvailable": false,
+   "apnsHealth": "unknown",
+   "nfcEnabled": false,
+   "isDefault": false,
+   "createdAt": 0
+  }
+ },
+ {
   "id": "identities.postIdentitiesByIdRotate",
   "call": "identities.rotate",
   "published": false,
@@ -6308,6 +6350,41 @@
   }
  },
  {
+  "id": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+  "call": "identity_runs.start_managed",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/identities/apple",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {},
+  "binary": false,
+  "idempotent": true,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "provision",
+   "targetType": "identity",
+   "targetId": "x",
+   "state": "queued",
+   "step": "x",
+   "attempt": 0,
+   "waitingFor": "x",
+   "errorCode": "x",
+   "createdAt": 0,
+   "updatedAt": 0,
+   "finishedAt": 0
+  }
+ },
+ {
   "id": "pass-setup.getOrgsByOrgIdPassSetup",
   "call": "orgs.retrieve_pass_setup",
   "published": true,
@@ -6653,6 +6730,37 @@
      "google"
     ]
    }
+  }
+ },
+ {
+  "id": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
+  "call": "wallet_accounts.google_managed.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "mode": "live"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "state": "queued",
+   "step": "x",
+   "waitingFor": "x",
+   "errorCode": "x",
+   "issuerId": "x",
+   "updatedAt": 0
   }
  },
  {

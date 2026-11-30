@@ -643,6 +643,10 @@
     "resource": "identities",
     "method": "renew"
   },
+  "identities.postIdentitiesByIdRetire": {
+    "resource": "identities",
+    "method": "retire"
+  },
   "identities.postIdentitiesByIdRevokeCertificate": {
     "resource": "identities.certificates",
     "method": "revoke"

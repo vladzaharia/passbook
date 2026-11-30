@@ -151,6 +151,7 @@
   "identities.postIdentities",
   "identities.postIdentitiesByIdApnsCheck",
   "identities.postIdentitiesByIdRenew",
+  "identities.postIdentitiesByIdRetire",
   "identities.postIdentitiesByIdRevokeCertificate",
   "identities.postIdentitiesByIdRotate",
   "identities.putIdentitiesByIdPushKey",

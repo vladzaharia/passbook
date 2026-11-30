@@ -745,6 +745,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"identities.retire", "POST", "/api/v1/identities/id1/retire", false,
+		`{"confirm":"x"}`, `{"id":"x","orgId":"x","label":"x","passTypeIdentifier":"x","teamIdentifier":"x","source":"env","certSha256":"x","certSubject":"x","certSerial":"x","notBefore":0,"notAfter":0,"daysRemaining":0,"apnsBinding":"x","apnsAvailable":false,"apnsHealth":"unknown","nfcEnabled":false,"isDefault":false,"createdAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b IdentitiesRetireBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Identities.Retire(ctx, "id1", &b)
+		},
+	},
+	{
 		"identities.rotate", "POST", "/api/v1/identities/id1/rotate", false,
 		`{}`, `{"id":"x","orgId":"x","label":"x","passTypeIdentifier":"x","teamIdentifier":"x","source":"env","certSha256":"x","certSubject":"x","certSerial":"x","notBefore":0,"notAfter":0,"daysRemaining":0,"apnsBinding":"x","apnsAvailable":false,"apnsHealth":"unknown","nfcEnabled":false,"isDefault":false,"createdAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1267,6 +1278,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"identityRuns.startManaged", "POST", "/api/v1/orgs/id1/identities/apple", true,
+		`{}`, `{"id":"x","orgId":"x","kind":"provision","targetType":"identity","targetId":"x","state":"queued","step":"x","attempt":0,"waitingFor":"x","errorCode":"x","createdAt":0,"updatedAt":0,"finishedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b IdentityRunsStartManagedBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.IdentityRuns.StartManaged(ctx, "id1", &b)
+		},
+	},
+	{
 		"orgs.retrievePassSetup", "GET", "/api/v1/orgs/id1/pass-setup", false,
 		"", `{"orgId":"x","mode":"live","revision":"x","passCount":0,"brand":{"name":{"value":"x","source":"passbook"},"logo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"icon":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"webLogo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","sameAsLogo":false},"passColors":{"value":{"background":"x","foreground":"x","label":"x"},"source":"passbook","templatesOwn":0},"logoHasName":{"value":false,"source":"passbook"},"accent":{"value":"x","source":"passbook"},"mark":{"chosen":"full","effective":"full","allowed":["full"]},"support":{"email":{"value":"x","source":"passbook"},"url":{"value":"x","source":"passbook"}},"email":{"fromName":{"value":"x","source":"passbook"},"buddy":false}},"channels":{},"apple":{"identity":{"id":"x","provider":"apple","orgId":"x","label":"x","identifier":"x","kind":"platform","status":"provisioning","notBefore":0,"notAfter":0,"rotation":"auto","nextRotationAt":0,"issuing":false,"isDefault":false,"passCount":0,"createdAt":0},"sharedIdentifier":"x","push":"unknown","run":{"id":"x","orgId":"x","kind":"provision","targetType":"identity","targetId":"x","state":"queued","step":"x","attempt":0,"waitingFor":"x","errorCode":"x","createdAt":0,"updatedAt":0,"finishedAt":0},"managedAllowed":false,"passesOnShared":0},"templates":[{"id":"x","name":"x","ownBrand":["colors"],"placeholders":["logo"],"channels":{}}],"checks":[{"code":"BRAND_LOGO","level":"error","area":"brand","message":"x","fix":{"action":"upload_logo"}}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -1282,6 +1304,17 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Orgs.UpdatePassSetup(ctx, "id1", &b, nil)
+		},
+	},
+	{
+		"walletAccounts.googleManaged.create", "POST", "/api/v1/orgs/id1/wallet-accounts/google/managed", false,
+		`{"mode":"live"}`, `{"runId":"x","state":"queued","step":"x","waitingFor":"x","errorCode":"x","issuerId":"x","updatedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b WalletAccountsGoogleManagedCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.WalletAccounts.GoogleManaged.Create(ctx, "id1", &b)
 		},
 	},
 	{

@@ -98,7 +98,6 @@ export function getDefaultRow(db: D1Database): Promise<IdentityRow | null> {
   return first<IdentityRow>(db, `SELECT ${COLUMNS} FROM signing_identities WHERE is_default = 1`);
 }
 
-export { orgDefaultIdentityId } from '../orgs/repo.ts';
 export { ensurePlatformIdentity } from './repo-platform.ts';
 
 export function getCredentialBlob(db: D1Database, id: string): Promise<CredentialBlob | null> {

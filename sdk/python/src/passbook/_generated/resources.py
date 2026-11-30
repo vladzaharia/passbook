@@ -1872,6 +1872,15 @@ class IdentitiesResource:
         """Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`"""
         return self._core.request("POST", f"/api/v1/identities/{_p(id)}/renew", result=m.IdentitiesRenewResult, **opts)
 
+    def retire(
+        self,
+        id: str,
+        body: m.IdentitiesRetireBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.IdentitiesRetireResult:
+        """Retire an identity of the organization for good (Idempotency-Key) `POST /api/v1/identities/{id}/retire`"""
+        return self._core.request("POST", f"/api/v1/identities/{_p(id)}/retire", body=body, result=m.IdentitiesRetireResult, **opts)
+
     def retrieve(
         self,
         id: str,
@@ -2491,6 +2500,40 @@ class BrandsResource:
     ) -> m.BrandsUpdateResult:
         """Change a brand’s name or look; expectedRevision guards against a stale edit `PATCH /api/v1/orgs/{orgId}/brands/{brandId}`"""
         return self._core.request("PATCH", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}", body=body, result=m.BrandsUpdateResult, **opts)
+
+
+class IdentityRunsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def start_managed(
+        self,
+        org_id: str,
+        body: m.IdentityRunsStartManagedBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.IdentityRunsStartManagedResult:
+        """Start the managed Apple identity of an organization (Idempotency-Key) `POST /api/v1/orgs/{orgId}/identities/apple`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/identities/apple", body=body, idempotent=True, result=m.IdentityRunsStartManagedResult, **opts)
+
+
+class WalletAccountsGoogleManagedResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        org_id: str,
+        body: m.WalletAccountsGoogleManagedCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.WalletAccountsGoogleManagedCreateResult:
+        """Ask PassBook for a managed Google issuer `POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/wallet-accounts/google/managed", body=body, result=m.WalletAccountsGoogleManagedCreateResult, **opts)
+
+
+class WalletAccountsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.google_managed = WalletAccountsGoogleManagedResource(core)
 
 
 class WalletHealthResource:
@@ -4390,6 +4433,8 @@ class Resources:
         self.invitations = InvitationsResource(core)
         self.memberships = MembershipsResource(core)
         self.brands = BrandsResource(core)
+        self.identity_runs = IdentityRunsResource(core)
+        self.wallet_accounts = WalletAccountsResource(core)
         self.wallet_health = WalletHealthResource(core)
         self.pass_imports = PassImportsResource(core)
         self.passes = PassesResource(core)

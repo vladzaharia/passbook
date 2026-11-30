@@ -2058,6 +2058,15 @@ func (r *IdentitiesResource) Renew(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+// Retire Retire an identity of the organization for good (Idempotency-Key) `POST /api/v1/identities/{id}/retire`
+func (r *IdentitiesResource) Retire(ctx context.Context, id string, body *IdentitiesRetireBody, opts ...RequestOption) (*IdentitiesRetireResult, error) {
+	var out IdentitiesRetireResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/identities/" + pathEscape(id) + "/retire", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Retrieve Get an Apple identity `GET /api/v1/identities/{id}`
 func (r *IdentitiesResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*IdentitiesRetrieveResult, error) {
 	var out IdentitiesRetrieveResult
@@ -2700,6 +2709,56 @@ func (r *BrandsResource) Update(ctx context.Context, orgId string, brandId strin
 		return nil, err
 	}
 	return &out, nil
+}
+
+type IdentityRunsResource struct {
+	c *core
+}
+
+func newIdentityRunsResource(c *core) *IdentityRunsResource {
+	return &IdentityRunsResource{
+		c: c,
+	}
+}
+
+// StartManaged Start the managed Apple identity of an organization (Idempotency-Key) `POST /api/v1/orgs/{orgId}/identities/apple`
+func (r *IdentityRunsResource) StartManaged(ctx context.Context, orgId string, body *IdentityRunsStartManagedBody, opts ...RequestOption) (*IdentityRunsStartManagedResult, error) {
+	var out IdentityRunsStartManagedResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/identities/apple", body: body, idempotent: true}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type WalletAccountsGoogleManagedResource struct {
+	c *core
+}
+
+func newWalletAccountsGoogleManagedResource(c *core) *WalletAccountsGoogleManagedResource {
+	return &WalletAccountsGoogleManagedResource{
+		c: c,
+	}
+}
+
+// Create Ask PassBook for a managed Google issuer `POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed`
+func (r *WalletAccountsGoogleManagedResource) Create(ctx context.Context, orgId string, body *WalletAccountsGoogleManagedCreateBody, opts ...RequestOption) (*WalletAccountsGoogleManagedCreateResult, error) {
+	var out WalletAccountsGoogleManagedCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/wallet-accounts/google/managed", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type WalletAccountsResource struct {
+	c             *core
+	GoogleManaged *WalletAccountsGoogleManagedResource
+}
+
+func newWalletAccountsResource(c *core) *WalletAccountsResource {
+	return &WalletAccountsResource{
+		c:             c,
+		GoogleManaged: newWalletAccountsGoogleManagedResource(c),
+	}
 }
 
 type WalletHealthResource struct {
@@ -4666,6 +4725,8 @@ type Resources struct {
 	Invitations          *InvitationsResource
 	Memberships          *MembershipsResource
 	Brands               *BrandsResource
+	IdentityRuns         *IdentityRunsResource
+	WalletAccounts       *WalletAccountsResource
 	WalletHealth         *WalletHealthResource
 	PassImports          *PassImportsResource
 	Passes               *PassesResource
@@ -4714,6 +4775,8 @@ func newResources(c *core) Resources {
 		Invitations:          newInvitationsResource(c),
 		Memberships:          newMembershipsResource(c),
 		Brands:               newBrandsResource(c),
+		IdentityRuns:         newIdentityRunsResource(c),
+		WalletAccounts:       newWalletAccountsResource(c),
 		WalletHealth:         newWalletHealthResource(c),
 		PassImports:          newPassImportsResource(c),
 		Passes:               newPassesResource(c),
