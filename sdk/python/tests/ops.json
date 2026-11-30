@@ -6677,6 +6677,65 @@
   }
  },
  {
+  "id": "print-designs.getOrgsByOrgIdPrintDesigns",
+  "call": "print_designs.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/print-designs",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "designs": [
+    {
+     "id": "x",
+     "aliases": [
+      "x"
+     ],
+     "name": "x",
+     "signature": false,
+     "kinds": [
+      "admission"
+     ],
+     "blueprints": [
+      "x"
+     ],
+     "only": false,
+     "needs": [
+      "photo"
+     ],
+     "sizes": [
+      "a4"
+     ],
+     "offers": [
+      "x"
+     ],
+     "options": [
+      {
+       "id": "x",
+       "values": [
+        "x"
+       ],
+       "default": "x"
+      }
+     ],
+     "mono": "native",
+     "rank": 0
+    }
+   ],
+   "total": 0
+  }
+ },
+ {
   "id": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
   "call": "print_designs.download_calibration_pdf",
   "published": true,
@@ -6700,6 +6759,103 @@
   "idempotent": false,
   "raw": true,
   "cursor": null
+ },
+ {
+  "id": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+  "call": "print_designs.download_preview_pdf",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/print-designs/preview",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "design": "x",
+   "size": "a4"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null
+ },
+ {
+  "id": "print-designs.getOrgsByOrgIdPrintDesignsById",
+  "call": "print_designs.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/print-designs/{id}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "aliases": [
+    "x"
+   ],
+   "name": "x",
+   "signature": false,
+   "kinds": [
+    "admission"
+   ],
+   "blueprints": [
+    "x"
+   ],
+   "only": false,
+   "needs": [
+    "photo"
+   ],
+   "sizes": [
+    "a4"
+   ],
+   "offers": [
+    "x"
+   ],
+   "options": [
+    {
+     "id": "x",
+     "values": [
+      "x"
+     ],
+     "default": "x"
+    }
+   ],
+   "mono": "native",
+   "rank": 0,
+   "defaultFor": [
+    {
+     "kind": "admission",
+     "format": "x"
+    }
+   ],
+   "slots": [
+    {
+     "id": "x",
+     "type": "x",
+     "face": "front",
+     "bind": {},
+     "editable": false
+    }
+   ]
+  }
  },
  {
   "id": "wallet-health.getOrgsByOrgIdWalletHealth",

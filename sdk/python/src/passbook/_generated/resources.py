@@ -2457,6 +2457,40 @@ class PrintDesignsResource:
         """The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/calibration.pdf", query={"size": size}, raw=True, **opts)
 
+    def download_preview_pdf(
+        self,
+        org_id: str,
+        body: m.PrintDesignsDownloadPreviewPdfBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """A sample print of a design as a PDF `POST /api/v1/orgs/{orgId}/print-designs/preview`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/print-designs/preview", body=body, **opts)
+
+    def list(
+        self,
+        org_id: str,
+        *,
+        template_id: str | None = None,
+        kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | None = None,
+        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
+        blueprint: str | None = None,
+        has: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PrintDesignsListResult:
+        """List the print designs that fit a template, best first `GET /api/v1/orgs/{orgId}/print-designs`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs", query={"templateId": template_id, "kind": kind, "size": size, "blueprint": blueprint, "has": has}, result=m.PrintDesignsListResult, **opts)
+
+    def retrieve(
+        self,
+        org_id: str,
+        id: str,
+        *,
+        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PrintDesignsRetrieveResult:
+        """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size}, result=m.PrintDesignsRetrieveResult, **opts)
+
 
 class WalletHealthResource:
     def __init__(self, core: Core) -> None:

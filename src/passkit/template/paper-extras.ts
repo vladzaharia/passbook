@@ -22,7 +22,7 @@ const FIELD = z
 const expr = z.string().min(1).max(1000);
 
 /** One binding per slot edit: a content role, a template field, an expression or fixed text. */
-const SlotEdit = z
+export const SlotEdit = z
   .strictObject({
     role: RoleName.optional(),
     field: FIELD.optional(),
@@ -37,7 +37,7 @@ const SlotEdit = z
   );
 export type SlotEdit = z.infer<typeof SlotEdit>;
 
-const Block = z.union([
+export const Block = z.union([
   z.strictObject({
     title: z.string().trim().min(1).max(40).optional(),
     text: z.string().min(1).max(MAX_BACK_TEXT),
@@ -58,7 +58,7 @@ const Custom = z.strictObject({
 });
 
 const Unit = z.number().min(0).max(1);
-const EXTRA_SCHEMAS = {
+export const EXTRA_SCHEMAS = {
   design: DesignId,
   faces: z.enum(['both', 'front']),
   punch: z.boolean(),
