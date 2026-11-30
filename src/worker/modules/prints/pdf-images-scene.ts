@@ -4,8 +4,8 @@
  * draws the same embedded picture, so the cap counts distinct images and not their sizes.
  */
 import type { PDFDocument, PDFRef } from 'pdf-lib';
-import { PRINT_BULK_MAX } from '../../../shared/contracts/prints.ts';
 import type { Scene, SceneGradient, SceneImage, SceneItem } from '../../../passkit/print/scene.ts';
+import { PRINT_BULK_MAX } from '../../../shared/contracts/prints.ts';
 import { type ImageSource, MAX_DISTINCT_IMAGES } from './pdf-images-types.ts';
 import { PT } from './pdf-kit.ts';
 import {

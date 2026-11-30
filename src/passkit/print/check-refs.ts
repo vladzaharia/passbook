@@ -128,12 +128,17 @@ function checkSnapshots(face: PlacedFace, issues: PrintIssue[]): void {
     ),
   );
   for (const { slot } of face.placed) {
-    const role = slot.type === 'text' && slot.bind && 'role' in slot.bind ? slot.bind.role : '';
-    if (role && isSnapshot(role) && !labelled.has(slot.id))
+    if (
+      slot.type === 'text' &&
+      slot.bind &&
+      'role' in slot.bind &&
+      isSnapshot(slot.bind.role) &&
+      !labelled.has(slot.id)
+    )
       issues.push({
         code: 'PRINT_SNAPSHOT',
         at: at(face, slot.id),
-        detail: `${role} is taken at print and needs the "at print" label`,
+        detail: `${slot.bind.role} is taken at print and needs the "at print" label`,
       });
     if (slot.type !== 'grid' && slot.type !== 'chips') continue;
     const state = slot.state;
