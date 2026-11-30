@@ -1831,6 +1831,9 @@ type ConnectionsRetrieveResponseRunsItem struct {
 	PassesCreated *int64  `json:"passesCreated"`
 	PassesVoided  *int64  `json:"passesVoided"`
 	RecordsFailed *int64  `json:"recordsFailed"`
+	OpsSent       *int64  `json:"opsSent"`
+	OpsFailed     *int64  `json:"opsFailed"`
+	OpsDead       *int64  `json:"opsDead"`
 	ErrorCode     *string `json:"errorCode"`
 	ErrorDetail   *string `json:"errorDetail,omitempty"`
 	HttpStatus    *int64  `json:"httpStatus"`
@@ -1988,6 +1991,9 @@ type ConnectionsRunsListItem struct {
 	PassesCreated *int64  `json:"passesCreated"`
 	PassesVoided  *int64  `json:"passesVoided"`
 	RecordsFailed *int64  `json:"recordsFailed"`
+	OpsSent       *int64  `json:"opsSent"`
+	OpsFailed     *int64  `json:"opsFailed"`
+	OpsDead       *int64  `json:"opsDead"`
 	ErrorCode     *string `json:"errorCode"`
 	ErrorDetail   *string `json:"errorDetail,omitempty"`
 	HttpStatus    *int64  `json:"httpStatus"`
@@ -2015,6 +2021,9 @@ type ConnectionsRunsListResponseItemsItem struct {
 	PassesCreated *int64  `json:"passesCreated"`
 	PassesVoided  *int64  `json:"passesVoided"`
 	RecordsFailed *int64  `json:"recordsFailed"`
+	OpsSent       *int64  `json:"opsSent"`
+	OpsFailed     *int64  `json:"opsFailed"`
+	OpsDead       *int64  `json:"opsDead"`
 	ErrorCode     *string `json:"errorCode"`
 	ErrorDetail   *string `json:"errorDetail,omitempty"`
 	HttpStatus    *int64  `json:"httpStatus"`

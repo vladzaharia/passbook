@@ -11,6 +11,9 @@ interface RunRow {
   passesCreated: number | null;
   passesVoided: number | null;
   recordsFailed: number | null;
+  opsSent: number | null;
+  opsFailed: number | null;
+  opsDead: number | null;
   errorCode: string | null;
   errorDetail: string | null;
   httpStatus: number | null;
@@ -33,13 +36,16 @@ export async function listRuns(
     passes_created: number | null;
     passes_voided: number | null;
     records_failed: number | null;
+    ops_sent: number | null;
+    ops_failed: number | null;
+    ops_dead: number | null;
     error_code: string | null;
     error_detail: string | null;
     http_status: number | null;
     duration_ms: number | null;
   }>(
     db,
-    `SELECT id, trigger, started_at, finished_at, outcome, records_seen, passes_changed, passes_created, passes_voided, records_failed, error_code, error_detail, http_status, duration_ms
+    `SELECT id, trigger, started_at, finished_at, outcome, records_seen, passes_changed, passes_created, passes_voided, records_failed, ops_sent, ops_failed, ops_dead, error_code, error_detail, http_status, duration_ms
      FROM connection_runs WHERE connection_id = ?
        ${q.cursor ? 'AND (started_at, id) < (SELECT started_at, id FROM connection_runs WHERE id = ?)' : ''}
      ORDER BY started_at DESC, id DESC LIMIT ?`,
@@ -56,6 +62,9 @@ export async function listRuns(
     passesCreated: r.passes_created,
     passesVoided: r.passes_voided,
     recordsFailed: r.records_failed,
+    opsSent: r.ops_sent,
+    opsFailed: r.ops_failed,
+    opsDead: r.ops_dead,
     errorCode: r.error_code,
     errorDetail: r.error_detail,
     httpStatus: r.http_status,

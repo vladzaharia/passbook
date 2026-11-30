@@ -1831,6 +1831,9 @@
      "passesCreated": 0,
      "passesVoided": 0,
      "recordsFailed": 0,
+     "opsSent": 0,
+     "opsFailed": 0,
+     "opsDead": 0,
      "errorCode": "x",
      "httpStatus": 0,
      "durationMs": 0
@@ -2545,6 +2548,9 @@
      "passesCreated": 0,
      "passesVoided": 0,
      "recordsFailed": 0,
+     "opsSent": 0,
+     "opsFailed": 0,
+     "opsDead": 0,
      "errorCode": "x",
      "httpStatus": 0,
      "durationMs": 0

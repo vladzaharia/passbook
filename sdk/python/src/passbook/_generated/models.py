@@ -3899,6 +3899,9 @@ class ConnectionsRetrieveResponseRunsItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None
@@ -4032,6 +4035,9 @@ class ConnectionsRunsListItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None
@@ -4052,6 +4058,9 @@ class ConnectionsRunsListResponseItemsItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None

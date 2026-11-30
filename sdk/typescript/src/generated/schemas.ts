@@ -1466,6 +1466,9 @@ export type ConnectionsRetrieveResponse = {
     passesCreated: number | null;
     passesVoided: number | null;
     recordsFailed: number | null;
+    opsSent: number | null;
+    opsFailed: number | null;
+    opsDead: number | null;
     errorCode: string | null;
     errorDetail?: string | null;
     httpStatus: number | null;
@@ -1605,6 +1608,9 @@ export type ConnectionsRunsListResponse = {
     passesCreated: number | null;
     passesVoided: number | null;
     recordsFailed: number | null;
+    opsSent: number | null;
+    opsFailed: number | null;
+    opsDead: number | null;
     errorCode: string | null;
     errorDetail?: string | null;
     httpStatus: number | null;

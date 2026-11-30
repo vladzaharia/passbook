@@ -1017,6 +1017,30 @@
     "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
   },
   {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsDead: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsDead: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsFailed: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsFailed: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsSent: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsSent: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/connections/{id} 200.runs[].passesCreated: field added",
     "class": "additive",
     "operationId": "connections.getConnectionsById",
@@ -1071,6 +1095,30 @@
     "op": "GET /api/v1/connections/{id}/ops",
     "change": "new operation",
     "note": "List a connection's outbound operations, filter by status (pending, done, dead)."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsDead: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsDead: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsFailed: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsFailed: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsSent: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsSent: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/connections/{id}/runs 200.items[].passesCreated: field added",

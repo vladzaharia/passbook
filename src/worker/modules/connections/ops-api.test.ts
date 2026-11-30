@@ -62,7 +62,7 @@ async function killOp(passId: string) {
   await runFeeds(kit.sctx);
   for (let i = 0; i < 9; i++) {
     await runOps(kit.sctx);
-    advance(kit, 25 * 3_600_000);
+    advance(kit, 27 * 3_600_000);
   }
   upstream.failure = null;
   headers = (await makeSession(kit, { userId: kit.actor.id, roles: ['admin', 'user'] })).headers;

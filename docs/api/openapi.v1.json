@@ -61870,6 +61870,24 @@
                     "null"
                   ]
                 },
+                "opsSent": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opsFailed": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opsDead": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
                 "errorCode": {
                   "type": [
                     "string",
@@ -61906,6 +61924,9 @@
                 "passesCreated",
                 "passesVoided",
                 "recordsFailed",
+                "opsSent",
+                "opsFailed",
+                "opsDead",
                 "errorCode",
                 "httpStatus",
                 "durationMs"
@@ -62973,6 +62994,24 @@
                     "null"
                   ]
                 },
+                "opsSent": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opsFailed": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "opsDead": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
                 "errorCode": {
                   "type": [
                     "string",
@@ -63009,6 +63048,9 @@
                 "passesCreated",
                 "passesVoided",
                 "recordsFailed",
+                "opsSent",
+                "opsFailed",
+                "opsDead",
                 "errorCode",
                 "httpStatus",
                 "durationMs"
@@ -145078,6 +145120,9 @@
                       "passesCreated": 1,
                       "passesVoided": 0,
                       "recordsFailed": 0,
+                      "opsSent": 16,
+                      "opsFailed": 21,
+                      "opsDead": 16,
                       "errorCode": null,
                       "errorDetail": null,
                       "httpStatus": 200,
@@ -145828,6 +145873,9 @@
                       "passesCreated": 1,
                       "passesVoided": 0,
                       "recordsFailed": 0,
+                      "opsSent": 16,
+                      "opsFailed": 21,
+                      "opsDead": 16,
                       "errorCode": null,
                       "errorDetail": null,
                       "httpStatus": 200,
