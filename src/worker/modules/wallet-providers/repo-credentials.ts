@@ -72,13 +72,14 @@ export function findActiveCredential(
   orgId: string | null,
   mode: string,
   provider: string,
+  brandId: string | null = null,
 ): Promise<CredentialRow | null> {
   return first<CredentialRow>(
     db,
     `SELECT ${COLUMNS} FROM wallet_credentials WHERE ${
       orgId === null ? "scope = 'platform'" : "scope = 'org' AND org_id = ?"
-    } AND mode = ? AND provider = ? AND revoked_at IS NULL`,
-    orgId === null ? [mode, provider] : [orgId, mode, provider],
+    } AND mode = ? AND provider = ? AND brand_id IS ? AND revoked_at IS NULL`,
+    orgId === null ? [mode, provider, brandId] : [orgId, mode, provider, brandId],
   );
 }
 

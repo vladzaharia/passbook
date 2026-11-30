@@ -100,8 +100,8 @@ export function findAccount(
     FROM wallet_provider_accounts a
     LEFT JOIN wallet_provider_credentials c ON c.id = a.credential_id
       AND c.account_id = a.id AND c.org_id = a.org_id AND c.mode = a.mode AND c.provider = a.provider
-    WHERE a.org_id = ? AND a.mode = ? AND a.provider = ?`,
-    [scope.orgId, scope.mode, scope.provider],
+    WHERE a.org_id = ? AND a.mode = ? AND a.provider = ? AND a.brand_id IS ?`,
+    [scope.orgId, scope.mode, scope.provider, scope.brandId ?? null],
   );
 }
 
@@ -118,8 +118,8 @@ export function findAccountWithCredentialKeyset(
     FROM wallet_provider_accounts a
     LEFT JOIN wallet_provider_credentials c ON c.id = a.credential_id
       AND c.account_id = a.id AND c.org_id = a.org_id AND c.mode = a.mode AND c.provider = a.provider
-    WHERE a.org_id = ? AND a.mode = ? AND a.provider = ?`,
-    [scope.orgId, scope.mode, scope.provider],
+    WHERE a.org_id = ? AND a.mode = ? AND a.provider = ? AND a.brand_id IS ?`,
+    [scope.orgId, scope.mode, scope.provider, scope.brandId ?? null],
   );
 }
 

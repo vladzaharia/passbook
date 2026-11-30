@@ -15,12 +15,13 @@ export function findEnrolmentGateRow(
   provider: WalletProvider,
   orgId: string,
   mode: 'live' | 'test',
+  brandId: string | null = null,
 ): Promise<EnrolmentGateRow | null> {
   return first<EnrolmentGateRow>(
     db,
     `SELECT credential_id, credential_source_id, enabled_at, platform_hold_at, revoked_at FROM wallet_provider_accounts
-     WHERE org_id = ? AND mode = ? AND provider = ?`,
-    [orgId, mode, provider],
+     WHERE org_id = ? AND mode = ? AND provider = ? AND brand_id IS ?`,
+    [orgId, mode, provider, brandId],
   );
 }
 

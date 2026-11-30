@@ -68,7 +68,7 @@ async function current(
   provider: Provider,
   expectedRevision: number,
 ): Promise<EnrolmentRow | null> {
-  const row = await findEnrolment(ctx.env.DB, orgId, mode, provider);
+  const row = await findEnrolment(ctx.env.DB, orgId, mode, provider, null);
   if ((row?.enrolment_revision ?? 0) !== expectedRevision) throw changed();
   // A legacy row keeps its configure path until it is migrated onto a source.
   if (row?.credential_id && row.credential_source_id === null)
@@ -99,7 +99,7 @@ async function orgStep(
     orgId,
     auth.mode,
     provider,
-    await findEnrolment(ctx.env.DB, orgId, auth.mode, provider),
+    await findEnrolment(ctx.env.DB, orgId, auth.mode, provider, null),
   );
 }
 
@@ -119,6 +119,7 @@ export async function setEnrolmentSource(
     input.source === 'platform' ? null : orgId,
     mode,
     provider,
+    null,
   );
   if (!source?.current_version_id) throw prerequisite(['source']);
   // A migrated row keeps its identity until PE3 pins candidates to it: the migration resolves a collision with the
@@ -172,7 +173,7 @@ export async function planEnable(
     throw new FeatureNotIncludedError(feature, featureNotIncluded(feature));
   const revision =
     expectedRevision ??
-    (await findEnrolment(ctx.env.DB, orgId, mode, provider))?.enrolment_revision ??
+    (await findEnrolment(ctx.env.DB, orgId, mode, provider, null))?.enrolment_revision ??
     0;
   const row = await current(ctx, orgId, mode, provider, revision);
   if (!row?.credential_source_id || row.revoked_at !== null || row.enabled_at !== null)
