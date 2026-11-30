@@ -19,6 +19,8 @@ export interface SourceVersionRow {
   provider: WalletProviderScope['provider'];
   credential_identity: string;
   revoked_at: number | null;
+  /** The platform credential whose key this one signs with (managed and shared issuers). */
+  signer_ref: string | null;
 }
 
 export interface EnrolmentRef {
@@ -30,7 +32,23 @@ export interface EnrolmentRef {
 
 const COLUMNS = `v.id AS version_id, v.credential_id, v.identity_hash AS version_identity, v.card_map,
   v.kek_version, v.iv, v.wrapped_dek, v.ciphertext, c.scope, c.org_id AS credential_org_id, c.mode,
-  c.provider, c.identity_hash AS credential_identity, c.revoked_at`;
+  c.provider, c.identity_hash AS credential_identity, c.revoked_at, c.signer_ref`;
+
+/** The current version of an active platform Google credential that signs for `signerRef`'s holders. */
+export function findSignerVersion(
+  db: D1Database,
+  signerRef: string,
+  mode: Mode,
+): Promise<SourceVersionRow | null> {
+  return first(
+    db,
+    `SELECT ${COLUMNS} FROM wallet_credentials c
+    JOIN wallet_credential_versions v ON v.id = c.current_version_id AND v.credential_id = c.id
+    WHERE c.id = ? AND c.scope = 'platform' AND c.org_id IS NULL AND c.mode = ?
+      AND c.provider = 'google' AND c.revoked_at IS NULL AND c.signer_ref IS NULL`,
+    [signerRef, mode],
+  );
+}
 
 /** The enrolment's own source pointer and identity, read by the org-scoped key. */
 export function findEnrolmentSource(

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   type GoogleWalletCredentials,
   GoogleWalletCredentialsSchema,
@@ -18,9 +19,13 @@ import {
   findCurrentSourceVersion,
   findEnrolmentSource,
   findPinnedVersions,
+  findSignerVersion,
   type SourceVersionRow,
 } from './repo-account-source.ts';
 import { samsungCardMap } from './samsung-cards.ts';
+
+/** A managed or shared issuer's secret: its issuer id. The key is the referenced platform signer's. */
+const SignerRefSchema = z.object({ issuerId: z.string().min(1).max(255) });
 
 /** What a version envelope holds: the provider secret only; the HMAC key stays with the enrolment. */
 export type SourceCredentials =
@@ -32,6 +37,8 @@ export type OpenedVersion = SourceCredentials & {
   credentialId: string;
   identityHash: string;
   revoked: boolean;
+  /** A signer-referenced version that still holds its own copy of the platform key (pre-0346 rows). */
+  storedKey: boolean;
 };
 
 /** Google: the issuer. Samsung: the partner (the card is per type, in the version's card_map). */
@@ -43,6 +50,18 @@ export function credentialIdentityHash(source: SourceCredentials): Promise<strin
         : { provider: 'samsung', partnerId: source.credentials.partnerId },
     ),
   );
+}
+
+/** The envelope payload: a signer-referenced Google credential stores its issuer id, never the key. */
+export function credentialPayload(
+  source: SourceCredentials,
+  origin?: { signerRef: string | null },
+) {
+  const credentials =
+    origin?.signerRef && source.provider === 'google'
+      ? { issuerId: source.credentials.issuerId }
+      : source.credentials;
+  return { version: 1, provider: source.provider, credentials };
 }
 
 const bytes = (value: SourceVersionRow['iv']): Uint8Array => {
@@ -64,7 +83,9 @@ export async function openSourceVersion(
     (row.scope === 'platform' && row.credential_org_id === null) ||
     (row.scope === 'org' && row.credential_org_id === owner.orgId);
   if (!own || row.mode !== owner.mode || row.provider !== owner.provider) throw corrupt();
-  let source: SourceCredentials;
+  let source: SourceCredentials | null = null;
+  let refIssuer: string | null = null;
+  let storedKey = false;
   try {
     const text = await decryptSecretText(
       await loadKekRing(ctx.env),
@@ -86,7 +107,13 @@ export async function openSourceVersion(
       credentials?: unknown;
     };
     if (decoded?.version !== 1 || decoded.provider !== row.provider) throw corrupt();
-    if (row.provider === 'google') {
+    if (row.provider === 'google' && row.signer_ref) {
+      // An old copy of the platform key is never used: the signer's current key is.
+      const parsed = SignerRefSchema.safeParse(decoded.credentials);
+      if (!parsed.success) throw corrupt();
+      refIssuer = parsed.data.issuerId;
+      storedKey = 'privateKeyPem' in (decoded.credentials as object);
+    } else if (row.provider === 'google') {
       const parsed = GoogleWalletCredentialsSchema.safeParse(decoded.credentials);
       if (!parsed.success) throw corrupt();
       source = { provider: 'google', credentials: parsed.data };
@@ -99,6 +126,8 @@ export async function openSourceVersion(
     // Crypto and parse errors carry no detail the caller may see.
     throw corrupt();
   }
+  if (refIssuer !== null) source = await signedBy(ctx, row, refIssuer);
+  if (!source) throw corrupt();
   const identityHash = await credentialIdentityHash(source);
   if (identityHash !== row.version_identity || identityHash !== row.credential_identity)
     throw corrupt();
@@ -125,7 +154,27 @@ export async function openSourceVersion(
     credentialId: row.credential_id,
     identityHash,
     revoked: row.revoked_at !== null,
+    storedKey,
   };
+}
+
+/** The referenced platform signer's current key with the holder's issuer id. */
+async function signedBy(
+  ctx: ServiceContext,
+  row: SourceVersionRow,
+  issuerId: string,
+): Promise<SourceCredentials> {
+  const signer = row.signer_ref
+    ? await findSignerVersion(ctx.env.DB, row.signer_ref, row.mode)
+    : null;
+  if (!signer) throw corrupt();
+  const opened = await openSourceVersion(
+    ctx,
+    { id: '', orgId: '', mode: row.mode, provider: 'google' },
+    signer,
+  );
+  if (opened.provider !== 'google') throw corrupt();
+  return { provider: 'google', credentials: { ...opened.credentials, issuerId } };
 }
 
 function merge(

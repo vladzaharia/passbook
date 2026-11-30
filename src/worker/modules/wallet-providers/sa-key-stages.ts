@@ -115,6 +115,11 @@ async function replaceKey(
     const page = await activeGoogleCredentials(ctx.env.DB, after, FANOUT_PAGE);
     for (const row of page) {
       if (row.id === skipId) continue;
+      // A referenced credential follows its signer's key; only a copy it still holds is rewritten.
+      if (row.signer_ref) {
+        await clearSignerCopy(ctx, row);
+        continue;
+      }
       const own = await readGoogleSecret(ctx, row.id);
       if (own.credentials.privateKeyPem !== fromPem) continue;
       await saveSystemCredential(
@@ -136,6 +141,32 @@ async function replaceKey(
     if (!last) return;
     after = last.id;
     await progress?.(after);
+  }
+}
+
+/** Rewrites a signer-referenced credential that still holds a copy of PassBook's key as a reference. */
+async function clearSignerCopy(ctx: ServiceContext, row: CredentialRow): Promise<boolean> {
+  const own = await readGoogleSecret(ctx, row.id);
+  if (!own.storedKey) return false;
+  const secret = own.credentials;
+  await saveSystemCredential(
+    ctx,
+    { orgId: row.org_id, mode: row.mode, current: row, secret },
+    'sa_fanout',
+  );
+  return true;
+}
+
+/** Daily: every signer-referenced credential that still holds a copy of PassBook's key loses it. */
+export async function clearSignerCopies(ctx: ServiceContext): Promise<number> {
+  let after = '';
+  let cleared = 0;
+  for (;;) {
+    const page = await activeGoogleCredentials(ctx.env.DB, after, FANOUT_PAGE);
+    for (const row of page) if (row.signer_ref && (await clearSignerCopy(ctx, row))) cleared++;
+    const last = page.at(-1);
+    if (!last) return cleared;
+    after = last.id;
   }
 }
 
@@ -163,7 +194,7 @@ async function heldBy(ctx: ServiceContext, pem: string): Promise<boolean> {
   let after = '';
   for (;;) {
     const page = await activeGoogleCredentials(ctx.env.DB, after, FANOUT_PAGE);
-    for (const row of page) if ((await pemOf(ctx, row.id)) === pem) return true;
+    for (const row of page) if (!row.signer_ref && (await pemOf(ctx, row.id)) === pem) return true;
     const last = page.at(-1);
     if (!last) return false;
     after = last.id;
