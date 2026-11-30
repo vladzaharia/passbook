@@ -92,6 +92,12 @@ final class CustomerDisplayModel: NSObject {
             onChange?()
         }
     }
+    var sound = false {
+        didSet {
+            revision += 1
+            onChange?()
+        }
+    }
     var status: CustomerScanStatus = .ready {
         didSet {
             revision += 1
@@ -144,11 +150,13 @@ private final class CustomerDisplayViewController: UIViewController, WKNavigatio
               status: 'ready',
               revision: 0,
               branding: {name: 'PassBook', accent: null, logoSha: null},
+              sound: false,
               onmessage: null,
               update(value) {
                 this.status = value.status;
                 this.revision = value.revision;
                 this.branding = value.branding ?? this.branding;
+                this.sound = value.sound === true;
                 this.onmessage?.({data: JSON.stringify(value)});
               }
             };
@@ -222,6 +230,7 @@ private final class CustomerDisplayViewController: UIViewController, WKNavigatio
                     "status": model.status.rawValue,
                     "revision": model.revision,
                     "branding": model.branding.payload,
+                    "sound": model.sound,
                 ]
               ),
               let message = String(data: data, encoding: .utf8),

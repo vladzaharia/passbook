@@ -220,3 +220,17 @@ final class NavigationPolicyTests: XCTestCase {
         XCTAssertEqual(decide("https://example.com", main: false, nilTarget: true), .cancel)
     }
 }
+
+@MainActor
+final class CustomerDisplaySoundTests: XCTestCase {
+    func testSoundDefaultsOffAndNotifiesOnChange() {
+        let model = CustomerDisplayModel()
+        var changes = 0
+        model.onChange = { changes += 1 }
+        XCTAssertFalse(model.sound)
+        model.sound = true
+        XCTAssertTrue(model.sound)
+        XCTAssertEqual(model.revision, 1)
+        XCTAssertEqual(changes, 1)
+    }
+}
