@@ -3024,5 +3024,23 @@
   "scanners.postScannersByIdSignOut": {
     "resource": "scanners",
     "method": "signOut"
+  },
+  "scan.getScanPush": {
+    "resource": "terminal.push",
+    "method": "retrievePush",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.putScanPush": {
+    "resource": "terminal.push",
+    "method": "savePush",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.deleteScanPush": {
+    "resource": "terminal.push",
+    "method": "removePush",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   }
 }
