@@ -21,7 +21,9 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { assertStrictSignIn, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { isLiveAdmin } from '../idp/platform-admin.ts';
 import { makePrimaryEmail, removeEmail, requestEmailProof } from './emails.ts';
+import { getUser } from './repo.ts';
 import { getUserDetail, listUsers, setUserStatus } from './service.ts';
 import { revokeUserSession, revokeUserSessions } from './sessions.ts';
 import { listPassesOfUser } from './user-passes.ts';
@@ -34,6 +36,18 @@ export const usersRoutes = createRouter();
 // A Platform key with `platform:users` reaches the reads, the disable and the session revokes. The email routes
 // (P4: they move a person's sign-in identity) are person-only: `{ platform }` with no `key`.
 const KEY = { platform: 'platform:users', key: true } as const;
+// Ending an admin's sessions needs a recent sign-in: they are the people who would revoke a stolen one.
+const ADMIN_TARGET_STEP_UP = {
+  ...KEY,
+  stepUp: {
+    maxAgeSec: STEP_UP_SECONDS,
+    when: async (c: Context<AppBindings>) => {
+      const ctx = serviceContext(c);
+      const target = await getUser(ctx.env.DB, c.req.param('id') ?? '');
+      return target !== null && (await isLiveAdmin(ctx, target.id, target.last_roles));
+    },
+  },
+} as const;
 ownUse(usersRoutes, limitBody(64 * 1024));
 
 register(
@@ -146,7 +160,7 @@ register(
   'users',
   {
     method: 'delete',
-    auth: { platform: 'platform:users' },
+    auth: { platform: 'platform:users', stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     path: '/{id}/emails/{email}',
     summary: 'Remove an email',
     params: IdParamSchema.extend({ email: z.string() }),
@@ -168,7 +182,7 @@ register(
   'users',
   {
     method: 'post',
-    auth: { platform: 'platform:users' },
+    auth: { platform: 'platform:users', stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     path: '/{id}/emails/{email}/primary',
     summary: 'Make an email primary',
     params: IdParamSchema.extend({ email: z.string() }),
@@ -190,7 +204,7 @@ register(
   'users',
   {
     method: 'post',
-    auth: KEY,
+    auth: ADMIN_TARGET_STEP_UP,
     path: '/{id}/sessions/revoke',
     summary: 'Revoke all sessions',
     params: IdParamSchema,
@@ -210,7 +224,7 @@ register(
   'users',
   {
     method: 'delete',
-    auth: KEY,
+    auth: ADMIN_TARGET_STEP_UP,
     path: '/{id}/sessions/{sessionId}',
     summary: 'Revoke one session',
     params: IdParamSchema.extend({ sessionId: IdSchema }),

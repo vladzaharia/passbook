@@ -249,9 +249,9 @@ describe('rotation with an overlap window', () => {
 describe('rotation keeps what the platform set, and binds to the caller', () => {
   it('keeps a rate tier', async () => {
     const { key, session } = await mint();
-    await run(h.env.DB, "UPDATE api_keys SET rate_tier = 'high' WHERE id = ?", [key.id]);
+    await run(h.env.DB, "UPDATE api_keys SET rate_tier = 't3000' WHERE id = ?", [key.id]);
     const next = ((await (await rotate(session.headers, key.id)).json()) as Rotated).key;
-    expect((await row(next.id))?.rate_tier).toBe('high');
+    expect((await row(next.id))?.rate_tier).toBe('t3000');
   });
 
   it('a key replaces itself or its children only: another key`s id fails whatever the caller claims', async () => {

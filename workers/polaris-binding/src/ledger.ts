@@ -13,6 +13,7 @@ export const LIMITS: Record<Bucket, { perMinute: number; perDay: number }> = {
   proveSignup: { perMinute: 30, perDay: 300 },
   deleteSignup: { perMinute: 30, perDay: 300 },
   lookup: { perMinute: 60, perDay: 1000 },
+  lookup_scim: { perMinute: 30, perDay: 1500 },
   health: { perMinute: 6, perDay: 300 },
   // Caller-requested dry runs, so a preview never spends a real bucket such as apply_override.
   preview: { perMinute: 30, perDay: 300 },

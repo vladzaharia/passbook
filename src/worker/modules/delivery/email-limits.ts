@@ -1,11 +1,12 @@
 import type { EntitlementValue } from '../../../shared/contracts/entitlements.ts';
 import { EMAIL_LIMIT_COPY } from '../../../shared/copy/email.ts';
+import { first } from '../../platform/db.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { recipientKey } from './recipient-key.ts';
-import { readCounter } from './repo-email-queue.ts';
+import { emailsThisMonthSql, readCounter } from './repo-email-queue.ts';
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
@@ -63,6 +64,7 @@ export async function emailRate(
     recipientWindow: now - (now % HOUR),
     orgWindow: now - (now % DAY),
     ...(await emailCaps(ctx, orgId)),
+    ...(mode === 'live' ? { monthAt: now } : {}),
     platformKey,
     platformWindow,
     platformCap: PLATFORM_RECIPIENT_HOURLY_CAP,
@@ -79,10 +81,19 @@ export async function limitReached(
   mode: 'live' | 'test',
   orgId: string,
   to: string,
-): Promise<'org' | 'recipient' | null> {
+): Promise<'org' | 'month' | 'recipient' | null> {
   const rate = await emailRate(ctx, mode, orgId, to);
   const db = ctx.env.DB;
   if ((await readCounter(db, rate.orgKey, rate.orgWindow)) >= rate.orgCap) return 'org';
+  if (rate.monthAt !== undefined) {
+    const cap = planCap((await entitlementsOf(ctx, orgId))['email.perMonth']);
+    const used = await first<{ n: number }>(
+      db,
+      `SELECT (${emailsThisMonthSql('?', "'live'")}) AS n`,
+      [orgId, orgId, rate.monthAt, rate.monthAt, rate.monthAt, orgId],
+    );
+    if ((used?.n ?? 0) >= cap) return 'month';
+  }
   if ((await readCounter(db, rate.recipientKey, rate.recipientWindow)) >= rate.recipientCap)
     return 'recipient';
   return null;
@@ -101,7 +112,7 @@ export async function emailLimitError(
     429,
     limit ? EMAIL_LIMIT_COPY[limit] : 'Too many pass emails. Try again later.',
     {
-      headers: { 'retry-after': limit === 'org' ? '86400' : '3600' },
+      headers: { 'retry-after': limit === 'org' || limit === 'month' ? '86400' : '3600' },
       ...(limit ? { issues: [{ path: 'limit', message: limit }] } : {}),
     },
   );

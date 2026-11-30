@@ -1,3 +1,4 @@
+import { API_KEY_RATE_TIERS } from '../../../shared/contracts/api-keys.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import {
   ENTITLEMENT_KEYS,
@@ -107,5 +108,6 @@ export async function readOrgPlan(
     limits,
     features,
     footer: mark === 'quiet' || mark === 'none' ? mark : 'full',
+    rateTier: API_KEY_RATE_TIERS.find((t) => t === values['api.rateTier']) ?? null,
   };
 }

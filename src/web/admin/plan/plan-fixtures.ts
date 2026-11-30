@@ -18,5 +18,6 @@ export const planFixture = (over: Partial<OrgPlanDto> = {}): OrgPlanDto => ({
     { key: 'api', level: 'read' },
   ],
   footer: 'quiet',
+  rateTier: 't600',
   ...over,
 });

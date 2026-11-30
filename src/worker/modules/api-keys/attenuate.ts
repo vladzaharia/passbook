@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { CreateApiKeySchema } from '../../../shared/contracts/index.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { parseCidr } from '../../platform/ip-allow.ts';
+import { type ApiRateTier, tierLimit } from '../../platform/rate-limit.ts';
 import type { ApiKeyRow } from './repo-row.ts';
 import type { Resources } from './service-dto.ts';
 
@@ -13,6 +14,8 @@ export interface ChildSettings {
   ipAllow: string[];
   templateIds: string[];
   passStyles: string[];
+  /** The child's own tier: the parent's stored one unless it asks for less. */
+  rateTier: ApiRateTier | undefined;
 }
 
 const wider = (dimension: string) =>
@@ -47,7 +50,14 @@ function narrow(
  * The expiry, addresses, templates and styles of a child, each no wider than the parent's. Omitted means the
  * parent's. Scopes, org, mode and kind are held elsewhere (`delegableScopes`, the mint route, the insert trigger).
  */
-export function attenuate(parent: ApiKeyRow, held: Resources, input: Input): ChildSettings {
+export function attenuate(
+  parent: ApiKeyRow,
+  held: Resources,
+  input: Input,
+  parentTier: ApiRateTier,
+): ChildSettings {
+  if (input.rateTier !== undefined && tierLimit(input.rateTier) > tierLimit(parentTier))
+    throw wider('rate');
   // Omitted means the parent's expiry; naming none (null) under a parent that expires is wider.
   let expiresAt = input.expiresAt ?? null;
   if (parent.expires_at !== null) {
@@ -65,5 +75,6 @@ export function attenuate(parent: ApiKeyRow, held: Resources, input: Input): Chi
     ipAllow,
     templateIds: narrow(held.templateIds, input.templateIds, 'templates'),
     passStyles: narrow(held.passStyles, input.passStyles, 'pass styles'),
+    rateTier: input.rateTier ?? (parent.rate_tier as ApiRateTier | null) ?? undefined,
   };
 }

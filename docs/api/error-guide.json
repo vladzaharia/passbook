@@ -155,6 +155,18 @@
     "fix": "Create keys with scan scopes under an organization, not the platform.",
     "retryable": false
   },
+  "API_KEY_RATE_ABOVE_PLAN": {
+    "title": "Rate tier above plan",
+    "when": "The key's rateTier is faster than the organization's plan allows.",
+    "fix": "Send a lower rateTier, or ask an admin to move the organization to a plan with a faster API.",
+    "retryable": false
+  },
+  "API_KEY_RATE_PLATFORM": {
+    "title": "A key with no org has no rate tier",
+    "when": "A rateTier was set on a key with no org, which has a fixed rate.",
+    "fix": "Send the request without rateTier.",
+    "retryable": false
+  },
   "API_KEY_SCOPE_EXCEEDS_CREATOR": {
     "title": "Scope beyond the creator",
     "when": "The new key asks for scopes its creator does not hold.",
@@ -777,6 +789,12 @@
     "title": "externalId in use",
     "when": "Another pass of this template has that externalId.",
     "fix": "Send a new externalId, or PATCH the existing pass.",
+    "retryable": false
+  },
+  "OVERAGE_CAP_REACHED": {
+    "title": "Issuing paused",
+    "when": "The organization reached its overage cap for the month, so new Live passes are paused. Existing passes keep updating.",
+    "fix": "Raise the overage cap, or wait for the next billing month.",
     "retryable": false
   },
   "FEATURE_LIMIT_REACHED": {
@@ -4303,8 +4321,8 @@
   },
   "IDP_PLATFORM_ADMIN": {
     "title": "Platform admin",
-    "when": "The user is a platform admin. A key never changes a platform admin.",
-    "fix": "Change it in Polaris ID.",
+    "when": "The user is a platform admin, or Polaris ID could not say. Disabling a platform admin is refused for everyone; a key never signs one out.",
+    "fix": "Remove them from the admin group in Polaris ID.",
     "retryable": false
   },
   "SELF_DISABLE": {
@@ -4413,6 +4431,12 @@
     "title": "Template has a newer version",
     "when": "The template got a newer version than the baseVersion the ops were written against.",
     "fix": "Fetch the newest version, rewrite the ops against it and send them again.",
+    "retryable": false
+  },
+  "BREAK_GLASS_USER": {
+    "title": "Break-glass account",
+    "when": "The request tried to disable the break-glass account.",
+    "fix": "Leave this account enabled. To stop break-glass sign-in, turn the feature off.",
     "retryable": false
   }
 }

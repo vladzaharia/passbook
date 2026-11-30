@@ -75,7 +75,7 @@ async function gateOf(ctx: ServiceContext): Promise<Gate> {
 const codeOf = (error: unknown): string =>
   error instanceof AppError ? (idpCodeOf(error) ?? error.code) : 'IDP_UNAVAILABLE';
 
-/** Spends one `lookup` of the hour's budget (the drain's own budget is 1,000 a day). False when it is gone. */
+/** Spends one `lookup` of the hour's budget (its own binding bucket, `lookup_scim`; the drain's `lookup` is untouched). False when it is gone. */
 async function lookupRoom(ctx: ServiceContext, count = 1): Promise<boolean> {
   const hour = Math.floor(ctx.clock.now() / HOUR) * HOUR;
   return (await bump(ctx.env.DB, 'idp:scim:lookups', hour, count)) <= SCIM_LOOKUPS_PER_HOUR;
@@ -85,7 +85,7 @@ async function lookupRoom(ctx: ServiceContext, count = 1): Promise<boolean> {
 async function confirmed(ctx: ServiceContext, subject: string): Promise<'yes' | 'no' | 'unknown'> {
   if (!(await lookupRoom(ctx))) return 'unknown';
   try {
-    const found = await idpClient(ctx.env, ctx.log).lookup(subject);
+    const found = await idpClient(ctx.env, ctx.log).lookup(subject, { source: 'scim' });
     return found.disabled || !found.roles.some((r) => REGISTRY.has(r)) ? 'yes' : 'no';
   } catch (error) {
     const code = codeOf(error);
@@ -242,7 +242,8 @@ async function adminsDropped(
     let known = true;
     for (const subject of subjects) {
       try {
-        if ((await rpc.lookup(subject)).roles.includes('platform_admin')) stillAdmin = true;
+        if ((await rpc.lookup(subject, { source: 'scim' })).roles.includes('platform_admin'))
+          stillAdmin = true;
       } catch (error) {
         ctx.log.warn('idp.scim.lookup_failed', { code: codeOf(error) });
         known = false;

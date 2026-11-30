@@ -28,6 +28,9 @@ export const idFor = (
   type: string,
 ): string => op.ids?.[name] || pathValue(path, name, type);
 
+/** A path value that may be written as a bare number literal; anything else is quoted. */
+export const isNumberLiteral = (v: string): boolean => /^-?\d+(\.\d+)?$/.test(v);
+
 /** The JSON body to send, when the operation takes one. */
 export function bodyOf(op: SampleOp): Json | undefined {
   return op.method === 'get' || op.binary ? undefined : op.sample.body;
@@ -51,7 +54,7 @@ export function tsSample(op: SampleOp): string {
   const args = [...op.path.matchAll(/\{(\w+)\}/g)].map((m) => {
     const t = type(m[1] ?? '') ?? 'string';
     const v = idFor(op, op.path, m[1] ?? '', t);
-    return /^(integer|number)/.test(t) ? v : tsString(v);
+    return /^(integer|number)/.test(t) && isNumberLiteral(v) ? v : tsString(v);
   });
   const body = bodyOf(op);
   if (op.binary) args.push("await readFile('image.png')");

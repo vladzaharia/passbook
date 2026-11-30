@@ -194,37 +194,39 @@ describe('a Platform key on the routes that take one', () => {
     expect(row).toEqual({ actor_type: 'api_key', actor_id: key.id });
   });
 
-  it('invites by key: the row names the key and the audit row too', async () => {
-    const key = await platformKey(['platform:users']);
+  it('refuses an invitation by key, and a key adding or removing a group member', async () => {
+    const key = await all8();
     const crew = group();
-    await start(
-      '/api/v1/platform/idp/groups',
-      'POST',
-      (await platformKey(['platform:groups'])).headers,
-      {
-        key: crew,
-        friendlyName: 'Crew',
-      },
-    );
-    const email = `inv-${crew}@agency.test`;
-    const res = await start('/api/v1/platform/invitations', 'POST', key.headers, {
-      email,
-      groups: [crew],
+    await start('/api/v1/platform/idp/groups', 'POST', key.headers, {
+      key: crew,
+      friendlyName: 'Crew',
     });
-    expect(res.status).toBe(201);
-    const row = await first<{
-      id: string;
-      created_by_user: string | null;
-      created_by_key: string | null;
-    }>(
-      rig.h.env.DB,
-      'SELECT id, created_by_user, created_by_key FROM platform_invitations WHERE email = ?',
-      [email],
+    const email = `inv-${crew}@agency.test`;
+    await expectProblem(
+      await start('/api/v1/platform/invitations', 'POST', key.headers, { email, groups: [crew] }),
+      403,
+      'PERSON_REQUIRED',
     );
-    expect(row).toMatchObject({ created_by_user: null, created_by_key: key.id });
-    expect(await audited(row?.id ?? '')).toEqual([
-      { actor_type: 'api_key', actor_id: key.id, org_id: null },
-    ]);
+    await expectProblem(
+      await start('/api/v1/platform/invitations/x/resend', 'POST', key.headers),
+      403,
+      'PERSON_REQUIRED',
+    );
+    await expectProblem(
+      await start(`/api/v1/platform/idp/groups/${crew}/members`, 'POST', key.headers, {
+        subject: 'sub-1',
+      }),
+      403,
+      'PERSON_REQUIRED',
+    );
+    await expectProblem(
+      await start(`/api/v1/platform/idp/groups/${crew}/members/x`, 'DELETE', key.headers),
+      403,
+      'PERSON_REQUIRED',
+    );
+    expect(
+      await all(rig.h.env.DB, 'SELECT 1 FROM platform_invitations WHERE email = ?', [email]),
+    ).toEqual([]);
   });
 });
 

@@ -1294,24 +1294,18 @@ __all__ = [
     "PlatformGroupsListResponse",
     "PlatformGroupsListResponseItemsItem",
     "PlatformGroupsListResult",
-    "PlatformGroupsMembersCreateBody",
     "PlatformGroupsMembersCreateParams",
     "PlatformGroupsMembersCreateParams1",
     "PlatformGroupsMembersCreateParams2",
     "PlatformGroupsMembersCreateResponse",
-    "PlatformGroupsMembersCreateResult",
     "PlatformGroupsMembersDeleteResponse",
-    "PlatformGroupsMembersDeleteResult",
     "PlatformGroupsMembersListItem",
     "PlatformGroupsMembersListResponse",
     "PlatformGroupsMembersListResponseItemsItem",
     "PlatformGroupsMembersListResult",
-    "PlatformGroupsRulesCreateBody",
     "PlatformGroupsRulesCreateParams",
     "PlatformGroupsRulesCreateResponse",
-    "PlatformGroupsRulesCreateResult",
     "PlatformGroupsRulesDeleteResponse",
-    "PlatformGroupsRulesDeleteResult",
     "PlatformGroupsRulesListItem",
     "PlatformGroupsRulesListResponse",
     "PlatformGroupsRulesListResponseItemsItem",
@@ -1361,11 +1355,9 @@ __all__ = [
     "PlatformIdpSetupStartResponseOperationStartedBy",
     "PlatformIdpSetupStartResponseOperationStepsItem",
     "PlatformIdpSetupStartResult",
-    "PlatformInvitationsCreateBody",
     "PlatformInvitationsCreateParams",
     "PlatformInvitationsCreateResponse",
     "PlatformInvitationsCreateResponseCreatedBy",
-    "PlatformInvitationsCreateResult",
     "PlatformInvitationsListItem",
     "PlatformInvitationsListItemCreatedBy",
     "PlatformInvitationsListResponse",
@@ -1374,9 +1366,7 @@ __all__ = [
     "PlatformInvitationsListResult",
     "PlatformInvitationsResendResponse",
     "PlatformInvitationsResendResponseCreatedBy",
-    "PlatformInvitationsResendResult",
     "PlatformInvitationsRevokeResponse",
-    "PlatformInvitationsRevokeResult",
     "PlatformMetricsRetrieveDeveloperResponse",
     "PlatformMetricsRetrieveDeveloperResult",
     "PlatformMetricsRetrieveOverviewResponse",
@@ -2528,7 +2518,7 @@ class ApiKeyDetail(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2557,7 +2547,7 @@ class ApiKeyMinted(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2590,7 +2580,7 @@ class ApiKeyRotationKey1(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2616,7 +2606,7 @@ class ApiKeyRotationKey2(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2641,7 +2631,7 @@ class ApiKeyRotationPrevious(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2658,6 +2648,7 @@ class ApiKeysCreateParams(_Model):
     terminalIds: _List[str] | None = None
     mode: _Literal["live", "test"] | str | None = None
     expiresAt: int | None = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000"] | str | None = None
 
 class ApiKeysListItem(_Model):
     id: str
@@ -2679,7 +2670,7 @@ class ApiKeysListItem(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -2709,7 +2700,7 @@ class ApiKeysListResponseItemsItem(_Model):
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
     passStyles: _List[_Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str] | None = None
-    rateTier: _Literal["standard", "high", "bulk", None] | str = None
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str = None
     parentKeyId: str | None = None
     rotatedFrom: str | None = None
     origin: _Literal["app", "cli"] | str | None = None
@@ -7389,7 +7380,7 @@ class OrgsEntitlementsRetrieveResponse(_Model):
     usage: _Dict[str, int]
 
 class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
 
@@ -7400,13 +7391,14 @@ class OrgsPlanRetrieveResponse(_Model):
     limits: _List[OrgsPlanRetrieveResponseLimitsItem]
     features: _List[OrgsPlanRetrieveResponseFeaturesItem]
     footer: _Literal["full", "quiet", "none"] | str
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
 
 class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
     level: str | None
 
 class OrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
 
@@ -7613,7 +7605,7 @@ class PassDetailDeliveriesItem(_Model):
     finishedAt: int | None
 
 class PassDetailEmail(_Model):
-    outcome: _Literal["queued", "deferred", "limited_org", "limited_recipient", "cancelled", "none"] | str
+    outcome: _Literal["queued", "deferred", "limited_org", "limited_month", "limited_recipient", "cancelled", "none"] | str
     cap: _Literal["org", "recipient"] | str | None = None
 
 class PassDetailMatchedItem(_Model):
@@ -10794,7 +10786,7 @@ class PlatformOrgsEntitlementsRetrieveResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsRetrieveResponsePresetsItem]
 
 class PlatformOrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -10827,7 +10819,7 @@ class PlatformOrgsEntitlementsUpdateResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsUpdateResponsePresetsItem]
 
 class PlatformOrgsEntitlementsUpdateResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -17573,19 +17565,7 @@ PlatformGroupsListResult = PlatformGroupsListResponse
 
 PlatformGroupsMembersCreateParams = PlatformGroupsMembersCreateParams1 | PlatformGroupsMembersCreateParams2
 
-PlatformGroupsMembersCreateBody = PlatformGroupsMembersCreateParams
-
-PlatformGroupsMembersCreateResult = PlatformGroupsMembersCreateResponse
-
-PlatformGroupsMembersDeleteResult = PlatformGroupsMembersDeleteResponse
-
 PlatformGroupsMembersListResult = PlatformGroupsMembersListResponse
-
-PlatformGroupsRulesCreateBody = PlatformGroupsRulesCreateParams
-
-PlatformGroupsRulesCreateResult = PlatformGroupsRulesCreateResponse
-
-PlatformGroupsRulesDeleteResult = PlatformGroupsRulesDeleteResponse
 
 PlatformGroupsRulesListResult = PlatformGroupsRulesListResponse
 
@@ -17613,15 +17593,7 @@ PlatformIdpSetupStartBody = PlatformIdpSetupStartParams
 
 PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
-PlatformInvitationsCreateBody = PlatformInvitationsCreateParams
-
-PlatformInvitationsCreateResult = PlatformInvitationsCreateResponse
-
 PlatformInvitationsListResult = PlatformInvitationsListResponse
-
-PlatformInvitationsResendResult = PlatformInvitationsResendResponse
-
-PlatformInvitationsRevokeResult = PlatformInvitationsRevokeResponse
 
 PlatformMetricsRetrieveDeveloperResult = PlatformMetricsRetrieveDeveloperResponse
 

@@ -27,6 +27,8 @@ export const DISABLED_CAP = 20;
 export interface DrainOutcome {
   mark: 'clear' | 'fail' | 'keep';
   stop: boolean;
+  /** A failed mark that waits at least the 30 minute step: a drift retried every minute would trip the binding's drift storm. */
+  slow?: boolean;
   /** Targets the subject's run looked at: each counts against the run's cap. */
   targets: number;
 }

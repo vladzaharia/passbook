@@ -29,7 +29,9 @@ describe('entitlement registry', () => {
     const legacy = presetValues('legacy');
     for (const key of ENTITLEMENT_KEYS) {
       const def = entitlementDef(key);
-      if (def.kind === 'flag') expect(legacy[key], key).toBe(1);
+      if (def.kind === 'flag' && key !== 'passes.issuePaused') expect(legacy[key], key).toBe(1);
+      // The pause flag is off for everyone, Unlimited included.
+      if (key === 'passes.issuePaused') expect(legacy[key], key).toBe(0);
       // ai.credits is never unlimited: every call spends real money.
       if (def.kind === 'limit' && key !== 'ai.credits') expect(legacy[key], key).toBeNull();
       if (key === 'ai.credits') expect(legacy[key], key).toBe(1000);
