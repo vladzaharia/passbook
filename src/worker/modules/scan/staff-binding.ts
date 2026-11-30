@@ -4,8 +4,9 @@ import type { ScannerRow } from './repo-device.ts';
 import { touchStaff, unbindStaff } from './repo-device-staff.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 
-export const STAFF_IDLE_MS = 15 * 60_000;
-export const STAFF_MAX_MS = 12 * 3_600_000;
+import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-limits.ts';
+
+export { STAFF_IDLE_MS, STAFF_MAX_MS };
 export const STAFF_TOUCH_EVERY_MS = 60_000;
 /** An extended binding stops this long after the sign-in at the latest. */
 export const STAFF_HARD_MAX_MS = 14 * 3_600_000;

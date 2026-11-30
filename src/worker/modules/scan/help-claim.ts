@@ -19,12 +19,20 @@ export interface Responder {
 }
 
 /**
- * Only a signed-in person on a Staff device (a Handheld or Console) answers. An admin web session, an API
- * key, and a kiosk, Customer screen or Monitor token never do (§10.2).
+ * Only a signed-in person, or an admin joined to the device, on a Staff device (a Handheld or Console)
+ * answers. An admin web session, an API key, and a kiosk, Customer screen or Monitor token never do (§10.2).
  */
 export function responderOf(actor: ScanActor): Responder {
   const device = actor.scanner;
-  if (actor.principal !== 'scanner' || actor.apiKeyId || !device || device.deviceRole !== 'scan')
+  if (actor.apiKeyId || !device || device.deviceRole !== 'scan')
+    throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can answer.');
+  if (actor.principal === 'admin') {
+    // An admin who joined this device (never a web session: it has no device) answers as themselves.
+    if (actor.actor.type !== 'user' || !actor.role || !actor.tenantAuthority)
+      throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can answer.');
+    return { staffId: null, userId: actor.actor.id, scannerId: device.id, role: actor.role };
+  }
+  if (actor.principal !== 'scanner')
     throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can answer.');
   if (!actor.staff || !actor.role) throw helpError('STAFF_NOT_BOUND', 'Sign in to answer.');
   return { staffId: actor.staff.id, userId: null, scannerId: device.id, role: actor.role };

@@ -1,5 +1,6 @@
 import type { Check } from '../../platform/authority-checks.ts';
 import { type GrantPart, writePart } from '../../platform/authority-include.ts';
+import { adminStands } from './repo-redeem-admin.ts';
 
 /** An approved help request being spent by the scan that carries it. */
 export interface ScanRedeem {
@@ -9,6 +10,8 @@ export interface ScanRedeem {
   passId: string;
   /** The role the request asked for: a Manager's, or a Desk person's or better. */
   needs: 'manager' | 'desk';
+  /** The approver was an admin joined to a device: their membership is re-proved at commit. */
+  admin?: { membershipId: string; userAccessRevision: number; orgAccessRevision: number };
   /** The scan that spends it. */
   scanId: string;
   /** A group undo's earlier members check the grant and leave it for the last one to spend. */
@@ -29,17 +32,24 @@ export const redeemCheck = (
 ): Check => ({
   reason: 'staff',
   ok: (b) => `EXISTS (SELECT 1 FROM scan_help_requests h
-    JOIN scan_staff s ON s.id = h.decided_by_staff_id AND s.org_id = h.org_id
     JOIN scanners d ON d.id = h.decided_by_scanner_id AND d.org_id = h.org_id
     WHERE h.id = ${b.bind(r.requestId)} AND h.org_id = ${b.bind(orgId)} AND h.mode = ${b.bind(mode)}
-      AND h.state = 'approved' AND h.decided_by_user_id IS NULL
+      AND h.state = 'approved'
       AND h.requester_scanner_id = ${b.bind(r.requesterScannerId)}
       AND h.request_hash = ${b.bind(r.requestHash)} AND h.pass_id = ${b.bind(r.passId)} AND h.needs = ${b.bind(r.needs)}
       AND h.grant_expires_at > ${b.bind(now)}
-      AND s.id = ${b.bind(approver.id)} AND s.disabled_at IS NULL
-      AND s.auth_epoch = h.decided_auth_epoch AND s.auth_epoch = ${b.bind(approver.authEpoch)}
-      AND (s.role = 'manager' OR (h.needs = 'desk' AND s.role = 'desk'))
-      AND d.revoked_at IS NULL AND d.token_hash IS NOT NULL)`,
+      AND ${
+        r.admin
+          ? adminStands(b, r.admin, r.needs)
+          : `h.decided_by_user_id IS NULL AND EXISTS (SELECT 1 FROM scan_staff s
+          WHERE s.id = h.decided_by_staff_id AND s.org_id = h.org_id
+          AND s.id = ${b.bind(approver.id)} AND s.disabled_at IS NULL
+          AND s.auth_epoch = h.decided_auth_epoch AND s.auth_epoch = ${b.bind(approver.authEpoch)}
+          AND (s.role = 'manager' OR (h.needs = 'desk' AND s.role = 'desk')))`
+      }
+      AND d.revoked_at IS NULL AND d.token_hash IS NOT NULL
+      AND EXISTS (SELECT 1 FROM scanning_devices sd WHERE sd.scanner_id = h.requester_scanner_id
+        AND sd.session_id = h.session_id AND sd.org_id = h.org_id AND sd.mode = h.mode))`,
 });
 
 /** The grant is spent in the scan's own batch: a second redemption finds it `used` and the whole batch refuses. */
