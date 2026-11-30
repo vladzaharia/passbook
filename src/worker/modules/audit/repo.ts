@@ -89,7 +89,7 @@ export async function listAuditRows(
   return all<AuditRow>(db, sql, [...params, limit]);
 }
 
-/** Deletes up to `limit` rows older than the cutoff; returns how many went. */
+/** Deletes up to `limit` rows older than the cutoff, except rows of an org under an active legal hold; returns how many went. */
 export async function deleteAuditBefore(
   db: D1Database,
   cutoff: number,
@@ -97,7 +97,9 @@ export async function deleteAuditBefore(
 ): Promise<number> {
   const { changes } = await run(
     db,
-    'DELETE FROM audit_log WHERE id IN (SELECT id FROM audit_log WHERE at < ? ORDER BY at LIMIT ?)',
+    `DELETE FROM audit_log WHERE id IN (SELECT id FROM audit_log WHERE at < ?
+       AND (org_id IS NULL OR NOT EXISTS (SELECT 1 FROM retention_holds h WHERE h.org_id = audit_log.org_id AND h.released_at IS NULL))
+       ORDER BY at LIMIT ?)`,
     [cutoff, limit],
   );
   return changes;

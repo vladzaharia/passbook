@@ -114,19 +114,19 @@ describe('session store', () => {
       expect(await store.resolve(session.cookieValue)).toBeNull();
     });
 
-    it('Polaris ID sessions of non-admins: 7 day idle window slides, 30 day absolute limit holds', async () => {
+    it('Polaris ID sessions of non-admins: 8 hour idle window slides, 7 day absolute limit holds', async () => {
       const { session, store } = await open(['user']);
-      for (let i = 0; i < 4; i++) {
-        clock.advance(6 * DAY);
+      for (let i = 0; i < 23; i++) {
+        clock.advance(7 * HOUR);
         expect(await store.resolve(session.cookieValue)).not.toBeNull();
       }
-      clock.advance(7 * DAY);
+      clock.advance(7 * HOUR + MIN);
       expect(await store.resolve(session.cookieValue)).toBeNull();
     });
 
-    it('Polaris ID sessions expire after 7 idle days', async () => {
+    it('Polaris ID sessions expire after 8 idle hours', async () => {
       const { session, store } = await open(['user']);
-      clock.advance(7 * DAY + 1);
+      clock.advance(8 * HOUR + 1);
       expect(await store.resolve(session.cookieValue)).toBeNull();
     });
 
