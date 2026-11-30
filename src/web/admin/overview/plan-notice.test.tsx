@@ -25,6 +25,7 @@ describe('overview plan notice', () => {
   it('names the fullest limit at 80% or more and links to Plan', async () => {
     await open(
       planFixture({
+        meters: [],
         limits: [
           { key: 'passes.live', limit: 5000, used: 4100 },
           { key: 'scanning.devices', limit: 20, used: 20 },
@@ -42,6 +43,7 @@ describe('overview plan notice', () => {
   it('shows nothing when every limit is under 80%', async () => {
     const { fetchMock } = await open(
       planFixture({
+        meters: [],
         limits: [
           { key: 'passes.live', limit: 5000, used: 3214 },
           { key: 'members', limit: null, used: 2 },

@@ -297,6 +297,25 @@ func (r *PlatformMetricsResource) RetrieveOverview(ctx context.Context, query *P
 	return &out, nil
 }
 
+type PlatformOrgsBillingResource struct {
+	c *core
+}
+
+func newPlatformOrgsBillingResource(c *core) *PlatformOrgsBillingResource {
+	return &PlatformOrgsBillingResource{
+		c: c,
+	}
+}
+
+// SetPlan Move an organization to a plan of the newest catalog, from now `POST /api/v1/platform/orgs/{id}/billing/plan`
+func (r *PlatformOrgsBillingResource) SetPlan(ctx context.Context, id string, body *PlatformOrgsBillingSetPlanBody, opts ...RequestOption) (*PlatformOrgsBillingSetPlanResult, error) {
+	var out PlatformOrgsBillingSetPlanResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/plan", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsEntitlementsResource struct {
 	c *core
 }
@@ -320,6 +339,34 @@ func (r *PlatformOrgsEntitlementsResource) Retrieve(ctx context.Context, id stri
 func (r *PlatformOrgsEntitlementsResource) Update(ctx context.Context, id string, body *PlatformOrgsEntitlementsUpdateBody, opts ...RequestOption) (*PlatformOrgsEntitlementsUpdateResult, error) {
 	var out PlatformOrgsEntitlementsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/entitlements", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type PlatformOrgsUsageResource struct {
+	c *core
+}
+
+func newPlatformOrgsUsageResource(c *core) *PlatformOrgsUsageResource {
+	return &PlatformOrgsUsageResource{
+		c: c,
+	}
+}
+
+// Retrieve Read any organization's usage for a period (Live) `GET /api/v1/platform/orgs/{id}/usage`
+func (r *PlatformOrgsUsageResource) Retrieve(ctx context.Context, id string, query *PlatformOrgsUsageRetrieveQuery, opts ...RequestOption) (*PlatformOrgsUsageRetrieveResult, error) {
+	var out PlatformOrgsUsageRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/usage", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveDaily Read any organization's per-day usage of one meter (Live) `GET /api/v1/platform/orgs/{id}/usage/daily`
+func (r *PlatformOrgsUsageResource) RetrieveDaily(ctx context.Context, id string, query *PlatformOrgsUsageRetrieveDailyQuery, opts ...RequestOption) (*PlatformOrgsUsageRetrieveDailyResult, error) {
+	var out PlatformOrgsUsageRetrieveDailyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/usage/daily", query: queryValues(query)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -390,7 +437,9 @@ func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *Pl
 
 type PlatformOrgsResource struct {
 	c                 *core
+	Billing           *PlatformOrgsBillingResource
 	Entitlements      *PlatformOrgsEntitlementsResource
+	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
 	RetentionReceipts *PlatformOrgsRetentionReceiptsResource
 	PersonalLabels    *PlatformOrgsPersonalLabelsResource
@@ -399,7 +448,9 @@ type PlatformOrgsResource struct {
 func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 	return &PlatformOrgsResource{
 		c:                 c,
+		Billing:           newPlatformOrgsBillingResource(c),
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
+		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
 		RetentionReceipts: newPlatformOrgsRetentionReceiptsResource(c),
 		PersonalLabels:    newPlatformOrgsPersonalLabelsResource(c),
@@ -500,6 +551,66 @@ func (r *PlatformAppleIdentityMovesResource) List(ctx context.Context, query *Pl
 func (r *PlatformAppleIdentityMovesResource) Preview(ctx context.Context, query *PlatformAppleIdentityMovesPreviewQuery, opts ...RequestOption) (*PlatformAppleIdentityMovesPreviewResult, error) {
 	var out PlatformAppleIdentityMovesPreviewResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/apple/identity-moves/preview", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type PlatformCatalogResource struct {
+	c *core
+}
+
+func newPlatformCatalogResource(c *core) *PlatformCatalogResource {
+	return &PlatformCatalogResource{
+		c: c,
+	}
+}
+
+// CheckVersion Check a version against the catalog rules; only errors block a publish `POST /api/v1/platform/catalog/versions/{id}/validate`
+func (r *PlatformCatalogResource) CheckVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogCheckVersionResult, error) {
+	var out PlatformCatalogCheckVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/validate"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateVersion Start a draft: a copy of the current published version `POST /api/v1/platform/catalog/versions`
+func (r *PlatformCatalogResource) CreateVersion(ctx context.Context, opts ...RequestOption) (*PlatformCatalogCreateVersionResult, error) {
+	var out PlatformCatalogCreateVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DiffVersion The cells that differ from the current published version `GET /api/v1/platform/catalog/versions/{id}/diff`
+func (r *PlatformCatalogResource) DiffVersion(ctx context.Context, id int64, query *PlatformCatalogDiffVersionQuery, opts ...RequestOption) (*PlatformCatalogDiffVersionResult, error) {
+	var out PlatformCatalogDiffVersionResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/diff", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListVersions Catalog versions, newest first `GET /api/v1/platform/catalog/versions`
+func (r *PlatformCatalogResource) ListVersions(ctx context.Context, query *PlatformCatalogListVersionsQuery, opts ...RequestOption) *Pager[PlatformCatalogListVersionsItem] {
+	return newPager[PlatformCatalogListVersionsItem](r.c, call{method: "GET", path: "/api/v1/platform/catalog/versions", query: queryValues(query)}, "cursor", opts)
+}
+
+// RetrieveVersion One catalog version with every row and the per-plan entitlement values `GET /api/v1/platform/catalog/versions/{id}`
+func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetrieveVersionResult, error) {
+	var out PlatformCatalogRetrieveVersionResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/catalog/versions/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateVersion Edit a draft; send its etag in If-Match `PATCH /api/v1/platform/catalog/versions/{id}`
+func (r *PlatformCatalogResource) UpdateVersion(ctx context.Context, id int64, body *PlatformCatalogUpdateVersionBody, opts ...RequestOption) (*PlatformCatalogUpdateVersionResult, error) {
+	var out PlatformCatalogUpdateVersionResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/platform/catalog/versions/" + pathEscape(id), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1217,6 +1328,7 @@ type PlatformResource struct {
 	AppleCalls         *PlatformAppleCallsResource
 	AppleIdentities    *PlatformAppleIdentitiesResource
 	AppleIdentityMoves *PlatformAppleIdentityMovesResource
+	Catalog            *PlatformCatalogResource
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
 	Groups             *PlatformGroupsResource
@@ -1240,6 +1352,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		AppleCalls:         newPlatformAppleCallsResource(c),
 		AppleIdentities:    newPlatformAppleIdentitiesResource(c),
 		AppleIdentityMoves: newPlatformAppleIdentityMovesResource(c),
+		Catalog:            newPlatformCatalogResource(c),
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),
 		Groups:             newPlatformGroupsResource(c),
@@ -1610,6 +1723,49 @@ func (r *ConnectionsLinksResource) Search(ctx context.Context, query *Connection
 	return newPager[ConnectionsLinksSearchItem](r.c, call{method: "GET", path: "/api/v1/links", query: queryValues(query)}, "cursor", opts)
 }
 
+type ConnectionsOpsResource struct {
+	c *core
+}
+
+func newConnectionsOpsResource(c *core) *ConnectionsOpsResource {
+	return &ConnectionsOpsResource{
+		c: c,
+	}
+}
+
+// List List the outbound operations of a connection `GET /api/v1/connections/{id}/ops`
+func (r *ConnectionsOpsResource) List(ctx context.Context, id string, query *ConnectionsOpsListQuery, opts ...RequestOption) *Pager[ConnectionsOpsListItem] {
+	return newPager[ConnectionsOpsListItem](r.c, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/ops", query: queryValues(query)}, "cursor", opts)
+}
+
+// Retry Retry a dead outbound operation `POST /api/v1/connections/{id}/ops/{opId}/retry`
+func (r *ConnectionsOpsResource) Retry(ctx context.Context, id string, opId string, opts ...RequestOption) (*ConnectionsOpsRetryResult, error) {
+	var out ConnectionsOpsRetryResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/ops/" + pathEscape(opId) + "/retry"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ConnectionsOutboundResource struct {
+	c *core
+}
+
+func newConnectionsOutboundResource(c *core) *ConnectionsOutboundResource {
+	return &ConnectionsOutboundResource{
+		c: c,
+	}
+}
+
+// Set Turn outbound sync on or off `PUT /api/v1/connections/{id}/outbound`
+func (r *ConnectionsOutboundResource) Set(ctx context.Context, id string, body *ConnectionsOutboundSetBody, opts ...RequestOption) (*ConnectionsOutboundSetResult, error) {
+	var out ConnectionsOutboundSetResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/connections/" + pathEscape(id) + "/outbound", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ConnectionsRunsResource struct {
 	c *core
 }
@@ -1697,6 +1853,8 @@ type ConnectionsResource struct {
 	Uploads         *ConnectionsUploadsResource
 	Files           *ConnectionsFilesResource
 	Links           *ConnectionsLinksResource
+	Ops             *ConnectionsOpsResource
+	Outbound        *ConnectionsOutboundResource
 	Runs            *ConnectionsRunsResource
 	Setup           *ConnectionsSetupResource
 	WebhookArrivals *ConnectionsWebhookArrivalsResource
@@ -1709,6 +1867,8 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 		Uploads:         newConnectionsUploadsResource(c),
 		Files:           newConnectionsFilesResource(c),
 		Links:           newConnectionsLinksResource(c),
+		Ops:             newConnectionsOpsResource(c),
+		Outbound:        newConnectionsOutboundResource(c),
 		Runs:            newConnectionsRunsResource(c),
 		Setup:           newConnectionsSetupResource(c),
 		WebhookArrivals: newConnectionsWebhookArrivalsResource(c),
@@ -1784,6 +1944,15 @@ func (r *ConnectionsResource) RetrieveSummary(ctx context.Context, opts ...Reque
 	return &out, nil
 }
 
+// RevokeOauth Disconnect: revoke at the vendor and delete the connection's tokens `POST /api/v1/connections/{id}/oauth/revoke`
+func (r *ConnectionsResource) RevokeOauth(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRevokeOauthResult, error) {
+	var out ConnectionsRevokeOauthResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/oauth/revoke"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RevokePreviousWebhookSecret Stop accepting the previous webhook secret now `DELETE /api/v1/connections/{id}/webhook-secret/previous`
 func (r *ConnectionsResource) RevokePreviousWebhookSecret(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRevokePreviousWebhookSecretResult, error) {
 	var out ConnectionsRevokePreviousWebhookSecretResult
@@ -1797,6 +1966,15 @@ func (r *ConnectionsResource) RevokePreviousWebhookSecret(ctx context.Context, i
 func (r *ConnectionsResource) RotateWebhookSecret(ctx context.Context, id string, query *ConnectionsRotateWebhookSecretQuery, opts ...RequestOption) (*ConnectionsRotateWebhookSecretResult, error) {
 	var out ConnectionsRotateWebhookSecretResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/webhook-secret", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// StartOauth Start a connection's OAuth sign-in; the redirect URI is fixed by the server `POST /api/v1/connections/{id}/oauth/start`
+func (r *ConnectionsResource) StartOauth(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsStartOauthResult, error) {
+	var out ConnectionsStartOauthResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/oauth/start"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2460,6 +2638,25 @@ func (r *OperationsResource) Retry(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+type BillingResource struct {
+	c *core
+}
+
+func newBillingResource(c *core) *BillingResource {
+	return &BillingResource{
+		c: c,
+	}
+}
+
+// Retrieve Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`
+func (r *BillingResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingRetrieveResult, error) {
+	var out BillingRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type DeveloperInvitationsResource struct {
 	c *core
 }
@@ -2666,6 +2863,34 @@ func (r *MembershipsResource) Revoke(ctx context.Context, id string, membershipI
 func (r *MembershipsResource) UpdateRoles(ctx context.Context, id string, membershipId string, body *MembershipsUpdateRolesBody, opts ...RequestOption) (*MembershipsUpdateRolesResult, error) {
 	var out MembershipsUpdateRolesResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/orgs/" + pathEscape(id) + "/memberships/" + pathEscape(membershipId), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type UsageResource struct {
+	c *core
+}
+
+func newUsageResource(c *core) *UsageResource {
+	return &UsageResource{
+		c: c,
+	}
+}
+
+// Retrieve An organization's usage for a period, in its time zone `GET /api/v1/orgs/{id}/usage`
+func (r *UsageResource) Retrieve(ctx context.Context, id string, query *UsageRetrieveQuery, opts ...RequestOption) (*UsageRetrieveResult, error) {
+	var out UsageRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/usage", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveDaily One meter's usage per local day of a period `GET /api/v1/orgs/{id}/usage/daily`
+func (r *UsageResource) RetrieveDaily(ctx context.Context, id string, query *UsageRetrieveDailyQuery, opts ...RequestOption) (*UsageRetrieveDailyResult, error) {
+	var out UsageRetrieveDailyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/usage/daily", query: queryValues(query)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -4640,11 +4865,13 @@ type Resources struct {
 	MessageRules         *MessageRulesResource
 	NFC                  *NfcResource
 	Operations           *OperationsResource
+	Billing              *BillingResource
 	DeveloperInvitations *DeveloperInvitationsResource
 	Developers           *DevelopersResource
 	Orgs                 *OrgsResource
 	Invitations          *InvitationsResource
 	Memberships          *MembershipsResource
+	Usage                *UsageResource
 	PrintDesigns         *PrintDesignsResource
 	WalletHealth         *WalletHealthResource
 	PassImports          *PassImportsResource
@@ -4691,11 +4918,13 @@ func newResources(c *core) Resources {
 		MessageRules:         newMessageRulesResource(c),
 		NFC:                  newNfcResource(c),
 		Operations:           newOperationsResource(c),
+		Billing:              newBillingResource(c),
 		DeveloperInvitations: newDeveloperInvitationsResource(c),
 		Developers:           newDevelopersResource(c),
 		Orgs:                 newOrgsResource(c),
 		Invitations:          newInvitationsResource(c),
 		Memberships:          newMembershipsResource(c),
+		Usage:                newUsageResource(c),
 		PrintDesigns:         newPrintDesignsResource(c),
 		WalletHealth:         newWalletHealthResource(c),
 		PassImports:          newPassImportsResource(c),

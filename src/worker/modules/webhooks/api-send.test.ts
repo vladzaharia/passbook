@@ -232,6 +232,6 @@ describe('the test list', () => {
     const b = await create('https://hooks.example.com/b');
     expect(
       (await api.call('GET', `${BASE}/${b.endpoint.id}`, undefined, admin)).json.apiVersion,
-    ).toBe('2026-11-20');
+    ).toBe('2026-12-02');
   });
 });

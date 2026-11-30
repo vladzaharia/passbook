@@ -369,10 +369,16 @@ describe('org read', () => {
       expect(Object.keys(body.usage).sort()).toEqual([
         'api.keys',
         'connections',
+        'identity.managed',
         'members',
+        'members.developers',
+        'messages.rules',
+        'nfc.tags',
         'passes.live',
         'passes.test',
         'scanning.devices',
+        'scanning.staff',
+        'scanning.zones',
         'templates',
         'webhooks.endpoints',
       ]);

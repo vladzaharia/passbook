@@ -57,6 +57,8 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'audit:read': 'audit:read',
   'logs:read': 'logs:read',
   'brand:manage': 'org:manage',
+  'billing:read': 'billing:read',
+  'billing:write': 'billing:manage',
   'assistant:run': 'templates:author',
 };
 
@@ -87,6 +89,8 @@ const presetScope = (scope: TenantScope) =>
   !NOT_TENANT_AUTHORITY.includes(scope) &&
   // Reading the org's audit log is named on a key, never carried by a role.
   scope !== 'audit:read' &&
+  // Changing what the org pays: named on a key, never carried by a role (the money-route flag).
+  scope !== 'billing:write' &&
   // Tags open doors: named on a key, never carried by a role.
   scope !== 'nfc:read' &&
   scope !== 'nfc:write' &&

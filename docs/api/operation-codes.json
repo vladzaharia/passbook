@@ -539,6 +539,25 @@
     "TURNSTILE_FAILED"
   ],
   "auth post /magic/resend": [],
+  "billing get /{id}/billing": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "billing post /orgs/{id}/billing/plan": [
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "PLAN_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "brand delete /web-logo": [
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
@@ -913,6 +932,36 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "catalog get /": [
+    "CATALOG_NOT_FOUND"
+  ],
+  "catalog get /versions": [],
+  "catalog get /versions/{id}": [
+    "CATALOG_NOT_FOUND"
+  ],
+  "catalog get /versions/{id}/diff": [
+    "CATALOG_NOT_FOUND"
+  ],
+  "catalog patch /versions/{id}": [
+    "CATALOG_NOT_DRAFT",
+    "CATALOG_NOT_FOUND",
+    "CATALOG_PATCH_UNKNOWN",
+    "CATALOG_VERSION_CONFLICT",
+    "FORBIDDEN",
+    "IF_MATCH_REQUIRED",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "catalog post /versions": [
+    "CATALOG_DRAFT_EXISTS",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "catalog post /versions/{id}/validate": [
+    "CATALOG_NOT_FOUND"
+  ],
   "cli delete /tokens/{id}": [
     "NOT_FOUND",
     "UNAUTHENTICATED"
@@ -1009,6 +1058,7 @@
     "STALE",
     "TEMPLATE_RELEASE_CHANGED",
     "UNAUTHENTICATED",
+    "UNSAFE_URL",
     "WORKBENCH_TEST_ONLY"
   ],
   "connections delete /{id}/files/{fileId}": [
@@ -1095,6 +1145,28 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections get /oauth/{type}/callback": [
+    "ACTOR_CHANGED",
+    "AUTHORITY_DENIED",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
+    "FORBIDDEN",
+    "LINEAGE_CHANGED",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_ACCESS_CHANGED",
+    "ORG_FORBIDDEN",
+    "RETENTION_CHANGED",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "STALE",
+    "TEMPLATE_RELEASE_CHANGED",
+    "UNAUTHENTICATED",
+    "UNSAFE_URL",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "connections get /summary": [
     "FORBIDDEN",
     "MISSING_SCOPE",
@@ -1148,6 +1220,17 @@
     "ORG_FORBIDDEN",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connections get /{id}/ops": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "connections get /{id}/runs": [
@@ -1231,6 +1314,7 @@
     "MISSING_SCOPE",
     "MODE_UNSUPPORTED",
     "NOT_FOUND",
+    "OAUTH_SECRETS_REFUSED",
     "OPERATION_RUNNING",
     "ORG_ACCESS_CHANGED",
     "ORG_FORBIDDEN",
@@ -1474,18 +1558,67 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
-  "connections post /{id}/preview": [
+  "connections post /{id}/oauth/revoke": [
     "CONNECTION_NOT_FOUND",
-    "FILE_CELL_TOO_LONG",
-    "FILE_DAMAGED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
-    "RATE_LIMITED",
     "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "UNSAFE_URL",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connections post /{id}/oauth/start": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "OAUTH_HOST_REFUSED",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "UNSAFE_URL",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connections post /{id}/ops/{opId}/retry": [
+    "CONNECTION_NOT_FOUND",
+    "CONNECTION_OP_DONE",
+    "CONNECTION_OP_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connections post /{id}/preview": [
+    "ACTOR_CHANGED",
+    "AUTHORITY_DENIED",
+    "CONNECTION_NOT_FOUND",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
+    "FILE_CELL_TOO_LONG",
+    "FILE_DAMAGED",
+    "FORBIDDEN",
+    "LINEAGE_CHANGED",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_ACCESS_CHANGED",
+    "ORG_FORBIDDEN",
+    "RATE_LIMITED",
+    "RETENTION_CHANGED",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "STALE",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_PROVIDER_UNSUPPORTED",
+    "TEMPLATE_RELEASE_CHANGED",
     "TEMPLATE_RELEASE_REQUIRED",
     "TEMPLATE_VERSION_CONTENT_CONFLICT",
     "UNAUTHENTICATED",
@@ -1652,6 +1785,16 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "TEMPLATE_RELEASE_CHANGED",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connections put /{id}/outbound": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -10163,6 +10306,34 @@
     "TEMPLATE_VERSION_CONTENT_CONFLICT",
     "TEMPLATE_VERSION_NOT_FOUND",
     "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "usage get /orgs/{id}/usage": [
+    "ORG_NOT_FOUND",
+    "USAGE_PERIOD_NOT_FOUND"
+  ],
+  "usage get /orgs/{id}/usage/daily": [
+    "ORG_NOT_FOUND",
+    "USAGE_PERIOD_NOT_FOUND"
+  ],
+  "usage get /{id}/usage": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "USAGE_PERIOD_NOT_FOUND",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "usage get /{id}/usage/daily": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "USAGE_PERIOD_NOT_FOUND",
     "WORKBENCH_TEST_ONLY"
   ],
   "users delete /{id}/emails/{email}": [

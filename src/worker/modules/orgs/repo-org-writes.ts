@@ -131,7 +131,7 @@ export async function insertOrgAsAdmin(
       row.updated_at,
     ],
   );
-  addOrgEntitlements(g, row.id, preset, row.updated_at);
+  addOrgEntitlements(g, ctx.ids, row.id, preset, row.updated_at);
   await g.commit();
 }
 

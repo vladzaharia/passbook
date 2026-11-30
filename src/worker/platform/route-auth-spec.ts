@@ -39,6 +39,16 @@ export type UnlessRule = (
   body: Record<string, unknown> | null,
 ) => boolean | Promise<boolean>;
 
+/**
+ * The call changes what an org pays or gets (the money-route-flag decision). A key must hold the money scope
+ * (`platform:billing.money` on a platform route, `billing:write` on a tenant one; 403 MONEY_SCOPE_REQUIRED) and a
+ * session must step up within `MONEY_STEP_UP_SECONDS`. `when` limits both to the bodies that raise a charge, as
+ * `StepUp.when` does. A route with `money` takes no `stepUp` of its own.
+ */
+export type MoneyRule = true | { when: (c: Context<AppBindings>) => boolean | Promise<boolean> };
+
+export const MONEY_STEP_UP_SECONDS = 600;
+
 export type RouteAuth =
   /**
    * A bearer API key holding the scope, or else a tenant cookie session. `capability` is what the
@@ -60,6 +70,7 @@ export type RouteAuth =
        */
       templateScoped?: true;
       stepUp?: StepUp;
+      money?: MoneyRule;
       signIn?: never;
       platformKeys?: never;
     }
@@ -75,6 +86,7 @@ export type RouteAuth =
       capability?: never;
       session?: never;
       stepUp?: never;
+      money?: never;
       tillKey?: never;
       templateScoped?: never;
       /**
@@ -109,6 +121,7 @@ export type RouteAuth =
       platform: PlatformScope;
       key?: true | { unless: UnlessRule };
       stepUp?: StepUp;
+      money?: MoneyRule;
       signIn?: 'oidc';
     };
 
@@ -145,3 +158,23 @@ export const signInOf = (auth: RouteAuth): SignInLevel =>
       ? 'strict'
       : (auth.signIn ?? 'idp')
     : 'idp';
+
+/** The step-up a session meets on a route: its own, or the money one. */
+export function stepUpOfAuth(auth: RouteAuth): StepUp | undefined {
+  const money = 'money' in auth ? auth.money : undefined;
+  if (!money) return 'stepUp' in auth ? auth.stepUp : undefined;
+  if ('stepUp' in auth && auth.stepUp)
+    throw new Error('money carries its own step-up: drop stepUp from this route');
+  return money === true
+    ? { maxAgeSec: MONEY_STEP_UP_SECONDS }
+    : { maxAgeSec: MONEY_STEP_UP_SECONDS, when: money.when };
+}
+
+/** Whether this request is a money call: always for `money: true`, else when `when` says so. */
+export async function isMoneyCall(
+  c: Context<AppBindings>,
+  money: MoneyRule | undefined,
+): Promise<boolean> {
+  if (!money) return false;
+  return money === true || (await money.when(c));
+}

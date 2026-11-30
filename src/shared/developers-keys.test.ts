@@ -100,3 +100,11 @@ describe('key presets', () => {
     expect(ids(holdableScopes('service', null, 'test', true), 'test')).toContain('audit');
   });
 });
+
+describe('billing scopes and the sandbox', () => {
+  it('a sandbox key never holds billing:write, a Test key is not offered it', () => {
+    expect(SANDBOX_KEY_SCOPES).not.toContain('billing:write');
+    expect(holdableScopes('service', null, 'test')).not.toContain('billing:write');
+    expect(holdableScopes('service', null, 'live')).toContain('billing:write');
+  });
+});

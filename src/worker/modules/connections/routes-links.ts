@@ -9,6 +9,14 @@ import {
   LinkParamSchema,
   LinkSchema,
 } from '../../../shared/contracts/connections-links.ts';
+import {
+  OpListQuerySchema,
+  OpListSchema,
+  OpParamSchema,
+  OpSchema,
+  OutboundBodySchema,
+  OutboundSchema,
+} from '../../../shared/contracts/connections-ops.ts';
 import { methodScope, modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
@@ -20,6 +28,7 @@ import { requireTenantSessionOrApiKey } from '../passes/http.ts';
 import { authorizeConnection, authorizeStoredConnection } from './access.ts';
 import { bindLink, findLinks, listConnectionLinks, unbindLink } from './links.ts';
 import { connectionListOrg } from './list-routes.ts';
+import { listConnectionOps, retryConnectionOp, setConnectionOutbound } from './ops-api.ts';
 import { requireConnection } from './service-shared.ts';
 
 type C = Context<AppBindings>;
@@ -99,6 +108,66 @@ export function registerConnectionLinkRoutes(router: OpenAPIHono<AppBindings>): 
       const authority = await authorizeById(c, id, 'integrations:manage');
       await unbindLink(serviceContext(c), actorOf(c.var.auth), id, linkId, authority);
       return c.json({ ok: true as const });
+    },
+  );
+}
+
+/** `/{id}/ops` and `/{id}/outbound` of the connections router. */
+export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): void {
+  register(
+    router,
+    'connections',
+    {
+      method: 'get',
+      path: '/{id}/ops',
+      summary: 'List the outbound operations of a connection',
+      params: IdParamSchema,
+      query: OpListQuerySchema,
+      response: OpListSchema,
+    },
+    async (c) => {
+      assertLive(c);
+      const id = c.req.valid('param').id;
+      await authorizeById(c, id, 'integrations:read');
+      return c.json(await listConnectionOps(serviceContext(c), id, c.req.valid('query')));
+    },
+  );
+  register(
+    router,
+    'connections',
+    {
+      method: 'post',
+      path: '/{id}/ops/{opId}/retry',
+      summary: 'Retry a dead outbound operation',
+      params: OpParamSchema,
+      response: OpSchema,
+    },
+    async (c) => {
+      assertLive(c);
+      const { id, opId } = c.req.valid('param');
+      await authorizeById(c, id, 'integrations:manage');
+      return c.json(await retryConnectionOp(serviceContext(c), actorOf(c.var.auth), id, opId));
+    },
+  );
+  register(
+    router,
+    'connections',
+    {
+      method: 'put',
+      path: '/{id}/outbound',
+      summary: 'Turn outbound sync on or off',
+      params: IdParamSchema,
+      body: OutboundBodySchema,
+      response: OutboundSchema,
+    },
+    async (c) => {
+      assertLive(c);
+      const id = c.req.valid('param').id;
+      await authorizeById(c, id, 'integrations:manage');
+      const { enabled } = c.req.valid('json');
+      return c.json(
+        await setConnectionOutbound(serviceContext(c), actorOf(c.var.auth), id, enabled),
+      );
     },
   );
 }

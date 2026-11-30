@@ -1,4 +1,6 @@
 import { WEBHOOK_CAPTURE_LIMITS } from '../../../shared/contracts/webhook-captures.ts';
+import { connectors } from '../../connectors/registry.ts';
+import type { AnyConnector } from '../../connectors/types.ts';
 import { deleteInBatches } from '../../platform/batched.ts';
 import { all, stmt } from '../../platform/db.ts';
 import type { Scope } from '../retention/repo-sweep.ts';
@@ -16,8 +18,17 @@ const TABLE: Record<PurgeKind, string> = {
   testAttempts: 'webhook_attempts',
 };
 
+/** Rows older than this past the retention cutoff go even if an outbound cursor never reached them. */
+export const FEED_MAX_LAG_MS = 30 * 86_400_000;
+
 const COND: Record<PurgeKind, string> = {
-  feed: 'event_feed.at < ?',
+  // An enabled connection that can send outbound has not sent everything past its cursor: those
+  // rows stay, until the lag floor, so a stuck cursor reaches CONNECTION_FEED_GAP instead of pinning rows.
+  feed: `event_feed.at < ? AND NOT EXISTS (SELECT 1 FROM connection_outbound o
+    JOIN connections c ON c.id = o.connection_id AND c.enabled = 1
+    WHERE o.org_id = event_feed.org_id AND o.enabled = 1 AND event_feed.mode = 'live'
+      AND c.connector_type IN (SELECT value FROM json_each(?)) AND event_feed.at >= ?
+      AND event_feed.seq > o.cursor)`,
   delivered: "webhook_deliveries.state = 'delivered' AND webhook_deliveries.finished_at < ?",
   attempts: 'webhook_attempts.at < ?',
   testAttempts: 'webhook_attempts.event_seq IS NULL AND webhook_attempts.at < ?',
@@ -43,6 +54,20 @@ function scopeSql(table: string, scope: Scope): { sql: string; params: string[] 
       };
 }
 
+/** The feed step only sends for a connector that maps events and writes: only those pin rows. */
+const sendsOutbound = (d: AnyConnector): boolean =>
+  Boolean(d.capabilities.outbound && d.capabilities.write && d.mapEvent && d.write);
+
+/** Binds ahead of the scope: the feed's guard also takes the connector types that send and the lag floor. */
+const lead = (kind: PurgeKind, cutoff: number): (string | number)[] =>
+  kind === 'feed'
+    ? [
+        cutoff,
+        JSON.stringify(connectors.list().flatMap((d) => (sendsOutbound(d) ? [d.type] : []))),
+        cutoff - FEED_MAX_LAG_MS,
+      ]
+    : [cutoff];
+
 /** What a row must satisfy to go, at select and at delete: age, scope and no hold. */
 function eligible(kind: PurgeKind, scope: Scope, cutoff: number) {
   const table = TABLE[kind];
@@ -50,7 +75,7 @@ function eligible(kind: PurgeKind, scope: Scope, cutoff: number) {
   return {
     table,
     sql: `${COND[kind]} AND ${sc.sql} AND NOT ${heldSql(table)}`,
-    params: [cutoff, ...sc.params],
+    params: [...lead(kind, cutoff), ...sc.params],
   };
 }
 

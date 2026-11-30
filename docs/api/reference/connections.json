@@ -328,6 +328,9 @@
           "passesCreated": 1,
           "passesVoided": 0,
           "recordsFailed": 0,
+          "opsSent": 16,
+          "opsFailed": 21,
+          "opsDead": 16,
           "errorCode": null,
           "errorDetail": null,
           "httpStatus": 200,
@@ -528,6 +531,9 @@
           "passesCreated": 1,
           "passesVoided": 0,
           "recordsFailed": 0,
+          "opsSent": 16,
+          "opsFailed": 21,
+          "opsDead": 16,
           "errorCode": null,
           "errorDetail": null,
           "httpStatus": 200,
@@ -1356,6 +1362,56 @@
       "nextCursor": "c1.4812"
     }
   },
+  "connections.getConnectionsByIdOps": {
+    "description": "Lists the outbound operations of a connection by event order. Filter with status: pending, done or dead. An operation is dead after 9 attempts or a repeated record-level error. Needs connections:read.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-f1c9a45578b0",
+          "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "objectType": "invoice",
+          "kind": "create",
+          "externalId": "booking_8841",
+          "state": "done",
+          "attempts": 1,
+          "dueAt": 1795570500000,
+          "lastErrorCode": null,
+          "createdAt": 1794362400000,
+          "updatedAt": 1795399200000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "connections.postConnectionsByIdOpsByOpIdRetry": {
+    "description": "Puts a dead operation back in its lane with a fresh attempt count. A replay changes nothing; a finished operation is refused with 409. Needs connections:write.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-511d83d35162",
+      "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "objectType": "invoice",
+      "kind": "create",
+      "externalId": "booking_8841",
+      "state": "done",
+      "attempts": 1,
+      "dueAt": 1795570500000,
+      "lastErrorCode": null,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000
+    }
+  },
+  "connections.putConnectionsByIdOutbound": {
+    "description": "Turns outbound sync on or off. Turning it on starts at the newest event; nothing earlier is sent. Returns the backlog: pending and dead operations. Needs connections:write.",
+    "request": {
+      "enabled": true
+    },
+    "response": {
+      "enabled": true,
+      "pending": 7,
+      "dead": 13
+    }
+  },
   "connections.postConnectionsByIdLinks": {
     "description": "Links a pass of your organization to an upstream object. Each externalId and each pass is linked once per objectType; objectType `record` is reserved for the pass binding. Needs connections:write.",
     "request": {
@@ -1399,5 +1455,17 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "connections.postConnectionsByIdOauthStart": {
+    "response": {
+      "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+    },
+    "description": "Starts the vendor sign-in for a connection and returns the vendor's authorize URL. The redirect URI is fixed by the server, the state is single-use and expires in 10 minutes, and PKCE (S256) is used where the vendor supports it. Needs a signed-in person (not a key) with a recent sign-in. Needs connections:write."
+  },
+  "connections.postConnectionsByIdOauthRevoke": {
+    "response": {
+      "revoked": true
+    },
+    "description": "Disconnects a connection from its vendor: revokes the token at the vendor where it can and always deletes the stored tokens. Needs a recent sign-in. Needs connections:write."
   }
 }

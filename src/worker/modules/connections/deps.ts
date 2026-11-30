@@ -1,5 +1,6 @@
 import { validateInput } from '../../../passkit/build.ts';
 import type { Json } from '../../../shared/contracts/common.ts';
+import type { ConnectorDefinition } from '../../connectors/types.ts';
 import type { Job } from '../../jobs/types.ts';
 import { type DnsResolver, dohResolver } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -9,6 +10,7 @@ import { createPassFromConnection } from '../passes/connection-passes-create.ts'
 import { createTemplateRegistry } from '../templates/registry.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { resolverFor } from '../webhooks/resolver-memo.ts';
+import type { ConnectionRow } from './repo.ts';
 
 /** Everything the sync engine reaches outside this module for. Tests replace pieces with `setDeps`. */
 export interface ConnectionDeps {
@@ -26,6 +28,12 @@ export interface ConnectionDeps {
   ): Promise<void>;
   /** Pacing delay between request batches. */
   sleep(ms: number): Promise<void>;
+  /** Removes the vendor-side webhooks of a managed connector before its tokens are dropped; the managed-webhook store (X8) fills it in. */
+  unregisterHooks(
+    ctx: ServiceContext,
+    def: ConnectorDefinition,
+    conn: ConnectionRow,
+  ): Promise<void>;
   resolver: DnsResolver | undefined;
   fetchImpl: typeof fetch | undefined;
 }
@@ -46,6 +54,7 @@ const real: ConnectionDeps = {
     );
     validateInput(resolved, fields);
   },
+  unregisterHooks: async () => {},
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   resolver: undefined,
   fetchImpl: undefined,

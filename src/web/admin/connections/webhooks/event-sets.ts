@@ -25,6 +25,16 @@ export const EVENT_SETS: readonly {
   { id: 'wallet', label: 'Wallet activity', types: ['pass.installed', 'pass.uninstalled'] },
   { id: 'scans', label: 'Scans', types: ['pass.scanned', 'pass.scan_refused', 'pass.scan_undone'] },
   { id: 'delivery', label: 'Delivery', types: ['push.failed', 'email.failed'] },
+  {
+    id: 'connections',
+    label: 'Connections',
+    types: [
+      'connection.run_failed',
+      'connection.health_changed',
+      'connection.conflict',
+      'connection.op_failed',
+    ],
+  },
   { id: 'printing', label: 'Printing', types: ['pass.printed', 'pass.print_voided'] },
 ];
 

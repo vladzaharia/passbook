@@ -13,8 +13,10 @@ interface Raw {
   event_id: string;
   org_id: string;
   mode: Mode;
-  pass_id: string;
-  template_id: string;
+  pass_id: string | null;
+  template_id: string | null;
+  connection_id: string | null;
+  connector_type: string | null;
   external_id: string | null;
   type: string;
   kind: string;
@@ -26,7 +28,7 @@ interface Raw {
 }
 
 const COLUMNS = `f.seq, f.event_id, f.org_id, f.mode, f.pass_id, f.template_id, f.external_id, f.type,
-  f.kind, f.device, f.device_count, f.actor_type, f.data, f.at`;
+  f.kind, f.device, f.device_count, f.actor_type, f.data, f.at, f.connection_id, cn.connector_type`;
 
 export function feedRowOf(r: Raw): FeedRow {
   return {
@@ -36,6 +38,8 @@ export function feedRowOf(r: Raw): FeedRow {
     mode: r.mode,
     passId: r.pass_id,
     templateId: r.template_id,
+    connectionId: r.connection_id,
+    connectorType: r.connector_type,
     externalId: r.external_id,
     type: r.type,
     kind: r.kind,
@@ -58,9 +62,14 @@ export interface FeedQuery {
   desc?: boolean | undefined;
 }
 
-/** Quarantined (sandbox-captured) passes never show in the feed. */
-const FENCED = `JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
-  AND p.test_data_quarantined = 0`;
+/**
+ * Quarantined (sandbox-captured) passes never show in the feed. A connection row has no pass: it joins its
+ * connection instead, and `FEED_VISIBLE` keeps it while dropping a pass row whose pass did not join.
+ */
+export const FENCED = `LEFT JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
+  AND p.test_data_quarantined = 0
+  LEFT JOIN connections cn ON cn.id = f.connection_id AND cn.org_id = f.org_id`;
+export const FEED_VISIBLE = '(f.pass_id IS NULL OR p.id IS NOT NULL)';
 
 /** Ascending by seq (descending with `desc`), so a poller tails it. Asks for one extra row so the caller can set `hasMore`. */
 export function feedStmt(db: D1Database, fence: FeedFence, q: FeedQuery): D1PreparedStatement {
@@ -68,7 +77,7 @@ export function feedStmt(db: D1Database, fence: FeedFence, q: FeedQuery): D1Prep
   return stmt(
     db,
     `SELECT ${COLUMNS} FROM event_feed f ${FENCED}
-     WHERE f.org_id = ? AND f.mode = ? AND f.seq > ?
+     WHERE f.org_id = ? AND f.mode = ? AND f.seq > ? AND ${FEED_VISIBLE}
        ${types.length > 0 ? `AND f.type IN (${placeholders(types.length)})` : ''}
        ${q.passId ? 'AND f.pass_id = ?' : ''}
        ${q.requestId ? "AND json_extract(f.data, '$.requestId') = ?" : ''}
@@ -113,7 +122,7 @@ export async function getFeedEvent(
   const row = await first<Raw>(
     db,
     `SELECT ${COLUMNS} FROM event_feed f ${FENCED}
-     WHERE f.event_id = ? AND f.org_id = ? AND f.mode = ?`,
+     WHERE f.event_id = ? AND f.org_id = ? AND f.mode = ? AND ${FEED_VISIBLE}`,
     [eventId, fence.orgId, fence.mode],
   );
   return row ? feedRowOf(row) : null;

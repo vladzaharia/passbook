@@ -5,7 +5,7 @@ import { SESSION_COOKIE } from './auth.ts';
 import type { AppBindings } from './context.ts';
 import type { FeatureRule } from './feature-guard.ts';
 import { innerOf } from './router-scope.ts';
-import { isOidcOnly, signInLevelOf, stepUpOf } from './sign-in-guard.ts';
+import { isOidcOnly, moneyOf, signInLevelOf, stepUpOf } from './sign-in-guard.ts';
 
 /** What an API key needs on the routes a guard covers; read for GET and HEAD, write for the rest. */
 export interface KeyAccess {
@@ -224,6 +224,33 @@ export function withStepUp(app: OpenAPIHono<AppBindings>, doc: Doc): Doc {
           maxAgeSec: Math.min(...decls.map((d) => d.maxAgeSec)),
           conditional: decls.every((d) => d.conditional),
         },
+      });
+    }
+  }
+  return doc;
+}
+
+/** `x-money` on every operation a money guard covers: `{ conditional }` (only some bodies raise a charge). */
+export function withMoney(app: OpenAPIHono<AppBindings>, doc: Doc): Doc {
+  for (const [path, item] of Object.entries(doc.paths ?? {})) {
+    const sample = path.replace(/\{([^}]+)\}/g, '$1');
+    const exact = path.replace(/\{([^}]+)\}/g, ':$1');
+    for (const [method, op] of Object.entries(item)) {
+      const last = app.routes.findLastIndex(
+        (r) => r.method.toLowerCase() === method && r.path === exact,
+      );
+      const decls = app.routes
+        .filter(
+          (r, i) =>
+            (last < 0 || i < last) &&
+            (r.method === 'ALL' || r.method.toLowerCase() === method) &&
+            patternOf(r.path).test(sample),
+        )
+        .map((r) => moneyOf(r.handler))
+        .filter((d) => d !== undefined);
+      if (decls.length === 0) continue;
+      Object.assign(op as object, {
+        'x-money': { conditional: decls.every((d) => d.conditional) },
       });
     }
   }

@@ -142,6 +142,15 @@ describe('minting audit:read and the Test-only scopes', () => {
     expect(roled.scopes).not.toContain('audit:read');
   });
 
+  it('gives billing:write to a named, Live key only', async () => {
+    expect((await mint({ scopes: ['billing:write'] })).status).toBe(201);
+    await expectProblem(
+      await mint({ scopes: ['billing:write'] }, 'test'),
+      422,
+      'API_KEY_SCOPE_LIVE_ONLY',
+    );
+  });
+
   it('refuses a Live key templates:review and templates:publish, named or through a role', async () => {
     await expectProblem(
       await mint({ scopes: ['templates:review'] }),
