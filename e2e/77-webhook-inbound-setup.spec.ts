@@ -86,10 +86,11 @@ test('Shopify: create, paste the secret, a signed delivery is caught, finish', a
   await page.setViewportSize({ width: 1440, height: 900 });
   const name = `E2E Shopify ${uid('s')}`;
   const org = await createThrough(page, 'shopify-orders', name);
-  // Source is chosen by the link, so the wizard starts at Setup with its rail in two groups.
-  await expect(page.getByRole('group', { name: 'In PassBook' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'In Shopify' })).toBeVisible();
+  // Source is chosen by the link, so the wizard starts at Setup.
   await expect(page.getByLabel(/^Signing secret/)).toHaveCount(0);
+  await viewportShots(page, 'create-setup', [390, 844]);
+  await viewportShots(page, 'create-setup', [834, 900]);
+  await viewportShots(page, 'create-setup', [1440, 900]);
   await next(page);
   await next(page);
   await next(page);

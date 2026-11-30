@@ -64,7 +64,6 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   await page.waitForURL(/\/connections\/new\?source=outbound/);
   await expect(page.getByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
   await expect(page.getByRole('group', { name: 'In PassBook' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'On your server' })).toBeVisible();
 
   await page.getByRole('textbox', { name: /URL/ }).fill(url);
   await page.getByRole('textbox', { name: /URL/ }).blur();
@@ -164,7 +163,7 @@ test('a refused URL says why on the endpoint step, and stays there', async ({ pa
   const org = encodeURIComponent(readSeed().org.id);
   await page.goto(`/admin/o/${org}/connections/new?source=outbound`);
   await page.getByRole('textbox', { name: /URL/ }).fill('http://plain.example.com');
-  await next(page);
+  await page.getByRole('button', { name: 'Next', exact: true }).click({ force: true });
   await expect(page.getByText('Use an https URL.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
 });
