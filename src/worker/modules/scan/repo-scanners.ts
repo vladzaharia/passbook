@@ -6,6 +6,7 @@ import { all, first, prefixMatch, stmt } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
 import { templateVisibleSql, visibleBinds } from '../templates/repo-visibility.ts';
 import { RACE_EVENT_BY_ID } from './race-tags.ts';
+import { type StaffPatch, staffColumns } from './repo-scanner-staff.ts';
 
 type Db = D1Database;
 
@@ -246,18 +247,12 @@ export const addScannerInsert = (g: Grant, s: NewScanner): GrantedStatement =>
     ],
   );
 
-export interface ScannerPatch {
+export interface ScannerPatch extends StaffPatch {
   name?: string;
   settings?: string;
   /** `null` detaches, a string attaches, undefined leaves it. */
   eventId?: string | null;
   timeZone?: string;
-  ownership?: 'shared' | 'personal';
-  personalStaffId?: string | null;
-  signInCeiling?: string;
-  alerts?: string;
-  /** A JSON array of zone ids; `null` is every zone. */
-  coverage?: string | null;
 }
 
 /** Exactly one scanner of the grant's org is edited, or the batch aborts. */
@@ -272,11 +267,7 @@ export function addScannerPatch(
   if (patch.settings !== undefined) set.settings = patch.settings;
   if (patch.eventId !== undefined) set.event_id = patch.eventId;
   if (patch.timeZone !== undefined) set.time_zone = patch.timeZone;
-  if (patch.ownership !== undefined) set.ownership = patch.ownership;
-  if (patch.personalStaffId !== undefined) set.personal_staff_id = patch.personalStaffId;
-  if (patch.signInCeiling !== undefined) set.sign_in_ceiling = patch.signInCeiling;
-  if (patch.alerts !== undefined) set.alerts = patch.alerts;
-  if (patch.coverage !== undefined) set.coverage = patch.coverage;
+  Object.assign(set, staffColumns(patch));
   return g.update('scanners', { set, where: { id }, require: 'one' });
 }
 

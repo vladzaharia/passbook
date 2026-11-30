@@ -340,7 +340,7 @@ describe('session device authorization and live configuration', () => {
   });
 
   it('refuses a layout on a Screen and Staff-only fields on any device', async () => {
-    const { parent, device, call } = fixture;
+    const { parent, call } = fixture;
     const session = await parent('Kind fixed');
     const created = await call('POST', `/scanning-sessions/${session.id}/devices`, {
       deviceRole: 'customer',

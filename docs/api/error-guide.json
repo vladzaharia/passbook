@@ -791,6 +791,12 @@
     "fix": "Send a new externalId, or PATCH the existing pass.",
     "retryable": false
   },
+  "HELP_NOT_FOUND": {
+    "title": "Request not found",
+    "when": "No help or approval request with this id exists in this mode and organization.",
+    "fix": "Check the request id.",
+    "retryable": false
+  },
   "OVERAGE_CAP_REACHED": {
     "title": "Issuing paused",
     "when": "The organization reached its overage cap for the month, so new Live passes are paused. Existing passes keep updating.",

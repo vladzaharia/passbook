@@ -13393,6 +13393,9 @@
               "closesAt"
             ]
           },
+          "remoteApprovals": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -13421,6 +13424,7 @@
           "accepts",
           "settings",
           "timeZone",
+          "remoteApprovals",
           "createdAt",
           "updatedAt",
           "deviceCount",
@@ -22048,6 +22052,9 @@
               "closesAt"
             ]
           },
+          "remoteApprovals": {
+            "type": "boolean"
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -22244,6 +22251,7 @@
           "accepts",
           "settings",
           "timeZone",
+          "remoteApprovals",
           "createdAt",
           "updatedAt",
           "deviceCount",
@@ -80970,6 +80978,9 @@
               "ended"
             ]
           },
+          "remoteApprovals": {
+            "type": "boolean"
+          },
           "removeDevices": {
             "type": "boolean"
           },
@@ -81302,6 +81313,599 @@
           }
         },
         "additionalProperties": false
+      },
+      "ScanHelpListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "sessionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "zoneId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "requesterScannerId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "requesterStaffId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "requesterRole": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "door",
+                    "desk",
+                    "manager",
+                    null
+                  ]
+                },
+                "requesterClass": {
+                  "type": "string",
+                  "enum": [
+                    "scan",
+                    "kiosk"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "approval",
+                    "help"
+                  ]
+                },
+                "topic": {
+                  "type": "string",
+                  "enum": [
+                    "act",
+                    "let_in_again",
+                    "cooldown",
+                    "capacity",
+                    "access",
+                    "tag_confirm",
+                    "undo",
+                    "kiosk_admit",
+                    "kiosk_help",
+                    "scanner_help",
+                    "approve_as_review"
+                  ]
+                },
+                "needs": {
+                  "type": "string",
+                  "enum": [
+                    "manager",
+                    "desk"
+                  ]
+                },
+                "requestHash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "passId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "scanId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "reasonCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "actionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "amount": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "max": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "claimed",
+                    "approved",
+                    "used",
+                    "denied",
+                    "handled",
+                    "cancelled",
+                    "expired"
+                  ]
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "normal",
+                    "escalated"
+                  ]
+                },
+                "raisedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "expiresAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "claimedByStaffId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "claimedByScannerId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "claimedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "decidedByStaffId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "decidedByScannerId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "decidedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "denyReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "not_eligible",
+                    "see_desk",
+                    "already_used",
+                    "other",
+                    null
+                  ]
+                },
+                "resolvedBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "responder",
+                    "pin",
+                    "auto",
+                    "admin",
+                    "requester",
+                    null
+                  ]
+                },
+                "grantExpiresAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "usedScanId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "sessionId",
+                "zoneId",
+                "requesterScannerId",
+                "requesterStaffId",
+                "requesterRole",
+                "requesterClass",
+                "kind",
+                "topic",
+                "needs",
+                "requestHash",
+                "passId",
+                "scanId",
+                "reasonCode",
+                "actionId",
+                "amount",
+                "max",
+                "state",
+                "level",
+                "raisedAt",
+                "expiresAt",
+                "claimedByStaffId",
+                "claimedByScannerId",
+                "claimedAt",
+                "decidedByStaffId",
+                "decidedByScannerId",
+                "decidedAt",
+                "denyReason",
+                "resolvedBy",
+                "grantExpiresAt",
+                "usedScanId",
+                "version"
+              ]
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ScanHelpRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "sessionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "zoneId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "requesterScannerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "requesterStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "requesterRole": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "door",
+              "desk",
+              "manager",
+              null
+            ]
+          },
+          "requesterClass": {
+            "type": "string",
+            "enum": [
+              "scan",
+              "kiosk"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "approval",
+              "help"
+            ]
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "act",
+              "let_in_again",
+              "cooldown",
+              "capacity",
+              "access",
+              "tag_confirm",
+              "undo",
+              "kiosk_admit",
+              "kiosk_help",
+              "scanner_help",
+              "approve_as_review"
+            ]
+          },
+          "needs": {
+            "type": "string",
+            "enum": [
+              "manager",
+              "desk"
+            ]
+          },
+          "requestHash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "scanId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reasonCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "claimed",
+              "approved",
+              "used",
+              "denied",
+              "handled",
+              "cancelled",
+              "expired"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "escalated"
+            ]
+          },
+          "raisedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "claimedByStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "claimedByScannerId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "decidedByStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "decidedByScannerId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "decidedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "denyReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "not_eligible",
+              "see_desk",
+              "already_used",
+              "other",
+              null
+            ]
+          },
+          "resolvedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "responder",
+              "pin",
+              "auto",
+              "admin",
+              "requester",
+              null
+            ]
+          },
+          "grantExpiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "usedScanId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "zoneId",
+          "requesterScannerId",
+          "requesterStaffId",
+          "requesterRole",
+          "requesterClass",
+          "kind",
+          "topic",
+          "needs",
+          "requestHash",
+          "passId",
+          "scanId",
+          "reasonCode",
+          "actionId",
+          "amount",
+          "max",
+          "state",
+          "level",
+          "raisedAt",
+          "expiresAt",
+          "claimedByStaffId",
+          "claimedByScannerId",
+          "claimedAt",
+          "decidedByStaffId",
+          "decidedByScannerId",
+          "decidedAt",
+          "denyReason",
+          "resolvedBy",
+          "grantExpiresAt",
+          "usedScanId",
+          "version"
+        ]
       },
       "ScanEventsListResponse": {
         "type": "object",
@@ -167933,20 +168537,29 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "ORG_ACCESS_CHANGED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
           "SCAN_CONFIG_CHANGED",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STALE",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "UNSAFE_URL",
           "VALIDATION"
@@ -169206,10 +169819,23 @@
           }
         ],
         "x-codes": [
+          "ACTOR_CHANGED",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "LINEAGE_CHANGED",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -169599,10 +170225,23 @@
           }
         ],
         "x-codes": [
+          "ACTOR_CHANGED",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "LINEAGE_CHANGED",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -170034,10 +170673,23 @@
           }
         ],
         "x-codes": [
+          "ACTOR_CHANGED",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "LINEAGE_CHANGED",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -173924,6 +174576,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
+          "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -174570,6 +175223,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
@@ -175402,6 +176056,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
@@ -175857,6 +176512,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
@@ -176419,6 +177075,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
@@ -176994,6 +177651,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
@@ -177852,7 +178510,6 @@
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SCAN_SURFACE_UNSUPPORTED",
-          "STAFF_DEVICE_FIELDS_UNAVAILABLE",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -178454,6 +179111,222 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-help": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scan-setup:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Help requests",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "sessionId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "scannerId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "claimed",
+                "approved",
+                "used",
+                "denied",
+                "handled",
+                "cancelled",
+                "expired"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanHelpListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.getScanHelp",
+        "x-sdk": {
+          "resource": "scanHelp",
+          "method": "list"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-help/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scan-setup:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Help request",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanHelpRetrieveResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.getScanHelpById",
+        "x-sdk": {
+          "resource": "scanHelp",
+          "method": "retrieve"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "HELP_NOT_FOUND",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -181463,6 +182336,7 @@
           "EVENT_TEMPLATE_RELEASE_REQUIRED",
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
+          "HELP_NOT_FOUND",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -181726,6 +182600,7 @@
           "EVENT_TEMPLATE_RELEASE_REQUIRED",
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
+          "HELP_NOT_FOUND",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -183358,6 +184233,7 @@
           "EVENT_TEMPLATE_RELEASE_REQUIRED",
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
+          "HELP_NOT_FOUND",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -183621,6 +184497,7 @@
           "EVENT_TEMPLATE_RELEASE_REQUIRED",
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
+          "HELP_NOT_FOUND",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",

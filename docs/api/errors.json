@@ -2197,6 +2197,15 @@
       ]
     },
     {
+      "code": "HELP_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "HOLDER_CHANGED",
       "statuses": [
         409

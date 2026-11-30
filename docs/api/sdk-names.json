@@ -2219,6 +2219,14 @@
     "resource": "scanners.pairing",
     "method": "retrieve"
   },
+  "scanners.getScanHelp": {
+    "resource": "scanHelp",
+    "method": "list"
+  },
+  "scanners.getScanHelpById": {
+    "resource": "scanHelp",
+    "method": "retrieve"
+  },
   "scanners.getScanningSessions": {
     "resource": "scanningSessions",
     "method": "list"
