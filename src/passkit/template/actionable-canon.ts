@@ -1,5 +1,6 @@
 const SCHEME_URL = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/gi;
-const OPAQUE_URL = /\b(?:mailto|tel|sms):[^\s<>"'`]+/gi;
+const OPAQUE_URL = /\b(?:mailto|tel|sms):(?:\{\{[^}]*\}\}|[^\s<>"'`])+/gi;
+const PHONE_BODY = /^[\d+\-().\s]+$/;
 const WWW_URL =
   /(?<![\p{L}\p{N}_./@-])www\.[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?:[/?#][^\s<>"'`]*)?/giu;
 const EMAIL = /[\p{L}\p{N}_.+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
@@ -71,13 +72,14 @@ export function canonicalTargets(text: string): string[] {
   };
   take(SCHEME_URL, (m) => canonicalUrl(clean(m)));
   take(OPAQUE_URL, (m) => {
-    // A path stands for a character here too, and a mailto query stays: `?cc=` adds a recipient.
+    // A path stands for a character here too. Only a plain number reduces to digits; any other body
+    // (an address, `/open?addresses=`) stays whole with its query: `?cc=` adds a recipient.
     const c = m.replace(/\{\{[^}]*\}\}/g, 'x').replace(TRAILING, '');
     const scheme = c.slice(0, c.indexOf(':')).toLowerCase();
     const [body = '', ...q] = c.slice(scheme.length + 1).split('?');
     if (body === '') return `${UNSAFE}${c}`;
-    if (scheme !== 'mailto') return `${scheme}:${phoneDigits(body)}`;
-    return `mailto:${body.toLowerCase()}${q.length > 0 ? `?${q.join('?').toLowerCase()}` : ''}`;
+    if (scheme !== 'mailto' && PHONE_BODY.test(body)) return `${scheme}:${phoneDigits(body)}`;
+    return `${scheme}:${body.toLowerCase()}${q.length > 0 ? `?${q.join('?').toLowerCase()}` : ''}`;
   });
   // A template path stands for at least one character: `{{a}}.evil.com` renders as a domain.
   rest = rest.replace(/\{\{[^}]*\}\}/g, 'x');
