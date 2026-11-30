@@ -129,7 +129,7 @@ export function createBundleGrant(
     ['id', 'name', 'token', 'holder_email', 'created_by_type', 'created_by_id', 'created_at'],
     [b.id, b.name, b.token, b.holderEmail, b.actor.type, b.actor.id, b.now],
   );
-  g.include(sealPart('bundle', b.id, b.token, b.tokenSeal));
+  g.include(...sealPart('bundle', b.id, b.token, b.tokenSeal));
   for (const [position, pass] of b.passes.entries())
     g.insertJoined('bundle_passes', {
       parents: { bundle_id: b.id, pass_id: pass.id },
@@ -190,7 +190,7 @@ export function bundleMutationGrant(
       where: { id: o.id },
       require: 'one',
     });
-    g.include(sealPart('bundle', o.id, o.token.mac, o.token.seal));
+    g.include(...sealPart('bundle', o.id, o.token.mac, o.token.seal));
   } else g.delete('bundles', { where: { id: o.id }, require: 'one' });
   return g;
 }

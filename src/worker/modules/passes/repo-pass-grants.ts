@@ -65,7 +65,7 @@ export async function setDownloadTokenGranted(
     where: { id: pass.id, deleted_at: null },
     returning: ['id'],
   });
-  g.include(sealPart('pass', pass.id, token.mac, token.seal));
+  g.include(...sealPart('pass', pass.id, token.mac, token.seal));
   return ((await commitRows(g)) ?? []).length === 1;
 }
 
