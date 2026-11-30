@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeApiKey } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
@@ -124,6 +125,20 @@ describe('GET /platform/assistant/budget and status', () => {
     const res = await get('/api/v1/platform/assistant/budget', auth.admin());
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ month: PM, budgetUsd: 190, killed: false });
+  });
+
+  it('refuses a Platform key holding platform:status or platform:read', async () => {
+    for (const scope of ['platform:status', 'platform:read'] as const) {
+      const key = await makeApiKey(kit.fx, {
+        orgId: null,
+        kind: 'platform',
+        scopes: [scope],
+        expiresAt: kit.clock.now() + 30 * DAY,
+        ipAllow: ['198.51.100.0/24'],
+      });
+      const headers = { ...key.headers, 'cf-connecting-ip': '198.51.100.7' };
+      expect((await get('/api/v1/platform/assistant/budget', headers)).status).toBe(403);
+    }
   });
 
   it('reports top orgs, daily spend, forecast, counts and who turned it off', async () => {
