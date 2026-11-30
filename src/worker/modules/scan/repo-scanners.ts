@@ -30,6 +30,7 @@ export interface ConsoleScannerRow {
   staffName: string | null;
   staffSince: number | null;
   staffSeenAt: number | null;
+  staffUntil: number | null;
   pairExpiresAt: number | null;
   hasPairCode: boolean;
   templateIds: string[];
@@ -60,6 +61,7 @@ interface Raw {
   staff_name: string | null;
   staff_since: number | null;
   staff_seen_at: number | null;
+  staff_until: number | null;
   pair_expires_at: number | null;
   has_pair_code: number;
   template_ids: string | null;
@@ -71,7 +73,7 @@ interface Raw {
 
 const SELECT = `SELECT s.id, s.org_id, s.mode, s.kind, s.device_role, s.name, s.event_id, s.settings, s.time_zone,
     s.token_hash IS NOT NULL AS has_token, s.paired_at, s.paired_label, s.expires_at, s.last_seen_at,
-    s.revoked_at, s.staff_id, st.name AS staff_name, s.staff_since, s.staff_seen_at, s.pair_expires_at,
+    s.revoked_at, s.staff_id, st.name AS staff_name, s.staff_since, s.staff_seen_at, s.staff_until, s.pair_expires_at,
     s.pair_code_hash IS NOT NULL AS has_pair_code, s.created_at, s.updated_at,
     s.config_epoch, s.credential_epoch,
     (SELECT group_concat(x.template_id) FROM scanner_templates x
@@ -99,6 +101,7 @@ const toRow = (r: Raw): ConsoleScannerRow => ({
   staffName: r.staff_name,
   staffSince: r.staff_since,
   staffSeenAt: r.staff_seen_at,
+  staffUntil: r.staff_until,
   pairExpiresAt: r.pair_expires_at,
   hasPairCode: r.has_pair_code === 1,
   templateIds: r.template_ids ? r.template_ids.split(',').sort() : [],

@@ -81,6 +81,16 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'id, mode, name, status, accepts, settings, time_zone, hours, hold, setup_template_id, created_at, updated_at, created_by',
   ),
   inOrg('scan_zones', 'id, key, name, parent_id, time_zone, capacity, created_at, archived_at'),
+  inOrg('scan_agreements', 'id, mode, kind, title, minors, created_at, updated_at, archived_at'),
+  inOrg(
+    'scan_agreement_versions',
+    'id, agreement_id, mode, version, title, body, requires_reaccept, created_at, published_at',
+  ),
+  // The signature object itself never leaves with the archive: `signature_key` is its storage path.
+  inOrg(
+    'scan_agreement_acceptances',
+    'id, mode, pass_id, version_id, accepted_at, scanner_id, signer_role, typed_name, minor_name, signature_deleted_at',
+  ),
   inOrg('scanners', 'id, mode, kind, name, event_id, paired_at, created_at, revoked_at'),
   inOrg('scan_staff', 'id, name, role, created_at, disabled_at'),
   inOrg(

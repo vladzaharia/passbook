@@ -2339,6 +2339,78 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanAgreements.list", "GET", "/api/v1/scan-agreements", false,
+		"", `{"items":[{"id":"x","mode":"live","kind":"agreement","title":"x","minors":"none","archivedAt":0,"current":{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanAgreements.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"scanAgreements.create", "POST", "/api/v1/scan-agreements", false,
+		`{"kind":"agreement","title":"x"}`, `{"id":"x","mode":"live","kind":"agreement","title":"x","minors":"none","archivedAt":0,"current":{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanAgreementsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanAgreements.Create(ctx, &b)
+		},
+	},
+	{
+		"scanAgreements.retrieve", "GET", "/api/v1/scan-agreements/id1", false,
+		"", `{"id":"x","mode":"live","kind":"agreement","title":"x","minors":"none","archivedAt":0,"current":{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanAgreements.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"scanAgreements.update", "PATCH", "/api/v1/scan-agreements/id1", false,
+		`{}`, `{"id":"x","mode":"live","kind":"agreement","title":"x","minors":"none","archivedAt":0,"current":{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanAgreementsUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanAgreements.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"scanAgreements.listVersions", "GET", "/api/v1/scan-agreements/id1/versions", false,
+		"", `{"items":[{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanAgreements.ListVersions(ctx, "id1", nil).All(ctx)
+		},
+	},
+	{
+		"scanAgreements.addVersion", "POST", "/api/v1/scan-agreements/id1/versions", false,
+		`{"title":"x","body":"x"}`, `{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanAgreementsAddVersionBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanAgreements.AddVersion(ctx, "id1", &b)
+		},
+	},
+	{
+		"scanAgreements.updateVersion", "PATCH", "/api/v1/scan-agreements/id1/versions/2", false,
+		`{"title":"x","body":"x"}`, `{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanAgreementsUpdateVersionBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanAgreements.UpdateVersion(ctx, "id1", int64(2), &b)
+		},
+	},
+	{
+		"scanAgreements.publishVersion", "POST", "/api/v1/scan-agreements/id1/versions/2/publish", false,
+		"", `{"id":"x","mode":"live","kind":"agreement","title":"x","minors":"none","archivedAt":0,"current":{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanAgreements.PublishVersion(ctx, "id1", int64(2))
+		},
+	},
+	{
 		"scanEvents.list", "GET", "/api/v1/scan-events", false,
 		"", `{"items":[{"id":"x","orgId":"x","mode":"live","name":"x","templateIds":["x"],"match":{"input":"x","values":["x"]},"opensAt":0,"closesAt":0,"timeZone":"x","capacity":0,"reentry":false,"note":"x","status":"upcoming","arrived":0,"expected":0,"scanners":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

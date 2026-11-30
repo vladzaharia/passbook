@@ -105,6 +105,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     stopAuthority: i.stopAuthority,
     facts: i.facts,
     approvedBy,
+    helpRequestId: i.approver?.redeem?.requestId ?? null,
     eventId: event?.id ?? null,
   };
   // Set by the publish's attempt that commits; closures cannot narrow a plain `let`.
@@ -114,7 +115,6 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     results?: { writes: D1Result[]; after: D1Result[] };
     granted?: ReturnType<typeof open>;
   } = {};
-  // The daily amount is held in the batch itself, as the effect applied (set by `mutate`).
   const limit = actor.settings.dailyAmount;
   const dailyLimit = () => {
     const applied = st.effect ? appliedAmount(st.effect) : 0;

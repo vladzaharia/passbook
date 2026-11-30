@@ -139,4 +139,20 @@ describe('device socket', () => {
     c.close();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('turns a help doorbell into a ring or a state nudge and ignores a malformed one', () => {
+    const h = harness();
+    const onNudge = vi.fn();
+    connectDeviceSocket({ url: 'u', onNudge, onOpen: vi.fn(), ...h.deps });
+    const s = h.sockets[0];
+    s?.onmessage?.({
+      data: JSON.stringify({ help: { id: 'h1', expiresAt: 9, level: 'escalated' } }),
+    });
+    s?.onmessage?.({ data: JSON.stringify({ help: { id: 'h1', state: 'approved' } }) });
+    s?.onmessage?.({ data: JSON.stringify({ help: { id: 'h1', level: 'loud' } }) });
+    expect(onNudge.mock.calls).toEqual([
+      [{ kind: 'helpRing', id: 'h1', expiresAt: 9, level: 'escalated' }],
+      [{ kind: 'helpState', id: 'h1' }],
+    ]);
+  });
 });

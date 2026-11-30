@@ -33,6 +33,7 @@ export function checkInFinalizer(i: {
   action: ResolvedScanAction;
   overrideOf: string | null;
   approvedBy: string | null;
+  helpRequestId?: string | null;
   eventId: string | null;
   access: FoundAccess | null;
   /** The place, or the admission's presence scope: where an ok scan counted. */
@@ -53,6 +54,7 @@ export function checkInFinalizer(i: {
     passVersion: found.pass.version,
     overrideOf: outcome === 'ok' ? i.overrideOf : null,
     approvedBy: outcome === 'ok' ? i.approvedBy : null,
+    helpRequestId: outcome === 'ok' ? (i.helpRequestId ?? null) : null,
     direction: place?.direction ?? found.admission?.state.direction,
     ...(outcome === 'ok' && presenceScope !== undefined ? { presenceScope } : {}),
     // Leaving is never a visit, on the card or in the history.

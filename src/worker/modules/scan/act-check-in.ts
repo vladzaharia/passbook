@@ -17,6 +17,7 @@ import { gateRule, gateScope, settledAccessGate } from './gate.ts';
 import type { ScanActor } from './guard.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import type * as gates from './repo-gates.ts';
+import type { ScanRedeem } from './repo-redeem-grant.ts';
 import * as snapshots from './repo-scan-effect.ts';
 import type { Found } from './resolve.ts';
 import type { PinReservation } from './staff-pin.ts';
@@ -45,6 +46,8 @@ interface CommitInput {
   approvedAuthEpoch: number | null;
   /** The requester approved their own request as the only approver. */
   approvedSole?: boolean;
+  /** The approved help request this scan spends, in place of a PIN. */
+  approvedRedeem?: Omit<ScanRedeem, 'scanId'>;
   reservation: PinReservation | null;
   onFailureCommitted(): void;
 }
@@ -261,6 +264,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
             authEpoch: approvedAuthEpoch,
             deskOk: input.approvedRole === 'desk',
             ...(input.approvedSole ? { sole: { scanId } } : {}),
+            ...(input.approvedRedeem ? { redeem: { ...input.approvedRedeem, scanId } } : {}),
           }
         : null;
     const outcome = await commitValue({
@@ -289,7 +293,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
         action,
         claim,
         originalCandidate,
-        approver: approver && { ...approver, sole: undefined },
+        approver: approver && { ...approver, sole: undefined, redeem: undefined },
       });
     return outcome;
   }
@@ -316,6 +320,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
             authEpoch: approvedAuthEpoch,
             deskOk: input.approvedRole === 'desk',
             ...(input.approvedSole ? { sole: { scanId } } : {}),
+            ...(input.approvedRedeem ? { redeem: { ...input.approvedRedeem, scanId } } : {}),
           }
         : null,
     onFailureCommitted,
