@@ -4648,6 +4648,7 @@
         404
       ],
       "modules": [
+        "assistant",
         "broadcasts",
         "bundles",
         "channels",

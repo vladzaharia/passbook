@@ -23,7 +23,8 @@ export interface RunAuthority {
   /** A member's revision at the start; unused for a key (the creator rule has none). */
   userAccessRevision: number;
   orgAccessRevision: number;
-  capability: 'templates:author';
+  /** `templates:author` for a template run; `passes:operate` for a Test pass run. */
+  capability: 'templates:author' | 'passes:operate';
   mode: 'test';
   key?: DeferredKeyRef;
 }
@@ -38,13 +39,23 @@ export type KeyRunPrincipal = Extract<ReissuePrincipal, { kind: 'api_key' }> & {
 };
 
 /** The captured principal as the run's authority. A platform principal, and a key with no creator, fail closed. */
-export function runAuthorityOf(principal: ReissuePrincipal): RunAuthority {
+export function runAuthorityOf(
+  principal: ReissuePrincipal,
+  target: 'template' | 'pass' = 'template',
+): RunAuthority {
+  const capability = target === 'pass' ? 'passes:operate' : 'templates:author';
   if (principal.kind === 'platform')
     throw new ForbiddenError(
       'The pass assistant runs as an organization member, not a platform admin.',
       'AI_PRINCIPAL_UNSUPPORTED',
     );
   if (principal.kind === 'api_key') {
+    // The route table gives a key templates:write only, which does not reach a pass: a key never runs on one.
+    if (target === 'pass')
+      throw new ForbiddenError(
+        'The pass assistant changes a pass as a signed-in member, not a key.',
+        'AI_PRINCIPAL_UNSUPPORTED',
+      );
     const { creator } = principal as KeyRunPrincipal;
     if (principal.mode !== 'test') throw keyTestOnly();
     if (!creator)
@@ -58,7 +69,7 @@ export function runAuthorityOf(principal: ReissuePrincipal): RunAuthority {
       userId: creator.userId,
       userAccessRevision: 0,
       orgAccessRevision: principal.orgAccessRevision,
-      capability: 'templates:author',
+      capability,
       mode: 'test',
       key: { keyId: principal.keyId },
     };
@@ -69,7 +80,7 @@ export function runAuthorityOf(principal: ReissuePrincipal): RunAuthority {
     userId: principal.userId,
     userAccessRevision: principal.userAccessRevision,
     orgAccessRevision: principal.orgAccessRevision,
-    capability: 'templates:author',
+    capability,
     mode: 'test',
   };
 }

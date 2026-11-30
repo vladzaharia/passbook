@@ -1257,6 +1257,10 @@ ALL /api/v1/assistant/images
 GET /api/v1/assistant/status
 GET /api/v1/assistant/status
 GET /api/v1/assistant/status
+GET /api/v1/assistant/templates/:id/history
+GET /api/v1/assistant/templates/:id/history
+GET /api/v1/assistant/templates/:id/history
+GET /api/v1/assistant/templates/:id/history
 POST /api/v1/assistant/images
 POST /api/v1/assistant/images
 POST /api/v1/assistant/images
