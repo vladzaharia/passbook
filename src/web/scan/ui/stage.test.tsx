@@ -31,6 +31,20 @@ describe('Stage', () => {
   });
 });
 
+describe('Stage ended', () => {
+  it('shows the expired pass and its action', async () => {
+    render(
+      <Stage
+        kind="ended"
+        title="Session ended"
+        action={<button type="button">Choose event</button>}
+      />,
+    );
+    expect(await screen.findByRole('button', { name: 'Choose event' })).toBeInTheDocument();
+    expect(document.querySelector('.dim .c3')).not.toBeNull();
+  });
+});
+
 describe('Stage tone', () => {
   it('paused is amber and closed is slate, each with its own state', async () => {
     const { rerender } = render(<Stage kind="paused" title="Paused" />);

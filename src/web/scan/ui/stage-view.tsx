@@ -33,6 +33,7 @@ export default function StageView({
       action={action}
       {...(picture ? { picture, scene: 'beat' as const } : {})}
       {...(kind === 'blocked' ? { art: 'lock' as const } : {})}
+      {...(kind === 'ended' ? { art: 'wallet' as const, artState: 'expired' as const } : {})}
       {...(kind === 'plain' ? { art: 'wallet' as const, artState: 'lost' as const } : {})}
     >
       {children}

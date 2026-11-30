@@ -13,7 +13,7 @@ import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
 import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
-import { UI_COPY } from './ui/copy.ts';
+import { fill, UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
 
@@ -131,9 +131,27 @@ function ScanBoot() {
               }
               line={
                 session.session.workspace.session.status === 'paused'
-                  ? SCAN_COPY.sessionPaused.line
+                  ? fill(UI_COPY.pausedBy, {
+                      role:
+                        session.session.principal === 'admin'
+                          ? UI_COPY.roleAdmin
+                          : UI_COPY.roleManager,
+                    })
                   : SCAN_COPY.sessionEnded.line
               }
+              {...(session.session.workspace.session.status !== 'paused' && canManage
+                ? {
+                    action: (
+                      <button
+                        className={buttonVariants()}
+                        type="button"
+                        onClick={() => setAdminStart(true)}
+                      >
+                        {UI_COPY.chooseEvent}
+                      </button>
+                    ),
+                  }
+                : {})}
             />
           }
         />

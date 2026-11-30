@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
 import { UI_COPY } from '../ui/copy.ts';
@@ -34,6 +35,11 @@ export function BlockPanel({
   href?: string;
 }) {
   const t = BLOCKS[kind];
+  // The action mounts after the lazy art loads. A stable ref focuses it once; the session poll
+  // re-renders this card and must not take focus back.
+  const focusAction = useCallback((box: HTMLDivElement | null) => {
+    box?.querySelector<HTMLElement>('a, button')?.focus();
+  }, []);
   return (
     <Stage
       kind="blocked"
@@ -41,7 +47,7 @@ export function BlockPanel({
       line={t.line}
       testId={`scan-block-${kind}`}
       action={
-        <div ref={(el) => el?.querySelector<HTMLElement>('a, button')?.focus()}>
+        <div ref={focusAction}>
           {href ? (
             <Button asChild size="lg" className="w-full">
               <a href={href}>{t.action}</a>
