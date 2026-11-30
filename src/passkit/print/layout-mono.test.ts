@@ -1,13 +1,14 @@
 /** Mono invariants (02 1.7): no dot screen or blend, and no fill without an outline. */
 import { describe, expect, it } from 'vitest';
 import { layoutScene } from './layout.ts';
-import { EVERY, inputFor } from './layout-fixtures.ts';
+import { EVERY, EXTRAS, inputFor } from './layout-fixtures.ts';
 import type { SceneItem } from './scene.ts';
 
 const flat = (items: SceneItem[]): SceneItem[] =>
   items.flatMap((i) => (i.type === 'group' || i.type === 'clip' ? [i, ...flat(i.items)] : [i]));
 
 const white = (c: string) => ['#fff', '#ffffff'].includes(c.toLowerCase());
+const black = (c: string) => ['#000', '#000000'].includes(c.toLowerCase());
 
 /** Every way a mono scene may break 02 1.7. */
 function violations(items: SceneItem[]): string[] {
@@ -15,7 +16,7 @@ function violations(items: SceneItem[]): string[] {
   for (const i of flat(items)) {
     if (i.type === 'rect') {
       if (typeof i.fill !== 'string') out.push('gradient');
-      else if (!white(i.fill) && !i.stroke && i.fill.toLowerCase() !== '#000000')
+      else if (!white(i.fill) && !i.stroke && !black(i.fill))
         out.push(`fill ${i.fill} without an outline`);
       else if (!white(i.fill) && i.w * i.h > 100) out.push('solid area over 10 x 10 mm');
     }
@@ -29,7 +30,15 @@ function violations(items: SceneItem[]): string[] {
 
 describe('mono invariants', () => {
   it.each(['cr80', 'cr80p', 'half', 'a4', 'stub'] as const)('%s: none broken', (size) => {
-    const scene = layoutScene(inputFor(EVERY, size, { mode: 'mono', faces: 'both' }));
+    const base = inputFor(EXTRAS, size, { ink: 'mono', faces: 'both', mode: 'test' });
+    const roles = { ...base.content.roles, back: ['Parking is free.', 'Bring photo ID.'] };
+    const scene = layoutScene({ ...base, content: { ...base.content, roles } });
+    const items = scene.pages.flatMap((p) => flat(p.items));
+    // EVERY has formats for the card and half sizes only.
+    if (size === 'cr80' || size === 'half') {
+      expect(items.some((i) => i.type === 'text' && i.outline)).toBe(true);
+      expect(items.filter((i) => i.type === 'path').length).toBeGreaterThan(3);
+    }
     expect(scene.pages.flatMap((p) => violations(p.items))).toEqual([]);
   });
 

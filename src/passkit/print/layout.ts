@@ -116,8 +116,8 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   const format = formatOf(input.size);
   const stock = stockClass(format);
   const card = isCard(format);
-  const mono = input.mode === 'mono';
-  const palette = derivePalette(input.design, input.colours, input.mode);
+  const mono = input.ink === 'mono';
+  const palette = derivePalette(input.design, input.colours, input.ink);
   const options = optionValues(input);
   const page = pageRect(input.size);
   const blanked = new Set<string>();
@@ -168,7 +168,11 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
         wMm: page.w,
         hMm: page.h,
         face,
-        items: [...items, ...(input.test ? testWatermark(page) : []), ...top] as SceneItem<D>[],
+        items: [
+          ...items,
+          ...(input.mode === 'test' ? testWatermark(page, mono) : []),
+          ...top,
+        ] as SceneItem<D>[],
       },
       slots,
     });

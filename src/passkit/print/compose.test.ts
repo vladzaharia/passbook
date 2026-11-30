@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { sheetLayout } from '../template/paper-geometry.ts';
 import { PAPER_SHEETS, PAPER_SIZES, PAPER_SPECS, sheetApplies } from '../template/paper-sizes.ts';
-import { composeSheet } from './compose.ts';
+import { ComposeError, composeSheet } from './compose.ts';
 import { CAP_URL, CODE, LOOKUP, SCAN, SERIAL } from './layout-fixtures.ts';
 import type { SceneItem, ScenePage } from './scene.ts';
 
@@ -29,7 +29,7 @@ const compose = (
   composeSheet({
     size,
     sheet,
-    faces: [face(10, 10), face(10, 10)],
+    faces: sheetLayout(size, sheet).faces.map((f) => face(f.box.w, f.box.h)),
     carrier: {
       brand: 'Harbour Lights',
       contact: ['(408) 555-0134'],
@@ -77,10 +77,32 @@ describe.each(PAPER_SIZES.filter(sheetApplies))('%s', (size) => {
   });
 });
 
+describe.each(PAPER_SIZES.filter(sheetApplies))('%s scissors', (size) => {
+  it.each(PAPER_SHEETS)('on %s touch no face or bleed and stay on the sheet', (sheet) => {
+    const layout = sheetLayout(size, sheet);
+    const page = compose(size, sheet);
+    const glyph = page.items.find((i) => i.type === 'path');
+    if (glyph?.type !== 'path') throw new Error('no scissors');
+    expect(glyph.x).toBeGreaterThanOrEqual(0);
+    expect(glyph.y).toBeGreaterThanOrEqual(0);
+    expect(glyph.x + glyph.w).toBeLessThanOrEqual(page.wMm + 1e-9);
+    expect(glyph.y + glyph.h).toBeLessThanOrEqual(page.hMm + 1e-9);
+    for (const f of layout.faces) {
+      const { box, bleed } = f;
+      const hit =
+        glyph.x < box.x + box.w + bleed.right &&
+        glyph.x + glyph.w > box.x - bleed.left &&
+        glyph.y < box.y + box.h + bleed.bottom &&
+        glyph.y + glyph.h > box.y - bleed.top;
+      expect(hit).toBe(false);
+    }
+  });
+});
+
 describe('composer', () => {
   it('runs the colour of a bled face past its cut line', () => {
-    const { widthMm: w, heightMm: h } = PAPER_SPECS.cr80;
-    const page = compose('cr80', 'a4', { faces: [face(w, h), face(w, h)] });
+    const { widthMm: w } = PAPER_SPECS.cr80;
+    const page = compose('cr80', 'a4');
     const g = page.items.find((i) => i.type === 'group' && i.items[0]?.type === 'clip');
     const clip = g?.type === 'group' ? g.items[0] : undefined;
     const rect = clip?.type === 'clip' ? clip.items[0] : undefined;
@@ -94,6 +116,42 @@ describe('composer', () => {
     );
     expect(header?.type === 'text' && header.baseline).toBeGreaterThan(page.hMm / 2);
     expect(text(page.items)).toContain('Cut out the pass. Print at 100%.');
+  });
+
+  it('keeps every text line out of the 12 mm edge margin', () => {
+    for (const size of PAPER_SIZES.filter(sheetApplies)) {
+      const page = compose(size, 'a4');
+      for (const t of page.items) {
+        if (t.type !== 'text') continue;
+        expect(t.x).toBeGreaterThanOrEqual(12 - 1e-6);
+        expect(t.x + t.width).toBeLessThanOrEqual(page.wMm - 12 + 1e-6);
+        expect(t.baseline).toBeLessThanOrEqual(page.hMm - 12 + 1e-6);
+      }
+    }
+  });
+
+  it('drops the whole carrier when a capability URL is split over two contact lines', () => {
+    const cut = Math.floor(CAP_URL.length / 2);
+    const page = compose('cr80', 'a4', {
+      carrier: {
+        brand: 'Harbour Lights',
+        contact: [CAP_URL.slice(0, cut), CAP_URL.slice(cut)],
+        meta: 'Print 2',
+      },
+    });
+    const all = text(page.items).join('|');
+    expect(all).not.toContain(CAP_URL.slice(0, cut));
+    expect(all).not.toContain('Harbour Lights');
+  });
+
+  it('refuses a face count or size that does not match the sheet', () => {
+    expect(() => compose('cr80', 'a4', { faces: [face(85.6, 54)] })).toThrow(ComposeError);
+    expect(() => compose('cr80', 'a4', { faces: [face(10, 10), face(10, 10)] })).toThrow(
+      ComposeError,
+    );
+    expect(() => compose('stub', 'a4', { faces: [face(139.7, 50.8), face(139.7, 50.8)] })).toThrow(
+      ComposeError,
+    );
   });
 
   it('drops a carrier line that names a credential', () => {

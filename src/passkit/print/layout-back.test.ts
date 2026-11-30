@@ -78,7 +78,7 @@ describe('card back drop order', () => {
   });
 
   it('drops terms, then contact, then the org blocks, never the heading', () => {
-    const seen = [38, 28, 20, 12, 8].map((h) => drawn(h));
+    const seen = [38, 28, 20, 16, 15, 14, 13, 12, 8].map((h) => drawn(h));
     const present = seen.map((d) => [d.org, d.contact, d.terms].filter(Boolean).length);
     expect(present).toEqual([...present].sort((a, b) => b - a));
     // Terms leave before the contact, the contact before the org blocks.
@@ -89,6 +89,16 @@ describe('card back drop order', () => {
       gone('org') === -1 ? 99 : gone('org'),
     );
     expect(seen.every((d) => d.heading)).toBe(true);
+  });
+});
+
+describe('card back drop order, every height', () => {
+  it('never keeps terms without contact, or contact without the org blocks', () => {
+    for (let h = 8; h <= 40; h++) {
+      const d = drawn(h);
+      if (d.terms) expect(d.contact, `contact at ${h} mm`).toBe(true);
+      if (d.contact) expect(d.org, `org at ${h} mm`).toBe(true);
+    }
   });
 });
 

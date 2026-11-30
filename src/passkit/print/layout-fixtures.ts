@@ -167,6 +167,42 @@ export const EVERY: PrintDesign = parse({
   },
 });
 
+/** EVERY plus a buddy on each front and a `back` flow on the card back. */
+const withExtras = (): PrintDesign => {
+  const card = EVERY.formats['card-landscape'];
+  const half = EVERY.formats.half;
+  const buddy = (pose: string, box: object) => ({ id: 'buddy', type: 'buddy', pose, box });
+  return PrintDesignSchema.parse({
+    ...EVERY,
+    formats: {
+      ...EVERY.formats,
+      'card-landscape': {
+        ...card,
+        front: {
+          ...card?.front,
+          slots: [...(card?.front?.slots ?? []), buddy('coupon', { l: 20, b: 4, w: 14, h: 12 })],
+        },
+        back: {
+          ...card?.back,
+          slots: [
+            ...(card?.back?.slots ?? []),
+            { id: 'org', type: 'back', box: { l: 6, t: 32, w: 40, h: 12 } },
+            buddy('ready', { r: 6, b: 10, w: 14, h: 12 }),
+          ],
+        },
+      },
+      half: {
+        ...half,
+        front: {
+          ...half?.front,
+          slots: [...(half?.front?.slots ?? []), buddy('happy', { l: 100, t: 100, w: 14, h: 12 })],
+        },
+      },
+    },
+  });
+};
+export const EXTRAS = withExtras();
+
 export const CODE = 'PK7QM3XRTWA2D5HJN6BV4CEYLZG';
 export const LOOKUP = 'LK-77219';
 export const CAP_URL = 'https://passbook.mobile/p/abcdefgh12';
@@ -182,6 +218,7 @@ export function inputFor(
   return {
     design,
     size,
+    mode: 'live',
     content: {
       roles: {
         title: 'Harbour Lights: Night Two',

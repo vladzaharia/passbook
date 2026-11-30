@@ -7,6 +7,7 @@ import { sheetLayout } from '../template/paper-geometry.ts';
 import { type PaperSheet, type PaperSize, sheetApplies } from '../template/paper-sizes.ts';
 import type { Rect } from './box.ts';
 import { type Credentials, guard } from './guard.ts';
+import { sceneSafe } from './guard-scene.ts';
 import { LABEL_PT, setText } from './layout-text.ts';
 import { fontRuns, textWidth } from './measure.ts';
 import { INK } from './palette.ts';
@@ -16,6 +17,8 @@ const MARGIN = 12;
 const FOLD_GREY = '#9CA3B1';
 const CUT_WIDTH = 0.25;
 const GLYPH = 3;
+const GLYPH_GAP = 0.5;
+const FACE_TOLERANCE = 0.01;
 const BODY_PT = 8;
 
 /** The shared carrier's words, already display strings; the composer guards each (01 4.2). */
@@ -23,6 +26,11 @@ export interface Carrier {
   brand: string;
   contact?: readonly string[];
   meta?: string;
+}
+
+/** A composer input that does not match its sheet. `code` is stable for logs. */
+export class ComposeError extends Error {
+  readonly code = 'PRINT_COMPOSE';
 }
 
 export interface ComposeInput<D = unknown> {
@@ -130,6 +138,21 @@ function scissors(x: number, y: number): SceneItem {
   };
 }
 
+/**
+ * The scissors sit past the outer end of the first cut tick, centred on the cut line, so they
+ * never cover the face or its bleed. A glyph that would leave the page is pulled back onto it.
+ */
+function scissorsAt(seg: [number, number, number, number], page: Rect): SceneItem {
+  const [x1, y1, x2, y2] = seg;
+  const along = (from: number, to: number) =>
+    to >= from ? to + GLYPH_GAP : to - GLYPH - GLYPH_GAP;
+  const [x, y] = y1 === y2 ? [along(x1, x2), y1 - GLYPH / 2] : [x1 - GLYPH / 2, along(y1, y2)];
+  return scissors(
+    Math.min(Math.max(0, x), page.w - GLYPH),
+    Math.min(Math.max(0, y), page.h - GLYPH),
+  );
+}
+
 /** The lower half: org header, how to cut and fold, contact, `meta`. */
 function carrier(input: ComposeInput, page: Rect, top: number): SceneItem[] {
   const safe = (v: string | undefined) => guard(v, input.credentials);
@@ -152,7 +175,11 @@ function carrier(input: ComposeInput, page: Rect, top: number): SceneItem[] {
     y += set.h + 3;
   };
   place(input.carrier.brand, 17, 'bold');
-  const how = [PRINT_SHEET.cutHow, input.faces.length > 1 ? PRINT_SHEET.foldHow : undefined];
+  const how = [
+    PRINT_SHEET.cut,
+    PRINT_SHEET.cutHow,
+    input.faces.length > 1 ? PRINT_SHEET.foldHow : undefined,
+  ];
   for (const h of how) place(h, BODY_PT, 'regular');
   for (const c of input.carrier.contact ?? []) place(c, BODY_PT, 'regular');
   const meta = setText({
@@ -165,7 +192,8 @@ function carrier(input: ComposeInput, page: Rect, top: number): SceneItem[] {
     colour: () => INK,
   });
   if (meta) items.push(...meta.items);
-  return items;
+  // Lines that each pass can still spell a credential between them: the whole carrier goes.
+  return sceneSafe({ items, h: 0 }, 'text', input.credentials) ? items : [];
 }
 
 export function composeSheet<D>(input: ComposeInput<D>): ScenePage<D> {
@@ -173,24 +201,25 @@ export function composeSheet<D>(input: ComposeInput<D>): ScenePage<D> {
   const layout = sheetLayout(input.size, input.sheet);
   const { page } = layout;
   const items: SceneItem<D>[] = [];
+  if (input.faces.length !== layout.faces.length)
+    throw new ComposeError(
+      `${input.size} on ${input.sheet} takes ${layout.faces.length} faces, got ${input.faces.length}`,
+    );
   layout.faces.forEach((f, i) => {
-    const face = input.faces[i];
-    if (face) items.push(faceGroup(face, f.box, f.rotated, f.bleed));
+    const face = input.faces[i] as ScenePage<D>;
+    if (
+      Math.abs(face.wMm - f.box.w) > FACE_TOLERANCE ||
+      Math.abs(face.hMm - f.box.h) > FACE_TOLERANCE
+    )
+      throw new ComposeError(
+        `face ${i} of ${input.size} is ${face.wMm} x ${face.hMm} mm, the sheet places ${f.box.w} x ${f.box.h}`,
+      );
+    items.push(faceGroup(face, f.box, f.rotated, f.bleed));
   });
   for (const c of layout.cuts) items.push(line(c, INK) as SceneItem<D>);
   if (layout.fold) items.push(...(foldMark(layout.fold) as SceneItem<D>[]));
   const first = layout.cuts[0];
-  if (first) items.push(scissors(Math.max(0, first[0]), Math.max(0, first[1])) as SceneItem<D>);
-  const cutText = setText({
-    key: 'regular',
-    text: PRINT_SHEET.cut,
-    rect: { x: MARGIN, y: MARGIN / 2, w: page.w - 2 * MARGIN, h: 6 },
-    size: [BODY_PT, BODY_PT],
-    lines: 1,
-    align: 'right',
-    colour: () => INK,
-  });
-  if (cutText) items.push(...(cutText.items as SceneItem<D>[]));
+  if (first) items.push(scissorsAt(first, page) as SceneItem<D>);
   const bottom = Math.max(...layout.faces.map((f) => f.box.y + f.box.h));
   const top = Math.max(page.h / 2, bottom + 8);
   items.push(...(carrier(input as ComposeInput, page, top) as SceneItem<D>[]));

@@ -14,6 +14,20 @@ import type { SlotOf } from './schema-slots.ts';
 
 const TINT = '#CFE8E5';
 const TOP = 4;
+/** Mark stroke widths in art units (the product's 2.2 and 2.6). */
+const MARK = 2.2;
+const CHECK = 2.6;
+
+const channel = (hex: string, i: number) => Number.parseInt(hex.slice(1 + 2 * i, 3 + 2 * i), 16);
+/** `hex` moved `t` of the way to `to`: the product's translucent white and the 70% stitch, as a solid. */
+function mix(hex: string, t: number, to = '#ffffff'): string {
+  const out = [0, 1, 2].map((i) =>
+    Math.round(channel(hex, i) * (1 - t) + channel(to, i) * t)
+      .toString(16)
+      .padStart(2, '0'),
+  );
+  return `#${out.join('')}`;
+}
 
 const isPose = (v: string | undefined): v is BuddyPose =>
   v === 'wave' || v === 'happy' || v === 'coupon' || v === 'ready';
@@ -49,33 +63,83 @@ export const drawBuddy: Draw = (ctx, p) => {
     fill,
     ...(stroke ? { stroke: { width: lw, role: stroke } } : {}),
   });
-  const stroke = (d: string, colour: string, lw = line): SceneItem => ({
+  const drawn = (d: string, colour: string, lw = line, ox = x0, oy = y0): SceneItem => ({
     type: 'path',
-    x: x0,
-    y: y0,
+    x: ox,
+    y: oy,
     w: w,
     h: w * BUDDY_RATIO,
-    d: scale(d),
+    d,
     stroke: { width: lw, role: colour },
   });
-  // A pass fanned out from the body's lower middle (48, 64).
-  const pass = (deg: number, fill: string, lift = 0): SceneItem => ({
-    type: 'group',
-    ...at(48, 64),
-    rotate: deg,
-    items: [
-      {
-        type: 'rect',
-        x: -8 * k,
-        y: (-55 - lift) * k,
-        w: 16 * k,
-        h: 31 * k,
-        radius: 3 * k,
-        fill,
-        stroke: { width: line, role: c.line },
-      },
-    ],
-  });
+  const stroke = (d: string, colour: string, lw = line, ox = x0, oy = y0) =>
+    drawn(scale(d), colour, lw, ox, oy);
+  // Arcs keep their flags, so circles and corners are written in mm directly.
+  const ring = (cx: number, cy: number, r: number) =>
+    `M${(cx - r) * k} ${cy * k}a${r * k} ${r * k} 0 1 0 ${2 * r * k} 0a${r * k} ${r * k} 0 1 0 ${-2 * r * k} 0`;
+  const corner = (x1: number, y1: number, x2: number, y2: number, r: number) =>
+    `M${x1 * k} ${y1 * k}a${r * k} ${r * k} 0 0 1 ${(x2 - x1) * k} ${(y2 - y1) * k}`;
+  // The stitch: a dashed line round the body, as the product draws it, at 70% over white.
+  const stitchColour = ctx.mono ? c.line : mix(c.line, 0.3);
+  const stitch = (): SceneItem[] => {
+    const dash: [number, number] = [2 * k, 2.5 * k];
+    const edge = (x1: number, y1: number, x2: number, y2: number): SceneItem => ({
+      type: 'line',
+      x1: at(x1, y1).x,
+      y1: at(x1, y1).y,
+      x2: at(x2, y2).x,
+      y2: at(x2, y2).y,
+      color: stitchColour,
+      width: line * 0.8,
+      dash,
+    });
+    const arcs = [
+      corner(20, 40, 26, 34, 6),
+      corner(70, 34, 76, 40, 6),
+      corner(76, 56, 70, 62, 6),
+      corner(26, 62, 20, 56, 6),
+    ].map((d) => drawn(d, stitchColour, line * 0.8));
+    return [
+      edge(26, 34, 70, 34),
+      edge(76, 40, 76, 56),
+      edge(70, 62, 26, 62),
+      edge(20, 56, 20, 40),
+      ...arcs,
+    ];
+  };
+  // A pass fanned out from the body's lower middle (48, 64); the top pass also carries its mark.
+  const pass = (deg: number, fill: string, lift = 0, mark = false): SceneItem => {
+    const ox = -48 * k;
+    const oy = (-64 - lift) * k;
+    const marks: SceneItem[] = [];
+    if (c.highlight !== 'none')
+      marks.push(stroke(P.highlight, mix(fill, 0.55, '#ffffff'), line, ox, oy));
+    if (mark && pose === 'coupon')
+      marks.push(
+        stroke(P.percent[0], c.mark, MARK * k, ox, oy),
+        drawn(ring(44.5, 18.5, 2.2), c.mark, MARK * k, ox, oy),
+        drawn(ring(51.5, 27.5, 2.2), c.mark, MARK * k, ox, oy),
+      );
+    if (mark && pose === 'ready') marks.push(stroke(P.check, c.mark, CHECK * k, ox, oy));
+    return {
+      type: 'group',
+      ...at(48, 64),
+      rotate: deg,
+      items: [
+        {
+          type: 'rect',
+          x: -11 * k,
+          y: (-55 - lift) * k,
+          w: 22 * k,
+          h: 31 * k,
+          radius: 3 * k,
+          fill,
+          stroke: { width: line, role: c.line },
+        },
+        ...marks,
+      ],
+    };
+  };
   const eyes = (dx: number, dy: number): SceneItem[] =>
     pp.joy
       ? [stroke(P.joy, c.face)].map((i) => ({ ...i, x: x0 + dx * k, y: y0 - dy * k }))
@@ -85,8 +149,9 @@ export const drawBuddy: Draw = (ctx, p) => {
     rect(56, 60, 5, 13, 2, c.body, c.line),
     pass(pp.wave ? -52 : -18, c.passes[0]),
     pass(18, c.passes[2]),
-    pass(0, c.passes[1], pp.lift),
+    pass(0, c.passes[1], pp.lift, true),
     rect(16, 30, 64, 36, 9, c.body, c.line),
+    ...stitch(),
     rect(36, 37, 24, 16, 7, ctx.mono ? c.body : TINT, c.screen),
     ...eyes(pp.wave ? -1.6 : 0, pp.wave ? 1.4 : 0),
     stroke(pp.bigSmile ? P.bigSmile : P.smile, c.face),
