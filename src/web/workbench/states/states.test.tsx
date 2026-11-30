@@ -48,7 +48,7 @@ describe('shared states (design §6)', () => {
     expect(screen.getByText('Not available with a Workbench token.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /try again/i })).toBeNull();
     unmount();
-    for (const status of [0, 429, 500]) {
+    for (const status of [0, 500]) {
       const view = render(
         <ToolFailed error={new ApiError({ status, code: 'x' })} onRetry={() => undefined} />,
       );
@@ -62,13 +62,13 @@ describe('shared states (design §6)', () => {
     expect(failedLine(new ApiError({ status: 403, code: 'forbidden' }))).toMatch(/access/);
     expect(failedLine(new ApiError({ status: 500, code: 'internal' }))).toMatch(/Try again/);
     expect(failedLine(new ApiError({ status: 429, code: 'rate_limited' }))).toBe(
-      'Too many requests. Try again in a minute.',
+      'Too many requests. Wait a moment, then retry.',
     );
     expect(failedLine(new ApiError({ status: 429, code: 'rate_limited', retryAfter: 20 }))).toBe(
-      'Too many requests. Try again in 20 s.',
+      'Too many requests. Wait a moment, then retry. Try again in 20 s.',
     );
     expect(failedLine(new ApiError({ status: 429, code: 'rate_limited', retryAfter: 90 }))).toBe(
-      'Too many requests. Try again in 2 min.',
+      'Too many requests. Wait a moment, then retry. Try again in 2 min.',
     );
   });
 });

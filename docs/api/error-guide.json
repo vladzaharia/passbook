@@ -53,10 +53,10 @@
     "fix": "Try again tomorrow.",
     "retryable": true
   },
-  "AI_IMAGES_UNSUPPORTED": {
-    "title": "Images not supported",
-    "when": "The run named images, which runs do not take yet.",
-    "fix": "Send the request without imageAssetIds.",
+  "AI_IMAGE_NOT_FOUND": {
+    "title": "Image not found",
+    "when": "An imageAssetIds entry is not an image you added, or it was already used.",
+    "fix": "Upload the image again with POST /assistant/images and send the new id.",
     "retryable": false
   },
   "AI_KEY_SCOPE_MISSING": {
@@ -69,6 +69,12 @@
     "title": "No proposal to apply",
     "when": "The run has no saved proposal: it is still running or ended without one.",
     "fix": "Apply a run whose status is proposal.",
+    "retryable": false
+  },
+  "AI_PRINCIPAL_REVOKED": {
+    "title": "Starter no longer allowed",
+    "when": "The member or key that started the run lost access to it.",
+    "fix": "Start a new run with a current session or key.",
     "retryable": false
   },
   "AI_PRINCIPAL_UNSUPPORTED": {

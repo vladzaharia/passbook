@@ -3,8 +3,16 @@ import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { progressOf } from '../operations/progress.ts';
 import { OperationCancelled } from '../operations/progress-types.ts';
+import { assertOwns, proveOwner, type RunOwner } from './owner.ts';
 import { getOwnThread } from './repo-ops.ts';
-import { getRunRow, purgeThread, type Raw, threadMessages, threadRuns } from './repo-read.ts';
+import {
+  getRunRow,
+  purgeThread,
+  type Raw,
+  threadMessages,
+  threadPrincipal,
+  threadRuns,
+} from './repo-read.ts';
 import { settleRun } from './settle.ts';
 import type { StoredDraft } from './tools/repo-draft.ts';
 
@@ -17,17 +25,35 @@ export function proposalOf(row: Raw): AssistantRun['proposal'] {
     : null;
 }
 
-/** A run of the caller's own: another member's run, or another org's, is not found. */
+/** The targets a `question` run waits on the member to confirm. */
+export function linksOf(row: Raw): string[] {
+  if (row.status !== 'question' || !row.draft) return [];
+  return (JSON.parse(row.draft) as StoredDraft).links ?? [];
+}
+
+/** A run of the caller's own (member or key): anyone else's, or another org's, is not found. */
 export async function loadOwnRun(
   ctx: ServiceContext,
   orgId: string,
-  userId: string,
+  owner: RunOwner,
   id: string,
 ): Promise<Raw> {
   const row = await getRunRow(ctx.env.DB, orgId, id);
-  if (!row || row.created_by !== userId)
+  if (!row || !assertOwns(owner, row.principal, row.created_by))
     throw new NotFoundError('Run not found.', 'AI_RUN_NOT_FOUND');
+  await proveOwner(ctx, orgId, owner, row.principal);
   return row;
+}
+
+/** What a finished create made, from the draft's apply progress. */
+export function resultOf(row: Raw): AssistantRun['result'] {
+  if (!row.result_template_id || !row.draft) return null;
+  const applied = (JSON.parse(row.draft) as StoredDraft).applied;
+  return {
+    templateId: row.result_template_id,
+    testReleaseId: applied?.releaseId ?? null,
+    testPassId: applied?.passId ?? null,
+  };
 }
 
 export const runDto = (row: Raw): AssistantRun => ({
@@ -41,7 +67,11 @@ export const runDto = (row: Raw): AssistantRun => ({
   interim: row.interim_text,
   credits: { reserved: row.reserved_credits, charged: row.credits_charged },
   proposal: proposalOf(row),
+  links: linksOf(row),
   resultTemplateId: row.result_template_id,
+  result: resultOf(row),
+  preview: null,
+  summary: null,
   startedAt: row.started_at,
   endedAt: row.ended_at,
 });
@@ -53,10 +83,10 @@ export const runDto = (row: Raw): AssistantRun => ({
 export async function cancelRun(
   ctx: ServiceContext,
   orgId: string,
-  userId: string,
+  owner: RunOwner,
   id: string,
 ): Promise<AssistantRun> {
-  const row = await loadOwnRun(ctx, orgId, userId, id);
+  const row = await loadOwnRun(ctx, orgId, owner, id);
   if (row.status === 'queued' || row.status === 'running') {
     await settleRun(ctx, { orgId, runId: id, outcome: 'cancelled', stopReason: 'cancelled' });
     if (row.operation_id) await progressOf(ctx, row.operation_id, 1).fail(new OperationCancelled());
@@ -66,17 +96,25 @@ export async function cancelRun(
       ctx.log.info('ai.run.terminate_skipped', { orgId, runId: id, code: 'AI_WORKFLOW_GONE' });
     }
   }
-  return runDto(await loadOwnRun(ctx, orgId, userId, id));
+  return runDto(await loadOwnRun(ctx, orgId, owner, id));
+}
+
+async function ownThread(ctx: ServiceContext, orgId: string, owner: RunOwner, id: string) {
+  const thread = await getOwnThread(ctx.env.DB, orgId, owner.userId, id);
+  const principal = thread ? await threadPrincipal(ctx.env.DB, orgId, id) : null;
+  if (!thread || !assertOwns(owner, principal, thread.createdBy))
+    throw new NotFoundError('Thread not found.', 'AI_THREAD_NOT_FOUND');
+  await proveOwner(ctx, orgId, owner, principal);
+  return thread;
 }
 
 export async function getThread(
   ctx: ServiceContext,
   orgId: string,
-  userId: string,
+  owner: RunOwner,
   id: string,
 ): Promise<AssistantThread> {
-  const thread = await getOwnThread(ctx.env.DB, orgId, userId, id);
-  if (!thread) throw new NotFoundError('Thread not found.', 'AI_THREAD_NOT_FOUND');
+  const thread = await ownThread(ctx, orgId, owner, id);
   const [runs, rows] = await Promise.all([
     threadRuns(ctx.env.DB, orgId, id),
     threadMessages(ctx.env.DB, orgId, id),
@@ -98,10 +136,9 @@ export async function getThread(
 export async function deleteThread(
   ctx: ServiceContext,
   orgId: string,
-  userId: string,
+  owner: RunOwner,
   id: string,
 ): Promise<void> {
-  const thread = await getOwnThread(ctx.env.DB, orgId, userId, id);
-  if (!thread) throw new NotFoundError('Thread not found.', 'AI_THREAD_NOT_FOUND');
+  await ownThread(ctx, orgId, owner, id);
   await purgeThread(ctx.env.DB, orgId, id, ctx.clock.now());
 }

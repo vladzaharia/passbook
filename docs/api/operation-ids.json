@@ -19,6 +19,7 @@
   "assistant.getAssistantStatus",
   "assistant.getAssistantThreadsById",
   "assistant.getPlatformAssistantBudget",
+  "assistant.postAssistantImages",
   "assistant.postAssistantRuns",
   "assistant.postAssistantRunsByIdApply",
   "assistant.postAssistantRunsByIdCancel",

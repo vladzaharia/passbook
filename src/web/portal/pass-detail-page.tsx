@@ -3,7 +3,6 @@ import { type InfiniteData, useQuery, useQueryClient } from '@tanstack/react-que
 import { useMemo, useState } from 'react';
 import type { MyPassListSchema } from '@/shared/contracts/me.ts';
 import type { PassView } from '@/shared/pass-view/index.ts';
-import { formatEndedOn } from '../lib/format.ts';
 import { useSession } from '../lib/session.ts';
 import { localZone } from '../lib/timezones.ts';
 import { PassCardStage } from '../pass-card/index.tsx';
@@ -89,20 +88,7 @@ export function Detail({
       }
       publicUrl={publicUrl}
       support={pass.support}
-      endedOn={
-        state === 'voided' || state === 'expired'
-          ? formatEndedOn(
-              state,
-              {
-                modifiedAt: pass.modifiedAt,
-                voidedAt: pass.voidedAt,
-                expirationDate: pass.passJson.expirationDate,
-              },
-              localZone(),
-              navigator.language,
-            )
-          : null
-      }
+      myPassesHref="/passes"
       inWallet={pass.inWallet}
       onAdd={() => setDip((n) => n + 1)}
       rise={dealt}

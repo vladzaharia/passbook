@@ -256,6 +256,10 @@ export type AssistantRetrieveStatusResponse = {
     resetsAt: number;
     timeZone: string;
   };
+  nextPlan: {
+    id: string;
+    name: string;
+  } | null;
   paused: boolean;
   banner: "budget_low" | "credits_out" | null;
 };
@@ -283,7 +287,18 @@ export type AssistantRunsCancelResponse = {
     baseVersion: string;
     ops: Array<Record<string, unknown>>;
   } | null;
+  links: Array<string>;
   resultTemplateId: string | null;
+  result: {
+    templateId: string;
+    testReleaseId: string | null;
+    testPassId: string | null;
+  } | null;
+  preview: Record<string, unknown> | null;
+  summary: Array<{
+    label: string;
+    value: string;
+  }> | null;
   startedAt: number;
   endedAt: number | null;
 };
@@ -306,7 +321,18 @@ export type AssistantRunsRetrieveResponse = {
     baseVersion: string;
     ops: Array<Record<string, unknown>>;
   } | null;
+  links: Array<string>;
   resultTemplateId: string | null;
+  result: {
+    templateId: string;
+    testReleaseId: string | null;
+    testPassId: string | null;
+  } | null;
+  preview: Record<string, unknown> | null;
+  summary: Array<{
+    label: string;
+    value: string;
+  }> | null;
   startedAt: number;
   endedAt: number | null;
 };
@@ -327,6 +353,18 @@ export type AssistantRunsStartParams = {
 export type AssistantRunsStartResponse = {
   runId: string;
   operationId: string;
+};
+
+export type AssistantRunsUploadImageParams = {
+  orgId?: string;
+  data: string;
+};
+
+export type AssistantRunsUploadImageResponse = {
+  id: string;
+  width: number;
+  height: number;
+  size: number;
 };
 
 export type AssistantThreadsDeleteResponse = {
@@ -8057,6 +8095,23 @@ export type PlatformAssistantBudgetRetrieveResponse = {
   thresholds: Array<50 | 80 | 95 | 100>;
   killed: boolean;
   paused: boolean;
+  topOrgs: Array<{
+    orgId: string;
+    name: string;
+    credits: number;
+    usd: number;
+  }>;
+  daily: Array<{
+    day: string;
+    usd: number;
+  }>;
+  forecastUsd: number;
+  runs: number;
+  credits: number;
+  turnedOff: {
+    by: string | null;
+    at: number;
+  } | null;
 };
 
 export type PlatformAuditEntriesListResponse = {

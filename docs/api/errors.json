@@ -128,9 +128,9 @@
       ]
     },
     {
-      "code": "AI_IMAGES_UNSUPPORTED",
+      "code": "AI_IMAGE_NOT_FOUND",
       "statuses": [
-        422
+        404
       ],
       "modules": [
         "assistant"
@@ -147,6 +147,15 @@
     },
     {
       "code": "AI_NO_PROPOSAL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_OP_REFUSED",
       "statuses": [
         409
       ],
@@ -206,6 +215,15 @@
       ],
       "modules": [
         "assistant"
+      ]
+    },
+    {
+      "code": "AI_SHARE_PAUSED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "platform"
       ]
     },
     {

@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import { introducedTargets } from './link-gate.ts';
+
+const none = { generic: {} };
+const QR = { barcode: '*', prop: 'message' };
+const FIELD = { field: 'promo' };
+const manifest = (to: object, value: string, inputs: object = {}, lookups?: object) => ({
+  inputs: { type: 'object', properties: inputs },
+  sample: {},
+  lookups,
+  bindings: [{ to, value }],
+});
+const gate = (draft: unknown, base?: unknown, typed = '') =>
+  introducedTargets(none, none, typed, { base, draft });
+const str = (v: string) => ({ type: 'string', default: v });
+
+describe('link gate: interpolated bindings', () => {
+  it('catches a scheme built from an input default', () => {
+    const value = '{{a}}://evil.example';
+    expect(gate(manifest(QR, value, { a: str('https') }))).toContain(value);
+  });
+  it('catches an authority built from an input default', () => {
+    const value = 'https:{{x}}';
+    expect(gate(manifest(QR, value, { x: str('//evil.example') }))).toContain(value);
+  });
+  it('catches a scheme prefix in front of a bare host', () => {
+    const value = '{{a}}evil.example/p';
+    const out = gate(manifest(QR, value, { a: str('https://') }));
+    expect(out).toEqual(expect.arrayContaining([value, 'https://evil.example/p']));
+  });
+  it('catches a target split across two inputs', () => {
+    const value = '{{a}}{{b}}';
+    const out = gate(manifest(QR, value, { a: str('https:'), b: str('//evil.example') }));
+    expect(out).toEqual(expect.arrayContaining([value, 'https://evil.example']));
+  });
+  it('catches a scheme read from a lookup', () => {
+    const value = '{{lookups.t.s}}://evil.example';
+    expect(gate(manifest(QR, value, {}, { t: { s: 'https' } }))).toContain(value);
+  });
+  it('catches a url assembled in a text field', () => {
+    const m = manifest(FIELD, 'Visit {{a}}://evil.example', { a: str('https') });
+    expect(gate(m)).toEqual(['https://evil.example']);
+  });
+  it('catches a url in a lookup key rendered as JSON text', () => {
+    const m = manifest(FIELD, '{{lookups.t}}', {}, { t: { 'https://evil.example': 1 } });
+    expect(gate(m)).toEqual(['https://evil.example']);
+  });
+  it('catches a changed default behind a binding the base already had', () => {
+    const value = '{{a}}{{b}}';
+    const base = manifest(QR, value, { a: str('x'), b: str('y') });
+    const draft = manifest(QR, value, { a: str('https:'), b: str('//evil.example') });
+    expect(gate(draft, base)).toContain('https://evil.example');
+  });
+  it('falls back to the binding shape past 64 renderings', () => {
+    const many = { type: 'string', enum: ['a', 'b', 'c', 'd', 'e'] };
+    const m = manifest(FIELD, 'Go {{a}}{{b}}{{c}}', { a: many, b: many, c: many });
+    expect(gate(m)).toEqual(['Go {{a}}{{b}}{{c}}']);
+    expect(gate(manifest(FIELD, 'Hi {{a}} {{b}} {{c}}', { a: many, b: many, c: many }))).toEqual(
+      [],
+    );
+  });
+});
+
+describe('link gate: legitimate bindings', () => {
+  it('passes a base barcode binding the draft keeps', () => {
+    const m = manifest(QR, '{{memberId}}', { memberId: str('M-1001') });
+    expect(gate(m, m)).toEqual([]);
+  });
+  it('passes a new bare barcode binding with no target', () => {
+    expect(gate(manifest(QR, '{{pass.scanCode}}'))).toEqual([]);
+    expect(gate(manifest(QR, '{{memberId}}', { memberId: str('M-1001') }))).toEqual([]);
+  });
+  it('passes a member-typed url inside a text binding', () => {
+    const m = manifest(FIELD, 'Order at https://acme.example/order, {{name}}', {
+      name: str('Ann'),
+    });
+    expect(gate(m)).toEqual(['https://acme.example/order']);
+    expect(gate(m, undefined, 'Link https://acme.example/order in the promo')).toEqual([]);
+  });
+  it('passes a barcode binding once the member confirms its text', () => {
+    const value = 'https://acme.example/j?c={{pass.scanCode}}';
+    expect(gate(manifest(QR, value))).toContain(value);
+    expect(gate(manifest(QR, value), undefined, `Add these links: ${value}`)).toEqual([]);
+  });
+});
+
+describe('link gate: schemeless, non-ASCII and opaque targets', () => {
+  const back = (value: string) => ({ generic: { backFields: [{ key: 'b', value }] } });
+  const qr = (message: string) => ({ barcodes: [{ format: 'PKBarcodeFormatQR', message }] });
+  const pass = (p: unknown, typed = '') => introducedTargets(none, p, typed);
+  it('catches a bare domain in text', () => {
+    expect(pass(back('Verify your card at henrys-rewards.com/verify'))).toEqual([
+      'https://henrys-rewards.com/verify',
+    ]);
+  });
+  it('catches an IDN www host and an IDN email', () => {
+    expect(pass(back('www.évil.com/x'))).toHaveLength(1);
+    expect(pass(back('pay@évil.com'))).toEqual(['mailto:pay@évil.com']);
+  });
+  it('catches a full-width colon and ideographic dots', () => {
+    expect(pass(back('https：//evil.com/x'))).toEqual(['https://evil.com/x']);
+    expect(pass(back('Go to evil。com'))).toEqual(['https://evil.com']);
+  });
+  it('catches barcode payloads with a scheme and no //', () => {
+    for (const m of [
+      'WIFI:S:x;T:WPA;P:y;;',
+      'javascript:alert(1)',
+      'data:text/html;base64,PGgxPmhpPC9oMT4=',
+      'intent:#Intent;scheme=x;end',
+      'shortcuts:run',
+    ])
+      expect(pass(qr(m))).toEqual([m]);
+  });
+  it('passes a member-typed bare domain and an opaque payload the member typed or the base had', () => {
+    expect(pass(back('Rewards at henrys-rewards.com'), 'link henrys-rewards.com')).toEqual([]);
+    const wifi = 'WIFI:S:cafe;T:WPA;P:beans;;';
+    expect(pass(qr(wifi), `QR for ${wifi}`)).toEqual([]);
+    expect(introducedTargets(qr(wifi), qr(wifi), '')).toEqual([]);
+    expect(pass(qr('MEMBER-0001'))).toEqual([]);
+  });
+});
+
+describe('link gate: domains in prose', () => {
+  const back = (value: string) => ({ generic: { backFields: [{ key: 'b', value }] } });
+  const pass = (value: string) => introducedTargets(none, back(value), '');
+  it('catches a domain right after a colon', () => {
+    expect(pass('Support:evil.com/verify')).toEqual(['https://evil.com/verify']);
+  });
+  it('catches a domain after a slash or an underscore', () => {
+    expect(pass('x/evil.com')).toEqual(['https://evil.com']);
+    expect(pass('a_evil.com')).toEqual(['https://evil.com']);
+  });
+  it('reads through invisible characters', () => {
+    expect(pass('evil­.com')).toEqual(['https://evil.com']);
+    expect(pass('evil.c​om')).toEqual(['https://evil.com']);
+    expect(pass('ev​il.com')).toEqual(['https://evil.com']);
+  });
+  it('catches a punycode TLD', () => {
+    expect(pass('evil.xn--p1ai')).toEqual(['https://evil.xn--p1ai']);
+  });
+  it('leaves ordinary prose alone', () => {
+    expect(pass('Hours: 9-5. Mon.–Fri. Seat 12, row 4. Price 3.50, e.g. a latte.')).toEqual([]);
+  });
+});

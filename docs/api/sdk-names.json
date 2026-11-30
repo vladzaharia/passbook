@@ -91,6 +91,10 @@
     "resource": "platform.assistantBudget",
     "method": "retrieve"
   },
+  "assistant.postAssistantImages": {
+    "resource": "assistantRuns",
+    "method": "uploadImage"
+  },
   "assistant.postAssistantRuns": {
     "resource": "assistantRuns",
     "method": "start"

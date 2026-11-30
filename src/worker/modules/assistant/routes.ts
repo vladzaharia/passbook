@@ -2,6 +2,7 @@ import {
   AssistantStatusQuerySchema,
   AssistantStatusSchema,
 } from '../../../shared/contracts/assistant.ts';
+import { defaultBodyLimit, limitBody } from '../../platform/body-limit.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
 import { registerAssistantRuns } from './routes-runs.ts';
@@ -9,7 +10,10 @@ import { registerAssistantThreads } from './routes-threads.ts';
 import { assistantStatus } from './status.ts';
 
 /** Mount at /api/v1/assistant. */
-export const assistantRoutes = createRouter();
+export const assistantRoutes = createRouter({ bodyLimit: false });
+// The image upload takes a 2 MB PNG as base64; every other body keeps the default cap.
+assistantRoutes.use('*', defaultBodyLimit(/\/images$/));
+assistantRoutes.use('/images', limitBody(3_000_000));
 
 register(
   assistantRoutes,

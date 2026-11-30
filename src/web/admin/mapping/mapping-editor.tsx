@@ -1,7 +1,7 @@
 import { ArrowRight, Plus, Trash2, WandSparkles } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
-import { Button, Callout, EmptyState, IconButton, Select, Textarea } from '../../ui/index.ts';
+import { Button, Callout, IconButton, Select, StateView, Textarea } from '../../ui/index.ts';
 import {
   autoMap,
   blankRow,
@@ -89,7 +89,7 @@ export function MappingEditor({
         />
       ) : null}
       {ordered.length === 0 ? (
-        <EmptyState inline art="mapping" title="No mappings" className="py-4" />
+        <StateView size="inline" art="mapping" title="No mappings" className="py-4" />
       ) : (
         <div className="min-w-0">
           <div

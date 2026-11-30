@@ -1,5 +1,5 @@
 import type { StartRun } from '../../../shared/contracts/assistant.ts';
-import { ForbiddenError, ValidationError } from '../../platform/errors.ts';
+import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { AiBudgetPausedError, AiUnavailableError } from '../../platform/errors-ai.ts';
 import { UnavailableError } from '../../platform/errors-core.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
@@ -7,8 +7,11 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { failStarted, startOrgOperation } from '../operations/start-org.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { type ReissuePrincipal, reissuePrincipalOf } from '../passes/repo-bulk-principal.ts';
+import { checkImages, claimImages } from './images.ts';
 import { putMessage } from './loop/repo-loop.ts';
+import { ownerTag, principalTag as principalTagOf } from './owner.ts';
 import { getOwnThread, setRunOperation } from './repo-ops.ts';
+import { threadPrincipal } from './repo-read.ts';
 import { reserveRun } from './reserve.ts';
 import { settleRun } from './settle.ts';
 import { assistantStatus } from './status.ts';
@@ -48,15 +51,16 @@ export async function startAssistantRun(
   const status = await assistantStatus(ctx, orgId);
   if (!status.available)
     throw status.reason === 'budget_paused' ? new AiBudgetPausedError() : new AiUnavailableError();
-  if (body.imageAssetIds?.length)
-    throw new ValidationError(
-      'Images cannot be added to a run yet.',
-      [{ path: 'imageAssetIds', message: 'Not supported yet.', code: 'AI_IMAGES_UNSUPPORTED' }],
-      'AI_IMAGES_UNSUPPORTED',
-    );
+  const owner = { userId, keyId: principal.kind === 'api_key' ? principal.keyId : null };
+  const images = await checkImages(ctx, orgId, owner, body.imageAssetIds ?? []);
   const existing = body.threadId
     ? await getOwnThread(ctx.env.DB, orgId, userId, body.threadId)
     : null;
+  if (existing) {
+    const starter = ownerTag(owner);
+    const owned = principalTagOf(await threadPrincipal(ctx.env.DB, orgId, existing.id), userId);
+    if (owned !== starter) throw new NotFoundError('Thread not found.', 'AI_THREAD_NOT_FOUND');
+  }
   if (body.threadId && !existing)
     // A thread of another member or org is as absent as one that never was; the reservation also refuses it.
     ctx.log.info('ai.thread.unknown', { orgId, code: 'AI_THREAD_NOT_FOUND' });
@@ -82,6 +86,7 @@ export async function startAssistantRun(
     idempotencyKey,
   });
   const { runId } = reservation;
+  await claimImages(ctx, orgId, runId, images);
   await putMessage(ctx.env.DB, {
     id: ctx.ids.id(),
     orgId,

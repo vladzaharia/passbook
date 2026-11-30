@@ -11,7 +11,7 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  ErrorState,
+  QueryFailed,
   SessionList,
   SkeletonRows,
   toast,
@@ -66,7 +66,12 @@ export function SessionsSection() {
       <CardBody>
         {query.isPending ? <SkeletonRows rows={2} /> : null}
         {query.isError ? (
-          <ErrorState inline error={query.error} onRetry={() => void query.refetch()} />
+          <QueryFailed
+            error={query.error}
+            subject="sessions"
+            onRetry={() => query.refetch()}
+            compact
+          />
         ) : null}
         {query.data ? (
           <div className="wl-sessions" data-leaving={leaving || undefined}>

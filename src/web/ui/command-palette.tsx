@@ -71,8 +71,16 @@ export function matchLabel(label: string, search: string, keywords?: readonly st
     .every((w) => hay.includes(w));
 }
 
-const ITEM =
-  'relative flex min-h-9 cursor-pointer items-center gap-2 rounded-sm px-2 text-sm text-fg pointer-coarse:min-h-11 data-[selected=true]:text-fg-strong [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-muted';
+/**
+ * The palette's markup classes. The developer search island renders its own index through the same
+ * component; its CSS is src/generated/search-kit.css, built from this file.
+ */
+export const PALETTE_CLASS = {
+  item: 'relative flex min-h-9 cursor-pointer items-center gap-2 rounded-sm px-2 text-sm text-fg pointer-coarse:min-h-11 data-[selected=true]:text-fg-strong [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-fg-muted',
+  list: 'min-h-0 min-w-0 flex-1 overflow-auto p-1 [&_[cmdk-list-sizer]]:relative',
+  group:
+    '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-fg-muted',
+} as const;
 
 /** A row for any palette group, including the caller's empty-state rows. */
 export function PaletteItem({ item, close }: { item: CommandItem; close: () => void }) {
@@ -83,7 +91,7 @@ export function PaletteItem({ item, close }: { item: CommandItem; close: () => v
         close();
         item.onSelect();
       }}
-      className={ITEM}
+      className={PALETTE_CLASS.item}
     >
       {item.icon ? <item.icon aria-hidden /> : null}
       {item.swatch ? (
@@ -137,7 +145,7 @@ export function CommandPalette({
   }, [resultKey]);
   const pane = preview && selected ? preview(selected) : null;
   const list = (
-    <Command.List className="min-h-0 min-w-0 flex-1 overflow-auto p-1 [&_[cmdk-list-sizer]]:relative">
+    <Command.List className={PALETTE_CLASS.list}>
       <ActiveIndicator variant="list" />
       {nothing && query.trim() && emptyLabel !== null ? (
         <div
@@ -155,7 +163,7 @@ export function CommandPalette({
           <Command.Group
             key={group.heading}
             heading={group.heading}
-            className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-fg-muted"
+            className={PALETTE_CLASS.group}
           >
             {group.items.map((item) => (
               <PaletteItem key={item.id} item={item} close={close} />

@@ -6,13 +6,14 @@ import {
   AiCreditsExhaustedError,
   AiDailyLimitError,
   AiRunActiveError,
+  AiSharePausedError,
   AiUnavailableError,
 } from '../../platform/errors-ai.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { localDate, periodAt, validZone } from '../usage/periods.ts';
 import { latestPeriod } from '../usage/repo-daily.ts';
-import { orgCredits, platformMonthSums } from './repo-facts.ts';
+import { orgCredits, orgMonthMicros, platformMonthSums } from './repo-facts.ts';
 import {
   insertRunIfAllowed,
   type ReserveInput,
@@ -74,6 +75,8 @@ export async function reserveRun(ctx: ServiceContext, req: ReserveRequest): Prom
   const clock = await orgClock(ctx, req.orgId, now);
   const capMicros = platform['ai.monthlyBudgetUsd'] * 1_000_000;
   const freeCapMicros = Math.floor((capMicros * platform['ai.freeShare']) / 100);
+  const reserveMicros = Math.floor((capMicros * platform['ai.reservePercent']) / 100);
+  const heavyMicros = Math.floor((capMicros * platform['ai.heavyOrgPercent']) / 100);
   const dailyMax = platform['ai.orgDailyMax'];
   const concurrency = platform['ai.orgConcurrency'];
 
@@ -106,6 +109,8 @@ export async function reserveRun(ctx: ServiceContext, req: ReserveRequest): Prom
     enabled: platform['ai.enabled'],
     capMicros,
     freeCapMicros,
+    reserveMicros,
+    heavyMicros,
     concurrency,
     dailyMax,
     orgMonth: clock.month,
@@ -134,6 +139,11 @@ export async function reserveRun(ctx: ServiceContext, req: ReserveRequest): Prom
     throw refused(ctx, req.orgId, new AiBudgetPausedError());
   if (free && current.freeMicros + need > freeCapMicros)
     throw refused(ctx, req.orgId, new AiBudgetPausedError(FREE_PAUSED));
+  if (
+    current.totalMicros + need > reserveMicros &&
+    (await orgMonthMicros(db, req.orgId, platformMonth)) >= heavyMicros
+  )
+    throw refused(ctx, req.orgId, new AiSharePausedError(busyMessage(platformMonth)));
   if (facts.openRuns >= concurrency) throw refused(ctx, req.orgId, new AiRunActiveError());
   if (facts.used + facts.open + reserved > facts.limit)
     throw refused(ctx, req.orgId, new AiCreditsExhaustedError());
@@ -141,6 +151,16 @@ export async function reserveRun(ctx: ServiceContext, req: ReserveRequest): Prom
     throw refused(ctx, req.orgId, new AiDailyLimitError());
   // Every check passes now: another request took the room between the insert and this read.
   throw refused(ctx, req.orgId, new AiRunActiveError());
+}
+
+/** "It resets Dec 1." for the month after the platform month. */
+function busyMessage(platformMonth: string): string {
+  const [y, m] = platformMonth.split('-').map(Number) as [number, number];
+  const next = new Date(Date.UTC(y, m, 1)).toLocaleString('en-US', {
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  return `The assistant is busy this month. It resets ${next} 1.`;
 }
 
 function refused<E extends { code: string }>(ctx: ServiceContext, orgId: string, error: E): E {

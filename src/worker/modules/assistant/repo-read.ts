@@ -17,12 +17,13 @@ export interface Raw {
   started_at: number;
   ended_at: number | null;
   created_by: string;
+  principal: string | null;
   result_template_id: string | null;
 }
 
 const SELECT = `SELECT r.id, r.thread_id, r.kind, r.status, r.operation_id, r.phase, r.phase_detail,
     r.interim_text, r.reserved_credits, r.credits_charged, r.draft, r.started_at, r.ended_at,
-    t.created_by, t.result_template_id
+    t.created_by, r.principal, t.result_template_id
   FROM ai_runs r JOIN ai_threads t ON t.id = r.thread_id AND t.org_id = r.org_id`;
 
 export const getRunRow = (db: D1Database, orgId: string, id: string) =>
@@ -65,3 +66,13 @@ export async function purgeThread(
     threadId,
   ]);
 }
+
+/** The stored principal of a thread's first run: who started the thread. */
+export const threadPrincipal = async (db: D1Database, orgId: string, threadId: string) =>
+  (
+    await first<{ principal: string | null }>(
+      db,
+      'SELECT principal FROM ai_runs WHERE org_id = ? AND thread_id = ? ORDER BY started_at LIMIT 1',
+      [orgId, threadId],
+    )
+  )?.principal ?? null;

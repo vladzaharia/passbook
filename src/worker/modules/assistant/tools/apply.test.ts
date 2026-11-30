@@ -27,7 +27,7 @@ const count = async (table: string, orgId: string) =>
   Number(await one(`SELECT COUNT(*) AS v FROM ${table} WHERE org_id = ?`, [orgId]));
 const draft = {
   base: { blueprintId: STORE },
-  ops: [{ op: 'sample-set', sample: SAMPLE }],
+  ops: [{ op: 'meta', name: 'Gym' }],
   testInput: SAMPLE,
 };
 

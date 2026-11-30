@@ -28733,6 +28733,87 @@
           },
           "paused": {
             "type": "boolean"
+          },
+          "topOrgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orgId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "credits": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "orgId",
+                "name",
+                "credits",
+                "usd"
+              ]
+            }
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "usd"
+              ]
+            }
+          },
+          "forecastUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "turnedOff": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "by",
+              "at"
+            ]
           }
         },
         "required": [
@@ -28741,7 +28822,13 @@
           "budgetUsd",
           "thresholds",
           "killed",
-          "paused"
+          "paused",
+          "topOrgs",
+          "daily",
+          "forecastUsd",
+          "runs",
+          "credits",
+          "turnedOff"
         ]
       },
       "PlatformOrgsLegalHoldsReleaseResponse": {
@@ -56899,6 +56986,24 @@
               "timeZone"
             ]
           },
+          "nextPlan": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
           "paused": {
             "type": "boolean"
           },
@@ -56918,8 +57023,50 @@
           "available",
           "reason",
           "credits",
+          "nextPlan",
           "paused",
           "banner"
+        ]
+      },
+      "AssistantRunsUploadImageParams": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000000
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AssistantRunsUploadImageResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "width",
+          "height",
+          "size"
         ]
       },
       "AssistantRunsStartParams": {
@@ -57115,11 +57262,73 @@
               "ops"
             ]
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "resultTemplateId": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "templateId": {
+                "type": "string"
+              },
+              "testReleaseId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "testPassId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "templateId",
+              "testReleaseId",
+              "testPassId"
+            ]
+          },
+          "preview": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "summary": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
           },
           "startedAt": {
             "type": "integer",
@@ -57144,7 +57353,11 @@
           "interim",
           "credits",
           "proposal",
+          "links",
           "resultTemplateId",
+          "result",
+          "preview",
+          "summary",
           "startedAt",
           "endedAt"
         ]
@@ -57256,11 +57469,73 @@
               "ops"
             ]
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "resultTemplateId": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "templateId": {
+                "type": "string"
+              },
+              "testReleaseId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "testPassId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "templateId",
+              "testReleaseId",
+              "testPassId"
+            ]
+          },
+          "preview": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "summary": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
           },
           "startedAt": {
             "type": "integer",
@@ -57285,7 +57560,11 @@
           "interim",
           "credits",
           "proposal",
+          "links",
           "resultTemplateId",
+          "result",
+          "preview",
+          "summary",
           "startedAt",
           "endedAt"
         ]
@@ -111808,7 +112087,28 @@
                     80
                   ],
                   "killed": false,
-                  "paused": false
+                  "paused": false,
+                  "topOrgs": [
+                    {
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Rain City Fit",
+                      "credits": 420,
+                      "usd": 18.4
+                    }
+                  ],
+                  "daily": [
+                    {
+                      "day": "2026-11-29",
+                      "usd": 6.2
+                    }
+                  ],
+                  "forecastUsd": 32,
+                  "runs": 24,
+                  "credits": 17,
+                  "turnedOff": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  }
                 }
               }
             }
@@ -141907,6 +142207,10 @@
                     "resetsAt": 1795570500000,
                     "timeZone": "America/Los_Angeles"
                   },
+                  "nextPlan": {
+                    "id": "0193a1b2-7c00-7000-8000-2ce0077fc9e8",
+                    "name": "Always open"
+                  },
                   "paused": false,
                   "banner": "budget_low"
                 }
@@ -141936,6 +142240,91 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/assistant/images": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add a PNG (at most 2 MB) for a run to use; pass its id in imageAssetIds",
+        "tags": [
+          "assistant"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRunsUploadImageParams"
+              },
+              "example": {
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantRunsUploadImageResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-6918e099d71a",
+                  "width": 320,
+                  "height": 100,
+                  "size": 24576
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.postAssistantImages",
+        "x-sdk": {
+          "resource": "assistantRuns",
+          "method": "uploadImage"
+        },
+        "description": "Adds a PNG (at most 2 MB, base64) for a run to use. Pass the returned id in `imageAssetIds` when starting a run. Only the member or key that added it can use it, once.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AI_KEY_SCOPE_MISSING",
+          "AI_RUN_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -142021,7 +142410,7 @@
         "x-codes": [
           "AI_CREDITS_EXHAUSTED",
           "AI_DAILY_LIMIT",
-          "AI_IMAGES_UNSUPPORTED",
+          "AI_IMAGE_NOT_FOUND",
           "AI_KEY_SCOPE_MISSING",
           "AI_PRINCIPAL_UNSUPPORTED",
           "AI_RUN_ACTIVE",
@@ -142054,7 +142443,7 @@
         "security": [
           {
             "apiKey": [
-              "templates:read"
+              "templates:write"
             ]
           },
           {
@@ -142118,7 +142507,24 @@
                       }
                     ]
                   },
+                  "links": [
+                    "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  ],
                   "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "result": {
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "testReleaseId": "0193a1b2-7c00-7000-8000-000000000013",
+                    "testPassId": "0193a1b2-7c00-7000-8000-0000000000c1"
+                  },
+                  "preview": {
+                    "tier": null
+                  },
+                  "summary": [
+                    {
+                      "label": "Database",
+                      "value": "Day pass"
+                    }
+                  ],
                   "startedAt": 1794362400000,
                   "endedAt": null
                 }
@@ -142144,18 +142550,41 @@
         "description": "One run: its status, phase, credits, and the proposal or template it made. Only the member who started it can read it.",
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
+          "AI_KEY_SCOPE_MISSING",
+          "AI_PRINCIPAL_REVOKED",
           "AI_PRINCIPAL_UNSUPPORTED",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "OPS_FAILED",
+          "OPS_INVALID",
+          "OP_FAILED",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -142231,7 +142660,24 @@
                       }
                     ]
                   },
+                  "links": [
+                    "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  ],
                   "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "result": {
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "testReleaseId": "0193a1b2-7c00-7000-8000-000000000013",
+                    "testPassId": "0193a1b2-7c00-7000-8000-0000000000c1"
+                  },
+                  "preview": {
+                    "tier": null
+                  },
+                  "summary": [
+                    {
+                      "label": "Database",
+                      "value": "Day pass"
+                    }
+                  ],
                   "startedAt": 1794362400000,
                   "endedAt": null
                 }
@@ -142257,12 +142703,13 @@
         "description": "Stops a running run and refunds unused credits. Returns the run.",
         "x-sign-in": "idp",
         "x-codes": [
-          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_KEY_SCOPE_MISSING",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -142349,8 +142796,8 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
+          "AI_KEY_SCOPE_MISSING",
           "AI_NO_PROPOSAL",
-          "AI_PRINCIPAL_UNSUPPORTED",
           "AI_PROPOSAL_STALE",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
@@ -142409,7 +142856,7 @@
         "security": [
           {
             "apiKey": [
-              "templates:read"
+              "templates:write"
             ]
           },
           {
@@ -142495,12 +142942,14 @@
         "description": "A thread and its turns. Only the member who started it can read it.",
         "x-sign-in": "idp",
         "x-codes": [
-          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_KEY_SCOPE_MISSING",
+          "AI_RUN_NOT_FOUND",
           "AI_THREAD_NOT_FOUND",
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -142583,13 +143032,15 @@
         "description": "Deletes a thread and its turns.",
         "x-sign-in": "idp",
         "x-codes": [
-          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_KEY_SCOPE_MISSING",
           "AI_RUN_ACTIVE",
+          "AI_RUN_NOT_FOUND",
           "AI_THREAD_NOT_FOUND",
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",

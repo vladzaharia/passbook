@@ -152,6 +152,14 @@ class AssistantRunsResource:
         """Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs`"""
         return self._core.request("POST", "/api/v1/assistant/runs", body=body, result=m.AssistantRunsStartResult, **opts)
 
+    def upload_image(
+        self,
+        body: m.AssistantRunsUploadImageBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRunsUploadImageResult:
+        """Add a PNG (at most 2 MB) for a run to use; pass its id in imageAssetIds `POST /api/v1/assistant/images`"""
+        return self._core.request("POST", "/api/v1/assistant/images", body=body, result=m.AssistantRunsUploadImageResult, **opts)
+
 
 class AssistantResource:
     def __init__(self, core: Core) -> None:

@@ -22,6 +22,8 @@ export const AssistantStatusSchema = z.object({
     resetsAt: TimestampSchema,
     timeZone: z.string(),
   }),
+  /** The next self-serve plan up when it grants more `ai.credits` than the current one; null on the top plan, Enterprise and off-ladder plans. */
+  nextPlan: z.object({ id: z.string(), name: z.string() }).nullable(),
   /** The platform budget is spent. */
   paused: z.boolean(),
   /** Org banner: the platform budget is at 80% or more, or the org has no credits left. */
@@ -44,6 +46,19 @@ export const StartRunSchema = z.object({
   imageAssetIds: z.array(z.string().min(1).max(100)).max(2).optional(),
 });
 export type StartRun = z.infer<typeof StartRunSchema>;
+
+export const UploadImageSchema = z.object({
+  orgId: OrgIdSchema.optional(),
+  /** A PNG, base64, at most 2 MB. */
+  data: z.string().min(1).max(3_000_000),
+});
+export const UploadImageResponseSchema = z.object({
+  /** Pass it in `imageAssetIds` when starting a run. */
+  id: z.string(),
+  width: z.number().int(),
+  height: z.number().int(),
+  size: z.number().int(),
+});
 
 export const StartRunResponseSchema = z.object({
   runId: z.string(),
@@ -88,8 +103,22 @@ export const AssistantRunSchema = z.object({
       ops: z.array(z.record(z.string(), z.unknown())),
     })
     .nullable(),
+  /** A `question` run's links the member did not write; replying with them confirms them. */
+  links: z.array(z.string()),
   /** The template a finished create run made. */
   resultTemplateId: z.string().nullable(),
+  /** What a finished create made; the release and pass are null when the member could not make them. */
+  result: z
+    .object({
+      templateId: z.string(),
+      testReleaseId: z.string().nullable(),
+      testPassId: z.string().nullable(),
+    })
+    .nullable(),
+  /** The current valid draft as the pass-view data PassCard renders; absent before Drafting has one. */
+  preview: z.record(z.string(), z.unknown()).nullable(),
+  /** Short label/value rows for the result card, built from the draft; null until the run is done. */
+  summary: z.array(z.object({ label: z.string(), value: z.string() })).nullable(),
   startedAt: TimestampSchema,
   endedAt: TimestampSchema.nullable(),
 });
@@ -128,5 +157,22 @@ export const AssistantBudgetSchema = z.object({
   /** `ai.enabled` is false. */
   killed: z.boolean(),
   paused: z.boolean(),
+  /** Top orgs by spend this month (at most 10), highest first. */
+  topOrgs: z.array(
+    z.object({
+      orgId: z.string(),
+      name: z.string(),
+      credits: z.number().int().nonnegative(),
+      usd: z.number().nonnegative(),
+    }),
+  ),
+  /** Spend per day of the month, in the platform zone America/Los_Angeles, oldest first. */
+  daily: z.array(z.object({ day: z.string(), usd: z.number().nonnegative() })),
+  /** Month-end spend, a straight line from the month to date (spent so far / days elapsed x days in month). */
+  forecastUsd: z.number().nonnegative(),
+  runs: z.number().int().nonnegative(),
+  credits: z.number().int().nonnegative(),
+  /** Who switched the assistant off and when; null while it is on or when no audit row names it. */
+  turnedOff: z.object({ by: z.string().nullable(), at: TimestampSchema }).nullable(),
 });
 export type AssistantBudget = z.infer<typeof AssistantBudgetSchema>;

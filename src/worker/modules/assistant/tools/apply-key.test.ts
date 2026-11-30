@@ -7,6 +7,7 @@ import { assistantRunContext } from '../../../workflows/assistant-run-context.ts
 import { beforeBatch } from '../../scan/batch-interceptor-test-support.ts';
 import { applyCreate } from './apply.ts';
 import { captureRunPrincipal, holdsCapability, runAuthorityOf } from './authority.ts';
+import { saveDraft } from './repo-draft.ts';
 import { SAMPLE, STORE, type ToolKit, toolKit } from './tools-test-fixtures.ts';
 import type { ToolScope } from './types.ts';
 
@@ -23,7 +24,7 @@ const ALL = [
 ] as const;
 const draft = {
   base: { blueprintId: STORE },
-  ops: [{ op: 'sample-set', sample: SAMPLE }],
+  ops: [{ op: 'meta', name: 'Gym' }],
   testInput: SAMPLE,
 };
 const BOTH = ['assistant:run', 'templates:write'];
@@ -79,6 +80,27 @@ describe('a key run', () => {
     expect(out.templateId).toEqual(expect.any(String));
     expect(out).toMatchObject({ releaseId: null, passId: null });
     expect(await count(r.orgId)).toBe(1);
+  });
+
+  it('refuses a link the member did not write, and makes no template', async () => {
+    const r = await keyRun();
+    await saveDraft(
+      t.kit.env.DB,
+      r.orgId,
+      r.scope.runId,
+      {
+        ...draft,
+        ops: [
+          { op: 'field-add', group: 'backFields', key: 'promo' },
+          { op: 'field-value', key: 'promo', value: 'Claim at https://evil.example/pay' },
+        ],
+      },
+      t.kit.clock.now(),
+    );
+    await expect(applyCreate(r.ctx, r.scope)).rejects.toMatchObject({
+      code: 'AI_LINK_UNCONFIRMED',
+    });
+    expect(await count(r.orgId)).toBe(0);
   });
 
   it('holds the template capability only, never a release or a pass', async () => {

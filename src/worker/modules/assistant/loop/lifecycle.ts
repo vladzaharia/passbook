@@ -1,9 +1,11 @@
 import { AppError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { chargesOrg } from '../refund.ts';
+import { runImageRows } from '../repo-images.ts';
 import { startRun } from '../repo-runs.ts';
 import { settleRun } from '../settle.ts';
 import { applyCreate } from '../tools/index.ts';
+import { LINK_UNCONFIRMED } from '../tools/link-gate.ts';
 import { estimateInput, worstCaseOf } from './budget.ts';
 import { buildOrgContext } from './context.ts';
 import { endOperation, recordPhase } from './phase.ts';
@@ -29,7 +31,12 @@ export async function runContext(
     return { next: 'end', end: { outcome: 'failed', stopReason: 'principal' } };
   await startRun(ctx.env.DB, p.orgId, p.runId, ctx.clock.now());
   await recordPhase(ctx, p.orgId, p.runId, 'reading');
-  return { next: 'go', orgContext: await buildOrgContext(ctx, p.orgId, run) };
+  const images = (await runImageRows(ctx.env.DB, p.orgId, p.runId)).map((r, i) => ({
+    name: `image${i + 1}.png`,
+    width: r.width,
+    height: r.height,
+  }));
+  return { next: 'go', orgContext: await buildOrgContext(ctx, p.orgId, run, images) };
 }
 
 /**
@@ -57,6 +64,8 @@ export async function runApply(
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     ctx.log.warn('ai.apply.refused', { orgId: p.orgId, runId: p.runId, code: error.code });
+    if (error.code === LINK_UNCONFIRMED)
+      return { next: 'end', end: { outcome: 'question', stopReason: 'link_unconfirmed' } };
     // A stopped run keeps its charge for the calls it made; only the missing draft is told.
     return ending.outcome === 'capped'
       ? { next: 'end', end: { ...ending, interim: ending.interim ?? OUT_OF_CREDITS } }

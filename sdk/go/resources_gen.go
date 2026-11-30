@@ -173,6 +173,15 @@ func (r *AssistantRunsResource) Start(ctx context.Context, body *AssistantRunsSt
 	return &out, nil
 }
 
+// UploadImage Add a PNG (at most 2 MB) for a run to use; pass its id in imageAssetIds `POST /api/v1/assistant/images`
+func (r *AssistantRunsResource) UploadImage(ctx context.Context, body *AssistantRunsUploadImageBody, opts ...RequestOption) (*AssistantRunsUploadImageResult, error) {
+	var out AssistantRunsUploadImageResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/images", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type AssistantResource struct {
 	c *core
 }

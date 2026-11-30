@@ -6,6 +6,7 @@ import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from '../passes/tenant-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { seedEditableTemplate } from './apply-test-fixtures.ts';
 
 let kit: Kit;
 let auth: TenantTestAuth;
@@ -18,7 +19,7 @@ beforeEach(async () => {
   kit = await setupKit();
   for (const table of ['ai_run_messages', 'ai_runs', 'ai_threads'])
     await run(kit.env.DB, `DELETE FROM ${table}`);
-  await run(kit.env.DB, `DELETE FROM templates WHERE id = 'tpl-1'`);
+  await run(kit.env.DB, `DELETE FROM templates WHERE id IN ('tpl-1', 'tpl-apply')`);
   await run(kit.env.DB, `DELETE FROM org_entitlement_overrides WHERE key = 'templates'`);
   await run(kit.env.DB, `DELETE FROM settings WHERE key LIKE 'ai.%' OR key = 'assistant.enabled'`);
   clearSettingsCache(kit.env.DB);
@@ -240,6 +241,26 @@ describe('POST /assistant/runs/{id}/apply', () => {
     const res = await post(`/runs/${runId}/apply?${q()}`, {});
     expect(res.status).toBe(409);
     expect((await json(res)).code).toBe('AI_PROPOSAL_STALE');
+  });
+
+  it('saves a new template version for the session that owns the run', async () => {
+    const t = await seedEditableTemplate(kit, 'tpl-apply');
+    const { runId } = await json(await start({ target: { kind: 'template', id: t.id } }));
+    await run(kit.env.DB, `UPDATE ai_runs SET status = 'proposal', draft = ? WHERE id = ?`, [
+      t.proposal,
+      runId,
+    ]);
+    const res = await post(`/runs/${runId}/apply?${q()}`, {});
+    expect(res.status).toBe(200);
+    const body = await json(res);
+    expect(body.templateId).toBe(t.id);
+    expect(body.version).not.toBe('v1');
+    const head = await first<{ head_version: string }>(
+      kit.env.DB,
+      'SELECT head_version FROM templates WHERE id = ?',
+      [t.id],
+    );
+    expect(head?.head_version).toBe(body.version);
   });
 
   it('is 403 when the caller no longer has template rights', async () => {

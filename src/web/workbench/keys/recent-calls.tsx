@@ -29,12 +29,7 @@ export function RecentCalls({ orgId, keyId }: { orgId: string; keyId: string }) 
       {calls.isPending ? (
         <SkeletonRows label="Loading calls" />
       ) : calls.isError ? (
-        <ErrorState
-          inline
-          subject="calls"
-          error={calls.error}
-          onRetry={() => void calls.refetch()}
-        />
+        <ErrorState inline subject="calls" error={calls.error} onRetry={() => calls.refetch()} />
       ) : calls.data.items.length === 0 ? (
         <CardBody>
           <p className="text-sm text-fg-muted">{C.recent.none}</p>

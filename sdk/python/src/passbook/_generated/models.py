@@ -50,9 +50,11 @@ __all__ = [
     "AssistantRunsApplyResult",
     "AssistantRunsCancelResponse",
     "AssistantRunsCancelResponseCredits",
+    "AssistantRunsCancelResponseSummaryItem",
     "AssistantRunsCancelResult",
     "AssistantRunsRetrieveResponse",
     "AssistantRunsRetrieveResponseCredits",
+    "AssistantRunsRetrieveResponseSummaryItem",
     "AssistantRunsRetrieveResult",
     "AssistantRunsStartBody",
     "AssistantRunsStartParams",
@@ -60,6 +62,10 @@ __all__ = [
     "AssistantRunsStartParamsTarget2",
     "AssistantRunsStartResponse",
     "AssistantRunsStartResult",
+    "AssistantRunsUploadImageBody",
+    "AssistantRunsUploadImageParams",
+    "AssistantRunsUploadImageResponse",
+    "AssistantRunsUploadImageResult",
     "AssistantThreadsDeleteResponse",
     "AssistantThreadsDeleteResult",
     "AssistantThreadsRetrieveResponse",
@@ -1281,6 +1287,8 @@ __all__ = [
     "PlatformAppleIdentityMovesStartResponseStepsItem",
     "PlatformAppleIdentityMovesStartTimerResponse",
     "PlatformAssistantBudgetRetrieveResponse",
+    "PlatformAssistantBudgetRetrieveResponseDailyItem",
+    "PlatformAssistantBudgetRetrieveResponseTopOrgsItem",
     "PlatformAssistantBudgetRetrieveResult",
     "PlatformAuditEntriesListItem",
     "PlatformAuditEntriesListResponse",
@@ -2754,6 +2762,7 @@ class AssistantRetrieveStatusResponse(_Model):
     available: bool
     reason: _Literal["no_key", "platform_off", "budget_paused", "org_off", None] | str
     credits: AssistantRetrieveStatusResponseCredits
+    nextPlan: _Dict[str, _Any] | None
     paused: bool
     banner: _Literal["budget_low", "credits_out", None] | str
 
@@ -2778,13 +2787,21 @@ class AssistantRunsCancelResponse(_Model):
     interim: str | None
     credits: AssistantRunsCancelResponseCredits
     proposal: _Dict[str, _Any] | None
+    links: _List[str]
     resultTemplateId: str | None
+    result: _Dict[str, _Any] | None
+    preview: _Dict[str, _Any] | None
+    summary: _List[AssistantRunsCancelResponseSummaryItem] | None
     startedAt: int
     endedAt: int | None
 
 class AssistantRunsCancelResponseCredits(_Model):
     reserved: int
     charged: int
+
+class AssistantRunsCancelResponseSummaryItem(_Model):
+    label: str
+    value: str
 
 class AssistantRunsRetrieveResponse(_Model):
     id: str
@@ -2797,13 +2814,21 @@ class AssistantRunsRetrieveResponse(_Model):
     interim: str | None
     credits: AssistantRunsRetrieveResponseCredits
     proposal: _Dict[str, _Any] | None
+    links: _List[str]
     resultTemplateId: str | None
+    result: _Dict[str, _Any] | None
+    preview: _Dict[str, _Any] | None
+    summary: _List[AssistantRunsRetrieveResponseSummaryItem] | None
     startedAt: int
     endedAt: int | None
 
 class AssistantRunsRetrieveResponseCredits(_Model):
     reserved: int
     charged: int
+
+class AssistantRunsRetrieveResponseSummaryItem(_Model):
+    label: str
+    value: str
 
 class AssistantRunsStartParams(_Model):
     orgId: str | None = None
@@ -2822,6 +2847,16 @@ class AssistantRunsStartParamsTarget2(_Model):
 class AssistantRunsStartResponse(_Model):
     runId: str
     operationId: str
+
+class AssistantRunsUploadImageParams(_Model):
+    orgId: str | None = None
+    data: str
+
+class AssistantRunsUploadImageResponse(_Model):
+    id: str
+    width: int
+    height: int
+    size: int
 
 class AssistantThreadsDeleteResponse(_Model):
     ok: _Literal[True]
@@ -10203,6 +10238,22 @@ class PlatformAssistantBudgetRetrieveResponse(_Model):
     thresholds: _List[_Literal[50] | _Literal[80] | _Literal[95] | _Literal[100]]
     killed: bool
     paused: bool
+    topOrgs: _List[PlatformAssistantBudgetRetrieveResponseTopOrgsItem]
+    daily: _List[PlatformAssistantBudgetRetrieveResponseDailyItem]
+    forecastUsd: float
+    runs: int
+    credits: int
+    turnedOff: _Dict[str, _Any] | None
+
+class PlatformAssistantBudgetRetrieveResponseDailyItem(_Model):
+    day: str
+    usd: float
+
+class PlatformAssistantBudgetRetrieveResponseTopOrgsItem(_Model):
+    orgId: str
+    name: str
+    credits: int
+    usd: float
 
 class PlatformAuditEntriesListItem(_Model):
     id: int
@@ -17126,6 +17177,10 @@ AssistantRunsRetrieveResult = AssistantRunsRetrieveResponse
 AssistantRunsStartBody = AssistantRunsStartParams
 
 AssistantRunsStartResult = AssistantRunsStartResponse
+
+AssistantRunsUploadImageBody = AssistantRunsUploadImageParams
+
+AssistantRunsUploadImageResult = AssistantRunsUploadImageResponse
 
 AssistantThreadsDeleteResult = AssistantThreadsDeleteResponse
 

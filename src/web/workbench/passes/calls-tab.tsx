@@ -26,7 +26,7 @@ export function CallsTab({ orgId, passId }: { orgId: string; passId: string }) {
     refetchIntervalInBackground: false,
   });
   if (calls.isPending) return <Skeleton className="h-24 w-full" />;
-  if (calls.isError) return <ToolFailed error={calls.error} onRetry={() => void calls.refetch()} />;
+  if (calls.isError) return <ToolFailed error={calls.error} onRetry={() => calls.refetch()} />;
   const rows = calls.data.items.slice(0, SHOWN);
   return (
     <div className="flex min-w-0 flex-col gap-3">

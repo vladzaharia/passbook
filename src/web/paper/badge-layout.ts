@@ -20,6 +20,8 @@ export interface BadgeLayout {
   /** Back: the area the code is centred in, and the text beside or under it. */
   code: Box;
   note: Box;
+  /** Most lines the help text may take on the back, so it ends above the footer. */
+  helpLines: number;
 }
 
 /** The detail lines that fit between `top` and the card's bottom margin. */
@@ -38,8 +40,11 @@ export function badgeLayout(w: number, h: number, roleLines = 1): BadgeLayout {
       name: { x: 4, y: 52.5, w: w - 8, h: 10, lines: 2, size: 4.4 },
       role: { x: 4, y: 63.5, w: w - 8, h: roleH, lines: roleLines },
       details: { x: 4, y: top, w: w - 8, h: h - 3.5 - top, lines: linesFrom(top, h) },
-      code: { x: 4, y: 4, w: w - 8, h: 46 },
-      note: { x: 4, y: 52, w: w - 8, h: h - 56 },
+      // The code box holds the 39.6 mm symbol; the note gets the rest. Its stack (typed code, the
+      // rule line, two help lines) plus the 9 mm footer is 36 mm, so it starts no lower than 45.5.
+      code: { x: 4, y: 4, w: w - 8, h: 40 },
+      note: { x: 4, y: 45.5, w: w - 8, h: h - 49.5 },
+      helpLines: 2,
     };
   }
   const top = 26 + roleH + 1.2;
@@ -53,6 +58,7 @@ export function badgeLayout(w: number, h: number, roleLines = 1): BadgeLayout {
     details: { x: 39, y: top, w: w - 43, h: h - 3.5 - top, lines: linesFrom(top, h) },
     code: { x: 4, y: 4, w: 45, h: h - 8 },
     note: { x: 52, y: 6, w: w - 56, h: h - 12 },
+    helpLines: 4,
   };
 }
 

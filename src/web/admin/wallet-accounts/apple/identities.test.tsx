@@ -243,7 +243,8 @@ describe('identities list', () => {
       session: 'admin',
       handlers: { '/api/v1/wallet-identities': () => problem(500, 'x', 'x') },
     });
-    expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument();
+    const line = await screen.findByText('Identities did not load.');
+    expect(line.closest('[role="alert"]')).toHaveTextContent('Something went wrong');
   });
 
   it('validates before upload and shows the server error', async () => {

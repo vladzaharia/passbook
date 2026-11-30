@@ -324,6 +324,28 @@
   }
  },
  {
+  "id": "assistant.postAssistantImages",
+  "call": "assistant_runs.upload_image",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/assistant/images",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "data": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "width": 0,
+   "height": 0,
+   "size": 0
+  }
+ },
+ {
   "id": "assistant.postAssistantRuns",
   "call": "assistant_runs.start",
   "published": true,
@@ -384,7 +406,22 @@
      {}
     ]
    },
+   "links": [
+    "x"
+   ],
    "resultTemplateId": "x",
+   "result": {
+    "templateId": "x",
+    "testReleaseId": "x",
+    "testPassId": "x"
+   },
+   "preview": {},
+   "summary": [
+    {
+     "label": "x",
+     "value": "x"
+    }
+   ],
    "startedAt": 0,
    "endedAt": 0
   }
@@ -450,7 +487,22 @@
      {}
     ]
    },
+   "links": [
+    "x"
+   ],
    "resultTemplateId": "x",
+   "result": {
+    "templateId": "x",
+    "testReleaseId": "x",
+    "testPassId": "x"
+   },
+   "preview": {},
+   "summary": [
+    {
+     "label": "x",
+     "value": "x"
+    }
+   ],
    "startedAt": 0,
    "endedAt": 0
   }
@@ -475,6 +527,10 @@
     "limit": 0,
     "resetsAt": 0,
     "timeZone": "x"
+   },
+   "nextPlan": {
+    "id": "x",
+    "name": "x"
    },
    "paused": false,
    "banner": "budget_low"
@@ -9629,7 +9685,28 @@
     50
    ],
    "killed": false,
-   "paused": false
+   "paused": false,
+   "topOrgs": [
+    {
+     "orgId": "x",
+     "name": "x",
+     "credits": 0,
+     "usd": 0
+    }
+   ],
+   "daily": [
+    {
+     "day": "x",
+     "usd": 0
+    }
+   ],
+   "forecastUsd": 0,
+   "runs": 0,
+   "credits": 0,
+   "turnedOff": {
+    "by": "x",
+    "at": 0
+   }
   }
  },
  {

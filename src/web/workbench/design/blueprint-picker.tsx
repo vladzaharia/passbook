@@ -46,7 +46,7 @@ export function BlueprintPicker({
       <DialogContent title={WB_DESIGN.index.pickTitle} size="md">
         <div className="max-h-[60dvh] overflow-y-auto px-5 py-4">
           {list.isError ? (
-            <ToolFailed error={list.error} onRetry={() => void list.refetch()} />
+            <ToolFailed error={list.error} onRetry={() => list.refetch()} />
           ) : list.isPending ? (
             <SkeletonRows rows={6} />
           ) : groups.length === 0 ? (

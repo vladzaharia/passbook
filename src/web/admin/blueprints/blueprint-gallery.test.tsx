@@ -373,7 +373,7 @@ describe('blueprint page', () => {
     expect(await screen.findByRole('heading', { name: 'What staff see' })).toBeInTheDocument();
     expect(await screen.findByText('Checked in')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: 'Already used' }));
-    expect(await screen.findByText('Already checked in')).toBeInTheDocument();
+    expect(await screen.findByText('Already in')).toBeInTheDocument();
   });
 });
 

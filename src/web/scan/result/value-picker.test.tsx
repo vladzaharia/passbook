@@ -4,7 +4,7 @@ import { axe } from 'vitest-axe';
 import '../../lib/test-utils.tsx';
 import { fixtureCard, fixtureDisplay, fixtureOutcome } from '../machine/fixtures.test-support.ts';
 import type { Card } from '../machine/types.ts';
-import { ResultCard } from './result-card.tsx';
+import { VerdictCard } from './verdict-card.tsx';
 
 const action: Card['actions'][number] = {
   id: 'stamp',
@@ -50,7 +50,7 @@ describe('the desk panel of the result card', () => {
   it('offers every action of the card, locked ones to a Manager PIN', () => {
     const onAction = vi.fn();
     render(
-      <ResultCard
+      <VerdictCard
         outcome={fixtureOutcome('ready', 'choose', {
           card: card({
             actions: [
@@ -72,7 +72,7 @@ describe('the desk panel of the result card', () => {
   it('steps the amount and shows what the value becomes', () => {
     const d = desk({ picker: { actionId: 'stamp', amount: 2 } });
     render(
-      <ResultCard
+      <VerdictCard
         outcome={fixtureOutcome('ready', 'choose', {
           card: card(),
           display: fixtureDisplay('ready'),
@@ -101,7 +101,7 @@ describe('the desk panel of the result card', () => {
     };
     const d = desk({ picker: { actionId: 'seats', amount: null, value: 12 } });
     render(
-      <ResultCard
+      <VerdictCard
         outcome={fixtureOutcome('ready', 'choose', {
           card: card({ actions: [set] }),
           display: fixtureDisplay('ready'),
@@ -116,7 +116,7 @@ describe('the desk panel of the result card', () => {
 
   it('will not take more than the card holds', () => {
     render(
-      <ResultCard
+      <VerdictCard
         outcome={fixtureOutcome('ready', 'choose', {
           card: card({ actions: [{ ...action, kind: 'take' }] }),
           display: fixtureDisplay('ready'),
@@ -130,7 +130,7 @@ describe('the desk panel of the result card', () => {
   it('asks a Manager PIN for a needs_approval answer', () => {
     const d = desk();
     render(
-      <ResultCard
+      <VerdictCard
         outcome={fixtureOutcome('heads_up', 'needs_approval', {
           card: card(),
           display: fixtureDisplay('ok'),
@@ -171,7 +171,7 @@ describe('the money picker', () => {
     });
   const show = (d: ReturnType<typeof desk>, c = money(10.1)) =>
     render(
-      <ResultCard
+      <VerdictCard
         outcome={fixtureOutcome('ready', 'choose', { card: c, display: fixtureDisplay('ready') })}
         desk={d}
       />,
@@ -224,7 +224,7 @@ describe('the money picker', () => {
 
   it('has no axe violations', async () => {
     const { container } = render(
-      <ResultCard
+      <VerdictCard
         outcome={fixtureOutcome('ready', 'choose', {
           card: money(10.1),
           display: fixtureDisplay('ready'),

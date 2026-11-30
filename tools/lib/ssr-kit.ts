@@ -8,6 +8,7 @@ export const CONTROL_SOURCES = [
   'src/web/ui/input.tsx',
   'src/web/ui/label.tsx',
   'src/web/ui/callout.tsx',
+  'src/web/ui/state-view.tsx',
   'src/web/styles/utilities.css',
   'node_modules/@polaris-key/brand/css/theme.css',
 ] as const;

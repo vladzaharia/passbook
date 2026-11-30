@@ -173,6 +173,8 @@ export const SEEDS: Record<string, unknown> = {
     thresholds: [50, 80],
     killed: false,
     paused: false,
+    topOrgs: [{ orgId: IDS.org, name: 'Rain City Fit', credits: 420, usd: 18.4 }],
+    daily: [{ day: '2026-11-29', usd: 6.2 }],
   },
   'pass-imports.postPassImports response': READY,
   'pass-imports.postPassImportsByIdCheck response': READY,
