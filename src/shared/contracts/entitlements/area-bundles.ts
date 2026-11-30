@@ -1,3 +1,5 @@
-import type { EntitlementDef } from './kinds.ts';
+import { type EntitlementDef, flag } from './kinds.ts';
 
-export const AREA_BUNDLES = {} as const satisfies Record<string, EntitlementDef>;
+export const AREA_BUNDLES = {
+  bundles: flag([0, 0, 1, 1, 1, 1, 1, 0]),
+} as const satisfies Record<string, EntitlementDef>;

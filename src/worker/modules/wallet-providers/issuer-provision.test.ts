@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { setLimit } from '../../../../test/helpers/limits.ts';
 import { first, run as sql } from '../../platform/db.ts';
 import { listOrgCredentials } from './credential-service.ts';
 import { readGoogleSecret } from './credential-system-save.ts';
@@ -213,5 +214,32 @@ describe('managed Google issuer', () => {
     expect((await listOrgCredentials(m.ctx, owner.auth, org.id)).items).toMatchObject([
       { provenance: 'managed' },
     ]);
+  });
+
+  it('refuses a request over the identity.managed limit', async () => {
+    const org = await m.org('Capped Org');
+    await setLimit(m.k.env.DB, org.id, 'identity.managed', 1);
+    const owner = await m.k.member(org.id, 'live');
+    const started = await requestManagedIssuer(m.ctx, owner.auth, org.id);
+    await runManagedIssuer(m.ctx, started.runId);
+    await expect(requestManagedIssuer(m.ctx, owner.auth, org.id)).rejects.toMatchObject({
+      code: 'FEATURE_LIMIT_REACHED',
+    });
+  });
+
+  it('counts a managed Apple identity apart: at a limit of 1 it does not block the issuer', async () => {
+    const org = await m.org('One Of Each');
+    await setLimit(m.k.env.DB, org.id, 'identity.managed', 1);
+    await sql(
+      m.k.env.DB,
+      `INSERT INTO signing_identities
+         (id, org_id, label, pass_type_identifier, team_identifier, source, env_prefix, is_default, created_at, provenance, rotation, cert_pem)
+       VALUES (?, ?, 'm', ?, 'TEAM123456', 'env', ?, 0, 1, 'managed', 'auto', 'PEM')`,
+      [`oe-${org.id}`, org.id, `pass.test.oe.${org.id}`, `OE${org.id}`.toUpperCase()],
+    );
+    const owner = await m.k.member(org.id, 'live');
+    const started = await requestManagedIssuer(m.ctx, owner.auth, org.id);
+    await runManagedIssuer(m.ctx, started.runId);
+    expect(await activeOrgGoogle(m.k.env.DB, org.id, 'live')).not.toBeNull();
   });
 });

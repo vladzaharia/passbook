@@ -1,1 +1,3 @@
-export const LABEL_BUNDLES = {} as const;
+export const LABEL_BUNDLES = {
+  bundles: 'Pass bundles',
+} as const;

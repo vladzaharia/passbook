@@ -18,7 +18,8 @@ func main() {
 
 	var body passbook.AssistantRunsUploadImageBody
 	if err := json.Unmarshal([]byte(`{
-  "data": "Example"
+  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+  "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="
 }`), &body); err != nil {
 		panic(err)
 	}

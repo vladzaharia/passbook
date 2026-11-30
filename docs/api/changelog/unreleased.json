@@ -297,6 +297,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.scanner.settings.appearance: field removed",
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.scanner.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.deleteScanStaff",
@@ -311,6 +319,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.scanner.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.scanner.settings.monitorAudience: field removed",
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -353,12 +369,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.capabilities.nfcReader: field removed",
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -449,12 +481,28 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.nfcReader: field removed",
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.nfcReaderStatus: field added",
     "note": "The external NFC reader a device last reported; null when none."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.nfcReaderStatus: field removed",
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.overrides.appearance: field added",
@@ -465,12 +513,28 @@
     "note": "A device can override the session's appearance (light, dark or system)."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.overrides.appearance: field removed",
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.overrides.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.overrides.monitorAudience: field removed",
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.ownership: field added",
@@ -497,6 +561,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.appearance: field removed",
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.deleteScanStaff",
@@ -511,6 +583,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.device.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.monitorAudience: field removed",
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
@@ -553,6 +633,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.appearance: field removed",
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.deleteScanStaff",
@@ -567,6 +655,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.monitorAudience: field removed",
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"console\" added",
@@ -2793,6 +2889,22 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"ai.credits\" removed",
+    "note": "Shown against main only: the assistant ships on main and merges in with this line, so nothing is removed."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" added",
+    "note": "200.items[].key: enum value \"api.ipAllow\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2800,6 +2912,30 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" added",
+    "note": "Plan feature: audit log export."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" added",
+    "note": "Days audit entries are kept: a plan limit, 365 to 1095."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" added",
+    "note": "The bundles entitlement is new: creating a bundle needs it on the plan in Live."
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -2882,6 +3018,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" added",
+    "note": "Plan feature: full activity reports."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" added",
+    "note": "200.items[].key: enum value \"roles.advanced\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2914,12 +3066,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "note": "200.items[].key: enum value \"scanning.kioskWalkIn\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "note": "200.items[].key: enum value \"scanning.selfCheckIn\" added; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
@@ -2986,6 +3154,22 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"ai.credits\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"ai.credits\" removed",
+    "note": "Shown against main only: the assistant ships on main and merges in with this line, so nothing is removed."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"api.ipAllow\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"api.ipAllow\" added",
+    "note": "200.limits[].key: enum value \"api.ipAllow\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -2993,6 +3177,30 @@
     "change": "200.limits[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"audit.export\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"audit.export\" added",
+    "note": "Plan feature: audit log export."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"audit.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"audit.retentionDays\" added",
+    "note": "Days audit entries are kept: a plan limit, 365 to 1095."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"bundles\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"bundles\" added",
+    "note": "The bundles entitlement is new: creating a bundle needs it on the plan in Live."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"members.developers\" added",
@@ -3059,6 +3267,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"reports.full\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"reports.full\" added",
+    "note": "Plan feature: full activity reports."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"roles.advanced\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"roles.advanced\" added",
+    "note": "200.limits[].key: enum value \"roles.advanced\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -3091,12 +3315,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.kioskWalkIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.kioskWalkIn\" added",
+    "note": "200.limits[].key: enum value \"scanning.kioskWalkIn\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.selfCheckIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.selfCheckIn\" added",
+    "note": "200.limits[].key: enum value \"scanning.selfCheckIn\" added; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.staff\" added",
@@ -3611,6 +3851,22 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"ai.credits\" removed",
+    "note": "Shown against main only: the assistant ships on main and merges in with this line, so nothing is removed."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" added",
+    "note": "200.items[].key: enum value \"api.ipAllow\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
@@ -3618,6 +3874,30 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" added",
+    "note": "Plan feature: audit log export."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" added",
+    "note": "Days audit entries are kept: a plan limit, 365 to 1095."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" added",
+    "note": "The bundles entitlement is new: creating a bundle needs it on the plan in Live."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -3700,6 +3980,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" added",
+    "note": "Plan feature: full activity reports."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" added",
+    "note": "200.items[].key: enum value \"roles.advanced\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
@@ -3732,12 +4028,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "note": "200.items[].key: enum value \"scanning.kioskWalkIn\" added; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "note": "200.items[].key: enum value \"scanning.selfCheckIn\" added; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
@@ -3876,6 +4188,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scan-setups 200.items[].settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].settings.appearance: field removed",
+    "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scan-setups 200.items[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScanSetups",
@@ -3890,6 +4210,14 @@
     "op": "GET /api/v1/scan-setups",
     "change": "200.items[].settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scan-setups 200.items[].settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].settings.monitorAudience: field removed",
+    "note": "200.items[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan-setups 200.items[].staff.name, items[].adminUser.name: now nullable",
@@ -3916,6 +4244,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scan-setups/{id} 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scan-setups/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScanSetupsById",
@@ -3930,6 +4266,14 @@
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
@@ -4068,6 +4412,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scan/session 200.scanner.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.scanner.settings.appearance: field removed",
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.scanner.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.getScanSession",
@@ -4082,6 +4434,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.scanner.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.scanner.settings.monitorAudience: field removed",
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.staff.pinResetRequired: field added",
@@ -4124,12 +4484,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.capabilities.nfcReader: field removed",
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -4220,12 +4596,28 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.nfcReader: field removed",
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.nfcReaderStatus: field added",
     "note": "The external NFC reader a device last reported; null when none."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.nfcReaderStatus: field removed",
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.overrides.appearance: field added",
@@ -4236,12 +4628,28 @@
     "note": "A device can override the session's appearance (light, dark or system)."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.overrides.appearance: field removed",
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.overrides.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.overrides.monitorAudience: field removed",
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.ownership: field added",
@@ -4268,6 +4676,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.device.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.settings.appearance: field removed",
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.getScanSession",
@@ -4282,6 +4698,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.device.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.device.settings.monitorAudience: field removed",
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.signInCeiling: field added",
@@ -4324,6 +4748,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.session.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.session.settings.appearance: field removed",
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.getScanSession",
@@ -4338,6 +4770,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.workspace.session.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.session.settings.monitorAudience: field removed",
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scan/visitors operation removed",
@@ -4364,6 +4804,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scanners 200.items[].settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].settings.appearance: field removed",
+    "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scanners 200.items[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScanners",
@@ -4378,6 +4826,14 @@
     "op": "GET /api/v1/scanners",
     "change": "200.items[].settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanners 200.items[].settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].settings.monitorAudience: field removed",
+    "note": "200.items[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanners 200.items[].staff.name: now nullable",
@@ -4404,6 +4860,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scanners/{id} 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scanners/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScannersById",
@@ -4418,6 +4882,14 @@
     "op": "GET /api/v1/scanners/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanners/{id} 200.staff.name: now nullable",
@@ -4444,6 +4916,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scanning-sessions 200.items[].settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessions",
+    "op": "GET /api/v1/scanning-sessions",
+    "change": "200.items[].settings.appearance: field removed",
+    "note": "200.items[].settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions 200.items[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScanningSessions",
@@ -4458,6 +4938,14 @@
     "op": "GET /api/v1/scanning-sessions",
     "change": "200.items[].settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions 200.items[].settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessions",
+    "op": "GET /api/v1/scanning-sessions",
+    "change": "200.items[].settings.monitorAudience: field removed",
+    "note": "200.items[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].alerts: field added",
@@ -4492,12 +4980,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].capabilities.nfcReader: field removed",
+    "note": "200.devices[].capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.preferred: enum value \"customer\" removed",
@@ -4588,6 +5092,14 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].nfcReader: field removed",
+    "note": "200.devices[].nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
@@ -4596,12 +5108,28 @@
     "note": "The external NFC reader a device last reported; null when none."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].nfcReaderStatus: field removed",
+    "note": "200.devices[].nfcReaderStatus: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.appearance: field added",
     "class": "additive",
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].overrides.appearance: field added",
     "note": "A device can override the session's appearance (light, dark or system)."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].overrides.appearance: field removed",
+    "note": "200.devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.follows: field added",
@@ -4618,6 +5146,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].overrides.monitorAudience: field removed",
+    "note": "200.devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].ownership: field added",
@@ -4644,6 +5180,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.appearance: field removed",
+    "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScanningSessionsById",
@@ -4658,6 +5202,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.monitorAudience: field removed",
+    "note": "200.devices[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
@@ -4700,6 +5252,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "GET /api/v1/scanning-sessions/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.getScanningSessionsById",
@@ -4714,6 +5274,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "GET /api/v1/scans/{id} 200.late: field added",
@@ -6043,6 +6611,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScanSetupsById",
@@ -6059,12 +6635,28 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.staff.name, adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.patchScanSetupsById",
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "200.staff.name, adminUser.name: now nullable",
     "note": "Not additive: these names are now string or null. A key gets ids, not names. Typed clients must accept null."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} body.settings.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "body.settings.appearance: input field removed",
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} body.settings.appearance: optional input field added",
@@ -6081,6 +6673,14 @@
     "op": "PATCH /api/v1/scan-setups/{id}",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} body.settings.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "body.settings.monitorAudience: input field removed",
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} body.settings.monitorAudience: optional input field added",
@@ -6139,6 +6739,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "PATCH /api/v1/scanners/{id} 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanners/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScannersById",
@@ -6153,6 +6761,14 @@
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanners/{id} 200.staff.name: now nullable",
@@ -6171,6 +6787,14 @@
     "note": "Another mode's event is as good as unknown: no existence oracle."
   },
   {
+    "key": "PATCH /api/v1/scanners/{id} body.settings.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "body.settings.appearance: input field removed",
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanners/{id} body.settings.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.patchScannersById",
@@ -6185,6 +6809,14 @@
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} body.settings.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "body.settings.monitorAudience: input field removed",
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanners/{id} body.settings.monitorAudience: optional input field added",
@@ -6227,12 +6859,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].capabilities.nfcReader: field removed",
+    "note": "200.devices[].capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.preferred: enum value \"customer\" removed",
@@ -6323,6 +6971,14 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].nfcReader: field removed",
+    "note": "200.devices[].nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -6331,12 +6987,28 @@
     "note": "The external NFC reader a device last reported; null when none."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].nfcReaderStatus: field removed",
+    "note": "200.devices[].nfcReaderStatus: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.appearance: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].overrides.appearance: field added",
     "note": "A device can override the session's appearance (light, dark or system)."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].overrides.appearance: field removed",
+    "note": "200.devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.follows: field added",
@@ -6353,6 +7025,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].overrides.monitorAudience: field removed",
+    "note": "200.devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].ownership: field added",
@@ -6379,6 +7059,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.appearance: field removed",
+    "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScanningSessionsById",
@@ -6393,6 +7081,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.devices[].settings.monitorAudience: field removed",
+    "note": "200.devices[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].signInCeiling: field added",
@@ -6435,6 +7131,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScanningSessionsById",
@@ -6449,6 +7153,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
@@ -6467,6 +7179,14 @@
     "note": "Ending a session can revoke all its devices with removeDevices: true."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "body.settings.appearance: input field removed",
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -6481,6 +7201,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "body.settings.monitorAudience: input field removed",
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.monitorAudience: optional input field added",
@@ -6523,12 +7251,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.capabilities.nfcReader: field removed",
+    "note": "200.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.preferred: enum value \"customer\" removed",
@@ -6619,6 +7363,14 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.nfcReader: field removed",
+    "note": "200.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -6627,12 +7379,28 @@
     "note": "The external NFC reader a device last reported; null when none."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.nfcReaderStatus: field removed",
+    "note": "200.nfcReaderStatus: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.appearance: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.overrides.appearance: field added",
     "note": "A device can override the session's appearance (light, dark or system)."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.overrides.appearance: field removed",
+    "note": "200.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.follows: field added",
@@ -6649,6 +7417,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.overrides.monitorAudience: field removed",
+    "note": "200.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.ownership: field added",
@@ -6675,6 +7451,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -6689,6 +7473,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.signInCeiling: field added",
@@ -6739,6 +7531,14 @@
     "note": "Optional input for the SD0 approval contract."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.overrides.appearance: input field removed",
+    "note": "body.overrides.appearance: input field removed; scanners no longer carry it."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
@@ -6753,6 +7553,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.overrides.follows: optional input field added",
     "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+    "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+    "change": "body.overrides.monitorAudience: input field removed",
+    "note": "body.overrides.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.monitorAudience: optional input field added",
@@ -9540,6 +10348,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan-setups 201.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.settings.appearance: field removed",
+    "note": "201.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan-setups 201.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanSetups",
@@ -9556,6 +10372,22 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan-setups 201.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.settings.monitorAudience: field removed",
+    "note": "201.settings.monitorAudience: field removed; scanners no longer carry it."
+  },
+  {
+    "key": "POST /api/v1/scan-setups body.settings.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "body.settings.appearance: input field removed",
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan-setups body.settings.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanSetups",
@@ -9570,6 +10402,14 @@
     "op": "POST /api/v1/scan-setups",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scan-setups body.settings.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "body.settings.monitorAudience: input field removed",
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan-setups body.settings.monitorAudience: optional input field added",
@@ -9700,12 +10540,28 @@
     "note": "A tag ID typed by a keyboard-mode reader is sent with source keyboard and no ndef."
   },
   {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.source: enum value \"keyboard\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.source: enum value \"keyboard\" removed",
+    "note": "body.input|2.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/actions body.input|2.tag.source: enum value \"reader\" added",
     "class": "additive",
     "operationId": "scan.postScanActions",
     "op": "POST /api/v1/scan/actions",
     "change": "body.input|2.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/actions body.input|2.tag.source: enum value \"reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanActions",
+    "op": "POST /api/v1/scan/actions",
+    "change": "body.input|2.tag.source: enum value \"reader\" removed",
+    "note": "body.input|2.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/batch 200.items[].outcome.exitAllowed: field added",
@@ -9756,12 +10612,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.capabilities.nfcReader: field removed",
+    "note": "200.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.capabilities.preferred: enum value \"customer\" removed",
@@ -9852,12 +10724,28 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.nfcReader: field removed",
+    "note": "200.device.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.nfcReaderStatus: field added",
     "note": "The external NFC reader a device last reported; null when none."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.nfcReaderStatus: field removed",
+    "note": "200.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.overrides.appearance: field added",
@@ -9868,12 +10756,28 @@
     "note": "A device can override the session's appearance (light, dark or system)."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.overrides.appearance: field removed",
+    "note": "200.device.overrides.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.overrides.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.overrides.monitorAudience: field removed",
+    "note": "200.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.ownership: field added",
@@ -9900,6 +10804,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/device 200.device.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.settings.appearance: field removed",
+    "note": "200.device.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanDevice",
@@ -9914,6 +10826,14 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.device.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.device.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.device.settings.monitorAudience: field removed",
+    "note": "200.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.signInCeiling: field added",
@@ -9956,6 +10876,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/device 200.session.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.session.settings.appearance: field removed",
+    "note": "200.session.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanDevice",
@@ -9970,6 +10898,14 @@
     "op": "POST /api/v1/scan/device",
     "change": "200.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/device 200.session.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.session.settings.monitorAudience: field removed",
+    "note": "200.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device body.capabilities.draftFailures: optional input field added",
@@ -9994,6 +10930,22 @@
     "op": "POST /api/v1/scan/device",
     "change": "body.capabilities.hardware[].kind: enum value \"nfc-reader\" added",
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
+  },
+  {
+    "key": "POST /api/v1/scan/device body.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "body.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "body.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
+    "key": "POST /api/v1/scan/device body.capabilities.nfcReader: input field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "body.capabilities.nfcReader: input field removed",
+    "note": "body.capabilities.nfcReader: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/device body.capabilities.nfcReader: optional input field added",
@@ -10124,6 +11076,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.scanner.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.scanner.settings.appearance: field removed",
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.scanner.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanPair",
@@ -10138,6 +11098,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.scanner.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.scanner.settings.monitorAudience: field removed",
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.staff.pinResetRequired: field added",
@@ -10180,12 +11148,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.capabilities.nfcReader: field removed",
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -10276,12 +11260,28 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.nfcReader: field removed",
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.nfcReaderStatus: field added",
     "note": "The external NFC reader a device last reported; null when none."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.nfcReaderStatus: field removed",
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.appearance: field added",
@@ -10292,12 +11292,28 @@
     "note": "A device can override the session's appearance (light, dark or system)."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.overrides.appearance: field removed",
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.overrides.monitorAudience: field removed",
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.ownership: field added",
@@ -10324,6 +11340,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.settings.appearance: field removed",
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanPair",
@@ -10338,6 +11362,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.device.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.device.settings.monitorAudience: field removed",
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.signInCeiling: field added",
@@ -10380,6 +11412,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.session.settings.appearance: field removed",
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanPair",
@@ -10394,6 +11434,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.workspace.session.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.session.settings.monitorAudience: field removed",
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/pair/preview 200.sessionName: field added",
@@ -10436,12 +11484,28 @@
     "note": "A tag ID typed by a keyboard-mode reader is sent with source keyboard and no ndef."
   },
   {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.source: enum value \"keyboard\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.source: enum value \"keyboard\" removed",
+    "note": "body.input|2.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/resolve body.input|2.tag.source: enum value \"reader\" added",
     "class": "additive",
     "operationId": "scan.postScanResolve",
     "op": "POST /api/v1/scan/resolve",
     "change": "body.input|2.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/resolve body.input|2.tag.source: enum value \"reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanResolve",
+    "op": "POST /api/v1/scan/resolve",
+    "change": "body.input|2.tag.source: enum value \"reader\" removed",
+    "note": "body.input|2.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.scanner.deviceRole: enum value \"kiosk\" added",
@@ -10460,6 +11524,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/role 200.scanner.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.scanner.settings.appearance: field removed",
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.scanner.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanRole",
@@ -10474,6 +11546,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.scanner.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.scanner.settings.monitorAudience: field removed",
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.staff.pinResetRequired: field added",
@@ -10516,12 +11596,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.capabilities.nfcReader: field removed",
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -10612,12 +11708,28 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "POST /api/v1/scan/role 200.workspace.device.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.nfcReader: field removed",
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.workspace.device.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.nfcReaderStatus: field added",
     "note": "The external NFC reader a device last reported; null when none."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.nfcReaderStatus: field removed",
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.overrides.appearance: field added",
@@ -10628,12 +11740,28 @@
     "note": "A device can override the session's appearance (light, dark or system)."
   },
   {
+    "key": "POST /api/v1/scan/role 200.workspace.device.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.overrides.appearance: field removed",
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.workspace.device.overrides.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.overrides.monitorAudience: field removed",
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.ownership: field added",
@@ -10660,6 +11788,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/role 200.workspace.device.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.settings.appearance: field removed",
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanRole",
@@ -10674,6 +11810,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.device.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.device.settings.monitorAudience: field removed",
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.signInCeiling: field added",
@@ -10716,6 +11860,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/role 200.workspace.session.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.session.settings.appearance: field removed",
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/role 200.workspace.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanRole",
@@ -10730,6 +11882,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.session.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.session.settings.monitorAudience: field removed",
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/scans/{scanId}/undo 200.exitAllowed: field added",
@@ -10796,12 +11956,28 @@
     "note": "A tag ID typed by a keyboard-mode reader is sent with source keyboard and no ndef."
   },
   {
+    "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"keyboard\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.source: enum value \"keyboard\" removed",
+    "note": "body.read.source: enum value \"keyboard\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"reader\" added",
     "class": "additive",
     "operationId": "scan.postScanSignOut",
     "op": "POST /api/v1/scan/sign-out",
     "change": "body.read.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read.source: enum value \"reader\" removed",
+    "note": "body.read.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/sign-out keys: accepted at a Desk terminal",
@@ -10828,6 +12004,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.scanner.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.scanner.settings.appearance: field removed",
+    "note": "200.scanner.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.scanner.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaff",
@@ -10842,6 +12026,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.scanner.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.scanner.settings.monitorAudience: field removed",
+    "note": "200.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.staff.pinResetRequired: field added",
@@ -10884,12 +12076,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.capabilities.nfcReader: field removed",
+    "note": "200.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -10980,12 +12188,28 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.nfcReader: field removed",
+    "note": "200.workspace.device.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.nfcReaderStatus: field added",
     "note": "The external NFC reader a device last reported; null when none."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.nfcReaderStatus: field removed",
+    "note": "200.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.overrides.appearance: field added",
@@ -10996,12 +12220,28 @@
     "note": "A device can override the session's appearance (light, dark or system)."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.overrides.appearance: field removed",
+    "note": "200.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.overrides.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.overrides.monitorAudience: field removed",
+    "note": "200.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.ownership: field added",
@@ -11028,6 +12268,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.appearance: field removed",
+    "note": "200.workspace.device.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaff",
@@ -11042,6 +12290,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.device.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.device.settings.monitorAudience: field removed",
+    "note": "200.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.signInCeiling: field added",
@@ -11084,6 +12340,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.appearance: field removed",
+    "note": "200.workspace.session.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaff",
@@ -11098,6 +12362,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff 200.workspace.session.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.session.settings.monitorAudience: field removed",
+    "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/extend new operation",
@@ -11124,6 +12396,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.scanner.settings.appearance: field removed",
+    "note": "200.session.scanner.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaffPin",
@@ -11138,6 +12418,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.scanner.settings.monitorAudience: field removed",
+    "note": "200.session.scanner.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.alerts: field added",
@@ -11164,12 +12452,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.session.workspace.device.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.capabilities.nfcReader: field removed",
+    "note": "200.session.workspace.device.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.preferred: enum value \"customer\" removed",
@@ -11260,12 +12564,28 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.nfcReader: field removed",
+    "note": "200.session.workspace.device.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.nfcReaderStatus: field added",
     "note": "The external NFC reader a device last reported; null when none."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.nfcReaderStatus: field removed",
+    "note": "200.session.workspace.device.nfcReaderStatus: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.overrides.appearance: field added",
@@ -11276,12 +12596,28 @@
     "note": "A device can override the session's appearance (light, dark or system)."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.overrides.appearance: field removed",
+    "note": "200.session.workspace.device.overrides.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.overrides.monitorAudience: field added",
     "class": "additive",
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.overrides.monitorAudience: field removed",
+    "note": "200.session.workspace.device.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.ownership: field added",
@@ -11308,6 +12644,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.settings.appearance: field removed",
+    "note": "200.session.workspace.device.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaffPin",
@@ -11322,6 +12666,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.device.settings.monitorAudience: field removed",
+    "note": "200.session.workspace.device.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.signInCeiling: field added",
@@ -11364,6 +12716,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.session.settings.appearance: field removed",
+    "note": "200.session.workspace.session.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scan.postScanStaffPin",
@@ -11378,6 +12738,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.session.settings.monitorAudience: field removed",
+    "note": "200.session.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/staff/pin new operation",
@@ -11396,12 +12764,28 @@
     "note": "A tag ID typed by a keyboard-mode reader is sent with source keyboard and no ndef."
   },
   {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.source: enum value \"keyboard\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.source: enum value \"keyboard\" removed",
+    "note": "body.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.source: enum value \"reader\" added",
     "class": "additive",
     "operationId": "scan.postScanTagEnrollmentsByIdComplete",
     "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
     "change": "body.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/tag-enrollments/{id}/complete body.tag.source: enum value \"reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagEnrollmentsByIdComplete",
+    "op": "POST /api/v1/scan/tag-enrollments/{id}/complete",
+    "change": "body.tag.source: enum value \"reader\" removed",
+    "note": "body.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/tags/bind 200.opensDefault: field added",
@@ -11428,12 +12812,28 @@
     "note": "A tag ID typed by a keyboard-mode reader is sent with source keyboard and no ndef."
   },
   {
+    "key": "POST /api/v1/scan/tags/bind body.tag.source: enum value \"keyboard\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.source: enum value \"keyboard\" removed",
+    "note": "body.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/tags/bind body.tag.source: enum value \"reader\" added",
     "class": "additive",
     "operationId": "scan.postScanTagsBind",
     "op": "POST /api/v1/scan/tags/bind",
     "change": "body.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/bind body.tag.source: enum value \"reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsBind",
+    "op": "POST /api/v1/scan/tags/bind",
+    "change": "body.tag.source: enum value \"reader\" removed",
+    "note": "body.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scan/tags/bindings/{bindingId}/undo TAG_HOLDER_CHANGED: new code",
@@ -11452,12 +12852,28 @@
     "note": "A tag ID typed by a keyboard-mode reader is sent with source keyboard and no ndef."
   },
   {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.source: enum value \"keyboard\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.source: enum value \"keyboard\" removed",
+    "note": "body.tag.source: enum value \"keyboard\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scan/tags/inspect body.tag.source: enum value \"reader\" added",
     "class": "additive",
     "operationId": "scan.postScanTagsInspect",
     "op": "POST /api/v1/scan/tags/inspect",
     "change": "body.tag.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
+  },
+  {
+    "key": "POST /api/v1/scan/tags/inspect body.tag.source: enum value \"reader\" removed",
+    "class": "breaking",
+    "operationId": "scan.postScanTagsInspect",
+    "op": "POST /api/v1/scan/tags/inspect",
+    "change": "body.tag.source: enum value \"reader\" removed",
+    "note": "body.tag.source: enum value \"reader\" removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners 200.staff.name: now nullable",
@@ -11484,6 +12900,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanners 201.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.settings.appearance: field removed",
+    "note": "201.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanners 201.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanners",
@@ -11500,12 +12924,28 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanners 201.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.settings.monitorAudience: field removed",
+    "note": "201.settings.monitorAudience: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanners 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.postScanners",
     "op": "POST /api/v1/scanners",
     "change": "422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "note": "Another mode's event is as good as unknown: no existence oracle."
+  },
+  {
+    "key": "POST /api/v1/scanners body.settings.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "body.settings.appearance: input field removed",
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners body.settings.appearance: optional input field added",
@@ -11522,6 +12962,14 @@
     "op": "POST /api/v1/scanners",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanners body.settings.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "body.settings.monitorAudience: input field removed",
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners body.settings.monitorAudience: optional input field added",
@@ -11556,6 +13004,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/mode 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/mode 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScannersByIdMode",
@@ -11570,6 +13026,14 @@
     "op": "POST /api/v1/scanners/{id}/mode",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/mode 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/mode 200.staff.name: now nullable",
@@ -11596,6 +13060,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScannersByIdPairHere",
@@ -11610,6 +13082,14 @@
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.staff.name: now nullable",
@@ -11652,6 +13132,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/revoke 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScannersByIdRevoke",
@@ -11666,6 +13154,14 @@
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.staff.name: now nullable",
@@ -11732,12 +13228,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "201.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].capabilities.nfcReader: field removed",
+    "note": "201.devices[].capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.preferred: enum value \"customer\" removed",
@@ -11828,6 +13340,14 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].nfcReader: field removed",
+    "note": "201.devices[].nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
@@ -11836,12 +13356,28 @@
     "note": "The external NFC reader a device last reported; null when none."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].nfcReaderStatus: field removed",
+    "note": "201.devices[].nfcReaderStatus: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.appearance: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].overrides.appearance: field added",
     "note": "A device can override the session's appearance (light, dark or system)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].overrides.appearance: field removed",
+    "note": "201.devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.follows: field added",
@@ -11858,6 +13394,14 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].overrides.monitorAudience: field removed",
+    "note": "201.devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].ownership: field added",
@@ -11884,6 +13428,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].settings.appearance: field removed",
+    "note": "201.devices[].settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.devices[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessions",
@@ -11898,6 +13450,14 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.devices[].settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.devices[].settings.monitorAudience: field removed",
+    "note": "201.devices[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].signInCeiling: field added",
@@ -11940,6 +13500,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.settings.appearance: field removed",
+    "note": "201.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 201.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessions",
@@ -11956,12 +13524,28 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions 201.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.settings.monitorAudience: field removed",
+    "note": "201.settings.monitorAudience: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions 422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "class": "notable",
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "note": "Another mode's event is as good as unknown: no existence oracle."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions body.settings.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "body.settings.appearance: input field removed",
+    "note": "body.settings.appearance: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions body.settings.appearance: optional input field added",
@@ -11978,6 +13562,14 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "body.settings.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions body.settings.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "body.settings.monitorAudience: input field removed",
+    "note": "body.settings.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions body.settings.monitorAudience: optional input field added",
@@ -12020,12 +13612,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "201.capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.capabilities.nfcReader: field removed",
+    "note": "201.capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.preferred: enum value \"customer\" removed",
@@ -12116,6 +13724,14 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.nfcReader: field removed",
+    "note": "201.nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -12124,12 +13740,28 @@
     "note": "The external NFC reader a device last reported; null when none."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.nfcReaderStatus: field removed",
+    "note": "201.nfcReaderStatus: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.appearance: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.overrides.appearance: field added",
     "note": "A device can override the session's appearance (light, dark or system)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.overrides.appearance: field removed",
+    "note": "201.overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.follows: field added",
@@ -12146,6 +13778,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.overrides.monitorAudience: field removed",
+    "note": "201.overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.ownership: field added",
@@ -12172,6 +13812,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.settings.appearance: field removed",
+    "note": "201.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -12186,6 +13834,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "201.settings.monitorAudience: field removed",
+    "note": "201.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.signInCeiling: field added",
@@ -12244,6 +13900,14 @@
     "note": "Optional input for the SD0 approval contract."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.overrides.appearance: input field removed",
+    "note": "body.overrides.appearance: input field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -12258,6 +13922,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "body.overrides.follows: optional input field added",
     "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdDevices",
+    "op": "POST /api/v1/scanning-sessions/{id}/devices",
+    "change": "body.overrides.monitorAudience: input field removed",
+    "note": "body.overrides.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.monitorAudience: optional input field added",
@@ -12348,12 +14020,28 @@
     "note": "Devices report an external NFC reader as hardware kind nfc-reader."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed",
+    "note": "200.devices[].capabilities.hardware[].kind: enum value \"nfc-reader\" removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.nfcReader: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].capabilities.nfcReader: field added",
     "note": "A device report may carry the external NFC reader state: no tag data, no serial beyond the label."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].capabilities.nfcReader: field removed",
+    "note": "200.devices[].capabilities.nfcReader: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.preferred: enum value \"customer\" removed",
@@ -12444,6 +14132,14 @@
     "note": "The device setting for an external NFC reader."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].nfcReader: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].nfcReader: field removed",
+    "note": "200.devices[].nfcReader: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].nfcReaderStatus: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -12452,12 +14148,28 @@
     "note": "The external NFC reader a device last reported; null when none."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].nfcReaderStatus: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].nfcReaderStatus: field removed",
+    "note": "200.devices[].nfcReaderStatus: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.appearance: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].overrides.appearance: field added",
     "note": "A device can override the session's appearance (light, dark or system)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].overrides.appearance: field removed",
+    "note": "200.devices[].overrides.appearance: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.follows: field added",
@@ -12474,6 +14186,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].overrides.monitorAudience: field removed",
+    "note": "200.devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].ownership: field added",
@@ -12500,6 +14220,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].settings.appearance: field removed",
+    "note": "200.devices[].settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -12514,6 +14242,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.devices[].settings.monitorAudience: field removed",
+    "note": "200.devices[].settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].signInCeiling: field added",
@@ -12556,6 +14292,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.settings.appearance: field removed",
+    "note": "200.settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessionsByIdHold",
@@ -12570,6 +14314,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.settings.monitorAudience: field removed",
+    "note": "200.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"capacity\" added",
@@ -12628,6 +14380,14 @@
     "note": "A device can override the session's appearance (light, dark or system)."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].devices[].overrides.appearance: field removed",
+    "note": "200|1.sessions[].devices[].overrides.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.follows: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsSetup",
@@ -12642,6 +14402,14 @@
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "200|1.sessions[].devices[].overrides.monitorAudience: field added",
     "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].devices[].overrides.monitorAudience: field removed",
+    "note": "200|1.sessions[].devices[].overrides.monitorAudience: field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].surface: enum value \"customer\" removed",
@@ -12668,6 +14436,14 @@
     "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.appearance: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.appearance: field removed",
+    "note": "200|1.sessions[].settings.appearance: field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.deskActions: field removed",
     "class": "breaking",
     "operationId": "scanners.postScanningSessionsSetup",
@@ -12684,6 +14460,22 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.monitorAudience: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.monitorAudience: field removed",
+    "note": "200|1.sessions[].settings.monitorAudience: field removed; scanners no longer carry it."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.appearance: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.appearance: input field removed",
+    "note": "body.doors[].more.appearance: input field removed; scanners no longer carry it."
+  },
+  {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.appearance: optional input field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsSetup",
@@ -12698,6 +14490,14 @@
     "op": "POST /api/v1/scanning-sessions/setup",
     "change": "body.doors[].more.deskActions: input field removed",
     "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.monitorAudience: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.monitorAudience: input field removed",
+    "note": "body.doors[].more.monitorAudience: input field removed; scanners no longer carry it."
   },
   {
     "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.monitorAudience: optional input field added",
@@ -13556,6 +15356,22 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"ai.credits\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"ai.credits\" removed",
+    "note": "Shown against main only: the assistant ships on main and merges in with this line, so nothing is removed."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" added",
+    "note": "200.items[].key: enum value \"api.ipAllow\" added; scanners no longer carry it."
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
@@ -13563,6 +15379,30 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" added",
+    "note": "Plan feature: audit log export."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" added",
+    "note": "Days audit entries are kept: a plan limit, 365 to 1095."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" added",
+    "note": "The bundles entitlement is new: creating a bundle needs it on the plan in Live."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -13645,6 +15485,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" added",
+    "note": "Plan feature: full activity reports."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" added",
+    "note": "200.items[].key: enum value \"roles.advanced\" added; scanners no longer carry it."
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
@@ -13677,12 +15533,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" added",
+    "note": "200.items[].key: enum value \"scanning.kioskWalkIn\" added; scanners no longer carry it."
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" added",
+    "note": "200.items[].key: enum value \"scanning.selfCheckIn\" added; scanners no longer carry it."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",

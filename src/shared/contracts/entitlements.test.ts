@@ -65,10 +65,9 @@ describe('entitlement registry', () => {
     for (const [i, higher] of ladder.entries()) {
       const lower = ladder[i - 1];
       if (!lower) continue;
-      // identity.managed is owned by E11 and is off on Backstage by design (Appendix A).
       // ai.credits is capped on Unlimited by design (never null), below Backstage.
-      const { 'identity.managed': _a, 'ai.credits': _c, ...below } = presetValues(lower);
-      const { 'identity.managed': _b, 'ai.credits': _d, ...above } = presetValues(higher);
+      const { 'ai.credits': _c, ...below } = presetValues(lower);
+      const { 'ai.credits': _d, ...above } = presetValues(higher);
       const { counts } = entitlementImpact(below, above);
       expect({
         step: `${lower} -> ${higher}`,

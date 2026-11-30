@@ -24,6 +24,7 @@ import { withdrawSetups } from '../idp/invitations/withdraw.ts';
 import { membersLimit } from '../orgs/repo-member-writes.ts';
 import * as members from '../orgs/repo-members.ts';
 import { isPersonalOrg } from '../orgs/repo-personal.ts';
+import { assertRolesEntitled } from '../orgs/role-gate.ts';
 import { auditOf, type DevActor, devActorOf } from './authority.ts';
 import { assertIdpReady } from './availability.ts';
 import { invitationDto } from './dto.ts';
@@ -102,6 +103,7 @@ export async function inviteDeveloper(
       'Invite an org or integration admin from the console.',
       'DEVELOPER_INVITE_ROLE_NEEDS_SESSION',
     );
+  await assertRolesEntitled(ctx, orgId, roles);
   await assertIdpReady(ctx, roles.length ? ['developer', 'console'] : ['developer']);
   await checkDeveloperInviteAllowed(ctx, { actorId: actor.actorId, orgId, email });
   const now = ctx.clock.now();
