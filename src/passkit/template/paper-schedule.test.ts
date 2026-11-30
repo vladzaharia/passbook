@@ -41,6 +41,32 @@ describe('schedule from an access plan', () => {
     expect(on(week, 0)).toEqual([0]);
   });
 
+  it('narrows the plan by the hours on its zone grants', () => {
+    const narrow = scheduleOf(
+      plan({ kind: 'always', zones: [{ zone: '*', hours: { mon: ['06:00-22:00'] } }] }),
+    );
+    expect(on(narrow, 0)).toEqual(Array.from({ length: 16 }, (_, i) => i + 6));
+    expect(on(narrow, 1)).toEqual([]);
+    const timed = scheduleOf(
+      plan({
+        hours: { mon: ['09:00-17:00'] },
+        zones: [
+          { zone: 'a', hours: { mon: ['08:00-10:00'] } },
+          { zone: 'b', hours: { mon: ['15:00-20:00'] } },
+        ],
+      }),
+    );
+    expect(on(timed, 0)).toEqual([9, 15, 16]);
+    // One grant with no hours leaves the plan's hours whole.
+    const free = scheduleOf(
+      plan({
+        hours: { mon: ['09:00-11:00'] },
+        zones: [{ zone: 'a', hours: { mon: ['10:00-11:00'] } }, { zone: 'b' }],
+      }),
+    );
+    expect(on(free, 0)).toEqual([9, 10]);
+  });
+
   it('has no schedule for a timed plan without hours, or no plan', () => {
     expect(scheduleOf(plan({}))).toBeUndefined();
     expect(scheduleOf(undefined)).toBeUndefined();

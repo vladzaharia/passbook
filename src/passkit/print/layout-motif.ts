@@ -57,7 +57,7 @@ function paths(ctx: FaceCtx, m: PrintMotif, at: Rect, look: Look): ScenePath[] {
     const dim = named && p.id !== undefined && !hit;
     const base = ctx.palette[hit ? 'accent' : p.role];
     const colour = (c: string) =>
-      mix(cardFill(c, ctx.card && !ctx.mono), ctx.palette.bg, dim ? look.keep * MUTED : look.keep);
+      cardFill(mix(c, ctx.palette.bg, dim ? look.keep * MUTED : look.keep), ctx.card && !ctx.mono);
     const item: ScenePath = {
       type: 'path',
       x: at.x,
@@ -125,6 +125,7 @@ export const drawMotif: Draw = (ctx, p: Placed) => {
   };
   let items: SceneItem[] = paths(ctx, motif, box, look);
   if (s.rotate) items = [{ type: 'group', x: cx, y: cy, rotate: s.rotate, items }];
-  if (cover) items = [{ type: 'clip', ...r, items }];
+  // Library art can run past its 100 x 100 frame: it never paints outside its slot.
+  items = [{ type: 'clip', ...r, items }];
   return { items, h: r.h };
 };

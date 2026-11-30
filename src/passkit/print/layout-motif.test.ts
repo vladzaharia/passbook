@@ -25,16 +25,50 @@ describe('motif', () => {
   it('highlights the path whose id ends in the bound value, muting the rest', () => {
     const design = motif({ highlight: { field: 'zone' } });
     const base = drawnInput(design);
-    const lit = paths(design, { content: { ...base.content, fields: { zone: 'C' } } });
     const plain = paths(design, { content: { ...base.content, fields: { zone: 'Q' } } });
-    const fills = (ps: ScenePath[]) => ps.map((x) => x.fill);
-    expect(fills(lit)).not.toEqual(fills(plain));
-    expect(new Set(fills(lit)).size).toBeGreaterThan(new Set(fills(plain)).size - 1);
+    const withZone = (zone: string) =>
+      paths(design, { content: { ...base.content, fields: { zone } } });
+    const ids = (MOTIFS.get('site-plan')?.paths ?? []).map((x) => x.id);
+    const at = (id: string) => ids.indexOf(id);
+    const [a, c] = [at('zone-a'), at('zone-c')];
+    expect(a).toBeGreaterThanOrEqual(0);
+    expect(c).toBeGreaterThan(a);
+    const lightC = withZone('C');
+    const lightA = withZone('A');
+    // The named path takes the accent: the same colour whichever zone is lit.
+    expect(lightC[c]?.fill).toBeDefined();
+    expect(lightC[c]?.fill).toBe(lightA[a]?.fill);
+    expect(lightC[c]?.fill).not.toBe(plain[c]?.fill);
+    // Every other named path is muted; a path with no id is untouched.
+    for (const [i, id] of ids.entries()) {
+      if (i === c) continue;
+      if (id?.startsWith('zone-')) expect(lightC[i]?.fill).not.toBe(plain[i]?.fill);
+      else if (id === undefined) expect(lightC[i]?.fill).toBe(plain[i]?.fill);
+    }
+  });
+
+  it('keeps every fill at or above the card floor on a black ground, muted or not', () => {
+    const design = motif({ highlight: { field: 'zone' }, opacity: 0.35 });
+    const base = drawnInput(design);
+    const ps = paths(design, {
+      content: { ...base.content, fields: { zone: 'C' } },
+      colours: { pass: { bg: '#000000', fg: '#ffffff', label: '#3366ff' } },
+    });
+    const fills = ps.flatMap((x) => (x.fill ? [x.fill] : []));
+    expect(fills.length).toBeGreaterThan(0);
+    for (const f of fills)
+      for (const ch of [1, 3, 5])
+        expect(Number.parseInt(f.slice(ch, ch + 2), 16)).toBeGreaterThanOrEqual(0x14);
+  });
+
+  it('clips a plain motif to its slot box', () => {
+    const items = layoutScene(drawnInput(motif({}))).pages[0]?.items ?? [];
+    expect(items.find((i) => i.type === 'clip')).toMatchObject({ x: 4, y: 4, w: 30, h: 30 });
   });
 
   it('rotates in a group at the box centre', () => {
     const items = layoutScene(drawnInput(motif({ rotate: 45 }))).pages[0]?.items ?? [];
-    const g = items.find((i) => i.type === 'group');
+    const g = flat(items).find((i) => i.type === 'group');
     expect(g).toMatchObject({ rotate: 45, x: 19, y: 19 });
   });
 

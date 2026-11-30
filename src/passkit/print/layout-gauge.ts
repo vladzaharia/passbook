@@ -35,6 +35,10 @@ function arc(cx: number, cy: number, r: number, f: number): string {
   return `${top} A ${n3(r)} ${n3(r)} 0 ${f > 0.5 ? 1 : 0} 1 ${end}`;
 }
 
+/** The unfilled track: the design's colour, or the fill mixed into the ground, never below the card floor. */
+const trackFill = (ctx: FaceCtx, s: SlotOf<'gauge'>, colour: string): string =>
+  cardFill(s.track ? ctx.palette[s.track] : mix(colour, ctx.palette.bg, TRACK_KEEP), ctx.card);
+
 function ring(ctx: FaceCtx, s: SlotOf<'gauge'>, box: Rect, f: number, mono: boolean): SceneItem[] {
   const side = Math.min(box.w, box.h);
   const tick = s.ticks ? Math.min(1.2, side * 0.06) : 0;
@@ -46,7 +50,7 @@ function ring(ctx: FaceCtx, s: SlotOf<'gauge'>, box: Rect, f: number, mono: bool
   const colour = mono ? INK : cardFill(ctx.palette[s.role], ctx.card);
   const track = mono
     ? { width: MONO_TRACK, role: INK }
-    : { width, role: s.track ? ctx.palette[s.track] : mix(colour, ctx.palette.bg, TRACK_KEEP) };
+    : { width, role: trackFill(ctx, s, colour) };
   const items: SceneItem[] = [{ type: 'path', ...frame, d: arc(c, c, r, 1), stroke: track }];
   if (f > 0)
     items.push({ type: 'path', ...frame, d: arc(c, c, r, f), stroke: { width, role: colour } });
@@ -89,9 +93,7 @@ function bar(ctx: FaceCtx, s: SlotOf<'gauge'>, box: Rect, f: number, mono: boole
           w: box.w,
           h,
           radius,
-          fill: s.track
-            ? cardFill(ctx.palette[s.track], ctx.card)
-            : mix(colour, ctx.palette.bg, TRACK_KEEP),
+          fill: trackFill(ctx, s, colour),
         },
   ];
   if (f > 0) {

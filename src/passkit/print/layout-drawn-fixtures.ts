@@ -12,8 +12,8 @@ export const TIMES = {
 };
 const all = { l: 0, t: 0, r: 0, b: 0 };
 
-/** One card design with `front` and `back` slots; solo is a plain fill. */
-export function cardWith(front: object[], back: object[] = []): PrintDesign {
+/** One card design with `front`, `back` and `solo` slots on a plain ground. */
+export function cardWith(front: object[], back: object[] = [], solo: object[] = []): PrintDesign {
   return PrintDesignSchema.parse({
     id: 'fixture-drawn',
     name: 'Drawn slots',
@@ -22,7 +22,7 @@ export function cardWith(front: object[], back: object[] = []): PrintDesign {
       'card-landscape': {
         front: { slots: [{ id: 'bg', type: 'fill', role: 'bg', bleed: true, box: all }, ...front] },
         back: { slots: [{ id: 'ground', type: 'fill', role: 'paper', box: all }, ...back] },
-        solo: { slots: [{ id: 'ground', type: 'fill', role: 'paper', box: all }] },
+        solo: { slots: [{ id: 'ground', type: 'fill', role: 'paper', box: all }, ...solo] },
       },
     },
   } as PrintDesignInput);

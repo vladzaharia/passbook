@@ -52,7 +52,11 @@ export interface LayoutInput<D = unknown> {
   second?: {
     draw: (symbology: 'qr' | 'code39' | 'code128', value: string) => CodeDrawing<D> | undefined;
   };
-  /** Public origins for `link` barcodes: the org's site, and where the claim page `/a` lives. */
+  /**
+   * Public origins for `link` barcodes: the org's site, and where the claim page `/a` lives. Set
+   * `claimBase` only when this print may carry a claim (paper `add` on and a holder-printable
+   * kind, 4.3/3): the engine draws a claim QR whenever it is given.
+   */
   links?: { orgSite?: string; claimBase?: string };
   /** Copy overrides by key; the rest come from `PRINT_LABELS`. */
   labels?: Readonly<Record<string, string>>;

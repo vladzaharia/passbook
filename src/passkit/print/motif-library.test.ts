@@ -29,10 +29,12 @@ describe('the motif library', () => {
     const design = cardWith([
       { id: 'm', type: 'motif', motif: id, mono: 'stroke', box: { l: 4, t: 4, w: 30, h: 30 } },
     ]);
-    const colour = layoutScene(drawnInput(design)).pages[0]?.items.filter((i) => i.type === 'path');
-    const mono = layoutScene(drawnInput(design, { mode: 'mono' })).pages[0]?.items.filter(
-      (i) => i.type === 'path',
-    );
+    const drawn = (over = {}) =>
+      layoutScene(drawnInput(design, over))
+        .pages[0]?.items.flatMap((i) => (i.type === 'clip' ? i.items : [i]))
+        .filter((i) => i.type === 'path');
+    const colour = drawn();
+    const mono = drawn({ mode: 'mono' });
     expect(colour?.length).toBe(MOTIFS.get(id)?.paths.length);
     expect(mono?.length).toBe(colour?.length);
   });

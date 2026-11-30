@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { golden, run } from './layout-data-fixtures.ts';
+import { golden, run, textsOf } from './layout-data-fixtures.ts';
 import { weekTokens } from './layout-state.ts';
 import { INK } from './palette.ts';
 
@@ -86,6 +86,20 @@ describe('grid', () => {
   it('keeps ink in mono', () => {
     const r = run(slot(), {}, 'cr80', { mode: 'mono' });
     for (const i of r.items) expect(i).toMatchObject({ fill: INK });
+  });
+
+  it('draws its own label above the cells', () => {
+    const r = run(slot({ from: 'uses', styles }, { label: 'at-print' }), { roles: { uses: '3' } });
+    expect(textsOf(r.items)).toEqual(['AT PRINT']);
+    const top = Math.min(...r.items.flatMap((i) => (i.type === 'rect' ? [i.y] : [])));
+    const text = r.items.find((i) => i.type === 'text');
+    expect(text?.type === 'text' && text.baseline).toBeLessThan(top);
+  });
+
+  it('takes no count from a role that is not a count', () => {
+    const r = run(slot({ from: 'days', styles }), { roles: { days: ['Sat 1 Jun', 'Sun 2 Jun'] } });
+    expect(r.items.filter((i) => i.type === 'line')).toHaveLength(0);
+    expect(r.items.filter((i) => i.type === 'rect' && i.stroke === undefined)).toHaveLength(0);
   });
 
   it('matches the golden scene', async () => {

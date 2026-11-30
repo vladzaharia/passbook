@@ -50,6 +50,26 @@ describe('chips', () => {
     expect(fills).toHaveLength(2);
   });
 
+  it('draws its own label above the chips', () => {
+    const r = run(slot({ label: 'at-print' }), { roles: { days } });
+    expect(textsOf(r.items)).toEqual(['AT PRINT', ...days]);
+  });
+
+  it('mono: a filled chip is outlined paper with ink text', () => {
+    const r = run(
+      slot({ state: { from: 'days', styles: { on: { fill: 'accent' } } } }),
+      { roles: { days }, states: { days: ['on', 'on'] } },
+      'cr80',
+      { mode: 'mono' },
+    );
+    const rects = r.items.flatMap((i) => (i.type === 'rect' ? [i] : []));
+    expect(rects.length).toBeGreaterThan(0);
+    for (const i of rects) {
+      expect(i.fill).not.toBe('#000000');
+      expect(i.stroke).toBeDefined();
+    }
+  });
+
   it('draws nothing from an empty role', () => {
     expect(run(slot(), { roles: {} }).items).toEqual([]);
   });

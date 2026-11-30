@@ -75,8 +75,14 @@ describe('barcode slot', () => {
   });
 
   it('draws nothing on a solo face', () => {
-    const scene = layoutScene(drawnInput(back({ link: 'claim' }), { faces: 'front' }));
-    expect(JSON.stringify(scene)).not.toContain('"code"');
+    const solo = (faces: 'front' | 'both') =>
+      JSON.stringify(
+        layoutScene(
+          drawnInput(cardWith([], [slot({ link: 'claim' })], [slot({ link: 'claim' })]), { faces }),
+        ),
+      );
+    expect(solo('both')).toContain('"code"');
+    expect(solo('front')).not.toContain('"code"');
   });
 
   it('draws nothing without a link target', () => {

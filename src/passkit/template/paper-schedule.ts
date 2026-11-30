@@ -2,7 +2,7 @@
  * The `schedule` role: the week an access plan opens the door, as 7 days (Monday first) of 24 hour
  * cells. Hours are wall-clock in the org's zone already, so no zone conversion happens here.
  */
-import type { AccessManifest, AccessPlan } from '../types.ts';
+import type { AccessManifest, AccessPlan, WeeklyHours } from '../types.ts';
 import { DAYS, parseSpan } from './access/hours.ts';
 
 const HOUR = 60;
@@ -18,15 +18,12 @@ export function planOf(
   return access.plans.find((p) => p.id === id);
 }
 
-/** `always` and a guest plan with no hours are open all week; `timed` follows its spans. */
-export function scheduleOf(plan: AccessPlan | undefined): boolean[][] | undefined {
-  if (!plan) return undefined;
-  const open = (on: boolean) => DAYS.map(() => Array.from({ length: 24 }, () => on));
-  if (plan.kind === 'always' || (plan.kind === 'guest' && !plan.hours)) return open(true);
-  if (!plan.hours) return undefined;
-  const week = open(false);
+const allOpen = (on: boolean) => DAYS.map(() => Array.from({ length: 24 }, () => on));
+
+function weekOf(hours: WeeklyHours): boolean[][] {
+  const week = allOpen(false);
   DAYS.forEach((day, d) => {
-    for (const text of plan.hours?.[day] ?? []) {
+    for (const text of hours[day] ?? []) {
       const span = parseSpan(text);
       if (!span) continue;
       for (let h = 0; h < 24; h++) {
@@ -38,4 +35,19 @@ export function scheduleOf(plan: AccessPlan | undefined): boolean[][] | undefine
     }
   });
   return week;
+}
+
+/**
+ * `always` and a guest plan with no hours are open all week; `timed` follows its spans. A zone
+ * grant's own hours narrow the plan's, as the door does: a cell is open when the plan is open and
+ * some grant is.
+ */
+export function scheduleOf(plan: AccessPlan | undefined): boolean[][] | undefined {
+  if (!plan) return undefined;
+  const open = plan.kind === 'always' || (plan.kind === 'guest' && !plan.hours);
+  if (!open && !plan.hours) return undefined;
+  const base = open ? allOpen(true) : weekOf(plan.hours as WeeklyHours);
+  const grants = plan.zones.map((g) => (g.hours ? weekOf(g.hours) : undefined));
+  if (grants.length === 0 || grants.some((g) => !g)) return base;
+  return base.map((day, d) => day.map((on, h) => on && grants.some((g) => g?.[d]?.[h] === true)));
 }

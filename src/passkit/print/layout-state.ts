@@ -7,8 +7,10 @@
  * - a count role (`uses`, `stamps`, `balance`): the first number in its text marks that many cells.
  */
 import type { Rect } from './box.ts';
+import { copyOf, guarded, LABEL_GAP, setLabel } from './layout-text.ts';
 import type { FaceCtx } from './layout-types.ts';
 import { cardFill, INK } from './palette.ts';
+import { roleKind } from './roles.ts';
 import type { SceneItem } from './scene.ts';
 import type { Colour } from './schema-base.ts';
 import type { SlotOf } from './schema-slots.ts';
@@ -16,11 +18,33 @@ import type { SlotOf } from './schema-slots.ts';
 export const CELL_STATES = ['off', 'on', 'filled', 'slashed', 'struck'] as const;
 export type CellState = (typeof CELL_STATES)[number];
 type StateSpec = NonNullable<SlotOf<'grid'>['state']>;
-type StyleMap = StateSpec['styles'];
+export type StyleMap = StateSpec['styles'];
 export interface CellStyle {
   fill?: Colour | undefined;
   stroke?: Colour | undefined;
   mark?: Colour | undefined;
+}
+
+/**
+ * The slot's own `label` copy (the "at print" beside a snapshot count) above its body: the label's
+ * items and the box left under it. A refused label blanks the slot (`blank: true`).
+ */
+export function heading(
+  ctx: FaceCtx,
+  s: { id: string; label?: string | undefined },
+  rect: Rect,
+): { items: SceneItem[]; rect: Rect; blank: boolean } {
+  const label = copyOf(ctx, s.label);
+  const text = guarded(ctx, s.id, label);
+  if (label?.trim() && !text) return { items: [], rect, blank: true };
+  const set = text ? setLabel(ctx, text, rect) : undefined;
+  if (!set) return { items: [], rect, blank: false };
+  const used = set.h + LABEL_GAP[ctx.stock];
+  return {
+    items: set.items,
+    rect: { ...rect, y: rect.y + used, h: rect.h - used },
+    blank: false,
+  };
 }
 
 const isState = (t: string): t is CellState => (CELL_STATES as readonly string[]).includes(t);
@@ -49,7 +73,10 @@ export function cellStates(ctx: FaceCtx, spec: StateSpec | undefined, n: number)
     return Array.from({ length: n }, (_, i) =>
       isState(tokens[i] ?? '') ? (tokens[i] as CellState) : 'off',
     );
-  const count = Object.hasOwn(c.roles, spec.from) ? firstNumber(c.roles[spec.from]) : undefined;
+  const kind = roleKind(spec.from);
+  const counted = kind === 'count' || kind === 'snapshot';
+  const count =
+    counted && Object.hasOwn(c.roles, spec.from) ? firstNumber(c.roles[spec.from]) : undefined;
   const used: CellState = spec.styles.filled ? 'filled' : 'slashed';
   return Array.from({ length: n }, (_, i) => (count !== undefined && i < count ? used : 'off'));
 }

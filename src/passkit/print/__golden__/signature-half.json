@@ -21,11 +21,26 @@
           ]
         },
         {
+          "type": "text",
+          "x": 10,
+          "baseline": 41.976,
+          "width": 12.937,
+          "size": 2.469,
+          "color": "#db3643",
+          "letterSpacing": 0.198,
+          "runs": [
+            {
+              "text": "AT PRINT",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
           "type": "rect",
           "x": 10,
-          "y": 40,
+          "y": 43.269,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -35,9 +50,9 @@
         {
           "type": "rect",
           "x": 22,
-          "y": 40,
+          "y": 43.269,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -47,9 +62,9 @@
         {
           "type": "rect",
           "x": 34,
-          "y": 40,
+          "y": 43.269,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -59,9 +74,9 @@
         {
           "type": "rect",
           "x": 46,
-          "y": 40,
+          "y": 43.269,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -71,9 +86,9 @@
         {
           "type": "rect",
           "x": 58,
-          "y": 40,
+          "y": 43.269,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -83,9 +98,9 @@
         {
           "type": "rect",
           "x": 10,
-          "y": 52,
+          "y": 53.635,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -95,9 +110,9 @@
         {
           "type": "rect",
           "x": 22,
-          "y": 52,
+          "y": 53.635,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -107,9 +122,9 @@
         {
           "type": "rect",
           "x": 34,
-          "y": 52,
+          "y": 53.635,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -119,9 +134,9 @@
         {
           "type": "rect",
           "x": 46,
-          "y": 52,
+          "y": 53.635,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,
@@ -131,9 +146,9 @@
         {
           "type": "rect",
           "x": 58,
-          "y": 52,
+          "y": 53.635,
           "w": 12,
-          "h": 12,
+          "h": 10.365,
           "fill": "#ffffff",
           "stroke": {
             "width": 0.3,

@@ -4,7 +4,7 @@ import type { ToSvg } from '../pass-card/barcode-engine.ts';
 
 /** A code ready to draw: its viewBox already holds the quiet zone (4 modules; 10 for Code 128). */
 export interface PaperDrawing extends BarcodeDrawing {
-  kind: PaperBarcode;
+  kind: PaperBarcode | 'code39';
   /** The viewBox width of the symbol alone and of the whole drawing, so a size in mm can be set. */
   symbol: number;
   whole: number;
@@ -15,7 +15,7 @@ export interface PaperDrawing extends BarcodeDrawing {
 
 const QR_QUIET = 4;
 const CODE128_QUIET = 10;
-/** bwip-js draws a Code 128 module as 2 units at its default scale. */
+/** bwip-js draws a Code 128 or Code 39 module (the narrow bar) as 2 units at its default scale. */
 const CODE128_MODULE = 2;
 
 /** A QR module in drawing units: the first path is the 7-module finder pattern's outline. */
@@ -25,17 +25,17 @@ function qrModule(drawing: BarcodeDrawing, size: number): number {
   return edge ? Number(edge) / 7 : size / 25;
 }
 
-/** Draws a print code as QR or Code 128, black on white, with its quiet zone. Undefined when it cannot. */
+/** Draws a print code as QR, Code 128 or Code 39 (digits, capitals and -. $/+%), black on white, with its quiet zone. Undefined when it cannot. */
 export function drawPaperCode(
   toSvg: ToSvg,
-  kind: PaperBarcode,
+  kind: PaperBarcode | 'code39',
   text: string,
 ): PaperDrawing | undefined {
   try {
     const svg = toSvg(
       kind === 'qr'
         ? { bcid: 'qrcode', text, eclevel: 'M', paddingwidth: 0, paddingheight: 0 }
-        : { bcid: 'code128', text, height: 12, paddingwidth: 0, paddingheight: 0 },
+        : { bcid: kind, text, height: 12, paddingwidth: 0, paddingheight: 0 },
     );
     const base = parseBarcodeSvg(svg);
     if (!base) return undefined;
