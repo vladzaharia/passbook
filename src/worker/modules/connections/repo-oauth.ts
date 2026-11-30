@@ -132,7 +132,18 @@ export async function storeConnectedTokens(
        SELECT ?, ?, 'connector', ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM connections WHERE id = ? AND org_id = ?)
        ON CONFLICT (id) DO UPDATE SET kek_version = excluded.kek_version, iv = excluded.iv,
          wrapped_dek = excluded.wrapped_dek, ciphertext = excluded.ciphertext, rotated_at = excluded.created_at`,
-      [c.connectionId, c.orgId, e.kekVersion, e.iv, e.wrappedDek, e.ciphertext, c.userId, c.now, c.connectionId, c.orgId],
+      [
+        c.connectionId,
+        c.orgId,
+        e.kekVersion,
+        e.iv,
+        e.wrappedDek,
+        e.ciphertext,
+        c.userId,
+        c.now,
+        c.connectionId,
+        c.orgId,
+      ],
     ),
     stmt(
       db,
@@ -141,12 +152,11 @@ export async function storeConnectedTokens(
        ON CONFLICT (connection_id) DO UPDATE SET version = version + 1, lease_owner = NULL, lease_until = 0, connected_at = excluded.connected_at`,
       [c.connectionId, c.orgId, c.now, c.connectionId, c.orgId],
     ),
-    stmt(db, 'UPDATE connections SET credential_id = ? WHERE id = ? AND org_id = ? AND credential_id IS NOT ?', [
-      c.connectionId,
-      c.connectionId,
-      c.orgId,
-      c.connectionId,
-    ]),
+    stmt(
+      db,
+      'UPDATE connections SET credential_id = ? WHERE id = ? AND org_id = ? AND credential_id IS NOT ?',
+      [c.connectionId, c.connectionId, c.orgId, c.connectionId],
+    ),
   ]);
   if ((results[1]?.meta.changes ?? 0) !== 1) throw new Error('oauth connect lost its connection');
 }
@@ -206,7 +216,16 @@ export async function rotateTokens(
       db,
       `UPDATE credentials SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?, rotated_at = ?
        WHERE id = ? AND org_id = ? AND ${held}`,
-      [e.kekVersion, e.iv, e.wrappedDek, e.ciphertext, c.now, c.connectionId, c.orgId, ...heldParams],
+      [
+        e.kekVersion,
+        e.iv,
+        e.wrappedDek,
+        e.ciphertext,
+        c.now,
+        c.connectionId,
+        c.orgId,
+        ...heldParams,
+      ],
     ),
     stmt(
       db,
@@ -224,14 +243,23 @@ export async function deleteTokens(
   c: { connectionId: string; orgId: string },
 ): Promise<void> {
   await batch(db, [
-    stmt(db, 'UPDATE connections SET credential_id = NULL WHERE id = ? AND org_id = ? AND credential_id = ?', [
+    stmt(
+      db,
+      'UPDATE connections SET credential_id = NULL WHERE id = ? AND org_id = ? AND credential_id = ?',
+      [c.connectionId, c.orgId, c.connectionId],
+    ),
+    stmt(db, 'DELETE FROM connection_oauth_history WHERE connection_id = ? AND org_id = ?', [
       c.connectionId,
       c.orgId,
-      c.connectionId,
     ]),
-    stmt(db, 'DELETE FROM connection_oauth_history WHERE connection_id = ? AND org_id = ?', [c.connectionId, c.orgId]),
-    stmt(db, 'DELETE FROM connection_oauth WHERE connection_id = ? AND org_id = ?', [c.connectionId, c.orgId]),
-    stmt(db, "DELETE FROM credentials WHERE id = ? AND org_id = ? AND kind = 'connector'", [c.connectionId, c.orgId]),
+    stmt(db, 'DELETE FROM connection_oauth WHERE connection_id = ? AND org_id = ?', [
+      c.connectionId,
+      c.orgId,
+    ]),
+    stmt(db, "DELETE FROM credentials WHERE id = ? AND org_id = ? AND kind = 'connector'", [
+      c.connectionId,
+      c.orgId,
+    ]),
   ]);
 }
 

@@ -32,6 +32,7 @@ import * as actions from './actions.ts';
 import { registerConnectorCatalogRoutes } from './catalog-routes.ts';
 import { registerConnectionFileRoutes } from './files-routes.ts';
 import { registerConnectionListRoutes } from './list-routes.ts';
+import { registerConnectionOAuthRoutes, registerOAuthCallbackRoute } from './oauth-routes.ts';
 import { previewUnsaved } from './preview.ts';
 import { registerConnectionPreviewRoute } from './preview-routes.ts';
 import { registerConnectionProbeRoutes } from './probe-routes.ts';
@@ -97,6 +98,10 @@ registerWebhookRetentionRoutes(connectionsRoutes);
 registerWebhookArrivalRoutes(connectionsRoutes);
 registerConnectionListRoutes(connectionsRoutes);
 registerConnectionSetupRoute(connectionsRoutes);
+// A new sign-in to a vendor changes what the connection trusts: a recent sign-in, for a person.
+connectionsRoutes.post('/:id/oauth/start', requireStepUp(STEP_UP_SECONDS));
+connectionsRoutes.post('/:id/oauth/revoke', requireStepUp(STEP_UP_SECONDS));
+registerConnectionOAuthRoutes(connectionsRoutes);
 registerConnectionFileRoutes(connectionsRoutes);
 registerConnectionLinkRoutes(connectionsRoutes);
 // A probe that brings its own config or secrets reads through the stored credential: it asks what PATCH asks.
@@ -325,3 +330,4 @@ registerConnectorCatalogRoutes(connectorsRoutes);
 /** /hooks/connections: signed inbound webhooks, no session. */
 export const hooksRoutes = createRouter();
 registerConnectionWebhookRoutes(hooksRoutes);
+registerOAuthCallbackRoute(hooksRoutes);
