@@ -105,6 +105,7 @@ export async function planSession(
     org_name: '',
     mode,
     hold: null,
+    remote_approvals: 0,
     config_epoch: 0,
   });
   return {

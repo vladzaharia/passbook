@@ -6,7 +6,6 @@ import {
 } from '../../../shared/contracts/scan-device.ts';
 import { roleOfStoredSurface } from '../../../shared/scan-surfaces.ts';
 import type { Check } from '../../platform/authority-checks.ts';
-import type { Db } from '../../platform/db.ts';
 import { entitled } from '../../platform/entitlements.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ScannerPatch } from './repo-scanners.ts';
@@ -36,7 +35,7 @@ export const hasStaffFields = (input: StaffDeviceFields) =>
 
 /** What the edit writes, and the plan checks for what it newly uses (Personal, Ring, a coverage). */
 export async function staffFieldPatch(
-  db: Db,
+  db: D1Database,
   row: ScanningDeviceRow,
   input: StaffDeviceFields,
 ): Promise<{ patch: ScannerPatch; checks: Check[] }> {
