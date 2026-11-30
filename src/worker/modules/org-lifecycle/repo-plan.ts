@@ -120,6 +120,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('request_log_budget'),
   inOrg('dlq_outcomes'),
   inOrg('org_entitlement_overrides'),
+  // Its delete trigger writes scan epochs, which the retention_epochs step below removes.
+  inOrg('org_entitlement_grants'),
   inOrg('branding_gc_queue'),
   inOrg('org_reply_to'),
   inOrg('billing_purchases'),
@@ -198,6 +200,7 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   apns_keys: 'platform push key',
   catalog_versions: 'platform billing catalog, no org',
+  entitlement_value_ranks: 'platform rank table, no org_id',
   catalog_plans: 'platform billing catalog, no org',
   catalog_plan_values: 'platform billing catalog, no org',
   catalog_meters: 'platform billing catalog, no org',

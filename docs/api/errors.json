@@ -1893,6 +1893,7 @@
         409
       ],
       "modules": [
+        "billing",
         "orgs"
       ]
     },
@@ -4987,6 +4988,15 @@
     },
     {
       "code": "PLAN_NOT_FOUND",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_ORG_KIND_MISMATCH",
       "statuses": [
         422
       ],

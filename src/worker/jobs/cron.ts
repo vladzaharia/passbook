@@ -4,6 +4,7 @@ import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
+import { projectDueOrgs } from '../modules/billing/projection.ts';
 import { failStuckBroadcasts, startDueBroadcasts } from '../modules/broadcasts/start.ts';
 import { dailyChannels, sweepChannelApply } from '../modules/channels/apply-start.ts';
 import { sweepEntitlementJournal } from '../modules/channels/entitlement-sweep.ts';
@@ -98,6 +99,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'channels.apply_sweep', run: sweepChannelApply },
     { name: 'entitlements.override_expiry', run: expireEntitlementOverrides },
     { name: 'entitlements.journal_sweep', run: sweepEntitlementJournal },
+    { name: 'billing.project_due', run: projectDueOrgs },
     { name: 'message_rules.tick', run: tickMessageRules },
     { name: 'scan.reconcile', run: reconcileScans },
     { name: 'scan.backfill', run: backfillScanLookups },

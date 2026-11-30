@@ -8,6 +8,8 @@ import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
+import { writePackGrants } from '../billing/repo-grant-write.ts';
+import type { GrantRow } from '../billing/repo-projection.ts';
 
 export interface OrgEntitlementsRow {
   preset: string;
@@ -15,6 +17,8 @@ export interface OrgEntitlementsRow {
   /** The preset revision the org was last aligned to; below the preset's, an edit is still moving it. */
   preset_revision: number;
   updated_at: number;
+  /** When an admin last changed the preset by hand (0 never). */
+  preset_set_at: number;
 }
 
 export interface OverrideRow {
@@ -47,7 +51,7 @@ export const orgIsDeveloper = async (db: D1Database, orgId: string): Promise<boo
 export const orgEntitlementsRow = (db: D1Database, orgId: string) =>
   first<OrgEntitlementsRow>(
     db,
-    'SELECT preset, revision, preset_revision, updated_at FROM org_entitlements WHERE org_id = ?',
+    'SELECT preset, revision, preset_revision, updated_at, preset_set_at FROM org_entitlements WHERE org_id = ?',
     [orgId],
   );
 
@@ -93,11 +97,17 @@ export interface EntitlementsWrite {
   preset: string;
   /** The preset's revision, which the org is now aligned to. */
   presetRevision: number;
+  /** An admin changed the preset by hand: stamps `preset_set_at`, which a newer plan has to beat. */
+  presetChanged?: boolean;
   now: number;
   /** Keys whose override is removed (including an expired one still stored). */
   remove: string[];
   /** Overrides to insert or change, values as stored JSON. */
   put: { key: string; value: string; note: string | null; expiresAt: number | null }[];
+  /** The pack grants re-evaluated against the new values (`held`), written first; null when they stand. */
+  grants?: readonly GrantRow[] | null;
+  /** The pack rows now stored, so only the difference is written. */
+  storedGrants?: readonly GrantRow[];
   audit: AuditEntry;
 }
 
@@ -114,6 +124,13 @@ export async function writeEntitlements(ctx: ServiceContext, w: EntitlementsWrit
     target: w.orgId,
     codes: { lineage: 'ENTITLEMENTS_CHANGED' },
   });
+  if (w.grants)
+    writePackGrants(g, {
+      stored: w.storedGrants ?? [],
+      desired: w.grants,
+      now: w.now,
+      orgId: w.orgId,
+    });
   if (w.expectedRevision === 0)
     // An org that lost its row (an old build inserted it after 0134): the first save makes it.
     g.insertSelect(
@@ -126,6 +143,7 @@ export async function writeEntitlements(ctx: ServiceContext, w: EntitlementsWrit
       set: {
         preset: w.preset,
         preset_revision: w.presetRevision,
+        ...(w.presetChanged ? { preset_set_at: w.now } : {}),
         updated_at: w.now,
         updated_by: who,
       },
