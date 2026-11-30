@@ -1,4 +1,4 @@
-import { UpstreamError, ValidationError } from './errors.ts';
+import { UnavailableError, UpstreamError, ValidationError } from './errors.ts';
 import { readCapped } from './read-capped.ts';
 
 export interface DnsResolver {
@@ -199,12 +199,17 @@ export function dohResolver(fetchImpl: typeof fetch = fetch): DnsResolver {
     type: 'A' | 'AAAA',
     signal?: AbortSignal,
   ): Promise<string[]> => {
-    const res = await fetchImpl(
-      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`,
-      { headers: { accept: 'application/dns-json' }, signal },
-    );
-    if (!res.ok) throw new UpstreamError('DNS lookup failed.', 'DNS_FAILED');
-    const body = (await res.json()) as { Answer?: { type: number; data: string }[] };
+    // A dropped or failing resolver says nothing about the host: retryable 503, not an INTERNAL 500.
+    let body: { Answer?: { type: number; data: string }[] };
+    try {
+      const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`;
+      const res = await fetchImpl(url, { headers: { accept: 'application/dns-json' }, signal });
+      if (!res.ok) throw new Error(`DoH ${res.status}`);
+      body = (await res.json()) as typeof body;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new UnavailableError('Could not look up the host. Try again.', 'DNS_UNAVAILABLE');
+    }
     const wanted = type === 'A' ? 1 : 28;
     return (body.Answer ?? []).filter((a) => a.type === wanted).map((a) => a.data);
   };

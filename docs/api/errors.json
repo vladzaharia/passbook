@@ -1685,9 +1685,9 @@
       ]
     },
     {
-      "code": "DNS_FAILED",
+      "code": "DNS_UNAVAILABLE",
       "statuses": [
-        502
+        503
       ],
       "modules": [
         "platform"
