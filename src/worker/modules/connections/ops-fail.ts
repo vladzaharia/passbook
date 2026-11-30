@@ -57,7 +57,9 @@ export async function failOp(
   const failure = classify(error);
   const permanent = failure.permanent === true || PERMANENT.has(failure.code);
   // A setup failure stops the connection: its op stays pending, no attempt spent, for the turn-on.
-  const stops = permanent && failure.code !== 'INVALID_PAYLOAD';
+  // The same failure on the op that stopped it is the op's own: it dies instead of stopping again.
+  const repeat = permanent && op.last_error_code === failure.code;
+  const stops = permanent && failure.code !== 'INVALID_PAYLOAD' && !repeat;
   const delay = permanent ? null : retryDelay(attempt, randomUnit(), failure.retryAfterMs);
   const dead = !stops && (delay === null || attempt >= MAX_ATTEMPTS);
   if (stops) {
@@ -85,6 +87,14 @@ export async function failOp(
     attempt,
     dead,
   });
+  if (repeat && dead) {
+    ctx.log.error('connection.op_dead_repeat', {
+      code: 'CONNECTION_OP_PERMANENT_REPEAT',
+      connectionId: op.connection_id,
+      object: op.object,
+      upstream: failure.code,
+    });
+  }
   if (stops) {
     await stopConnection(ctx, conn, failure.code);
     return 'stuck';
@@ -95,7 +105,7 @@ export async function failOp(
     await deferConnection(db, conn.orgId, conn.id, until, now);
     return 'stuck';
   }
-  if (CONNECTION_WIDE.has(failure.code)) {
+  if (CONNECTION_WIDE.has(failure.code) && !repeat) {
     await deferConnection(db, conn.orgId, conn.id, now + (delay ?? CONNECTION_HOLD_MS), now);
     return 'stuck';
   }

@@ -37,6 +37,8 @@ export const laneNext = (db: D1Database, op: OpRow, now: number) =>
        o.external_id, o.fields, o.state, o.attempts, o.next_at, o.last_error_code
      FROM connection_ops o
      JOIN connection_outbound b ON b.connection_id = o.connection_id AND b.enabled = 1
+     JOIN connections c ON c.id = o.connection_id AND c.enabled = 1
+       AND (c.breaker_open_until IS NULL OR c.breaker_open_until <= ?5)
      WHERE o.connection_id = ?1 AND o.object = ?2 AND o.pass_id IS ?3 AND o.event_seq > ?4
        AND o.state = 'pending' AND o.next_at <= ?5
        AND NOT EXISTS (SELECT 1 FROM connection_ops p

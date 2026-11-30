@@ -1,7 +1,8 @@
 import { connectors } from '../../connectors/registry.ts';
-import type { WriteResult } from '../../connectors/types.ts';
+import { ConnectorError, type WriteResult } from '../../connectors/types.ts';
 import { countQueries } from '../../jobs/query-counter.ts';
 import { classifyD1Error } from '../../platform/db.ts';
+import type { SafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type Budget, MINUTE_MS, takeBudget, windowOf } from './ops-budget.ts';
 import { CONNECTION_HOLD_MS, failOp, logLost, type Outcome, settleLogged } from './ops-fail.ts';
@@ -104,7 +105,21 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   const attempt = op.attempts + 1;
   if (op.last_error_code === SETTLE_FAILED) return confirmSent(ctx, op, attempt, now);
   // Only a claimed op takes budget; one over budget gives its claim back, unsent and unspent.
-  if (await takeBudget(db, budget, conn, def, now)) {
+  let over: boolean;
+  try {
+    over = await takeBudget(db, budget, conn, def, now);
+  } catch {
+    // The budget could not be read: nothing was sent, so the claim goes back without an attempt spent.
+    ctx.log.error('connection.op_budget_failed', {
+      code: 'CONNECTION_OP_BUDGET_FAILED',
+      connectionId: op.connection_id,
+      object: op.object,
+    });
+    if (!(await releaseOp(db, op, attempt, { nextAt: now, errorCode: op.last_error_code }, now)))
+      logLost(ctx, op);
+    return 'stuck';
+  }
+  if (over) {
     const nextAt = windowOf(now) + MINUTE_MS;
     if (!(await releaseOp(db, op, attempt, { nextAt, errorCode: op.last_error_code }, now)))
       logLost(ctx, op);
@@ -125,21 +140,33 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
       tick.prepared.set(conn.id, prepared);
     }
     const { cc } = prepared;
-    result = await def.write(
-      { ...cc, signal },
-      {
-        object: op.object,
-        kind: op.kind,
-        ...(link?.external_id || op.external_id
-          ? { externalId: link?.external_id ?? (op.external_id as string) }
-          : {}),
-        fields: JSON.parse(op.fields),
-        opId: op.op_key,
-        attempt,
-      },
+    // The deadline reaches the connector's own fetch too, and a write that ignores it is still cut off.
+    const bound = AbortSignal.any([cc.signal, signal]);
+    const fetch: SafeFetch = (url, init = {}) =>
+      cc.fetch(url, {
+        ...init,
+        signal: init.signal ? AbortSignal.any([init.signal, bound]) : bound,
+      });
+    result = await untilAborted(
+      def.write(
+        { ...cc, fetch, signal: bound },
+        {
+          object: op.object,
+          kind: op.kind,
+          ...(link?.external_id || op.external_id
+            ? { externalId: link?.external_id ?? (op.external_id as string) }
+            : {}),
+          fields: JSON.parse(op.fields),
+          opId: op.op_key,
+          attempt,
+        },
+      ),
+      signal,
     );
   } catch (error) {
-    return failOp(ctx, op, conn, def, budget, attempt, error, now);
+    // Cut off at the claim deadline: a timeout whatever the connector or safe-fetch made of it.
+    const cause = signal.aborted ? new ConnectorError('TIMEOUT') : error;
+    return failOp(ctx, op, conn, def, budget, attempt, cause, now);
   }
   // Past this point the vendor has the write: nothing below may send it again.
   const linked = await recordLink(ctx, op, result, own, now);
@@ -161,10 +188,28 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   return 'done';
 }
 
+/** Rejects as soon as `signal` aborts, even when the write ignores it; the late answer is dropped. */
+function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  work.catch(() => undefined);
+  if (signal.aborted) return Promise.reject(new ConnectorError('TIMEOUT'));
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(new ConnectorError('TIMEOUT'));
+    signal.addEventListener('abort', abort, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
+}
+
 /** The settle failed twice: the next claim sees the mark instead of sending the write again. */
 async function markUnsettled(ctx: ServiceContext, op: OpRow, attempt: number, now: number) {
   try {
-    await markSettleFailed(ctx.env.DB, op, attempt, now);
+    const { changes } = await markSettleFailed(ctx.env.DB, op, attempt, now);
+    if (changes !== 1) {
+      ctx.log.warn('connection.op_settle_mark_lost', {
+        code: 'CONNECTION_OP_SETTLE_MARK_LOST',
+        connectionId: op.connection_id,
+        object: op.object,
+      });
+    }
   } catch {
     ctx.log.error('connection.op_settle_mark_failed', {
       code: 'CONNECTION_OP_SETTLE_MARK_FAILED',
@@ -203,8 +248,8 @@ const LANES_PER_CONNECTION = 20;
  * invocation, so ops get 250 and the feed step 100; the rest is left to the other hooks.
  */
 export const OPS_QUERY_SHARE = 250;
-/** One dispatch and its lane follow-up, measured worst case 10 (a settle that fails twice, with the mark); the tests hold it. */
-export const OP_QUERY_RESERVE = 12;
+/** One dispatch, measured worst case 13: a first dispatch that reads three credentials, then a settle that fails twice, with the mark. The tests hold it. */
+export const OP_QUERY_RESERVE = 13;
 
 /**
  * Minute step: sends due ops, lowest event first within each lane. A lane waits behind its own
