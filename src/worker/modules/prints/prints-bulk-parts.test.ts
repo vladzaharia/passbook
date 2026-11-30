@@ -32,12 +32,12 @@ async function runJob(k: Kit, ids: string[], face?: string) {
   const status = (await (
     await k.api('GET', `/passes/bulk-print/${started.jobId}?orgId=${k.kit.org.id}`)
   ).json()) as { state: string; parts: Part[] };
-  const pdf = async (part: number, order = 'same') =>
+  const pdf = async (part: number | null, order = 'same') =>
     new Uint8Array(
       await (
         await k.api(
           'GET',
-          `/passes/bulk-print/${started.jobId}/pdf?orgId=${k.kit.org.id}&part=${part}&order=${order}`,
+          `/passes/bulk-print/${started.jobId}/pdf?orgId=${k.kit.org.id}${part === null ? '' : `&part=${part}`}&order=${order}`,
         )
       ).arrayBuffer(),
     );
@@ -113,6 +113,31 @@ describe('bulk parts', () => {
     expect(job.status.state).toBe('ready');
     expect(job.status.parts.map((p) => p.face)).toEqual(['front', 'back']);
     expect(await readPdf(await job.pdf(1))).toHaveLength(1);
+  });
+
+  it('draws through the engine, and logs a fallback when the design refuses a setting', async () => {
+    const k = await pdfKit();
+    const warn = vi.spyOn(k.kit.ctx.log, 'warn');
+    const a = await k.printPass(card);
+    const spec = await runJob(k, [a.id], 'front');
+    const codes = () => warn.mock.calls.map((c) => (c[1] as { code?: string } | undefined)?.code);
+    expect(codes()).not.toContain('PRINT_SPEC_FALLBACK');
+    const engine = await readTextPositions(await spec.pdf(1));
+    warn.mockClear();
+    const b = await k.printPass({ ...card, punch: true }, 'b@example.com');
+    const legacy = await runJob(k, [b.id], 'front');
+    expect(codes()).toContain('PRINT_SPEC_FALLBACK');
+    expect(legacy.status.state).toBe('ready');
+    expect(await readTextPositions(await legacy.pdf(1))).not.toEqual(engine);
+  });
+
+  it('returns every part in one PDF when no part is asked for', async () => {
+    const k = await pdfKit();
+    const a = await k.printPass(card);
+    const b = await k.printPass(card, 'b@example.com');
+    const job = await runJob(k, [a.id, b.id], 'all');
+    expect(await readPdf(await job.pdf(null))).toHaveLength(4);
+    expect(await readPdf(await job.pdf(null, 'reverse'))).toHaveLength(4);
   });
 
   it('keeps every part under the job prefix and clears them on delete', async () => {

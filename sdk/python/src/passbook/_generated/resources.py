@@ -3153,7 +3153,7 @@ class PrintJobsResource:
         order: _Literal["same", "reverse"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> httpx.Response:
-        """One part of a finished bulk Print job, as a PDF `GET /api/v1/passes/bulk-print/{jobId}/pdf`"""
+        """A finished bulk Print job as a PDF: one part, or every part when `part` is left out `GET /api/v1/passes/bulk-print/{jobId}/pdf`"""
         return self._core.request("GET", f"/api/v1/passes/bulk-print/{_p(job_id)}/pdf", query={"part": part, "order": order}, raw=True, **opts)
 
     def retrieve(

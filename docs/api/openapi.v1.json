@@ -47260,6 +47260,13 @@
           "size": {
             "type": "string"
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "code": {
             "type": "string"
           }
@@ -47336,6 +47343,13 @@
                 },
                 "size": {
                   "type": "string"
+                },
+                "claimedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
                 }
               },
               "required": [
@@ -47413,6 +47427,13 @@
           },
           "size": {
             "type": "string"
+          },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -47481,6 +47502,13 @@
           },
           "size": {
             "type": "string"
+          },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -134968,7 +134996,7 @@
             "session": []
           }
         ],
-        "summary": "One part of a finished bulk Print job, as a PDF",
+        "summary": "A finished bulk Print job as a PDF: one part, or every part when `part` is left out",
         "tags": [
           "passes"
         ],
@@ -134996,8 +135024,7 @@
           {
             "schema": {
               "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "minimum": 1
             },
             "required": false,
             "name": "part",

@@ -15,6 +15,9 @@ import { specDesignOf } from './pdf-spec.ts';
 import { bulkPartKey, putPdf } from './pdf-store.ts';
 import { activePrintIds } from './repo.ts';
 
+/** Raw image bytes one job keeps in memory at once, well under the isolate's 128 MB. */
+const BULK_IMAGE_BYTES = 40_000_000;
+
 /**
  * Renders the PDFs of a bulk Print: a part for each size (a card's fronts and backs apart), cut
  * where one PDF would pass the image budget. A pass whose print ended meanwhile is left out and
@@ -30,6 +33,8 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
   const tickets: Ticket[] = [];
   // The budget cuts the parts, so loading takes every distinct image instead of stopping at the cap.
   const imageCache: ImageCache = new Map();
+  // Raw bytes of the distinct images the tickets hold; past the budget a pass is skipped, not the isolate lost.
+  const held = new Map<string, number>();
   let skipped = 0;
   const skip = (passId: string, code: string) => {
     skipped++;
@@ -60,6 +65,15 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
           Boolean(specDesignOf(model.design)),
           Number.POSITIVE_INFINITY,
         );
+        const own = [images.logo, images.art, images.photo, ...Object.values(images.print ?? {})];
+        const fresh = new Map<string, number>();
+        for (const i of own) if (i && !held.has(i.id)) fresh.set(i.id, i.bytes.length);
+        const total = [...held.values(), ...fresh.values()].reduce((n, b) => n + b, 0);
+        if (total > BULK_IMAGE_BYTES) {
+          skip(passId, 'PRINT_BULK_IMAGES_LIMIT');
+          continue;
+        }
+        for (const [id, n] of fresh) held.set(id, n);
         tickets.push({ pass, model, images });
       } else skip(passId, `PRINT_${model.state.toUpperCase()}`);
     } catch (error) {

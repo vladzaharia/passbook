@@ -108,7 +108,8 @@ export const BulkPrintParamSchema = z.object({ jobId: z.string().regex(/^[A-Za-z
 export const BulkPrintQuerySchema = z.object({ orgId: IdSchema.optional() });
 /** `order=reverse` puts the tickets of a part last to first, for a printer that stacks its output face up. */
 export const BulkPrintPdfQuerySchema = BulkPrintQuerySchema.extend({
-  part: z.coerce.number().int().min(1).default(1),
+  /** Left out, every part in one PDF, as before parts existed. */
+  part: z.coerce.number().int().min(1).optional(),
   order: z.enum(['same', 'reverse']).default('same'),
 });
 

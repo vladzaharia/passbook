@@ -7729,6 +7729,7 @@ export type PassesPrintsCreateResponse = {
   voidedAt: number | null;
   voidCause: string | null;
   size?: string;
+  claimedAt?: number | null;
   code: string;
 };
 
@@ -7744,6 +7745,7 @@ export type PassesPrintsListResponse = {
     voidedAt: number | null;
     voidCause: string | null;
     size?: string;
+    claimedAt?: number | null;
   }>;
   size?: string;
 };
@@ -7759,6 +7761,7 @@ export type PassesPrintsMarkDrawnResponse = {
   voidedAt: number | null;
   voidCause: string | null;
   size?: string;
+  claimedAt?: number | null;
 };
 
 export type PassesPrintsVoidResponse = {
@@ -7772,6 +7775,7 @@ export type PassesPrintsVoidResponse = {
   voidedAt: number | null;
   voidCause: string | null;
   size?: string;
+  claimedAt?: number | null;
 };
 
 export type PassesRefreshResponse = {

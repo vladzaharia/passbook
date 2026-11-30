@@ -88,7 +88,8 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
     {
       method: 'get',
       path: '/bulk-print/{jobId}/pdf',
-      summary: 'One part of a finished bulk Print job, as a PDF',
+      summary:
+        'A finished bulk Print job as a PDF: one part, or every part when `part` is left out',
       auth: { scope: 'passes:write', capability: 'passes:operate' },
       params: BulkPrintParamSchema,
       query: BulkPrintPdfQuerySchema,
@@ -101,7 +102,7 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
       return new Response(body, {
         headers: {
           ...PDF_HEADERS,
-          'content-disposition': `attachment; filename="tickets-${part}.pdf"`,
+          'content-disposition': `attachment; filename="tickets${part ? `-${part}` : ''}.pdf"`,
         },
       });
     },

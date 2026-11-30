@@ -9903,6 +9903,7 @@ class PassesPrintsCreateResponse(_Model):
     voidedAt: int | None
     voidCause: str | None
     size: str | None = None
+    claimedAt: int | None = None
     code: str
 
 class PassesPrintsListResponse(_Model):
@@ -9920,6 +9921,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     voidedAt: int | None
     voidCause: str | None
     size: str | None = None
+    claimedAt: int | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
     id: str
@@ -9932,6 +9934,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     voidedAt: int | None
     voidCause: str | None
     size: str | None = None
+    claimedAt: int | None = None
 
 class PassesPrintsVoidResponse(_Model):
     id: str
@@ -9944,6 +9947,7 @@ class PassesPrintsVoidResponse(_Model):
     voidedAt: int | None
     voidCause: str | None
     size: str | None = None
+    claimedAt: int | None = None
 
 class PassesRefreshResponse(_Model):
     accepted: _Literal[True]

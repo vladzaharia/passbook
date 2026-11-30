@@ -13,7 +13,7 @@ export class PrintJobsResource {
     return this.core.request({ method: 'POST', path: '/api/v1/passes/bulk-print', body }, options);
   }
 
-  /** One part of a finished bulk Print job, as a PDF `GET /api/v1/passes/bulk-print/{jobId}/pdf` */
+  /** A finished bulk Print job as a PDF: one part, or every part when `part` is left out `GET /api/v1/passes/bulk-print/{jobId}/pdf` */
   downloadPdf(jobId: string, query?: PrintJobsDownloadPdfQuery, options?: RequestOptions): Promise<Response> {
     return this.core.request({ method: 'GET', path: `/api/v1/passes/bulk-print/${encodeURIComponent(jobId)}/pdf`, query, raw: true }, options);
   }

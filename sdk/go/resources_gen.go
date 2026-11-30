@@ -3416,7 +3416,7 @@ func (r *PrintJobsResource) Create(ctx context.Context, body *PrintJobsCreateBod
 	return &out, nil
 }
 
-// DownloadPDF One part of a finished bulk Print job, as a PDF `GET /api/v1/passes/bulk-print/{jobId}/pdf`
+// DownloadPDF A finished bulk Print job as a PDF: one part, or every part when `part` is left out `GET /api/v1/passes/bulk-print/{jobId}/pdf`
 func (r *PrintJobsResource) DownloadPDF(ctx context.Context, jobId string, query *PrintJobsDownloadPdfQuery, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/bulk-print/" + pathEscape(jobId) + "/pdf", query: queryValues(query)}, opts)
 }

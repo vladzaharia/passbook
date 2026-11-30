@@ -1,3 +1,4 @@
+import { PDFDocument } from 'pdf-lib';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type {
@@ -141,19 +142,40 @@ export async function bulkPrintStatus(
   return status;
 }
 
-/** One part of the finished job, under the same rule as the status; `reverse` turns the tickets last to first. */
+/**
+ * The finished job as a PDF, under the same rule as the status: one part, or every part in order when
+ * none is asked for. `reverse` turns the tickets of each part last to first.
+ */
 export async function bulkPrintPdf(
   ctx: ServiceContext,
   who: Who,
   jobId: string,
-  pick: { part: number; order: 'same' | 'reverse' },
+  pick: { part?: number | undefined; order: 'same' | 'reverse' },
 ): Promise<Uint8Array | ReadableStream> {
   const stored = await readOwnBulk(ctx.env.BUCKET, who, jobId, ctx.clock.now());
-  const part = stored?.state === 'ready' ? stored.parts?.find((p) => p.part === pick.part) : null;
-  const object = part ? await ctx.env.BUCKET.get(bulkPartKey(who.orgId, jobId, pick.part)) : null;
-  if (!part || !object) throw new NotFoundError('Print job not found.', 'PRINT_JOB_NOT_FOUND');
-  if (pick.order === 'same') return object.body;
-  return reverseTickets(new Uint8Array(await object.arrayBuffer()), part.perTicket);
+  const all = stored?.state === 'ready' ? (stored.parts ?? []) : [];
+  const wanted = pick.part === undefined ? all : all.filter((p) => p.part === pick.part);
+  const objects = await Promise.all(
+    wanted.map((p) => ctx.env.BUCKET.get(bulkPartKey(who.orgId, jobId, p.part))),
+  );
+  const [first] = wanted;
+  const [object] = objects;
+  if (!first || objects.some((o) => !o)) {
+    throw new NotFoundError('Print job not found.', 'PRINT_JOB_NOT_FOUND');
+  }
+  if (wanted.length === 1 && object) {
+    if (pick.order === 'same') return object.body;
+    return reverseTickets(new Uint8Array(await object.arrayBuffer()), first.perTicket);
+  }
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  for (const [i, o] of objects.entries()) {
+    let bytes = new Uint8Array(await (o as R2ObjectBody).arrayBuffer());
+    const perTicket = wanted[i]?.perTicket ?? [];
+    if (pick.order === 'reverse') bytes = await reverseTickets(bytes, perTicket);
+    const src = await PDFDocument.load(bytes, { updateMetadata: false });
+    for (const page of await doc.copyPages(src, src.getPageIndices())) doc.addPage(page);
+  }
+  return doc.save();
 }
 
 /** Card or Paper, by the size the pass's template prints at. */

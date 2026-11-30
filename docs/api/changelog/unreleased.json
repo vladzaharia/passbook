@@ -4001,7 +4001,7 @@
     "operationId": "passes.getPassesBulkPrintByJobIdPdf",
     "op": "GET /api/v1/passes/bulk-print/{jobId}/pdf",
     "change": "optional parameter query:part added",
-    "note": "part picks a PDF from the job's parts; the default is 1."
+    "note": "part picks one PDF from the job's parts; left out, the response holds every part in order."
   },
   {
     "key": "GET /api/v1/passes/bulk-runs/{id} new operation",
