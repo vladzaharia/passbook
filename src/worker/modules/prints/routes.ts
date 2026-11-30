@@ -17,7 +17,9 @@ import { actorFor, authOf, passScopeOf, svc } from '../passes/http.ts';
 import { tenantPassForRead, tenantPassForWrite } from '../passes/pass-access.ts';
 import { openPublicAsset } from '../public/service.ts';
 import { printPageModel } from './page.ts';
+import { printPageScene } from './page-scene.ts';
 import { PDF_HEADERS, ticketPdf } from './pdf-service.ts';
+import { openPrintArt, PRINT_ART_HEADERS } from './print-art.ts';
 import { adminWriter } from './repo-write.ts';
 import { registerBulkPrintRoutes } from './routes-bulk.ts';
 import {
@@ -109,12 +111,14 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
         const modeQuery = pass.mode === 'test' ? '?mode=test' : '';
         const html = renderPrintPage({
           model,
+          scene: await printPageScene(ctx, pass, model),
           audience: 'staff',
           nonce: c.var.nonce,
           brand,
           modeQuery,
           pdfHref: `/api/v1/passes/${encodeURIComponent(pass.id)}/print/pdf${modeQuery}`,
           assetBase: `/api/v1/passes/${encodeURIComponent(pass.id)}/print/assets/`,
+          artBase: `/api/v1/passes/${encodeURIComponent(pass.id)}/print/art/`,
           ...(theme ? { theme } : {}),
         });
         return new Response(html, { headers: PRINT_HEADERS });
@@ -197,6 +201,24 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
           'x-content-type-options': 'nosniff',
         },
       });
+    },
+  );
+
+  register(
+    passesRoutes,
+    'passes',
+    {
+      method: 'get',
+      path: '/{id}/print/art/{name}',
+      summary: 'A print-art image of the print page, for staff',
+      params: IdParamSchema.extend({ name: z.string().max(200) }),
+    },
+    async (c) => {
+      const ctx = svc(c);
+      const { id, name } = c.req.valid('param');
+      const { pass } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
+      const asset = await openPrintArt(ctx, pass, name);
+      return new Response(asset.body, { headers: { ...PRINT_ART_HEADERS, etag: asset.etag } });
     },
   );
 }

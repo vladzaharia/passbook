@@ -1,9 +1,18 @@
 import { useId } from 'react';
-import type { Scene, SceneGradient, SceneItem, SceneStroke } from '../../passkit/print/scene.ts';
+import {
+  isBarDrawing,
+  type Scene,
+  type SceneGradient,
+  type SceneItem,
+  type SceneStroke,
+} from '../../passkit/print/scene.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { PRINT_FONT_CSS } from './scene-fonts.ts';
 import { SceneSvgImage } from './scene-svg-image.tsx';
 import { SceneSvgText } from './scene-svg-text.tsx';
+
+/** What the pen draws of a code: the PDF's scene drawing and the page's `PaperDrawing` both fit. */
+type SceneCodeDrawing = Pick<PaperDrawing, 'viewBox' | 'paths'>;
 
 interface Ctx {
   images: Record<string, string>;
@@ -81,7 +90,7 @@ function Item({ item, ctx }: { item: SceneItem; ctx: Ctx }) {
     case 'text':
       return <SceneSvgText item={item} />;
     case 'code': {
-      const d = item.drawing as PaperDrawing;
+      const d = item.drawing as SceneCodeDrawing;
       return (
         <svg
           x={item.x}
@@ -89,7 +98,7 @@ function Item({ item, ctx }: { item: SceneItem; ctx: Ctx }) {
           width={item.w}
           height={item.h}
           viewBox={d.viewBox}
-          preserveAspectRatio={d.kind === 'qr' ? 'xMidYMid meet' : 'none'}
+          preserveAspectRatio={isBarDrawing(d) ? 'none' : 'xMidYMid meet'}
           shapeRendering="crispEdges"
           aria-hidden="true"
           data-code-role={item.role}
@@ -183,7 +192,7 @@ export function SceneSvg({
   embedFonts = false,
   label,
 }: {
-  scene: Scene<PaperDrawing>;
+  scene: Scene<SceneCodeDrawing>;
   page?: number;
   /** Image `ref` to a URL the page may load. */
   images?: Record<string, string>;

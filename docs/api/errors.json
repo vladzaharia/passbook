@@ -679,6 +679,7 @@
       "modules": [
         "join",
         "passes",
+        "prints",
         "public",
         "scan",
         "templates"

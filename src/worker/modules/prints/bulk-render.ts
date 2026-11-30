@@ -1,5 +1,5 @@
 /**
- * One PDF of a bulk job. Each ticket takes the per-pass path (`specScene`, the scene pen) and, where
+ * One PDF of a bulk job. Each ticket takes the per-pass path (`specPlan`, the scene pen) and, where
  * the engine refuses it, the same logged legacy drawing, so a bulk page and the per-pass page of one
  * pass draw the same. Tickets are laid out one by one and drawn together, so a shared image decodes once.
  */
@@ -17,7 +17,7 @@ import { renderPdf } from './pdf-render.ts';
 import { pagesFor, renderScene } from './pdf-scene.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
 import { sheetOf } from './pdf-service.ts';
-import { scenePictures, specDesignOf, specRefuser, specScene } from './pdf-spec.ts';
+import { scenePictures, specDesignOf, specPlan, specRefuser } from './pdf-spec.ts';
 import { brandColours } from './pdf-spec-brand.ts';
 import { doorSecrets } from './pdf-spec-secrets.ts';
 
@@ -88,7 +88,7 @@ export async function renderPart(
       secrets: await doorSecrets(ctx, pass),
       ...(brand ? { brand } : {}),
     };
-    const laid = await specScene(ctx, pass, spec, sheet, zone);
+    const laid = specPlan(ctx, pass, spec, sheet, zone);
     if ('refused' in laid) planned.push(null);
     else if (pagesFor(laid.scene, face).length === 0) {
       specRefuser(ctx, pass, spec)(`no ${face} page`);
