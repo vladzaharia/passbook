@@ -269,7 +269,7 @@ describe('sound', () => {
       expect(typeof sound[k]).toBe('function');
   });
 
-  it('fits 2.1 kB of source', () => {
+  it('fits 2.1 kB of source (UB5 beats and the request chime)', () => {
     const dir = join(process.cwd(), 'src/web/scan/sound');
     const source = ['tones.ts', 'player.ts', 'audio-unlock.ts']
       .map((f) => readFileSync(join(dir, f), 'utf8'))

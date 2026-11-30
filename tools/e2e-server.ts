@@ -52,8 +52,9 @@ writeDevVars(varsFile, {
   ADMIN_SYNC_BUCKET_MS: '2000',
   // Token used by e2e/11-breakglass.spec.ts.
   BREAKGLASS_TOKEN_SHA256: createHash('sha256').update('wbg_e2e-breakglass-token').digest('hex'),
-  // The webhook URL check and sender answer this host without DNS (loopback PUBLIC_BASE_URL only, see resolver-memo.ts).
-  WEBHOOK_TEST_DNS: 'hooks.example.com=93.184.216.34',
+  // The webhook and connection URL checks answer these hosts without DNS (loopback PUBLIC_BASE_URL only, see resolver-memo.ts).
+  WEBHOOK_TEST_DNS:
+    'hooks.example.com=93.184.216.34,api.github.com=140.82.112.5,api.example.test=93.184.216.34',
   // Polaris ID's SCIM push to /scim/v2 (test/mock-oidc/scim-push.ts); throwaway.
   SCIM_BEARER_TOKEN: scimToken,
   // The scanner document, off in production until M1.

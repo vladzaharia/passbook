@@ -26,6 +26,9 @@ export interface AppEnv
   ANTHROPIC_API_KEY?: string;
   /** SHA-256 of the break-glass token. Unset turns the route off. */
   BREAKGLASS_TOKEN_SHA256?: string;
+  /** Web Push (VAPID) key pair, base64url: the 65-byte public point and the 32-byte private scalar. Either unset turns scan push off. */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
   /** Bearer token Polaris ID presents to the SCIM receiver (`/scim/v2`). Unset turns the receiver off. */
   SCIM_BEARER_TOKEN?: string;
   /** Rate tier for API keys with none stored: standard, high or bulk. Unset or unknown means standard. */
