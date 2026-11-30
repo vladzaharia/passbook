@@ -52,7 +52,7 @@ function setup(body: unknown) {
 
 describe('help calls', () => {
   it('lists with the query', async () => {
-    const { api, calls } = setup({ items: [request] });
+    const { api, calls } = setup({ items: [request], nextCursor: null });
     expect((await api.listHelp({ open: true, mine: false })).items).toHaveLength(1);
     expect(calls[0]?.url).toBe('/api/v1/scan/help?open=1&mine=0');
     await api.listHelp();
