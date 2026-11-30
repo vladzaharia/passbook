@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { all, run } from '../../platform/db.ts';
 import { act, kit, out } from './act-test-fixtures.ts';
-import { code, makeHelpSession, setupActionFixture } from './help-raise-test-fixtures.ts';
+import { code, makeHelpSession, raise, setupActionFixture } from './help-raise-test-fixtures.ts';
 import { codeOf, key } from './test-kit.ts';
 
 const rings = vi.hoisted(() => [] as { scannerId?: string; body: Record<string, unknown> }[]);
@@ -105,7 +105,9 @@ describe('approve as (D29)', () => {
 
   it('is refused for oneself', async () => {
     const w = await world();
-    expect(await code(await w.go({ approval: { approveAs: w.s.staff.id } }))).toBe('APPROVE_AS_NOT_ALLOWED');
+    expect(await code(await w.go({ approval: { approveAs: w.s.staff.id } }))).toBe(
+      'APPROVE_AS_NOT_ALLOWED',
+    );
   });
 
   it('is refused for someone not on shift', async () => {
@@ -142,4 +144,13 @@ describe('approve as (D29)', () => {
       expect(await code(await w.go())).toBe('HELP_APPROVER_LIMIT');
     },
   );
+
+  it('lets only the named person raise approve_as_review', async () => {
+    const w = await world();
+    const o = await out(await w.go());
+    const topic = { kind: 'approval', topic: 'approve_as_review', scanId: o.scanId };
+    expect(await code(await raise(w.s.first.headers, topic))).toBe('HELP_FORBIDDEN');
+    const ok = await raise(w.b.headers, topic);
+    expect(ok.status, await ok.clone().text()).toBe(200);
+  });
 });
