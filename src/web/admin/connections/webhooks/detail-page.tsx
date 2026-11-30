@@ -4,7 +4,7 @@ import { backTo, notFoundTitle } from '@/shared/copy/states.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { isApiError } from '../../../lib/errors.ts';
 import { useOrgScope, useResourceOrg } from '../../../lib/org-filter.tsx';
-import { Button, detailError, EmptyState, PageHeader, SkeletonDetail } from '../../../ui/index.ts';
+import { Button, detailError, PageHeader, SkeletonDetail, StateView } from '../../../ui/index.ts';
 import { useWebhookEndpoint } from './api.ts';
 import { EndpointDetail } from './detail-content.tsx';
 import type { EndpointTab } from './detail-tabs.ts';
@@ -18,7 +18,8 @@ const TO = '/admin/connections';
 /** "Webhook not found" with the way back to the Webhooks tab. */
 function NotFound() {
   return (
-    <EmptyState
+    <StateView
+      state="not-found"
       art="torn"
       mood="sad"
       title={notFoundTitle('Webhook')}

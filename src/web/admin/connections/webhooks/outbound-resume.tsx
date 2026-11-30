@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { notFoundTitle } from '@/shared/copy/states.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useOrgScope } from '../../../lib/org-filter.tsx';
-import { detailError, EmptyState, PageHeader, SkeletonDetail } from '../../../ui/index.ts';
+import { detailError, PageHeader, SkeletonDetail, StateView } from '../../../ui/index.ts';
 import { useWebhookEndpoint } from './api.ts';
 import { OutboundFlow } from './outbound-flow.tsx';
 
@@ -30,7 +30,7 @@ export function OutboundResume({ endpointId }: { endpointId: string }) {
     return (
       <>
         {header}
-        <EmptyState art="torn" mood="sad" title={notFoundTitle('Webhook')} />
+        <StateView state="not-found" art="torn" mood="sad" title={notFoundTitle('Webhook')} />
       </>
     );
   if (!endpoint.data)

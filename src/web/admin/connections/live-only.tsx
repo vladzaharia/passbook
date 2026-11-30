@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ENTITY } from '../../lib/entities.ts';
 import { setMode, useMode } from '../../lib/mode.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
-import { Button, EmptyState, PageHeader } from '../../ui/index.ts';
+import { Button, PageHeader, StateView } from '../../ui/index.ts';
 
 /**
  * Stored connections have no Test environment. Test mode shows this in place of every Connections
@@ -12,7 +12,7 @@ export function LiveOnlyState() {
   const { membership } = useOrgScope();
   const sandbox = membership?.testOnly === true;
   return (
-    <EmptyState
+    <StateView
       art={ENTITY.connection.art}
       mood="curious"
       title="Connections run in Live."
