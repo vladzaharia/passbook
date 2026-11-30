@@ -22,7 +22,7 @@ import { sessionAuthority } from './target-authority.ts';
 
 /** Same scope as the session reads; the handler proves `scanning:read` in the target's org. */
 const READ = { scope: 'scan-setup:read' } as const;
-const WRITE = { scope: 'scanning:write' } as const;
+const WRITE = { human: true, requestMode: true } as const;
 const notFound = () => new NotFoundError('Request not found.', 'HELP_NOT_FOUND');
 
 export const scanHelpAdminRoutes = createRouter();

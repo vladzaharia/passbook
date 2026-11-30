@@ -43,7 +43,7 @@ const RULES: Rule[] = [
   [/^scans?\./, /\.members\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.refusedReason$/, OMIT],
   // A help request carries a request hash and a scan reason only when it answers a refused or locked act (scan/help-raise-facts.ts).
-  [/^scan\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
+  [/^scan(ners)?\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],

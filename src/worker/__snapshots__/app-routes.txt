@@ -2047,6 +2047,11 @@ GET /api/v1/scan-help
 GET /api/v1/scan-help/:id
 GET /api/v1/scan-help/:id
 GET /api/v1/scan-help/:id
+POST /api/v1/scan-help/:id/resolve
+POST /api/v1/scan-help/:id/resolve
+POST /api/v1/scan-help/:id/resolve
+POST /api/v1/scan-help/:id/resolve
+POST /api/v1/scan-help/:id/resolve
 ALL /api/v1/scan/live/*
 ALL /api/v1/scan/live/*
 GET /api/v1/scan/live

@@ -157,7 +157,7 @@ describe('POST /scan-help/{id}/resolve', () => {
 
   it('refuses an API key even with the scope', async () => {
     const key = fake.apiKey({ orgId: kit.org.id, scopes: ['scanning:write'] });
-    await expectProblem(await post(mine.id, 'handled', key), 403, 'API_KEY_NO_APPROVAL');
+    await expectProblem(await post(mine.id, 'handled', key), 401, 'UNAUTHENTICATED');
   });
 
   it('is a 404 for another org and for an outsider', async () => {
