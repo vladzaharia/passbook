@@ -56,6 +56,7 @@ import { planForkUpdates } from '../modules/templates/fork-updates-plan.ts';
 import { syncBakedOnDeploy } from '../modules/templates/jobs.ts';
 import { usagePeriods } from '../modules/usage/jobs-periods.ts';
 import { dailyCloseSpans } from '../modules/usage/jobs-spans.ts';
+import { usageTick } from '../modules/usage/jobs-tick.ts';
 import { enqueueCredentialChecks } from '../modules/wallet-providers/account-check.ts';
 import { syncGoogleClassReviews } from '../modules/wallet-providers/google-review-sync.ts';
 import { dailyGoogleKeys } from '../modules/wallet-providers/sa-key-inventory.ts';
@@ -120,6 +121,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'nfc.binding_expiry', run: async (ctx) => void (await expireBindings(ctx)) },
     { name: 'idp.drain', run: drainIdp },
     { name: 'usage.periods', run: usagePeriods },
+    { name: 'usage.tick', run: usageTick },
   ],
   [DAILY_CRON]: [
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },

@@ -13,7 +13,7 @@ describe('reasonHeadline', () => {
   });
 
   it('names what was already done', () => {
-    expect(reasonHeadline('already_done', { actionKind: 'check_in' })).toBe('Already checked in');
+    expect(reasonHeadline('already_done', { actionKind: 'check_in' })).toBe('Already in');
     expect(reasonHeadline('already_done', { actionKind: 'add' })).toBe('Already done');
   });
 

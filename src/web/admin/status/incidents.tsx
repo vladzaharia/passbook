@@ -6,17 +6,17 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   FormDialog,
   FormField,
   Input,
   Select,
   SkeletonRows,
+  StateView,
   Textarea,
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useIncidents, useOpenIncident, useResolveIncident } from './queries.ts';
 
 const COMPONENTS = [
@@ -145,10 +145,15 @@ export function Incidents() {
         </CardBody>
       ) : list.isError ? (
         <CardBody>
-          <ErrorState inline error={list.error} onRetry={() => list.refetch()} />
+          <QueryFailed
+            error={list.error}
+            subject="Incidents"
+            onRetry={() => list.refetch()}
+            compact
+          />
         </CardBody>
       ) : list.data.items.length === 0 ? (
-        <EmptyState inline art="pulse" title="No incident notes" />
+        <StateView size="inline" art="pulse" title="No incident notes" />
       ) : (
         <ul className="divide-y divide-border">
           {list.data.items.map((n) => (

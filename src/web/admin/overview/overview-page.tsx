@@ -13,13 +13,13 @@ import {
   Card,
   CardBody,
   Combobox,
-  ErrorState,
   Label,
   PageHeader,
   Select,
   Skeleton,
   useDelayed,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgPages } from '../orgs/org-pages.ts';
 import { useOrgNames } from '../orgs/queries.ts';
 import { ChartsCard } from './charts-card.tsx';
@@ -125,8 +125,8 @@ function GovernanceSummary({
     <section aria-label="Platform directories" className="grid gap-2 md:grid-cols-3 md:gap-3">
       {cards.map((card) => (
         <Card key={card.to}>
-          <CardBody className="flex h-full items-center gap-3 md:flex-col md:items-start md:gap-2">
-            <h2 className="min-w-0 flex-1 text-sm font-semibold text-fg-strong md:flex-none">
+          <CardBody className="flex h-full flex-wrap items-center gap-x-3 gap-y-1 md:flex-col md:flex-nowrap md:items-start md:gap-2">
+            <h2 className="min-w-32 flex-1 text-sm font-semibold text-fg-strong md:flex-none">
               {card.title}
             </h2>
             <CountText count={card.count} loading={loading} />
@@ -249,7 +249,7 @@ export function OverviewPage({
         {metrics.isPending ? (
           <MetricsSkeleton />
         ) : metrics.isError || !data ? (
-          <ErrorState error={metrics.error} onRetry={() => metrics.refetch()} />
+          <QueryFailed error={metrics.error} subject="Metrics" onRetry={() => metrics.refetch()} />
         ) : (
           <>
             {metrics.isPlaceholderData ? (

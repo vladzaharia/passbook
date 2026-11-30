@@ -158,7 +158,7 @@ export function HomeView() {
       orgId={orgId}
       rows={passes.data?.items}
       error={passes.error}
-      onRetry={() => void passes.refetch()}
+      onRetry={() => passes.refetch()}
       seat={seatFor('quickstart')}
     />
   );
@@ -189,7 +189,7 @@ export function HomeView() {
           orgId={orgId}
           summary={summary.data}
           error={summary.error}
-          onRetry={() => void summary.refetch()}
+          onRetry={() => summary.refetch()}
         />
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           <RecentCalls
@@ -198,7 +198,7 @@ export function HomeView() {
             fresh={freshCalls}
             now={now}
             error={calls.error}
-            onRetry={() => void calls.refetch()}
+            onRetry={() => calls.refetch()}
             seat={seatFor('firstCall')}
           />
           <RecentEventsPanel

@@ -1,5 +1,6 @@
 import { KeyRound } from 'lucide-react';
 import { useState } from 'react';
+import type { API_KEY_RATE_TIERS } from '@/shared/contracts/api-keys.ts';
 import type { OrgCapability } from '@/shared/contracts/org-membership.ts';
 import { useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { KeyDisclosure } from './key-disclosure.tsx';
@@ -62,6 +63,9 @@ export function CreateKeyDialog({
           ...(form.onPlatform ? { kind: 'platform' as const } : {}),
           ...(form.ipAllow.length ? { ipAllow: form.ipAllow } : {}),
           ...(form.scansWrite ? { terminalIds: form.terminalIds } : {}),
+          ...(orgId !== null && form.rate !== 'default'
+            ? { rateTier: form.rate as (typeof API_KEY_RATE_TIERS)[number] }
+            : {}),
           mode: form.keyMode,
           expiresAt: form.expiry === 'never' ? null : expiresAt(form.expiry, form.cap?.maxDays),
         }),

@@ -85,7 +85,7 @@ export function PassInspector({
       <PassActions pass={full} orgId={orgId} sandbox={sandbox} onDone={onCheer} />
     </>
   ) : detail.isError ? (
-    <ToolFailed error={detail.error} onRetry={() => void detail.refetch()} />
+    <ToolFailed error={detail.error} onRetry={() => detail.refetch()} />
   ) : (
     <Skeleton className="h-72 w-full" />
   );

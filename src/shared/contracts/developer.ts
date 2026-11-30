@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { API_KEY_RATE_TIERS } from './api-keys.ts';
 import {
   ApiScopeSchema,
   IdSchema,
@@ -173,7 +174,7 @@ export const OrgRequestLogQuerySchema = RequestLogQuerySchema.extend({
 export const ApiRailSchema = z.object({
   mode: ModeSchema,
   scopes: z.array(ApiScopeSchema),
-  tier: z.enum(['standard', 'high', 'bulk']),
+  tier: z.enum(API_KEY_RATE_TIERS),
   limitPerMinute: z.number().int().positive(),
   callsLastHour: z
     .number()

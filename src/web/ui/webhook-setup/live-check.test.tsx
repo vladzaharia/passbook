@@ -160,7 +160,7 @@ describe('LiveCheck listen', () => {
     const load = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue({ rows: [] });
     render(<LiveCheck mode="listen" provider="Shopify" load={load} since={0} />);
     await tick(0);
-    expect(screen.getByText(/Could not load deliveries/)).toBeInTheDocument();
+    expect(screen.getByText('Deliveries did not load.')).toBeInTheDocument();
     expect(said()).toBe("Couldn't check for deliveries.");
     await tick(10_000);
     expect(load).toHaveBeenCalledTimes(1);

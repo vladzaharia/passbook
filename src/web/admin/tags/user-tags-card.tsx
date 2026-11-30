@@ -9,11 +9,11 @@ import {
   CardHeader,
   Dialog,
   DialogContent,
-  EmptyState,
-  ErrorState,
   ListRows,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePass } from '../passes/api.ts';
 import { AddTagDialog } from './add-tag-dialog.tsx';
 import { useTagActions } from './tag-actions.tsx';
@@ -86,9 +86,9 @@ export function UserTagsCard({
         {isPending ? (
           <SkeletonRows rows={2} label="Loading tags" />
         ) : isError ? (
-          <ErrorState inline error={error} />
+          <QueryFailed error={error} subject="Tags" onRetry={() => query.refetch()} compact />
         ) : tags.length === 0 ? (
-          <EmptyState inline art="badge" title={TAG_COPY.empty} />
+          <StateView size="inline" art="badge" title={TAG_COPY.empty} />
         ) : (
           <>
             {person.length > 0 ? (
@@ -139,7 +139,7 @@ function AssignToPerson({
       <Dialog open onOpenChange={close}>
         <DialogContent title={TAG_COPY.dialog.title}>
           {pass.isError ? (
-            <ErrorState inline error={pass.error} onRetry={() => void pass.refetch()} />
+            <QueryFailed error={pass.error} subject="Tag" onRetry={() => pass.refetch()} compact />
           ) : (
             <SkeletonRows rows={2} label="Loading" />
           )}
@@ -166,7 +166,7 @@ function AssignToPerson({
               onChange: setOrg,
               ready: Boolean(pass.data),
               error: pass.isError ? pass.error : undefined,
-              onRetry: () => void pass.refetch(),
+              onRetry: () => pass.refetch(),
             },
           }
         : {})}

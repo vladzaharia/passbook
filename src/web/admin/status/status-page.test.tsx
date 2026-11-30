@@ -305,7 +305,7 @@ describe('status page', () => {
         '/api/v1/status/workflows': noRuns,
       },
     });
-    expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument();
+    expect(await screen.findByText('Status did not load.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 

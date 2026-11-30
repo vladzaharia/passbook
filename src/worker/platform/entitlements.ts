@@ -68,7 +68,7 @@ export function seedEntitlements(
 
 /** The values of rows already read (e.g. in a caller's batch). */
 export function entitlementsOfRows(
-  ctx: ServiceContext,
+  ctx: Pick<ServiceContext, 'log'>,
   orgId: string,
   rows: readonly { key: string; value: string }[],
 ): Entitlements {

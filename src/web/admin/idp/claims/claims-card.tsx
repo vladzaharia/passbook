@@ -12,14 +12,14 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   RowActions,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { CLAIM_TYPE_LABEL, ClaimDialog } from './claim-dialog.tsx';
 import type { ClaimsAccess } from './use-can-read-claims.ts';
 
@@ -73,10 +73,10 @@ export function ClaimsCard({
       />
       <CardBody>
         {access === 'breakglass' ? (
-          <EmptyState inline art="log" title={IDP_COPY.claimsBreakGlass} />
+          <StateView size="inline" art="log" title={IDP_COPY.claimsBreakGlass} />
         ) : access === 'stale' ? (
-          <EmptyState
-            inline
+          <StateView
+            size="inline"
             art="log"
             title={IDP_COPY.claimsStale}
             action={
@@ -88,14 +88,14 @@ export function ClaimsCard({
         ) : query.isPending ? (
           <SkeletonRows rows={2} label="Loading claims" />
         ) : query.isError ? (
-          <ErrorState
-            inline
-            subject="claims"
+          <QueryFailed
             error={query.error}
-            onRetry={() => void query.refetch()}
+            subject="Claims"
+            onRetry={() => query.refetch()}
+            compact
           />
         ) : entries.length === 0 ? (
-          <EmptyState inline art="log" title={IDP_COPY.noClaims} />
+          <StateView size="inline" art="log" title={IDP_COPY.noClaims} />
         ) : (
           <ListRows label="Claims">
             {entries.map(([key, claim]) => (

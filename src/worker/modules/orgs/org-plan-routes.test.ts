@@ -82,7 +82,12 @@ describe('GET /orgs/{id}/plan', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
     const body = (await res.json()) as OrgPlanDto;
-    expect(body).toMatchObject({ preset: 'trial', label: 'Stub', footer: 'full' });
+    expect(body).toMatchObject({
+      preset: 'trial',
+      label: 'Stub',
+      footer: 'full',
+      rateTier: 't60',
+    });
     expect(body.limits.find((l) => l.key === 'passes.live')).toEqual({
       key: 'passes.live',
       limit: 50,

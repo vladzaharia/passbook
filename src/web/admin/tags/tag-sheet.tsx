@@ -2,14 +2,8 @@ import { Link } from '@tanstack/react-router';
 import { ShieldX, Trash2, Undo2 } from 'lucide-react';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
-import {
-  Button,
-  ErrorState,
-  KeyValue,
-  Sheet,
-  SheetContent,
-  SkeletonKeyValue,
-} from '@/web/ui/index.ts';
+import { Button, KeyValue, Sheet, SheetContent, SkeletonKeyValue } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useTag } from './api.ts';
 import { KindPill } from './enroll-result.tsx';
 import { useTagActions } from './tag-actions.tsx';
@@ -49,7 +43,12 @@ export function TagSheet({
             {query.isPending ? (
               <SkeletonKeyValue label="Loading tag" />
             ) : query.isError ? (
-              <ErrorState inline error={query.error} onRetry={() => void query.refetch()} />
+              <QueryFailed
+                error={query.error}
+                subject="Tag"
+                onRetry={() => query.refetch()}
+                compact
+              />
             ) : tag ? (
               <>
                 <div className="flex flex-wrap items-center gap-2">

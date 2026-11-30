@@ -16,6 +16,7 @@ import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId, delegableScopes } from './access.ts';
 import { attenuate } from './attenuate.ts';
 import { assertIpAllowEntitled } from './ip-allow-gate.ts';
+import { effectiveKeyTier, mintRateTier } from './plan-rate.ts';
 import { assertPlatformKey } from './platform-key.ts';
 import { countOpenChildren, getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';
@@ -190,7 +191,7 @@ async function childInput(
       .filter((r) => r.kind === 'pass_style')
       .map((r) => r.value) as Resources['passStyles'],
   };
-  const child = attenuate(parent, held, input);
+  const child = attenuate(parent, held, input, await effectiveKeyTier(ctx, parent));
   return {
     input: { ...input, ...child, mode: parent.mode } as z.infer<typeof CreateApiKeySchema>,
     parentHasIps: Boolean(parent.ip_allow && JSON.parse(parent.ip_allow).length > 0),
@@ -260,12 +261,10 @@ export async function createApiKey(
       'API_KEY_SCOPE_EXCEEDS_CREATOR',
     );
   }
-  if (input.expiresAt != null && input.expiresAt <= now) {
+  if (input.expiresAt != null && input.expiresAt <= now)
     throw new ValidationError('Expiry must be in the future.', [], 'EXPIRY_PAST');
-  }
-  if (orgId && !(await orgIsActive(ctx.env.DB, orgId))) {
+  if (orgId && !(await orgIsActive(ctx.env.DB, orgId)))
     throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  }
   // A sandbox holds the sandbox ceiling, whoever mints (a role's bundle counts too).
   await assertSandboxCeiling(ctx.env.DB, orgId, effectiveScopes(input.scopes, input.roles, mode));
   const held = effectiveScopes(input.scopes, input.roles, mode);
@@ -296,7 +295,7 @@ export async function createApiKey(
     retire_at: null,
     restricted: restricted ? 1 : 0,
     ip_allow: ipAllow.length ? JSON.stringify(ipAllow) : null,
-    rate_tier: null,
+    rate_tier: await mintRateTier(ctx, orgId, input.rateTier),
     secret_label: label,
     parent_key_id: authority.kind === 'api_key' ? authority.keyId : null,
     rotated_from: null,

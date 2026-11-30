@@ -106,6 +106,7 @@ export async function issueReplacement(
       source: 'manual',
       mode: 'live',
       execution: { kind: 'system' },
+      replacement: true,
       actor: SYSTEM,
     });
   } else if (made.orgId !== row.org_id || made.identityId !== row.to_identity_id)

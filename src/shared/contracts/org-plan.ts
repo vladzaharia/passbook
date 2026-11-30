@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { API_KEY_RATE_TIERS } from './api-keys.ts';
 import { IdSchema } from './common.ts';
 import { EntitlementKeySchema } from './entitlements.ts';
 
@@ -41,5 +42,7 @@ export const OrgPlanSchema = z.object({
   ),
   /** The smallest PassBook footer the plan allows: full, quiet or none. */
   footer: z.enum(['full', 'quiet', 'none']),
+  /** The fastest tier a key may hold (`api.rateTier`); null when the plan sets none, which allows t600. */
+  rateTier: z.enum(API_KEY_RATE_TIERS).nullable(),
 });
 export type OrgPlanDto = z.infer<typeof OrgPlanSchema>;

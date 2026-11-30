@@ -11,11 +11,11 @@ import {
   CardHeader,
   ConfirmDialog,
   DataTable,
-  EmptyState,
-  ErrorState,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgNames } from '../../orgs/queries.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useArmMove, useMoves } from './platform-queries.ts';
@@ -118,7 +118,7 @@ export function PlatformMoves({ orgId, operationId }: { orgId: string; operation
     <Card data-platform-moves="">
       <CardHeader title={`Moves: ${orgName}`} />
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <QueryFailed error={list.error} subject="Moves" onRetry={() => list.refetch()} compact />
       ) : (
         <DataTable
           caption="Moves"
@@ -126,7 +126,7 @@ export function PlatformMoves({ orgId, operationId }: { orgId: string; operation
           fetching={list.isFetching}
           data={rows}
           getRowId={(m) => m.id}
-          empty={<EmptyState art="passes" title="No moves" inline />}
+          empty={<StateView size="inline" art="passes" title="No moves" />}
           columns={columns}
         />
       )}

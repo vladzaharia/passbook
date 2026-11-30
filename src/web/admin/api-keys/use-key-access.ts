@@ -4,8 +4,8 @@ import { useMemberships, useSession } from '@/web/lib/session.ts';
 
 export type KeyAccess =
   | { state: 'loading' }
-  | { state: 'session-error'; error: unknown; retry: () => void }
-  | { state: 'org-error'; error: unknown; retry: () => void }
+  | { state: 'session-error'; error: unknown; retry: () => Promise<unknown> }
+  | { state: 'org-error'; error: unknown; retry: () => Promise<unknown> }
   | { state: 'denied' }
   | {
       state: 'ready';
@@ -42,9 +42,9 @@ export function useKeyAccess(): KeyAccess {
     (needsMembership && (scope.isLoading || grants.isFetching));
   if (loading) return { state: 'loading' };
   if (session.isError)
-    return { state: 'session-error', error: session.error, retry: () => void session.refetch() };
+    return { state: 'session-error', error: session.error, retry: () => session.refetch() };
   if (needsMembership && scope.isError)
-    return { state: 'org-error', error: scope.error, retry: () => void scope.refetch() };
+    return { state: 'org-error', error: scope.error, retry: () => scope.refetch() };
   const membership =
     grants.isFetching || scope.isError || !scope.hasExplicitOrg
       ? undefined

@@ -1,7 +1,8 @@
 import { RETENTION_COPY } from '@/shared/copy/retention.ts';
 import { DATA_CLASSES, RETENTION_CLASSES } from '@/shared/privacy/data-classes.ts';
 import { pluralize } from '@/web/lib/format.ts';
-import { Card, CardBody, CardHeader, ErrorState, KeyValue, SkeletonRows } from '@/web/ui/index.ts';
+import { Card, CardBody, CardHeader, KeyValue, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { ORG_FIELDS } from '../settings/fields-org.ts';
 import { useSettings } from '../settings/queries.ts';
 import { SettingsForm } from '../settings/settings-form.tsx';
@@ -15,7 +16,14 @@ function EffectiveWindows({ orgId }: { orgId: string }) {
   const query = useSettings(`org:${orgId}`);
   if (query.isPending) return <SkeletonRows rows={4} label="Loading retention" />;
   if (query.isError)
-    return <ErrorState subject="retention" error={query.error} onRetry={() => query.refetch()} />;
+    return (
+      <QueryFailed
+        error={query.error}
+        subject="Retention"
+        onRetry={() => query.refetch()}
+        compact
+      />
+    );
   const items = RETENTION_CLASSES.map((cls) => {
     const days = query.data.items.find((i) => i.key === DATA_CLASSES[cls].key)?.value;
     return {

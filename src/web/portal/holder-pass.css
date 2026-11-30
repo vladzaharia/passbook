@@ -87,6 +87,10 @@
 .wl-ended-details > summary::-webkit-details-marker {
   display: none;
 }
+/* Under the ended state, which is centred: the disclosure sits on the same axis. */
+.wl-holder-details .wl-ended-details > summary {
+  justify-content: center;
+}
 .wl-ended-details > summary:focus-visible {
   outline: 2px solid var(--pk-focus);
   outline-offset: 2px;

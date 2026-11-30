@@ -14,8 +14,9 @@ import { PassCardStage } from '../../web/pass-card/index.tsx';
 import { AddBlock } from '../../web/portal/add/add-block.tsx';
 import { OUTLINE_ACTION_CLASS } from '../../web/portal/add/added.tsx';
 import { type AddAreaProps, addMode } from '../../web/portal/add/area.ts';
+import { EndedCard } from '../../web/portal/ended-card.tsx';
 import { HolderHeading } from '../../web/portal/holder-heading.tsx';
-import { Help, type HolderSupport, Notice } from '../../web/portal/holder-parts.tsx';
+import { Help, type HolderSupport } from '../../web/portal/holder-parts.tsx';
 import { PassDetails } from '../../web/portal/pass-details.tsx';
 import stackCss from '../../web/portal/pass-stack.css?raw';
 import { PassStack } from '../../web/portal/pass-stack.tsx';
@@ -224,12 +225,14 @@ function BundleBody(props: BundlePageProps) {
               <AddBlock {...area} buddy={(p) => <BuddyArt {...p} playOnLoad />} />
             </div>
           ) : addable.length === 0 ? (
-            <Notice
+            <EndedCard
               state={voided === 0 ? 'removed' : 'voided'}
+              title={
+                HOLDER_COPY.endedBundleTitle[
+                  voided > 0 && removed > 0 ? 'mixed' : voided === 0 ? 'removed' : 'voided'
+                ]
+              }
               orgName={props.orgName}
-              support={support}
-              many={voided === 0 || removed === 0}
-              mixed={voided > 0 && removed > 0}
             />
           ) : null}
           <GoogleAllLinks hrefs={props.googleAllHrefs ?? []} />

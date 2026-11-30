@@ -6,6 +6,7 @@ import { installChunkReload } from '../lib/chunk-reload.ts';
 import { CoreProviders } from '../lib/core-providers.tsx';
 import { installInputModality } from '../lib/input-modality.ts';
 import '../styles/app.css';
+import { applyAppearance, bootAppearance, followAppearance } from './platform/appearance.ts';
 import { ScanApp } from './scan-app.tsx';
 
 const CustomerDisplayPage = lazy(() =>
@@ -21,6 +22,7 @@ installChunkReload();
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');
 const customerDisplay = new URLSearchParams(location.search).get('customer-display') === '1';
+applyAppearance(bootAppearance(customerDisplay));
 const visual =
   (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') &&
   new URLSearchParams(location.search).get('visual') === '1';
@@ -29,15 +31,13 @@ const VisualGallery = visual
       import('./visual-gallery.tsx').then((module) => ({ default: module.ScanVisualGallery })),
     )
   : null;
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+});
+followAppearance(queryClient);
 createRoot(root).render(
   <StrictMode>
-    <CoreProviders
-      queryClient={
-        new QueryClient({
-          defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-        })
-      }
-    >
+    <CoreProviders queryClient={queryClient}>
       {visual && VisualGallery ? (
         <Suspense fallback={null}>
           <VisualGallery />

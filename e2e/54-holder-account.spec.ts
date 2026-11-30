@@ -59,7 +59,9 @@ test('an ended pass in My passes shows the ended card, not a live card', async (
       async (page) => {
         await signInHolder(page, h.email);
         await page.goto(`/passes/${h.pass.id}`);
-        await expect(page.getByText(/^This pass was voided on /)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText('Pass voided', { exact: true })).toBeVisible({
+          timeout: 15_000,
+        });
         await expect(page.getByRole('link', { name: 'Save to this phone' })).toHaveCount(0);
         await shoot(page, 'portal-ended', theme);
       },

@@ -12,12 +12,11 @@ import {
   Card,
   CardBody,
   detailError,
-  EmptyState,
-  ErrorState,
   KeyValue,
   PageHeader,
   Skeleton,
   SkeletonDetail,
+  StateView,
   Tabs,
   TabsContent,
   TabsList,
@@ -33,6 +32,7 @@ import { BlueprintAvatar, BlueprintStage } from './identity.tsx';
 import { StaffView } from './staff-view.tsx';
 import { UseBlueprintDialog } from './use-dialog.tsx';
 import '../passes/passes.css';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 
 type Blueprint = z.infer<typeof TemplateDetailSchema>;
 export type BlueprintTab = 'overview' | 'inputs';
@@ -126,11 +126,16 @@ function Loaded({ blueprint: b, tab }: { blueprint: Blueprint; tab: BlueprintTab
         }
       />
     ) : preview.isError ? (
-      <ErrorState inline error={preview.error} onRetry={() => void preview.refetch()} />
+      <QueryFailed
+        error={preview.error}
+        subject="Preview"
+        onRetry={() => preview.refetch()}
+        compact
+      />
     ) : b.activeVersion ? (
       <Skeleton className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl" />
     ) : (
-      <EmptyState inline art="template" title="No preview available" />
+      <StateView size="inline" art="template" title="No preview available" />
     );
   return (
     <>

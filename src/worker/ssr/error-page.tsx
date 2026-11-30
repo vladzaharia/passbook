@@ -9,8 +9,8 @@ import { AUTH_PAGE_COPY } from '../../shared/copy/sign-in.ts';
 import { STATE_COPY, waitLine } from '../../shared/copy/states.ts';
 import { PASS_SAVE_PATH } from '../../shared/pass-offline.ts';
 import type { PageTheme } from './head.ts';
-import { actionHtml, type HostedArt, hostedPage, type PageAction, postButton } from './hosted.ts';
-import { escapeHtml } from './theme.ts';
+import { actionHtml, type PageAction, postButton } from './hosted.ts';
+import { type PageState, renderStatePage } from './state-view.tsx';
 
 export interface ErrorPageInput {
   status: number;
@@ -53,47 +53,45 @@ const RETRY: PageAction = { label: STATE_COPY.retry, href: '', icon: RefreshCw }
 function defaults(input: ErrorPageInput): {
   title: string;
   line?: string;
-  art: HostedArt;
+  state: PageState;
   action: PageAction;
 } {
   if (input.status === 404) {
     return {
       title: STATE_COPY.pageNotFound,
-      art: 'lost',
+      state: 'not-found',
       action: GO_TO_MY_PASSES,
     };
   }
   if (input.status === 403) {
     return {
       title: STATE_COPY.forbidden,
-      art: 'no-access',
+      state: 'no-access',
       action: GO_TO_MY_PASSES,
     };
   }
   if (input.status === 429) {
     const line = waitLine(input.retryAfter);
-    return { title: STATE_COPY.rateLimited, line, art: 'throttled', action: RETRY };
+    return { title: STATE_COPY.rateLimited, line, state: 'throttled', action: RETRY };
   }
-  return { title: STATE_COPY.errorTitle, art: 'broken', action: RETRY };
+  return { title: STATE_COPY.errorTitle, state: 'failed', action: RETRY };
 }
 
 export function renderErrorPage(input: ErrorPageInput): string {
   const d = defaults(input);
   const line = input.line ?? d.line;
-  return hostedPage({
+  // Switch account is a plain form: save.js clears this phone's saved passes before it posts.
+  const forbidden = input.status === 403 && !input.action;
+  return renderStatePage({
     nonce: input.nonce,
     theme: input.theme,
-    ...(input.brand ? { brand: input.brand } : {}),
+    brand: input.brand,
+    state: d.state,
     title: input.title ?? d.title,
-    art: d.art,
-    ...(line ? { lede: escapeHtml(line) } : {}),
-    // Switch account is a plain form: save.js clears this phone's saved passes before it posts.
-    ...(input.status === 403 && !input.action
-      ? { after: `<script src="${PASS_SAVE_PATH}" defer></script>` }
-      : {}),
-    body:
-      input.status === 403 && !input.action
-        ? `<div class="stack">${actionHtml(d.action)}${SWITCH_ACCOUNT}</div>`
-        : actionHtml(input.action ?? d.action),
+    ...(line ? { line } : {}),
+    ...(forbidden ? { after: `<script src="${PASS_SAVE_PATH}" defer></script>` } : {}),
+    action: forbidden
+      ? `<div class="stack">${actionHtml(d.action)}${SWITCH_ACCOUNT}</div>`
+      : actionHtml(input.action ?? d.action),
   });
 }
