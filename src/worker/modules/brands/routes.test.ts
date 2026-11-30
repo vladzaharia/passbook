@@ -188,6 +188,20 @@ describe('brand lifecycle', () => {
     await expect(insert(orgB)).rejects.toThrow();
     await expect(insert(null)).rejects.toThrow();
   });
+
+  it('refuses moving a template to a brand of another org', async () => {
+    const brand = (await (await create(orgA, ownerA)).json()) as { id: string };
+    const id = fx.ids.id();
+    await run(
+      env.DB,
+      `INSERT INTO templates (id, org_id, slug, name, origin, created_at, updated_at)
+       VALUES (?, ?, 'y', 'Y', 'uploaded', 1, 1)`,
+      [id, orgB],
+    );
+    await expect(
+      run(env.DB, 'UPDATE templates SET brand_id = ? WHERE id = ?', [brand.id, id]),
+    ).rejects.toThrow();
+  });
 });
 
 describe('tenant isolation and keys', () => {

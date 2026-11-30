@@ -85,7 +85,7 @@ register(
     path: '/{orgId}/brands/{brandId}',
     summary: 'Read a brand',
     description:
-      'Returns one brand of the organization; another organization's brand is 404 BRAND_NOT_FOUND.',
+      'Returns one brand of the organization; another organization brand is 404 BRAND_NOT_FOUND.',
     params: BrandParamSchema,
     response: BrandSchema,
     auth: READ,
