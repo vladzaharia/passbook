@@ -4,5 +4,6 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node"]
   },
-  "include": ["tools", "e2e", "test/mock-oidc", "*.config.ts", "src/passkit", "src/shared"]
+  "include": ["tools", "e2e", "test/mock-oidc", "*.config.ts", "src/passkit", "src/shared"],
+  "exclude": ["src/passkit/template/paper-hash-golden.test.ts"]
 }

@@ -110,7 +110,7 @@ describe('paper block validation', () => {
     };
     const base = withPaper({ schema: 1, size: 'a4', barcode: 'qr' });
     expect(paperManifestIssues(base, { passJson: pastel }).map((i) => i.code)).toEqual([
-      'PAPER_INK',
+      'PAPER_CONTRAST',
     ]);
     const mono = withPaper({ schema: 1, size: 'a4', barcode: 'qr', ink: 'mono' });
     expect(paperManifestIssues(mono, { passJson: pastel })).toEqual([]);
@@ -128,6 +128,18 @@ describe('paper design', () => {
     expect(d).toMatchObject({ derived: true, holder: false });
     expect(withKind(d, 'admission').holder).toBe(false);
     expect(resolvePaper({ schema: 9, holder: true }).holder).toBe(true);
+  });
+
+  it('an unknown future top-level key is ignored at render and kept out of the design', () => {
+    const d = resolvePaper({
+      schema: 1,
+      size: 'letter',
+      barcode: 'code128',
+      holder: false,
+      future: { a: 1 },
+    });
+    expect(d).toMatchObject({ derived: false, size: 'letter', barcode: 'code128', holder: false });
+    expect(d).not.toHaveProperty('future');
   });
 
   it('derives when absent or invalid, fills defaults when present', () => {

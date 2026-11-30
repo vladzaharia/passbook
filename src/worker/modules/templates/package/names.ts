@@ -1,3 +1,4 @@
+import { printArtSlot } from '../../../../passkit/template/paper-assets.ts';
 import { WALLET_ART } from '../../../../passkit/template/wallets/schema.ts';
 import { SLOT_NAMES, type SlotName } from './slots.ts';
 
@@ -12,6 +13,8 @@ export type FileKind =
   | { kind: 'stampStrip' }
   /** `wallets/<google|samsung>/<name>.png`: art for another wallet. Kept in the version, never shipped. */
   | { kind: 'walletArt' }
+  /** `print-front.png` and its siblings: print-only art. Kept in the version, never shipped. */
+  | { kind: 'printArt' }
   | { kind: 'strings'; locale: string }
   | { kind: 'image'; slot: SlotName; scale: 1 | 2 | 3; locale?: string };
 
@@ -68,6 +71,7 @@ export function classify(path: string): FileKind | null {
     if (path === 'wallet.template.json') return { kind: 'manifest' };
     if (path === 'tooling.json') return { kind: 'tooling' };
     if (path === 'personalization.json') return { kind: 'personalization' };
+    if (printArtSlot(path)) return { kind: 'printArt' };
     const m = IMAGE.exec(path);
     return m
       ? { kind: 'image', slot: m[1] as SlotName, scale: Number(m[2] ?? 1) as 1 | 2 | 3 }

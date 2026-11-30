@@ -1,4 +1,5 @@
 import { counterSizes } from '../../../passkit/template/counters.ts';
+import { printArtSlot } from '../../../passkit/template/paper-assets.ts';
 import type { ScanActionInput, ScanCard } from '../../../shared/contracts/scan.ts';
 import { validityOf } from '../../../shared/pass-view/validity.ts';
 import { armable, type ResolvedScanAction } from '../../../shared/scan-defaults.ts';
@@ -214,7 +215,9 @@ export async function cardAssets(
   const taken = replacedBy([...overrides, ...branded]);
   const names = [
     ...found.template.assets
-      .filter((image) => image.name.endsWith('.png') && !taken(image.name))
+      .filter(
+        (image) => image.name.endsWith('.png') && !printArtSlot(image.name) && !taken(image.name),
+      )
       .map((image) => image.name),
     ...branded,
     ...overrides,

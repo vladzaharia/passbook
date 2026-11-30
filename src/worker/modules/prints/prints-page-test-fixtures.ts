@@ -13,7 +13,7 @@ import { clearSettingsCache } from '../settings/service.ts';
 export const json = { 'content-type': 'application/json' };
 export const ORIGIN = 'https://wallet.test';
 export const CODE = /P[A-Z2-7]{26}/;
-export const GROUPED = /P[A-Z2-7]{8} [A-Z2-7]{9} [A-Z2-7]{9}/;
+export const GROUPED = /P[A-Z2-7]{3}(?: [A-Z2-7]{4}){5} [A-Z2-7]{3}/;
 
 export async function setup() {
   const kit = await ruleKit();

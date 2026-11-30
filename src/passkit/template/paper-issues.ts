@@ -1,8 +1,13 @@
 /** Static checks for the `paper` block (see paper.ts). */
 import type { z } from 'zod';
+import { PRINT_DESIGNS } from '../../generated/print-designs.ts';
+import type { PrintNeed } from '../print/roles.ts';
+import type { PrintDesign } from '../print/schema.ts';
 import type { Expr, PassJson, TemplateManifest, ValidationIssue } from '../types.ts';
 import { styleOf } from '../wallets/view-fields.ts';
 import { checkExpr, exprReferences } from './expr.ts';
+import { designIssues } from './paper-design-issues.ts';
+import { MAX_PAPER_BYTES, parseExtras } from './paper-extras.ts';
 import { paperInk } from './paper-ink.ts';
 import { kindOf } from './paper-kinds.ts';
 import { MAX_PAPER_FIELDS, PAPER_KINDS, PaperManifestSchema } from './paper-schema.ts';
@@ -59,10 +64,27 @@ export const lookupIsPublic = (manifest: Pick<TemplateManifest, 'scan'>): boolea
 
 const keyOf = (ref: string) => ref.split('.').at(-1) ?? ref;
 
+const EXTRA_CODES = {
+  design: ['PAPER_DESIGN', 'design is a print design id.'],
+  faces: ['PAPER_FACES', 'faces is both or front.'],
+  punch: ['PAPER_PUNCH', 'punch is true or false.'],
+  palette: ['PAPER_COLOR', 'palette is pass, brand or three #rrggbb colours.'],
+  art: ['PAPER_ART', 'art names a front and back image.'],
+  logo: ['PAPER_SHAPE', 'logo is show or hide.'],
+  add: ['PAPER_ADD', 'add is true or false.'],
+  custom: ['PAPER_SLOT', 'custom holds up to 16 slot edits and design options.'],
+  back: ['PAPER_BACK', 'back is up to 6 blocks of text or up to 6 fields.'],
+} as const;
+
 /** Static checks for `manifest.paper`. An absent block has no issues. */
 export function paperManifestIssues(
   manifest: TemplateManifest,
-  options: { passJson?: unknown } = {},
+  options: {
+    passJson?: unknown;
+    designs?: readonly PrintDesign[];
+    has?: readonly PrintNeed[];
+    images?: readonly string[];
+  } = {},
 ): ValidationIssue[] {
   const raw: unknown = (manifest as { paper?: unknown }).paper;
   if (raw === undefined) return [];
@@ -77,6 +99,14 @@ export function paperManifestIssues(
   const error = add('error');
   const warn = add('warning');
   const paper = parsed.data;
+  const extra = parseExtras(paper);
+  if (JSON.stringify(raw).length > MAX_PAPER_BYTES)
+    error('PAPER_TOO_LARGE', 'The paper block is over 8 KB.', 'paper');
+  for (const { key, reserved } of extra.bad) {
+    const [code, message] = EXTRA_CODES[key];
+    if (reserved) error('PAPER_KEY', 'A reserved key is not allowed.', `paper.${key}`);
+    else error(code, message, `paper.${key}`);
+  }
   const properties = (manifest.inputs?.properties ?? {}) as Record<string, unknown>;
   const lookups = new Set(Object.keys(manifest.lookups ?? {}));
   const lookupInput = (manifest as { scan?: { lookup?: { input?: unknown } } }).scan?.lookup?.input;
@@ -113,24 +143,53 @@ export function paperManifestIssues(
     }
   }
   const bindings = Array.isArray(manifest.bindings) ? manifest.bindings : [];
+  const pass = (options.passJson ?? {}) as PassJson;
+  const doorValues = new Set(
+    [
+      pass.serialNumber,
+      ...[...(pass.barcodes ?? []), ...(pass.barcode ? [pass.barcode] : [])].flatMap((b) => [
+        b.message,
+        b.altText,
+      ]),
+    ].filter((v): v is string => typeof v === 'string' && v !== ''),
+  );
+  const exprCarries = (value: Expr): 'scan' | 'lookup' | undefined => {
+    if (typeof value === 'string' && /\bpass\.scanCode\b/.test(value)) return 'scan';
+    if (
+      !publicLookup &&
+      typeof lookupInput === 'string' &&
+      exprReferences(value).inputs.includes(lookupInput)
+    )
+      return 'lookup';
+    return undefined;
+  };
+  /** What a field's binding or its stored value shows of a door credential. */
+  const fieldCarries = (key: string): 'scan' | 'lookup' | 'barcode' | undefined => {
+    for (const b of bindings) {
+      const to = b.to as { field?: unknown };
+      const targets = Array.isArray(to?.field) ? to.field : [to?.field];
+      if (!targets.includes(key) || b.value === undefined) continue;
+      const carries = exprCarries(b.value);
+      if (carries) return carries;
+    }
+    for (const dict of Object.values(pass as Record<string, unknown>))
+      if (dict && typeof dict === 'object' && !Array.isArray(dict))
+        for (const list of Object.values(dict as Record<string, unknown>))
+          if (Array.isArray(list))
+            for (const f of list as { key?: unknown; value?: unknown }[])
+              if (f?.key === key && typeof f.value === 'string' && doorValues.has(f.value))
+                return 'barcode';
+    return undefined;
+  };
   for (const [i, ref] of (paper.fields ?? []).entries()) {
     const path = `paper.fields.${i}`;
     const key = keyOf(ref);
     if (known.size > 0 && !known.has(key))
       warn('PAPER_FIELD', `No field with key "${key}".`, path, { name: key });
-    for (const b of bindings) {
-      const to = b.to as { field?: unknown };
-      const targets = Array.isArray(to?.field) ? to.field : [to?.field];
-      if (!targets.includes(key) || b.value === undefined) continue;
-      if (typeof b.value === 'string' && /\bpass\.scanCode\b/.test(b.value))
-        error('PAPER_SCAN_CODE', 'This field carries the scan code.', path);
-      if (
-        !publicLookup &&
-        typeof lookupInput === 'string' &&
-        exprReferences(b.value).inputs.includes(lookupInput)
-      )
-        error('PAPER_LOOKUP_FIELD', 'This field carries the scan lookup value.', path);
-    }
+    const carries = fieldCarries(key);
+    if (carries === 'scan') error('PAPER_SCAN_CODE', 'This field carries the scan code.', path);
+    else if (carries === 'lookup')
+      error('PAPER_LOOKUP_FIELD', 'This field carries the scan lookup value.', path);
   }
   // A card, strip, permit or coupon draws no extra fields; the kind is the declared one or the derived one.
   const kind =
@@ -144,9 +203,23 @@ export function paperManifestIssues(
     warn('PAPER_SHEET', 'sheet applies to card and strip sizes only.', 'paper.sheet');
   if (paper.ink !== 'mono' && options.passJson && !paperInk(options.passJson as PassJson).colour)
     warn(
-      'PAPER_INK',
+      'PAPER_CONTRAST',
       'The pass colours are too light for black and white. It prints in black and white.',
       'paper.ink',
     );
+  designIssues({
+    size: paper.size,
+    kind,
+    ...(paper.holder === undefined ? {} : { holder: paper.holder }),
+    extras: extra.value,
+    designs: options.designs ?? PRINT_DESIGNS,
+    ...(options.has ? { has: options.has } : {}),
+    ...(options.images ? { images: options.images } : {}),
+    error,
+    warn,
+    checkExprAt,
+    fieldCarries,
+    exprCarries,
+  });
   return issues;
 }
