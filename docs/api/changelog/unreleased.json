@@ -5337,7 +5337,7 @@
     "operationId": "templates.getTemplates",
     "op": "GET /api/v1/templates",
     "change": "200.items[].brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "GET /api/v1/templates 200.items[].openReview: field added",
@@ -5353,7 +5353,7 @@
     "operationId": "templates.getTemplatesById",
     "op": "GET /api/v1/templates/{id}",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "GET /api/v1/templates/{id} 200.headVersion: field added",
@@ -5401,7 +5401,7 @@
     "operationId": "templates.getTemplatesByIdBrandPreview",
     "op": "GET /api/v1/templates/{id}/brand/preview",
     "change": "new operation",
-    "note": ""
+    "note": "Counts the Live passes that keep their brand if the template moves to the given brand."
   },
   {
     "key": "GET /api/v1/templates/{id}/candidates 200.current: field added",
@@ -5417,7 +5417,7 @@
     "operationId": "templates.getTemplatesByIdCandidates",
     "op": "GET /api/v1/templates/{id}/candidates",
     "change": "200.items[].brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "GET /api/v1/templates/{id}/candidates 200.items[].selfAuthored: field added",
@@ -5465,7 +5465,7 @@
     "operationId": "templates.getTemplatesByIdReleases",
     "op": "GET /api/v1/templates/{id}/releases",
     "change": "200.active.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "GET /api/v1/templates/{id}/releases 200.active.googleReview: field added",
@@ -5481,7 +5481,7 @@
     "operationId": "templates.getTemplatesByIdReleases",
     "op": "GET /api/v1/templates/{id}/releases",
     "change": "200.items[].brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "GET /api/v1/templates/{id}/releases 200.items[].googleReview: field added",
@@ -5505,7 +5505,7 @@
     "operationId": "templates.getTemplatesByIdRollout",
     "op": "GET /api/v1/templates/{id}/rollout",
     "change": "200.changes[].group: enum value \"brand\" added",
-    "note": ""
+    "note": "The release diff has a brand group when the brand changes."
   },
   {
     "key": "GET /api/v1/templates/{id}/rollout new operation",
@@ -7616,7 +7616,7 @@
     "operationId": "templates.patchTemplatesById",
     "op": "PATCH /api/v1/templates/{id}",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "PATCH /api/v1/templates/{id} 200.headVersion: field added",
@@ -14521,7 +14521,7 @@
     "operationId": "templates.postTemplatesByIdArchive",
     "op": "POST /api/v1/templates/{id}/archive",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/archive 200.headVersion: field added",
@@ -14561,7 +14561,7 @@
     "operationId": "templates.postTemplatesByIdCandidates",
     "op": "POST /api/v1/templates/{id}/candidates",
     "change": "201.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/candidates 201.selfAuthored: field added",
@@ -14577,7 +14577,7 @@
     "operationId": "templates.postTemplatesByIdCandidatesPromote",
     "op": "POST /api/v1/templates/{id}/candidates/promote",
     "change": "201.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/candidates/promote 201.selfAuthored: field added",
@@ -14601,7 +14601,7 @@
     "operationId": "templates.postTemplatesByIdClone",
     "op": "POST /api/v1/templates/{id}/clone",
     "change": "201.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/clone 201.headVersion: field added",
@@ -14641,7 +14641,7 @@
     "operationId": "templates.postTemplatesByIdOps",
     "op": "POST /api/v1/templates/{id}/ops",
     "change": "200.template.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/ops new operation",
@@ -14673,7 +14673,7 @@
     "operationId": "templates.postTemplatesByIdRelease",
     "op": "POST /api/v1/templates/{id}/release",
     "change": "200|1.diff[].group: enum value \"brand\" added",
-    "note": ""
+    "note": "The release diff has a brand group when the brand changes."
   },
   {
     "key": "POST /api/v1/templates/{id}/release new operation",
@@ -14689,7 +14689,7 @@
     "operationId": "templates.postTemplatesByIdReleases",
     "op": "POST /api/v1/templates/{id}/releases",
     "change": "201.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/releases 201.googleReview: field added",
@@ -14705,7 +14705,7 @@
     "operationId": "templates.postTemplatesByIdReleasesRollback",
     "op": "POST /api/v1/templates/{id}/releases/rollback",
     "change": "201.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/releases/rollback 201.googleReview: field added",
@@ -14721,7 +14721,7 @@
     "operationId": "templates.postTemplatesByIdRestore",
     "op": "POST /api/v1/templates/{id}/restore",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/restore 200.headVersion: field added",
@@ -14777,7 +14777,7 @@
     "operationId": "templates.postTemplatesByIdReviewRequests",
     "op": "POST /api/v1/templates/{id}/review-requests",
     "change": "200|1.diff[].group: enum value \"brand\" added",
-    "note": ""
+    "note": "The release diff has a brand group when the brand changes."
   },
   {
     "key": "POST /api/v1/templates/{id}/review-requests new operation",
@@ -14801,7 +14801,7 @@
     "operationId": "templates.postTemplatesByIdShare",
     "op": "POST /api/v1/templates/{id}/share",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/share 200.headVersion: field added",
@@ -14841,7 +14841,7 @@
     "operationId": "templates.postTemplatesByIdUse",
     "op": "POST /api/v1/templates/{id}/use",
     "change": "201.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/use 201.headVersion: field added",
@@ -14889,7 +14889,7 @@
     "operationId": "templates.postTemplatesByIdUseCheck",
     "op": "POST /api/v1/templates/{id}/use/check",
     "change": "200.template.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/use/check 200.template.headVersion: field added",
@@ -14937,7 +14937,7 @@
     "operationId": "templates.postTemplatesByIdVersions",
     "op": "POST /api/v1/templates/{id}/versions",
     "change": "200.template.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "POST /api/v1/templates/{id}/versions 200.template.headVersion: field added",
@@ -15706,7 +15706,7 @@
     "operationId": "templates.putTemplatesByIdBrand",
     "op": "PUT /api/v1/templates/{id}/brand",
     "change": "new operation",
-    "note": ""
+    "note": "Sets a template's draft brand (null is the organization). Live passes keep their brand until a Live release."
   },
   {
     "key": "PUT /api/v1/templates/{id}/channels 200.levels: field added",
@@ -15738,7 +15738,7 @@
     "operationId": "templates.putTemplatesByIdManifest",
     "op": "PUT /api/v1/templates/{id}/manifest",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "brandId: the brand the template, candidate or release carries; null is the organization."
   },
   {
     "key": "PUT /api/v1/templates/{id}/manifest 200.headVersion: field added",
