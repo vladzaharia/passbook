@@ -160,7 +160,8 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
 /** Keys Compare leaves out, with why. Every registry key is here or in COMPARE_ROWS (a test holds it). */
 export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   api: 'same on every plan',
-  'api.rateTier': 'not enforced',
+  'api.rateTier': 'a speed, not a count',
+  'api.orgRate': 'a speed, not a count',
   'templates.stylesBlocked': 'not enforced',
   domains: 'not built',
   'identity.own': 'not enforced',

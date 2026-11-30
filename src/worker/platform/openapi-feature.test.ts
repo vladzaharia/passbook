@@ -36,6 +36,7 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   // Declared with `xFeature` (documentation): the service and its grant enforce them.
   'get /api/v1/scan-display/preview': { key: 'scanning.displayCustom', testWaived: true },
   'post /api/v1/passes/{id}/prints': { key: 'print', testWaived: true },
+  'post /api/v1/bundles': { key: 'bundles', testWaived: true },
   'post /api/v1/nfc/passes/{passId}/tags': { key: 'nfc', atLeast: 'basic' },
   'post /api/v1/nfc/passes/{passId}/tags/assign': { key: 'nfc', atLeast: 'basic' },
   'patch /api/v1/nfc/bindings/{bindingId}': { key: 'nfc', atLeast: 'basic' },
