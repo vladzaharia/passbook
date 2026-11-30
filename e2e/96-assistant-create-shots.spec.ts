@@ -1,8 +1,8 @@
 import { mkdirSync } from 'node:fs';
 import { expect, type Page, type Route, test } from '@playwright/test';
 import type { AssistantRun, AssistantStatus } from '../src/shared/contracts/assistant.ts';
-import { capture } from './helpers/shots.ts';
 import { readSeed } from './helpers/seed.ts';
+import { capture } from './helpers/shots.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json' });
 test.setTimeout(240_000);
@@ -47,13 +47,20 @@ const reply = (route: Route, body: unknown) => route.fulfill({ json: body });
 
 async function mock(page: Page, state: { status: AssistantStatus; run: AssistantRun }) {
   await page.route('**/api/v1/assistant/status*', (r) => reply(r, state.status));
-  await page.route('**/api/v1/assistant/runs', (r) => reply(r, { runId: 'run1', operationId: 'op1' }));
+  await page.route('**/api/v1/assistant/runs', (r) =>
+    reply(r, { runId: 'run1', operationId: 'op1' }),
+  );
   await page.route('**/api/v1/assistant/runs/run1', (r) => reply(r, state.run));
 }
 
 async function shoot(page: Page, name: string) {
   await page.waitForLoadState('networkidle');
   if (!DIR) return;
+  // A spinner never finishes; the shot helper waits for every animation to end.
+  await page.evaluate(() => {
+    for (const a of document.getAnimations())
+      if (a.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY) a.cancel();
+  });
   mkdirSync(DIR, { recursive: true });
   for (const [width, height] of VIEWS) {
     for (const scheme of ['light', 'dark'] as const) {
@@ -134,7 +141,11 @@ test('c1 running, c2 stop confirm', async ({ page }) => {
 
 const OUTCOMES: [string, Partial<AssistantRun>, string][] = [
   ['c3-run-failed', { status: 'failed', phase: 'drafting' }, "Couldn't make the pass"],
-  ['c4-capped', { status: 'capped', credits: { reserved: 15, charged: 15 } }, 'Stopped at its limit'],
+  [
+    'c4-capped',
+    { status: 'capped', credits: { reserved: 15, charged: 15 } },
+    'Stopped at its limit',
+  ],
   ['c4-stopped', { status: 'cancelled', credits: { reserved: 15, charged: 4 } }, 'Stopped'],
   ['c4-refused', { status: 'refused' }, "Can't make that pass"],
   ['c4-killed', { status: 'killed' }, 'Run stopped'],

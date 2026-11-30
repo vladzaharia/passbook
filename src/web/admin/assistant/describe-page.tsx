@@ -113,7 +113,11 @@ export function DescribePage() {
 
   const chip = <CreditChip about={AI_ABOUT_CREATE} limit={st.credits.limit} left={null} />;
   const bar =
-    index === 1 && live ? (
+    index === 0 ? (
+      <Button variant="ghost" onClick={toTemplates}>
+        Cancel
+      </Button>
+    ) : index === 1 && live ? (
       <>
         <Button variant="ghost" className="me-auto" onClick={() => setStopping(true)}>
           {AI_UI.stop}

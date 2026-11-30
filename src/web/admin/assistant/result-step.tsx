@@ -50,7 +50,6 @@ export function ResultStep({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="text-base font-semibold text-fg-strong">{AI_UI.ready}</h3>
         <CreditChip used={run.credits.charged} left={left} limit={limit} />
       </div>
       {templateId ? <PassPreviewPair templateId={templateId} orgId={orgId} /> : null}

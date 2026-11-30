@@ -33,7 +33,7 @@ export function BuildStep({ run }: { run: AssistantRun }) {
         total={PHASES.length}
         label={AI_UI.building}
         scene="busy"
-        text={AI_UI.building}
+        text={run.phase ? AI_UI.phases[run.phase] : AI_UI.building}
         meta={`Step ${at + 1} of ${PHASES.length}`}
         aside={
           <span aria-hidden className="font-mono text-xs tabular-nums text-fg-muted">

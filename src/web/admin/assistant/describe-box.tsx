@@ -34,7 +34,7 @@ export function DescribeBox({
         disabled={disabled}
         autoFocus={autoFocus}
         placeholder={AI_UI.placeholder}
-        className="resize-none border-0 bg-transparent p-1 shadow-none focus-visible:ring-0"
+        className="resize-none border-0 bg-transparent p-1 shadow-none focus:border-transparent focus-visible:border-transparent focus-visible:outline-none focus-visible:ring-0"
         onChange={(e) => onChange(e.target.value)}
       />
       {images.length > 0 ? (
