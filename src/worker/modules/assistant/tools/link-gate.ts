@@ -1,8 +1,7 @@
 import { actionableValues, canonicalTargets } from '../../../../passkit/template/actionable.ts';
-import { all } from '../../../platform/db.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { type BuiltDraft, buildDraft } from './draft-build.ts';
-import { loadDraft, saveDraft } from './repo-draft.ts';
+import { loadDraft, memberTextOf, saveDraft } from './repo-draft.ts';
 import type { ToolScope } from './types.ts';
 
 export const LINK_UNCONFIRMED = 'AI_LINK_UNCONFIRMED';
@@ -36,18 +35,6 @@ export function refusedKeyIn(ops: unknown): string | null {
 export function introducedTargets(base: unknown, draft: unknown, memberText: string): string[] {
   const known = new Set([...actionableValues(base), ...canonicalTargets(memberText)]);
   return actionableValues(draft).filter((t) => !known.has(t));
-}
-
-/** What the member typed in the thread: the description and every follow-up (never images or tool output). */
-export async function memberTextOf(db: D1Database, orgId: string, runId: string): Promise<string> {
-  const rows = await all<{ content: string }>(
-    db,
-    `SELECT content FROM ai_run_messages
-     WHERE org_id = ? AND seq = 0 AND thread_id = (SELECT thread_id FROM ai_runs WHERE org_id = ? AND id = ?)
-     ORDER BY created_at`,
-    [orgId, orgId, runId],
-  );
-  return rows.map((r) => r.content).join('\n');
 }
 
 /** The targets of a built draft that need the member's confirmation. */

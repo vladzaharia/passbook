@@ -1,6 +1,6 @@
 import type { DraftAsset } from '../../../../shared/designer-ops/doc.ts';
 import { writePart } from '../../../platform/authority-include.ts';
-import { first, run } from '../../../platform/db.ts';
+import { all, first, run } from '../../../platform/db.ts';
 
 export type DraftBase = { blueprintId: string } | { templateId: string; version: string };
 
@@ -70,3 +70,15 @@ export const threadResultPart = (templateId: string, runId: string) =>
        AND org_id = {org} AND result_template_id IS NULL AND {grant}`,
     [templateId, runId],
   );
+
+/** What the member typed in the thread: the description and every follow-up (never images or tool output). */
+export async function memberTextOf(db: D1Database, orgId: string, runId: string): Promise<string> {
+  const rows = await all<{ content: string }>(
+    db,
+    `SELECT content FROM ai_run_messages
+     WHERE org_id = ? AND seq = 0 AND thread_id = (SELECT thread_id FROM ai_runs WHERE org_id = ? AND id = ?)
+     ORDER BY created_at`,
+    [orgId, orgId, runId],
+  );
+  return rows.map((r) => r.content).join('\n');
+}
