@@ -435,3 +435,24 @@ describe('oauth tokens stay out of the secrets path', () => {
     vi.restoreAllMocks();
   });
 });
+
+describe('deleting an OAuth connection', () => {
+  it('revokes at the vendor once and leaves no token row', async () => {
+    await connect();
+    vi.spyOn(connectors, 'get').mockImplementation(() => def as never);
+    calls.length = 0;
+    await service.remove(kit.sctx, kit.actor, connId);
+    expect(calls.filter((c) => c.url === 'https://auth.acme.example/revoke')).toHaveLength(1);
+    expect(await getCredential(kit.env.DB, kit.org.id, connId)).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it('still drops the tokens when the vendor is down', async () => {
+    await connect();
+    vi.spyOn(connectors, 'get').mockImplementation(() => def as never);
+    reply = () => json({}, 500);
+    await service.remove(kit.sctx, kit.actor, connId);
+    expect(await getCredential(kit.env.DB, kit.org.id, connId)).toBeNull();
+    vi.restoreAllMocks();
+  });
+});
