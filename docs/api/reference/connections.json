@@ -169,7 +169,12 @@
           "lastErrorAt": null,
           "webhookUrl": null,
           "createdAt": 1794362400000,
-          "updatedAt": 1795399200000
+          "updatedAt": 1795399200000,
+          "voidHold": {
+            "heldAt": 1795570500000,
+            "planned": 30,
+            "live": 8
+          }
         }
       ],
       "nextCursor": "c1.4812"
@@ -316,6 +321,11 @@
       "webhookUrl": null,
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
+      "voidHold": {
+        "heldAt": 1795570500000,
+        "planned": 30,
+        "live": 8
+      },
       "runs": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000023",
