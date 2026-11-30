@@ -65,7 +65,7 @@ export function TemplateBrandSelect({
   const count = confirm.data?.livePassesStay ?? 0;
   const lines = [
     count > 0
-      ? fill(COPY.change.body, { to: name(nextId), n: formatCount(count), from: fromName })
+      ? fill(COPY.change.body, { to: name(nextId), n: formatCount(count), from: name(live) })
       : fill(COPY.change.bodyNone, { to: name(nextId) }),
   ];
   const apply = async (move: boolean) => {

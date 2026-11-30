@@ -8,13 +8,13 @@ export const BRAND_MOVE_COPY = {
   },
   change: {
     title: 'Change brand',
-    body: 'New Live passes use {to} after the next release. {n} stay on {from}.',
+    body: 'New Live passes use {to} after the next release. {n} passes stay on {from}.',
     bodyNone: 'New Live passes use {to} after the next release.',
     confirm: 'Change',
     confirmMove: 'Change and move passes',
     done: 'Brand changed',
   },
-  stay: { line: '{n} stay on {from}', lineOne: '1 pass stays on {from}', move: 'Move' },
+  stay: { line: '{n} passes stay on {from}', lineOne: '1 pass stays on {from}', move: 'Move' },
   move: {
     title: 'Move passes',
     template: 'Template',
