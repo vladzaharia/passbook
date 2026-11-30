@@ -360,12 +360,14 @@ describe('drain: failures', () => {
     r.fake.failNext('IDP_DRIFT', 'apply');
     await drainIdp(r.ctx);
     expect(await driftKinds(p.subject)).toEqual(['apply_failed:console']);
-    expect(await dirtyRow(p.subject)).toBeNull();
+    // The mark stays for a retry: a removal that met drift must not be dropped.
+    expect(await dirtyRow(p.subject)).not.toBeNull();
     expect(
       r.logs.some(
         (l) => l.event === 'idp.drain.drift' && l.code === 'IDP_DRIFT' && l.subject === p.subject,
       ),
     ).toBe(true);
+    // Backed off, so an immediate second drain does not apply again.
     await drainIdp(r.ctx);
     expect(calls(r.fake, 'apply')).toBe(1);
   });

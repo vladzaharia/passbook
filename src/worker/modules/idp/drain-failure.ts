@@ -5,7 +5,7 @@ import type { DrainOutcome, RunEnv, Touched } from './run-env.ts';
 /**
  * Sorts a failure into what the run does next. A breaker or a freeze stops the run and leaves the mark due; a
  * budget backs the subject off and stops the run; an upstream failure or a lease conflict backs off and carries
- * on; a drift is recorded and never retried; a refusal stays on the record and is not retried.
+ * on; a drift is recorded and the mark stays for a retry (a removal must not be dropped); a refusal stays on the record and is not retried.
  */
 export async function failure(
   env: RunEnv,
@@ -42,7 +42,7 @@ export async function failure(
       ctx.log.error('idp.drain.drift', { code, subject });
       for (const target of touched.targets)
         await noteDrift(ctx, env.runId, who, target, 'apply_failed');
-      return { mark: 'clear', stop: false };
+      return { mark: 'fail', stop: false };
     case 'IDP_REFUSED':
     case 'IDP_NOT_MANAGED':
     case 'IDP_IN_USE':
