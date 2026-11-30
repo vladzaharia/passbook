@@ -25,6 +25,7 @@ import {
 } from './paper-content-bind.ts';
 import { ART_ORDER, wantsPhoto } from './paper-content-util.ts';
 import { checkInOnce, declaredTimes, printZone } from './paper-declared.ts';
+import { designSlots } from './paper-design-slots.ts';
 import { type PaperColors, paperInk } from './paper-ink.ts';
 import { type Info, ISO, type Kinded, kindContent, kindOf } from './paper-kinds.ts';
 import { dedupeAddress, idFlagged, paperRoles } from './paper-roles.ts';
@@ -318,7 +319,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
     evalExpr,
     credentials,
     orgZone: input.orgTimeZone,
-    slots: input.slots,
+    slots: input.slots ?? designSlots(design, kind),
     design,
   });
 }

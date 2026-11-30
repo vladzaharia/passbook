@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { paperHash } from './paper-hash.ts';
-import { bakedSlugs } from '../../../passkit/template/baked-fixtures.ts';
-import { resolvePaper } from '../../../passkit/template/paper.ts';
-import { blueprintPass, SCAN_CODE } from '../../../passkit/template/paper-blueprint-fixtures.ts';
-import { paperContent } from '../../../passkit/template/paper-content.ts';
+import { paperHash } from '../../worker/modules/prints/paper-hash.ts';
+import { bakedSlugs } from './baked-fixtures.ts';
+import { resolvePaper } from './paper.ts';
+import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
+import { paperContent } from './paper-content.ts';
 
 /** Computed with the land/print-w2 implementation: a template with no design keys keeps its hash. */
 const GOLDEN: Record<string, string> = {
