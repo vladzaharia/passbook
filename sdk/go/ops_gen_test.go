@@ -1920,10 +1920,42 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.catalog.createVersion", "POST", "/api/v1/platform/catalog/versions", false,
+		"", `{"version":0,"status":"draft","createdAt":0,"publishedAt":0,"plans":[{"id":"x","name":"x","rank":0,"monthlyMinor":0,"annualMinor":0,"sellable":false,"quoted":false,"billable":false,"iconKey":"x","meters":{},"quoteFloorMinor":0}],"planValues":{},"addons":[{"id":"x","name":"x","kind":"pack","grants":[{"key":"x","add":0}],"includedFrom":"x","requires":["x"],"discountable":false,"sellable":false,"listed":false,"perUnit":false,"iconKey":"x","plans":{}}],"eventPass":{"sizes":[{"id":"x","priceMinor":0,"attendees":0,"scanners":0,"staff":0,"emails":0,"extraPer100Minor":0}],"doorDays":0,"plans":["x"],"doorFeaturesOf":"x","discountable":false,"annual":false,"iconKey":"x"},"groups":[{"id":"x","label":"x","iconKey":"x"}],"rows":[{"group":"x","label":"x","iconKey":"x","cells":{},"listed":false}],"switches":{},"terms":{"overageCap":{"default":"next_plan_price","alertsPct":[0]},"discountClass":{"pct":0,"onPlan":true,"onAddons":true,"onExtras":false,"withAnnual":false},"hold":{"months":0,"undoDays":0}},"etag":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.CreateVersion(ctx)
+		},
+	},
+	{
 		"platform.catalog.retrieveVersion", "GET", "/api/v1/platform/catalog/versions/1", false,
 		"", `{"version":0,"status":"draft","createdAt":0,"publishedAt":0,"plans":[{"id":"x","name":"x","rank":0,"monthlyMinor":0,"annualMinor":0,"sellable":false,"quoted":false,"billable":false,"iconKey":"x","meters":{},"quoteFloorMinor":0}],"planValues":{},"addons":[{"id":"x","name":"x","kind":"pack","grants":[{"key":"x","add":0}],"includedFrom":"x","requires":["x"],"discountable":false,"sellable":false,"listed":false,"perUnit":false,"iconKey":"x","plans":{}}],"eventPass":{"sizes":[{"id":"x","priceMinor":0,"attendees":0,"scanners":0,"staff":0,"emails":0,"extraPer100Minor":0}],"doorDays":0,"plans":["x"],"doorFeaturesOf":"x","discountable":false,"annual":false,"iconKey":"x"},"groups":[{"id":"x","label":"x","iconKey":"x"}],"rows":[{"group":"x","label":"x","iconKey":"x","cells":{},"listed":false}],"switches":{},"terms":{"overageCap":{"default":"next_plan_price","alertsPct":[0]},"discountClass":{"pct":0,"onPlan":true,"onAddons":true,"onExtras":false,"withAnnual":false},"hold":{"months":0,"undoDays":0}}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Catalog.RetrieveVersion(ctx, int64(1))
+		},
+	},
+	{
+		"platform.catalog.updateVersion", "PATCH", "/api/v1/platform/catalog/versions/1", false,
+		`{}`, `{"version":0,"status":"draft","createdAt":0,"publishedAt":0,"plans":[{"id":"x","name":"x","rank":0,"monthlyMinor":0,"annualMinor":0,"sellable":false,"quoted":false,"billable":false,"iconKey":"x","meters":{},"quoteFloorMinor":0}],"planValues":{},"addons":[{"id":"x","name":"x","kind":"pack","grants":[{"key":"x","add":0}],"includedFrom":"x","requires":["x"],"discountable":false,"sellable":false,"listed":false,"perUnit":false,"iconKey":"x","plans":{}}],"eventPass":{"sizes":[{"id":"x","priceMinor":0,"attendees":0,"scanners":0,"staff":0,"emails":0,"extraPer100Minor":0}],"doorDays":0,"plans":["x"],"doorFeaturesOf":"x","discountable":false,"annual":false,"iconKey":"x"},"groups":[{"id":"x","label":"x","iconKey":"x"}],"rows":[{"group":"x","label":"x","iconKey":"x","cells":{},"listed":false}],"switches":{},"terms":{"overageCap":{"default":"next_plan_price","alertsPct":[0]},"discountClass":{"pct":0,"onPlan":true,"onAddons":true,"onExtras":false,"withAnnual":false},"hold":{"months":0,"undoDays":0}},"etag":"x"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformCatalogUpdateVersionBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Catalog.UpdateVersion(ctx, int64(1), &b)
+		},
+	},
+	{
+		"platform.catalog.diffVersion", "GET", "/api/v1/platform/catalog/versions/1/diff", false,
+		"", `{"version":0,"against":0,"changes":[{"path":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.DiffVersion(ctx, int64(1), nil)
+		},
+	},
+	{
+		"platform.catalog.checkVersion", "POST", "/api/v1/platform/catalog/versions/1/validate", false,
+		"", `{"version":0,"valid":false,"violations":[{"rule":"x","severity":"error","message":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.CheckVersion(ctx, int64(1))
 		},
 	},
 	{
@@ -2045,46 +2077,10 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.groups.members.create", "POST", "/api/v1/platform/idp/groups/id1/members", false,
-		`{"userId":"x"}`, `{"id":"x","subject":"x","userId":"x","source":"manual","createdAt":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformGroupsMembersCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Groups.Members.Create(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.groups.members.delete", "DELETE", "/api/v1/platform/idp/groups/id1/members/id2", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Groups.Members.Delete(ctx, "id1", "id2")
-		},
-	},
-	{
 		"platform.groups.rules.list", "GET", "/api/v1/platform/idp/groups/id1/rules", false,
 		"", `{"items":[{"id":"x","orgId":"x","orgRoles":["org_admin"],"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Groups.Rules.List(ctx, "id1", nil).All(ctx)
-		},
-	},
-	{
-		"platform.groups.rules.create", "POST", "/api/v1/platform/idp/groups/id1/rules", false,
-		`{"orgId":"x"}`, `{"id":"x","orgId":"x","orgRoles":["org_admin"],"createdAt":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformGroupsRulesCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Groups.Rules.Create(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.groups.rules.delete", "DELETE", "/api/v1/platform/idp/groups/id1/rules/id2", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Groups.Rules.Delete(ctx, "id1", "id2")
 		},
 	},
 	{
@@ -2132,31 +2128,6 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
-		},
-	},
-	{
-		"platform.invitations.create", "POST", "/api/v1/platform/invitations", false,
-		`{"email":"x"}`, `{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformInvitationsCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Invitations.Create(ctx, &b)
-		},
-	},
-	{
-		"platform.invitations.revoke", "DELETE", "/api/v1/platform/invitations/id1", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Invitations.Revoke(ctx, "id1")
-		},
-	},
-	{
-		"platform.invitations.resend", "POST", "/api/v1/platform/invitations/id1/resend", false,
-		"", `{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Invitations.Resend(ctx, "id1")
 		},
 	},
 	{
