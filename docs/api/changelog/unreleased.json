@@ -708,6 +708,14 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:claims\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeys",
@@ -823,6 +831,14 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:claims\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysById",
@@ -861,6 +877,14 @@
     "op": "GET /api/v1/api-keys/me",
     "change": "200.scopes[]: enum value \"nfc:keys\" added",
     "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:claims\" added",
@@ -1021,6 +1045,14 @@
     "op": "GET /api/v1/broadcasts/{id}",
     "change": "200.target.version: field added",
     "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+  },
+  {
+    "key": "GET /api/v1/catalog new operation",
+    "class": "additive",
+    "operationId": "catalog.getCatalog",
+    "op": "GET /api/v1/catalog",
+    "change": "new operation",
+    "note": "GET /api/v1/catalog is public and returns the current catalog: sellable plans and add-ons and listed pricing rows."
   },
   {
     "key": "GET /api/v1/connections 200.items[].firstVerifiedArrivalAt: field added",
@@ -1487,6 +1519,14 @@
     "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
   },
   {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:claims\" added",
     "class": "notable",
     "operationId": "developer.getHome",
@@ -1637,6 +1677,14 @@
     "op": "GET /api/v1/developer/rail",
     "change": "200.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:claims\" added",
@@ -3874,6 +3922,22 @@
     "op": "GET /api/v1/platform/apple/identity-moves/preview",
     "change": "new operation",
     "note": "Dry run of an identity move: pass, device and holder counts, kept passes by reason. 409 IDENTITY_CHAIN_INVALID if the target cannot sign. Session only."
+  },
+  {
+    "key": "GET /api/v1/platform/catalog/versions new operation",
+    "class": "additive",
+    "operationId": "catalog.getPlatformCatalogVersions",
+    "op": "GET /api/v1/platform/catalog/versions",
+    "change": "new operation",
+    "note": "Reads the billing catalog versions; needs platform:catalog or platform:read."
+  },
+  {
+    "key": "GET /api/v1/platform/catalog/versions/{id} new operation",
+    "class": "additive",
+    "operationId": "catalog.getPlatformCatalogVersionsById",
+    "op": "GET /api/v1/platform/catalog/versions/{id}",
+    "change": "new operation",
+    "note": "Reads the billing catalog versions; needs platform:catalog or platform:read."
   },
   {
     "key": "GET /api/v1/platform/entitlement-presets new operation",
@@ -7431,6 +7495,14 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:claims\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeys",
@@ -7533,6 +7605,14 @@
     "op": "POST /api/v1/api-keys",
     "change": "body.scopes[]: enum value \"platform:audit\" added",
     "note": "Platform keys may hold platform:audit: read the ledger of calls to Polaris ID."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:catalog\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:claims\" added",
@@ -7746,6 +7826,14 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:claims\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -7859,6 +7947,14 @@
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:claims\" added",
@@ -7976,6 +8072,14 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:claims\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -8089,6 +8193,14 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|0.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:claims\" added",
@@ -8206,6 +8318,14 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:claims\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
@@ -8319,6 +8439,14 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:claims\" added",

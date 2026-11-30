@@ -751,6 +751,13 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "catalog get /": [
+    "CATALOG_NOT_FOUND"
+  ],
+  "catalog get /versions": [],
+  "catalog get /versions/{id}": [
+    "CATALOG_NOT_FOUND"
+  ],
   "cli delete /tokens/{id}": [
     "NOT_FOUND",
     "UNAUTHENTICATED"

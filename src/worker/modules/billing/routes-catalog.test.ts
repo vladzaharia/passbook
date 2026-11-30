@@ -105,7 +105,7 @@ describe('GET /api/v1/catalog', () => {
         [],
       );
     await run(env.DB, 'UPDATE catalog_addons SET sellable = 0 WHERE version = 2 AND ord = 0', []);
-    await run(env.DB, 'UPDATE catalog_rows SET listed = 0 WHERE version = 2 AND ord = 0', []);
+    await run(env.DB, 'UPDATE catalog_rows SET listed = 0 WHERE version = 2 AND ord = (SELECT min(ord) FROM catalog_rows WHERE version = 2 AND listed = 1)', []);
     await run(
       env.DB,
       "UPDATE catalog_versions SET status = 'published', published_at = 2 WHERE version = 2",
