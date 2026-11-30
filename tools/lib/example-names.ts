@@ -6,6 +6,7 @@ import { hex, ORG } from './example-world.ts';
 export const TABLES: Record<string, string[]> = {
   org: [ORG],
   person: ['Sam Rivera', 'Priya Nair', 'Marcus Webb', 'Lena Fischer', 'Tomas Ortega'],
+  firstName: ['Sam', 'Priya', 'Marcus', 'Lena', 'Tomas'],
   visitor: ['Jordan Lee', 'Maya Patel', 'Chris Dalton', 'Noor Haddad'],
   holder: ['Ada Example', 'Grace Okafor', 'Alan Reyes', 'Mei Tanaka'],
   template: ['Day pass', 'Ten-visit card', 'Monthly membership', 'Youth session pass'],
@@ -97,6 +98,7 @@ const RULES: [RegExp, string][] = [
   [/^(sandbox)$/, 'sandbox'],
   [/^(tagtype|types?)$/, 'tagType'],
   [/^(tags?)$/, 'tag'],
+  [/^(first)$/, 'firstName'],
   [/^(visitors?)$/, 'visitor'],
   [/^(personalization|sample|input|previews?|holders?|rows|members?|people)$/, 'holder'],
   [
