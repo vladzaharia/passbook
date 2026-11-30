@@ -47483,6 +47483,7 @@
                     "pass.channels_changed",
                     "pass.printed",
                     "pass.print_voided",
+                    "print.claimed",
                     "pass.replaced",
                     "email.queued",
                     "email.sent",
@@ -197430,6 +197431,241 @@
           "TEMPLATE_PROVIDER_UNSUPPORTED",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/a": {
+      "get": {
+        "summary": "Add to phone page for a printed ticket (HTML)",
+        "tags": [
+          "public"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getA",
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "RATE_LIMITED"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims": {
+      "post": {
+        "summary": "Claim a printed ticket for a phone",
+        "tags": [
+          "public"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "buttons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "provider": {
+                            "type": "string",
+                            "enum": [
+                              "apple",
+                              "google"
+                            ]
+                          },
+                          "href": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider",
+                          "href"
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "buttons",
+                    "expiresAt"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.postPublicPrintClaims",
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "TOKEN_SEAL_MISMATCH",
+          "VALIDATION",
+          "WALLET_ART_MISMATCH",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims/{grant}/pass.pkpass": {
+      "get": {
+        "summary": "Download the pass for a claim",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            },
+            "required": true,
+            "name": "grant",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPublicPrintClaimsByGrantPassPkpass",
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "CHANNEL_OFF",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "NOT_FOUND",
+          "PASS_FILE_MISSING",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims/{grant}/google": {
+      "get": {
+        "summary": "Save the pass for a claim to Google Wallet",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            },
+            "required": true,
+            "name": "grant",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPublicPrintClaimsByGrantGoogle",
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "LINK_NOT_FOUND",
+          "NOT_FOUND",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "TOKEN_SEAL_MISMATCH",
+          "VALIDATION",
+          "WALLET_ART_MISMATCH",
+          "WALLET_OFFER_NOT_FOUND",
           "WALLET_PROJECTION_UNSUPPORTED"
         ]
       }

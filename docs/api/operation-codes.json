@@ -6262,6 +6262,7 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "public get /": [],
   "public get /wallet/samsung/{offer}": [
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -6290,6 +6291,31 @@
   ],
   "public get /{file}": [
     "WALLET_IMAGE_NOT_FOUND"
+  ],
+  "public get /{grant}/google": [
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "LINK_NOT_FOUND",
+    "PRINT_CLAIM_REFUSED",
+    "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_VERSION_CONTENT_CONFLICT",
+    "TEMPLATE_VERSION_NOT_FOUND",
+    "TOKEN_SEAL_MISMATCH",
+    "VALIDATION",
+    "WALLET_ART_MISMATCH",
+    "WALLET_OFFER_NOT_FOUND",
+    "WALLET_PROJECTION_UNSUPPORTED"
+  ],
+  "public get /{grant}/pass.pkpass": [
+    "CHANNEL_OFF",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "PASS_FILE_MISSING",
+    "PRINT_CLAIM_REFUSED"
   ],
   "public get /{orgId}/{file}": [
     "BRAND_IMAGE_NOT_FOUND",
@@ -6436,6 +6462,20 @@
     "VALIDATION",
     "WALLET_ART_MISMATCH",
     "WALLET_OFFER_NOT_FOUND",
+    "WALLET_PROJECTION_UNSUPPORTED"
+  ],
+  "public post /": [
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "PRINT_CLAIM_REFUSED",
+    "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_VERSION_CONTENT_CONFLICT",
+    "TEMPLATE_VERSION_NOT_FOUND",
+    "TOKEN_SEAL_MISMATCH",
+    "VALIDATION",
+    "WALLET_ART_MISMATCH",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "retention get /orgs/{orgId}/retention/holds": [

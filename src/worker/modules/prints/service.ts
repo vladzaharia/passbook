@@ -13,7 +13,7 @@ import { existingChannels } from '../channels/door.ts';
 import { passChannels } from '../channels/service.ts';
 import { recordPassEvents } from '../events/record.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { printCodeOf, printCodeRef, printRosterHash } from './codes.ts';
+import { printCodeGlobalRef, printCodeOf, printCodeRef, printRosterHash } from './codes.ts';
 import { paperTicket } from './paper.ts';
 import { paperHash } from './paper-hash.ts';
 import { dropPrintPdfs } from './pdf-drop.ts';
@@ -85,7 +85,9 @@ export async function mintPrint(
     mode: pass.mode,
   });
   const codeHash = await printCodeRef(ctx.env, pass.orgId, pass.mode, code);
-  if (!codeHash) throw new ConflictError('Print codes are unavailable.', 'PRINT_CODE_UNAVAILABLE');
+  const globalRef = await printCodeGlobalRef(ctx.env, code);
+  if (!codeHash || !globalRef)
+    throw new ConflictError('Print codes are unavailable.', 'PRINT_CODE_UNAVAILABLE');
   const ticket = await paperTicket(ctx, pass, caller.writer.by === 'holder' ? 'holder' : 'staff');
   const voided = await writeMint(
     ctx,
@@ -94,6 +96,7 @@ export async function mintPrint(
     {
       id,
       codeHash,
+      globalRef,
       rosterHash: await printRosterHash(code),
       generation,
       passVersion: pass.version,

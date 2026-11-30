@@ -98,6 +98,8 @@ export interface SpecSheet {
   secrets?: DoorSecrets;
   /** The org's own pass colours, read when the design's palette is `brand`. */
   brand?: PassColours;
+  /** Set only when `paper.add` is on and the kind is holder-printable: the claim QR then carries this print's code. */
+  claimBase?: string;
   images: {
     logo?: ImageSource;
     art?: ImageSource;
@@ -183,6 +185,7 @@ export function specInput(
       barcodeMessages: sheet.secrets?.barcodeMessages ?? [],
       lookup: sheet.secrets?.lookup,
     },
+    ...(sheet.claimBase ? { links: { claimBase: sheet.claimBase } } : {}),
     parts: printContext().parts,
   };
 }

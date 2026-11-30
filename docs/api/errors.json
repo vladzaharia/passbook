@@ -4949,6 +4949,15 @@
       ]
     },
     {
+      "code": "PRINT_CLAIM_REFUSED",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
       "code": "PRINT_CODE_UNAVAILABLE",
       "statuses": [
         409

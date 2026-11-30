@@ -1,6 +1,7 @@
 import { PRINT_ENGINE_VERSION } from '../../../passkit/print/version.ts';
 import { PAPER_SPECS } from '../../../passkit/template/paper-sizes.ts';
 import type { PrintFace, PrintTurn } from '../../../shared/contracts/prints.ts';
+import { baseUrl } from '../../platform/env.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
@@ -63,7 +64,10 @@ export async function ticketPdf(
   const brand = spec
     ? await brandColours(ctx, pass.orgId, model.design, model.content.colors)
     : undefined;
+  const claimBase =
+    spec && model.design.add === true && model.design.holder ? baseUrl(ctx.env) : undefined;
   const fingerprint = await pdfFingerprint({
+    claimBase,
     sheet: sheetOf(model),
     images: await imageIds(ctx, pass, model.files, audience, Boolean(spec)),
     brand,
@@ -85,6 +89,7 @@ export async function ticketPdf(
           images,
           secrets: await doorSecrets(ctx, pass),
           ...(brand ? { brand } : {}),
+          ...(claimBase ? { claimBase } : {}),
         },
         { assets: ctx.env.ASSETS, zone, face, turn },
       )
