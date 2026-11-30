@@ -1,10 +1,11 @@
 // Fails when docs/api/openapi.v1.json breaks clients of the version on the base ref, or breaks the SDK naming and coverage rules (tools/lib/openapi-ratchet.ts). Run in `npm run check:rules`.
-// Base: $OPENAPI_BASE or origin/main. Without that ref (shallow clone) the check is skipped with a notice;
+// Base: $OPENAPI_BASE or origin/main. Without that ref (shallow clone) the check is skipped with a notice locally and fails in CI;
 // src/worker/platform/openapi-snapshot.test.ts still pins the snapshot to the live document.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { hasNewVersion, sessionOnly, type Versions, versionedBreaks } from './lib/changelog.ts';
 import { readPending } from './lib/changelog-files.ts';
+import { missingBaseVerdict, normalizeRef } from './lib/destructive-failures.ts';
 import { exampleFailures } from './lib/example-lint.ts';
 import { showAt } from './lib/git-show.ts';
 import {
@@ -20,7 +21,7 @@ import { coverage, FLAGS, ratchetFailures, type SdkNames } from './lib/openapi-r
 const SNAPSHOT = 'docs/api/openapi.v1.json';
 const NAMES = 'docs/api/sdk-names.json';
 const root = resolve(import.meta.dirname, '..');
-const base = process.env.OPENAPI_BASE ?? 'origin/main';
+const base = normalizeRef(process.env.OPENAPI_BASE ?? 'origin/main');
 
 const show = (ref: string, file: string): string | null => showAt(root, ref, file);
 const read = <T>(file: string): T => JSON.parse(readFileSync(resolve(root, file), 'utf8')) as T;
@@ -58,6 +59,8 @@ if (prev) {
       `check-openapi: ${broken.length} breaking change(s) carried by a new PassBook-Version`,
     );
   else failures.push(...broken);
+} else if (missingBaseVerdict(process.env) === 'fail') {
+  failures.push(`no ${SNAPSHOT} on base ref ${base} in CI (fetch the history)`);
 } else
   console.log(
     `check-openapi: no ${SNAPSHOT} on ${base}; breaking-change and coverage checks skipped`,
