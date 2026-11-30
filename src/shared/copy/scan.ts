@@ -1,6 +1,7 @@
 import type { ScanReason } from '../contracts/scan.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
 import { SCAN_HELP_COPY } from './scan-help.ts';
+import { SCAN_LOOKUP_COPY } from './scan-lookup.ts';
 import { SCAN_READER_COPY } from './scan-readers.ts';
 import { SCAN_TAG_COPY } from './scan-tags.ts';
 
@@ -252,24 +253,7 @@ export const SCAN_COPY = {
     screenOnlyTitle: 'This device is a screen.',
     screenOnlyLine: 'Ask an admin to change it.',
   },
-  lookup: {
-    placeholder: 'Name, email or code',
-    codeOnly: 'Code',
-    region: 'Pass lookup',
-    submit: 'Find pass',
-    retry: 'Retry',
-    sheetTitle: 'Look up',
-    findMeTitle: 'Find me',
-    findMe: 'Find me',
-    emailOrPhone: 'Email or phone',
-    short: 'Type 3 letters or more.',
-    partialEmail: 'Type the full email.',
-    code: 'Press Enter to look up this code.',
-    none: 'No matches',
-    noneLine: 'Check the spelling, or use the full email.',
-    rateLimited: 'Too many lookups. Try again in {seconds} s.',
-    offline: 'Look up needs a connection.',
-  },
+  lookup: SCAN_LOOKUP_COPY,
   /** What a public screen says: no subject, no reason beyond the four subs (`CUSTOMER_REASON_SUB`). */
   public: {
     seeDesk: CUSTOMER_COPY.refusedLine,

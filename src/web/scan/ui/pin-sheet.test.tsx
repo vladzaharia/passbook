@@ -8,13 +8,8 @@ import type { RawRead } from '../input/types.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
 import { fakeClock } from '../machine/store.test-support.ts';
 import { shortName } from '../result/approval-parts.tsx';
-import {
-  KioskPinSheet,
-  PinSheet,
-  type PinSheetApprovers,
-  type StaffPinSheetProps,
-  waitLine,
-} from './pin-sheet.tsx';
+import { type PinSheetApprovers, type StaffPinSheetProps, waitLine } from './pin-pad.tsx';
+import { KioskPinSheet, PinSheet } from './pin-sheet.tsx';
 
 const maya = { id: 'm1', name: 'Maya Ruiz', role: 'manager' };
 const noor = { id: 'm2', name: 'Noor Khan', role: 'manager' };
