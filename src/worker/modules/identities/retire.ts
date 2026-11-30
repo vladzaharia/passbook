@@ -1,6 +1,5 @@
 import type { IdentityDto } from '../../../shared/contracts/identities.ts';
 import type { Actor } from '../../platform/context.ts';
-import { run } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
@@ -8,6 +7,7 @@ import { getBrand } from '../brands/repo.ts';
 import { getOrgRow } from '../orgs/repo.ts';
 import { toDto } from './dto.ts';
 import { getIdentityRow, type IdentityRow } from './repo.ts';
+import { retireIdentityRow } from './repo-brand.ts';
 
 /** The org's own identity row an org-scoped call may retire; anything else is not found. */
 export async function requireRetirable(ctx: ServiceContext, id: string): Promise<IdentityRow> {
@@ -39,12 +39,7 @@ export async function retireIdentity(
       [{ path: 'confirm', message: 'Does not match.' }],
       'IDENTITY_RETIRE_CONFIRM',
     );
-  const { changes } = await run(
-    ctx.env.DB,
-    'UPDATE signing_identities SET retired_at = ?, issuing = 0 WHERE id = ? AND retired_at IS NULL',
-    [ctx.clock.now(), row.id],
-  );
-  if (changes === 0)
+  if (!(await retireIdentityRow(ctx.env.DB, row.id, ctx.clock.now())))
     throw new ConflictError('This signing identity is already retired.', 'IDENTITY_RETIRED');
   await recordAudit(ctx, {
     ...auditActor(actor),

@@ -159,13 +159,13 @@ export async function managedIdentityRetired(
   orgId: string,
   brandId: string | null,
 ): Promise<boolean> {
+  const brandFilter = brandId === null ? 'brand_id IS NULL' : 'brand_id = ?';
   return (
     (await first(
       db,
       `SELECT 1 AS x FROM signing_identities
-       WHERE org_id = ? AND provenance = 'managed' AND retired_at IS NOT NULL
-         AND COALESCE(brand_id, '') = COALESCE(?, '') LIMIT 1`,
-      [orgId, brandId],
+       WHERE org_id = ? AND provenance = 'managed' AND retired_at IS NOT NULL AND ${brandFilter} LIMIT 1`,
+      brandId === null ? [orgId] : [orgId, brandId],
     )) !== null
   );
 }
