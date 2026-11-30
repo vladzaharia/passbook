@@ -11,8 +11,8 @@ import {
   CheckboxField,
   Dialog,
   DialogContent,
-  EmptyState,
   Skeleton,
+  StateView,
   toast,
 } from '../../../ui/index.ts';
 import { useReleaseLists } from './api.ts';
@@ -228,7 +228,7 @@ export default function WalletReviewDialog({
           ) : !review ? (
             <Callout tone="warning">Could not check {name}. Try again.</Callout>
           ) : review.kind === 'off' ? (
-            <EmptyState art="wallet" title={`${name} is off for this template`} />
+            <StateView art="wallet" title={`${name} is off for this template`} />
           ) : review.kind === 'blocked' ? (
             <Callout tone="danger" title="Blocked">
               {review.reason}
@@ -248,7 +248,7 @@ export default function WalletReviewDialog({
                 </Callout>
               ) : null}
               {items.length === 0 ? (
-                <EmptyState art="wallet" title="Nothing is left out" />
+                <StateView art="wallet" title="Nothing is left out" />
               ) : (
                 <fieldset className="grid gap-3">
                   <div className="flex items-center justify-between gap-3">

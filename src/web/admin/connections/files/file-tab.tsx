@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { ConnectionRunSchema } from '@/shared/contracts/connections.ts';
-import { ErrorState, SkeletonRows, toast } from '../../../ui/index.ts';
+import { SkeletonRows, toast } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useConnectionActions } from '../api.ts';
 import { CurrentRevision } from './current-revision.tsx';
 import type { OnMissing } from './diff-summary.tsx';
@@ -31,7 +32,8 @@ export function FileTab({
   const { sync } = useConnectionActions(connectionId);
   const current = q.data?.items.find((r) => r.state === 'current');
   const watch = useApplyWatch(connectionId, current?.applied ?? true, runs);
-  if (q.isError) return <ErrorState inline error={q.error} onRetry={() => void q.refetch()} />;
+  if (q.isError)
+    return <QueryFailed subject="file" compact error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data) return <SkeletonRows rows={3} label="Loading file" />;
   const rows = q.data.items;
   const pending = rows.find((r) => r.state === 'pending');

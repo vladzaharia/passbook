@@ -9,16 +9,16 @@ import {
   Card,
   CardBody,
   CheckboxField,
-  EmptyState,
   EntityAvatar,
-  ErrorState,
   FormField,
   Input,
   OptionTile,
   Skeleton,
   SkeletonRows,
   SkeletonTileGrid,
+  StateView,
 } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { LinkedBlueprint } from './new-pass-blueprint.tsx';
 import { useReleasedPreview } from './new-pass-preview.tsx';
 import { PassPreview } from './pass-preview.tsx';
@@ -88,8 +88,8 @@ export function OrgStep({
   choiceError?: string | undefined;
 }) {
   if (loading) return <SkeletonRows rows={3} label="Loading organizations" />;
-  if (error) return <ErrorState inline error={error} />;
-  if (orgs.length === 0) return <EmptyState art="building" title="No active organizations" />;
+  if (error) return <QueryFailed subject="organizations" compact error={error} />;
+  if (orgs.length === 0) return <StateView art="building" title="No active organizations" />;
   return (
     <ChoiceGroup label="Organization" error={choiceError}>
       {orgs.map((o) => (
@@ -169,7 +169,7 @@ export function TemplateStep({
   loading: boolean;
   error: unknown;
   hasMore: boolean;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
   templateId: string | undefined;
   onSelect: (id: string) => void;
   onCommit: (id: string) => void;
@@ -179,7 +179,7 @@ export function TemplateStep({
   const arrived = useArrival(loading);
   const staged = useMediaQuery('(min-width: 1024px)');
   if (loading) return <SkeletonTileGrid label="Loading templates" />;
-  if (error) return <ErrorState inline error={error} onRetry={onRetry} />;
+  if (error) return <QueryFailed subject="templates" compact error={error} onRetry={onRetry} />;
   const browse = (
     <Button asChild variant="outline" size="sm">
       <Link to="/admin/blueprints">Browse blueprints</Link>
@@ -189,7 +189,7 @@ export function TemplateStep({
     return (
       <div className="flex flex-col gap-6">
         <LinkedBlueprint orgId={orgId} listed={templates} />
-        <EmptyState
+        <StateView
           art="template"
           title={
             hasMore

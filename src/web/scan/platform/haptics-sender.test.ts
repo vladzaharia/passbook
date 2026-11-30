@@ -10,7 +10,7 @@ describe('haptic sender', () => {
     const vibrate = vi.fn(() => true);
     setHapticSender(send);
     expect(buzz('ok', bridge, { vibrate }, true)).toBe(true);
-    expect(send).toHaveBeenCalledWith([...HAPTIC_PATTERNS.ok]);
+    expect(send).toHaveBeenCalledWith([...(HAPTIC_PATTERNS.ok ?? [])]);
     expect(bridge.postMessage).not.toHaveBeenCalled();
     expect(vibrate).not.toHaveBeenCalled();
     expect(canBuzz(undefined, undefined, false)).toBe(true);

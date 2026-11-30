@@ -267,7 +267,7 @@ describe('native haptic sender through the runtime', () => {
     setHapticSender(newer);
     old.dispose();
     expect(buzz('ok', undefined, undefined, false)).toBe(true);
-    expect(newer).toHaveBeenCalledWith([40]);
+    expect(newer).toHaveBeenCalledWith([20]);
     setHapticSender(null);
   });
 
@@ -287,7 +287,7 @@ describe('native haptic sender through the runtime', () => {
     const rt = createNativeRuntime(deps());
     posted.length = 0;
     expect(buzz('ok', undefined, undefined, false)).toBe(true);
-    expect(posted).toEqual([{ version: 2, op: 'haptic', pattern: [40] }]);
+    expect(posted).toEqual([{ version: 2, op: 'haptic', pattern: [20] }]);
     rt.dispose();
   });
 });

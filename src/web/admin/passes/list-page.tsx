@@ -8,14 +8,8 @@ import { useAdminScope, useOrgScope } from '../../lib/org-filter.tsx';
 import { readablePassOrgs } from '../../lib/org-lists.ts';
 import { orgPath } from '../../lib/scope.ts';
 import { useSwatches } from '../../lib/swatches.ts';
-import {
-  DataTable,
-  EmptyState,
-  ErrorState,
-  FilteredEmpty,
-  LoadMore,
-  PageHeader,
-} from '../../ui/index.ts';
+import { DataTable, FilteredEmpty, LoadMore, PageHeader, StateView } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { useTemplates } from '../templates/api.ts';
 import { BulkRunCard } from './bulk-run-card.tsx';
 import { canChangePasses, filterSelection, leaveSelection } from './change/selection.ts';
@@ -225,13 +219,14 @@ export function PassesListPage({
           loading={list.isPending}
           error={
             list.isError ? (
-              <ErrorState
+              <QueryFailed
+                subject="passes"
                 error={list.error}
                 // Too many organizations: retrying cannot help; the Organization filter can.
                 onRetry={
                   isApiError(list.error) && list.error.code === 'ORG_SCOPE_TOO_WIDE'
                     ? undefined
-                    : () => void list.refetch()
+                    : () => list.refetch()
                 }
               />
             ) : undefined
@@ -267,10 +262,10 @@ export function PassesListPage({
             </>
           }
           empty={
-            <EmptyState
+            <StateView
               art="passes"
               title="No passes yet"
-              description={
+              line={
                 all ? undefined : (
                   <OtherModeHint orgId={orgId} hidden={Boolean(scope.membership?.testOnly)} />
                 )
