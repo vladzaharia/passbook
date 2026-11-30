@@ -17,12 +17,6 @@ import {
   TEMPLATE,
 } from './test-fixtures.tsx';
 
-// QueryFailed reads the route's org id; the panel is mounted without a router here.
-vi.mock('@tanstack/react-router', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
-  useParams: () => ({}),
-}));
-
 beforeEach(() => setCsrfProvider(async () => 'csrf-token'));
 afterEach(() => {
   vi.unstubAllGlobals();

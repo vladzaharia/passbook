@@ -1,6 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
-import { STATE_COPY } from '@/shared/copy/states.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { voidConfirm } from '../../../lib/confirms.ts';
 import { selectionMovedConfirm } from '../../../lib/confirms-change.ts';
@@ -81,24 +80,6 @@ function Wiz({
   if (failed?.error)
     return <QueryFailed subject="template" error={failed.error} onRetry={() => failed.refetch()} />;
   if (loading) return <Skeleton className="h-64" />;
-  // The create was rate limited. This is the kit's error card, in the viewport, with the wait; the
-  // wizard (its step, fields and selection) is only hidden, and Retry sends the same call again.
-  if (w.limited && w.refusal)
-    return (
-      <StateView
-        state="failed"
-        alert
-        title={STATE_COPY.rateLimited}
-        line={w.refusal}
-        onRetry={() => (p ? w.submit(p.targeted) : undefined)}
-        secondary={
-          <Button variant="ghost" onClick={() => w.setLimited(null)}>
-            Back to review
-          </Button>
-        }
-      />
-    );
-
   return (
     <>
       <Wizard
