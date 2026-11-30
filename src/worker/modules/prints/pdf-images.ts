@@ -2,7 +2,8 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { memberPhoto } from '../passes/repo-member-photo.ts';
-import { openPublicAsset } from '../public/service.ts';
+import { openPublicAsset, type PublicAsset } from '../public/service.ts';
+import { openPrintArt } from './print-art.ts';
 import type { PaperFiles } from './paper.ts';
 import { MAX_IMAGE_BYTES, PRINT_ART_MAX_BYTES } from './pdf-png.ts';
 import { type ImageSource, MAX_DISTINCT_IMAGES, type RenderOptions } from './pdf-render.ts';
@@ -37,6 +38,9 @@ async function readCapped(
   return bytes;
 }
 
+/** Opens one file of the pass's template. Print art opens only through `openPrintArt`, never the public opener. */
+type Opener = (ctx: ServiceContext, pass: Pass, name: string) => Promise<PublicAsset>;
+
 async function load(
   ctx: ServiceContext,
   pass: Pass,
@@ -44,9 +48,10 @@ async function load(
   cache: ImageCache,
   maxBytes = MAX_IMAGE_BYTES,
   cap = MAX_DISTINCT_IMAGES,
+  open: Opener = openPublicAsset,
 ): Promise<ImageSource | undefined> {
   try {
-    const asset = await openPublicAsset(ctx, pass, name);
+    const asset = await open(ctx, pass, name);
     // A member's photo is not the template's art; paper never prints it.
     const known = asset.memberPhoto ? null : cache.get(asset.etag);
     if (asset.memberPhoto || known !== undefined) {
@@ -122,7 +127,7 @@ async function loadPrint(
 ): Promise<Record<string, ImageSource>> {
   const out: Record<string, ImageSource> = {};
   for (const [slot, name] of Object.entries(files.print ?? {})) {
-    const source = await load(ctx, pass, name, cache, PRINT_ART_MAX_BYTES, cap);
+    const source = await load(ctx, pass, name, cache, PRINT_ART_MAX_BYTES, cap, openPrintArt);
     if (source) out[slot] = source;
   }
   return out;
@@ -177,10 +182,13 @@ export async function imageIds(
   audience: 'holder' | 'staff' = 'staff',
   withPrint = false,
 ): Promise<{ logo?: string; art?: string; photo?: string; print?: Record<string, string> }> {
-  const id = async (name: string | undefined): Promise<string | undefined> => {
+  const id = async (
+    name: string | undefined,
+    open: Opener = openPublicAsset,
+  ): Promise<string | undefined> => {
     if (!name) return undefined;
     try {
-      const asset = await openPublicAsset(ctx, pass, name);
+      const asset = await open(ctx, pass, name);
       await asset.body.cancel();
       return asset.memberPhoto ? 'member-photo' : asset.etag;
     } catch (error) {
@@ -191,7 +199,7 @@ export async function imageIds(
   const printIds = async (): Promise<Record<string, string>> => {
     const entries = await Promise.all(
       Object.entries(files.print ?? {}).map(
-        async ([slot, name]) => [slot, await id(name)] as const,
+        async ([slot, name]) => [slot, await id(name, openPrintArt)] as const,
       ),
     );
     return Object.fromEntries(entries.filter((e): e is [string, string] => e[1] !== undefined));
