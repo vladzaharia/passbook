@@ -4,7 +4,7 @@ import { writeEvent } from '../../platform/analytics.ts';
 import { issueToken } from '../../platform/capability-token.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
-import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
@@ -205,6 +205,7 @@ export async function createPassRowWithRelease(
       actorId: p.actor.id,
       requestId: ctx.requestId,
       mode,
+      ...(p.replacement ? { replacement: true } : {}),
       scanCode,
       barcodeHash: artifact.barcodeHash,
       lookupHash: artifact.lookupHash,
@@ -254,7 +255,12 @@ export async function createPassRowWithRelease(
     // A failed D1 response can conceal a committed batch. Only delete when no INSERT was
     // attempted, the CAS definitely lost, or SQLite reported a definite rolled-back error.
     // A grant refusal rolled the batch back, so the artifact is unreferenced.
-    if (!insertInFlight || info || createRefusal(error) !== null)
+    if (
+      !insertInFlight ||
+      info ||
+      createRefusal(error) !== null ||
+      (error instanceof AppError && error.code === 'OVERAGE_CAP_REACHED')
+    )
       await ctx.env.BUCKET.delete(objectKey);
     if (info?.kind === 'unique' && /passes\.(identity_id|download_token)/.test(info.detail))
       throw new ConflictError('That serial is already in use.', 'SERIAL_TAKEN');

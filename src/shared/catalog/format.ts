@@ -57,9 +57,10 @@ export const formatCell = (c: Catalog, plan: PlanId, cell: Cell): string => {
       const a = c.addons.find((x) => x.id === cell.addonId);
       const price = a?.plans[plan]?.priceMinor;
       if (!a || price === undefined) return 'No';
-      const g = a.grant;
+      const g = a.grants[0];
       const per = a.kind === 'pack' && g && 'add' in g && g.add > 1 ? ` per ${num(g.add)}` : '';
-      return `add-on ${formatMinor(price)}${per}`;
+      const text = `add-on ${formatMinor(price)}${per}`;
+      return cell.base ? `${formatCell(c, plan, cell.base)} · ${text}` : text;
     }
     case 'meter': {
       const t = c.plans.find((p) => p.id === plan)?.meters?.[cell.meter];

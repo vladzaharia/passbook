@@ -41,6 +41,7 @@ export const FIELD_STEP: Record<string, StepId> = {
   roles: 'access',
   terminalIds: 'access',
   ipAllow: 'limits',
+  rateTier: 'limits',
   mode: 'limits',
 };
 
@@ -67,6 +68,7 @@ export function useKeyForm(
   const [terminalIds, setTerminalIds] = useState<string[]>([]);
   const [ips, setIps] = useState<string[]>([]);
   const [draft, setDraft] = useState('');
+  const [rate, setRate] = useState('default');
   // An organization key takes the console's mode, shown without a choice. Platform pages ignore
   // mode, so a platform key's mode is chosen here.
   const [keyMode, setKeyMode] = useState<Mode>(toolMode);
@@ -125,6 +127,7 @@ export function useKeyForm(
     setTerminalIds([]);
     setIps([]);
     setDraft('');
+    setRate('default');
     setKeyMode(toolMode);
   }
 
@@ -164,6 +167,8 @@ export function useKeyForm(
     setIps,
     draft,
     setDraft,
+    rate,
+    setRate,
     ipAllow,
     keyMode,
     changeMode(next: Mode) {
@@ -180,6 +185,7 @@ export function useKeyForm(
       flavour !== 'all' ||
       access !== 'scopes' ||
       ips.length > 0 ||
+      rate !== 'default' ||
       draft !== '',
     reset,
   };
