@@ -12257,7 +12257,7 @@
     "operationId": "scan.postScanStaffExtend",
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.staffEnded: field added",
-    "note": ""
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "POST /api/v1/scan/staff/extend new operation",
@@ -12321,7 +12321,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.staffEnded: field added",
-    "note": ""
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.alerts: field added",
