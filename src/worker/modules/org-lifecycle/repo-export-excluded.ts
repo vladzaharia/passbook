@@ -28,6 +28,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
     'upstream links of a connection: the primary ones mirror the passes, link again after a restore',
   connection_ref_versions: BOOKKEEPING,
   connection_runs: 'sync run log of a connection',
+  connection_void_holds: 'a pending sync hold, decided again by the next sync after a restore',
   connection_webhook_arrivals: 'what the webhook ingress saw: closed values only, kept 7 days',
   connection_webhook_items: BOOKKEEPING,
   connection_webhook_legacy_sources: SEALED,
