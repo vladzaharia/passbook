@@ -81,7 +81,7 @@ export async function readTextPositions(bytes: Uint8Array): Promise<TextPos[][]>
         `${num} Tc\\b`,
         '<([0-9a-f]+)>\\s*Tj',
       ].join('|'),
-      'gi',
+      'g',
     );
     for (const m of (pages[index]?.content ?? '').matchAll(token)) {
       if (m[1]) stack.push(ctm);

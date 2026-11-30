@@ -69,7 +69,7 @@ export function drawScenePath(pen: Pen, item: ScenePath): void {
     scale: PT,
     ...(item.fill ? { color: pen.color(item.fill) } : {}),
     ...(item.stroke
-      ? { borderColor: pen.color(item.stroke.role), borderWidth: item.stroke.width * PT }
+      ? { borderColor: pen.color(item.stroke.role), borderWidth: item.stroke.width }
       : {}),
   });
 }

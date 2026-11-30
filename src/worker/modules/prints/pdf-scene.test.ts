@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:test';
-import { type PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import { type PDFArray, type PDFDict, PDFDocument, PDFName, type PDFNumber } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { fontRuns, textWidth } from '../../../passkit/print/measure.ts';
 import type { Scene, SceneCode, SceneItem, ScenePage } from '../../../passkit/print/scene.ts';
@@ -8,7 +8,7 @@ import { drawPaperCode } from '../../../web/paper/drawing.ts';
 import { readPdf } from './pdf-read.ts';
 import { readTextPositions } from './pdf-read-pos.ts';
 import { renderScene } from './pdf-scene.ts';
-import { GRID_MM, type SceneDrawing } from './pdf-scene-code.ts';
+import { GRID_MM, type SceneDrawing, snap } from './pdf-scene-code.ts';
 
 const PT = 72 / 25.4;
 const qr = drawPaperCode(toSvg, 'qr', 'PASSBOOK-DOOR-1') as SceneDrawing;
@@ -26,7 +26,7 @@ const code = (
   y,
   w: 22.37,
   h: 22.37,
-  module: 0.5,
+  module: 0.76,
 });
 /** readPdf needs a font on every page. */
 const LABEL: SceneItem<SceneDrawing> = {
@@ -123,6 +123,9 @@ describe('renderScene', () => {
     for (const m of points) {
       expect(onGrid(Number(m[1]) * MM)).toBe(true);
       expect(onGrid(54 - Number(m[2]) * MM)).toBe(true);
+      // one whole-dot module: every edge is a whole number of modules from the snapped origin
+      const k = (Number(m[1]) * MM - snap(5.123)) / (9 * GRID_MM);
+      expect(Math.abs(k - Math.round(k))).toBeLessThan(1e-3);
     }
     const bars = [
       ...((page?.content ?? '').split('/PBCode BMC')[2] ?? '').matchAll(
@@ -224,6 +227,7 @@ describe('renderScene', () => {
     expect(content).toContain(' sh');
     expect(content).toMatch(/\bW\b/);
     expect(content).toContain('[');
+    expect(content).toContain('0.3 w');
     expect(content.match(/\bf\b|\bS\b|\bB\b/g)?.length).toBeGreaterThan(3);
   });
 
@@ -266,6 +270,12 @@ describe('renderScene', () => {
         (o.dict as PDFDict).get(PDFName.of('Subtype')) === PDFName.of('Form'),
     );
     expect(forms).toHaveLength(1);
+    const box = ((forms[0]?.[1] as { dict: PDFDict }).dict.lookup(PDFName.of('BBox')) as PDFArray)
+      .asArray()
+      .map((n) => (n as PDFNumber).asNumber());
+    // the content is drawn below the group origin, so the box has to reach below it
+    expect(box[1]).toBeLessThanOrEqual(-54 * PT);
+    expect(box[3]).toBeGreaterThanOrEqual(0);
     expect(doc.getPageCount()).toBe(1);
   });
 
@@ -279,7 +289,7 @@ describe('renderScene', () => {
                 type: 'group',
                 x: 30,
                 y: 20,
-                rotate: 0,
+                rotate: 90,
                 items: [
                   {
                     type: 'text',
@@ -298,7 +308,8 @@ describe('renderScene', () => {
         ]),
       ),
     );
-    expect(page?.[1]?.x).toBeCloseTo(35, 2);
-    expect(page?.[1]?.baseline).toBeCloseTo(26, 2);
+    // clockwise a quarter turn: local x runs down the page, local y runs left
+    expect(page?.[1]?.x).toBeCloseTo(24, 2);
+    expect(page?.[1]?.baseline).toBeCloseTo(25, 2);
   });
 });

@@ -35,11 +35,14 @@ export const snap = (mm: number): number => Math.round(mm / GRID_MM) * GRID_MM;
  */
 export function drawSceneCode(pen: Pen, item: SceneCode<SceneDrawing>): void {
   const { drawing: d } = item;
-  const [vx = 0, vy = 0, vw = 1, vh = 1] = d.viewBox.split(' ').map(Number);
+  const [vx = 0, vy = 0, , vh = 1] = d.viewBox.split(' ').map(Number);
   const ox = snap(item.x);
   const oy = snap(item.y);
-  const u = (v: number) => snap(ox + ((v - vx) / vw) * item.w);
-  const w = (v: number) => snap(oy + ((v - vy) / vh) * item.h);
+  // One whole-dot module; each edge sits at the origin plus k modules. Code 128 bars stretch to the box in y.
+  const mod = Math.max(GRID_MM, snap(item.module));
+  const square = d.paths.every((p) => !p.strokeWidth);
+  const u = (v: number) => ox + (v - vx) * mod;
+  const w = (v: number) => (square ? oy + (v - vy) * mod : snap(oy + ((v - vy) / vh) * item.h));
   const at = (a: number, b: number): [number, number] => [pen.px(u(a)), pen.py(w(b))];
   const shapes: PDFOperator[] = [];
   for (const path of d.paths) {

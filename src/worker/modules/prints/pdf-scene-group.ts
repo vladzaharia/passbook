@@ -21,7 +21,8 @@ function formOf(pen: Pen, doc: PDFDocument, group: SceneGroup, draw: DrawItems) 
     {
       Type: 'XObject',
       Subtype: 'Form',
-      BBox: [0, 0, scratch.getWidth(), scratch.getHeight()],
+      // the content sits below the group origin (y grows down), so the box spans both sides of it
+      BBox: [-scratch.getWidth(), -scratch.getHeight(), scratch.getWidth(), scratch.getHeight()],
       Resources: scratch.node.Resources() ?? ctx.obj({}),
     },
   );
