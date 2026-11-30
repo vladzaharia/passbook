@@ -43,7 +43,9 @@ describe('assembled restricted tables', () => {
       ),
       billing_accounts: [...CREATE, 'platform.billing.plan_set'],
       billing_subscriptions: [...CREATE, 'platform.billing.plan_set'],
-      billing_purchases: ['platform.billing.purchase'],
+      billing_purchases: ['platform.billing.purchase', 'org.billing.purchase'],
+      event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
+      event_pass_bindings: ['org.billing.event_pass'],
       nfc_tag_keysets: KEYSET,
       nfc_tag_keys: KEYSET,
     });
