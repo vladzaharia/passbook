@@ -1,0 +1,62 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  checkBundle,
+  DEV_FORBIDDEN,
+  FORBIDDEN,
+  MARKETING_FORBIDDEN,
+  PRINT_BUDGET_BYTES,
+  PRINT_DESIGNS_MARKER,
+  printRegistryAssets,
+  SCAN_FORBIDDEN,
+} from './check-bundle.ts';
+
+const html = '<script type="module" src="/assets/index.js"></script>';
+
+describe('check-bundle: print registry', () => {
+  it('is the marker the generated registry carries', () => {
+    const generated = readFileSync(
+      resolve(import.meta.dirname, '../src/generated/print-designs.ts'),
+      'utf8',
+    );
+    expect(generated).toContain(`marker: '${PRINT_DESIGNS_MARKER}'`);
+  });
+
+  it('keeps the registry out of the console, scanner, portal and marketing entries', () => {
+    for (const list of [FORBIDDEN, SCAN_FORBIDDEN, DEV_FORBIDDEN, MARKETING_FORBIDDEN])
+      expect(list).toContain(PRINT_DESIGNS_MARKER);
+    const files: Record<string, string> = {
+      '/assets/index.js': `{marker:"${PRINT_DESIGNS_MARKER}"}`,
+    };
+    expect(checkBundle((u) => files[u] ?? '', html, 0, SCAN_FORBIDDEN).errors).toEqual([
+      `/assets/index.js contains ${PRINT_DESIGNS_MARKER}`,
+    ]);
+  });
+
+  it('sums the chunks that carry it against the budget, and passes when none does', () => {
+    const files: Record<string, string> = {
+      '/assets/print-a.js': `${PRINT_DESIGNS_MARKER} small`,
+      '/assets/other.js': 'nothing',
+      '/assets/print-a.css': PRINT_DESIGNS_MARKER,
+    };
+    const all = Object.keys(files);
+    const ok = printRegistryAssets((u) => files[u] ?? '', all);
+    expect(ok.files).toEqual(['/assets/print-a.js']);
+    expect(ok.errors).toEqual([]);
+    expect(printRegistryAssets((u) => files[u] ?? '', ['/assets/other.js'])).toEqual({
+      files: [],
+      total: 0,
+      errors: [],
+    });
+    let seed = 1;
+    const noise = Array.from({ length: PRINT_BUDGET_BYTES * 2 }, () => {
+      seed = (seed * 48271) % 2147483647;
+      return String.fromCharCode(33 + (seed % 90));
+    }).join('');
+    files['/assets/print-b.js'] = `${PRINT_DESIGNS_MARKER}${noise}`;
+    expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors[0]).toMatch(
+      /exceeds budget 60000 B/,
+    );
+  });
+});

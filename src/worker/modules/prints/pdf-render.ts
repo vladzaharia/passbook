@@ -30,18 +30,15 @@ import { drawFull } from './pdf-draw-full.ts';
 import { drawPermit } from './pdf-draw-small.ts';
 import { drawStrip } from './pdf-draw-stub.ts';
 import { type AssetSource, embedFonts, type PdfFonts } from './pdf-fonts.ts';
+import { type ImageSource, MAX_DISTINCT_IMAGES } from './pdf-images-types.ts';
 import { COLORS, Pen, PT } from './pdf-kit.ts';
 import { embedPixels, type PdfPicture, type PictureFit, readPng } from './pdf-png.ts';
 import type { PdfImages, Sheet } from './pdf-sheet.ts';
 
+export { type ImageSource, MAX_DISTINCT_IMAGES };
+
 /** Part of every cache fingerprint: bump it when the drawing changes. */
 export const PDF_RENDER_VERSION = 'pt4-9';
-
-/** A PNG a sheet draws, with an id that names its content (an etag). */
-export interface ImageSource {
-  id: string;
-  bytes: Uint8Array;
-}
 
 /** One ticket of a PDF: its design, words, print code and images. */
 export interface PrintSheet {
@@ -70,9 +67,6 @@ export interface RenderOptions {
 
 /** Member photos one PDF embeds: one per pass, so a bulk of badges holds as many as its cap. */
 export const MAX_PHOTOS = PRINT_BULK_MAX;
-
-/** Distinct images one PDF embeds: each costs a decode, and a bulk of 50 must stay inside the CPU budget. */
-export const MAX_DISTINCT_IMAGES = 12;
 
 /** The box an image fills on this sheet, for the print resolution it needs. */
 function fitOf(sheet: PrintSheet, role: 'logo' | 'art' | 'photo'): PictureFit {
