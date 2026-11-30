@@ -1831,7 +1831,7 @@ class EventsResource:
         request_id: str | None = None,
         limit: int | None = None,
         order: _Literal["asc", "desc"] | None = None,
-        api_version: _Literal["2026-12-01", "2026-11-20"] | None = None,
+        api_version: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.WebhookEvent]:
         """Event feed (cursor paging, ascending) `GET /api/v1/events`"""
@@ -1849,7 +1849,7 @@ class EventsResource:
         self,
         id: str,
         *,
-        api_version: _Literal["2026-12-01", "2026-11-20"] | None = None,
+        api_version: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.EventsRetrieveResult:
         """One event by id `GET /api/v1/events/{id}`"""
@@ -4243,7 +4243,7 @@ class WebhookEndpointsCapturesResource:
         *,
         cursor: str | None = None,
         limit: int | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -4298,7 +4298,7 @@ class WebhookEndpointsDeliveriesResource:
         cursor: str | None = None,
         limit: int | None = None,
         state: _Literal["pending", "delivered", "failed", "cancelled"] | None = None,
-        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | None = None,
+        type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | None = None,
         request_id: str | None = None,
         pass_id: str | None = None,
         **opts: _Unpack[RequestOptions],
