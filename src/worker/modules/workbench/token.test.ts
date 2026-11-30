@@ -30,17 +30,55 @@ describe('POST /workbench/token', () => {
     expect((await t.call('GET', '/passes', t.asClient(minted.token))).status).toBe(200);
   });
 
-  it('a sandbox whose key expired or was revoked makes its own, and mints', async () => {
+  it('a key that lacks a scope made mintable later answers 409 until 0347 widens it, and Make is not blocked', async () => {
     const d = await t.developer();
-    await run(t.kit.env.DB, 'UPDATE api_keys SET revoked_at = ? WHERE id = ?', [
-      t.kit.clock.now(),
+    const db = t.kit.env.DB;
+    const migration = (
+      t.kit.env as unknown as { TEST_MIGRATIONS: { name: string; queries: string[] }[] }
+    ).TEST_MIGRATIONS.find((m) => m.name === '0347_sandbox_key_scopes.sql');
+    expect(migration?.queries.length).toBeGreaterThan(1);
+    // The key as the sandboxes made before `logs:read` hold it.
+    await run(db, 'DROP TRIGGER api_keys_identity_immutable');
+    await run(
+      db,
+      `UPDATE api_keys SET scopes = (SELECT json_group_array(s.value) FROM json_each(api_keys.scopes) s
+         WHERE s.value <> 'logs:read') WHERE id = ?`,
+      [d.key.id],
+    );
+    await expectProblem(
+      await t.call('POST', '/workbench/token', d.browser, { orgId: d.made.orgId }),
+      409,
+      'SANDBOX_KEY_MISSING',
+    );
+    // Make is not told "shown" about a key nothing can use.
+    t.kit.clock.set(t.kit.clock.now() + 120_000);
+    const make = await t.call('POST', '/developer/sandbox/key', d.browser);
+    expect(make.status, await make.clone().text()).toBe(201);
+    // The migration heals the old key itself, and leaves the trigger in place.
+    for (const q of migration?.queries ?? []) await run(db, q);
+    const rows = await all<{ scopes: string }>(db, 'SELECT scopes FROM api_keys WHERE id = ?', [
       d.key.id,
     ]);
+    expect(JSON.parse(rows[0]?.scopes ?? '[]')).toContain('logs:read');
     const minted = await t.wbMint(d.browser, d.made.orgId);
     expect(minted.subject).toBe('sandbox_key');
-    const me = await t.call('GET', '/api-keys/me', t.asClient(minted.token));
-    expect(me.status, await me.clone().text()).toBe(200);
-    expect(((await me.json()) as { id: string }).id).not.toBe(d.key.id);
+    await expect(
+      run(db, "UPDATE api_keys SET name = 'x' WHERE id = ?", [d.key.id]),
+    ).rejects.toThrow();
+  });
+
+  it('a mint while the key is gone makes no key: concurrent mints both answer 409', async () => {
+    const d = await t.developer();
+    const db = t.kit.env.DB;
+    await run(db, 'UPDATE api_keys SET revoked_at = ? WHERE id = ?', [t.kit.clock.now(), d.key.id]);
+    const count = () =>
+      all<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM api_keys WHERE org_id = ?', [d.made.orgId]);
+    const before = await count();
+    const answers = await Promise.all(
+      [1, 2].map(() => t.call('POST', '/workbench/token', d.browser, { orgId: d.made.orgId })),
+    );
+    for (const res of answers) await expectProblem(res, 409, 'SANDBOX_KEY_MISSING');
+    expect(await count()).toEqual(before);
   });
 
   it('mints a member token for a regular org: Test passes only, Live ids not found', async () => {
