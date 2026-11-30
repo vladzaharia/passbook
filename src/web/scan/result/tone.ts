@@ -112,4 +112,9 @@ export const SCREEN: Record<ScreenTone, ScreenLook> = {
 };
 
 /** Tones whose card carries no subject: a held or refused card on a Screen never names the person or the reason. */
-export const SCREEN_ANONYMOUS: readonly ScreenTone[] = ['rejected', 'failed', 'attention', 'offline'];
+export const SCREEN_ANONYMOUS: readonly ScreenTone[] = [
+  'rejected',
+  'failed',
+  'attention',
+  'offline',
+];

@@ -5,9 +5,9 @@ import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { Button } from '../../ui/button.tsx';
-import { VerdictCard } from '../result/verdict-card.tsx';
-import type { ScreenTone } from '../result/tone.ts';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
+import type { ScreenTone } from '../result/tone.ts';
+import { VerdictCard } from '../result/verdict-card.tsx';
 import './live-screen.css';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import {
@@ -117,7 +117,13 @@ export function LiveScreen({
   if (customer)
     return (
       <VerdictCard.Screen
-        tone={!connected && wasUp.current ? 'offline' : shown && !held.leaving ? 'review' : stageTone(latest)}
+        tone={
+          !connected && wasUp.current
+            ? 'offline'
+            : shown && !held.leaving
+              ? 'review'
+              : stageTone(latest)
+        }
         replay={replay}
         brandName={orgName || 'PassBook'}
         logoUrl={logoUrl}

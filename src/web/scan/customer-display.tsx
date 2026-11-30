@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { toneOfStatus } from './bridge-tone.ts';
-import { VerdictCard } from './result/verdict-card.tsx';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
+import { VerdictCard } from './result/verdict-card.tsx';
 
 const DisplayStatus = z.enum(['ready', 'checking', 'accepted', 'checkedOut', 'rejected', 'failed']);
 const DisplayBranding = z.strictObject({
