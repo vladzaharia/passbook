@@ -6677,6 +6677,31 @@
   }
  },
  {
+  "id": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
+  "call": "print_designs.download_calibration_pdf",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/print-designs/calibration.pdf",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [
+   {
+    "name": "size",
+    "py": "size",
+    "value": "cr80"
+   }
+  ],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
+ },
+ {
   "id": "wallet-health.getOrgsByOrgIdWalletHealth",
   "call": "wallet_health.list",
   "published": true,

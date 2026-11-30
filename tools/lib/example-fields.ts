@@ -103,6 +103,8 @@ const RULES: Rule[] = [
   [/^wallet-platform\..*Release$/, /^\.status$/, 'released'],
   // A print that is not voided has no void cause.
   [/Prints/, /(^|\.items\[\d+\])\.voidCause$/, null],
+  // The paper size of the pass's design.
+  [/Prints/, /^(\.prints\[\d+\])?\.size$/, 'a4'],
   // A tag bound to a pass is the pass's, not a person's; its type is the member wristband.
   [/^(nfc-tags|scan)\./, /\.binding\.userId$/, null],
   [/^(nfc-tags|scan)\./, /\.type\.name$/, TAG_TYPE.name],

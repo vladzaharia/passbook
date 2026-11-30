@@ -1,4 +1,6 @@
-/** Words on the print page, the admin Print card and the designer's Paper tab. */
+import { printLabel } from './print-stock.ts';
+
+/** Words on the print page, the admin Print card and the designer's print tab. */
 export const PRINT_COPY = {
   title: 'Print your ticket',
   staffTitle: 'Print ticket',
@@ -7,6 +9,9 @@ export const PRINT_COPY = {
   download: 'Download PDF',
   make: 'Make my ticket',
   reprint: 'Reprint',
+  /** Card stock prints one face per PDF. */
+  front: 'Front',
+  backFace: 'Back',
   void: 'Void print',
   code: 'Ticket code',
   codeNote: 'Type this code if the barcode will not scan.',
@@ -29,8 +34,8 @@ export const PRINT_COPY = {
   limited: 'Too many changes. Try again later.',
   back: 'Back to pass',
   /** Admin card. */
-  card: 'Printed ticket',
-  cardEmpty: 'No printed ticket.',
+  card: (size?: string) => printLabel(size),
+  cardEmpty: 'Nothing printed.',
   printed: (n: number) => `Print ${n}`,
   made: 'Ticket printed',
   reprinted: 'Ticket reprinted',
@@ -55,8 +60,8 @@ export const PRINT_COPY = {
   bulkSlow: 'The PDF is taking long. Try again shortly.',
   bulkCap: (n: number) => `Up to ${n} passes.`,
   /** Designer tab. */
-  tab: 'Paper',
-  sizeLabel: 'Paper size',
+  tab: (size?: string) => printLabel(size),
+  sizeLabel: 'Size',
   sample: 'Sample',
   derived: 'Layout from the ticket fields.',
   staffOnly: 'Staff print only.',

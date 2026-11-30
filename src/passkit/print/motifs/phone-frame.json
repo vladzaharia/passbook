@@ -1,0 +1,15 @@
+{
+  "id": "phone-frame",
+  "paths": [
+    {
+      "id": "body",
+      "d": "M30 4 H70 A8 8 0 0 1 78 12 V88 A8 8 0 0 1 70 96 H30 A8 8 0 0 1 22 88 V12 A8 8 0 0 1 30 4 Z",
+      "role": "ink",
+      "fill": false,
+      "stroke": 2
+    },
+    { "id": "screen", "d": "M27 14 H73 V84 H27 Z", "role": "paper" },
+    { "d": "M44 9 H56", "role": "ink", "fill": false, "stroke": 1.5 },
+    { "d": "M46 90 H54", "role": "ink", "fill": false, "stroke": 1.5 }
+  ]
+}

@@ -101,9 +101,10 @@ export class PenBase {
     this.h = heightMm;
   }
 
-  /** A colour for the page: grey in mono. */
+  /** A colour for the page: grey in mono. Black stays `0 0 0 rg` (never `0 g`) so a card printer's Black Object rule sends it to K. */
   color(hex: string): Color {
     const [r, g, b] = parseHex(hex);
+    if (!this.mono && r === 0 && g === 0 && b === 0) return rgb(0, 0, 0);
     if (this.mono || (r === g && g === b)) {
       const grey = this.mono ? (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 : r / 255;
       return grayscale(grey);

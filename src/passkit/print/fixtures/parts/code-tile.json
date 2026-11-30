@@ -1,0 +1,13 @@
+{
+  "id": "code-tile",
+  "slots": [
+    {
+      "id": "tile-plate",
+      "type": "fill",
+      "role": "paper",
+      "radius": 2,
+      "box": { "l": 0, "t": 0, "r": 0, "b": 0 }
+    },
+    { "id": "code", "type": "code", "symbology": "qr", "box": { "l": 1, "t": 1, "r": 1, "b": 1 } }
+  ]
+}

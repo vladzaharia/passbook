@@ -98,6 +98,10 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
 export const WB_TOOL_MARKER = 'wb-tool-';
 /** The class only the Workbench shell renders: it marks the shell's chunk and keeps it out of entries. */
 export const WB_SHELL_MARKER = 'wb-shell';
+/** The print design registry (src/generated/print-designs.ts) carries this: no entry may load it. */
+export const PRINT_DESIGNS_MARKER = 'print-designs:registry';
+/** Every chunk that bundles the print design registry, together, in gzip bytes (01 2.4). */
+export const PRINT_BUDGET_BYTES = 60_000;
 /** Literal strings: this check matches text, so an identifier would not survive minification. */
 export const FORBIDDEN = [
   'cmdk-',
@@ -106,7 +110,22 @@ export const FORBIDDEN = [
   'scan-display:render',
   'SCAN_DISPLAY_DENSITY',
   WB_SHELL_MARKER,
+  PRINT_DESIGNS_MARKER,
 ] as const;
+
+/** The chunks carrying the print registry and their gzip total; none at all passes. */
+export function printRegistryAssets(
+  read: (url: string) => string,
+  files: readonly string[],
+): { files: string[]; total: number; errors: string[] } {
+  const hits = files.filter((f) => f.endsWith('.js') && read(f).includes(PRINT_DESIGNS_MARKER));
+  const total = hits.reduce((sum, url) => sum + gzipSync(read(url)).length, 0);
+  const errors =
+    total > PRINT_BUDGET_BYTES
+      ? [`print registry gzip ${total} B exceeds budget ${PRINT_BUDGET_BYTES} B`]
+      : [];
+  return { files: hits, total, errors };
+}
 /** The scan entry also never pulls the SPA router tree or the e2e hook. */
 export const SCAN_FORBIDDEN = [...FORBIDDEN, 'routeTree', '__passbookScan'] as const;
 /** The portal never pulls the SPA's router tree either. */
@@ -367,6 +386,12 @@ if (import.meta.main) {
   }
   if (benchErrors.length > 0) {
     process.stderr.write(`${benchErrors.join('\n')}\n`);
+    failed = true;
+  }
+  const print = printRegistryAssets(read, assets);
+  process.stdout.write(`print registry gzip: ${print.total} B (${print.files.length} files)\n`);
+  if (print.errors.length > 0) {
+    process.stderr.write(`${print.errors.join('\n')}\n`);
     failed = true;
   }
   // Google and Samsung stay dark in every deployable Worker (docs/design/wallet-providers/e2e-release.md).

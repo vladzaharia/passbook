@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { Eye } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
+import { resolvePaper } from '@/passkit/template/paper.ts';
+import type { PaperStock } from '@/passkit/template/paper-sizes.ts';
 import type { EffectiveChannels } from '@/shared/contracts/channels.ts';
 import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
 import { PREVIEW_COPY } from '@/shared/copy/previews.ts';
@@ -19,10 +21,12 @@ export function PaperChannel({
   source,
   templateId,
   orgId,
+  stock,
 }: {
   source: PreviewSource | null;
   templateId?: string | undefined;
   orgId?: string | undefined;
+  stock?: PaperStock | undefined;
 }) {
   // A pass prints its own values: the sample the paper content reads is the pass's input.
   const manifest = useMemo(
@@ -40,6 +44,7 @@ export function PaperChannel({
       timeZone={source.timeZone}
       testBand={source.testBand}
       fitHeight={PAPER_FIT_H}
+      stock={stock}
     />
   );
 }
@@ -124,6 +129,7 @@ export function ChannelStage({
       source={source}
       apple={apple}
       channels={channels}
+      paperSize={source ? resolvePaper(source.manifest.paper as never).size : undefined}
       lockedAction={lockedAction({
         orgId,
         channelsTab: lockTab ?? channelsTab,
