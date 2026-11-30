@@ -107,6 +107,6 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
   'src/worker/modules/retention/repo-receipts.ts': {
     reason: 'receipt gate: a read-only count, vetted by assertSqlText',
     exprs: ['gate.sql'],
-    hash: '6fe162fcf38e',
+    hash: '24afe1d75889',
   },
 };

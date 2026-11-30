@@ -81,7 +81,10 @@ describe('the pass page', () => {
     const note = screen.getByRole('status');
     expect(note).toHaveTextContent(title);
     expect(note).toHaveTextContent('Ask Gym for a new pass.');
-    expect(within(note).queryByRole('link', { name: 'Contact Gym' })).toBeNull();
+    expect(within(note).getByRole('link', { name: 'Contact Gym' })).toHaveAttribute(
+      'href',
+      'mailto:help@gym.test',
+    );
     expect(screen.queryByRole('button', { name: HOLDER_COPY.emailPassAgain })).toBeNull();
     expect((await axe(container)).violations).toEqual([]);
   });
