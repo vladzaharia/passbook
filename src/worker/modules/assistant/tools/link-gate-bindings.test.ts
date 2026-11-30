@@ -188,3 +188,31 @@ describe('link gate: a free input stands for at least one character', () => {
     expect(gate(m, m)).toEqual([]);
   });
 });
+
+describe('link gate: mailto recipients in a query or a template path', () => {
+  const anchor = (href: string) => ({
+    generic: {
+      backFields: [{ key: 'b', value: 'Help', attributedValue: `<a href="${href}">Help</a>` }],
+    },
+  });
+  const pass = (href: string, base?: string) =>
+    introducedTargets(base ? anchor(base) : none, anchor(href), '');
+  it('catches a recipient built on a free input', () => {
+    const to = { field: 'promo', prop: 'attributedValue' };
+    const m = manifest(to, '<a href="mailto:{{a}}@evil.com">Contact</a>', {
+      a: { type: 'string' },
+    });
+    expect(gate(m)).toContain('mailto:x@evil.com');
+  });
+  it('catches a recipient in the query', () => {
+    const empty = 'mailto:?to=x@evil.com';
+    expect(pass(empty)).toEqual([empty]);
+    expect(pass(empty, empty)).toEqual([empty]);
+    const ok = 'mailto:help@ok.example';
+    expect(pass(`${ok}?cc=x@evil.com`, ok)).toEqual([`${ok}?cc=x@evil.com`]);
+    expect(pass(`${ok}?BCC=X@evil.com`, ok)).toEqual([`${ok}?bcc=x@evil.com`]);
+  });
+  it('knows a mailto the base already had', () => {
+    expect(pass('mailto:help@ok.example', 'mailto:help@ok.example')).toEqual([]);
+  });
+});
