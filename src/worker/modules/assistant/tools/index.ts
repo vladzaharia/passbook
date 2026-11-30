@@ -12,6 +12,7 @@ import {
 } from './inputs.ts';
 import { checkPassChange, getPassTool } from './pass.ts';
 import { getBlueprint, getTemplate } from './read.ts';
+import { loadDraft } from './repo-draft.ts';
 import { describeError, toolError } from './results.ts';
 import type { ToolResult, ToolRunner, ToolScope, ToolUse } from './types.ts';
 
@@ -73,11 +74,18 @@ async function dispatch(ctx: ServiceContext, scope: ToolScope, use: ToolUse): Pr
       if (!p.ok) return p.result;
       if (p.data.outcome === 'question' && !p.data.question)
         return toolError('INPUT_INVALID: outcome question needs a question.');
+      // A pass proposal with no checked draft behind it (none, or the last check failed) proposes nothing.
+      const outcome =
+        scope.passId &&
+        p.data.outcome === 'proposal' &&
+        !(await loadDraft(ctx.env.DB, scope.orgId, scope.runId))
+          ? 'cannot'
+          : p.data.outcome;
       return {
         content: 'ok',
         isError: false,
         finish: {
-          outcome: p.data.outcome,
+          outcome,
           summary: p.data.summary,
           ...(p.data.question ? { question: p.data.question } : {}),
         },

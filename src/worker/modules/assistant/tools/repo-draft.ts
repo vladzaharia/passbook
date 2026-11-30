@@ -66,6 +66,20 @@ export async function saveDraft(
   ]);
 }
 
+/** Drops the stored draft: the run's last check failed, so an earlier draft must not be proposed. */
+export async function clearDraft(
+  db: D1Database,
+  orgId: string,
+  runId: string,
+  now: number,
+): Promise<void> {
+  await run(db, 'UPDATE ai_runs SET draft = NULL, updated_at = ? WHERE org_id = ? AND id = ?', [
+    now,
+    orgId,
+    runId,
+  ]);
+}
+
 /** Live templates of an org: the count the template limit is checked against. */
 export async function countTemplates(db: D1Database, orgId: string): Promise<number> {
   const row = await first<{ n: number }>(

@@ -236,7 +236,7 @@ describe('pass run to proposal, apply and stale', () => {
     expect(res.status).toBe(404);
   });
 
-  it('rejects a link the member did not write and an unknown field', async () => {
+  it('rejects a link the member did not write', async () => {
     const pass = await kit.pass({ mode: 'test' });
     const { runId } = await json(await startOn(pass.id));
     const s: Seeded = { orgId: kit.org.id, runId, membershipId: '', userId: '' };
@@ -246,7 +246,6 @@ describe('pass run to proposal, apply and stale', () => {
           changes: [{ field: 'memberName', valueJson: '"see https://evil.example/x"' }],
         }),
       ]),
-      message([use('b', 'check_pass_change', { changes: [{ field: 'nope', valueJson: '"x"' }] })]),
       message([finish('c', { outcome: 'proposal', summary: 'Done.' })]),
     );
     await drive(kit, s, {});
@@ -290,5 +289,44 @@ describe('pass runs need passes:operate, not templates:author', () => {
     );
     expect(onTemplate.status).toBe(403);
     expect(await credits()).toBe(1);
+  });
+});
+
+describe('pass run checks', () => {
+  async function runWith(...turns: ReturnType<typeof message>[]) {
+    const pass = await kit.pass({ mode: 'test' });
+    const { runId } = await json(await startOn(pass.id));
+    model.script(...turns);
+    await drive(kit, { orgId: kit.org.id, runId, membershipId: '', userId: '' }, {});
+    const row = await first<{ status: string; draft: string | null }>(
+      kit.env.DB,
+      'SELECT status, draft FROM ai_runs WHERE id = ?',
+      [runId],
+    );
+    return row;
+  }
+  const check = (id: string, field: string, valueJson: string) =>
+    message([use(id, 'check_pass_change', { changes: [{ field, valueJson }] })]);
+  const done = message([finish('z', { outcome: 'proposal', summary: 'Done.' })]);
+
+  it('refuses a prototype key as an input field', async () => {
+    const row = await runWith(check('a', 'constructor', '"x"'), done);
+    expect(row?.status).toBe('done');
+    expect(row?.draft).toBeNull();
+  });
+
+  it('proposes nothing when the last check failed after a valid one', async () => {
+    const row = await runWith(
+      check('a', 'memberName', '"Sam Rivera"'),
+      check('b', 'memberName', '""'),
+      done,
+    );
+    expect(row?.status).toBe('done');
+    expect(row?.draft).toBeNull();
+  });
+
+  it('ends a proposal with no checked draft as done, not a null proposal', async () => {
+    const row = await runWith(done);
+    expect(row?.status).toBe('done');
   });
 });

@@ -12,7 +12,7 @@ import { holdsCapability, requireCapability, runAuthorityOf } from './authority.
 import type { CheckPassChangeInput } from './inputs.ts';
 import { LINK_UNCONFIRMED } from './link-gate.ts';
 import { passLinks } from './link-gate-pass.ts';
-import { memberTextOf, type PassChange, saveDraft } from './repo-draft.ts';
+import { clearDraft, memberTextOf, type PassChange, saveDraft } from './repo-draft.ts';
 import { toolData, toolError } from './results.ts';
 import type { ToolResult, ToolScope } from './types.ts';
 
@@ -90,19 +90,24 @@ export async function checkPassChange(
 ): Promise<ToolResult> {
   const { pass, manifest } = await loadRunPass(ctx, scope);
   const known = inputFields(manifest);
+  // A check that fails leaves no draft: an earlier valid one must not be proposed after it.
+  const refuse = async (message: string): Promise<ToolResult> => {
+    await clearDraft(ctx.env.DB, scope.orgId, scope.runId, ctx.clock.now());
+    return toolError(message);
+  };
   const merged: Record<string, unknown> = { ...pass.personalization };
   const changes: PassChange[] = [];
   const seen = new Set<string>();
   for (const { field, valueJson } of input.changes) {
-    if (!(field in known))
-      return toolError(`FIELD_UNKNOWN: ${field} is not an input of this pass.`);
-    if (seen.has(field)) return toolError(`FIELD_DUPLICATE: ${field} is set twice.`);
+    if (!Object.hasOwn(known, field))
+      return refuse(`FIELD_UNKNOWN: ${field} is not an input of this pass.`);
+    if (seen.has(field)) return refuse(`FIELD_DUPLICATE: ${field} is set twice.`);
     seen.add(field);
     let after: unknown;
     try {
       after = JSON.parse(valueJson);
     } catch {
-      return toolError(`INPUT_JSON: the value of ${field} is not valid JSON.`);
+      return refuse(`INPUT_JSON: the value of ${field} is not valid JSON.`);
     }
     if (after === null) delete merged[field];
     else merged[field] = after;
@@ -135,7 +140,9 @@ export async function checkPassChange(
       code: LINK_UNCONFIRMED,
       message: `The change adds links the member did not write: ${links.join(', ')}. Remove them, or finish with outcome question to ask the member.`,
     });
-  if (issues.length === 0 && !unrenderable && changes.length > 0) {
+  if (issues.length > 0 || unrenderable || changes.length === 0)
+    await clearDraft(ctx.env.DB, scope.orgId, scope.runId, ctx.clock.now());
+  else {
     await saveDraft(
       ctx.env.DB,
       scope.orgId,
