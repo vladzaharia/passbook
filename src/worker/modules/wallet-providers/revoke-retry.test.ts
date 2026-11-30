@@ -1,69 +1,207 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+// D10c-01: the real sweep against real rows. Nothing here mocks reconcile or picks a request key.
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { all, first, run } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { WalletInstance } from './instance-types.ts';
-import { sweepStrandedRevokes } from './revoke-retry.ts';
-import type { StrandedRevoke } from './revoke-retry-repo.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import {
+  claimWalletOperation,
+  completeWalletOperation,
+  getWalletInstanceById,
+  newWalletClaimHandle,
+} from './instance.ts';
+import { fixture } from './instance-test-fixtures.ts';
+import { reconcileWalletInstance } from './lifecycle.ts';
+import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
+import { readWalletHealthRows } from './repo-health.ts';
+import { listStrandedRevokes } from './repo-revoke-retry.ts';
+import { MAX_REVOKE_RETRIES, sweepStrandedRevokes } from './revoke-retry.ts';
 
-const mocks = vi.hoisted(() => ({
-  list: vi.fn(),
-  reconcile: vi.fn(),
-  instance: vi.fn(),
-}));
-vi.mock('./revoke-retry-repo.ts', () => ({ listStrandedRevokes: mocks.list }));
-vi.mock('./lifecycle.ts', () => ({ reconcileWalletInstance: mocks.reconcile }));
-vi.mock('./repo-instance.ts', () => ({ getInstanceById: mocks.instance }));
-vi.mock('../passes/credential-keyset.ts', () => ({ requireCredentialRefKeyset: async () => {} }));
-
-const row: StrandedRevoke = {
-  instanceId: 'i1',
-  orgId: 'o1',
-  mode: 'live',
-  provider: 'google',
-  failures: 1,
-};
-let now = 0;
-const logged: { code?: string }[] = [];
-const ctx = {
-  env: { DB: {} },
-  clock: { now: () => now },
-  log: {
-    error: (_n: string, f: { code?: string }) => logged.push(f),
-    info: () => {},
-    warn: () => {},
-  },
-} as unknown as ServiceContext;
-
+const H = 3_600_000;
+const fetchSpy = vi.fn(() => Promise.reject(new Error('the sweep sends nothing itself')));
+beforeAll(() => setWalletProvidersEnabledForTest(true));
 beforeEach(() => {
-  vi.resetAllMocks();
-  logged.length = 0;
-  now = 1_000_000;
-  mocks.instance.mockResolvedValue({ id: 'i1' } as WalletInstance);
-  mocks.reconcile.mockResolvedValue('scheduled');
+  vi.stubGlobal('fetch', fetchSpy);
+});
+afterEach(() => {
+  expect(fetchSpy).not.toHaveBeenCalled();
+  fetchSpy.mockClear();
+  vi.unstubAllGlobals();
 });
 
+type Fixture = Awaited<ReturnType<typeof fixture>>;
+const jobCtx = (f: Fixture) => jobCtxOf(f.kit);
+
+/** The tests share one database, so each one looks only at its own org's logs and its own instance. */
+function sweeper(f: Fixture) {
+  const logs: { level: string; code: unknown }[] = [];
+  const log = (level: string) => (_event: string, fields?: Record<string, unknown>) => {
+    if (fields?.orgId === f.pass.orgId) logs.push({ level, code: fields?.code });
+  };
+  const base = jobCtx(f);
+  const ctx = {
+    ...base,
+    log: { ...base.log, info: log('info'), warn: log('warn'), error: log('error') },
+  } as ServiceContext;
+  return { ctx, logs, sweep: () => sweepStrandedRevokes(ctx) };
+}
+
+async function listed(db: D1Database, now: number, instanceId: string) {
+  return (await listStrandedRevokes(db, now, 100)).filter((r) => r.instanceId === instanceId);
+}
+
+async function revokeOps(f: Fixture, instanceId: string) {
+  return all<{ id: string; version: number; state: string; requestHash: string }>(
+    f.kit.env.DB,
+    `SELECT id, version, state, request_hash AS requestHash FROM wallet_provider_instance_operations
+    WHERE instance_id = ? AND kind = 'revoke' ORDER BY version`,
+    [instanceId],
+  );
+}
+
+async function desired(f: Fixture, instanceId: string) {
+  const instance = await getWalletInstanceById(f.kit.env.DB, { ...f.scope, instanceId });
+  const op = await first<{ version: number }>(
+    f.kit.env.DB,
+    'SELECT version FROM wallet_provider_instance_operations WHERE id = ?',
+    [instance?.desiredOperationId ?? ''],
+  );
+  if (!instance || !op) throw new Error('missing desired operation');
+  return { ...f.scope, instanceId, version: op.version };
+}
+
+/** Runs the desired operation once and fails it for good. */
+async function fail(f: Fixture, instanceId: string) {
+  const op = await desired(f, instanceId);
+  const now = f.kit.clock.now();
+  const claim = { ...op, claimHandle: newWalletClaimHandle(), now };
+  const ctx = jobCtxOf(f.kit);
+  expect(await claimWalletOperation(ctx, claim)).toBe('claimed');
+  expect(
+    await completeWalletOperation(ctx, {
+      ...claim,
+      result: { kind: 'failure', reason: 'rejected', retryable: false },
+    } as never),
+  ).toBe('failed');
+}
+
+/** An issued pass is voided and its revoke fails for good at t0. */
+async function stranded() {
+  const f = await fixture();
+  const db = f.kit.env.DB;
+  const upsert = await f.create();
+  await run(
+    db,
+    "UPDATE wallet_provider_instance_operations SET state = 'succeeded', completed_at = ? WHERE id = ?",
+    [f.kit.clock.now(), upsert.id],
+  );
+  await run(
+    db,
+    "UPDATE passes SET status = 'voided', lifecycle_generation = lifecycle_generation + 1 WHERE id = ?",
+    [f.pass.id],
+  );
+  const instance = await getWalletInstanceById(db, { ...f.scope, instanceId: upsert.instanceId });
+  if (!instance) throw new Error('missing instance');
+  expect(await reconcileWalletInstance(jobCtx(f), instance)).toBe('scheduled');
+  await fail(f, upsert.instanceId);
+  return { f, db, instanceId: upsert.instanceId, t0: f.kit.clock.now() };
+}
+
 describe('stranded revoke sweep', () => {
-  it('asks only for revokes whose backoff has passed, in a bounded batch', async () => {
-    mocks.list.mockResolvedValue([]);
-    await sweepStrandedRevokes(ctx);
-    expect(mocks.list).toHaveBeenCalledWith(ctx.env.DB, 1_000_000, 20);
-    expect(mocks.reconcile).not.toHaveBeenCalled();
-  });
+  it('re-sends a failed revoke as a new operation when due, once per round', async () => {
+    const { f, instanceId, t0 } = await stranded();
+    const s = sweeper(f);
+    f.kit.clock.set(t0 + H - 1);
+    await s.sweep();
+    expect(await revokeOps(f, instanceId)).toHaveLength(1);
 
-  it('requests the revoke again, forced, and logs a stable code', async () => {
-    mocks.list.mockResolvedValue([row]);
-    await sweepStrandedRevokes(ctx);
-    expect(mocks.reconcile).toHaveBeenCalledWith(ctx, { id: 'i1' }, undefined, true);
-    expect(logged.map((l) => l.code)).toEqual(['WALLET_REVOKE_STRANDED']);
-  });
+    f.kit.clock.set(t0 + H);
+    await Promise.all([s.sweep(), s.sweep()]);
+    await s.sweep();
+    const ops = await revokeOps(f, instanceId);
+    expect(ops.map((o) => o.state)).toEqual(['failed', 'pending']);
+    expect(ops[1]?.version).toBeGreaterThan(ops[0]?.version ?? 0);
+    expect(ops[1]?.requestHash).not.toBe(ops[0]?.requestHash);
+    expect(s.logs).toEqual([{ level: 'info', code: 'WALLET_REVOKE_RETRIED' }]);
 
-  it('keeps going and logs an error code when one instance throws', async () => {
-    mocks.list.mockResolvedValue([row, { ...row, instanceId: 'i2' }]);
-    mocks.reconcile.mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce('scheduled');
-    await sweepStrandedRevokes(ctx);
-    expect(mocks.reconcile).toHaveBeenCalledTimes(2);
-    expect(logged.map((l) => l.code)).toEqual([
-      'WALLET_REVOKE_RETRY_FAILED',
-      'WALLET_REVOKE_STRANDED',
+    // The new revoke fails too: the next round waits 6 hours from the last one.
+    await fail(f, instanceId);
+    f.kit.clock.set(t0 + 7 * H - 1);
+    await s.sweep();
+    expect(await revokeOps(f, instanceId)).toHaveLength(2);
+    f.kit.clock.set(t0 + 7 * H);
+    await s.sweep();
+    expect((await revokeOps(f, instanceId)).map((o) => o.state)).toEqual([
+      'failed',
+      'failed',
+      'pending',
     ]);
+  });
+
+  it('dedupes the same round even when two callers reach the grant', async () => {
+    const { f, db, instanceId } = await stranded();
+    const instance = await getWalletInstanceById(db, { ...f.scope, instanceId });
+    if (!instance) throw new Error('missing instance');
+    const results = await Promise.all([
+      reconcileWalletInstance(jobCtx(f), instance, undefined, false, undefined, 1),
+      reconcileWalletInstance(jobCtx(f), instance, undefined, false, undefined, 1),
+    ]);
+    expect(results).toContain('scheduled');
+    expect(await revokeOps(f, instanceId)).toHaveLength(2);
+  });
+
+  it('moves an erroring row to its next time instead of retrying it every minute', async () => {
+    const { f, db, instanceId, t0 } = await stranded();
+    const s = sweeper(f);
+    s.ctx.ids = {
+      ...s.ctx.ids,
+      id: () => {
+        throw new Error('id source down');
+      },
+    };
+    f.kit.clock.set(t0 + H);
+    await s.sweep();
+    expect(s.logs).toEqual([{ level: 'error', code: 'WALLET_REVOKE_RETRY_FAILED' }]);
+    expect(await revokeOps(f, instanceId)).toHaveLength(1);
+    expect(await listed(db, t0 + H + 60_000, instanceId)).toEqual([]);
+    const due = await listed(db, t0 + 7 * H, instanceId);
+    expect(due.map((r) => [r.instanceId, r.attempts])).toEqual([[instanceId, 1]]);
+  });
+
+  it('does not revoke a pass that is active again; it sends the update instead', async () => {
+    const { f, db, instanceId, t0 } = await stranded();
+    await run(
+      db,
+      "UPDATE passes SET status = 'active', lifecycle_generation = lifecycle_generation + 1 WHERE id = ?",
+      [f.pass.id],
+    );
+    const s = sweeper(f);
+    f.kit.clock.set(t0 + H);
+    await s.sweep();
+    expect(await revokeOps(f, instanceId)).toHaveLength(1);
+    const instance = await getWalletInstanceById(db, { ...f.scope, instanceId });
+    expect(instance?.lifecycle).toBe('active');
+    expect(await listed(db, t0 + 1000 * H, instanceId)).toEqual([]);
+  });
+
+  it('stops after the last daily round, logs once and stays on the health view', async () => {
+    const { f, db, instanceId, t0 } = await stranded();
+    const [row] = await listed(db, t0 + H, instanceId);
+    const generation = row?.generation;
+    await run(
+      db,
+      'INSERT INTO wallet_revoke_retries (instance_id, lifecycle_generation, attempts, next_at) VALUES (?, ?, ?, ?)',
+      [instanceId, generation ?? 0, MAX_REVOKE_RETRIES, t0 + 40 * 24 * H],
+    );
+    const s = sweeper(f);
+    f.kit.clock.set(t0 + 40 * 24 * H);
+    await s.sweep();
+    await s.sweep();
+    expect(s.logs).toEqual([{ level: 'error', code: 'WALLET_REVOKE_ABANDONED' }]);
+    expect(await revokeOps(f, instanceId)).toHaveLength(1);
+    f.kit.clock.set(t0 + 100 * 24 * H);
+    await s.sweep();
+    expect(s.logs).toHaveLength(1);
+    const health = await readWalletHealthRows(db, f.pass.orgId, f.pass.mode, t0 + 100 * 24 * H);
+    expect(health.find((r) => r.provider === 'samsung')?.failed24h).toBe(1);
   });
 });
