@@ -5,9 +5,9 @@ import {
   breakglassFingerprint,
   startBreakglassEpoch,
 } from '../../src/worker/modules/auth/breakglass-live.ts';
+import { lifetimeFor } from '../../src/worker/modules/auth/sessions.ts';
 import { ensurePlatformIdentity } from '../../src/worker/modules/identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../../src/worker/modules/identities/resolver.ts';
-import { lifetimeFor } from '../../src/worker/modules/auth/sessions.ts';
 import { hashPin } from '../../src/worker/modules/scan/staff-pin.ts';
 import { putVersionAsset } from '../../src/worker/modules/templates/asset-storage.ts';
 import { canonicalJson, crc32, sha1Hex } from '../../src/worker/modules/templates/package/hash.ts';
