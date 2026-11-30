@@ -105,7 +105,17 @@ describe('Template channels', () => {
     expect(screen.getAllByText('Not available')).toHaveLength(2);
     expect(screen.getAllByLabelText(/No design in this template/)).toHaveLength(2);
     expect(screen.queryByRole('radiogroup', { name: 'Google Wallet' })).toBeNull();
-    expect(within(group('Paper')).getByRole('radio', { name: 'Off' })).toBeEnabled();
+    expect(within(group('Paper and card')).getByRole('radio', { name: 'Off' })).toBeEnabled();
+  });
+
+  it("names the paper channel by the template's size", async () => {
+    renderTags(
+      <TemplateChannelsPanel templateId="t1" orgId="o1" canPublish canEdit paperSize="cr80" />,
+      handlers(0),
+    );
+    await screen.findByRole('radiogroup', { name: 'Apple Wallet' });
+    expect(group('Card')).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: 'Paper and card' })).toBeNull();
   });
 
   it('lists no channel PassBook or the plan stops, and no PassBook or Plan chip', async () => {
@@ -131,8 +141,8 @@ describe('Template channels', () => {
     });
     await screen.findByRole('radiogroup', { name: 'Apple Wallet' });
     expect(screen.queryByText('Google Wallet')).toBeNull();
-    expect(screen.queryByText('Paper')).toBeNull();
-    expect(screen.queryByRole('radiogroup', { name: 'Paper' })).toBeNull();
+    expect(screen.queryByText('Paper and card')).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: 'Paper and card' })).toBeNull();
     expect(screen.queryByText('PassBook')).toBeNull();
     expect(screen.queryByText('Plan')).toBeNull();
     expect(screen.getAllByText('Organization').length).toBeGreaterThan(0);

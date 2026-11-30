@@ -8,6 +8,8 @@ import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
 import { needsSessionRefetch } from './boot/use-scan-session.ts';
+import { feelOf } from './help/requester.ts';
+import { useHoldHelp } from './help/use-hold-help.ts';
 import { loopCard } from './loop-card.tsx';
 import { LoopMenu } from './loop-menu.tsx';
 import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
@@ -115,7 +117,8 @@ export function ScanLoop({
   const last = s.recent[0];
   const approving = handheld && l.s === 'applying' ? (l.retry ?? null) : null;
   const result: ScanOutcome | null = resultOf(l, counts) ?? approving;
-  const { desk, approvedBy } = useApprovedBy(l, deskOf(l, session, dispatch));
+  const asking = useHoldHelp(s, session, api, dispatch);
+  const { desk, approvedBy } = useApprovedBy(l, deskOf(l, session, dispatch, asking));
   useVerdictHaptic(l.s === 'verdict' ? l.outcome : null);
   useEffect(() => {
     if (needsSessionRefetch(session, s) && requestedRev.current !== counts.configRev) {
@@ -228,7 +231,10 @@ export function ScanLoop({
           key={view.buddy.key}
           scene="scan"
           size="xl-scan"
-          mood={view.buddy.mood === 'neutral' ? 'flat' : view.buddy.mood}
+          mood={
+            (asking && feelOf(asking.stage)) ||
+            (view.buddy.mood === 'neutral' ? 'flat' : view.buddy.mood)
+          }
           pose={tags.pose ?? view.buddy.pose}
           {...(tags.prop ? { prop: tags.prop } : {})}
           beat={view.buddy.beat ?? undefined}

@@ -133,7 +133,7 @@ saved no channel policy for the template:
 ```
 
 - Keys: `mobile`, `apple`, `google`, `samsung`, `paper`, `nfc`. Values: `on` or `off`. A channel left
-  out uses the global default (paper off, the rest on).
+  out uses the global default (paper off, the rest on). `paper` covers printed paper and cards.
 - Order: org policy row, then this block (read from the pass's pinned version), then the global
   default. The source stays `template`. Platform, org, capability and pass levels apply as before.
 - The Apple build key and `pass.json` ignore it, like `wallets`.

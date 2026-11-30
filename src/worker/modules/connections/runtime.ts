@@ -9,7 +9,7 @@ import {
 import { AppError } from '../../platform/errors.ts';
 import { createSafeFetch, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { getDeps } from './deps.ts';
+import { getDeps, resolverOf } from './deps.ts';
 import { filesPort } from './files-port.ts';
 import { accessToken } from './oauth-tokens.ts';
 import type { ConnectionRow } from './repo.ts';
@@ -78,7 +78,7 @@ export async function prepare(
     timeoutMs,
     ...(def.defaults.maxResponseBytes ? { maxBytes: def.defaults.maxResponseBytes } : {}),
     ...(def.defaults.maxRedirects ? { maxRedirects: def.defaults.maxRedirects } : {}),
-    ...(deps.resolver ? { resolver: deps.resolver } : {}),
+    resolver: resolverOf(deps, sctx),
     ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
   });
   const cc: ConnectorContext<unknown, unknown> = {

@@ -9667,13 +9667,20 @@ type PassesPrintsCreateResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 	Code        string  `json:"code"`
 }
 
 type PassesPrintsCreateResult = PassesPrintsCreateResponse
 
+type PassesPrintsDownloadPdfQuery struct {
+	Face *string `json:"face,omitempty"`
+	Turn *string `json:"turn,omitempty"`
+}
+
 type PassesPrintsListResponse struct {
 	Prints []PassesPrintsListResponsePrintsItem `json:"prints"`
+	Size   *string                              `json:"size,omitempty"`
 }
 
 type PassesPrintsListResponsePrintsItem struct {
@@ -9686,6 +9693,7 @@ type PassesPrintsListResponsePrintsItem struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsListResult = PassesPrintsListResponse
@@ -9700,6 +9708,7 @@ type PassesPrintsMarkDrawnResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsMarkDrawnResult = PassesPrintsMarkDrawnResponse
@@ -9714,6 +9723,7 @@ type PassesPrintsVoidResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsVoidResult = PassesPrintsVoidResponse
@@ -13387,6 +13397,10 @@ type PlatformWalletReleaseRetrieveResponseReleasesItemTemplates struct {
 
 type PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
 
+type PrintDesignsDownloadCalibrationPdfQuery struct {
+	Size string `json:"size"`
+}
+
 type PrintJobsCreateBody = PrintJobsCreateParams
 
 type PrintJobsCreateParams struct {
@@ -14584,6 +14598,7 @@ type ScanSession struct {
 	Templates         []ScanSessionTemplatesItem `json:"templates"`
 	Formats           []string                   `json:"formats"`
 	Staff             map[string]any             `json:"staff"`
+	StaffEnded        map[string]any             `json:"staffEnded,omitempty"`
 	StaffList         []ScanSessionStaffListItem `json:"staffList"`
 	StaffTruncated    *bool                      `json:"staffTruncated,omitempty"`
 	Approvals         bool                       `json:"approvals"`
@@ -15834,6 +15849,16 @@ type ScannersSetModeParams struct {
 }
 
 type ScannersSetModeResult = Scanner
+
+type ScannersSignOutParams struct {
+	PIN *string `json:"pin,omitempty"`
+}
+
+type ScannersSignOutResponse struct {
+	ScannerID      string `json:"scannerId"`
+	EndedAt        int64  `json:"endedAt"`
+	ClaimsReopened int64  `json:"claimsReopened"`
+}
 
 type ScannersUpdateBody = ScannersUpdateParams
 

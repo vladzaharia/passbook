@@ -1757,9 +1757,9 @@
       ]
     },
     {
-      "code": "DNS_FAILED",
+      "code": "DNS_UNAVAILABLE",
       "statuses": [
-        502
+        503
       ],
       "modules": [
         "platform"
@@ -5163,6 +5163,15 @@
       "code": "REACH_CONFIRM_REQUIRED",
       "statuses": [
         500
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "REACH_FORBIDDEN",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"

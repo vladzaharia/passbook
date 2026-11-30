@@ -281,6 +281,14 @@
     "note": "DELETE /scan/draft takes keep=ready to clear only the draft and leave the ready card."
   },
   {
+    "key": "DELETE /api/v1/scan/push new operation",
+    "class": "additive",
+    "operationId": "scan.deleteScanPush",
+    "op": "DELETE /api/v1/scan/push",
+    "change": "new operation",
+    "note": "Remove this device's Web Push subscription."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.deleteScanStaff",
@@ -319,6 +327,14 @@
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.staff.pinResetRequired: field added",
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+  },
+  {
+    "key": "DELETE /api/v1/scan/staff 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.alerts: field added",
@@ -3964,6 +3980,14 @@
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf",
+    "change": "new operation",
+    "note": "Staff who can print passes for an organisation, and keys with passes:write, download the card printer calibration card as a PDF, for cr80 or cr80p."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
     "class": "additive",
     "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleManaged",
@@ -4220,6 +4244,22 @@
     "note": "wallet.messaged records what a wallet did with a change message: notified, updated only (the card changed, no alert) or not accepted."
   },
   {
+    "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:face added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrintPdf",
+    "op": "GET /api/v1/passes/{id}/print/pdf",
+    "change": "optional parameter query:face added",
+    "note": "Card sizes print one face per PDF: face=front, back or all (default). Other sizes ignore it."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:turn added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrintPdf",
+    "op": "GET /api/v1/passes/{id}/print/pdf",
+    "change": "optional parameter query:turn added",
+    "note": "turn=180 turns the back page half a turn for card printers that feed it upside down (default 0)."
+  },
+  {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].passVersion: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdPrints",
@@ -4228,12 +4268,28 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
+    "key": "GET /api/v1/passes/{id}/prints 200.prints[].size: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.prints[].size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].stale: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdPrints",
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.prints[].stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/prints 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.size: field added",
+    "note": "The paper size of the pass's template, such as cr80, with or without an active print."
   },
   {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.email.outcome: enum value \"limited_month\" added",
@@ -5013,6 +5069,14 @@
     "note": "Rows no longer carry reason; read the refusal from the outcome."
   },
   {
+    "key": "GET /api/v1/scan/push new operation",
+    "class": "additive",
+    "operationId": "scan.getScanPush",
+    "op": "GET /api/v1/scan/push",
+    "change": "new operation",
+    "note": "Read whether this device has a Web Push subscription and the VAPID public key (null: push is off)."
+  },
+  {
     "key": "GET /api/v1/scan/roster 200.entries[].g: field added",
     "class": "additive",
     "operationId": "scan.getScanRoster",
@@ -5059,6 +5123,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.staff.pinResetRequired: field added",
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.alerts: field added",
@@ -11306,6 +11378,14 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintDrawn",
+    "op": "POST /api/v1/passes/{id}/print/drawn",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
     "key": "POST /api/v1/passes/{id}/print/drawn new operation",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -11322,6 +11402,14 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/prints 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrints",
+    "op": "POST /api/v1/passes/{id}/prints",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
     "key": "POST /api/v1/passes/{id}/prints 200.stale: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrints",
@@ -11336,6 +11424,14 @@
     "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
     "change": "200.passVersion: field added",
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.stale: field added",
@@ -12394,6 +12490,14 @@
     "note": "The desk and customer surface roles are replaced by deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/devices/{id}/sign-out new operation",
+    "class": "additive",
+    "operationId": "scan.postScanDevicesByIdSignOut",
+    "op": "POST /api/v1/scan/devices/{id}/sign-out",
+    "change": "new operation",
+    "note": "A manager's scanner device can sign out another device in its session; the target sees who ended it."
+  },
+  {
     "key": "POST /api/v1/scan/help new operation",
     "class": "additive",
     "operationId": "scan.postScanHelp",
@@ -12504,6 +12608,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.staff.pinResetRequired: field added",
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.alerts: field added",
@@ -12840,6 +12952,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.staff.pinResetRequired: field added",
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.alerts: field added",
@@ -13210,6 +13330,14 @@
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.alerts: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -13466,6 +13594,14 @@
     "note": "200.workspace.session.settings.monitorAudience: field removed; scanners no longer carry it."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend new operation",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
@@ -13504,6 +13640,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.alerts: field added",
@@ -14048,6 +14192,14 @@
     "op": "POST /api/v1/scanners/{id}/sample-pass",
     "change": "SCANNER_NOT_FOUND: now 404",
     "note": "An unknown scanner is now 404 SCANNER_NOT_FOUND, not 422."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/sign-out new operation",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdSignOut",
+    "op": "POST /api/v1/scanners/{id}/sign-out",
+    "change": "new operation",
+    "note": "An admin can sign out the staff member on a scanner device."
   },
   {
     "key": "POST /api/v1/scanners/{id}/token 200.token: now nullable",
@@ -16449,6 +16601,14 @@
     "op": "PUT /api/v1/scan/draft",
     "change": "new operation",
     "note": "New: shows a money take or add under review on the customer screens that follow the scanner. Paired scanner devices only."
+  },
+  {
+    "key": "PUT /api/v1/scan/push new operation",
+    "class": "additive",
+    "operationId": "scan.putScanPush",
+    "op": "PUT /api/v1/scan/push",
+    "change": "new operation",
+    "note": "Save the signed-in person's Web Push subscription on this device."
   },
   {
     "key": "PUT /api/v1/settings 200.oidc.consoleGroupRequired: field added",

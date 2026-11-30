@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import type { z } from 'zod';
+import { resolvePaper } from '@/passkit/template/paper.ts';
 import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
 import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
 import { useMode } from '../../lib/mode.ts';
@@ -203,6 +204,7 @@ export function TemplateDetailContent({
                 canPublish={canPublish && !archived}
                 canEdit={canEdit && !archived}
                 draft={channelDraft}
+                paperSize={resolvePaper((t.manifest as { paper?: never } | null)?.paper).size}
               />
             ) : null}
           </TabsContent>

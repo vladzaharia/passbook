@@ -9,6 +9,7 @@ import { applyConnectionRecord, markPassMissing } from '../passes/connection-pas
 import { createPassFromConnection } from '../passes/connection-passes-create.ts';
 import { createTemplateRegistry } from '../templates/registry.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
+import { resolverFor } from '../webhooks/resolver-memo.ts';
 import type { ConnectionRow } from './repo.ts';
 
 /** Everything the sync engine reaches outside this module for. Tests replace pieces with `setDeps`. */
@@ -74,6 +75,9 @@ export function resetDeps(): void {
   current = real;
 }
 
-export function resolverOf(deps: ConnectionDeps): DnsResolver {
-  return deps.resolver ?? dohResolver(deps.fetchImpl ?? fetch);
+/** The test resolver, else the pinned e2e table (`WEBHOOK_TEST_DNS`), else memoised DoH. */
+export function resolverOf(deps: ConnectionDeps, sctx: ServiceContext): DnsResolver {
+  if (deps.resolver) return deps.resolver;
+  if (deps.fetchImpl) return dohResolver(deps.fetchImpl);
+  return resolverFor(sctx.env, () => sctx.clock.now());
 }

@@ -59,6 +59,7 @@ const ERROR_LABEL: Record<string, string> = {
   REDIRECT_BLOCKED: 'Redirected (not followed)',
   UNSAFE_URL: 'Host not allowed',
   DNS_FAILED: 'Host not found',
+  DNS_UNAVAILABLE: 'Host lookup failed',
   UPSTREAM: 'Connection failed',
   ENDPOINT_DISABLED: 'Endpoint disabled',
   UNSUBSCRIBED: 'No longer subscribed',

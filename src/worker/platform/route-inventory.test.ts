@@ -120,11 +120,13 @@ const PUBLIC = [
 const SCANNER = [
   'DELETE /api/v1/scan/draft',
   'DELETE /api/v1/scan/passes/:passId/notes/:noteId',
+  'DELETE /api/v1/scan/push',
   'DELETE /api/v1/scan/staff',
   'GET /api/v1/scan/activity',
   'GET /api/v1/scan/branding/logo',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
+  'GET /api/v1/scan/push',
   'GET /api/v1/scan/help/:id',
   'GET /api/v1/scan/live',
   'GET /api/v1/scan/live/inside',
@@ -153,6 +155,7 @@ const SCANNER = [
   'POST /api/v1/scan/passes/:passId/notes',
   'POST /api/v1/scan/passes/:passId/photo',
   'POST /api/v1/scan/help',
+  'PUT /api/v1/scan/push',
   'POST /api/v1/scan/help/:id/cancel',
   'POST /api/v1/scan/help/:id/claim',
   'POST /api/v1/scan/help/:id/release',
@@ -176,6 +179,7 @@ const SCANNER = [
   'POST /api/v1/scan/tags/inspect',
   'POST /api/v1/scan/unpair',
   'PUT /api/v1/scan/draft',
+  'POST /api/v1/scan/devices/:id/sign-out',
 ];
 
 /** Guarded inside the handler or by a dispatching guard this test cannot see; migrate each to `auth`. */

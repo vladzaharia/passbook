@@ -2165,6 +2165,8 @@ __all__ = [
     "ScannersSetModeBody",
     "ScannersSetModeParams",
     "ScannersSetModeResult",
+    "ScannersSignOutParams",
+    "ScannersSignOutResponse",
     "ScannersUpdateBody",
     "ScannersUpdateParams",
     "ScannersUpdateParamsAccepts1",
@@ -10573,10 +10575,12 @@ class PassesPrintsCreateResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    size: str | None = None
     code: str
 
 class PassesPrintsListResponse(_Model):
     prints: _List[PassesPrintsListResponsePrintsItem]
+    size: str | None = None
 
 class PassesPrintsListResponsePrintsItem(_Model):
     id: str
@@ -10588,6 +10592,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    size: str | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
     id: str
@@ -10599,6 +10604,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    size: str | None = None
 
 class PassesPrintsVoidResponse(_Model):
     id: str
@@ -10610,6 +10616,7 @@ class PassesPrintsVoidResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    size: str | None = None
 
 class PassesRefreshResponse(_Model):
     accepted: _Literal[True]
@@ -14441,6 +14448,7 @@ class ScanSession(_Model):
     templates: _List[ScanSessionTemplatesItem]
     formats: _List[_Literal["qr", "pdf417", "aztec", "code128", "code39", "codabar", "ean13", "itf"] | str]
     staff: _Dict[str, _Any] | None
+    staffEnded: _Dict[str, _Any] | None = None
     staffList: _List[ScanSessionStaffListItem] | None
     staffTruncated: bool | None = None
     approvals: bool
@@ -15480,6 +15488,14 @@ class ScannersRotateTokenResponse(_Model):
 class ScannersSetModeParams(_Model):
     mode: _Literal["live", "test"] | str
     detachEvent: bool | None = None
+
+class ScannersSignOutParams(_Model):
+    pin: str | None = None
+
+class ScannersSignOutResponse(_Model):
+    scannerId: str
+    endedAt: int
+    claimsReopened: int
 
 class ScannersUpdateParams(_Model):
     name: str | None = None
