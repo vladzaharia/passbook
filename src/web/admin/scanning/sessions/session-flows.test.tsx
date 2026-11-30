@@ -270,9 +270,12 @@ describe('session configuration flows', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Add device' }));
     const dialog = screen.getByRole('dialog', { name: 'Add device' });
-    expect(within(dialog).getByRole('button', { name: /^Kiosk/ })).toBeDisabled();
+    expect(within(dialog).getByRole('radio', { name: /^Kiosk/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     expect(within(dialog).getByText('Not available yet')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: /^Screen/ }));
+    await user.click(within(dialog).getByRole('radio', { name: /^Screen/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Device name' }), 'Visitor phone');
     await user.click(within(dialog).getByRole('radio', { name: 'Customer screen' }));
