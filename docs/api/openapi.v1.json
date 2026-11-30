@@ -152250,6 +152250,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ConnectionsBackfillParams"
+              },
+              "example": {
+                "from": 1795485600000,
+                "to": 1795572000000
               }
             }
           }
@@ -152261,6 +152265,10 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConnectionsBackfillResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                  "operationId": "0193a1b2-7c00-7000-8000-e917429a1622"
                 }
               }
             }
@@ -152281,6 +152289,7 @@
           "resource": "connections",
           "method": "backfill"
         },
+        "description": "Replays a window of the source (epoch milliseconds, at most a year, not in the future) as a sync run of its own. The run is chained at the sync engine's write limit and resumes like any other. Live connections whose connector lists records. Needs connections:write.",
         "security": [
           {
             "apiKey": [
@@ -152365,6 +152374,10 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConnectionsSetHooksResponse"
+                },
+                "example": {
+                  "registered": 15,
+                  "expiresAt": 1798790399999
                 }
               }
             }
@@ -152385,6 +152398,7 @@
           "resource": "connections",
           "method": "setHooks"
         },
+        "description": "Registers or unregisters the vendor-side webhooks of a connector that manages them; `action` is `register` or `unregister`. Register replaces earlier registrations; a vendor refusal on unregister keeps them so the call can be repeated. The connection must be in webhook mode. Needs connections:write.",
         "security": [
           {
             "apiKey": [
