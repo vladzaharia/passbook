@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { connectors } from '../../connectors/registry.ts';
 import { all, run } from '../../platform/db.ts';
@@ -106,6 +106,17 @@ describe('daily retention', () => {
 });
 
 describe('retention plan', () => {
+  // One run visits only a few orgs that set their own plan (PURGE_LIMITS.orgChunks, 4 kinds each), in rotation
+  // from a stored cursor. Orgs and cursor left by earlier tests would push this test's org out of the run.
+  beforeEach(async () => {
+    await run(rig.db, "DELETE FROM settings WHERE scope LIKE 'org:%' AND key LIKE 'retention.%'");
+    await run(
+      rig.db,
+      "DELETE FROM settings WHERE scope = 'system' AND key LIKE 'retention.cursor:%'",
+    );
+    await run(rig.db, 'DELETE FROM retention_floors');
+    clearSettingsCache(rig.db);
+  });
   const set = async (orgId: string, key: string, days: number) => {
     await run(
       rig.db,
