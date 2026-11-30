@@ -1,8 +1,23 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { apiCallsSql, recentDays, writeApiCalls } from './repo-gauge-soft.ts';
+import { apiCallsSql, dayHorizon, recentDays, writeApiCalls } from './repo-gauge-soft.ts';
 
 /** Most days one run asks Analytics Engine about: one HTTP call each. */
 export const API_DAYS_PER_RUN = 7;
+
+/**
+ * How far one run may take the gauge: with the API-call rollup on, the end of the oldest `API_DAYS_PER_RUN` open
+ * days, so a day never turns final before its API calls are stored; else `now`.
+ */
+export async function gaugeUntil(
+  ctx: ServiceContext,
+  orgId: string,
+  since: number,
+  now: number,
+): Promise<number> {
+  if (!ctx.env.CF_ANALYTICS_TOKEN || !ctx.env.CF_ACCOUNT_ID) return now;
+  const end = await dayHorizon(ctx.env.DB, orgId, since, now, API_DAYS_PER_RUN);
+  return end === null ? now : Math.min(now, end);
+}
 
 /**
  * API calls per day through the Analytics Engine SQL API, only when `CF_ANALYTICS_TOKEN` and `CF_ACCOUNT_ID`

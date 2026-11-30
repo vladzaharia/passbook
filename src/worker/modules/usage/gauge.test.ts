@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { CRON_QUERY_BUDGET, countQueries } from '../../jobs/query-counter.ts';
+import { countQueries } from '../../jobs/query-counter.ts';
 import { all, run } from '../../platform/db.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
@@ -7,7 +7,7 @@ import { feedOf, seedEndpoint } from '../webhooks/webhooks-test-fixtures.ts';
 import { closeDays } from './gauge.ts';
 import { dailyCloseSpans } from './jobs-spans.ts';
 import { usageTick } from './jobs-tick.ts';
-import { SETTLE_MS, TICK_SLICE } from './repo-gauge.ts';
+import { SETTLE_MS, TICK_BUDGET, TICK_SLICE } from './repo-gauge.ts';
 import { syncOrgUsage } from './usage-daily.ts';
 
 const DAY = 86_400_000;
@@ -186,19 +186,55 @@ describe('live-passes gauge', () => {
 });
 
 describe('usage.tick', () => {
-  it('runs a slice of due orgs inside the cron query budget, then finds nothing due', async () => {
+  const fetchSpy = vi.fn(async () => Response.json({ data: [{ n: '1' }] }));
+  const gaugeRows = (ids: string[]) =>
+    all<{ org_id: string }>(
+      db(),
+      `SELECT DISTINCT org_id FROM usage_gauge_daily WHERE meter = 'live_passes' AND org_id IN (${ids.map(() => '?').join(',')})`,
+      ids,
+    );
+
+  it('runs a slice of due orgs, stores their gauge and refresh time, then finds nothing due', async () => {
     kit().clock.set(NOV15);
     await run(db(), 'DELETE FROM usage_gauge_state');
-    for (let i = 0; i < 3; i++) await freshOrg();
-    const counter = countQueries(kit().env);
-    const ctx = { ...kit().ctx, env: counter.env };
-    await usageTick(ctx);
-    expect(counter.count()).toBeGreaterThan(0);
-    // 30 orgs a run, each well under 20 queries: far inside the shared 900.
-    expect(counter.count() * (TICK_SLICE / 3)).toBeLessThan(CRON_QUERY_BUDGET);
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) ids.push((await freshOrg()).orgId);
+    const orgCount = (await all<{ n: number }>(db(), 'SELECT COUNT(*) AS n FROM orgs'))[0]?.n ?? 0;
+    for (let i = 0; i <= orgCount / TICK_SLICE; i++) await usageTick(kit().ctx);
+    const state = await all<{ org_id: string; refreshed_at: number; claimed_until: number }>(
+      db(),
+      `SELECT org_id, refreshed_at, claimed_until FROM usage_gauge_state WHERE org_id IN (${ids.map(() => '?').join(',')})`,
+      ids,
+    );
+    expect(state.map((s) => s.org_id).sort()).toEqual([...ids].sort());
+    expect(state.every((s) => s.refreshed_at === NOV15 && s.claimed_until === 0)).toBe(true);
+    expect((await gaugeRows(ids)).map((r) => r.org_id).sort()).toEqual([...ids].sort());
     const again = countQueries(kit().env);
     await usageTick({ ...kit().ctx, env: again.env });
     expect(again.count()).toBe(1);
+  });
+
+  it('spends a full slice inside its own budget with the API-call rollup on', async () => {
+    kit().clock.set(NOV15);
+    await run(db(), 'DELETE FROM usage_gauge_state');
+    const real = globalThis.fetch;
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    fetchSpy.mockClear();
+    try {
+      const ids: string[] = [];
+      for (let i = 0; i < 3; i++) ids.push((await freshOrg()).orgId);
+      const counter = countQueries(kit().env);
+      const env = Object.assign(Object.create(counter.env), {
+        CF_ANALYTICS_TOKEN: 'tok',
+        CF_ACCOUNT_ID: 'acct',
+      });
+      await usageTick({ ...kit().ctx, env });
+      const perOrg = (counter.count() + fetchSpy.mock.calls.length) / ids.length;
+      expect(fetchSpy.mock.calls.length).toBeGreaterThan(0);
+      expect(perOrg * TICK_SLICE).toBeLessThanOrEqual(TICK_BUDGET);
+    } finally {
+      globalThis.fetch = real;
+    }
   });
 });
 
@@ -319,8 +355,22 @@ describe('API calls from Analytics Engine', () => {
         auth: 'Bearer tok',
       });
       expect(calls[0]?.body).toContain(o.orgId);
+      // One run asks about the oldest 7 open days, and the gauge does not pass them: nothing is skipped.
+      expect((await rows(o.orgId)).length).toBe(calls.length);
+      expect(calls.length).toBe(7);
+      for (let i = 0; i < 2; i++) {
+        await run(db(), 'UPDATE usage_gauge_state SET claimed_until = 0 WHERE org_id = ?', [
+          o.orgId,
+        ]);
+        await closeDays(ctx, o.orgId);
+      }
+      const started = await all<{ n: number }>(
+        db(),
+        'SELECT COUNT(*) AS n FROM usage_day_bounds WHERE org_id = ? AND start_ms <= ?',
+        [o.orgId, NOV15],
+      );
       const stored = await rows(o.orgId);
-      expect(stored.length).toBe(calls.length);
+      expect(stored.length).toBe(started[0]?.n);
       expect(stored.every((r) => r.quantity === 42)).toBe(true);
 
       fail = true;

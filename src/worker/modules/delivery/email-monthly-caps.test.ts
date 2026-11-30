@@ -77,20 +77,29 @@ describe('emails per month', () => {
   });
 });
 
+describe('emails queued but not yet sent', () => {
+  it('count toward the monthly cap and are refused as the monthly limit', async () => {
+    await run(kit.env.DB, "UPDATE outbox SET state = 'cancelled' WHERE org_id = ?", [kit.org.id]);
+    await sentOn('2026-12-01', 1);
+    await setLimit(kit.env.DB, kit.org.id, 'email.perMonth', 3);
+    kit.clock.set(Date.UTC(2026, 11, 2, 12, 0, 0));
+    await syncOrgUsage(kit.ctx, kit.org.id);
+    const p = await pass();
+    expect(await send(p)).toBeNull();
+    expect(await send(p)).toBeNull();
+    const refused = await enqueuePassEmail(jobCtxOf(kit), {
+      passId: p.id,
+      to: 'late@example.com',
+      attach: false,
+      expected: p,
+    }).catch((e: { issues?: { message: string }[]; headers?: Record<string, string> }) => e);
+    expect(refused).toMatchObject({ code: 'EMAIL_RATE_LIMITED', issues: [{ message: 'month' }] });
+  });
+});
+
 describe('emails per day on Backstage', () => {
-  it('the cap reaches 10,000 once the org setting and the platform ceiling allow it', async () => {
+  it('the cap reaches 10,000 on the settings defaults', async () => {
     await setLimit(kit.env.DB, kit.org.id, 'email.perDay', 10_000);
-    await run(
-      kit.env.DB,
-      `INSERT INTO settings (scope, key, value, updated_at) VALUES ('platform', 'email.orgCapPerDayMax', '50000', 1)
-       ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value`,
-    );
-    await run(
-      kit.env.DB,
-      `INSERT INTO settings (scope, key, value, updated_at) VALUES (?, 'email.orgCapPerDay', '10000', 1)
-       ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value`,
-      [`org:${kit.org.id}`],
-    );
     clearSettingsCache(kit.env.DB);
     expect((await emailCaps(kit.ctx, kit.org.id)).orgCap).toBe(10_000);
   });

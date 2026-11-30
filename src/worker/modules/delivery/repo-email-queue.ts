@@ -50,13 +50,20 @@ export type QueueResult = 'queued' | 'limited' | 'stale' | 'org' | 'actor' | 'de
 const RATE_LIMITED = 'EMAIL_RATE_LIMITED';
 const CODES = { ...DELIVERY_CODES, stale: RATE_LIMITED };
 
-/** Emails sent in the org's open billing month (its period; the UTC month before it has one), `org` being `{org}` or `?`. */
-export const emailsThisMonthSql = (org: string): string =>
-  `SELECT COALESCE(SUM(d.quantity), 0) FROM usage_daily d
+/**
+ * Emails sent in the org's open billing month (its period; the UTC month before it has one), plus the Live ones
+ * still waiting to send, so a burst queued before the outbox drains counts. `org` is `{org}` or `?` and `live` is
+ * `{mode}` or `'live'`: with `?` bind org, org, at, at, at, org.
+ */
+export const emailsThisMonthSql = (org: string, live: string): string =>
+  `SELECT (SELECT COALESCE(SUM(d.quantity), 0) FROM usage_daily d
     WHERE d.org_id = ${org} AND d.meter = 'emails'
       AND substr(d.local_day, 1, 7) = COALESCE(
         (SELECT p.month FROM usage_periods p WHERE p.org_id = ${org} AND p.start_ms <= ? AND p.end_ms > ?),
-        strftime('%Y-%m', ? / 1000, 'unixepoch'))`;
+        strftime('%Y-%m', ? / 1000, 'unixepoch')))
+    + (SELECT COUNT(*) FROM outbox o WHERE o.org_id = ${org} AND o.kind = 'email'
+        AND o.state IN ('pending', 'enqueued', 'processing')
+        AND (o.pass_id IS NULL OR EXISTS (SELECT 1 FROM passes p WHERE p.id = o.pass_id AND p.mode = ${live})))`;
 
 /** The org's counters are under their cap when the batch runs (a concurrent queue can still lose). */
 export function rateChecks(r: QueueRate): Check[] {
@@ -73,7 +80,7 @@ export function rateChecks(r: QueueRate): Check[] {
           // The plan's `email.perMonth`, over the emails sent this month: `null` has no cap.
           tenantCheck(
             'stale',
-            `(${emailsThisMonthSql('{org}')})
+            `(${emailsThisMonthSql('{org}', '{mode}')})
               < COALESCE((SELECT CASE json_type(v.value) WHEN 'null' THEN 9007199254740991
                   WHEN 'integer' THEN CAST(v.value AS INTEGER) END
                 FROM org_entitlement_values v WHERE v.org_id = {org} AND v.key = 'email.perMonth'), 0)`,

@@ -161,8 +161,7 @@ export async function insertPass(
       const reason = createRefusal(error);
       // A lost race is diagnosed by the caller. A lost org or actor on a request is a 403.
       // A join create hands every refusal but a stale owner to the public submit, which answers each one.
-      if (reason === 'entitlement' && execution.kind !== 'join')
-        throw (await overageRefusal(ctx, row.orgId)) ?? error;
+      if (reason === 'entitlement') throw (await overageRefusal(ctx, row.orgId)) ?? error;
       if (
         reason === null ||
         reason === 'limit' ||

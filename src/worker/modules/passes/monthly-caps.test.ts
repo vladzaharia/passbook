@@ -68,6 +68,27 @@ describe('issue pause', () => {
     await setLimit(kit.env.DB, kit.org.id, 'passes.issuePaused', 1);
     expect(await refused(make())).toEqual({ code: 'OVERAGE_CAP_REACHED', status: 403 });
     expect(await refused(make('test'))).toBeNull();
+    // The refused create leaves no signed artifact behind.
+    const objects = async () => (await kit.env.BUCKET.list({ prefix: 'passes/' })).objects.length;
+    const stored = await objects();
+    expect(await refused(make())).toEqual({ code: 'OVERAGE_CAP_REACHED', status: 403 });
+    expect(await objects()).toBe(stored);
+    // An identity move's replacement is not a new issue.
+    expect(
+      await refused(
+        createPassRow(jobCtxOf(kit), {
+          orgId: kit.org.id,
+          templateId: kit.template.id,
+          templateVersion: kit.template.version,
+          input: { memberName: 'Moved' },
+          source: 'manual',
+          mode: 'live',
+          actor: { type: 'system', id: null },
+          execution: { kind: 'system' },
+          replacement: true,
+        }),
+      ),
+    ).toBeNull();
     const admin = { type: 'user', id: 'admin-1' } as const;
     expect(
       await refused(

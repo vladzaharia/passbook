@@ -81,20 +81,18 @@ export async function limitReached(
   mode: 'live' | 'test',
   orgId: string,
   to: string,
-): Promise<'org' | 'recipient' | null> {
+): Promise<'org' | 'month' | 'recipient' | null> {
   const rate = await emailRate(ctx, mode, orgId, to);
   const db = ctx.env.DB;
   if ((await readCounter(db, rate.orgKey, rate.orgWindow)) >= rate.orgCap) return 'org';
   if (rate.monthAt !== undefined) {
     const cap = planCap((await entitlementsOf(ctx, orgId))['email.perMonth']);
-    const used = await first<{ n: number }>(db, `SELECT (${emailsThisMonthSql('?')}) AS n`, [
-      orgId,
-      orgId,
-      rate.monthAt,
-      rate.monthAt,
-      rate.monthAt,
-    ]);
-    if ((used?.n ?? 0) >= cap) return 'org';
+    const used = await first<{ n: number }>(
+      db,
+      `SELECT (${emailsThisMonthSql('?', "'live'")}) AS n`,
+      [orgId, orgId, rate.monthAt, rate.monthAt, rate.monthAt, orgId],
+    );
+    if ((used?.n ?? 0) >= cap) return 'month';
   }
   if ((await readCounter(db, rate.recipientKey, rate.recipientWindow)) >= rate.recipientCap)
     return 'recipient';
@@ -114,7 +112,7 @@ export async function emailLimitError(
     429,
     limit ? EMAIL_LIMIT_COPY[limit] : 'Too many pass emails. Try again later.',
     {
-      headers: { 'retry-after': limit === 'org' ? '86400' : '3600' },
+      headers: { 'retry-after': limit === 'org' || limit === 'month' ? '86400' : '3600' },
       ...(limit ? { issues: [{ path: 'limit', message: limit }] } : {}),
     },
   );

@@ -1,7 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { claimOrg, earliestOpenDay, releaseOrg, writeGauge } from './repo-gauge.ts';
 import { rollupSoftMeters } from './repo-gauge-soft.ts';
-import { rollupApiCalls } from './soft-meters.ts';
+import { gaugeUntil, rollupApiCalls } from './soft-meters.ts';
 
 /**
  * Job `usage.close_day` for one org: stores the live-passes gauge for every local day that is not final (a
@@ -16,9 +16,10 @@ export async function closeDays(ctx: ServiceContext, orgId: string): Promise<boo
   try {
     const since = await earliestOpenDay(db, orgId, now);
     if (since !== null) {
-      await writeGauge(db, orgId, since, now);
-      await rollupSoftMeters(db, orgId, since, now);
-      await rollupApiCalls(ctx, orgId, since, now);
+      const until = await gaugeUntil(ctx, orgId, since, now);
+      await writeGauge(db, orgId, since, until);
+      await rollupSoftMeters(db, orgId, since, until);
+      await rollupApiCalls(ctx, orgId, since, until);
     }
   } finally {
     await releaseOrg(db, orgId, now);

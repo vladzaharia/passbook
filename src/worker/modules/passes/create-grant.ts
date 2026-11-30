@@ -61,7 +61,7 @@ export function createGrant(
     releaseSnapshotCheck(row),
     releaseOrgCheck(row.release),
     passLimit(row.mode),
-    ...issueGateChecks(row.mode, row.now),
+    ...(row.replacement ? [] : issueGateChecks(row.mode, row.now)),
     ...passFeatureChecks(row),
   ];
   if (row.uniqueExternalId && row.externalId !== null)

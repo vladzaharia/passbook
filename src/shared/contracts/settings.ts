@@ -29,7 +29,7 @@ function isHttpsUrl(value: string): boolean {
 /** Defaults for the email caps: per recipient per hour, per org per day. */
 export const EMAIL_RECIPIENT_HOURLY_CAP = 3;
 export const EMAIL_ORG_DAILY_CAP = 500;
-/** The settings ceiling for the daily cap: the largest `email.perDay` any plan carries (All Access). */
+/** The settings ceiling and default for the daily cap: the largest `email.perDay` any plan carries (All Access). */
 export const EMAIL_ORG_DAILY_MAX = 50_000;
 /** Whole days inside the class's floor and hard ceiling. */
 const daysOf = (cls: RetentionClass) =>
@@ -54,7 +54,7 @@ export const PlatformSettingsSchema = z.object({
     .int()
     .min(10)
     .max(EMAIL_ORG_DAILY_MAX)
-    .default(EMAIL_ORG_DAILY_CAP),
+    .default(EMAIL_ORG_DAILY_MAX),
   'refresh.userCooldownSeconds': z.number().int().min(5).max(3600).default(30),
   'retention.passVersionsKeep': z.number().int().min(1).max(50).default(3),
   'retention.auditDays': z.number().int().min(365).max(3650).default(365),
@@ -155,7 +155,7 @@ export const OrgSettingsSchema = z.object({
     .int()
     .min(10)
     .max(EMAIL_ORG_DAILY_MAX)
-    .default(EMAIL_ORG_DAILY_CAP),
+    .default(EMAIL_ORG_DAILY_MAX),
   // Privacy (trust pack): retention per class, absent means the platform default; contacts for the about page.
   'retention.scansDays': daysOf('scans').optional(),
   'retention.eventsDays': daysOf('events').optional(),

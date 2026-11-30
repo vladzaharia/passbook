@@ -48,7 +48,7 @@ export interface DayRange {
   end_ms: number;
 }
 
-/** The newest `limit` local days that began at or after `since`. */
+/** The oldest `limit` local days that began at or after `since`. */
 export const recentDays = (
   db: D1Database,
   orgId: string,
@@ -59,9 +59,18 @@ export const recentDays = (
   all<DayRange>(
     db,
     `SELECT local_day, start_ms, end_ms FROM usage_day_bounds
-     WHERE org_id = ? AND start_ms >= ? AND start_ms <= ? ORDER BY start_ms DESC LIMIT ?`,
+     WHERE org_id = ? AND start_ms >= ? AND start_ms <= ? ORDER BY start_ms ASC LIMIT ?`,
     [orgId, since, now, limit],
   );
+
+/** When the `limit`-th oldest local day from `since` ends, or null when no day has begun. */
+export const dayHorizon = async (
+  db: D1Database,
+  orgId: string,
+  since: number,
+  now: number,
+  limit: number,
+) => (await recentDays(db, orgId, since, now, limit)).at(-1)?.end_ms ?? null;
 
 /** Stores API-call counts per local day, replacing earlier ones. */
 export const writeApiCalls = (

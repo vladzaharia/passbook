@@ -9,7 +9,12 @@ export const LEASE_MS = 5 * 60_000;
 /** Days further back than this are never recomputed. */
 export const LOOKBACK_MS = 45 * 86_400_000;
 /** Orgs one minute run works on at most. */
-export const TICK_SLICE = 30;
+export const TICK_SLICE = 5;
+/**
+ * Queries plus Analytics Engine fetches one `usage.tick` may spend. Minute hooks run together in one invocation
+ * with no shared counter, so the tick takes about a quarter of its 1,000 subrequests.
+ */
+export const TICK_BUDGET = 250;
 
 /**
  * Orgs due: no gauge state yet, or unleased with provisional rows older than `REFRESH_MS` or an ended day
