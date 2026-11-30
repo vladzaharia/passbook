@@ -56,6 +56,8 @@ export const ROWS_V1_B: readonly PricingRow[] = [
   door('Entry rules: capacity and auto tap-out', [F, F, ad('capacity-rules'), T, T, T]),
   door('Desk console', [F, F, T, T, T, T]),
   door('Customer-facing screen', [F, F, T, T, T, T]),
+  door('Self check-in kiosk', [F, F, T, T, T, T], F),
+  door('Kiosk walk-ins and waivers', [F, F, F, T, T, T], F),
   door('Zones and gates', [1, 3, 5, 25, 100, null]),
   door('Design what staff see for each pass', [preset, preset, preset, T, T, T]),
   door('Manager approval and overrides', [F, F, T, T, T, T]),

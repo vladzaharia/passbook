@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { type Grant, grant, jobGrant } from '../../platform/authority.ts';
 import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts';
+import { entitled } from '../../platform/authority-entitled.ts';
 import { type IssuedToken, type SealRow, sealPart } from '../../platform/capability-token.ts';
 import type { DenialOptions } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -105,6 +106,8 @@ export function createBundleGrant(
     codes: CREATE_CODES,
     tables: ['bundles', 'bundle_passes', 'bundle_token_seals'],
     checks: [
+      // Create only: an existing bundle keeps working after a downgrade.
+      entitled('bundles', undefined, { testWaived: true }),
       ...b.passes.map((p) => rowIs('passes', p.id)),
       rawCheck(
         'lineage',

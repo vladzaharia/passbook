@@ -34,6 +34,8 @@
   "uptime-commitment": "<path d=\"M8.8 24.5H13.3L16 18L20.4 30.5L23.2 24.5H29.2\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
   "data-processing-agreement": "<path d=\"M12 15.8H21L26.5 21.3V32.2H12Z\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14.8 28.6C16 25.5 17 28.8 18.2 27.2S20.6 26.4 23.6 27.4\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15.2 21H18.6V22.8H15.2Z\" fill=\"#16132B\"/>",
   "25-off-for-nonprofits-member-run-clubs-schools-and-public-bo": "<path d=\"M19 32.5L9.8 23.4A5.4 5.4 0 0 1 19 18A5.4 5.4 0 0 1 28.2 23.4ZM15.9 20.9A1.6 1.6 0 1 0 15.9 20.91ZM22.1 26.1A1.6 1.6 0 1 0 22.1 26.11ZM21.9 19.6L23.2 20.7L16.2 28.2L14.9 27.1Z\" fill=\"#16132B\" fill-rule=\"evenodd\"/>",
+  "self-check-in-kiosk": "<path d=\"M12.6 10.5H27.4A2.1 2.1 0 0 1 29.5 12.6V25.4A2.1 2.1 0 0 1 27.4 27.5H22.4V31.5H26V33.5H14V31.5H17.6V27.5H12.6A2.1 2.1 0 0 1 10.5 25.4V12.6A2.1 2.1 0 0 1 12.6 10.5Z\" fill=\"#16132B\"/><rect x=\"13\" y=\"13.2\" width=\"14\" height=\"9.4\" rx=\"1\" fill=\"BG\"/><path d=\"M15.8 17.9H21.6M19.2 15.6L21.7 17.9L19.2 20.2\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M24.4 15.4V20.4\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2\" stroke-linecap=\"round\"/><rect x=\"15.6\" y=\"24.2\" width=\"8.8\" height=\"1.6\" rx=\"0.8\" fill=\"BG\"/>",
+  "kiosk-walk-ins-and-waivers": "<path d=\"M13.5 9.5H24L29.5 15V32.5A2 2 0 0 1 27.5 34.5H13.5A2 2 0 0 1 11.5 32.5V11.5A2 2 0 0 1 13.5 9.5Z\" fill=\"#16132B\"/><circle cx=\"20.5\" cy=\"18.2\" r=\"2.5\" fill=\"BG\"/><path d=\"M15.8 25A4.7 4.7 0 0 1 25.2 25Z\" fill=\"BG\"/><path d=\"M14.8 30.6C16.2 28.6 17.4 28.6 18 30.2C18.6 31.6 19.6 31.4 20.4 30.2C21 29.4 22 29.4 22.6 30.2H25.4\" fill=\"none\" stroke=\"BG\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
   "$fit": {
     "area-door": {
       "s": 1.275,
@@ -209,6 +211,16 @@
       "s": 1.541,
       "tx": -5.28,
       "ty": -14.37
+    },
+    "self-check-in-kiosk": {
+      "s": 1.304,
+      "tx": -2.08,
+      "ty": -5.69
+    },
+    "kiosk-walk-ins-and-waivers": {
+      "s": 1.2,
+      "tx": -0.6,
+      "ty": -3.4
     }
   }
 }
