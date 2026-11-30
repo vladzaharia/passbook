@@ -35,6 +35,19 @@ export const RecipeIdSchema = z.enum([
 ]);
 export type RecipeId = z.infer<typeof RecipeIdSchema>;
 
+/** The named connector each recipe became. `webhook-push/<recipe>` stays an alias type for one release. */
+export const RECIPE_CONNECTOR: Readonly<Record<Exclude<RecipeId, 'custom'>, string>> = {
+  'shopify-orders': 'shopify',
+  'shopify-customers': 'shopify',
+  'stripe-subscriptions': 'stripe',
+  'stripe-payments': 'stripe',
+  'calcom-bookings': 'calcom',
+  'woocommerce-orders': 'woocommerce',
+  'tickettailor-tickets': 'tickettailor',
+};
+const NAMED_CONNECTORS: ReadonlySet<string> = new Set(Object.values(RECIPE_CONNECTOR));
+export const isNamedConnector = (type: string): boolean => NAMED_CONNECTORS.has(type);
+
 /** Voids the bound pass when the upstream record matches. `in` is strict equality, no case folding. */
 export const VoidRuleSchema = z
   .object({

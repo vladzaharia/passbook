@@ -277,11 +277,16 @@ describe('connector plans', () => {
       items: { type: string; entitled: boolean }[];
     };
     expect(all.items.map((c) => c.type).sort()).toEqual([
+      'calcom',
       'csv-url',
       'demo',
       'file-upload',
       'http-json',
+      'shopify',
+      'stripe',
+      'tickettailor',
       'webhook-push',
+      'woocommerce',
     ]);
     expect(all.items.every((c) => c.entitled)).toBe(true);
     expect((await get('/api/v1/connectors/http-json')).status).toBe(200);

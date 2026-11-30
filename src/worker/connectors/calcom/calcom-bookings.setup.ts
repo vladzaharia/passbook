@@ -1,4 +1,4 @@
-import { CHECKED_AT, defineGuide } from './setup-define.ts';
+import { CHECKED_AT, defineGuide } from '../webhook-push/recipes/setup-define.ts';
 
 const ids = [
   'BOOKING_CREATED',

@@ -1,4 +1,4 @@
-import type { SetupGuideInput } from '../../../../shared/contracts/connection-setup.ts';
+import type { SetupGuideInput } from '../../../shared/contracts/connection-setup.ts';
 
 type Provider = SetupGuideInput['provider'];
 type Step = SetupGuideInput['steps'][number];
