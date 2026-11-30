@@ -105,4 +105,27 @@ describe('Change it on a pass', () => {
     await user.click(await within(dialog).findByRole('button', { name: 'Start over' }));
     expect(within(dialog).getByRole('textbox')).toHaveValue('Extend by a month');
   });
+
+  it('never calls threads or images for a member with only passes:operate', async () => {
+    const stray: string[] = [];
+    const track = (name: string) => () => {
+      stray.push(name);
+      return problem(403, 'FORBIDDEN', 'You cannot do this.');
+    };
+    const { user, posts } = await open({
+      caps: ['passes:read', 'passes:operate'],
+      extra: {
+        '/api/v1/assistant/threads': track('threads'),
+        '/api/v1/assistant/images': track('images'),
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Change it' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByRole('textbox'), 'Extend by a month');
+    await user.click(within(dialog).getByRole('button', { name: 'Change' }));
+    await waitFor(() => expect(posts).toContain('start'));
+    expect(await within(dialog).findByText('Jan 31, 2027')).toBeInTheDocument();
+    expect(stray).toEqual([]);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
