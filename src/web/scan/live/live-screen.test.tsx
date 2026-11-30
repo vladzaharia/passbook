@@ -11,6 +11,7 @@ class LiveSocket {
   static instances: LiveSocket[] = [];
   readyState = LiveSocket.OPEN;
   onmessage: ((event: { data: string }) => void) | null = null;
+  onopen: (() => void) | null = null;
   onclose: ((event: { code: number }) => void) | null = null;
 
   constructor(_url: string) {
@@ -171,6 +172,7 @@ describe('customer live screen Buddy', () => {
       scanner: base.scanner ? { ...base.scanner, deviceRole: 'customer' as const } : null,
     };
     const { container } = render(<LiveScreen session={session} refetch={vi.fn(async () => {})} />);
+    act(() => LiveSocket.instances.at(-1)?.onopen?.());
     act(() => LiveSocket.instances.at(-1)?.snapshot());
     act(() => LiveSocket.instances.at(-1)?.close());
     const hero = container.querySelector('[data-testid="duo-customer-display"]');
