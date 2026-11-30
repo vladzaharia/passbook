@@ -26667,6 +26667,77 @@
           "png"
         ]
       },
+      "WalletAccountsGoogleManagedRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "runId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "queued",
+                  "running",
+                  "waiting",
+                  "succeeded",
+                  "failed",
+                  "cancelled"
+                ]
+              },
+              "step": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "waitingFor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "issuerId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updatedAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "runId",
+              "state",
+              "step",
+              "waitingFor",
+              "errorCode",
+              "issuerId",
+              "updatedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "run"
+        ],
+        "additionalProperties": false
+      },
       "WalletAccountsGoogleManagedCreateParams": {
         "type": "object",
         "properties": {
@@ -26738,77 +26809,6 @@
           "errorCode",
           "issuerId",
           "updatedAt"
-        ],
-        "additionalProperties": false
-      },
-      "WalletAccountsGoogleManagedRetrieveResponse": {
-        "type": "object",
-        "properties": {
-          "run": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "runId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "state": {
-                "type": "string",
-                "enum": [
-                  "queued",
-                  "running",
-                  "waiting",
-                  "succeeded",
-                  "failed",
-                  "cancelled"
-                ]
-              },
-              "step": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "waitingFor": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "errorCode": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "issuerId": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "updatedAt": {
-                "type": "integer",
-                "minimum": 0
-              }
-            },
-            "required": [
-              "runId",
-              "state",
-              "step",
-              "waitingFor",
-              "errorCode",
-              "issuerId",
-              "updatedAt"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "run"
         ],
         "additionalProperties": false
       },
@@ -110678,6 +110678,79 @@
       }
     },
     "/api/v1/orgs/{orgId}/wallet-accounts/google/managed": {
+      "get": {
+        "summary": "Read the latest managed Google issuer run",
+        "tags": [
+          "wallet-credentials"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletAccountsGoogleManagedRetrieveResponse"
+                },
+                "example": {
+                  "run": {
+                    "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                    "state": "succeeded",
+                    "step": "done",
+                    "waitingFor": null,
+                    "errorCode": null,
+                    "issuerId": "3388000000022843210",
+                    "updatedAt": 1795399200000
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleManaged",
+        "x-sdk": {
+          "resource": "walletAccounts.googleManaged",
+          "method": "retrieve"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
       "post": {
         "security": [
           {
@@ -110789,79 +110862,6 @@
           "WALLET_ISSUER_EXISTS",
           "WALLET_MODE_MISMATCH",
           "WALLET_PLATFORM_CREDENTIAL_MISSING",
-          "WORKBENCH_TEST_ONLY"
-        ]
-      },
-      "get": {
-        "summary": "Read the latest managed Google issuer run",
-        "tags": [
-          "wallet-credentials"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "orgId",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WalletAccountsGoogleManagedRetrieveResponse"
-                },
-                "example": {
-                  "run": {
-                    "runId": "0193a1b2-7c00-7000-8000-000000000023",
-                    "state": "succeeded",
-                    "step": "done",
-                    "waitingFor": null,
-                    "errorCode": null,
-                    "issuerId": "3388000000022843210",
-                    "updatedAt": 1795399200000
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleManaged",
-        "x-sdk": {
-          "resource": "walletAccounts.googleManaged",
-          "method": "retrieve"
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "x-sign-in": "idp",
-        "x-codes": [
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "NOT_FOUND",
-          "ORG_FORBIDDEN",
-          "RATE_LIMITED",
-          "SANDBOX_TEST_ONLY",
-          "UNAUTHENTICATED",
-          "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
       }
