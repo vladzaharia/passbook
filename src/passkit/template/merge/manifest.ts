@@ -1,6 +1,17 @@
 import type { Json } from '../../types.ts';
 import { listOf, orderedMapOf } from './list.ts';
-import { canon, container, isObj, leaf, mapOf, part, type Rule, spliceOrder } from './map.ts';
+import {
+  canon,
+  container,
+  isObj,
+  labeled,
+  leaf,
+  mapOf,
+  part,
+  type Rule,
+  spliceOrder,
+  type V,
+} from './map.ts';
 import { scanRule } from './scan.ts';
 import { setOf } from './set.ts';
 import type { Cx } from './types.ts';
@@ -58,8 +69,33 @@ const MANIFEST: Record<string, Rule> = {
   ),
 };
 
+// One unit: a design, its slot edits, its faces, punch and back make sense only together.
+const DESIGN_GROUP = ['design', 'custom', 'faces', 'punch', 'back'];
+const count = (n: number, noun: string) => (n === 1 ? `1 ${noun}` : `${n} ${noun}s`);
+/** A design group in a few words, for a conflict row: `ticket-stub, 2 slot edits, punch`. */
+function designText(v: V): string {
+  if (!isObj(v)) return 'none';
+  const slots = isObj(v.custom) && isObj(v.custom.slots) ? Object.keys(v.custom.slots).length : 0;
+  const parts = [
+    typeof v.design === 'string' ? v.design : 'default design',
+    ...(slots ? [count(slots, 'slot edit')] : []),
+    ...(typeof v.faces === 'string' ? [`${v.faces} only`] : []),
+    ...(v.punch ? ['punch'] : []),
+    ...(Array.isArray(v.back) && v.back.length ? [count(v.back.length, 'back block')] : []),
+  ];
+  return parts.join(', ');
+}
 /** Paper: the field list is a set; size, barcode, terms and holder move per key. */
-MANIFEST.paper = part('paper', c(mapOf({ fields: set })));
+MANIFEST.paper = part(
+  'paper',
+  c(
+    mapOf(
+      { fields: set, [DESIGN_GROUP.join('+')]: labeled('Print design', designText) },
+      undefined,
+      [DESIGN_GROUP],
+    ),
+  ),
+);
 
 /** The manifest keys with a row of their own; the rest merge as one atomic value per key. */
 export const RULED_KEYS = Object.keys(MANIFEST);

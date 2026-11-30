@@ -1,0 +1,214 @@
+/** Test inputs for the layout engine: the fixture designs and one design with every drawn slot. */
+import type { PaperSize } from '../template/paper-sizes.ts';
+import alternate from './fixtures/designs/fixture-alternate/design.json' with { type: 'json' };
+import signature from './fixtures/designs/fixture-signature/design.json' with { type: 'json' };
+import codeTile from './fixtures/parts/code-tile.json' with { type: 'json' };
+import type { LayoutInput } from './layout-types.ts';
+import { resolveDesigns } from './resolve.ts';
+import {
+  type PrintDesign,
+  type PrintDesignInput,
+  PrintDesignSchema,
+  type PrintPart,
+  PrintPartSchema,
+} from './schema.ts';
+
+const parse = (d: unknown) => PrintDesignSchema.parse(d as PrintDesignInput);
+const resolved = resolveDesigns([parse(signature), parse(alternate)]).designs;
+export const SIGNATURE = resolved[0] as PrintDesign;
+export const ALTERNATE = resolved[1] as PrintDesign;
+export const PARTS: ReadonlyMap<string, PrintPart> = new Map([
+  ['code-tile', PrintPartSchema.parse(codeTile)],
+]);
+
+const all = { l: 0, t: 0, r: 0, b: 0 };
+const text = (id: string, role: string, box: object, more: object = {}) => ({
+  id,
+  type: 'text',
+  bind: { role },
+  font: 'regular',
+  size: [8, 7],
+  colour: 'fg',
+  box,
+  ...more,
+});
+
+/** Every slot type this package draws, on card (both faces and solo) and on a half sheet. */
+export const EVERY: PrintDesign = parse({
+  id: 'fixture-every',
+  name: 'Every slot',
+  fits: { kinds: ['admission'] },
+  options: [{ id: 'shape', values: ['circle', 'rounded'], default: 'circle' }],
+  formats: {
+    'card-landscape': {
+      front: {
+        slots: [
+          { id: 'bg', type: 'fill', role: 'bg', bleed: true, box: all },
+          {
+            id: 'art',
+            type: 'art',
+            protect: true,
+            opacity: 0.9,
+            focal: [0.5, 0.3],
+            bleed: true,
+            box: { l: 0, t: 0, r: 0, h: 14 },
+          },
+          { id: 'logo', type: 'logo', plate: 'bg', box: { l: 4, t: 4, w: 10, h: 10 } },
+          text(
+            'title',
+            'title',
+            { l: 16, t: 4, w: 28, h: 10 },
+            {
+              font: 'bold',
+              size: [13, 10],
+              lines: 2,
+            },
+          ),
+          text(
+            'side',
+            'venue',
+            { r: 3, t: 16, w: 4, h: 32 },
+            { size: [7, 7], font: 'medium', rotate: 90 },
+          ),
+          {
+            id: 'details',
+            type: 'lines',
+            bind: { role: 'bring' },
+            size: 7,
+            max: 3,
+            box: { l: 4, t: 26, w: 38, h: 24 },
+          },
+          { id: 'code', type: 'code', symbology: 'qr', box: { r: 8, w: 34, b: 4, h: 34 } },
+        ],
+      },
+      back: {
+        slots: [
+          { id: 'ground', type: 'fill', role: 'paper', box: all },
+          {
+            id: 'band',
+            type: 'fill',
+            role: 'accent',
+            gradient: { to: 'bg', angle: 90 },
+            stroke: { width: 0.3, role: 'ink' },
+            radius: 1,
+            box: { l: 2, t: 2, w: 2, b: 2 },
+          },
+          {
+            id: 'column',
+            type: 'stack',
+            from: 'top',
+            gap: 1,
+            items: [{ slot: 'heading' }, { slot: 'terms', drop: 2 }, { slot: 'where', drop: 1 }],
+            box: { l: 6, t: 4, w: 48, h: 40 },
+          },
+          text('heading', 'title', { l: 6, t: 4, w: 48, h: 10 }, { colour: 'ink', size: [10, 8] }),
+          text('terms', 'terms', { l: 6, t: 4, w: 48, h: 20 }, { colour: 'ink', lines: 4 }),
+          text('where', 'venue', { l: 6, t: 4, w: 48, h: 6 }, { colour: 'ink' }),
+          {
+            id: 'photo',
+            type: 'photo',
+            shape: { option: 'shape' },
+            box: { r: 4, t: 4, w: 22, h: 22 },
+          },
+          { id: 'meta', type: 'meta', size: 6, box: { l: 6, b: 3, w: 50, h: 4 } },
+          { id: 'credit', type: 'credit', size: 6, box: { r: 4, b: 3, w: 24, h: 4 } },
+        ],
+      },
+      solo: {
+        slots: [
+          { id: 'ground', type: 'fill', role: 'paper', box: all },
+          text('title', 'title', { l: 4, t: 4, w: 40, h: 10 }, { colour: 'ink', font: 'bold' }),
+          { id: 'code', type: 'code', symbology: 'qr', box: { r: 4, w: 30, t: 4, h: 30 } },
+          { id: 'typed', type: 'typed', lines: 2, size: 8, box: { r: 3, w: 36, b: 3, h: 13 } },
+          { id: 'meta', type: 'meta', size: 6, box: { l: 4, b: 3, w: 40, h: 4 } },
+        ],
+      },
+    },
+    half: {
+      front: {
+        slots: [
+          text(
+            'title',
+            'title',
+            { l: 10, t: 10, w: 120, h: 20 },
+            {
+              font: 'bold',
+              size: [30, 13],
+              colour: 'ink',
+            },
+          ),
+          { id: 'logo', type: 'logo', plate: 'paper', box: { r: 10, t: 10, w: 16, h: 16 } },
+          {
+            id: 'details',
+            type: 'lines',
+            bind: { role: 'bring' },
+            label: 'at-print',
+            size: 8,
+            box: { l: 10, t: 34, w: 80, h: 22 },
+          },
+          { id: 'photo', type: 'photo', shape: 'rounded', box: { l: 10, t: 60, w: 30, h: 40 } },
+          { id: 'art', type: 'art', slot: 'hero', box: { l: 50, t: 60, w: 40, h: 30 } },
+          {
+            id: 'section',
+            type: 'text',
+            bind: { field: 'section' },
+            font: 'regular',
+            size: [10, 8],
+            colour: 'ink',
+            box: { l: 100, t: 34, w: 50, h: 8 },
+          },
+          { id: 'code', type: 'code', symbology: 'qr', box: { r: 10, w: 44, b: 38, h: 44 } },
+          { id: 'typed', type: 'typed', lines: 1, size: 10, box: { r: 10, w: 80, b: 22, h: 12 } },
+          { id: 'meta', type: 'meta', size: 7, box: { l: 10, b: 8, w: 110, h: 5 } },
+          { id: 'credit', type: 'credit', size: 7, box: { r: 10, b: 8, w: 50, h: 5 } },
+        ],
+      },
+    },
+  },
+});
+
+export const CODE = 'PK7QM3XRTWA2D5HJN6BV4CEYLZG';
+export const LOOKUP = 'LK-77219';
+export const CAP_URL = 'https://passbook.mobile/p/abcdefgh12';
+export const SCAN = 'SCAN-9F3K2';
+export const SERIAL = '0193a4b2-7c1d-7e00-8000-00000000abcd';
+
+/** One print's input; the drawing is a stand-in, the pens are not under test here. */
+export function inputFor(
+  design: PrintDesign,
+  size: PaperSize,
+  over: Partial<LayoutInput<string>> = {},
+): LayoutInput<string> {
+  return {
+    design,
+    size,
+    content: {
+      roles: {
+        title: 'Harbour Lights: Night Two',
+        venue: 'Pier 4, Wellington',
+        terms: 'Valid for one entry. No re-entry after 9 pm. Keep this card dry.',
+        bring: ['Door 3', 'Row F', 'Seat 12'],
+      },
+      fields: { section: 'Block C' },
+      brand: 'Harbour Lights',
+    },
+    colours: { pass: { bg: '#1d3557', fg: '#ffffff', label: '#e63946' } },
+    images: { logo: 'logo', photo: 'photo', art: { 'print-front': 'art-front', hero: 'art-hero' } },
+    code: {
+      value: CODE,
+      draw: (sym) =>
+        sym === 'qr' ? { drawing: 'qr', modules: 25 } : { drawing: 'c128', modules: 332 },
+    },
+    issued: { n: 2, at: '2026-11-19T01:02:00Z', zone: 'Pacific/Auckland' },
+    credit: 'Made with PassBook',
+    credentials: {
+      scanCode: SCAN,
+      serial: SERIAL,
+      lookup: LOOKUP,
+      printCode: CODE,
+      capabilityUrls: [CAP_URL],
+    },
+    parts: PARTS,
+    ...over,
+  };
+}

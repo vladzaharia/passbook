@@ -13,6 +13,7 @@ import { MAX_ASSET_BYTES, TOO_BIG } from '../../passes/png.ts';
 import { useLoadedUrl } from './assets.ts';
 import { useDesigner } from './context.tsx';
 import { isBrandSlot, useOrgBrand } from './org-brand.ts';
+import { PrintArtSection } from './section-print-art.tsx';
 
 const COPY = TEMPLATE_BRAND_COPY.designer;
 
@@ -134,6 +135,7 @@ export function ImagesSection() {
           <SlotDrop key={slot} slot={slot} />
         ))}
       </ul>
+      <PrintArtSection />
       {unused.length > 0 ? (
         <Callout tone="info">
           {unused.map((a) => a.name).join(', ')} {unused.length === 1 ? 'is' : 'are'} not used by

@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
-import { BootCard } from '../ui/boot-card.tsx';
 import { UI_COPY } from '../ui/copy.ts';
+import { Stage } from '../ui/stage.tsx';
 
 export type BlockKind = 'removed' | 'expired' | 'suspended' | 'unassigned' | 'signed_out';
 
@@ -35,26 +35,34 @@ export function BlockPanel({
   href?: string;
 }) {
   const t = BLOCKS[kind];
-  const body = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    body.current?.querySelector<HTMLElement>('a, button')?.focus();
+  // The action mounts after the lazy art loads. A stable ref focuses it once; the session poll
+  // re-renders this card and must not take focus back.
+  const focusAction = useCallback((box: HTMLDivElement | null) => {
+    box?.querySelector<HTMLElement>('a, button')?.focus();
   }, []);
   return (
-    <BootCard title={t.title} line={t.line} tone="slate" testId={`scan-block-${kind}`}>
+    <Stage
+      kind="blocked"
+      title={t.title}
+      line={t.line}
+      testId={`scan-block-${kind}`}
+      action={
+        <div ref={focusAction}>
+          {href ? (
+            <Button asChild size="lg" className="w-full">
+              <a href={href}>{t.action}</a>
+            </Button>
+          ) : (
+            <Button size="lg" className="w-full" onClick={onAction}>
+              {t.action}
+            </Button>
+          )}
+        </div>
+      }
+    >
       <div role="alert" className="scan-sr">
         {t.title}. {t.line}
       </div>
-      <div ref={body}>
-        {href ? (
-          <Button asChild size="lg" className="w-full">
-            <a href={href}>{t.action}</a>
-          </Button>
-        ) : (
-          <Button size="lg" className="w-full" onClick={onAction}>
-            {t.action}
-          </Button>
-        )}
-      </div>
-    </BootCard>
+    </Stage>
   );
 }

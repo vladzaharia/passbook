@@ -47,7 +47,9 @@ export function createPlayer() {
   const player = {
     enabled,
     unlock: audio.unlock,
-    play(tone: Tone, opts: { garnish?: Garnish; at?: number } = {}) {
+    /** `screen`: a Screen or the Kiosk, which play only ok. */
+    play(tone: Tone, opts: { garnish?: Garnish; at?: number; screen?: boolean } = {}) {
+      if (opts.screen && tone !== 'ok') return;
       const a = enabled() ? audio.get() : null;
       if (!a) return;
       const { ctx } = a;

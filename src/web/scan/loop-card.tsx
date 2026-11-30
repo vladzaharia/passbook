@@ -9,7 +9,8 @@ import { canAddPhoto } from './result/add-photo.tsx';
 import { CheckingCard } from './result/checking-card.tsx';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
-import { BootCard } from './ui/boot-card.tsx';
+import { UI_COPY } from './ui/copy.ts';
+import { Stage } from './ui/stage.tsx';
 
 type Machine = ReturnType<typeof useScanMachine>;
 
@@ -43,9 +44,13 @@ export function loopCard({
   const l = s.loop;
   if (s.block)
     return (
-      <BootCard title="Scanner unavailable" line="Pair this device again." testId="scan-block">
-        <Button onClick={leave}>Pair again</Button>
-      </BootCard>
+      <Stage
+        kind="blocked"
+        title="Scanner unavailable"
+        line="Pair this device again."
+        testId="scan-block"
+        action={<Button onClick={leave}>Pair again</Button>}
+      />
     );
   if (tagCard) return tagCard;
   if (result && s.card)
@@ -73,9 +78,11 @@ export function loopCard({
   if (l.s === 'checking') return <CheckingCard />;
   if (l.s === 'paused')
     return (
-      <BootCard title="Paused">
-        <Button onClick={runtime.resume}>Resume</Button>
-      </BootCard>
+      <Stage
+        kind="paused"
+        title={UI_COPY.paused}
+        action={<Button onClick={runtime.resume}>{UI_COPY.resume}</Button>}
+      />
     );
   return null;
 }

@@ -18,7 +18,7 @@ import { Callout } from '../../ui/callout.tsx';
 import { FormField } from '../../ui/field.tsx';
 import { Select } from '../../ui/select.tsx';
 import { ScanTextField } from '../input/wedge-field.tsx';
-import { BootCard } from '../ui/boot-card.tsx';
+import { StageCard } from '../ui/stage-card.tsx';
 import { scanDeviceKey } from './device-key.ts';
 
 interface AdminStartProps {
@@ -223,7 +223,7 @@ function AdminStartForUser({ userId, onScope, onCancel }: AdminStartProps) {
     }
   }
   return (
-    <BootCard title="Scan as Admin">
+    <StageCard state="admin-start" title="Scan as Admin">
       {loadingOrgs || orgs.isError || memberships.length > 0 ? (
         <FormField label="Organization">
           {(p) => (
@@ -315,6 +315,6 @@ function AdminStartForUser({ userId, onScope, onCancel }: AdminStartProps) {
           Use pairing code
         </Button>
       ) : null}
-    </BootCard>
+    </StageCard>
   );
 }

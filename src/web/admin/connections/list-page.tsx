@@ -13,18 +13,18 @@ import {
   Button,
   CountLink,
   DataTable,
-  EmptyState,
-  ErrorState,
   FilterBar,
   FilteredEmpty,
   LoadMore,
   PageHeader,
   RowLink,
+  StateView,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { useConnectionPages, useConnectorNames } from './api.ts';
 import { HealthPill } from './health.tsx';
 import { healthLine } from './health-text.ts';
@@ -198,7 +198,7 @@ export function ConnectionsListPage({
           {!live ? (
             <LiveOnlyState />
           ) : list.isError && rows.length === 0 ? (
-            <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+            <QueryFailed subject="connections" error={list.error} onRetry={() => list.refetch()} />
           ) : (
             <DataTable
               caption="Connections"
@@ -229,9 +229,9 @@ export function ConnectionsListPage({
               }
               emptyFiltered={<FilteredEmpty entity="connection" onClear={clear} />}
               empty={
-                <EmptyState
+                <StateView
                   art="plugs"
-                  title="No connections"
+                  title="No connections yet"
                   action={canManage ? create('primary') : undefined}
                 />
               }

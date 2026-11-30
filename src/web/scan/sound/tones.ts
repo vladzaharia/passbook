@@ -14,16 +14,17 @@ export const TONES: Record<Tone, readonly Note[]> = {
     ['triangle', 784, 0, 0, 90, 0.5],
     ['triangle', 784, 0, 150, 90, 0.5],
   ],
-  refused: [
-    ['triangle', 262, 220, 0, 140, 0.6],
-    ['triangle', 247, 196, 210, 160, 0.6],
-  ],
-  system: [
-    ['sine', 523, 0, 0, 100, 0.45],
-    ['sine', 392, 0, 120, 120, 0.45],
-  ],
+  refused: [['triangle', 262, 220, 0, 160, 0.6]],
+  system: [],
   undo: [['sine', 880, 660, 0, 60, 0.25]],
   read: [['sine', 2000, 0, 0, 25, 0.12]],
+};
+
+/** Verdict map (unify spec 1.1): ok high and light, held two mid and double, refused low and heavy, system none. Pulses in ms on, off, on. */
+export const HAPTIC: Partial<Record<Tone, readonly number[]>> = {
+  ok: [20],
+  heads_up: [30, 60, 30],
+  refused: [120],
 };
 
 export const GARNISH = {

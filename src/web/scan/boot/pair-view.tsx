@@ -2,11 +2,10 @@ import { ScanLine, ShieldCheck } from 'lucide-react';
 import { type FormEvent, type Ref, useId, useState } from 'react';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
-import { Callout } from '../../ui/callout.tsx';
 import { CodeField } from '../../ui/code-field.tsx';
 import { Label } from '../../ui/label.tsx';
-import { BootCard } from '../ui/boot-card.tsx';
 import { UI_COPY } from '../ui/copy.ts';
+import { StageCard } from '../ui/stage-card.tsx';
 
 const PAIR_LENGTH = 10;
 
@@ -41,8 +40,12 @@ export function PairView({
   };
   const b = SCAN_COPY.boot;
   return (
-    <BootCard title={b.pairTitle} testId="scan-pair">
-      {error ? <Callout tone="danger">{error}</Callout> : null}
+    <StageCard
+      state="unpaired"
+      title={b.pairTitle}
+      testId="scan-pair"
+      lineError={error ?? undefined}
+    >
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-2">
           <Label htmlFor={id}>{b.pairLabel}</Label>
@@ -92,6 +95,6 @@ export function PairView({
           ) : null}
         </div>
       ) : null}
-    </BootCard>
+    </StageCard>
   );
 }

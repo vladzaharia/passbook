@@ -16,11 +16,11 @@ import {
   ConfirmDialog,
   DetailNotFound,
   detailError,
-  ErrorState,
   PageHeader,
   SkeletonDetail,
 } from '../../../ui/index.ts';
 import { ForbiddenPage } from '../../../ui/layout/error-pages.tsx';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { broadcastQuery, useBroadcastActions } from '../../messages/api.ts';
 import { RunProgress } from '../run-kit.tsx';
 import { useChangeActions, useFollowRun } from './api.ts';
@@ -83,7 +83,9 @@ export function ChangeRunPage({ runId }: { runId: string }) {
   const header = headerOf(mine ? b : undefined);
   if (scope.isLoading) return <SkeletonDetail label="Loading organization access" />;
   if (scope.isError)
-    return <ErrorState subject="organization access" error={scope.error} onRetry={scope.refetch} />;
+    return (
+      <QueryFailed subject="organization access" error={scope.error} onRetry={scope.refetch} />
+    );
   if (!orgId) return <OrgChooser />;
   if (!canManage) return <ForbiddenPage />;
   if (found.isError)

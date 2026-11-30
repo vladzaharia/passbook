@@ -100,6 +100,14 @@ describe('Apple release content digest', () => {
     expect(other.hash).not.toBe(plain.hash);
   });
 
+  it('leaves print art out of the Apple content', async () => {
+    const icon = await asset('icon.png', 'icon');
+    const print = { ...icon, name: 'print-front.png', slot: 'source' as const };
+    expect(appleCandidateContent(manifest, [icon, print]).assets.map((a) => a.name)).toEqual([
+      'icon.png',
+    ]);
+  });
+
   it('drops only the wallets key and the wallets/ files', async () => {
     const v = await version(true);
     const { manifest: m, assets } = appleCandidateContent(v.manifest, v.assets);
