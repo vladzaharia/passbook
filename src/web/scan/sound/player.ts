@@ -1,5 +1,6 @@
 import type { Tone } from '../machine/types.ts';
 import { createUnlock } from './audio-unlock.ts';
+import { CHIME } from './chime.ts';
 import { GARNISH, type Garnish, type Note, TONES } from './tones.ts';
 
 const KEY = 'passbook-scan-sound';
@@ -56,6 +57,13 @@ export function createPlayer() {
         const lead = (opts.at ?? 350) / 1000 - (ctx.outputLatency || ctx.baseLatency);
         note(GARNISH[opts.garnish], ctx.currentTime + Math.max(0, lead));
       }
+    },
+    /** The request chime (SDA §11): silent while sound is off. */
+    chime() {
+      const a = enabled() ? audio.get() : null;
+      if (!a) return;
+      if (a.ctx.state !== 'running') void a.ctx.resume();
+      for (const n of CHIME) note(n, a.ctx.currentTime);
     },
     cut() {
       const now = audio.get()?.ctx.currentTime ?? 0;

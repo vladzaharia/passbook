@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 import type { ScanCard } from '../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
@@ -75,6 +75,8 @@ export interface ScanPreviewScreenProps {
   look?: ScanAppViewProps['look'];
   /** A handheld's Manager PIN: the dock offers the tray for a `needs_approval` hold. */
   approval?: DockApproval;
+  /** The console card's Manager PIN and Ask a manager. */
+  desk?: ComponentProps<typeof ResultCard>['desk'];
   /** The dock's Look up; the gallery opens its fixture lookup, a preview leaves it inert. */
   onLookup?: () => void;
   /** A Manager's PIN let this through: the sub names them. */
@@ -155,6 +157,7 @@ export function ScanPreviewScreen({
   onTint,
   clock,
   approval,
+  desk,
   onLookup,
   approvedBy,
   look,
@@ -220,6 +223,7 @@ export function ScanPreviewScreen({
               addPhoto={addPhoto}
               density={density}
               approvedBy={approvedBy}
+              {...(desk ? { desk } : {})}
               {...(clock ? { clock } : {})}
             />
           ) : null

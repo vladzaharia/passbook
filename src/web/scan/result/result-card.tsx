@@ -10,12 +10,13 @@ import { TagFlag } from '../assign/tag-flag.tsx';
 import { tagReasonLine } from '../assign/tag-lines.ts';
 import { DisplayPanels } from '../display/display-panels.tsx';
 import { scanIcon } from '../display/icons.ts';
+import type { RequesterHelp } from '../help/requester.ts';
 import { accessLines, directionPill } from '../machine/access-view.ts';
 import { admitLine } from '../machine/admit-line.ts';
 import type { Draft, PinNote, ScanOutcome } from '../machine/types.ts';
 import { verdictLine } from '../machine/verdict-lines.ts';
 import { AddPhoto } from './add-photo.tsx';
-import { ApprovalSheet } from './approval-sheet.tsx';
+import { DeskApproval } from './desk-approval.tsx';
 import { GlanceTail } from './glance-tail.tsx';
 import { GroupChip } from './group-chip.tsx';
 import { IdentityRow } from './identity-row.tsx';
@@ -76,6 +77,8 @@ export function ResultCard({
     /** The last PIN was refused. */
     note?: PinNote | undefined;
     onApprove: (staffId: string | undefined, pin: string) => void;
+    /** Ask a manager, when a manager is reachable. */
+    help?: RequesterHelp | undefined;
   };
 }) {
   const [pin, setPin] = useState(false);
@@ -292,21 +295,7 @@ export function ResultCard({
             <GroupChip outcome={o} onGroup={onGroup} />
           ) : null}
           {o.reason === 'needs_approval' && desk && o.approvals && !glance ? (
-            pin ? (
-              <ApprovalSheet
-                managers={desk.managers}
-                code={desk.code ?? false}
-                desk={desk.approvals === 'desk'}
-                action={o.action?.label}
-                note={desk.note}
-                onApprove={desk.onApprove}
-                onCancel={() => setPin(false)}
-              />
-            ) : (
-              <Button data-testid="scan-manager-pin" onClick={() => setPin(true)}>
-                {desk.code ? SCAN_COPY.managerCode.action : SCAN_COPY.actions.managerPin}
-              </Button>
-            )
+            <DeskApproval desk={desk} action={o.action?.label} pin={pin} setPin={setPin} />
           ) : null}
         </div>
       ) : null}
