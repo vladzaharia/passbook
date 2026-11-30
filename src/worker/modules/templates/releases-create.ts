@@ -16,14 +16,17 @@ import {
 } from './release-content.ts';
 import { currentPolicy, sealedDigest, snapshot } from './releases-candidate.ts';
 import { scopedTemplate, toCandidate, writable } from './releases-domain.ts';
-import { getVersion } from './repo.ts';
+import { getTemplate, getVersion } from './repo.ts';
 import { userNames } from './repo-release-names.ts';
 import { releasedCandidateIds } from './repo-release-state.ts';
 import { writeCandidate } from './repo-release-write.ts';
 import { type CandidateRow, listApprovals, listCandidates } from './repo-releases.ts';
 import { versionFeatures } from './version-features.ts';
 
-type Envelope = Pick<CandidateRow, 'version' | 'contentHash' | 'authorId' | 'versionAuthorId'>;
+type Envelope = Pick<
+  CandidateRow,
+  'version' | 'contentHash' | 'authorId' | 'versionAuthorId' | 'brandId'
+>;
 
 /**
  * An unreleased candidate this one would duplicate: the same sealed envelope but for its creation
@@ -47,6 +50,7 @@ async function reusable(
       c.contentHash === want.contentHash &&
       c.authorId === want.authorId &&
       c.versionAuthorId === want.versionAuthorId &&
+      c.brandId === want.brandId &&
       currentPolicy(c) &&
       (await hashCandidate(snapshot(c))) === c.candidateHash
     )
@@ -87,6 +91,8 @@ export async function createCandidateAs(
   const version = await getVersion(ctx.env.DB, templateId, body.version);
   if (!version)
     throw new NotFoundError('Template version not found.', 'TEMPLATE_VERSION_NOT_FOUND');
+  const template = await getTemplate(ctx.env.DB, templateId);
+  if (!template) throw new NotFoundError('Template not found.', 'TEMPLATE_NOT_FOUND');
   if (!version.report.ok)
     throw new ConflictError('The template version is invalid.', 'VERSION_INVALID');
   // Test waives pass features; every move of a version to Live checks the ones it uses.
@@ -99,6 +105,7 @@ export async function createCandidateAs(
     contentHash: hashes.contentHash,
     authorId: authority.userId,
     versionAuthorId: version.createdBy,
+    brandId: template.brandId,
   });
   if (reused) {
     const approvals = await listApprovals(ctx.env.DB, reused.id);
@@ -120,6 +127,7 @@ export async function createCandidateAs(
     audiencePolicyRevision: AUDIENCE_POLICY_REVISION,
     authorId: authority.userId,
     versionAuthorId: version.createdBy,
+    brandId: template.brandId,
     createdAt: now,
   };
   candidate.candidateHash = await hashCandidate(snapshot(candidate));

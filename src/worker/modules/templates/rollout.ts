@@ -7,7 +7,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
-import { groupedDiff } from './release-flow-diff.ts';
+import { brandDiffGroup, groupedDiff } from './release-flow-diff.ts';
 import { activeRelease } from './releases.ts';
 import { scopedTemplate } from './releases-domain.ts';
 import { getVersion } from './repo.ts';
@@ -52,10 +52,21 @@ async function mayListPasses(
 const CHANGES = new Map<string, { fromVersion: string | null; changes: ReleaseDiffGroup[] }>();
 const CHANGES_MAX = 200;
 
+async function brandChange(db: D1Database, orgId: string, from: string | null, to: string | null) {
+  const group = await brandDiffGroup(db, orgId, from, to);
+  return group ? [group] : [];
+}
+
 async function releaseChanges(
   ctx: ServiceContext,
   templateId: string,
-  release: { id: string; version: string; previousReleaseId: string | null },
+  release: {
+    id: string;
+    orgId: string | null;
+    version: string;
+    brandId: string | null;
+    previousReleaseId: string | null;
+  },
 ) {
   const cached = CHANGES.get(release.id);
   if (cached) return cached;
@@ -66,7 +77,12 @@ async function releaseChanges(
   const to = await getVersion(ctx.env.DB, templateId, release.version);
   const found = {
     fromVersion: previous?.version ?? null,
-    changes: from && to ? groupedDiff(from, to) : [],
+    changes: [
+      ...(release.orgId
+        ? await brandChange(ctx.env.DB, release.orgId, previous?.brandId ?? null, release.brandId)
+        : []),
+      ...(from && to ? groupedDiff(from, to) : []),
+    ],
   };
   if (CHANGES.size >= CHANGES_MAX) CHANGES.delete(CHANGES.keys().next().value ?? '');
   CHANGES.set(release.id, found);
