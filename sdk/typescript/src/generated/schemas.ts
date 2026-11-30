@@ -1258,6 +1258,11 @@ export type ConnectionsListResponse = {
     createdAt: number;
     updatedAt: number;
     passCount?: number;
+    voidHold: {
+      heldAt: number;
+      planned: number;
+      live: number;
+    } | null;
   }>;
   nextCursor: string | null;
 };
@@ -1552,6 +1557,11 @@ export type ConnectionsRetrieveResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  voidHold: {
+    heldAt: number;
+    planned: number;
+    live: number;
+  } | null;
   runs: Array<{
     id: string;
     trigger: "schedule" | "webhook" | "admin" | "user" | "test" | "backfill";

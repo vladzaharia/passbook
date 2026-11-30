@@ -6,6 +6,7 @@ import {
   SecretOverlapSchema,
   VoidWhenSchema,
 } from './connections-mapping.ts';
+import { VoidHoldStateSchema } from './connections-void-hold.ts';
 import { SubscribableEventTypeSchema } from './webhooks-events.ts';
 
 const Bool = z.boolean().default(false);
@@ -181,6 +182,7 @@ export const ConnectionRunSchema = z.object({
 });
 
 export const ConnectionDetailSchema = ConnectionSchema.extend({
+  voidHold: VoidHoldStateSchema,
   runs: z.array(ConnectionRunSchema),
   metrics: z.object({
     p50Ms: z.number().nullable(),
@@ -201,6 +203,7 @@ export const ConnectionListQuerySchema = z.object({
 /** A list row: the connection plus the passes bound to it. */
 export const ConnectionSummarySchema = ConnectionSchema.extend({
   passCount: z.number().int().nonnegative().default(0),
+  voidHold: VoidHoldStateSchema,
 });
 export const ConnectionListSchema = pageOf(ConnectionSummarySchema);
 

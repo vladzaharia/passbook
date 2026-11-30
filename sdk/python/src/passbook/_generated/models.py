@@ -3798,6 +3798,7 @@ class ConnectionsListItem(_Model):
     createdAt: int
     updatedAt: int
     passCount: int | None = None
+    voidHold: _Dict[str, _Any] | None
 
 class ConnectionsListItemMappingValue(_Model):
     from_: str = _Field(alias="from")
@@ -3852,6 +3853,7 @@ class ConnectionsListResponseItemsItem(_Model):
     createdAt: int
     updatedAt: int
     passCount: int | None = None
+    voidHold: _Dict[str, _Any] | None
 
 class ConnectionsListResponseItemsItemMappingValue(_Model):
     from_: str = _Field(alias="from")
@@ -3950,6 +3952,7 @@ class ConnectionsRetrieveResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    voidHold: _Dict[str, _Any] | None
     runs: _List[ConnectionsRetrieveResponseRunsItem]
     metrics: ConnectionsRetrieveResponseMetrics
 

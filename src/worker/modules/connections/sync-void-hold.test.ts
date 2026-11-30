@@ -3,6 +3,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { getConnection } from './repo.ts';
 import { prepare } from './runtime.ts';
+import * as service from './service.ts';
 import { applyChanges, type Change } from './sync-apply.ts';
 import { applyVoidHold } from './sync-void-guard.ts';
 import { createDemo, type Kit, linkedPass, makeKit } from './test-kit.ts';
@@ -136,5 +137,18 @@ describe('void blast radius', () => {
     expect(await applyVoidHold(kit.sctx, conn, refs(45, 49))).toBeNull();
     const held = await applyVoidHold(kit.sctx, conn, refs(45, 60));
     expect(held?.code).toBe('CONNECTION_VOID_HOLD');
+  });
+});
+
+describe('void hold in the admin read API', () => {
+  it('shows the count and live total until the hold is resolved', async () => {
+    const dto = await setup(60);
+    await apply(dto.id, 60);
+    const held = { planned: 60, live: 60, heldAt: kit.clock.now() };
+    expect((await service.getDetail(kit.sctx, dto.id)).voidHold).toEqual(held);
+    const row = (await service.listAll(kit.sctx, { orgId: kit.org.id, limit: 10 })).items[0];
+    expect(row?.voidHold).toEqual(held);
+    await resolveHeldVoids(kit.sctx, kit.actor, dto.id, 'discard');
+    expect((await service.getDetail(kit.sctx, dto.id)).voidHold).toBeNull();
   });
 });

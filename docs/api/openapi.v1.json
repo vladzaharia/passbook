@@ -58333,6 +58333,28 @@
                   "type": "integer",
                   "minimum": 0,
                   "default": 0
+                },
+                "voidHold": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "heldAt": {
+                      "type": "integer"
+                    },
+                    "planned": {
+                      "type": "integer"
+                    },
+                    "live": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "heldAt",
+                    "planned",
+                    "live"
+                  ]
                 }
               },
               "required": [
@@ -58369,7 +58391,8 @@
                 "lastErrorAt",
                 "webhookUrl",
                 "createdAt",
-                "updatedAt"
+                "updatedAt",
+                "voidHold"
               ]
             }
           },
@@ -62557,6 +62580,28 @@
             "type": "integer",
             "minimum": 0
           },
+          "voidHold": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "heldAt": {
+                "type": "integer"
+              },
+              "planned": {
+                "type": "integer"
+              },
+              "live": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "heldAt",
+              "planned",
+              "live"
+            ]
+          },
           "runs": {
             "type": "array",
             "items": {
@@ -62739,6 +62784,7 @@
           "webhookUrl",
           "createdAt",
           "updatedAt",
+          "voidHold",
           "runs",
           "metrics"
         ]

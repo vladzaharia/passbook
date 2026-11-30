@@ -117,7 +117,10 @@ export function ConnectionsListPage({
           const line = healthLine(row.original, now, { omitSynced: true });
           return (
             <div className="flex min-w-0 max-w-64 flex-col items-start gap-0.5">
-              <HealthPill health={row.original.enabled ? row.original.health : 'disabled'} />
+              <HealthPill
+                health={row.original.enabled ? row.original.health : 'disabled'}
+                held={row.original.voidHold !== null}
+              />
               {line ? (
                 <span
                   className="block max-w-full truncate text-xs leading-3 text-fg-muted"

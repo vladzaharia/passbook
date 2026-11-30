@@ -1,4 +1,4 @@
-import { first, run } from '../../platform/db.ts';
+import { all, chunk, first, placeholders, run } from '../../platform/db.ts';
 
 export interface VoidHold {
   heldAt: number;
@@ -103,4 +103,28 @@ export async function resolveVoidHold(
           [until, orgId, connectionId],
         );
   return changes > 0;
+}
+
+/** Open holds (not yet confirmed) by connection id, for a page of connections. */
+export async function openVoidHolds(
+  db: D1Database,
+  connectionIds: readonly string[],
+): Promise<Map<string, { heldAt: number; planned: number; live: number }>> {
+  const out = new Map<string, { heldAt: number; planned: number; live: number }>();
+  for (const ids of chunk(connectionIds)) {
+    const rows = await all<{
+      connection_id: string;
+      held_at: number;
+      planned: number;
+      live: number;
+    }>(
+      db,
+      `SELECT connection_id, held_at, planned, live FROM connection_void_holds
+       WHERE confirmed_until IS NULL AND connection_id IN (${placeholders(ids.length)})`,
+      [...ids],
+    );
+    for (const r of rows)
+      out.set(r.connection_id, { heldAt: r.held_at, planned: r.planned, live: r.live });
+  }
+  return out;
 }

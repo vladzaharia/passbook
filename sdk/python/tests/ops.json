@@ -1586,7 +1586,12 @@
      "lastErrorAt": 0,
      "webhookUrl": "x",
      "createdAt": 0,
-     "updatedAt": 0
+     "updatedAt": 0,
+     "voidHold": {
+      "heldAt": 0,
+      "planned": 0,
+      "live": 0
+     }
     }
    ],
    "nextCursor": null
@@ -2071,6 +2076,11 @@
    "webhookUrl": "x",
    "createdAt": 0,
    "updatedAt": 0,
+   "voidHold": {
+    "heldAt": 0,
+    "planned": 0,
+    "live": 0
+   },
    "runs": [
     {
      "id": "x",

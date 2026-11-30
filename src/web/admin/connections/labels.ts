@@ -1,3 +1,4 @@
+import { formatCount } from '../../lib/format.ts';
 import type { Lifecycle } from './lifecycle-fields.tsx';
 
 /** One sentence per connector error code (see ConnectorErrorCode in the worker). */
@@ -10,6 +11,7 @@ const ERROR_MESSAGE: Record<string, string> = {
   TIMEOUT: 'The source did not respond in time. Check the source URL in Configuration.',
   INVALID_PAYLOAD: 'The source returned data that does not match the mapping.',
   CONFIG: 'The connection configuration is invalid. Check Configuration.',
+  CONNECTION_VOID_HOLD: 'The run was held: it would have voided too many passes.',
   RECORD_ERRORS: 'Some rows failed. Fix them in the source; the next sync retries them.',
 };
 
@@ -53,3 +55,7 @@ export const isReplaced = (run: { errorCode?: string | null }): boolean =>
 
 export const outcomeLabel = (run: { errorCode?: string | null }, label: string): string =>
   isReplaced(run) ? 'Replaced by a newer run' : label;
+
+/** "Sync held: 312 of 1,040 passes would be voided". */
+export const heldText = (hold: { planned: number; live: number }): string =>
+  `Sync held: ${formatCount(hold.planned)} of ${formatCount(Math.max(hold.live, hold.planned))} ${hold.planned === 1 ? 'pass' : 'passes'} would be voided`;
