@@ -3673,7 +3673,7 @@
     "operationId": "passes.getPassesById",
     "op": "GET /api/v1/passes/{id}",
     "change": "200.email.outcome: enum value \"limited_month\" added",
-    "note": ""
+    "note": "email.outcome can be limited_month: the monthly email allowance of the plan is used up, so no email was sent."
   },
   {
     "key": "GET /api/v1/passes/{id} 200.orgName: field added",
@@ -3777,7 +3777,7 @@
     "operationId": "passes.getPassesByIdVersionsByVersion",
     "op": "GET /api/v1/passes/{id}/versions/{version}",
     "change": "200.email.outcome: enum value \"limited_month\" added",
-    "note": ""
+    "note": "email.outcome can be limited_month: the monthly email allowance of the plan is used up, so no email was sent."
   },
   {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.orgName: field added",
@@ -6425,7 +6425,7 @@
     "operationId": "passes.patchPassesById",
     "op": "PATCH /api/v1/passes/{id}",
     "change": "200.email.outcome: enum value \"limited_month\" added",
-    "note": ""
+    "note": "email.outcome can be limited_month: the monthly email allowance of the plan is used up, so no email was sent."
   },
   {
     "key": "PATCH /api/v1/passes/{id} 200.orgName: field added",
@@ -9863,7 +9863,7 @@
     "operationId": "passes.postPasses",
     "op": "POST /api/v1/passes",
     "change": "201.email.outcome: enum value \"limited_month\" added",
-    "note": ""
+    "note": "email.outcome can be limited_month: the monthly email allowance of the plan is used up, so no email was sent."
   },
   {
     "key": "POST /api/v1/passes 201.orgName: field added",
@@ -9983,7 +9983,7 @@
     "operationId": "passes.postPassesByIdRenew",
     "op": "POST /api/v1/passes/{id}/renew",
     "change": "200.email.outcome: enum value \"limited_month\" added",
-    "note": ""
+    "note": "email.outcome can be limited_month: the monthly email allowance of the plan is used up, so no email was sent."
   },
   {
     "key": "POST /api/v1/passes/{id}/renew 200.orgName: field added",
@@ -10063,7 +10063,7 @@
     "operationId": "passes.postPassesByIdStamps",
     "op": "POST /api/v1/passes/{id}/stamps",
     "change": "200.email.outcome: enum value \"limited_month\" added",
-    "note": ""
+    "note": "email.outcome can be limited_month: the monthly email allowance of the plan is used up, so no email was sent."
   },
   {
     "key": "POST /api/v1/passes/{id}/stamps 200.orgName: field added",
@@ -14439,7 +14439,7 @@
     "operationId": "passes.putPassesByIdConnection",
     "op": "PUT /api/v1/passes/{id}/connection",
     "change": "200.email.outcome: enum value \"limited_month\" added",
-    "note": ""
+    "note": "email.outcome can be limited_month: the monthly email allowance of the plan is used up, so no email was sent."
   },
   {
     "key": "PUT /api/v1/passes/{id}/connection 200.orgName: field added",
