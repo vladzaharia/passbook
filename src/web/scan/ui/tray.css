@@ -114,102 +114,8 @@
   }
 }
 
-.scan-code-cap {
-  flex: none;
-  margin: 0 0 -4px;
-  color: var(--sd-muted);
-  font: 600 14px / 18px var(--pk-font-sans);
-}
-/* Enter code. */
-.scan-code-row {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-}
-.scan-code-field {
-  flex: 1;
-  min-width: 0;
-  box-sizing: border-box;
-  height: 56px;
-  padding: 0 16px;
-  border: 1.5px solid var(--sd-rule);
-  border-radius: 16px;
-  background: var(--sd-inset);
-  color: var(--sd-strong);
-  font: 500 24px / 32px var(--pk-font-mono);
-  letter-spacing: 0.04em;
-}
-.scan-code-field:focus {
-  border-color: var(--sd-accent);
-  outline: none;
-}
-.scan-code-field:disabled {
-  opacity: 0.5;
-}
-.scan-code-x {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 22px;
-  background: none;
-  color: var(--sd-strong);
-  cursor: pointer;
-}
-.scan-code-results {
-  flex: none;
-  min-height: 0;
-  max-height: 232px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.scan-code-note {
-  margin: 0;
-  color: var(--sd-muted);
-  font: 400 15px / 20px var(--pk-font-sans);
-}
-.scan-code-form {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 0;
-}
-.scan-code-form .scan-lookup-row {
-  min-height: 56px;
-  padding-block: 6px;
-}
-.scan-code-form .scan-lookup-avatar {
-  width: 40px;
-  height: 40px;
-}
-.scan-code-keys {
-  display: flex;
-  gap: 8px;
-}
-.scan-code-keys > .scan-tray-btn[data-kind="mode"] {
-  flex: none;
-  width: 96px;
-}
-.scan-code-keys > .scan-tray-btn:not([data-kind="mode"]) {
-  flex: 1;
-}
 .scan-tray .scan-lookup-confirm {
   min-height: 0;
-}
-.scan-code-retry {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--sd-accent);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 /* The verdict compacts to its band, under the capsule, while a tray is open over it (design 6). */
@@ -245,7 +151,4 @@
     font-size: 17px;
     line-height: 22px;
   }
-}
-.scan-code-form .scan-lookup-results {
-  min-height: 0;
 }

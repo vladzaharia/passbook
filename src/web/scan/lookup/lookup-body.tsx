@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import type { ScanCard } from '../../../shared/contracts/scan.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
-import { FormField } from '../../ui/field.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { ScanTextField } from '../input/wedge-field.tsx';
 import { LookupConfirm } from './lookup-confirm.tsx';
@@ -10,7 +9,7 @@ import { LookupResults } from './lookup-results.tsx';
 import { useLookup } from './use-lookup.ts';
 import './lookup.css';
 
-export interface LookupPanelProps {
+export interface LookupBodyProps {
   open: boolean;
   api: ScanApi;
   onCheckIn: (card: ScanCard, actionId: string) => void;
@@ -23,7 +22,7 @@ export interface LookupPanelProps {
   inline?: boolean;
   onEditing?: (editing: boolean) => void;
 }
-export function LookupPanel({
+export function LookupBody({
   open,
   api,
   onCheckIn,
@@ -34,9 +33,10 @@ export function LookupPanel({
   timeZone,
   inline = false,
   onEditing,
-}: LookupPanelProps) {
+}: LookupBodyProps) {
   const lookup = useLookup(api, open, allowPeople, onCode, onPass);
   const { q, picked, busy, seconds, error, result } = lookup;
+  const LABEL = allowPeople ? 'Name, email or code' : 'Code';
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!picked && open && !inline) field.current?.focus();
@@ -77,24 +77,21 @@ export function LookupPanel({
           }}
           className="flex flex-col gap-4"
         >
-          <FormField label={allowPeople ? 'Name, email or code' : 'Code'}>
-            {(props) => (
-              <ScanTextField
-                {...props}
-                ref={field}
-                data-scan-code
-                data-operator-search={inline || undefined}
-                value={q}
-                onChange={(e) => lookup.change(e.target.value)}
-                onValueRestore={lookup.change}
-                autoComplete="off"
-                spellCheck={false}
-                autoCapitalize="none"
-                maxLength={1024}
-                disabled={seconds > 0}
-              />
-            )}
-          </FormField>
+          <ScanTextField
+            ref={field}
+            data-scan-code
+            data-operator-search={inline || undefined}
+            aria-label={LABEL}
+            placeholder={LABEL}
+            value={q}
+            onChange={(e) => lookup.change(e.target.value)}
+            onValueRestore={lookup.change}
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="none"
+            maxLength={1024}
+            disabled={seconds > 0}
+          />
           <Button
             type="submit"
             loading={lookup.selecting}
@@ -112,10 +109,14 @@ export function LookupPanel({
           ) : null}
           {seconds ? <p role="status">Too many lookups. Try again in {seconds} s.</p> : null}
           {allowPeople ? (
-            <LookupResults result={result} busy={busy} query={q} onPick={lookup.pick} />
-          ) : (
-            <p className="text-sm text-fg-muted">Enter the full code and press Enter.</p>
-          )}
+            <LookupResults
+              result={result}
+              busy={busy}
+              query={q}
+              onPick={lookup.pick}
+              onClear={() => lookup.change('')}
+            />
+          ) : null}
         </form>
       )}
     </fieldset>

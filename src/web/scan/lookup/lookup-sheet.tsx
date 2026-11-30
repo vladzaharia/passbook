@@ -1,24 +1,46 @@
 import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { Sheet, SheetContent } from '../../ui/sheet.tsx';
-import { LookupPanel, type LookupPanelProps } from './lookup-panel.tsx';
-import { LookupTray } from './lookup-tray.tsx';
+import { LookupBody, type LookupBodyProps } from './lookup-body.tsx';
+import { type FindMeProps, LookupFindMe } from './lookup-find-me.tsx';
 
-/** Enter code: a tray with a keypad on a phone, the side panel from 640 up. */
-export function LookupSheet({ onClose, ...props }: LookupPanelProps & { onClose: () => void }) {
+export type LookupSheetProps = LookupBodyProps &
+  Partial<FindMeProps> & {
+    /** `staff` is Look up; `find-me` is the public entry: one native field, no people list. */
+    mode?: 'staff' | 'find-me';
+    onClose: () => void;
+  };
+
+/** The one lookup: a bottom sheet under 640 px, a right panel from there up. */
+export function LookupSheet({
+  onClose,
+  mode = 'staff',
+  onFindMe,
+  busy,
+  fieldRef,
+  ...props
+}: LookupSheetProps) {
   const phone = useMediaQuery(PHONE);
-  if (phone) return <LookupTray {...props} onClose={onClose} />;
+  const findMe = mode === 'find-me';
   return (
     <Sheet open={props.open} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
-        side="right"
-        title="Look up"
+        side={phone ? 'bottom' : 'right'}
+        title={findMe ? 'Find me' : 'Look up'}
         className="scan-lookup-sheet"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => {
           if (document.querySelector('[data-lookup-editing="true"]')) event.preventDefault();
         }}
       >
-        <LookupPanel {...props} />
+        {findMe ? (
+          <LookupFindMe
+            onFindMe={onFindMe ?? (() => undefined)}
+            {...(busy === undefined ? {} : { busy })}
+            {...(fieldRef ? { fieldRef } : {})}
+          />
+        ) : (
+          <LookupBody {...props} />
+        )}
       </SheetContent>
     </Sheet>
   );

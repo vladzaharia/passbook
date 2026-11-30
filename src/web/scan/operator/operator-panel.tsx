@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { SessionActivitySchema } from '../../../shared/contracts/scanning-sessions.ts';
 import type { ScanApi } from '../api/scan-api.ts';
-import { LookupPanel } from '../lookup/lookup-panel.tsx';
+import { LookupBody } from '../lookup/lookup-body.tsx';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import { sessionTime } from '../ui/session-time.ts';
@@ -70,7 +70,7 @@ export function OperatorPanel({
         </div>
       </header>
       <section className="scan-operator-lookup" aria-label="Find a pass">
-        <LookupPanel
+        <LookupBody
           key={generation}
           inline
           open
