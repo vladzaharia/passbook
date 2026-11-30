@@ -96,10 +96,10 @@ describe('the pass email sender', () => {
       [kit.org.id, now],
     );
     const send = async (brand: string) => {
-      const pass = await kit.pass({ holderEmail: 'h@example.com', brandId: brand });
+      const pass = await kit.pass({ holderEmail: `${brand}@sender.test`, brandId: brand });
       const queued = await enqueuePassEmail(jobCtxOf(kit), {
         passId: pass.id,
-        to: 'h@example.com',
+        to: `${brand}@sender.test`,
         attach: false,
         expected: pass,
       });
