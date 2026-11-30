@@ -11,6 +11,36 @@
     "fix": "Shorten admits so it names fewer pass types, then send the request again.",
     "retryable": false
   },
+  "AGREEMENT_ARCHIVED": {
+    "title": "Agreement archived",
+    "when": "The agreement is archived, so it takes no new versions, publishes or edits.",
+    "fix": "Restore it with PATCH /api/v1/scan-agreements/{id} and archived false, then send the request again.",
+    "retryable": false
+  },
+  "AGREEMENT_NOT_FOUND": {
+    "title": "Agreement not found",
+    "when": "No agreement with that id exists in this organization and mode.",
+    "fix": "List agreements with GET /api/v1/scan-agreements in the same mode, then use an id from that list.",
+    "retryable": false
+  },
+  "AGREEMENT_VERSION_NOT_FOUND": {
+    "title": "Version not found",
+    "when": "The agreement has no version with that number.",
+    "fix": "List versions with GET /api/v1/scan-agreements/{id}/versions, then use a number from that list.",
+    "retryable": false
+  },
+  "AGREEMENT_VERSION_PUBLISHED": {
+    "title": "Version already published",
+    "when": "A published version cannot be edited or published again.",
+    "fix": "Add a new version with POST /api/v1/scan-agreements/{id}/versions and edit that.",
+    "retryable": false
+  },
+  "AGREEMENT_VERSION_RACE": {
+    "title": "Version number taken",
+    "when": "Another request added a version to this agreement at the same moment.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
   "API_KEY_CHILD_CANNOT_MINT": {
     "title": "Child key cannot mint keys",
     "when": "A key that was itself created by a key tried to create a key.",

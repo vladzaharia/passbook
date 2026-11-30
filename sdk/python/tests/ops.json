@@ -11546,6 +11546,283 @@
   }
  },
  {
+  "id": "scan-agreements.getScanAgreements",
+  "call": "scan_agreements.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-agreements",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "mode": "live",
+     "kind": "agreement",
+     "title": "x",
+     "minors": "none",
+     "archivedAt": 0,
+     "current": {
+      "id": "x",
+      "version": 0,
+      "title": "x",
+      "body": "x",
+      "publishedAt": 0,
+      "requiresReaccept": false
+     }
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "scan-agreements.postScanAgreements",
+  "call": "scan_agreements.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-agreements",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "kind": "agreement",
+   "title": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "kind": "agreement",
+   "title": "x",
+   "minors": "none",
+   "archivedAt": 0,
+   "current": {
+    "id": "x",
+    "version": 0,
+    "title": "x",
+    "body": "x",
+    "publishedAt": 0,
+    "requiresReaccept": false
+   }
+  }
+ },
+ {
+  "id": "scan-agreements.getScanAgreementsById",
+  "call": "scan_agreements.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-agreements/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "kind": "agreement",
+   "title": "x",
+   "minors": "none",
+   "archivedAt": 0,
+   "current": {
+    "id": "x",
+    "version": 0,
+    "title": "x",
+    "body": "x",
+    "publishedAt": 0,
+    "requiresReaccept": false
+   }
+  }
+ },
+ {
+  "id": "scan-agreements.patchScanAgreementsById",
+  "call": "scan_agreements.update",
+  "published": true,
+  "http": "PATCH",
+  "path": "/api/v1/scan-agreements/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {},
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "kind": "agreement",
+   "title": "x",
+   "minors": "none",
+   "archivedAt": 0,
+   "current": {
+    "id": "x",
+    "version": 0,
+    "title": "x",
+    "body": "x",
+    "publishedAt": 0,
+    "requiresReaccept": false
+   }
+  }
+ },
+ {
+  "id": "scan-agreements.getScanAgreementsByIdVersions",
+  "call": "scan_agreements.list_versions",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-agreements/{id}/versions",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "version": 0,
+     "title": "x",
+     "body": "x",
+     "publishedAt": 0,
+     "requiresReaccept": false
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "scan-agreements.postScanAgreementsByIdVersions",
+  "call": "scan_agreements.add_version",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-agreements/{id}/versions",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "title": "x",
+   "body": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "version": 0,
+   "title": "x",
+   "body": "x",
+   "publishedAt": 0,
+   "requiresReaccept": false
+  }
+ },
+ {
+  "id": "scan-agreements.patchScanAgreementsByIdVersionsByV",
+  "call": "scan_agreements.update_version",
+  "published": true,
+  "http": "PATCH",
+  "path": "/api/v1/scan-agreements/{id}/versions/{v}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "v",
+    "py": "v",
+    "integer": true
+   }
+  ],
+  "query": [],
+  "body": {
+   "title": "x",
+   "body": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "version": 0,
+   "title": "x",
+   "body": "x",
+   "publishedAt": 0,
+   "requiresReaccept": false
+  }
+ },
+ {
+  "id": "scan-agreements.postScanAgreementsByIdVersionsByVPublish",
+  "call": "scan_agreements.publish_version",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-agreements/{id}/versions/{v}/publish",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "v",
+    "py": "v",
+    "integer": true
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "mode": "live",
+   "kind": "agreement",
+   "title": "x",
+   "minors": "none",
+   "archivedAt": 0,
+   "current": {
+    "id": "x",
+    "version": 0,
+    "title": "x",
+    "body": "x",
+    "publishedAt": 0,
+    "requiresReaccept": false
+   }
+  }
+ },
+ {
   "id": "scan-events.getScanEvents",
   "call": "scan_events.list",
   "published": true,
