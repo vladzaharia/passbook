@@ -1,6 +1,6 @@
 import { type Grant, jobGrant } from '../../platform/authority.ts';
-import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { brandsAwaitingOrg } from './repo-brand-follow.ts';
 import {
   commitEnrolmentStep,
   ENROLMENT_TABLES,
@@ -15,14 +15,6 @@ export interface FollowAs {
   actor: EnrolmentStep['event']['actor'];
 }
 
-interface Waiting {
-  id: string;
-  mode: 'live' | 'test';
-  enrolment_revision: number;
-  credential_source_id: string;
-  version_id: string;
-}
-
 /**
  * A brand's Google enrolment follows the org's: while the org enrolment is On, each brand enrolment that is Off,
  * unheld and has a checked source is turned On by the system (0346 lets only this purpose do it, and only then).
@@ -32,18 +24,7 @@ export async function followOrgEnrolment(
   orgId: string,
   as?: FollowAs,
 ): Promise<number> {
-  const rows = await all<Waiting>(
-    ctx.env.DB,
-    `SELECT b.id, b.mode, b.enrolment_revision, b.credential_source_id, c.current_version_id AS version_id
-     FROM wallet_provider_accounts b
-     JOIN wallet_credentials c ON c.id = b.credential_source_id AND c.revoked_at IS NULL
-       AND c.current_version_id IS NOT NULL
-     JOIN wallet_provider_accounts o ON o.org_id = b.org_id AND o.mode = b.mode AND o.provider = b.provider
-       AND o.brand_id IS NULL AND o.enabled_at IS NOT NULL AND o.revoked_at IS NULL AND o.platform_hold_at IS NULL
-     WHERE b.org_id = ? AND b.provider = 'google' AND b.brand_id IS NOT NULL AND b.enabled_at IS NULL
-       AND b.revoked_at IS NULL AND b.platform_hold_at IS NULL`,
-    [orgId],
-  );
+  const rows = await brandsAwaitingOrg(ctx.env.DB, orgId);
   let enabled = 0;
   for (const row of rows) {
     const now = ctx.clock.now();
