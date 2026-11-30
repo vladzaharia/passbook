@@ -2793,6 +2793,14 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2800,6 +2808,30 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -2882,6 +2914,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2914,12 +2962,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
@@ -2986,6 +3050,14 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"api.ipAllow\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"api.ipAllow\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -2993,6 +3065,30 @@
     "change": "200.limits[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"audit.export\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"audit.export\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"audit.retentionDays\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"audit.retentionDays\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"bundles\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"bundles\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"members.developers\" added",
@@ -3059,6 +3155,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"reports.full\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"reports.full\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"roles.advanced\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"roles.advanced\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -3091,12 +3203,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.selfCheckIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.selfCheckIn\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.staff\" added",
@@ -3611,6 +3739,14 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
@@ -3618,6 +3754,30 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -3700,6 +3860,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
@@ -3732,12 +3908,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
@@ -13548,6 +13740,14 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" removed",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
@@ -13555,6 +13755,30 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" removed",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -13637,6 +13861,22 @@
     "note": "Plan feature: locations on passes."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" removed",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
@@ -13669,12 +13909,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",

@@ -49,10 +49,7 @@ export function ResultStep({
   const templateId = run.resultTemplateId;
   return (
     <div className="flex flex-col gap-5">
-      <div
-        data-art-host=""
-        className="wl-buddy-room relative w-fit pt-1 [--wl-buddy-room:3.5rem]"
-      >
+      <div data-art-host="" className="wl-buddy-room relative w-fit pt-1 [--wl-buddy-room:3.5rem]">
         <Buddy size="sm" at="start" mood="happy" scene="cheer" />
         <CreditChip used={run.credits.charged} left={left} limit={limit} />
       </div>
