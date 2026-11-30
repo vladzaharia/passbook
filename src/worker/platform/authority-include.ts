@@ -7,7 +7,6 @@ import {
   PART_EDGES,
   PART_EXEMPT,
   PART_READ_ORG,
-  PART_REPLACE,
   PART_SHARED_INSERTS,
   PLATFORM_PART_TABLES,
   PLATFORM_SHARED_TABLES,
@@ -180,11 +179,11 @@ function lintWrite(text: string, scope: GrantScope, holder: boolean): string {
   if (!KNOWN_TABLES().has(table))
     throw override(`${table} is on no table list, so a part cannot write it.`);
   // REPLACE deletes the row holding any conflicting key, whoever owns it, before the new row's ties count.
-  if (
-    /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i.test(text) &&
-    !(kind === 'insert' && table in PART_REPLACE)
-  )
+  if (/\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i.test(text))
     throw override('A write part cannot REPLACE: use ON CONFLICT DO UPDATE.');
+  // A rowid names a row by position, outside every tie: it could reach another tenant's row.
+  if (/\b(?:rowid|oid|_rowid_)\b/i.test(text))
+    throw override('A write part cannot name rowid, oid or _rowid_.');
   if (!hasConjunct(text, /\{grant\}/g))
     throw override('A write part must carry {grant} as a conjunct.');
   // insertExpressions reads the first SELECT only, so a compound would hide later rows from the ties.

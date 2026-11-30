@@ -97,17 +97,6 @@ export const PART_SHARED_INSERTS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Tables a tenant insert part may write with `INSERT OR REPLACE`. REPLACE evicts whatever row holds a
- * conflicting unique key, so each table's only unique key must be the column the part ties to its own row.
- */
-export const PART_REPLACE: Readonly<Record<string, string>> = {
-  pass_token_seals: 'Only key is pass_id (0059), named by the tied pass the seal belongs to.',
-  pass_auth_seals: 'Only key is pass_id (0065), named by the tied pass the seal belongs to.',
-  bundle_token_seals: 'Only key is bundle_id (0059), named by the tied bundle the seal belongs to.',
-  join_link_seals: 'Only key is link_id (0091), named by the tied join link the seal belongs to.',
-};
-
-/**
  * Platform-or-own rows a part may read (never write) through a tied row that references them, with the
  * trigger that keeps the reference on the tenant's own rows or platform rows.
  */

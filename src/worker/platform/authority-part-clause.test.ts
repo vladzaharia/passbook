@@ -86,7 +86,28 @@ describe('the run-time lint refuses REPLACE and a CTE written without spaces', (
       expect(write(sql), sql).toBe(OVERRIDE);
   });
 
-  it('accepts the seal REPLACE, whose only key is the tied owner', () => {
+  it('refuses REPLACE on the seal tables, whatever names the key', () => {
+    const cols = '(bundle_id, org_id, kek_version, iv, wrapped_dek, ciphertext)';
+    for (const sql of [
+      `INSERT OR REPLACE INTO bundle_token_seals ${cols} SELECT ?, {org}, ?, ?, ?, ? WHERE {grant}`,
+      'INSERT OR REPLACE INTO join_link_seals (link_id, org_id, kek_version, iv, wrapped_dek, ciphertext) SELECT ?, {org}, ?, ?, ?, ? WHERE {grant}',
+      `INSERT OR REPLACE INTO bundle_token_seals ${cols} SELECT p.id, {org}, ?, ?, ?, ? FROM passes p WHERE p.org_id = {org} AND p.mode = {mode} AND {grant}`,
+    ])
+      expect(write(sql), sql).toBe(OVERRIDE);
+  });
+
+  it('refuses rowid, oid and _rowid_ in a write part', () => {
+    const own = 'FROM passes t WHERE t.id = ? AND t.org_id = {org} AND t.mode = {mode} AND {grant}';
+    for (const sql of [
+      `INSERT OR REPLACE INTO pass_token_seals (rowid, pass_id, org_id, kek_version, iv, wrapped_dek, ciphertext) SELECT ?, t.id, {org}, ?, ?, ?, ? ${own}`,
+      `INSERT OR REPLACE INTO bundle_token_seals (oid, bundle_id, org_id, kek_version, iv, wrapped_dek, ciphertext) SELECT ?, b.id, {org}, ?, ?, ?, ? FROM bundles b WHERE b.id = ? AND b.org_id = {org} AND b.mode = {mode} AND {grant}`,
+      `INSERT INTO pass_token_seals (_rowid_, pass_id, org_id, kek_version, iv, wrapped_dek, ciphertext) SELECT ?, t.id, {org}, ?, ?, ?, ? ${own} ON CONFLICT DO UPDATE SET ciphertext = excluded.ciphertext WHERE pass_token_seals.org_id = {org}`,
+      `UPDATE broadcasts SET rowid = ? WHERE ${tie} AND {grant}`,
+    ])
+      expect(write(sql), sql).toBe(OVERRIDE);
+  });
+
+  it('accepts the seal upsert and its guard, tenant and holder', () => {
     const seal = {
       kekVersion: 1,
       iv: new Uint8Array(),
@@ -94,8 +115,10 @@ describe('the run-time lint refuses REPLACE and a CTE written without spaces', (
       ciphertext: new Uint8Array(),
     };
     for (const purpose of ['pass', 'bundle', 'apple-auth', 'join'] as const)
-      expect(lint(sealPart(purpose, 'id', 'mac', seal)), purpose).toBeNull();
-    expect(lint(sealPart('pass', 'id', 'mac', seal, { holder: true }), true)).toBeNull();
+      for (const part of sealPart(purpose, 'id', 'mac', seal))
+        expect(lint(part), purpose).toBeNull();
+    for (const part of sealPart('pass', 'id', 'mac', seal, { holder: true }))
+      expect(lint(part, true)).toBeNull();
   });
 
   it('refuses a CTE that shadows a table with )AS(', () => {
