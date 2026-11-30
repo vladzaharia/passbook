@@ -8,6 +8,7 @@ import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
+import { writePackGrants } from '../billing/repo-grant-write.ts';
 import type { GrantRow } from '../billing/repo-projection.ts';
 
 export interface OrgEntitlementsRow {
@@ -105,6 +106,8 @@ export interface EntitlementsWrite {
   put: { key: string; value: string; note: string | null; expiresAt: number | null }[];
   /** The pack grants re-evaluated against the new values (`held`), written first; null when they stand. */
   grants?: readonly GrantRow[] | null;
+  /** The pack rows now stored, so only the difference is written. */
+  storedGrants?: readonly GrantRow[];
   audit: AuditEntry;
 }
 
@@ -121,26 +124,13 @@ export async function writeEntitlements(ctx: ServiceContext, w: EntitlementsWrit
     target: w.orgId,
     codes: { lineage: 'ENTITLEMENTS_CHANGED' },
   });
-  if (w.grants) {
-    g.delete('org_entitlement_grants', { where: { org_id: w.orgId, source: 'pack' } });
-    for (const r of w.grants)
-      g.upsert(
-        'org_entitlement_grants',
-        [
-          'org_id',
-          'key',
-          'kind',
-          'value',
-          'source',
-          'source_id',
-          'expires_at',
-          'held',
-          'updated_at',
-        ],
-        [w.orgId, r.key, r.kind, r.value, 'pack', r.source_id, r.expires_at, r.held, w.now],
-        { update: ['kind', 'value', 'expires_at', 'held', 'updated_at'] },
-      );
-  }
+  if (w.grants)
+    writePackGrants(g, {
+      stored: w.storedGrants ?? [],
+      desired: w.grants,
+      now: w.now,
+      orgId: w.orgId,
+    });
   if (w.expectedRevision === 0)
     // An org that lost its row (an old build inserted it after 0134): the first save makes it.
     g.insertSelect(

@@ -176,3 +176,8 @@ END;
 
 -- When an admin last set the preset by hand. Only that save writes it; the plan follows a subscription newer than it.
 ALTER TABLE org_entitlements ADD COLUMN preset_set_at INTEGER NOT NULL DEFAULT 0;
+-- Orgs whose plan is hand-set today keep it: a newer subscription may only move a preset that was not set by hand since.
+UPDATE org_entitlements SET preset_set_at = updated_at WHERE preset IS NOT NULL;
+
+-- When the billing projection last failed or skipped the org; the minute hook leaves it alone for an hour.
+ALTER TABLE org_entitlements ADD COLUMN projection_failed_at INTEGER;

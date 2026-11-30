@@ -120,6 +120,7 @@ async function moveOrg(
       now,
       remove: expired,
       grants: granted.grants,
+      storedGrants: granted.stored,
       put: [],
       audit: {
         ...auditActor(actor),

@@ -14,9 +14,10 @@ import {
   storedOverrides,
 } from '../orgs/repo-entitlements.ts';
 import { resolve } from '../orgs/service-entitlements.ts';
+import { readSystemValue, writeSystemValue } from '../settings/repo.ts';
 import { grantedValues } from './grants-effective.ts';
 import { activeSubscription } from './repo-accounts.ts';
-import { BATCH, dueOrgs, valueRanks, writeProjection } from './repo-projection.ts';
+import { BATCH, dueOrgs, markProjection, valueRanks, writeProjection } from './repo-projection.ts';
 
 /** Preset rows, preset values and ranks, loaded once for a batch of orgs. */
 export interface Shared {
@@ -61,6 +62,7 @@ export async function projectOrg(
       : undefined;
   if (target && (target.preset === 'developer') !== (row.preset === 'developer')) {
     ctx.log.error('billing.projection_skipped', { orgId, code: 'PLAN_PRESET_MISMATCH' });
+    await markProjection(ctx, orgId, now);
     return false;
   }
   const currentMeta = metas.find((m) => m.preset === row.preset);
@@ -91,12 +93,18 @@ export async function projectOrg(
     now,
     ranks,
   });
-  if (!target && !granted.grants) return false;
+  if (!target && !granted.grants) {
+    // Due with nothing to write: a plan with no preset. Left alone for a while.
+    if (sub && sub.plan_id !== row.preset && sub.starts_at >= row.preset_set_at)
+      await markProjection(ctx, orgId, now);
+    return false;
+  }
   try {
     assertFooterAllowed(target?.preset ?? row.preset, granted.after['brand.mark']);
   } catch (error) {
     if (!(error instanceof ValidationError)) throw error;
     ctx.log.error('billing.projection_skipped', { orgId, code: 'FOOTER_REQUIRED' });
+    await markProjection(ctx, orgId, now);
     return false;
   }
   const impact = entitlementImpact(granted.was, granted.after);
@@ -109,6 +117,7 @@ export async function projectOrg(
       now,
       preset: target ? { id: target.preset, revision: target.revision } : null,
       grants: granted.desired,
+      stored: granted.stored,
       audit: journal
         ? {
             actorType: 'system',
@@ -153,8 +162,8 @@ export async function projectOrg(
 /** Queries one tick may start; the other minute hooks share D1's 1,000 per invocation. */
 const QUERY_CAP = 300;
 
-/** Where the next tick resumes: after the last org handled, so orgs that stay due cannot starve the rest. */
-let resumeAfter = '';
+/** Where the next tick resumes, kept in settings like the scan retention cursor so an isolate restart does not rewind it. */
+const CURSOR = 'billing.cursor:projection';
 
 /** Minute hook `billing.project_due`: orgs with projection work, a batch at a time, resuming after the last one handled and wrapping. */
 export async function projectDueOrgs(
@@ -165,12 +174,14 @@ export async function projectDueOrgs(
   const counter = countQueries(ctx.env);
   const counted: ServiceContext = { ...ctx, env: counter.env };
   const now = ctx.clock.now();
+  const stored = await readSystemValue(counter.env.DB, CURSOR);
+  let resumeAfter = typeof stored === 'string' ? stored : '';
   const due = await dueOrgs(counter.env.DB, now, batch, resumeAfter);
   if (due.length < batch)
     for (const o of await dueOrgs(counter.env.DB, now, batch - due.length, ''))
       if (!due.some((d) => d.org_id === o.org_id)) due.push(o);
   if (due.length === 0) {
-    resumeAfter = '';
+    if (resumeAfter !== '') await writeSystemValue(counter.env.DB, CURSOR, '', now);
     return;
   }
   const shared = await loadShared(counted);
@@ -188,6 +199,14 @@ export async function projectDueOrgs(
         code: 'BILLING_PROJECTION_FAILED',
         error,
       });
+      await markProjection(ctx, orgId, now).catch((e) =>
+        ctx.log.error('billing.projection_failed', {
+          orgId,
+          code: 'BILLING_PROJECTION_FAILED',
+          error: e,
+        }),
+      );
     }
   }
+  await writeSystemValue(counter.env.DB, CURSOR, resumeAfter, now);
 }

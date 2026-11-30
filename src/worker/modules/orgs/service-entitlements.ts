@@ -249,6 +249,7 @@ export async function setOrgEntitlements(
       now,
       remove,
       grants: granted.grants,
+      storedGrants: granted.stored,
       put: put.map(([key, o]) => ({
         key,
         value: JSON.stringify(o.value),

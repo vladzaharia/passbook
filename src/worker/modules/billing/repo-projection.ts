@@ -1,11 +1,16 @@
-import { type Grant, jobGrant } from '../../platform/authority.ts';
+import { jobGrant } from '../../platform/authority.ts';
+import { gte } from '../../platform/authority-expr.ts';
 import { BILLING_PROJECTION_PURPOSE } from '../../platform/authority-restricted/billing-projection.ts';
 import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
+import { writePackGrants } from './repo-grant-write.ts';
 
 export const BATCH = 25;
+
+/** How long an org the projection could not resolve is left alone. */
+export const BACKOFF_MS = 3_600_000;
 
 export interface GrantRow {
   key: string;
@@ -58,8 +63,10 @@ export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') 
        SELECT s.org_id FROM billing_subscriptions s
        JOIN org_entitlements e ON e.org_id = s.org_id
        WHERE s.status = 'active' AND s.plan_id <> e.preset AND s.starts_at >= e.preset_set_at
-     ) d JOIN orgs o ON o.id = d.org_id WHERE o.status = 'active' AND d.org_id > ? ORDER BY d.org_id LIMIT ?`,
-    [now, now, now, now, after, limit],
+     ) d JOIN orgs o ON o.id = d.org_id
+     JOIN org_entitlements oe ON oe.org_id = d.org_id AND (oe.projection_failed_at IS NULL OR oe.projection_failed_at <= ?)
+     WHERE o.status = 'active' AND d.org_id > ? ORDER BY d.org_id LIMIT ?`,
+    [now, now, now, now, now - BACKOFF_MS, after, limit],
   );
 
 export interface PackRow {
@@ -88,24 +95,10 @@ export interface ProjectionWrite {
   /** Set when the plan moves the preset. */
   preset: { id: string; revision: number } | null;
   grants: readonly Omit<GrantRow, 'source'>[];
+  /** The pack rows the projection read, so only the difference is written. */
+  stored: readonly GrantRow[];
   /** Null when no effective value changed: the grants are stored with no revision and no audit row. */
   audit: AuditEntry | null;
-}
-
-/** Replaces the org's pack grants inside a job grant batch (it pins the org); written before the preset so the retention epoch triggers read them. */
-export function writePackGrants(
-  g: Grant,
-  rows: readonly Omit<GrantRow, 'source'>[],
-  now: number,
-): void {
-  g.delete('org_entitlement_grants', { where: { source: 'pack' } });
-  for (const r of rows)
-    g.upsert(
-      'org_entitlement_grants',
-      ['key', 'kind', 'value', 'source', 'source_id', 'expires_at', 'held', 'updated_at'],
-      [r.key, r.kind, r.value, 'pack', r.source_id, r.expires_at, r.held, now],
-      { update: ['kind', 'value', 'expires_at', 'held', 'updated_at'] },
-    );
 }
 
 /**
@@ -120,13 +113,21 @@ export async function writeProjection(ctx: ServiceContext, w: ProjectionWrite): 
     tables: ['org_entitlements', 'org_entitlement_grants'],
     codes: { lineage: 'ENTITLEMENTS_CHANGED' },
   });
-  writePackGrants(g, w.grants, w.now);
+  writePackGrants(g, { stored: w.stored, desired: w.grants, now: w.now });
+  // Pins the revision the held flags were computed against, journal or not.
+  if (!w.audit)
+    g.update('org_entitlements', {
+      set: { updated_at: w.now, projection_failed_at: null },
+      where: { revision: w.revision },
+      require: 'one',
+    });
   if (w.audit) {
     g.update('org_entitlements', {
       set: {
         ...(w.preset ? { preset: w.preset.id, preset_revision: w.preset.revision } : {}),
         updated_at: w.now,
         updated_by: null,
+        projection_failed_at: null,
       },
       inc: ['revision'],
       where: { revision: w.revision },
@@ -134,5 +135,21 @@ export async function writeProjection(ctx: ServiceContext, w: ProjectionWrite): 
     });
     grantedAudit(g, ctx, w.audit);
   }
+  await g.commit();
+}
+
+/** Starts (`at`) or ends (null) the back-off of an org the projection could not resolve. */
+export async function markProjection(
+  ctx: ServiceContext,
+  orgId: string,
+  at: number | null,
+): Promise<void> {
+  const g = jobGrant(ctx, {
+    purpose: BILLING_PROJECTION_PURPOSE,
+    job: 'billing-projection',
+    orgId,
+    tables: ['org_entitlements'],
+  });
+  g.update('org_entitlements', { set: { projection_failed_at: at }, where: { revision: gte(0) } });
   await g.commit();
 }

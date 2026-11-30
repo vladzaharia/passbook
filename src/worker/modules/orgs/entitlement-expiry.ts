@@ -7,7 +7,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { grantedValues } from '../billing/grants-effective.ts';
-import { writePackGrants } from '../billing/repo-projection.ts';
+import { writePackGrants } from '../billing/repo-grant-write.ts';
 import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
 import { overrideMaps, parseValuesJson } from './preset-values.ts';
 import { loadPresetValues } from './presets-service.ts';
@@ -57,7 +57,8 @@ export async function expireEntitlementOverrides(ctx: ServiceContext): Promise<v
       tables: ['org_entitlements', 'org_entitlement_overrides', 'org_entitlement_grants'],
       codes: { lineage: 'ENTITLEMENTS_CHANGED' },
     });
-    if (granted.grants) writePackGrants(g, granted.grants, now);
+    if (granted.grants)
+      writePackGrants(g, { stored: granted.stored, desired: granted.grants, now });
     g.update('org_entitlements', {
       set: { updated_at: now, updated_by: null },
       inc: ['revision'],
