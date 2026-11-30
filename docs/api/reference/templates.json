@@ -3398,7 +3398,9 @@
   "templates.getTemplatesByIdBrandPreview": {
     "description": "Counts the Live passes that keep their current brand if the template moves to this brand.",
     "response": {
-      "livePassesStay": 23
+      "livePassesStay": 23,
+      "stayBrandId": "0193a1b2-7c00-7000-8000-000000000044",
+      "livePasses": 39
     }
   }
 }
