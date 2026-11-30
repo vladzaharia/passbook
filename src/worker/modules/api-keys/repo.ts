@@ -239,6 +239,8 @@ export type ResolvedKeyRow = ApiKeyRow & {
   creator_active: number | null;
   /** A CLI token's session, as JSON (null on every other key): see `cliOf`. */
   cli: string | null;
+  /** The org's `api.rateTier` and `api.orgRate` rows as a JSON array, read with the key so the budget costs no trip. */
+  plan_rows: string;
 };
 
 /** The columns of a `ResolvedKeyRow`, over `api_keys k` and `orgs o`: also read by the try-token resolver. */
@@ -254,6 +256,8 @@ export const RESOLVED_KEY_COLUMNS = `k.*, o.status AS org_status, o.kind AS org_
        (SELECT json_object('revoked_at', q.revoked_at, 'expires_at', q.expires_at, 'retire_at', q.retire_at)
         FROM api_keys q WHERE q.id = k.parent_key_id) AS parent,
        (SELECT ${creatorLiveSql('k')}) AS creator_active,
+       (SELECT json_group_array(json_object('key', v.key, 'value', v.value)) FROM org_entitlement_values v
+        WHERE v.org_id = k.org_id AND v.key IN ('api.rateTier', 'api.orgRate')) AS plan_rows,
        CASE WHEN k.origin = 'cli' THEN
          (SELECT json_object('revoked_at', c.token_revoked_at,
             'last_roles', (SELECT u.last_roles FROM org_memberships m JOIN users u ON u.id = m.user_id WHERE m.id = k.membership_id),

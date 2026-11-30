@@ -1,5 +1,6 @@
 import type { Catalog, CatalogPlan, EventPassTerms, MeterId, MeterTerms, PlanId } from './types.ts';
 import { ADDONS_V1 } from './v1-addons.ts';
+import { ADDONS_DOOR_V1 } from './v1-addons-door.ts';
 import { GROUPS_V1, ROWS_V1_A } from './v1-rows.ts';
 import { ROWS_V1_B } from './v1-rows-more.ts';
 
@@ -191,7 +192,7 @@ export const CATALOG_V1: Catalog = {
   version: 1,
   currency: 'USD',
   plans: PLANS_V1,
-  addons: ADDONS_V1,
+  addons: [...ADDONS_V1, ...ADDONS_DOOR_V1],
   eventPass: EVENT_PASS_V1,
   groups: GROUPS_V1,
   rows: [...ROWS_V1_A, ...ROWS_V1_B],

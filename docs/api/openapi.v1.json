@@ -8009,6 +8009,7 @@
                   "queued",
                   "deferred",
                   "limited_org",
+                  "limited_month",
                   "limited_recipient",
                   "cancelled",
                   "none"
@@ -11018,9 +11019,12 @@
                       "null"
                     ],
                     "enum": [
-                      "standard",
-                      "high",
-                      "bulk",
+                      "t60",
+                      "t120",
+                      "t600",
+                      "t3000",
+                      "t6000",
+                      "t12000",
                       null
                     ],
                     "default": null
@@ -11262,9 +11266,12 @@
                       "null"
                     ],
                     "enum": [
-                      "standard",
-                      "high",
-                      "bulk",
+                      "t60",
+                      "t120",
+                      "t600",
+                      "t3000",
+                      "t6000",
+                      "t12000",
                       null
                     ],
                     "default": null
@@ -11504,9 +11511,12 @@
                   "null"
                 ],
                 "enum": [
-                  "standard",
-                  "high",
-                  "bulk",
+                  "t60",
+                  "t120",
+                  "t600",
+                  "t3000",
+                  "t6000",
+                  "t12000",
                   null
                 ],
                 "default": null
@@ -11750,9 +11760,12 @@
               "null"
             ],
             "enum": [
-              "standard",
-              "high",
-              "bulk",
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
               null
             ],
             "default": null
@@ -12173,9 +12186,12 @@
               "null"
             ],
             "enum": [
-              "standard",
-              "high",
-              "bulk",
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
               null
             ],
             "default": null
@@ -23801,6 +23817,9 @@
                     "passes.changesPerDay",
                     "passes.live",
                     "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
                     "messages.perDay",
                     "messages.scheduled",
                     "messages.rules",
@@ -23824,6 +23843,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -23935,6 +23955,9 @@
                     "passes.changesPerDay",
                     "passes.live",
                     "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
                     "messages.perDay",
                     "messages.scheduled",
                     "messages.rules",
@@ -23958,6 +23981,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -24033,6 +24057,21 @@
               "quiet",
               "none"
             ]
+          },
+          "rateTier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
+              null
+            ]
           }
         },
         "required": [
@@ -24041,7 +24080,8 @@
           "label",
           "limits",
           "features",
-          "footer"
+          "footer",
+          "rateTier"
         ]
       },
       "WalletHealthListResponse": {
@@ -34401,6 +34441,9 @@
                     "passes.changesPerDay",
                     "passes.live",
                     "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
                     "messages.perDay",
                     "messages.scheduled",
                     "messages.rules",
@@ -34424,6 +34467,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -34697,6 +34741,9 @@
                     "passes.changesPerDay",
                     "passes.live",
                     "passes.test",
+                    "passes.issuedPerMonth",
+                    "email.perMonth",
+                    "passes.issuePaused",
                     "messages.perDay",
                     "messages.scheduled",
                     "messages.rules",
@@ -34720,6 +34767,7 @@
                     "roles.advanced",
                     "api",
                     "api.rateTier",
+                    "api.orgRate",
                     "api.keys",
                     "api.ipAllow",
                     "webhooks",
@@ -73421,9 +73469,12 @@
                     "null"
                   ],
                   "enum": [
-                    "standard",
-                    "high",
-                    "bulk",
+                    "t60",
+                    "t120",
+                    "t600",
+                    "t3000",
+                    "t6000",
+                    "t12000",
                     null
                   ],
                   "default": null
@@ -73630,6 +73681,17 @@
               "null"
             ],
             "minimum": 0
+          },
+          "rateTier": {
+            "type": "string",
+            "enum": [
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000"
+            ]
           }
         },
         "required": [
@@ -95711,9 +95773,12 @@
                     "tier": {
                       "type": "string",
                       "enum": [
-                        "standard",
-                        "high",
-                        "bulk"
+                        "t60",
+                        "t120",
+                        "t600",
+                        "t3000",
+                        "t6000",
+                        "t12000"
                       ]
                     },
                     "limitPerMinute": {
@@ -95776,7 +95841,7 @@
                     "templates:read",
                     "webhooks:manage"
                   ],
-                  "tier": "standard",
+                  "tier": "t60",
                   "limitPerMinute": 60,
                   "callsLastHour": 11,
                   "series": [
@@ -97117,6 +97182,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -100557,6 +100624,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -101350,6 +101419,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -102962,7 +103033,8 @@
                       "level": "basic"
                     }
                   ],
-                  "footer": "quiet"
+                  "footer": "quiet",
+                  "rateTier": "t60"
                 }
               }
             }
@@ -126863,6 +126935,7 @@
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
+          "OVERAGE_CAP_REACHED",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
@@ -153513,7 +153586,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": "0193a1b2-7c00-7000-8000-000000000021",
                     "secret": "pb_test_p7Wm4Hn8_northwind-demo-key-do-not-use-b270a237a93e"
@@ -153541,7 +153614,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": null
                   }
@@ -153674,7 +153747,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": "0193a1b2-7c00-7000-8000-000000000021",
                     "secret": "pb_test_p7Wm4Hn8_northwind-demo-key-do-not-use-b270a237a93e"
@@ -153702,7 +153775,7 @@
                     "ipAllow": [],
                     "templateIds": [],
                     "passStyles": [],
-                    "rateTier": "standard",
+                    "rateTier": "t600",
                     "parentKeyId": null,
                     "rotatedFrom": null
                   }
@@ -153841,7 +153914,7 @@
                   "ipAllow": [],
                   "templateIds": [],
                   "passStyles": [],
-                  "rateTier": "standard",
+                  "rateTier": "t600",
                   "parentKeyId": null,
                   "rotatedFrom": null,
                   "lastIpPrefix": "203.0.113",
@@ -154258,7 +154331,7 @@
                       "ipAllow": [],
                       "templateIds": [],
                       "passStyles": [],
-                      "rateTier": "standard",
+                      "rateTier": "t600",
                       "parentKeyId": null,
                       "rotatedFrom": null
                     }
@@ -154372,7 +154445,7 @@
                   "ipAllow": [],
                   "templateIds": [],
                   "passStyles": [],
-                  "rateTier": "standard",
+                  "rateTier": "t600",
                   "parentKeyId": null,
                   "rotatedFrom": null,
                   "secret": "pb_test_k3Qx9Zt2_northwind-demo-key-do-not-use-3eae7039cab3"
@@ -154424,6 +154497,8 @@
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
           "API_KEY_PLATFORM_SCOPE_KIND",
+          "API_KEY_RATE_ABOVE_PLAN",
+          "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
@@ -174569,6 +174644,7 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "OVERAGE_CAP_REACHED",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
@@ -191662,6 +191738,7 @@
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_NOT_FOUND",
+          "OVERAGE_CAP_REACHED",
           "PASS_CONFLICT",
           "PASS_INPUT_INVALID",
           "PASS_INVALID",

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
+import { EMAIL_ORG_DAILY_MAX } from '../../../shared/contracts/settings.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -9,11 +10,7 @@ import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { jobCtxOf } from './delivery-test-fixtures.ts';
-import {
-  EMAIL_ORG_DAILY_CAP,
-  EMAIL_RECIPIENT_HOURLY_CAP,
-  enqueuePassEmail,
-} from './issuance-intent.ts';
+import { EMAIL_RECIPIENT_HOURLY_CAP, enqueuePassEmail } from './issuance-intent.ts';
 import { recipientKey } from './recipient-key.ts';
 import { getOutbox } from './repo.ts';
 
@@ -541,14 +538,14 @@ describe('connection pass email enqueue fence', () => {
         await update('INSERT INTO counters (key, window_start, count) VALUES (?, ?, ?)', [
           `pass-email:live:org:${f.org.id}`,
           now - (now % DAY),
-          EMAIL_ORG_DAILY_CAP,
+          EMAIL_ORG_DAILY_MAX,
         ]);
       }
       const before = await effects(f.pass.id);
       expect((await counters(f.org.id, f.to)).map((row) => row.count)).toEqual(
         cap === 'recipient'
           ? [EMAIL_RECIPIENT_HOURLY_CAP, EMAIL_RECIPIENT_HOURLY_CAP]
-          : [EMAIL_ORG_DAILY_CAP],
+          : [EMAIL_ORG_DAILY_MAX],
       );
       const seam = atInsert(f.pass.id);
       await expect(

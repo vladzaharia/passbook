@@ -109,8 +109,8 @@ export async function createKey(
     key.parent_key_id,
     key.rotated_from,
     key.created_by_key,
-    // A tier a platform admin set follows the key through rotation; a new key has none.
-    rotating ? key.rate_tier : null,
+    // A key's own tier follows it through rotation; the caller of a new key checked it against the plan.
+    key.rate_tier,
     key.created_amr,
     key.origin ?? 'app',
   ];
