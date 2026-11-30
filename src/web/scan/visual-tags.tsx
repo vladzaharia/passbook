@@ -12,7 +12,7 @@ import { initialState } from './machine/initial-state.ts';
 import { moodOf, presentOutcome } from './machine/present.ts';
 import { staticStore } from './machine/static-store.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
-import { ResultCard } from './result/result-card.tsx';
+import { VerdictCard } from './result/verdict-card.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import { assigns, doors, TAG_SCENARIOS, type TagScenario } from './visual-tags-cases.ts';
 
@@ -156,7 +156,7 @@ export function TagVisual({
               on={{ ...handlers, lookUp: onLookUp }}
             />
           ) : door ? (
-            <ResultCard outcome={door.outcome} phase="up" tagRead={door.tagRead} />
+            <VerdictCard outcome={door.outcome} phase="up" tagRead={door.tagRead} />
           ) : scenario === 'request-strip' ? (
             <>
               <h1 className="sr-only">Front desk</h1>

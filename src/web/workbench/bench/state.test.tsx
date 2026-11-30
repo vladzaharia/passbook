@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LiveIndicator, useLiveState } from './live.tsx';
 import { BenchSkeleton } from './skeleton.tsx';
-import { BenchGate } from './state.tsx';
+import { BenchGate, rateLimitedLine } from './state.tsx';
 
 afterEach(() => {
   cleanup();
@@ -59,5 +59,18 @@ describe('the live indicator', () => {
       window.dispatchEvent(new Event('online'));
     });
     expect(screen.getByRole('status').textContent).toBe('Listening');
+  });
+});
+
+describe('the 429 line', () => {
+  it('asks to wait without a Retry-After', () => {
+    expect(rateLimitedLine()).toBe('Too many requests. Wait a moment, then retry.');
+  });
+
+  it('names the Retry-After when the server sent one', () => {
+    expect(rateLimitedLine(12)).toBe(
+      'Too many requests. Wait a moment, then retry. Try again in 12 s.',
+    );
+    expect(rateLimitedLine(120)).toContain('Try again in 2 min.');
   });
 });

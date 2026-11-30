@@ -111,35 +111,37 @@ function scrubString(value: string): string {
  * Maps whose keys and values the caller chose: pass input, event data, connection config, import rows. Their whole
  * subtree is blanked, keys included. The allowlist above names the platform's own fields only.
  */
-const OPAQUE = new Set([
-  'input',
-  'data',
-  'config',
-  'fields',
-  'rows',
-  'row',
-  'personalization',
-  'metadata',
-  'values',
-  'options',
-  'passJson',
-  'patch',
-  'claims',
-  'mapping',
-  'secrets',
-  'headers',
-  'attributes',
-  'payload',
-  'custom',
-  'context',
-  'params',
-  'properties',
-  'answers',
-  'sample',
-  'body',
-  'extra',
-  'tags',
-]);
+const OPAQUE = new Set(
+  [
+    'input',
+    'data',
+    'config',
+    'fields',
+    'rows',
+    'row',
+    'personalization',
+    'metadata',
+    'values',
+    'options',
+    'passJson',
+    'patch',
+    'claims',
+    'mapping',
+    'secrets',
+    'headers',
+    'attributes',
+    'payload',
+    'custom',
+    'context',
+    'params',
+    'properties',
+    'answers',
+    'sample',
+    'body',
+    'extra',
+    'tags',
+  ].map((key) => key.toLowerCase()),
+);
 
 /**
  * A problem answer's `issues` are the platform's field contract (`path`, `code`, `message` per issue, never the
@@ -161,14 +163,16 @@ function issues(value: unknown): unknown {
   });
 }
 
-function walk(value: unknown, safe: boolean, depth: number): unknown {
+function walk(value: unknown, safe: boolean, depth: number, response: boolean): unknown {
   if (value === null) return null;
   if (typeof value !== 'object')
     return safe && typeof value === 'string' ? scrubString(value) : safe ? value : BLANK;
   if (depth >= 6) return '[truncated]';
-  if (Array.isArray(value)) return value.slice(0, 50).map((v) => walk(v, safe, depth + 1));
+  if (Array.isArray(value))
+    return value.slice(0, 50).map((v) => walk(v, safe, depth + 1, response));
   const o = value as Record<string, unknown>;
-  const problem = typeof o.status === 'number' && typeof o.title === 'string';
+  // Only an answer of ours has the problem shape; a caller's request body can look like one.
+  const problem = response && typeof o.status === 'number' && typeof o.title === 'string';
   return Object.fromEntries(
     Object.entries(o)
       .slice(0, 100)
@@ -176,10 +180,10 @@ function walk(value: unknown, safe: boolean, depth: number): unknown {
         scrubString(k).slice(0, 64),
         problem && k === 'issues'
           ? issues(v)
-          : OPAQUE.has(k) ||
+          : OPAQUE.has(k.toLowerCase()) ||
               (v !== null && typeof v === 'object' && !isSafe(k) && !CONTAINERS.has(k))
             ? BLANK
-            : walk(v, isSafe(k) || (problem && PROBLEM_KEYS.has(k)), depth + 1),
+            : walk(v, isSafe(k) || (problem && PROBLEM_KEYS.has(k)), depth + 1, response),
       ]),
   );
 }
@@ -204,13 +208,14 @@ export function redactBody(
   text: string,
   contentType: string | null,
   bytes: number,
+  side: 'request' | 'response' = 'request',
 ): { text: string; truncated: boolean } {
   const whole = (marker: string) => ({ text: marker, truncated: false });
   if (!/json/i.test(contentType ?? ''))
     return whole(`[${(contentType ?? 'no type').split(';')[0]}]`);
   if (bytes > BODY_READ_MAX_BYTES) return { text: '[json, too large to keep]', truncated: true };
   try {
-    return cut(JSON.stringify(redact(walk(JSON.parse(text), false, 0))));
+    return cut(JSON.stringify(redact(walk(JSON.parse(text), false, 0, side === 'response'))));
   } catch {
     return whole(`[json, ${bytes} bytes, not parseable]`);
   }

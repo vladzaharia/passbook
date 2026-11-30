@@ -10,13 +10,13 @@ import {
   Button,
   Callout,
   DataTable,
-  EmptyState,
-  ErrorState,
   FilterBar,
   LoadMore,
   RowLink,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgList, useOrgNames } from '../../orgs/queries.ts';
 import { ATTENTION_COPY, expiryPhrase, identityAttention } from './attention.ts';
 import { IdentityStatusPill, KIND_LABEL, renewalText, STATUS_OPTIONS } from './identity-status.tsx';
@@ -199,7 +199,7 @@ export function IdentitiesPanel() {
         }}
       />
       {list.isError && rows.length === 0 ? (
-        <ErrorState error={list.error} onRetry={() => list.refetch()} />
+        <QueryFailed error={list.error} subject="Identities" onRetry={() => list.refetch()} />
       ) : (
         <DataTable
           caption="Apple identities"
@@ -208,7 +208,8 @@ export function IdentitiesPanel() {
           data={rows}
           getRowId={(i) => i.id}
           empty={
-            <EmptyState
+            <StateView
+              size="panel"
               art="certificate"
               title={empty ? 'No identities' : 'No matches'}
               action={empty ? create('primary') : undefined}

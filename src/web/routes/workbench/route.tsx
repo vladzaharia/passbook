@@ -89,7 +89,7 @@ function WorkbenchLayout() {
       >
         {stale ? (
           <Suspense fallback={null}>
-            <StaleContextsNotice onRetry={() => void contexts.refetch()} />
+            <StaleContextsNotice onRetry={() => contexts.refetch()} />
           </Suspense>
         ) : null}
         <Suspense fallback={<SkeletonRows label="Loading" />}>{body}</Suspense>

@@ -9,15 +9,15 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   RelTime,
   RowLink,
   SkeletonRows,
+  StateView,
   useNow,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { TONE_TEXT } from '../audit/audit-rows.tsx';
 import { targetRef } from '../audit/labels.ts';
 import { usePlatformAuditLog, useTenantAuditLog } from '../audit/queries.ts';
@@ -92,10 +92,10 @@ function RecentCard({
         {log.isPending ? (
           <SkeletonRows rows={6} label="Loading activity" />
         ) : log.isError ? (
-          <ErrorState inline error={log.error} onRetry={() => log.refetch()} />
+          <QueryFailed error={log.error} subject="Activity" onRetry={() => log.refetch()} compact />
         ) : items.length === 0 ? (
-          <EmptyState
-            inline
+          <StateView
+            size="inline"
             art="activity"
             still
             title="No activity yet"

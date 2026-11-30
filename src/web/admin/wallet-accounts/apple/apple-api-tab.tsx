@@ -3,7 +3,8 @@ import type { z } from 'zod';
 import type { AppleCallSchema } from '@/shared/contracts/identities.ts';
 import { formatCount } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
-import { DataTable, EmptyState, ErrorState, RelTime, StatusPill } from '@/web/ui/index.ts';
+import { DataTable, RelTime, StateView, StatusPill } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useAppleCalls } from './managed-queries.ts';
 
 type Call = z.infer<typeof AppleCallSchema>;
@@ -56,9 +57,9 @@ export function AppleApiPanel() {
     [now],
   );
   if (query.isError)
-    return <ErrorState subject="calls" error={query.error} onRetry={() => query.refetch()} />;
+    return <QueryFailed error={query.error} subject="Calls" onRetry={() => query.refetch()} />;
   if (query.data && !query.data.available)
-    return <EmptyState art="certificate" title="Provisioner not connected" />;
+    return <StateView size="panel" art="certificate" title="Provisioner not connected" />;
   return (
     <DataTable
       caption="Apple API calls"
@@ -66,7 +67,7 @@ export function AppleApiPanel() {
       fetching={query.isFetching && !query.isPending}
       data={query.data?.items ?? []}
       getRowId={(c) => String(c.id)}
-      empty={<EmptyState art="certificate" title="No calls" />}
+      empty={<StateView size="panel" art="certificate" title="No calls" />}
       columns={columns}
     />
   );

@@ -30,10 +30,31 @@ export function Sheet({ onOpenChange, ...props }: ComponentProps<typeof DialogPr
 export const SheetTrigger = DialogPrimitive.Trigger;
 export const SheetCloseButton = DialogPrimitive.Close;
 
+export type SheetSize = 'sm' | 'md' | 'lg';
+
+const SIDE_SIZE: Record<'left' | 'right', Record<SheetSize, string>> = {
+  left: { sm: 'w-72', md: 'w-72', lg: 'w-96' },
+  right: {
+    sm: 'w-72',
+    md: 'max-sm:w-[calc(100%-1rem)] sm:w-96',
+    lg: 'max-sm:w-[calc(100%-1rem)] sm:w-[45rem]',
+  },
+};
+const BOTTOM_SIZE: Record<SheetSize, string> = {
+  sm: 'max-h-[50dvh]',
+  md: 'max-h-[88dvh]',
+  lg: 'h-[88dvh]',
+};
+
 export interface SheetContentProps
   extends Omit<ComponentProps<typeof DialogPrimitive.Content>, 'title'> {
   title: ReactNode;
   side?: 'left' | 'right' | 'bottom';
+  /** Width of a side panel, height of a bottom sheet. */
+  size?: SheetSize;
+  /** Escape and a tap outside do not close (a secret not yet copied); `onBlocked` hears the attempt. */
+  guard?: boolean;
+  onBlocked?: () => void;
   hideTitle?: boolean;
   /** No Close button: the sheet cannot be dismissed (a step that must be finished). */
   hideClose?: boolean;
@@ -47,7 +68,11 @@ export interface SheetContentProps
  * Touch drag to close: the sheet follows the finger (touch-action pan-y keeps vertical scrolling),
  * the overlay fades with it; past 40% of the width or 0.5 px/ms it closes, else springs back.
  */
-function useDragToClose(side: 'left' | 'right' | 'bottom') {
+function useDragToClose(
+  side: 'left' | 'right' | 'bottom',
+  guard?: boolean,
+  onBlocked?: () => void,
+) {
   const close = useContext(SheetClose);
   const content = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
@@ -101,9 +126,14 @@ function useDragToClose(side: 'left' | 'right' | 'bottom') {
         drag.current = null;
         if (!d?.on || !el) return;
         const speed = Math.abs(d.dx) / Math.max(1, e.timeStamp - d.t);
-        if (Math.abs(d.dx) > (vertical ? el.offsetHeight : el.offsetWidth) * 0.4 || speed > 0.5)
-          close?.();
-        else reset(el);
+        const past =
+          Math.abs(d.dx) > (vertical ? el.offsetHeight : el.offsetWidth) * 0.4 || speed > 0.5;
+        if (past && !guard) close?.();
+        else {
+          // A guarded sheet (an uncopied secret) springs back like Esc and a tap outside, and says so.
+          if (past) onBlocked?.();
+          reset(el);
+        }
       },
       onPointerCancel: () => {
         drag.current = null;
@@ -116,6 +146,9 @@ function useDragToClose(side: 'left' | 'right' | 'bottom') {
 export function SheetContent({
   title,
   side = 'right',
+  size = 'md',
+  guard,
+  onBlocked,
   hideTitle,
   hideClose,
   header,
@@ -123,10 +156,12 @@ export function SheetContent({
   className,
   children,
   onCloseAutoFocus,
+  onEscapeKeyDown,
+  onInteractOutside,
   ...props
 }: SheetContentProps) {
   const opener = useContext(SheetOpener);
-  const { content, overlay, handlers } = useDragToClose(side);
+  const { content, overlay, handlers } = useDragToClose(side, guard, onBlocked);
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay ref={overlay} />
@@ -138,27 +173,49 @@ export function SheetContent({
           if (!e.defaultPrevented) restoreOpener(opener)(e);
         }}
         {...handlers}
+        data-size={size}
+        onEscapeKeyDown={(e) => {
+          onEscapeKeyDown?.(e);
+          if (guard) {
+            e.preventDefault();
+            onBlocked?.();
+          }
+        }}
+        onInteractOutside={(e) => {
+          onInteractOutside?.(e);
+          if (guard) {
+            e.preventDefault();
+            onBlocked?.();
+          }
+        }}
         className={cn(
           'fixed z-50 flex touch-pan-y flex-col border-border bg-surface-raised shadow-elevation-3',
           side === 'bottom'
-            ? 'wl-sheet-bottom inset-x-0 bottom-0 max-h-[88dvh] rounded-t-xl border-t pb-[env(safe-area-inset-bottom)]'
-            : 'inset-y-0 w-72 max-w-[calc(100%-1rem)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]',
+            ? 'wl-sheet-bottom inset-x-0 bottom-0 rounded-t-xl border-t pb-[env(safe-area-inset-bottom)]'
+            : 'inset-y-0 max-w-[calc(100%-1rem)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]',
+          side === 'bottom' ? BOTTOM_SIZE[size] : SIDE_SIZE[side][size],
           side === 'left' && 'wl-sheet-left left-0 border-r pl-[env(safe-area-inset-left)]',
-          side === 'right' &&
-            'wl-sheet-right right-0 border-l pr-[env(safe-area-inset-right)] max-sm:w-[calc(100%-1rem)] sm:w-96',
+          side === 'right' && 'wl-sheet-right right-0 border-l pr-[env(safe-area-inset-right)]',
           className,
         )}
         {...props}
       >
         <div
           data-sheet-grip=""
-          className="flex min-h-14 items-center justify-between gap-2 border-b border-border px-4 py-2"
+          className="relative flex min-h-14 items-center justify-between gap-2 border-b border-border px-4 py-2"
         >
+          {side === 'bottom' ? (
+            <span
+              aria-hidden
+              data-sheet-handle=""
+              className="absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-border-strong"
+            />
+          ) : null}
           {header}
           <DialogPrimitive.Title className={cn(OVERLAY_TITLE, (hideTitle || header) && 'sr-only')}>
             {title}
           </DialogPrimitive.Title>
-          {hideClose ? null : (
+          {hideClose || guard ? null : (
             <DialogPrimitive.Close
               aria-label="Close"
               className="relative ml-auto inline-flex size-8 items-center justify-center rounded-md text-fg-muted wl-colors hover:bg-state-hover-tint hover:text-fg-strong pointer-coarse:size-11"

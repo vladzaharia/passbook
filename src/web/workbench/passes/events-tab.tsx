@@ -52,7 +52,7 @@ export function PassEventsTab({ pass, orgId }: { pass: PassDetailDto; orgId: str
         {feed.isPending ? (
           <Skeleton className="h-20 w-full" />
         ) : feed.isError ? (
-          <ToolFailed error={feed.error} onRetry={() => void feed.refetch()} />
+          <ToolFailed error={feed.error} onRetry={() => feed.refetch()} />
         ) : feed.data.items.length === 0 ? (
           <p className="text-sm text-fg-muted">{WB_PASSES.events.empty}</p>
         ) : (

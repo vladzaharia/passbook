@@ -21,6 +21,19 @@ function sent(state: ScanState = states.ready()) {
   return { state: r.state, key: requestKey(r.cmds) };
 }
 
+describe('the announcement interrupts for held and refused only', () => {
+  it.each([
+    ['ok', null, true],
+    ['heads_up', 'already_done', false],
+    ['refused', 'voided', false],
+    ['system', 'network', true],
+  ] as const)('%s announces polite=%s', (kind, reason, polite) => {
+    const { state, key } = sent();
+    const r = step(state, answerOf(key, kind, reason as never), at(100));
+    expect(cmdsOf(r.cmds, 'announce')[0]).toMatchObject({ polite });
+  });
+});
+
 describe('answer', () => {
   it('ok enters a verdict with a rising card, the tone, the beat and counts', () => {
     const { state, key } = sent();
