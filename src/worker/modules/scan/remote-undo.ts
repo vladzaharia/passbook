@@ -1,8 +1,8 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
 import { scopeSessionId } from './actor.ts';
 import type { ScanActor } from './guard.ts';
 import { requireFreshReach } from './reach-fresh.ts';
+import type { audited } from './repo-admin-grant.ts';
 import { isSessionDevice } from './repo-device-staff.ts';
 import type { ScanRow } from './repo-scans.ts';
 
@@ -30,33 +30,23 @@ export const isRemoteUndo = (actor: ScanActor, target: Pick<ScanRow, 'scannerId'
 export const requireFreshRemoteUndo = (ctx: ServiceContext, actor: ScanActor): void =>
   requireFreshReach(ctx, actor, 'remote_undo');
 
-/** The audit row of a remote undo: both devices, both people, ids only. Written after the undo commits. */
-export async function auditRemoteUndo(
-  ctx: ServiceContext,
+/** The audit row of a remote undo: both devices, both people, ids only. It joins the undo's own grant. */
+export const remoteUndoAudit = (
   actor: ScanActor,
   target: Pick<ScanRow, 'id' | 'scannerId' | 'staffId'>,
   undoId: string,
-): Promise<void> {
-  try {
-    await auditStmt(ctx.env.DB, ctx, {
-      orgId: actor.orgId,
-      actorType: actor.actor.type,
-      actorId: actor.actor.id,
-      action: 'scan.undo.remote',
-      targetType: 'scan',
-      targetId: target.id,
-      detail: {
-        undoId,
-        actorScannerId: actor.scanner?.id ?? null,
-        actorStaffId: actor.staff?.id ?? null,
-        targetScannerId: target.scannerId,
-        targetStaffId: target.staffId,
-      },
-    }).run();
-  } catch {
-    ctx.log.error('scan.undo.remote_audit_failed', {
-      orgId: actor.orgId,
-      code: 'SCAN_REMOTE_UNDO_AUDIT_FAILED',
-    });
-  }
-}
+): Parameters<typeof audited>[2] => ({
+  orgId: actor.orgId,
+  actorType: actor.actor.type,
+  actorId: actor.actor.id,
+  action: 'scan.undo.remote',
+  targetType: 'scan',
+  targetId: target.id,
+  detail: {
+    undoId,
+    actorScannerId: actor.scanner?.id ?? null,
+    actorStaffId: actor.staff?.id ?? null,
+    targetScannerId: target.scannerId,
+    targetStaffId: target.staffId,
+  },
+});

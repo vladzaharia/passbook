@@ -8,6 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { RACE_STAFF_BIND, RACE_STAFF_UNBIND } from './race-tags.ts';
 import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
+import { deleteSubscription } from './repo-push.ts';
 import { bindingNotEnded } from './repo-staff-binding-check.ts';
 import { STAFF_IDLE_MS } from './staff-limits.ts';
 
@@ -131,6 +132,7 @@ export async function unbindStaff(ctx: ServiceContext, scanner: ScannerRow): Pro
     scanner.staffConfirmedAt = null;
     scanner.staffUntil = null;
     await releaseClaims(ctx.env.DB, { orgId: scanner.orgId, scannerId: scanner.id, staffId });
+    await deleteSubscription(ctx.env.DB, scanner.orgId, scanner.id, staffId);
   }
 }
 

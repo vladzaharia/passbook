@@ -1,4 +1,6 @@
+import { isPushServiceUrl } from '../../../shared/contracts/scan-push.ts';
 import { fromBase64Url, randomBytes, toBase64Url } from '../../platform/ids.ts';
+import type { SafeFetch } from '../../platform/safe-fetch.ts';
 
 const enc = new TextEncoder();
 const buf = (b: Uint8Array) => b as BufferSource;
@@ -132,13 +134,15 @@ export interface VapidConfig {
   subject: string;
 }
 
-/** Posts one encrypted message. Returns the push service's status; a network failure is 0. */
+/** Posts one encrypted message. Returns the push service's status; a refused host, redirect or failure is 0. */
 export async function sendWebPush(
+  send: SafeFetch,
   vapid: VapidConfig,
   sub: { endpoint: string; keys: PushKeys },
   payload: object,
   nowSec: number,
 ): Promise<number> {
+  if (!isPushServiceUrl(sub.endpoint)) return 0;
   const body = await encryptPayload(enc.encode(JSON.stringify(payload)), sub.keys);
   const jwt = await vapidJwt(
     sub.endpoint,
@@ -148,7 +152,7 @@ export async function sendWebPush(
     nowSec,
   );
   try {
-    const res = await fetch(sub.endpoint, {
+    const res = await send(sub.endpoint, {
       method: 'POST',
       headers: {
         authorization: `vapid t=${jwt}, k=${vapid.publicKey}`,
@@ -158,7 +162,7 @@ export async function sendWebPush(
         urgency: 'high',
         topic: 'help',
       },
-      body: buf(body),
+      body: body,
     });
     return res.status;
   } catch {

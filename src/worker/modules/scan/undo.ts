@@ -17,11 +17,12 @@ import { refuseKeyApproval } from './guard-api-key.ts';
 import { isDeskMarkOut, undoDeskMarkOut } from './occupancy/undo-mark-out.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import {
-  auditRemoteUndo,
   inActorSession,
   isRemoteUndo,
+  remoteUndoAudit,
   requireFreshRemoteUndo,
 } from './remote-undo.ts';
+import { audited } from './repo-admin-grant.ts';
 import { readOrgTimeZone } from './repo-org-clock.ts';
 import type { ScanRedeem } from './repo-redeem-grant.ts';
 import { scanByKey } from './repo-scans.ts';
@@ -219,6 +220,10 @@ async function run(
       id,
       key: req.idempotencyKey,
       reads: answer.reads,
+      extra: (g: Grant) => {
+        if (remote) g.add(audited(g, ctx, remoteUndoAudit(actor, target, id)));
+        extra?.(g);
+      },
     };
     const retention = await prepareUndoRetention(commit);
     const signed = { ...commit, retention };
@@ -229,7 +234,6 @@ async function run(
   }
   const finished = answer.finish(after, id);
   deferTermClear({ ctx, actor, target, event: plan.event, approver });
-  if (remote) await auditRemoteUndo(ctx, actor, target, id);
   return finished;
 }
 

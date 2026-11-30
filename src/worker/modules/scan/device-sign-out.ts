@@ -14,6 +14,7 @@ import { inActorSession } from './remote-undo.ts';
 import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
+import { deleteSubscription } from './repo-push.ts';
 import { scanPolicy } from './rules.ts';
 
 const PURPOSE = 'org_mode.scan.staff.remote_sign_out';
@@ -83,6 +84,7 @@ async function end(
     scannerId: target.id,
     staffId: target.staffId,
   });
+  await deleteSubscription(ctx.env.DB, target.orgId, target.id, target.staffId);
   try {
     await scanHub(ctx, target.orgId, target.mode).toDevice(
       { orgId: target.orgId, mode: target.mode as 'live' | 'test', scannerId: target.id, now },

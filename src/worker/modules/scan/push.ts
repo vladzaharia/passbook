@@ -7,7 +7,9 @@ import type {
 import { loadKekRing } from '../../platform/crypto.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
+import { createSafeFetch, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { resolverFor } from '../webhooks/resolver-memo.ts';
 import type { ScanActor } from './guard.ts';
 import { sendWebPush, type VapidConfig } from './push-webpush.ts';
 import {
@@ -23,6 +25,7 @@ import {
 } from './repo-push.ts';
 
 const MAX_FAILURES = 5;
+export const PUSH_TIMEOUT_MS = 5_000;
 
 /** Push is off unless both VAPID secrets are set. */
 export function vapidOf(ctx: ServiceContext): VapidConfig | null {
@@ -98,27 +101,41 @@ export async function pushHelp(
       excludeScannerId: at.scannerId,
     });
     const ring = await loadKekRing(ctx.env);
+    const post = createSafeFetch({
+      platformHosts: platformHostsOf(ctx.env),
+      timeoutMs: PUSH_TIMEOUT_MS,
+      discardBody: true,
+      resolver: resolverFor(ctx.env, () => ctx.clock.now()),
+    });
     for (const row of rows) {
-      const payload: z.infer<typeof ScanPushPayloadSchema> = {
-        type: 'help',
-        id: helpId,
-        scannerId: row.scanner_id,
-      };
-      const endpoint = await open(ring, row.id, row.org_id, row.endpoint_enc);
-      const keys = JSON.parse(await open(ring, row.id, row.org_id, row.keys_enc));
-      const status = await sendWebPush(
-        vapid,
-        { endpoint, keys },
-        payload,
-        Math.floor(ctx.clock.now() / 1000),
-      );
-      if (status >= 200 && status < 300) {
-        sent++;
-        await markOk(db, row.id, ctx.clock.now());
-      } else if (status === 404 || status === 410) {
-        await deleteById(db, row.org_id, row.id);
-      } else if ((await markFailed(db, row.id)) >= MAX_FAILURES) {
-        await deleteById(db, row.org_id, row.id);
+      try {
+        const payload: z.infer<typeof ScanPushPayloadSchema> = {
+          type: 'help',
+          id: helpId,
+          scannerId: row.scanner_id,
+        };
+        const endpoint = await open(ring, row.id, row.org_id, row.endpoint_enc);
+        const keys = JSON.parse(await open(ring, row.id, row.org_id, row.keys_enc));
+        const status = await sendWebPush(
+          post,
+          vapid,
+          { endpoint, keys },
+          payload,
+          Math.floor(ctx.clock.now() / 1000),
+        );
+        if (status >= 200 && status < 300) {
+          sent++;
+          await markOk(db, row.id, ctx.clock.now());
+        } else if (status === 404 || status === 410) {
+          await deleteById(db, row.org_id, row.id);
+        } else if ((await markFailed(db, row.id)) >= MAX_FAILURES) {
+          await deleteById(db, row.org_id, row.id);
+        }
+      } catch {
+        // An unreadable row is counted like a failed send, so it is pruned and the others still go.
+        ctx.log.warn('scan.push.row_failed', { orgId: row.org_id, code: 'SCAN_PUSH_ROW' });
+        if ((await markFailed(db, row.id)) >= MAX_FAILURES)
+          await deleteById(db, row.org_id, row.id);
       }
     }
   } catch {

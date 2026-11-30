@@ -6,7 +6,7 @@ import {
   encryptSecret,
   type KekRing,
 } from '../../platform/crypto.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, batch, first, run } from '../../platform/db.ts';
 import { fromBase64, toBase64 } from '../../platform/ids.ts';
 import type { PushKeys } from './push-webpush.ts';
 
@@ -65,22 +65,29 @@ export async function upsertSubscription(
     now: number;
   },
 ): Promise<void> {
-  await run(
-    db,
-    `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, endpoint_enc, keys_enc, created_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-     ON CONFLICT (scanner_id, staff_id) DO UPDATE SET endpoint_enc = ?6, keys_enc = ?7, failures = 0, last_ok_at = NULL`,
-    [
-      row.id,
-      row.orgId,
-      row.mode,
-      row.scannerId,
-      row.staffId,
-      row.endpointEnc,
-      row.keysEnc,
-      row.now,
-    ],
-  );
+  // Replace the row: the sealed data is bound to the id (AAD), so the id must be the new one.
+  await batch(db, [
+    db
+      .prepare(
+        'DELETE FROM scan_push_subscriptions WHERE org_id = ?1 AND scanner_id = ?2 AND staff_id = ?3',
+      )
+      .bind(row.orgId, row.scannerId, row.staffId),
+    db
+      .prepare(
+        `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, endpoint_enc, keys_enc, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+      )
+      .bind(
+        row.id,
+        row.orgId,
+        row.mode,
+        row.scannerId,
+        row.staffId,
+        row.endpointEnc,
+        row.keysEnc,
+        row.now,
+      ),
+  ]);
 }
 
 export const hasSubscription = async (

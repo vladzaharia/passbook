@@ -102,6 +102,7 @@ export async function raiseHelp(
       level: row.level,
     },
   );
-  await pushHelp(ctx, { orgId, mode, sessionId, scannerId: scanner.id }, id);
+  // Never awaited: a slow push service must not hold the raise.
+  ctx.waitUntil(pushHelp(ctx, { orgId, mode, sessionId, scannerId: scanner.id }, id));
   return { request: helpOf(row), responders };
 }

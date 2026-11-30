@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { loadKekRing } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { toBase64Url } from '../../platform/ids.ts';
 import { createScannerStore } from './auth-store.ts';
@@ -10,9 +11,10 @@ import {
   type Hdrs,
   kit,
   makeHelpSession,
-  raise,
+  raiseBody,
   setupActionFixture,
 } from './help-raise-test-fixtures.ts';
+import { seal } from './repo-push.ts';
 
 beforeAll(async () => {
   await setupActionFixture();
@@ -28,7 +30,15 @@ beforeAll(async () => {
 });
 
 const origin = 'https://wallet.test';
-function send(method: 'PUT' | 'DELETE', headers: Hdrs, path: string, body?: unknown) {
+const pending: Promise<unknown>[] = [];
+const exec = {
+  waitUntil: (p: Promise<unknown>) => void pending.push(p),
+  passThroughOnException: () => undefined,
+} as unknown as ExecutionContext;
+const flush = async () => {
+  await Promise.all(pending.splice(0));
+};
+function send(method: 'PUT' | 'DELETE' | 'POST', headers: Hdrs, path: string, body?: unknown) {
   const app = createApp({
     stores: { ...fakeAuth(origin).stores, scanners: createScannerStore(kit.env, kit.clock) },
     clock: kit.clock,
@@ -39,8 +49,16 @@ function send(method: 'PUT' | 'DELETE', headers: Hdrs, path: string, body?: unkn
       `${origin}/api/v1/scan${path}`,
       body === undefined ? init : { ...init, body: JSON.stringify(body) },
       kit.env,
+      exec,
     ),
   );
+}
+
+/** Raises help, then lets the background pushes finish. */
+async function raise(h: Hdrs) {
+  const res = await send('POST', h, '/help', raiseBody());
+  await flush();
+  return res;
 }
 
 const real = globalThis.fetch;
@@ -63,13 +81,15 @@ async function sub(host: string) {
   };
 }
 
-const subscribe = async (d: Device, host = 'push.example.test') =>
+const subscribe = async (d: Device, host = 'p.push.services.mozilla.com') =>
   send('PUT', d.headers as Hdrs, '/push', await sub(host));
 
 function stubPush(status: number | ((url: string) => number)) {
   const calls: { url: string; init: RequestInit }[] = [];
   globalThis.fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const u = String(url);
+    if (u.startsWith('https://cloudflare-dns.com/dns-query'))
+      return new Response(JSON.stringify({ Answer: [{ type: 1, data: '93.184.216.34' }] }));
     calls.push({ url: u, init: init ?? {} });
     return new Response(null, { status: typeof status === 'function' ? status(u) : status });
   }) as typeof fetch;
@@ -89,7 +109,7 @@ describe('push subscriptions', () => {
       'SELECT endpoint_enc FROM scan_push_subscriptions WHERE scanner_id = ?',
       [s.first.id],
     );
-    expect(row?.endpoint_enc).not.toContain('example.test');
+    expect(row?.endpoint_enc).not.toContain('mozilla');
     const off = await body<{ subscribed: boolean }>(
       await send('DELETE', s.first.headers as Hdrs, '/push'),
     );
@@ -105,13 +125,13 @@ describe('push on a help ring', () => {
     const doorOnly = await s.device('scan');
     await s.bind(doorOnly, 'door');
     const other = await makeHelpSession({ staffRole: 'manager' });
-    await subscribe(desk, 'a.example.test');
-    await subscribe(doorOnly, 'b.example.test');
-    await subscribe(other.first, 'c.example.test');
-    await subscribe(s.first, 'd.example.test');
+    await subscribe(desk, 'a.push.services.mozilla.com');
+    await subscribe(doorOnly, 'b.push.services.mozilla.com');
+    await subscribe(other.first, 'c.push.services.mozilla.com');
+    await subscribe(s.first, 'd.push.services.mozilla.com');
     const calls = stubPush(201);
     expect((await raise(s.first.headers as Hdrs)).status).toBe(200);
-    expect(calls.map((c) => new URL(c.url).host)).toEqual(['a.example.test']);
+    expect(calls.map((c) => new URL(c.url).host)).toEqual(['a.push.services.mozilla.com']);
     const h = (calls[0]?.init.headers ?? {}) as Record<string, string>;
     expect(h['content-encoding']).toBe('aes128gcm');
     expect(h.authorization).toMatch(/^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=/);
@@ -169,5 +189,119 @@ describe('push on a help ring', () => {
     await raise(s.first.headers as Hdrs);
     env.VAPID_PRIVATE_KEY = saved;
     expect(calls).toEqual([]);
+  });
+});
+
+const rowOf = (scannerId: string) =>
+  first<{ id: string; org_id: string; failures: number }>(
+    kit.env.DB,
+    'SELECT id, org_id, failures FROM scan_push_subscriptions WHERE scanner_id = ?',
+    [scannerId],
+  );
+
+async function deskIn(s: Awaited<ReturnType<typeof makeHelpSession>>, host?: string) {
+  const desk = await s.device('scan');
+  await s.bind(desk, 'desk');
+  await subscribe(desk, host);
+  return desk;
+}
+
+describe('push endpoints', () => {
+  it('refuses a host that is not a push service at subscribe', async () => {
+    const s = await makeHelpSession({ staffRole: 'desk' });
+    for (const host of [
+      'evil.example.test',
+      'push.services.mozilla.com.evil.test',
+      'wallet.test',
+      'fcm.googleapis.com.evil.test',
+    ]) {
+      const res = await subscribe(s.first, host);
+      expect(res.status, host).toBe(422);
+    }
+    expect((await subscribe(s.first, 'fcm.googleapis.com')).status).toBe(200);
+    expect((await subscribe(s.first, 'x.notify.windows.com')).status).toBe(200);
+    expect((await subscribe(s.first, 'web.push.apple.com')).status).toBe(200);
+  });
+
+  it('does not post to a stored foreign host', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const desk = await deskIn(s);
+    const row = await rowOf(desk.id);
+    const ring = await loadKekRing(kit.env);
+    await run(kit.env.DB, 'UPDATE scan_push_subscriptions SET endpoint_enc = ? WHERE id = ?', [
+      await seal(ring, row?.id ?? '', row?.org_id ?? '', 'https://wallet.test/api/v1/admin'),
+      row?.id,
+    ]);
+    const calls = stubPush(201);
+    expect((await raise(s.first.headers as Hdrs)).status).toBe(200);
+    expect(calls).toEqual([]);
+    expect((await rowOf(desk.id))?.failures).toBe(1);
+  });
+
+  it('does not follow a redirect to a platform host', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const desk = await deskIn(s);
+    const urls: string[] = [];
+    globalThis.fetch = vi.fn(async (url: RequestInfo | URL) => {
+      const u = String(url);
+      urls.push(u);
+      if (u.startsWith('https://cloudflare-dns.com/'))
+        return new Response(JSON.stringify({ Answer: [{ type: 1, data: '93.184.216.34' }] }));
+      return new Response(null, { status: 307, headers: { location: 'https://wallet.test/api' } });
+    }) as typeof fetch;
+    expect((await raise(s.first.headers as Hdrs)).status).toBe(200);
+    expect(urls.filter((u) => u.includes('wallet.test'))).toEqual([]);
+    expect((await rowOf(desk.id))?.failures).toBe(1);
+  });
+
+  it('does not hold the help raise while a push service hangs', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    await deskIn(s);
+    let release: (r: Response) => void = () => undefined;
+    globalThis.fetch = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).startsWith('https://cloudflare-dns.com/'))
+        return new Response(JSON.stringify({ Answer: [{ type: 1, data: '93.184.216.34' }] }));
+      return new Promise<Response>((resolve) => {
+        release = resolve;
+      });
+    }) as typeof fetch;
+    const res = await Promise.race([
+      send('POST', s.first.headers as Hdrs, '/help', raiseBody()),
+      new Promise<'stalled'>((r) => setTimeout(() => r('stalled'), 1500)),
+    ]);
+    release(new Response(null, { status: 201 }));
+    await flush();
+    expect(res).not.toBe('stalled');
+    expect((res as Response).status).toBe(200);
+  });
+});
+
+describe('push rows', () => {
+  it('still reaches the device after it subscribes again', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const desk = await deskIn(s, 'old.push.services.mozilla.com');
+    await subscribe(desk, 'new.push.services.mozilla.com');
+    const calls = stubPush(201);
+    expect((await raise(s.first.headers as Hdrs)).status).toBe(200);
+    expect(calls.map((c) => new URL(c.url).host)).toEqual(['new.push.services.mozilla.com']);
+  });
+
+  it('lets the others send when one row cannot be read', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const bad = await deskIn(s, 'bad.push.services.mozilla.com');
+    await deskIn(s, 'good1.push.services.mozilla.com');
+    await deskIn(s, 'good2.push.services.mozilla.com');
+    await run(
+      kit.env.DB,
+      "UPDATE scan_push_subscriptions SET endpoint_enc = 'nope' WHERE scanner_id = ?",
+      [bad.id],
+    );
+    const calls = stubPush(201);
+    expect((await raise(s.first.headers as Hdrs)).status).toBe(200);
+    expect(calls.map((c) => new URL(c.url).host).sort()).toEqual([
+      'good1.push.services.mozilla.com',
+      'good2.push.services.mozilla.com',
+    ]);
+    expect((await rowOf(bad.id))?.failures).toBe(1);
   });
 });
