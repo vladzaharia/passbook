@@ -62,3 +62,9 @@ it('lists a link change as text, never a live link', () => {
   expect(screen.getByRole('region', { name: 'Links' })).toBeInTheDocument();
   expect(screen.queryByRole('link')).toBeNull();
 });
+
+it('keeps a group whose only change is hidden by the cut and says how many', () => {
+  render(<ReleaseDiff groups={[{ group: 'links', rows: [], more: 3 }]} image={() => ''} />);
+  expect(screen.getByText('and 3 more')).toBeInTheDocument();
+  expect(screen.queryByText('No visible changes.')).toBeNull();
+});

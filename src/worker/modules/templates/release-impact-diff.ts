@@ -1,6 +1,7 @@
 import type { AssetEntry, PassJson } from '../../../passkit/types.ts';
 import type { ReleaseChange, TemplateReleaseImpact } from '../../../shared/contracts/index.ts';
 import { linkChanges } from './release-link-diff.ts';
+import { type StringsFiles, stringsChanges } from './release-strings.ts';
 
 type Diff = TemplateReleaseImpact['diff'];
 type Side = { label: string | null; value: string };
@@ -45,7 +46,13 @@ function fieldMap(pass: PassJson): Map<string, Side & { name: string }> {
     for (const [area, name] of FIELD_AREAS) {
       const list = fields[area];
       if (!Array.isArray(list)) continue;
-      for (const f of list as { key?: string; label?: unknown; value?: unknown }[])
+      for (const f of list as {
+        key?: string;
+        label?: unknown;
+        value?: unknown;
+        changeMessage?: unknown;
+        dataDetectorTypes?: unknown;
+      }[])
         if (f.key) {
           const label = typeof f.label === 'string' && f.label ? f.label : null;
           out.set(`${area}:${f.key}`, {
@@ -53,6 +60,16 @@ function fieldMap(pass: PassJson): Map<string, Side & { name: string }> {
             label,
             value: text(f.value),
           });
+          for (const [prop, name2] of [
+            ['changeMessage', 'change message'],
+            ['dataDetectorTypes', 'detectors'],
+          ] as const)
+            if (f[prop] !== undefined)
+              out.set(`${area}:${f.key}:${prop}`, {
+                name: `${name}: ${label ?? f.key} (${name2})`,
+                label: null,
+                value: text(f[prop]),
+              });
         }
     }
   }
@@ -73,6 +90,29 @@ function fieldChanges(a: PassJson | null, b: PassJson): ReleaseChange[] {
     }
   }
   for (const [key, was] of before) if (!after.has(key)) out.push(change(was.name, was.value, null));
+  return out;
+}
+
+const TOP_KEYS = [
+  'logoText',
+  'eventLogoText',
+  'description',
+  'organizationName',
+  'associatedStoreIdentifiers',
+  'locations',
+  'relevantDate',
+  'relevantDates',
+] as const;
+
+function topChanges(a: PassJson | null, b: PassJson): ReleaseChange[] {
+  const out: ReleaseChange[] = [];
+  for (const key of TOP_KEYS) {
+    const was = a?.[key as keyof PassJson];
+    const now = b[key as keyof PassJson];
+    const x = was === undefined ? null : text(was);
+    const y = now === undefined ? null : text(now);
+    if (x !== y) out.push(change(`Pass: ${key}`, x, y));
+  }
   return out;
 }
 
@@ -148,32 +188,41 @@ function colorChanges(a: PassJson | null, b: PassJson): ReleaseChange[] {
 }
 
 /** What changes between two versions of a pass: fields, images, barcode, colours and links. `from` null: no release yet. */
-export function versionDiff(
-  from: { passJson: PassJson; assets: AssetEntry[]; manifest?: unknown } | null,
-  to: { passJson: PassJson; assets: AssetEntry[]; manifest?: unknown },
-): { diff: Diff; more: TemplateReleaseImpact['more'] } {
-  const lists = {
-    fields: fieldChanges(from?.passJson ?? null, to.passJson),
+export function diffLists(
+  from: {
+    passJson: PassJson;
+    assets: AssetEntry[];
+    manifest?: unknown;
+    strings?: StringsFiles;
+  } | null,
+  to: { passJson: PassJson; assets: AssetEntry[]; manifest?: unknown; strings?: StringsFiles },
+): Diff {
+  return {
+    fields: [
+      ...fieldChanges(from?.passJson ?? null, to.passJson),
+      ...topChanges(from?.passJson ?? null, to.passJson),
+    ],
+    strings: stringsChanges(from?.strings, to.strings),
     images: imageChanges(from?.assets ?? null, to.assets),
     barcode: barcodeChanges(from?.passJson ?? null, to.passJson),
     colors: colorChanges(from?.passJson ?? null, to.passJson),
     links: linkChanges(from, to),
   };
-  const more = (list: ReleaseChange[]) => Math.max(0, list.length - MAX_CHANGES);
+}
+
+export const MAX_ROWS = MAX_CHANGES;
+
+/** The lists cut at 50 each, with the true count of rows left out. */
+export function versionDiff(
+  from: Parameters<typeof diffLists>[0],
+  to: Parameters<typeof diffLists>[1],
+): { diff: Diff; more: TemplateReleaseImpact['more'] } {
+  const lists = diffLists(from, to);
+  const keys = Object.keys(lists) as (keyof Diff)[];
+  const cut = (k: keyof Diff) => lists[k].slice(0, MAX_CHANGES);
+  const left = (k: keyof Diff) => Math.max(0, lists[k].length - MAX_CHANGES);
   return {
-    diff: {
-      fields: lists.fields.slice(0, MAX_CHANGES),
-      images: lists.images.slice(0, MAX_CHANGES),
-      barcode: lists.barcode.slice(0, MAX_CHANGES),
-      colors: lists.colors.slice(0, MAX_CHANGES),
-      links: lists.links.slice(0, MAX_CHANGES),
-    },
-    more: {
-      fields: more(lists.fields),
-      images: more(lists.images),
-      barcode: more(lists.barcode),
-      colors: more(lists.colors),
-      links: more(lists.links),
-    },
+    diff: Object.fromEntries(keys.map((k) => [k, cut(k)])) as Diff,
+    more: Object.fromEntries(keys.map((k) => [k, left(k)])) as TemplateReleaseImpact['more'],
   };
 }

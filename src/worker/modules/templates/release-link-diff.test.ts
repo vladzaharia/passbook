@@ -100,4 +100,15 @@ describe('linkChanges', () => {
       ['Action pay url reads', 'added'],
     ]);
   });
+
+  it('shows appLaunchURL and event URL keys', () => {
+    const r = linkChanges(
+      side({ appLaunchURL: 'app://a', accessibilityURL: 'https://a.example' }),
+      side({ appLaunchURL: 'app://b' }),
+    );
+    expect(r).toEqual([
+      { label: 'App URL', kind: 'changed', from: 'app://a', to: 'app://b' },
+      { label: 'accessibilityURL', kind: 'removed', from: 'https://a.example', to: null },
+    ]);
+  });
 });

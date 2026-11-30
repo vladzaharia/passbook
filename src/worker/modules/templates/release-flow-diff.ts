@@ -3,10 +3,13 @@ import type {
   ReleaseDiffGroup,
   ReleaseDiffValue,
 } from '../../../shared/contracts/template-releases.ts';
-import { versionDiff } from './release-impact-diff.ts';
+import { diffLists, MAX_ROWS } from './release-impact-diff.ts';
+import type { StringsFiles } from './release-strings.ts';
 import type { VersionRow } from './repo.ts';
 
-type Side = Pick<VersionRow, 'passJson' | 'assets' | 'version' | 'manifest'>;
+type Side = Pick<VersionRow, 'passJson' | 'assets' | 'version' | 'manifest'> & {
+  strings?: StringsFiles;
+};
 type Rows = ReleaseDiffGroup['rows'];
 
 const text = (value: string | null): ReleaseDiffValue | null =>
@@ -28,7 +31,7 @@ function rows(
 
 /** The version diff as typed rows in the groups a release dialog shows; empty groups are left out. */
 export function groupedDiff(from: Side | null, to: Side): ReleaseDiffGroup[] {
-  const { diff, more } = versionDiff(from, to);
+  const diff = diffLists(from, to);
   const back = diff.fields.filter((c) => c.label.startsWith('Back:'));
   const front = diff.fields.filter((c) => !c.label.startsWith('Back:'));
   const image = (
@@ -43,13 +46,23 @@ export function groupedDiff(from: Side | null, to: Side): ReleaseDiffGroup[] {
           version: (side === 'from' ? from : to)?.version ?? to.version,
           asset: c.label,
         };
+  const group = (
+    name: ReleaseDiffGroup['group'],
+    list: ReleaseChange[],
+    value: Parameters<typeof rows>[1],
+  ): ReleaseDiffGroup => ({
+    group: name,
+    rows: rows(list.slice(0, MAX_ROWS), value),
+    more: Math.max(0, list.length - MAX_ROWS),
+  });
   const groups: ReleaseDiffGroup[] = [
-    { group: 'colors', rows: rows(diff.colors, color), more: more.colors },
-    { group: 'front', rows: rows(front, text), more: more.fields },
-    { group: 'back', rows: rows(back, text), more: 0 },
-    { group: 'images', rows: rows(diff.images, image), more: more.images },
-    { group: 'barcode', rows: rows(diff.barcode, text), more: more.barcode },
-    { group: 'links', rows: rows(diff.links, text), more: more.links },
+    group('colors', diff.colors, color),
+    group('front', front, text),
+    group('back', back, text),
+    group('images', diff.images, image),
+    group('barcode', diff.barcode, text),
+    group('links', diff.links, text),
+    group('strings', diff.strings, text),
   ];
   return groups.filter((g) => g.rows.length > 0 || g.more > 0);
 }

@@ -6,6 +6,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { versionDiff } from './release-impact-diff.ts';
+import { loadStrings } from './release-strings.ts';
 import { activeRelease } from './releases.ts';
 import { repositoryScope, scopedTemplate } from './releases-domain.ts';
 import { getVersion } from './repo.ts';
@@ -52,6 +53,9 @@ export async function releaseImpact(
     fromVersion: head?.version ?? null,
     toVersion: target.version,
     passes: await affectedPasses(ctx, query, templateId, target.version),
-    ...versionDiff(current, target),
+    ...versionDiff(current && { ...current, strings: await loadStrings(ctx, current) }, {
+      ...target,
+      strings: await loadStrings(ctx, target),
+    }),
   };
 }

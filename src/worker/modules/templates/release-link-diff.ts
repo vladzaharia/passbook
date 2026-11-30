@@ -1,3 +1,4 @@
+import { AIRLINE_URL_KEYS, EVENT_URL_KEYS } from '../../../passkit/schema/constants.ts';
 import { type Slot, slotTargets } from '../../../passkit/template/actionable.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { LinkChange } from '../../../shared/contracts/template-releases.ts';
@@ -53,6 +54,13 @@ function bindingsOf(side: Side | null): Map<string, string> {
   return out;
 }
 
+/** Top-level keys that hold a link, kept as the author wrote them. */
+const URL_KEYS = ['appLaunchURL', 'webServiceURL', ...EVENT_URL_KEYS, ...AIRLINE_URL_KEYS] as const;
+const urlKey = (pass: PassJson | undefined, key: string): string | null => {
+  const v = (pass as Record<string, unknown> | undefined)?.[key];
+  return typeof v === 'string' ? v : null;
+};
+
 const make = (label: string, from: string | null, to: string | null): LinkChange => ({
   label: clip(label),
   kind: from === null ? 'added' : to === null ? 'removed' : 'changed',
@@ -70,6 +78,11 @@ export function linkChanges(from: Side | null, to: Side): LinkChange[] {
     const now = [...(after.get(label) ?? [])].filter((t) => !before.get(label)?.has(t)).sort();
     for (let i = 0; i < Math.max(was.length, now.length); i++)
       out.push(make(label, was[i] ?? null, now[i] ?? null));
+  }
+  for (const key of URL_KEYS) {
+    const a = urlKey(from?.passJson, key);
+    const b = urlKey(to.passJson, key);
+    if (a !== b) out.push(make(key === 'appLaunchURL' ? 'App URL' : key, a, b));
   }
   const bFrom = bindingsOf(from);
   const bTo = bindingsOf(to);

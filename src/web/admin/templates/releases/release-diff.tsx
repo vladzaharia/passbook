@@ -13,6 +13,7 @@ const GROUP = {
   images: 'Images',
   barcode: 'Barcode',
   links: 'Links',
+  strings: 'Strings',
 } as const;
 
 function Value({
@@ -71,7 +72,7 @@ export function ReleaseDiff({
         (r) => !(r.kind === 'added' && r.to?.type === 'text' && r.to.text === ''),
       ),
     }))
-    .filter((g) => g.rows.length > 0);
+    .filter((g) => g.rows.length > 0 || g.more > 0);
   if (!shown.length) return <p className="text-sm text-fg-muted">No visible changes.</p>;
   return (
     <div className="grid gap-4">
@@ -90,15 +91,29 @@ export function ReleaseDiff({
                   {row.kind === 'removed' ? <Badge tone="warning">Removed</Badge> : null}
                   {row.kind === 'changed' && row.from ? (
                     <>
-                      <Value value={row.from} struck image={image} raw={g.group === 'links'} />
+                      <Value
+                        value={row.from}
+                        struck
+                        image={image}
+                        raw={g.group === 'links' || g.group === 'strings'}
+                      />
                       <ArrowRight aria-hidden className="size-3.5 text-fg-muted" />
                     </>
                   ) : null}
                   {row.kind === 'removed' && row.from ? (
-                    <Value value={row.from} struck image={image} raw={g.group === 'links'} />
+                    <Value
+                      value={row.from}
+                      struck
+                      image={image}
+                      raw={g.group === 'links' || g.group === 'strings'}
+                    />
                   ) : null}
                   {row.kind !== 'removed' && row.to ? (
-                    <Value value={row.to} image={image} raw={g.group === 'links'} />
+                    <Value
+                      value={row.to}
+                      image={image}
+                      raw={g.group === 'links' || g.group === 'strings'}
+                    />
                   ) : null}
                 </span>
               </li>

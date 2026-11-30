@@ -40,6 +40,7 @@ describe('versionDiff', () => {
       barcode: [],
       colors: [],
       links: [],
+      strings: [],
     });
   });
 
@@ -142,5 +143,51 @@ describe('versionDiff', () => {
     );
     expect(diff.fields).toHaveLength(50);
     expect(more.fields).toBe(10);
+  });
+
+  it('reports change messages and top-level text', () => {
+    const f = (message: string) =>
+      pass({
+        logoText: message,
+        generic: { primaryFields: [{ key: 'n', value: '1', changeMessage: message }] },
+      });
+    const { diff } = versionDiff(
+      { passJson: f('Hi'), assets: [] },
+      { passJson: f('Bye'), assets: [] },
+    );
+    expect(diff.fields.map((c) => [c.label, c.from, c.to])).toEqual([
+      ['Primary: n (change message)', 'Hi', 'Bye'],
+      ['Pass: logoText', 'Hi', 'Bye'],
+    ]);
+  });
+
+  it('reports localized strings as was and now', () => {
+    const file = { 'en/pass.strings': '"a" = "one";\n"b" = "x";' };
+    const next = { 'en/pass.strings': '"a" = "two";\n"c" = "y";' };
+    const { diff } = versionDiff(
+      { passJson: pass(), assets: [], strings: file },
+      { passJson: pass(), assets: [], strings: next },
+    );
+    expect(diff.strings.map((c) => [c.label, c.kind, c.from, c.to])).toEqual([
+      ['en/pass.strings: a', 'changed', 'one', 'two'],
+      ['en/pass.strings: c', 'added', null, 'y'],
+      ['en/pass.strings: b', 'removed', 'x', null],
+    ]);
+  });
+
+  it('counts the rows cut from every list', () => {
+    const fields = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ key: `k${i}`, value: 'v' }));
+    const urls = Array.from({ length: 53 }, (_, i) => `https://e${i}.example`).join(' ');
+    const { diff, more } = versionDiff(
+      { passJson: pass({ generic: { backFields: [] } }), assets: [] },
+      {
+        passJson: pass({ generic: { backFields: [...fields(51), { key: 'u', value: urls }] } }),
+        assets: [],
+      },
+    );
+    expect(diff.links).toHaveLength(50);
+    expect(more.links).toBe(3);
+    expect(more.fields).toBe(2);
   });
 });
