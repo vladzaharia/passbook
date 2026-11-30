@@ -2246,6 +2246,50 @@
   }
  },
  {
+  "id": "connections.postConnectionsByIdOauthRevoke",
+  "call": "connections.revoke_oauth",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/oauth/revoke",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "revoked": true
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdOauthStart",
+  "call": "connections.start_oauth",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/oauth/start",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "url": "x"
+  }
+ },
+ {
   "id": "connections.getConnectionsByIdOps",
   "call": "connections.ops.list",
   "published": true,
