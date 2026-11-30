@@ -15,18 +15,18 @@ import {
 } from './staff-pin.ts';
 import { assertNamedDayRows, countNamedMiss, dayWindowOf } from './staff-pin-day.ts';
 
-/** Until help requests land (SD2, SD14), only the PIN form of an approval is accepted. */
-export function pinApprovalOnly<A extends object>(
+/**
+ * A PIN stays the approval; a `{requestId}` becomes a redemption of that approved help request. The
+ * as-another-person form waits for SD14.
+ */
+export function approvalOf<A extends object>(
   approval: A | undefined,
-): Extract<A, { pin: string }> | undefined {
-  if (!approval) return undefined;
-  if ('pin' in approval) return approval as Extract<A, { pin: string }>;
-  if ('requestId' in approval)
-    throw new AppError(
-      'APPROVAL_GRANT_INVALID',
-      409,
-      'This approval expired. Ask again or enter a PIN.',
-    );
+): { approval: Extract<A, { pin: string }> | undefined; redeem: string | undefined } {
+  if (!approval) return { approval: undefined, redeem: undefined };
+  if ('pin' in approval)
+    return { approval: approval as Extract<A, { pin: string }>, redeem: undefined };
+  if ('requestId' in approval && typeof approval.requestId === 'string')
+    return { approval: undefined, redeem: approval.requestId };
   throw new AppError('APPROVE_AS_NOT_ALLOWED', 403, 'Approve as is off here. Enter a PIN.');
 }
 

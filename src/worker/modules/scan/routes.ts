@@ -24,7 +24,7 @@ import {
 import { createRouter, register } from '../../platform/openapi.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { pinApprovalOnly } from './approval.ts';
+import { approvalOf } from './approval.ts';
 import { deepFreeze } from './freeze.ts';
 import { actGroup, undoGroup, withBundle } from './group.ts';
 import { scanActorOf } from './guard.ts';
@@ -39,6 +39,7 @@ import { registerScanBrandingRoute } from './routes-branding.ts';
 import { registerScanDraftRoutes } from './routes-draft.ts';
 import { registerScanEnrollmentRoutes } from './routes-enrollment.ts';
 import { mountScanGuards } from './routes-guards.ts';
+import { registerScanHelpRoutes } from './routes-help.ts';
 import { registerScanHistoryRoutes } from './routes-history.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
 import { registerScanOfflineRoutes } from './routes-offline.ts';
@@ -107,6 +108,7 @@ registerScanOfflineRoutes(scanRoutes);
 registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
+registerScanHelpRoutes(scanRoutes);
 
 register(
   scanRoutes,
@@ -203,7 +205,7 @@ register(
     const ctx = capturingContext(serviceContext(c)),
       actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
       body = c.req.valid('json'),
-      req = deepFreeze({ ...body, approval: pinApprovalOnly(body.approval) });
+      req = deepFreeze({ ...body, ...approvalOf(body.approval) });
     const input = req.input;
     const evaluation =
       'tag' in input
@@ -303,7 +305,7 @@ register(
       ctx,
       actor,
       c.req.valid('param').scanId,
-      { ...c.req.valid('json'), approval: pinApprovalOnly(c.req.valid('json').approval) },
+      { ...c.req.valid('json'), ...approvalOf(c.req.valid('json').approval) },
     );
     if (!outcome.replay)
       publishScan(ctx, actor, outcome, evaluatedSnapshot, credentialContext, 'manual', true);

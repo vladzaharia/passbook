@@ -4,7 +4,6 @@ import { isApiError } from '@/web/lib/errors.ts';
 import { handleStaleSave } from '@/web/lib/stale-save.ts';
 import {
   ConfirmDialog,
-  ErrorState,
   Form,
   SaveBar,
   type SaveResult,
@@ -15,6 +14,7 @@ import {
   useSavedToast,
   useUnsavedChangesGuard,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { publishUnsaved } from './drafts.ts';
 import { changedValues, type Draft, type SettingField, toDraft } from './fields.ts';
 import { currentValues, type SaveGuard } from './form-values.ts';
@@ -85,7 +85,9 @@ export function SettingsForm({ scope, fields, guard, aside, columns }: SettingsF
   if (query.isPending)
     return <SkeletonRows rows={Math.min(4, fields.length)} label="Loading settings" />;
   if (query.isError || !query.data || !initial || !changed)
-    return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
+    return (
+      <QueryFailed error={query.error} subject="Settings" onRetry={() => query.refetch()} compact />
+    );
 
   const entries = query.data.items;
   const showErrors = (found: Record<string, string | undefined>) => {

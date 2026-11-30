@@ -1,12 +1,6 @@
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import {
-  EmptyState,
-  ErrorState,
-  FormField,
-  Input,
-  RadioGroup,
-  SkeletonRows,
-} from '@/web/ui/index.ts';
+import { FormField, Input, RadioGroup, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useTagList } from './api.ts';
 import { tagName } from './words.ts';
 
@@ -57,8 +51,11 @@ export function SparePanel({
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
   if (query.isPending) return <SkeletonRows rows={3} label="Loading tags" />;
   if (query.isError)
-    return <ErrorState inline error={query.error} onRetry={() => query.refetch()} />;
-  if (items.length === 0) return <EmptyState inline art="badge" title={TAG_COPY.spare.empty} />;
+    return (
+      <QueryFailed error={query.error} subject="Tags" onRetry={() => query.refetch()} compact />
+    );
+  if (items.length === 0)
+    return <StateView size="inline" art="badge" title={TAG_COPY.spare.empty} />;
   return (
     <RadioGroup
       legend={TAG_COPY.spare.title}

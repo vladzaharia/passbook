@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { WalletReleaseMode } from '@/shared/contracts/wallet-release.ts';
 import { formatCount } from '@/web/lib/format.ts';
-import { EmptyState, StatusPill } from '@/web/ui/index.ts';
+import { StateView, StatusPill } from '@/web/ui/index.ts';
 import { checkWords } from './copy.ts';
 import { CheckPill } from './credential-row.tsx';
 import { ReleaseApply } from './release-apply.tsx';
@@ -110,7 +110,7 @@ export function ReleaseMode({ release }: { release: WalletReleaseMode }) {
         </Fact>
         <Fact label="Organizations">
           {release.enrolments.length === 0 ? (
-            <EmptyState inline art="wallet" title={RELEASE_COPY.noEnrolments} />
+            <StateView size="inline" art="wallet" title={RELEASE_COPY.noEnrolments} />
           ) : (
             <>
               <Group label="Issuing" rows={by('issuing').map(row)} />

@@ -4,13 +4,13 @@ import type { NativeScannerCapabilities } from '../../shared/contracts/scanning-
 import { type BlockKind, BlockPanel } from './boot/block-panel.tsx';
 import { PairConfirm } from './boot/pair-confirm.tsx';
 import { PairView } from './boot/pair-view.tsx';
+import type { Tint } from './result/verdict-ring.tsx';
 import { Capsule, type CapsuleState } from './ui/capsule.tsx';
 import { Dock } from './ui/dock.tsx';
 import { LastScanStrip, type StripEntry } from './ui/last-scan-strip.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { ScanShell, type ScanShellProps } from './ui/scan-shell.tsx';
 import { StartPanel, type StartPanelProps } from './ui/start-panel.tsx';
-import type { Tint } from './ui/verdict-tint.tsx';
 
 /** What the boot flow shows before the loop. The machine's `block` and the session decide it. */
 export type BootScreen =

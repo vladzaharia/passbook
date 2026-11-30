@@ -152,7 +152,7 @@ test('the portal saves the same door view, and an ended pass page drops the copy
   // Voiding the pass: its /p page, opened on this device, drops the saved copy.
   await admin.send('POST', `/api/v1/passes/${pass.id}/void`, { reason: 'test' });
   await page.goto(pagePath);
-  await expect(page.getByText('This pass was voided', { exact: false })).toBeVisible();
+  await expect(page.getByText('Pass voided', { exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBe(0);
   await shoot(page, 'ended', 'dark');
   await ctx.close();

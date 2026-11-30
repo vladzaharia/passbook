@@ -9,3 +9,7 @@ export const toneOf = (kind: ScanOutcome['kind']): Tone =>
     : kind === 'heads_up' || kind === 'refused'
       ? kind
       : 'system';
+
+/** Held and refused interrupt the reader; ok and system wait their turn (via `ui/live-announcer.tsx`). */
+export const liveOf = (tone: Tone): 'assertive' | 'polite' =>
+  tone === 'heads_up' || tone === 'refused' ? 'assertive' : 'polite';

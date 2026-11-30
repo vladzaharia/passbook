@@ -4,12 +4,12 @@ import {
   Button,
   Card,
   CardBody,
-  ErrorState,
   ListRow,
   ListRows,
   SkeletonRows,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { formatDateTime } from '../../lib/format.ts';
 import { componentLink, headline, pillStatus, problems, summaryLine } from '../status/groups.ts';
 import { COMPONENT_ICON } from '../status/icons.ts';
@@ -52,7 +52,12 @@ export function Health() {
           {status.isPending ? (
             <SkeletonRows rows={2} label="Loading health" />
           ) : status.isError || !status.data ? (
-            <ErrorState inline error={status.error} onRetry={() => status.refetch()} />
+            <QueryFailed
+              error={status.error}
+              subject="Status"
+              onRetry={() => status.refetch()}
+              compact
+            />
           ) : (
             <div className={cn('flex flex-col gap-4', attention && 'border-t border-border pt-4')}>
               <div className="flex flex-wrap items-start gap-x-4 gap-y-3">

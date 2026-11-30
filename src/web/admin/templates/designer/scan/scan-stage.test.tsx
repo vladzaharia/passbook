@@ -43,7 +43,7 @@ describe('scan preview stage', () => {
     await user.click(screen.getByRole('tab', { name: 'Card' }));
     expect(screen.getByRole('group', { name: 'Scan screen preview, Card' })).toBeVisible();
     await user.click(screen.getByRole('tab', { name: 'Heads-up' }));
-    await waitFor(() => expect(frame().getByText('Already checked in')).toBeVisible());
+    await waitFor(() => expect(frame().getByText('Already in')).toBeVisible());
     await user.click(screen.getByRole('tab', { name: 'Refused' }));
     await waitFor(() => expect(frame().getByText('See the desk.')).toBeVisible());
     expect(frame().queryByText('A12')).not.toBeInTheDocument();
@@ -103,7 +103,7 @@ describe('scan preview stage', () => {
     }
     render(<EventStage />);
     expect(screen.getByRole('tab', { name: 'Checked in' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Already checked in' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Already in' })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Card' }));
     expect(screen.getByRole('group', { name: 'Scan screen preview, Card' })).toBeVisible();
   });

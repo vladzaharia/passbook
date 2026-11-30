@@ -3572,6 +3572,80 @@ func (r *RollCallsResource) RetrieveOpen(ctx context.Context, query *RollCallsRe
 	return &out, nil
 }
 
+type ScanAgreementsResource struct {
+	c *core
+}
+
+func newScanAgreementsResource(c *core) *ScanAgreementsResource {
+	return &ScanAgreementsResource{
+		c: c,
+	}
+}
+
+// AddVersion Add a draft version `POST /api/v1/scan-agreements/{id}/versions`
+func (r *ScanAgreementsResource) AddVersion(ctx context.Context, id string, body *ScanAgreementsAddVersionBody, opts ...RequestOption) (*ScanAgreementsAddVersionResult, error) {
+	var out ScanAgreementsAddVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-agreements/" + pathEscape(id) + "/versions", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create Create an agreement `POST /api/v1/scan-agreements`
+func (r *ScanAgreementsResource) Create(ctx context.Context, body *ScanAgreementsCreateBody, opts ...RequestOption) (*ScanAgreementsCreateResult, error) {
+	var out ScanAgreementsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-agreements", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List agreements `GET /api/v1/scan-agreements`
+func (r *ScanAgreementsResource) List(ctx context.Context, query *ScanAgreementsListQuery, opts ...RequestOption) *Pager[ScanAgreementsListItem] {
+	return newPager[ScanAgreementsListItem](r.c, call{method: "GET", path: "/api/v1/scan-agreements", query: queryValues(query)}, "cursor", opts)
+}
+
+// ListVersions List the versions of an agreement `GET /api/v1/scan-agreements/{id}/versions`
+func (r *ScanAgreementsResource) ListVersions(ctx context.Context, id string, query *ScanAgreementsListVersionsQuery, opts ...RequestOption) *Pager[ScanAgreementsListVersionsItem] {
+	return newPager[ScanAgreementsListVersionsItem](r.c, call{method: "GET", path: "/api/v1/scan-agreements/" + pathEscape(id) + "/versions", query: queryValues(query)}, "cursor", opts)
+}
+
+// PublishVersion Publish a version `POST /api/v1/scan-agreements/{id}/versions/{v}/publish`
+func (r *ScanAgreementsResource) PublishVersion(ctx context.Context, id string, v int64, opts ...RequestOption) (*ScanAgreementsPublishVersionResult, error) {
+	var out ScanAgreementsPublishVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-agreements/" + pathEscape(id) + "/versions/" + pathEscape(v) + "/publish"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve One agreement `GET /api/v1/scan-agreements/{id}`
+func (r *ScanAgreementsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanAgreementsRetrieveResult, error) {
+	var out ScanAgreementsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-agreements/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Edit or archive an agreement `PATCH /api/v1/scan-agreements/{id}`
+func (r *ScanAgreementsResource) Update(ctx context.Context, id string, body *ScanAgreementsUpdateBody, opts ...RequestOption) (*ScanAgreementsUpdateResult, error) {
+	var out ScanAgreementsUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scan-agreements/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateVersion Edit a draft version `PATCH /api/v1/scan-agreements/{id}/versions/{v}`
+func (r *ScanAgreementsResource) UpdateVersion(ctx context.Context, id string, v int64, body *ScanAgreementsUpdateVersionBody, opts ...RequestOption) (*ScanAgreementsUpdateVersionResult, error) {
+	var out ScanAgreementsUpdateVersionResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scan-agreements/" + pathEscape(id) + "/versions/" + pathEscape(v), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ScanEventsResource struct {
 	c *core
 }
@@ -4565,6 +4639,7 @@ type Resources struct {
 	PassViews            *PassViewsResource
 	RequestLogs          *RequestLogsResource
 	RollCalls            *RollCallsResource
+	ScanAgreements       *ScanAgreementsResource
 	ScanEvents           *ScanEventsResource
 	ScanSetups           *ScanSetupsResource
 	ScanStaff            *ScanStaffResource
@@ -4611,6 +4686,7 @@ func newResources(c *core) Resources {
 		PassViews:            newPassViewsResource(c),
 		RequestLogs:          newRequestLogsResource(c),
 		RollCalls:            newRollCallsResource(c),
+		ScanAgreements:       newScanAgreementsResource(c),
 		ScanEvents:           newScanEventsResource(c),
 		ScanSetups:           newScanSetupsResource(c),
 		ScanStaff:            newScanStaffResource(c),

@@ -245,7 +245,7 @@ describe('Members page', () => {
           problem(500, 'internal_error', 'private server detail'),
       }),
     });
-    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong. Try again.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invitations did not load.');
     expect(screen.queryByText('private server detail')).toBeNull();
     expect(screen.getByText('Pat')).toBeInTheDocument();
   });

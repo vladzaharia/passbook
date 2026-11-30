@@ -21,6 +21,8 @@ export function VerdictGlyph({ kind }: { kind: string }) {
           <path d="m22 32 10 10 19-20" />
         ) : kind === 'refused' ? (
           <path d="m26 22 20 20m0-20L26 42" />
+        ) : kind === 'checking' ? (
+          <path d="M22 32v.01M36 32v.01M50 32v.01" />
         ) : (
           <path d="M36 19v16m0 10v1" />
         )}

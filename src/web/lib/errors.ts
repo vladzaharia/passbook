@@ -13,6 +13,8 @@ export interface ApiErrorInit {
   retryAfter?: number;
   /** OPERATION_RUNNING: the operation that already runs, to show instead of an error. */
   operationId?: string;
+  /** FEATURE_NOT_INCLUDED: the entitlement key the organization lacks. */
+  feature?: string;
 }
 
 export class ApiError extends Error {
@@ -28,6 +30,8 @@ export class ApiError extends Error {
   readonly retryAfter: number | undefined;
   /** OPERATION_RUNNING: the operation already running (only the one that started it is told). */
   readonly operationId: string | undefined;
+  /** FEATURE_NOT_INCLUDED: the entitlement key the organization lacks. */
+  readonly feature: string | undefined;
 
   constructor(init: ApiErrorInit) {
     super(init.detail ?? init.title ?? init.code);
@@ -40,6 +44,7 @@ export class ApiError extends Error {
     this.signInUrl = init.signInUrl;
     this.retryAfter = init.retryAfter;
     this.operationId = init.operationId;
+    this.feature = init.feature;
   }
 
   get isForbidden(): boolean {
@@ -89,6 +94,7 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
       fields,
       signInUrl: p.signInUrl,
       ...(p.operationId ? { operationId: p.operationId } : {}),
+      ...(p.feature ? { feature: p.feature } : {}),
       ...(retryAfter !== undefined ? { retryAfter } : {}),
     });
   }

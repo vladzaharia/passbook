@@ -10545,6 +10545,148 @@ export type RollCallsRetrieveResponse = {
   }>;
 };
 
+export type ScanAgreementsAddVersionParams = {
+  title: string;
+  body: string;
+  requiresReaccept?: boolean;
+};
+
+export type ScanAgreementsAddVersionResponse = {
+  id: string;
+  version: number;
+  title: string;
+  body: string;
+  publishedAt: number | null;
+  requiresReaccept: boolean;
+};
+
+export type ScanAgreementsCreateParams = {
+  kind: "agreement" | "waiver";
+  title: string;
+  minors?: "none" | "guardian";
+};
+
+export type ScanAgreementsCreateResponse = {
+  id: string;
+  mode: "live" | "test";
+  kind: "agreement" | "waiver";
+  title: string;
+  minors: "none" | "guardian";
+  archivedAt: number | null;
+  current: {
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  } | null;
+};
+
+export type ScanAgreementsListResponse = {
+  items: Array<{
+    id: string;
+    mode: "live" | "test";
+    kind: "agreement" | "waiver";
+    title: string;
+    minors: "none" | "guardian";
+    archivedAt: number | null;
+    current: {
+      id: string;
+      version: number;
+      title: string;
+      body: string;
+      publishedAt: number | null;
+      requiresReaccept: boolean;
+    } | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanAgreementsListVersionsResponse = {
+  items: Array<{
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanAgreementsPublishVersionResponse = {
+  id: string;
+  mode: "live" | "test";
+  kind: "agreement" | "waiver";
+  title: string;
+  minors: "none" | "guardian";
+  archivedAt: number | null;
+  current: {
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  } | null;
+};
+
+export type ScanAgreementsRetrieveResponse = {
+  id: string;
+  mode: "live" | "test";
+  kind: "agreement" | "waiver";
+  title: string;
+  minors: "none" | "guardian";
+  archivedAt: number | null;
+  current: {
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  } | null;
+};
+
+export type ScanAgreementsUpdateParams = {
+  title?: string;
+  minors?: "none" | "guardian";
+  archived?: boolean;
+};
+
+export type ScanAgreementsUpdateResponse = {
+  id: string;
+  mode: "live" | "test";
+  kind: "agreement" | "waiver";
+  title: string;
+  minors: "none" | "guardian";
+  archivedAt: number | null;
+  current: {
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  } | null;
+};
+
+export type ScanAgreementsUpdateVersionParams = {
+  title: string;
+  body: string;
+  requiresReaccept?: boolean;
+};
+
+export type ScanAgreementsUpdateVersionResponse = {
+  id: string;
+  version: number;
+  title: string;
+  body: string;
+  publishedAt: number | null;
+  requiresReaccept: boolean;
+};
+
 export type ScanBatchResult = {
   items: Array<{
     idempotencyKey: string;

@@ -14,10 +14,11 @@ import type { Candidate } from './repo-lookup.ts';
 import { type Claim, pristineClaimFence } from './repo-scans.ts';
 
 type ActBody = z.infer<typeof ScanActRequestSchema>;
-/** The PIN form only: `pinApprovalOnly` turns the other forms away until SD2. */
+/** `approval` is the PIN form; `redeem` is the id of an approved help request (`approvalOf` splits the two). */
 export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   input: ScanCodeInput;
   approval?: Extract<NonNullable<ActBody['approval']>, { pin: string }> | undefined;
+  redeem?: string | undefined;
 };
 /** As sent: a tag read becomes an `ActRequest` once it has chosen its pass. */
 export type ActRequestInput = Omit<ActRequest, 'input'> & { input: ScanInput | ScanCodeInput };

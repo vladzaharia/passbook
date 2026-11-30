@@ -35,11 +35,8 @@ const documentOf = (markup: string) => new DOMParser().parseFromString(markup, '
 describe('the full /p document passes axe', () => {
   it.each([
     ['active', {}],
-    ['voided', { voided: true, endedOn: '3 November 2026' }],
-    [
-      'expired',
-      { view: view({ expirationDate: '2026-10-01T00:00:00Z' }), endedOn: '1 October 2026' },
-    ],
+    ['voided', { voided: true }],
+    ['expired', { view: view({ expirationDate: '2026-10-01T00:00:00Z' }) }],
   ] as const)('%s', async (_name, over) => {
     const doc = documentOf(html(over));
     expect(doc.documentElement.lang).toBe('en');

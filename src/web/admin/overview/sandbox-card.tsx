@@ -1,10 +1,10 @@
 import { ChevronRight } from 'lucide-react';
-import { Button, EmptyState } from '@/web/ui/index.ts';
+import { Button, StateView } from '@/web/ui/index.ts';
 
 /** A developer org is a Test-only sandbox: the way in is the Developers workbench. */
 export function SandboxCard() {
   return (
-    <EmptyState
+    <StateView
       art="wallet"
       artState="empty"
       mood="happy"

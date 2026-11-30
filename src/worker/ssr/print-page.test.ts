@@ -195,8 +195,9 @@ describe('print page for a holder', () => {
     const empty = page({ state: 'empty', again: false, orgName: 'Northwind Hall', mode: 'live' });
     expect(empty).toContain('data-scene="inspect"');
     const off = page({ state: 'unavailable', orgName: 'Northwind Hall', mode: 'live' });
+    expect(off).toContain('data-testid="state-view"');
+    expect(off).toContain('data-state="no-access"');
     expect(off).toContain('data-scene="tug"');
-    expect(off).toContain('aria-hidden="true"');
   });
 
   it('hides everything but the sheet when printing', () => {

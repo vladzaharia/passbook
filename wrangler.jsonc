@@ -142,6 +142,7 @@
       "binding": "TEMPLATE_IMPORT",
       "class_name": "TemplateImport"
     },
+    { "name": "wallet-assistant-run", "binding": "AI_ASSIST", "class_name": "AssistantRun" },
     { "name": "wallet-bulk-reissue", "binding": "BULK_REISSUE", "class_name": "BulkReissue" },
     { "name": "wallet-broadcast", "binding": "BROADCAST", "class_name": "Broadcast" },
     { "name": "wallet-pass-import", "binding": "PASS_IMPORT", "class_name": "PassImport" },
@@ -273,7 +274,12 @@
 
   "triggers": { "crons": ["* * * * *", "17 3 * * *"] },
 
-  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // Traces are off until capability URLs (/p/:token in url.full) can be redacted.
+  "observability": {
+    "enabled": true,
+    "logs": { "invocation_logs": false },
+    "traces": { "enabled": false, "head_sampling_rate": 0.1 }
+  },
   // Workflows count every D1 call as a subrequest: 10,000 an instance by default. A 2,000-row import is about 110,000.
   "limits": {
     "cpu_ms": 10000,

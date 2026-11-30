@@ -5,7 +5,8 @@ import { revokeAccessConfirm } from '@/web/lib/confirms.ts';
 import { removeMemberConfirm } from '@/web/lib/confirms-members.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { useSession } from '@/web/lib/session.ts';
-import { Button, ConfirmDialog, EmptyState, ErrorState, toast } from '@/web/ui/index.ts';
+import { Button, ConfirmDialog, StateView, toast } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { ChangeRolesDialog } from './change-roles-dialog.tsx';
 import { InvitationList, pendingInvitations } from './invitation-list.tsx';
 import { MemberInviteWizard } from './member-invite.tsx';
@@ -54,7 +55,7 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
   return (
     <div className="flex flex-col gap-6">
       {members.isError ? (
-        <ErrorState subject="members" error={members.error} onRetry={() => members.refetch()} />
+        <QueryFailed error={members.error} subject="Members" onRetry={() => members.refetch()} />
       ) : (
         <MemberTable
           members={active}
@@ -66,9 +67,9 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
         />
       )}
       {invitations.isError ? (
-        <ErrorState
-          subject="invitations"
+        <QueryFailed
           error={invitations.error}
+          subject="Invitations"
           onRetry={() => invitations.refetch()}
         />
       ) : (
@@ -79,7 +80,7 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
         />
       )}
       {!personal && members.isSuccess && active.length === 1 && open.length === 0 ? (
-        <EmptyState
+        <StateView
           art="people"
           title="Invite your team"
           action={

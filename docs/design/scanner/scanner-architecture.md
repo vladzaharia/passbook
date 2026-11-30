@@ -760,10 +760,10 @@ src/web/scan/                                      AC §8 tree, with:
   api/       scan-api, to-fail
   offline/   db, unsure-store, hash, wipe; v2 roster, decide, queue-store, sync; v3 sw-register
   ui/        scan-shell, capsule, chips, scan-menu, live-announcer, start-panel, camera-layer (feed, reticle,
-             lock outline, live pill), camera-panel, reader-stage, verdict-tint (scrim, tint, ring, desk dim),
+             lock outline, live pill), camera-panel, reader-stage, verdict-ring (scrim, tint, ring, desk dim),
              dock (last-scan strip, thumb row, commit pair, phone keypad tray), last-scan-strip, recent-scans,
              shift-sheet, shift-summary, keypad, approval-panel, scan.css (shell layout and tokens)
-  result/    card-layer (FLIP rise, tuck, interrupt swap), result-card, verdict-band, verdict-glyph,
+  result/    card-layer (FLIP rise, tuck, interrupt swap), verdict-card, verdict-head, checking-card, verdict-glyph,
              identity-row (pass tile or photo, holder line, meta, chips, compact pass row), notes-slot,
              pass-sheet (the full PassCard behind the chevron), result.css, motion.css
   display/   display-panels, panel, rows-text, rows-value, rows-list, chip, icons (SCAN_ICONS → Lucide), display.css:

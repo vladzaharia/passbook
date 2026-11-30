@@ -15,15 +15,15 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   LoadingRail,
   PageHeader,
   Select,
   Skeleton,
+  StateView,
   useDelayed,
 } from '@/web/ui/index.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { LineChart } from './chart.tsx';
 import { FirstPassCard, NextRow, useNextRowDismissed } from './first-pass.tsx';
 import { currentStep } from './first-pass-state.ts';
@@ -187,7 +187,11 @@ export function OrgOverviewPage({
             planHref={`/admin/o/${orgId}/plan`}
           />
         ) : activity.isError || !data ? (
-          <ErrorState error={activity.error} onRetry={() => activity.refetch()} />
+          <QueryFailed
+            error={activity.error}
+            subject="Activity"
+            onRetry={() => activity.refetch()}
+          />
         ) : empty ? (
           // The path is the page's empty state while it is up; the box returns once it is gone.
           (path ??
@@ -195,7 +199,7 @@ export function OrgOverviewPage({
           (setup.isPending && !dismissed && !sandbox ? (
             <Skeleton className="h-64" />
           ) : (
-            <EmptyState
+            <StateView
               art="passes"
               title="No passes yet"
               action={

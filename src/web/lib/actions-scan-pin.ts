@@ -1,4 +1,4 @@
-import { Lock, type LucideIcon } from 'lucide-react';
+import { Lock, type LucideIcon, ShieldX } from 'lucide-react';
 import type { Tone } from './status.ts';
 
 const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone });
@@ -23,4 +23,8 @@ export const SCAN_PIN_ACTIONS = {
   'scanner.pin_only_daily_limit': a('PIN-only sign-in paused for the day', Lock, 'warning'),
   'scan.approved_alone': a('Scan approved by its own requester', Lock, 'warning'),
   'scan.pin_only_off': a('PIN-only sign-in turned off', Lock, 'danger'),
+  'scan.help.approved': a('Help request approved', Lock, 'info'),
+  'scan.help.denied': a('Help request denied', Lock, 'info'),
+  'scanner.sign_in_owner_refused': a('Sign-in refused: not the device owner', ShieldX, 'warning'),
+  'scanner.sign_in_role_refused': a('Sign-in refused: role not allowed', ShieldX, 'warning'),
 };

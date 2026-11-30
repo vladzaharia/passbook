@@ -38,6 +38,60 @@
       ]
     },
     {
+      "code": "AGREEMENT_ARCHIVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_PUBLISHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_RACE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AI_APPLY_REFUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
       "code": "AI_BUDGET_PAUSED",
       "statuses": [
         503
@@ -62,6 +116,42 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "AI_DRAFT_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_KEY_RUN_UNSUPPORTED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_PRINCIPAL_REVOKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_PRINCIPAL_UNSUPPORTED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "assistant"
       ]
     },
     {
@@ -4257,6 +4347,7 @@
         "passes",
         "retention",
         "scan",
+        "scan-agreements",
         "settings",
         "templates",
         "wallet-providers",
@@ -4871,6 +4962,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "REACH_CONFIRM_REQUIRED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -6374,6 +6474,24 @@
       ]
     },
     {
+      "code": "STAFF_EXTEND_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_EXTEND_NOT_YET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "STAFF_NAME_REQUIRED",
       "statuses": [
         409
@@ -6386,6 +6504,15 @@
       "code": "STAFF_NAME_TAKEN",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_NOT_BOUND",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
@@ -7012,6 +7139,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -7067,6 +7195,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -7122,6 +7251,7 @@
         404
       ],
       "modules": [
+        "assistant",
         "broadcasts",
         "channels",
         "connections",
@@ -7277,6 +7407,7 @@
         409
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
