@@ -8,7 +8,7 @@ export type DraftBase = { blueprintId: string } | { templateId: string; version:
 export interface StoredDraft {
   base: DraftBase;
   ops: Record<string, unknown>[];
-  /** The run's own images (D13), written when the run starts. Ops point at them by name. */
+  /** Legacy: image bytes older drafts kept. New drafts keep none; the run's images are read by name. */
   assets?: DraftAsset[];
   testInput?: Record<string, unknown>;
   /** Targets the member must confirm; set when the run ends as a question for them. */

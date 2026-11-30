@@ -55,6 +55,17 @@ describe('assistant image retention', () => {
     for (const key of [kept, fresh]) expect(await kit.env.BUCKET.get(key)).not.toBeNull();
   });
 
+  it('deletes an object with no row once it is a day old', async () => {
+    const key = 'assistant-images/o/orphan.png';
+    await kit.env.BUCKET.put(key, new Uint8Array([1]));
+    kit.clock.set(Date.now() + HOUR);
+    await dailyAssistantRetention(kit.ctx);
+    expect(await kit.env.BUCKET.get(key)).not.toBeNull();
+    kit.clock.set(Date.now() + 2 * 24 * HOUR);
+    await dailyAssistantRetention(kit.ctx);
+    expect(await kit.env.BUCKET.get(key)).toBeNull();
+  });
+
   it('stops at its batch bound and finishes on the next run', async () => {
     await seedRun('done', NOV15 - HOUR);
     await run(

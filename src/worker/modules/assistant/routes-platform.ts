@@ -11,7 +11,7 @@ register(
   'assistant',
   {
     method: 'get',
-    auth: { platform: 'platform:status', key: true },
+    auth: { platform: 'platform:status' },
     path: '/assistant/budget',
     summary: 'Assistant spend against the monthly budget, thresholds hit and the kill switch',
     response: AssistantBudgetSchema,

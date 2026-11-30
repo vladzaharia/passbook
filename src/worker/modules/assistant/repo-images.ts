@@ -93,3 +93,14 @@ export async function deleteImageRows(db: D1Database, ids: readonly string[]): P
   if (ids.length === 0) return;
   await run(db, `DELETE FROM ai_images WHERE id IN (${placeholders(ids.length)})`, ids);
 }
+
+/** Which of these object keys have a row. */
+export async function knownKeys(db: D1Database, keys: readonly string[]): Promise<Set<string>> {
+  if (keys.length === 0) return new Set();
+  const rows = await all<{ r2_key: string }>(
+    db,
+    `SELECT r2_key FROM ai_images WHERE r2_key IN (${placeholders(keys.length)})`,
+    keys,
+  );
+  return new Set(rows.map((r) => r.r2_key));
+}
