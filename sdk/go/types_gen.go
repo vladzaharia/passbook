@@ -12043,6 +12043,10 @@ type PlatformWalletReleaseRetrieveResponseReleasesItemTemplates struct {
 
 type PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
 
+type PrintDesignsDownloadCalibrationPdfQuery struct {
+	Size string `json:"size"`
+}
+
 type PrintJobsCreateBody = PrintJobsCreateParams
 
 type PrintJobsCreateParams struct {

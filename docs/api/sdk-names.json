@@ -1563,7 +1563,7 @@
     "resource": "platform.idp.setup",
     "method": "start"
   },
-  "print-designs.getPrintDesignsCalibrationPdf": {
+  "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
     "resource": "printDesigns",
     "method": "downloadCalibrationPdf"
   },

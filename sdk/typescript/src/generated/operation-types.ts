@@ -884,6 +884,11 @@ export type OrgsUpdatePassSetupQuery = {
 /** Response of `orgs.updatePassSetup`. */
 export type OrgsUpdatePassSetupResult = PassSetupResult;
 
+/** Query of `printDesigns.downloadCalibrationPdf`. */
+export type PrintDesignsDownloadCalibrationPdfQuery = {
+  size: "cr80" | "cr80p";
+};
+
 /** Response of `walletHealth.list`. */
 export type WalletHealthListResult = WalletHealthListResponse;
 

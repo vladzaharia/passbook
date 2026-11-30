@@ -369,7 +369,7 @@
   "polaris-setup.getPlatformIdpSetup",
   "polaris-setup.postPlatformIdpScimTokenRotate",
   "polaris-setup.postPlatformIdpSetup",
-  "print-designs.getPrintDesignsCalibrationPdf",
+  "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
   "public.getBByToken",
   "public.getBByTokenByPassId",
   "public.getBByTokenByPassIdAssetsByName",

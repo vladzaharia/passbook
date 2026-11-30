@@ -1242,6 +1242,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"printDesigns.downloadCalibrationPdf", "GET", "/api/v1/orgs/id1/print-designs/calibration.pdf", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return downloaded(c.PrintDesigns.DownloadCalibrationPDF(ctx, "id1", nil))
+		},
+	},
+	{
 		"walletHealth.list", "GET", "/api/v1/orgs/id1/wallet-health", false,
 		"", `{"items":[{"provider":"google","mode":"live","tone":"ok","lastSuccessAt":0,"queued":0,"failed24h":0,"uncertain":0,"uncertainWaiting":0,"callbackAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
