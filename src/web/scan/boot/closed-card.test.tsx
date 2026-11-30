@@ -5,6 +5,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { managedSession } from '../../admin/scanning/sessions/test-fixtures.ts';
 import { ApiError } from '../../lib/errors.ts';
+import { toast } from '../../ui/toaster.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { ClosedCard } from './closed-card.tsx';
 import { sessionFixture } from './session.test-support.ts';
@@ -12,7 +13,11 @@ import { sessionFixture } from './session.test-support.ts';
 // A fixed morning, so "opens in 3 hours" is always today (after 21:00 UTC it would be tomorrow).
 const NOW = Date.UTC(2026, 10, 19, 9, 0);
 const opensAt = NOW + 3 * 3_600_000;
+const errorSpy = vi.spyOn(toast, 'error').mockImplementation(() => undefined);
+const infoSpy = vi.spyOn(toast, 'info').mockReturnValue('i');
 beforeEach(() => {
+  errorSpy.mockClear();
+  infoSpy.mockClear();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
 });
@@ -71,7 +76,10 @@ describe('Closed screen', () => {
     });
     mount(closed({ principal: 'admin' }), openNow as never);
     await userEvent.click(await screen.findByRole('button', { name: SCAN_COPY.closed.openNow }));
-    expect(await screen.findByText(SCAN_COPY.closed.managerOnly)).toBeTruthy();
+    await waitFor(() =>
+      expect(errorSpy).toHaveBeenCalledWith(expect.anything(), SCAN_COPY.closed.managerOnly),
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
   });
   it('announces the screen politely', async () => {
     mount(closed());
@@ -88,7 +96,7 @@ describe('Closed screen', () => {
     });
     const { refetch } = mount(closed({ principal: 'admin' }), openNow as never);
     await userEvent.click(await screen.findByRole('button', { name: SCAN_COPY.closed.openNow }));
-    expect(await screen.findByText(SCAN_COPY.closed.alreadyOpen)).toBeTruthy();
+    await waitFor(() => expect(infoSpy).toHaveBeenCalledWith(SCAN_COPY.closed.alreadyOpen));
     expect(refetch).toHaveBeenCalled();
   });
 });

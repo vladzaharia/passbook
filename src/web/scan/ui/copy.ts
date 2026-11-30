@@ -19,6 +19,9 @@ export const UI_COPY = {
   signIn: 'Sign in',
   starting: 'Starting camera…',
   paused: 'Paused',
+  // The session does not say who paused it, and managers and admins both can.
+  pausedBy: 'Paused by a manager.',
+  chooseEvent: 'Choose event',
   resume: 'Resume',
   offline: 'Offline',
   waiting: 'Waiting for connection',

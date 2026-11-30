@@ -54,9 +54,13 @@ export function StaffStart({
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [until, setUntil] = useState<number | null>(null);
-  const now = useNow(1000, until !== null);
+  const [lockedFor, setLockedFor] = useState<{ until: number; from: number } | null>(null);
+  const until = lockedFor?.until ?? null;
+  const tick = useNow(1000, until !== null);
+  // `from` seeds the clock, so the first locked frame is not a stale mount time.
+  const now = lockedFor ? Math.max(tick, lockedFor.from) : tick;
   const locked = until !== null && until > now;
+  const timeZone = session.workspace?.session.timeZone;
   // A cut roster: the list holds the first people only, so a name is looked up on the server.
   const truncated = session.staffTruncated === true;
   const [text, setText] = useState('');
@@ -83,7 +87,7 @@ export function StaffStart({
   const people = chosen && !listed.some((p) => p.id === staffId) ? [chosen, ...listed] : listed;
   // The lockout is the server's; the keys come back after its Retry-After and the server decides again.
   useEffect(() => {
-    if (until !== null && until <= now) setUntil(null);
+    if (until !== null && until <= now) setLockedFor(null);
   }, [until, now]);
   async function submit(digits: string, named: boolean) {
     setBusy(true);
@@ -96,7 +100,7 @@ export function StaffStart({
       setRefusals((n) => n + 1);
       setPin('');
       if (cause instanceof ApiError && cause.code === 'RATE_LIMITED')
-        setUntil(Date.now() + lockMsOf(cause));
+        setLockedFor({ until: Date.now() + lockMsOf(cause), from: Date.now() });
       if (!named && cause instanceof ApiError && cause.code === 'STAFF_NAME_REQUIRED')
         setByName(true);
     } finally {
@@ -108,7 +112,8 @@ export function StaffStart({
       state="staff-pin"
       title={COPY.title}
       lede={session.workspace?.session.name ?? session.scanner?.name}
-      lock={until === null ? undefined : { until, now }}
+      lineError={byName && !locked ? error : undefined}
+      lock={until === null ? undefined : { until, now, ...(timeZone ? { timeZone } : {}) }}
     >
       {byName ? (
         <form
@@ -141,7 +146,6 @@ export function StaffStart({
           <FormField label="PIN">
             {(p) => <CodeField id={p.id} value={pin} onChange={setPin} disabled={busy || locked} />}
           </FormField>
-          {error ? <Callout tone="danger">{error}</Callout> : null}
           {!people.length && !truncated ? (
             <Callout tone="warning">
               Add staff in the administration panel to use this session.

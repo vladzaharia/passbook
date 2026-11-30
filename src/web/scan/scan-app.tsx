@@ -131,9 +131,22 @@ function ScanBoot() {
               }
               line={
                 session.session.workspace.session.status === 'paused'
-                  ? SCAN_COPY.sessionPaused.line
+                  ? UI_COPY.pausedBy
                   : SCAN_COPY.sessionEnded.line
               }
+              {...(session.session.workspace.session.status !== 'paused' && canManage
+                ? {
+                    action: (
+                      <button
+                        className={buttonVariants()}
+                        type="button"
+                        onClick={() => setAdminStart(true)}
+                      >
+                        {UI_COPY.chooseEvent}
+                      </button>
+                    ),
+                  }
+                : {})}
             />
           }
         />
