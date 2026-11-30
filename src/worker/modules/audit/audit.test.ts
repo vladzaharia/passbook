@@ -262,8 +262,9 @@ describe('audit retention', () => {
       );
     async function seed() {
       const f = fixtures(appEnv);
-      const held = await makeOrg(f);
-      const other = await makeOrg(f);
+      // Stub keeps 365 days, so a 400-day-old row is due.
+      const held = await makeOrg(f, { preset: 'trial' });
+      const other = await makeOrg(f, { preset: 'trial' });
       for (const org of [held.id, other.id, null]) {
         await run(
           env.DB,
