@@ -71,9 +71,13 @@ async function readCapped(
 const isJson = (type: string | null) => /json/i.test(type ?? '');
 
 /** The stored form of one body, from a copy of its stream taken before the handler or the runtime consumed it. */
-function stored(read: Read | null, type: string | null): { text: string; truncated: boolean } {
+function stored(
+  read: Read | null,
+  type: string | null,
+  side: 'request' | 'response',
+): { text: string; truncated: boolean } {
   return read
-    ? redactBody(read.text, type, read.bytes)
+    ? redactBody(read.text, type, read.bytes, side)
     : redactBody('', type, BODY_READ_MAX_BYTES + 1);
 }
 
@@ -196,8 +200,8 @@ export async function writeLog(
       ? null
       : 'marker' in sent
         ? { text: sent.marker, truncated: sent.truncated }
-        : stored(sentRead, 'application/json');
-  const responseStored = record && received ? stored(receivedRead, type) : null;
+        : stored(sentRead, 'application/json', 'request');
+  const responseStored = record && received ? stored(receivedRead, type, 'response') : null;
   await insertLog(ctx.env.DB, {
     ...row,
     requestBody: requestStored?.text ?? null,

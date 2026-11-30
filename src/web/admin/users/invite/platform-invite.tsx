@@ -7,7 +7,7 @@ import {
 } from '@/shared/contracts/platform-invitations.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { api } from '@/web/lib/api.ts';
-import { CheckboxField, EmptyState, SkeletonRows } from '@/web/ui/index.ts';
+import { CheckboxField, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { InviteWizard } from './invite-wizard.tsx';
 
 /** Platform invitations carry Polaris ID groups (custom or adopted), and optionally developer access. */
@@ -79,7 +79,7 @@ export function PlatformInviteWizard({
             {groups.isPending ? (
               <SkeletonRows rows={3} label="Loading groups" />
             ) : choices.length === 0 ? (
-              <EmptyState inline art="people" title={IDP_COPY.noGroups} />
+              <StateView size="inline" art="people" title={IDP_COPY.noGroups} />
             ) : (
               choices.map((g) => (
                 <CheckboxField

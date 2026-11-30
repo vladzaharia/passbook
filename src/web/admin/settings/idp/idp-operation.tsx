@@ -52,7 +52,7 @@ function Panel({
   return (
     <OperationProgress
       operation={operation}
-      onRetry={() => void retry(operation)}
+      onRetry={() => retry(operation)}
       retrying={retrying}
       onClose={onClose}
     />

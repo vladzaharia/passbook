@@ -12,9 +12,7 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
   EntityAvatar,
-  ErrorState,
   FormDialog,
   FormField,
   Input,
@@ -23,9 +21,11 @@ import {
   RowActions,
   SegmentedControl,
   SkeletonRows,
+  StateView,
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useUser } from '../../users/queries.ts';
 import { useGroupActions, useGroupMembers } from './queries.ts';
 
@@ -117,14 +117,14 @@ export function GroupMembersCard({ groupKey }: { groupKey: string }) {
         {members.isPending ? (
           <SkeletonRows label="Loading members" />
         ) : members.isError ? (
-          <ErrorState
-            inline
-            subject="members"
+          <QueryFailed
             error={members.error}
+            subject="Members"
             onRetry={() => members.refetch()}
+            compact
           />
         ) : items.length === 0 ? (
-          <EmptyState inline art={ENTITY.user.art} title={GROUP_COPY.noMembers} />
+          <StateView size="inline" art={ENTITY.user.art} title={GROUP_COPY.noMembers} />
         ) : (
           <ListRows label="Manual members">
             {items.map((m) => (

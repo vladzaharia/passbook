@@ -21,6 +21,7 @@ export const HOLDER_SOURCES = [
   'src/web/portal/holder-pass-view.tsx',
   'src/web/portal/holder-parts.tsx',
   'src/web/portal/ended-card.tsx',
+  'src/web/ui/state-view.tsx',
   'src/web/ui/button-variants.ts',
   'src/web/portal/holder-qr.tsx',
   'src/web/portal/pass-details.tsx',

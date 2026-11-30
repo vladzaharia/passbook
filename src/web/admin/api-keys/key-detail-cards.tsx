@@ -7,13 +7,13 @@ import {
   Card,
   CardBody,
   CardHeader,
-  ErrorState,
   KeyValue,
   type KeyValueItem,
   RelTime,
   SkeletonRows,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { ROLE_LABELS } from '../orgs/org-roles.ts';
 import type { ApiKeyActivity, ApiKeyDetail } from './detail-queries.ts';
 import { keyPrefix, STATE_TONE } from './key-columns.tsx';
@@ -161,7 +161,7 @@ export function ChildrenCard({
   orgId: string | null;
   loading: boolean;
   error: unknown;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
 }) {
   if (!loading && !error && !rows?.length) return null;
   return (
@@ -170,7 +170,7 @@ export function ChildrenCard({
       {loading ? (
         <SkeletonRows label="Loading child keys" />
       ) : error ? (
-        <ErrorState inline subject="child keys" error={error} onRetry={onRetry} />
+        <QueryFailed error={error} subject="Child keys" onRetry={onRetry} compact />
       ) : (
         <ul className="divide-y divide-border">
           {(rows ?? []).map((child) => {
@@ -209,7 +209,7 @@ export function ActivityCard({
   now: number;
   loading: boolean;
   error: unknown;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
 }) {
   return (
     <Card>
@@ -217,7 +217,7 @@ export function ActivityCard({
       {loading ? (
         <SkeletonRows label="Loading activity" />
       ) : error || !data ? (
-        <ErrorState inline subject="activity" error={error} onRetry={onRetry} />
+        <QueryFailed error={error} subject="Activity" onRetry={onRetry} compact />
       ) : data.recent.length === 0 ? (
         <Empty>No calls recorded.</Empty>
       ) : (

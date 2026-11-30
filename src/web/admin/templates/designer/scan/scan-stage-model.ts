@@ -29,7 +29,7 @@ function tabsFor(actions: ScanAction[], event: boolean): PreviewTab[] {
       screen: 'ok' as const,
       action,
     })),
-    { id: 'heads_up', label: event ? 'Already checked in' : 'Heads-up', screen: 'heads_up' },
+    { id: 'heads_up', label: event ? 'Already in' : 'Heads-up', screen: 'heads_up' },
     { id: 'refused', label: 'Refused', screen: 'refused' },
   ];
 }

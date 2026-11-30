@@ -1,13 +1,7 @@
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  ErrorState,
-  PageHeader,
-  SkeletonRows,
-} from '@/web/ui/index.ts';
+import { Card, CardBody, CardHeader, PageHeader, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { planIcon } from '../orgs/features/plan-icons.ts';
 import { viewOfOrgPlan } from './limits.ts';
 import { FeatureChecklist, FooterRow, LimitList } from './plan-parts.tsx';
@@ -30,7 +24,7 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
       {query.isPending ? (
         <SkeletonRows label="Loading plan" />
       ) : query.isError || !plan || !view ? (
-        <ErrorState error={query.error} onRetry={() => query.refetch()} />
+        <QueryFailed error={query.error} subject="Plan" onRetry={() => query.refetch()} />
       ) : plan.label === null ? (
         <p className="text-sm text-fg-muted">{NO_PLAN}</p>
       ) : (

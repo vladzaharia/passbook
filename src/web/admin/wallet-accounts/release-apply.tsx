@@ -5,7 +5,7 @@ import type { EnableReadyResult } from '@/shared/contracts/wallet-release.ts';
 import { enableReadyConfirm } from '@/web/lib/confirms-wallet.ts';
 import { pluralize } from '@/web/lib/format.ts';
 import { isStepUp } from '@/web/lib/step-up.ts';
-import { Button, ConfirmDialog, EmptyState, toast } from '@/web/ui/index.ts';
+import { Button, ConfirmDialog, StateView, toast } from '@/web/ui/index.ts';
 import { PROVIDER_NAME, safeError } from './copy.ts';
 import { useEnableReady } from './queries.ts';
 import { isReadyChanged, PARTIAL, RELEASE_COPY } from './release-copy.ts';
@@ -104,7 +104,7 @@ export function ReleaseApply({
         </div>
       ) : null}
       {dry && ready.length === 0 ? (
-        <EmptyState inline art="wallet" title={RELEASE_COPY.nothingReady} />
+        <StateView size="inline" art="wallet" title={RELEASE_COPY.nothingReady} />
       ) : null}
       {dry && ready.length > 0 ? (
         <div className="flex flex-col gap-2">

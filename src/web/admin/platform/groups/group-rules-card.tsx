@@ -11,17 +11,17 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
-  ErrorState,
   FormDialog,
   FormField,
   ListRow,
   ListRows,
   RowActions,
   SkeletonRows,
+  StateView,
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgNames } from '../../orgs/queries.ts';
 import { useGroupActions, useGroupRules } from './queries.ts';
 import { RoleChips, RuleOrgPicker, rolesText } from './rule-fields.tsx';
@@ -54,9 +54,14 @@ export function GroupRulesCard({ groupKey }: { groupKey: string }) {
         {rules.isPending ? (
           <SkeletonRows label="Loading rules" />
         ) : rules.isError ? (
-          <ErrorState inline subject="rules" error={rules.error} onRetry={() => rules.refetch()} />
+          <QueryFailed
+            error={rules.error}
+            subject="Rules"
+            onRetry={() => rules.refetch()}
+            compact
+          />
         ) : items.length === 0 ? (
-          <EmptyState inline art={ENTITY.org.art} title={GROUP_COPY.noRules} />
+          <StateView size="inline" art={ENTITY.org.art} title={GROUP_COPY.noRules} />
         ) : (
           <ListRows label="Org rules">
             {items.map((rule) => (

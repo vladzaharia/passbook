@@ -4,7 +4,7 @@ import { useOrgScope } from '../../../lib/org-filter.tsx';
 import { canUseAllScope, readablePassOrgs } from '../../../lib/org-lists.ts';
 import { ALL, orgPath } from '../../../lib/scope.ts';
 import { enterScope } from '../../../lib/scope-store.ts';
-import { ErrorState } from '../../../ui/error-state.tsx';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { SkeletonRows } from '../../../ui/skeleton.tsx';
 
 /**
@@ -19,7 +19,13 @@ function AllScopeGate() {
   }, [allowed]);
   if (scope.isLoading) return <SkeletonRows label="Loading organization access" />;
   if (scope.isError) {
-    return <ErrorState subject="organization access" error={scope.error} onRetry={scope.refetch} />;
+    return (
+      <QueryFailed
+        error={scope.error}
+        subject="organization access"
+        onRetry={() => scope.refetch()}
+      />
+    );
   }
   if (!allowed) {
     // One readable organization left: its Passes. None: the chooser.

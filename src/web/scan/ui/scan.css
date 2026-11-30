@@ -40,11 +40,11 @@
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --scan-scrim: rgb(4 6 12 / 0.3);
-    --scan-wash-ok: rgb(34 197 94 / 0.5);
-    --scan-wash-heads: rgb(245 158 11 / 0.56);
-    --scan-wash-refused: rgb(220 38 38 / 0.6);
-    --scan-wash-system: rgb(51 65 85 / 0.56);
+    --scan-scrim: rgb(246 247 250 / 0.9);
+    --scan-wash-ok: rgb(34 197 94 / 0.12);
+    --scan-wash-heads: rgb(245 158 11 / 0.14);
+    --scan-wash-refused: rgb(220 38 38 / 0.12);
+    --scan-wash-system: rgb(51 65 85 / 0.1);
     --scan-ring-glow: 55%;
     --scan-card: #ffffff;
     --scan-glass: rgb(255 255 255 / 0.97);
@@ -53,11 +53,11 @@
   }
 }
 [data-theme="light"] {
-  --scan-scrim: rgb(4 6 12 / 0.3);
-  --scan-wash-ok: rgb(34 197 94 / 0.5);
-  --scan-wash-heads: rgb(245 158 11 / 0.56);
-  --scan-wash-refused: rgb(220 38 38 / 0.6);
-  --scan-wash-system: rgb(51 65 85 / 0.56);
+  --scan-scrim: rgb(246 247 250 / 0.9);
+  --scan-wash-ok: rgb(34 197 94 / 0.12);
+  --scan-wash-heads: rgb(245 158 11 / 0.14);
+  --scan-wash-refused: rgb(220 38 38 / 0.12);
+  --scan-wash-system: rgb(51 65 85 / 0.1);
   --scan-ring-glow: 55%;
   --scan-card: #ffffff;
   --scan-glass-solid: #ffffff;

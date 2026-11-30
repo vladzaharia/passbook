@@ -1,22 +1,23 @@
-import { Ban, RefreshCw } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { ArrowLeft, Ban, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
+import { backTo, notFoundTitle } from '@/shared/copy/states.ts';
 import { revokeKeyConfirm } from '@/web/lib/confirms.ts';
 import { orgPath, platformPath } from '@/web/lib/scope.ts';
 import {
   Button,
   ConfirmDialog,
-  DetailNotFound,
   detailError,
-  EmptyState,
-  ErrorState,
   SkeletonDetail,
   SkeletonRows,
+  StateView,
   StatusPill,
   toast,
   useNow,
 } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
 import { OpenInWorkbench } from '@/web/ui/layout/open-in-workbench.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useKeyActivity, useKeyChildren, useKeyDetail } from './detail-queries.ts';
 import { STATE_TONE } from './key-columns.tsx';
 import { AccessCard, ActivityCard, ChildrenCard } from './key-detail-cards.tsx';
@@ -29,11 +30,13 @@ import type { KeyAccess } from './use-key-access.ts';
 export function KeyDetailView({ access, keyId }: { access: KeyAccess; keyId: string }) {
   if (access.state === 'loading') return <SkeletonRows label="Loading organization access" />;
   if (access.state === 'session-error')
-    return <ErrorState subject="session" error={access.error} onRetry={access.retry} />;
+    return <QueryFailed error={access.error} subject="Session" onRetry={access.retry} />;
   if (access.state === 'org-error')
-    return <ErrorState subject="organization access" error={access.error} onRetry={access.retry} />;
+    return (
+      <QueryFailed error={access.error} subject="Organization access" onRetry={access.retry} />
+    );
   if (access.state === 'denied')
-    return <EmptyState heading art="lock" title="You do not have access" />;
+    return <StateView state="no-access" heading art="lock" title="You do not have access" />;
   return (
     <KeyDetail
       key={JSON.stringify([access.principal, access.orgId, keyId])}
@@ -89,7 +92,20 @@ function KeyDetail({
     return (
       <>
         <KeysHeader title="API key" breadcrumbs={crumbs} />
-        <DetailNotFound entity="apiKey" to={listPath} />
+        <StateView
+          state="not-found"
+          art="torn"
+          mood="sad"
+          title={notFoundTitle('API key')}
+          action={
+            <Button asChild variant="outline">
+              <Link to={listPath}>
+                <ArrowLeft aria-hidden />
+                {backTo('API keys')}
+              </Link>
+            </Button>
+          }
+        />
       </>
     );
   const state = keyState(key, now);
@@ -162,7 +178,7 @@ function KeyDetail({
             now={now}
             loading={activity.isPending}
             error={activity.error}
-            onRetry={() => void activity.refetch()}
+            onRetry={() => activity.refetch()}
           />
         ) : null}
         {host?.aside?.(key.id)}
@@ -174,7 +190,7 @@ function KeyDetail({
               orgId={orgId}
               loading={children.isPending}
               error={children.error}
-              onRetry={() => void children.refetch()}
+              onRetry={() => children.refetch()}
             />
           </div>
         ) : null}

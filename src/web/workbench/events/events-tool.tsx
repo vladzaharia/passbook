@@ -125,7 +125,7 @@ export function EventsTool({ className }: { className: string }) {
         {endpoints.isPending ? (
           <BenchSkeleton rows={6} />
         ) : endpoints.isError || !list ? (
-          <ToolFailed error={endpoints.error} onRetry={() => void endpoints.refetch()} />
+          <ToolFailed error={endpoints.error} onRetry={() => endpoints.refetch()} />
         ) : params.tab === 'endpoints' ? (
           <EndpointsPanel
             endpoints={list}
