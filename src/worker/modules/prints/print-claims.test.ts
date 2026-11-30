@@ -1,88 +1,36 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PrintClaimSchema } from '../../../shared/contracts/print-claims.ts';
-import { createApp } from '../../app.ts';
-import { all, first, run } from '../../platform/db.ts';
-import { seedBundlePrincipal } from '../bundles/test-auth-fixtures.ts';
-import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { clearSettingsCache } from '../settings/service.ts';
+import { all, first } from '../../platform/db.ts';
 import { CLAIM_GRANT_TTL_MS } from './claims.ts';
 import { printCodeGlobalRef } from './codes.ts';
+import {
+  API,
+  BLOCK,
+  type ClaimKit,
+  claimedAt as claimedAtOf,
+  claimKit,
+  refusal,
+} from './print-claims-test-fixtures.ts';
 
-let kit: ScanKit;
-let headers: Record<string, string>;
-let app: ReturnType<typeof createApp>;
-let seq = 0;
+vi.mock('../../../generated/print-designs.ts', async (original) => ({
+  ...(await original<typeof import('../../../generated/print-designs.ts')>()),
+  PRINT_DESIGNS: [await (await import('./print-claims-design.ts')).claimDesign()],
+}));
+
+let ck: ClaimKit;
+let kit: ClaimKit['kit'];
+let admin: ClaimKit['admin'];
+let claim: ClaimKit['claim'];
+let grantGet: ClaimKit['get'];
+let printed: ClaimKit['printed'];
 const json = { 'content-type': 'application/json' };
-const BLOCK = { schema: 1, size: 'a4', barcode: 'qr' };
-const API = `${ORIGIN}/api/v1`;
+const claimedAt = (printId: string) => claimedAtOf(kit, printId);
 
 beforeAll(async () => {
-  kit = await setupScanKit();
-  const fake = fakeAuth(ORIGIN);
-  app = createApp({ stores: fake.stores, clock: kit.clock });
-  headers = fake.admin();
-  await seedBundlePrincipal(kit, fake, headers);
-  await run(
-    kit.env.DB,
-    "INSERT OR REPLACE INTO settings (scope, key, value, updated_by, updated_at) VALUES ('platform', 'print.enabled', 'true', 'test', 1)",
-  );
-  clearSettingsCache(kit.env.DB);
+  ck = await claimKit();
+  ({ kit, admin, claim, printed } = ck);
+  grantGet = ck.get;
 });
-
-const admin = (method: string, path: string, body?: unknown) =>
-  app.request(
-    `${API}${path}`,
-    {
-      method,
-      headers: { ...headers, ...json },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    },
-    kit.env,
-  );
-/** A public caller: no credentials, its own network so the claim limit is per test. */
-const claim = (code: string, ip = `198.51.${seq++ % 250}.1`) =>
-  app.request(
-    `${API}/public/print-claims`,
-    {
-      method: 'POST',
-      headers: { ...json, origin: ORIGIN, 'cf-connecting-ip': ip },
-      body: JSON.stringify({ code }),
-    },
-    kit.env,
-  );
-const grantGet = (href: string) =>
-  app.request(
-    `${ORIGIN}${href}`,
-    { headers: { 'cf-connecting-ip': `198.52.${seq++ % 250}.1` } },
-    kit.env,
-  );
-
-/** A template whose paper block is `paper`, a pass on it with paper on, and a minted print. */
-async function printed(paper: Record<string, unknown> = { ...BLOCK, add: true }) {
-  const tpl = await kit.scanTemplate(
-    `Claims ${seq++}`,
-    { actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }] },
-    { paper },
-  );
-  const pass = await kit.scanPass(tpl);
-  expect(
-    (await admin('PUT', `/passes/${pass.id}/channels`, { channels: { paper: 'on' } })).status,
-  ).toBe(200);
-  const res = await admin('POST', `/passes/${pass.id}/prints`);
-  const print = (await res.json()) as { id: string; code: string };
-  return { pass, print };
-}
-const refusal = async (res: Response) => {
-  expect(res.status).toBe(404);
-  return (await res.text()).replace(/"requestId":"[^"]*"/, '');
-};
-const claimedAt = (printId: string) =>
-  first<{ claimed_at: number | null }>(
-    kit.env.DB,
-    'SELECT claimed_at FROM pass_prints WHERE id = ?',
-    [printId],
-  );
 
 describe('minting', () => {
   it('writes the global reference, never the code', async () => {
@@ -197,13 +145,15 @@ describe('claiming', () => {
   it('is rate limited per network, and a refusal counts too', async () => {
     const ip = '203.0.113.77';
     const statuses: number[] = [];
-    for (let i = 0; i < 14; i += 1) statuses.push((await claim('P'.padEnd(27, 'A'), ip)).status);
+    for (let i = 0; i < 125; i += 1) statuses.push((await claim('P'.padEnd(27, 'A'), ip)).status);
     expect(statuses.slice(0, 5).every((s) => s === 404)).toBe(true);
     expect(statuses).toContain(429);
+    // Its neighbour in the same /24 is a different address with its own allowance.
+    expect((await claim('P'.padEnd(27, 'A'), '203.0.113.78')).status).toBe(404);
   });
 
   it('refuses a cross-origin post', async () => {
-    const res = await app.request(
+    const res = await ck.app.request(
       `${API}/public/print-claims`,
       {
         method: 'POST',
@@ -220,7 +170,7 @@ describe('the grant', () => {
   const grantOf = async (code: string, provider = 'apple') => {
     const body = PrintClaimSchema.parse(await (await claim(code)).json());
     const href = body.buttons.find((b) => b.provider === provider)?.href ?? '';
-    return { href, hash: href };
+    return { href };
   };
 
   it('stores only a hash', async () => {
@@ -239,13 +189,11 @@ describe('the grant', () => {
 
   it('works once, and never after ten minutes', async () => {
     const { href } = await grantOf((await printed()).print.code);
-    const first = await grantGet(href);
-    expect(first.status).not.toBe(404);
-    if (first.status === 200) {
-      expect(first.headers.get('cache-control')).toContain('no-store');
-      expect(first.headers.get('content-type')).toContain('pkpass');
-      expect(await refusal(await grantGet(href))).toContain('PRINT_CLAIM_REFUSED');
-    }
+    const download = await grantGet(href);
+    expect(download.status).toBe(200);
+    expect(download.headers.get('cache-control')).toContain('no-store');
+    expect(download.headers.get('content-type')).toContain('pkpass');
+    expect(await refusal(await grantGet(href))).toContain('PRINT_CLAIM_REFUSED');
     const late = await grantOf((await printed()).print.code);
     kit.clock.set(kit.clock.now() + CLAIM_GRANT_TTL_MS + 1);
     try {

@@ -1,4 +1,4 @@
-import { first, run } from '../../platform/db.ts';
+import { batch, classifyD1Error, first, run, stmt } from '../../platform/db.ts';
 
 export interface ClaimablePrint {
   id: string;
@@ -6,43 +6,71 @@ export interface ClaimablePrint {
   orgId: string;
 }
 
-/** The active, unclaimed print a code's global reference names. Anything else is null: the caller cannot tell why. */
+/**
+ * The active, unclaimed print a code's global reference names, on a pass that is live in an active org. Anything
+ * else is null in one read: the caller cannot tell why, nor by how long the answer took.
+ */
 export async function claimablePrint(db: D1Database, ref: string): Promise<ClaimablePrint | null> {
   const row = await first<{ id: string; pass_id: string; org_id: string }>(
     db,
-    "SELECT id, pass_id, org_id FROM pass_prints WHERE print_code_global = ? AND status = 'active' AND claimed_at IS NULL",
+    `SELECT x.id, x.pass_id, x.org_id FROM pass_prints x
+       JOIN passes p ON p.id = x.pass_id JOIN orgs o ON o.id = p.org_id
+     WHERE x.print_code_global = ? AND x.status = 'active' AND x.claimed_at IS NULL
+       AND p.status = 'active' AND p.removed_at IS NULL AND p.deleted_at IS NULL AND o.status = 'active'`,
     [ref],
   );
   return row ? { id: row.id, passId: row.pass_id, orgId: row.org_id } : null;
 }
 
-/** Marks the print claimed; true for the one caller that wins. A raw write: the code is the bearer and no principal exists. */
-export async function markClaimed(db: D1Database, printId: string, now: number): Promise<boolean> {
-  const { changes } = await run(
-    db,
-    "UPDATE pass_prints SET claimed_at = ? WHERE id = ? AND status = 'active' AND claimed_at IS NULL",
-    [now, printId],
-  );
-  return changes === 1;
-}
-
-/** Undoes a claim whose grant could not be written. */
-export async function unmarkClaimed(db: D1Database, printId: string, now: number): Promise<void> {
-  await run(db, 'UPDATE pass_prints SET claimed_at = NULL WHERE id = ? AND claimed_at = ?', [
-    printId,
-    now,
-  ]);
-}
-
-export async function insertGrant(
+/**
+ * Claims the print and writes its grant in one batch: both happen or neither. A print is claimed once and
+ * has one grant (unique index), so a caller that lost a race writes nothing and gets false. Raw writes: the
+ * code is the bearer and no principal exists.
+ */
+export async function claimWithGrant(
   db: D1Database,
   grant: { id: string; printId: string; hash: string; now: number; expiresAt: number },
-): Promise<void> {
-  await run(
+): Promise<boolean> {
+  try {
+    const [marked] = await batch(db, [
+      stmt(
+        db,
+        "UPDATE pass_prints SET claimed_at = ? WHERE id = ? AND status = 'active' AND claimed_at IS NULL",
+        [grant.now, grant.printId],
+      ),
+      stmt(
+        db,
+        `INSERT INTO print_claim_grants (id, print_id, grant_hash, created_at, expires_at)
+         SELECT ?, ?, ?, ?, ? WHERE EXISTS (
+           SELECT 1 FROM pass_prints WHERE id = ? AND status = 'active' AND claimed_at = ?)`,
+        [grant.id, grant.printId, grant.hash, grant.now, grant.expiresAt, grant.printId, grant.now],
+      ),
+    ]);
+    return marked?.meta.changes === 1;
+  } catch (error) {
+    if (classifyD1Error(error)?.kind === 'unique') return false;
+    throw error;
+  }
+}
+
+/** The active print of the pass that someone has claimed: its paper copy is on a phone as well. */
+export async function claimedActivePrintId(db: D1Database, passId: string): Promise<string | null> {
+  const row = await first<{ id: string }>(
     db,
-    'INSERT INTO print_claim_grants (id, print_id, grant_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)',
-    [grant.id, grant.printId, grant.hash, grant.now, grant.expiresAt],
+    "SELECT id FROM pass_prints WHERE pass_id = ? AND status = 'active' AND claimed_at IS NOT NULL",
+    [passId],
   );
+  return row?.id ?? null;
+}
+
+/** Deletes grants that expired or were spent before `before`; returns how many went. */
+export async function purgeGrants(db: D1Database, before: number): Promise<number> {
+  const { changes } = await run(
+    db,
+    'DELETE FROM print_claim_grants WHERE expires_at < ? OR (used_at IS NOT NULL AND used_at < ?)',
+    [before, before],
+  );
+  return changes;
 }
 
 /** The pass a live grant points to: unused, unexpired, its print still active. The print may have moved with its pass. */

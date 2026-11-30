@@ -1,6 +1,7 @@
 /** Lines on the add-to-phone page a printed ticket's QR opens. One refusal for every cause: it must not say why. */
 export const PRINT_CLAIM_COPY = {
   title: 'Add to your phone',
+  add: 'Add to phone',
   working: 'Checking the code.',
   refused: 'This code cannot add a pass. Ask the organizer.',
   apple: 'Add to Apple Wallet',

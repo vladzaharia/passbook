@@ -1,16 +1,20 @@
+import { hasClaimCode } from '../../../passkit/template/paper-design-issues.ts';
 import { holderMayPrint, resolvePaper } from '../../../passkit/template/paper.ts';
 import type { PrintClaim } from '../../../shared/contracts/print-claims.ts';
 import { PRINT_CLAIM_COPY } from '../../../shared/copy/print-claims.ts';
 import { revealToken } from '../../platform/capability-token.ts';
-import { NotFoundError } from '../../platform/errors.ts';
+import { AppError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { holderChannels } from '../channels/gate.ts';
 import { recordPassEvent } from '../events/record.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { assertPassSnapshot, capturePassSnapshot, type PassSnapshot } from '../public/snapshot.ts';
 import { issueWalletOffer, listWalletOffers } from '../wallet-providers/offers.ts';
 import { printCodeGlobalRef } from './codes.ts';
+import { claimsEnabled } from './claims-switch.ts';
+import { specDesignOf } from './pdf-spec.ts';
 import * as repo from './repo.ts';
 import * as claims from './repo-claims.ts';
 
@@ -23,18 +27,44 @@ const BASE = '/api/v1/public/print-claims';
 export const claimRefused = () =>
   new NotFoundError(PRINT_CLAIM_COPY.refused, 'PRINT_CLAIM_REFUSED');
 
-/** The pass behind a grant, when it can still be offered: not voided, removed or held back. */
-async function offerable(ctx: ServiceContext, passId: string): Promise<Pass | null> {
+/**
+ * The pass behind a grant, when it can still be offered: the checks the holder link makes (an active org, a
+ * pass that is not removed, void, held back or mid-transfer, and its current generation).
+ */
+async function offerable(ctx: ServiceContext, passId: string): Promise<PassSnapshot | null> {
   const pass = await getPass(ctx.env.DB, passId);
-  if (pass?.status !== 'active' || pass.deletedAt !== null || pass.testDataQuarantined) return null;
-  return pass;
+  if (pass?.status !== 'active' || pass.removedAt !== null || pass.deletedAt !== null) return null;
+  try {
+    return await capturePassSnapshot(ctx, pass);
+  } catch (error) {
+    if (error instanceof NotFoundError) return null;
+    throw error;
+  }
 }
 
-/** `paper.add` on for the print's template version, a holder-printable kind, and the paper channel on. */
+/** The kill switch on, `paper.add` on for the template version, a holder-printable kind with a claim code drawn, and the paper channel on. */
 async function mayClaim(ctx: ServiceContext, pass: Pass): Promise<boolean> {
+  if (!(await claimsEnabled(ctx))) return false;
   const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
-  if (resolvePaper(manifest?.paper).add !== true || !holderMayPrint(manifest)) return false;
+  const paper = resolvePaper(manifest?.paper);
+  if (paper.add !== true || !holderMayPrint(manifest)) return false;
+  const design = specDesignOf(paper);
+  if (!design || !hasClaimCode(design)) return false;
   return (await holderChannels(ctx, pass)).holderPrint;
+}
+
+/**
+ * Runs a claim step so every failure reads alike: an AppError after the lookup (a channel off, a pass that
+ * changed) is logged under its own code and answered as the one refusal.
+ */
+export async function refusing<T>(ctx: ServiceContext, step: () => Promise<T>): Promise<T> {
+  try {
+    return await step();
+  } catch (error) {
+    if (!(error instanceof AppError) || error.code === 'PRINT_CLAIM_REFUSED') throw error;
+    ctx.log.info('prints.claim_refused', { code: error.code });
+    throw claimRefused();
+  }
 }
 
 /**
@@ -42,9 +72,10 @@ async function mayClaim(ctx: ServiceContext, pass: Pass): Promise<boolean> {
  * bearer: nothing here says why a code was refused, and the holder link is never returned.
  */
 export async function claimPrint(ctx: ServiceContext, code: string): Promise<PrintClaim> {
+  if (!(await claimsEnabled(ctx))) throw claimRefused();
   const ref = await printCodeGlobalRef(ctx.env, code);
   const print = ref ? await claims.claimablePrint(ctx.env.DB, ref) : null;
-  const pass = print ? await offerable(ctx, print.passId) : null;
+  const pass = print ? (await offerable(ctx, print.passId))?.pass : undefined;
   if (!print || !pass || !(await mayClaim(ctx, pass))) throw claimRefused();
   const { effective } = await holderChannels(ctx, pass);
   const google = (await listWalletOffers(ctx, pass.id, effective)).some(
@@ -53,21 +84,16 @@ export async function claimPrint(ctx: ServiceContext, code: string): Promise<Pri
   // A code that offers nothing stays unused rather than burnt.
   if (!effective.apple.on && !google) throw claimRefused();
   const now = ctx.clock.now();
-  if (!(await claims.markClaimed(ctx.env.DB, print.id, now))) throw claimRefused();
   const grant = ctx.ids.token();
   const expiresAt = now + CLAIM_GRANT_TTL_MS;
-  try {
-    await claims.insertGrant(ctx.env.DB, {
-      id: ctx.ids.id(),
-      printId: print.id,
-      hash: await sha256Hex(grant),
-      now,
-      expiresAt,
-    });
-  } catch (error) {
-    await claims.unmarkClaimed(ctx.env.DB, print.id, now);
-    throw error;
-  }
+  const won = await claims.claimWithGrant(ctx.env.DB, {
+    id: ctx.ids.id(),
+    printId: print.id,
+    hash: await sha256Hex(grant),
+    now,
+    expiresAt,
+  });
+  if (!won) throw claimRefused();
   await recordPassEvent(ctx, {
     orgId: pass.orgId,
     passId: pass.id,
@@ -86,13 +112,17 @@ export async function claimPrint(ctx: ServiceContext, code: string): Promise<Pri
   return { buttons, expiresAt };
 }
 
-/** The pass a live grant points to, or the uniform refusal. Spending is a separate step, after the file is ready. */
-export async function grantPass(ctx: ServiceContext, grant: string): Promise<Pass> {
+/** The pinned pass a live grant points to, or the uniform refusal. Spending is a separate step, after the file is ready. */
+export async function grantPass(ctx: ServiceContext, grant: string): Promise<PassSnapshot> {
+  if (!(await claimsEnabled(ctx))) throw claimRefused();
   const passId = await claims.grantPassId(ctx.env.DB, await sha256Hex(grant), ctx.clock.now());
-  const pass = passId ? await offerable(ctx, passId) : null;
-  if (!pass) throw claimRefused();
-  return pass;
+  const snapshot = passId ? await offerable(ctx, passId) : null;
+  if (!snapshot) throw claimRefused();
+  return snapshot;
 }
+
+/** Fences the response: the pass must still be what the grant pinned, or nothing is handed over. */
+export const assertGrantSnapshot = assertPassSnapshot;
 
 /** Spends the grant; a second use, or one that raced, is refused. */
 export async function spendGrant(ctx: ServiceContext, grant: string): Promise<void> {
@@ -104,4 +134,10 @@ export async function spendGrant(ctx: ServiceContext, grant: string): Promise<vo
 export async function googleLocation(ctx: ServiceContext, pass: Pass): Promise<string> {
   const token = await revealToken(ctx.env, 'pass', pass.id, pass.orgId, pass.downloadToken);
   return issueWalletOffer(ctx, token, 'google');
+}
+
+/** Daily: drops the grants that expired or were spent. A claim stays marked on its print. */
+export async function purgeClaimGrants(ctx: ServiceContext): Promise<void> {
+  const removed = await claims.purgeGrants(ctx.env.DB, ctx.clock.now() - CLAIM_GRANT_TTL_MS);
+  if (removed > 0) ctx.log.info('prints.claim_grants_purged', { removed });
 }

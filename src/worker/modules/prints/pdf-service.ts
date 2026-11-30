@@ -6,6 +6,7 @@ import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
+import { claimsEnabled } from './claims-switch.ts';
 import { type PrintAudience, type PrintPageModel, printPageModel } from './page.ts';
 import { pdfFingerprint } from './pdf-cache.ts';
 import { imageIds, loadImages, logImageProblem } from './pdf-images.ts';
@@ -65,7 +66,9 @@ export async function ticketPdf(
     ? await brandColours(ctx, pass.orgId, model.design, model.content.colors)
     : undefined;
   const claimBase =
-    spec && model.design.add === true && model.design.holder ? baseUrl(ctx.env) : undefined;
+    spec && model.design.add === true && model.design.holder && (await claimsEnabled(ctx))
+      ? baseUrl(ctx.env)
+      : undefined;
   const fingerprint = await pdfFingerprint({
     claimBase,
     sheet: sheetOf(model),

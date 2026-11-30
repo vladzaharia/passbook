@@ -14,11 +14,12 @@ import { passChannels } from '../channels/service.ts';
 import { recordPassEvents } from '../events/record.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { printCodeGlobalRef, printCodeOf, printCodeRef, printRosterHash } from './codes.ts';
+import { type Rotation, rotateIfClaimed } from './claim-rotate.ts';
 import { paperTicket } from './paper.ts';
 import { paperHash } from './paper-hash.ts';
 import { dropPrintPdfs } from './pdf-drop.ts';
 import * as repo from './repo.ts';
-import { type PrintWriter, writeMint, writeRefresh, writeVoid } from './repo-write.ts';
+import { linkWriter, type PrintWriter, writeMint, writeRefresh, writeVoid } from './repo-write.ts';
 
 const HOUR = 3_600_000;
 const PRINT_UNAVAILABLE = 'Printing is not available for this ticket.';
@@ -30,6 +31,8 @@ export const ADMIN_PRINTS_PER_HOUR = 30;
 export interface PrintCaller {
   writer: PrintWriter;
   limit: number;
+  /** Staff and keys only: a holder's link cannot rotate a credential. */
+  rotation?: Rotation;
 }
 
 const codeOf = async (ctx: ServiceContext, pass: Pass, print: PassPrint): Promise<string> =>
@@ -55,9 +58,11 @@ async function spend(ctx: ServiceContext, pass: Pass, limit: number): Promise<vo
 export async function mintPrint(
   ctx: ServiceContext,
   caller: PrintCaller,
-  pass: Pass,
+  passIn: Pass,
   replace: boolean,
 ): Promise<MintedPrint> {
+  let pass = passIn;
+  let writer = caller.writer;
   if (pass.status !== 'active' || pass.removedAt !== null)
     throw new ConflictError('Only an active pass can be printed.', 'PASS_NOT_ACTIVE');
   // The plan is set aside for what is already printed: a holder's first use returns the ticket they have.
@@ -76,6 +81,13 @@ export async function mintPrint(
       caller.writer.by === 'holder' ? PRINT_UNAVAILABLE : featureNotIncluded('print'),
     );
   await spend(ctx, pass, caller.limit);
+  // A claimed print has a copy on a phone: rotate the credential before the new print exists, since the rotation voids the active one.
+  const rotated = replace && existing ? await rotateIfClaimed(ctx, pass, caller.rotation) : null;
+  if (rotated) {
+    pass = rotated;
+    // The old link died with the rotation; the holder's change goes on under the new one.
+    if (writer.by === 'holder') writer = linkWriter(rotated);
+  }
   const id = ctx.ids.id();
   const generation = await repo.nextGeneration(ctx.env.DB, pass.id);
   const code = await printCodeOf(ctx.env, {
@@ -88,10 +100,10 @@ export async function mintPrint(
   const globalRef = await printCodeGlobalRef(ctx.env, code);
   if (!codeHash || !globalRef)
     throw new ConflictError('Print codes are unavailable.', 'PRINT_CODE_UNAVAILABLE');
-  const ticket = await paperTicket(ctx, pass, caller.writer.by === 'holder' ? 'holder' : 'staff');
+  const ticket = await paperTicket(ctx, pass, writer.by === 'holder' ? 'holder' : 'staff');
   const voided = await writeMint(
     ctx,
-    caller.writer,
+    writer,
     pass.id,
     {
       id,
@@ -135,8 +147,12 @@ export async function voidPrint(
   if (target.status !== 'active')
     throw new ConflictError('This print is already voided.', 'PRINT_NOT_ACTIVE');
   await spend(ctx, pass, caller.limit);
-  await writeVoid(ctx, caller.writer, pass.id, cause, target.id);
-  await dropPrintPdfs(ctx, pass, target.id);
+  // A claimed print has a copy on a phone: the rotation ends it and voids the print with it.
+  if (await rotateIfClaimed(ctx, pass, caller.rotation)) await dropPrintPdfs(ctx, pass, target.id);
+  else {
+    await writeVoid(ctx, caller.writer, pass.id, cause, target.id);
+    await dropPrintPdfs(ctx, pass, target.id);
+  }
   return (await repo.printById(ctx.env.DB, pass.id, target.id)) ?? target;
 }
 

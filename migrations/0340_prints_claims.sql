@@ -15,10 +15,18 @@ CREATE TABLE print_claim_grants (
   expires_at INTEGER NOT NULL,
   used_at INTEGER
 );
-CREATE INDEX print_claim_grants_print ON print_claim_grants (print_id);
+-- One grant per print: a print is claimed once, so a second grant means a lost race and its batch rolls back.
+CREATE UNIQUE INDEX print_claim_grants_print ON print_claim_grants (print_id);
 
 CREATE TRIGGER print_claim_grants_cancel AFTER UPDATE OF status ON pass_prints
 WHEN OLD.status = 'active' AND NEW.status != 'active'
 BEGIN
   DELETE FROM print_claim_grants WHERE print_id = NEW.id AND used_at IS NULL;
+END;
+
+-- The global reference is the print's identity on the claim page: written once at mint, never changed.
+CREATE TRIGGER pass_prints_global_immutable BEFORE UPDATE OF print_code_global ON pass_prints
+WHEN OLD.print_code_global IS NOT NEW.print_code_global
+BEGIN
+  SELECT RAISE(ABORT, 'print_code_global is immutable');
 END;

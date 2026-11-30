@@ -5,18 +5,21 @@ import {
 } from '../../../shared/contracts/print-claims.ts';
 import { sameOriginOnly } from '../../platform/csrf.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
-import {
-  ASSET_MISSES_PER_MINUTE,
-  clientRatePrefix,
-  gateMisses,
-  rateLimit,
-} from '../../platform/rate-limit.ts';
+import { ASSET_MISSES_PER_MINUTE, gateMisses, rateLimit } from '../../platform/rate-limit.ts';
 import { CLAIM_PAGE_HEADERS, renderClaimPage } from '../../ssr/claim-page.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { svc } from '../passes/http.ts';
 import { serveCurrentPassFile } from '../passes/timed-variant.ts';
-import { claimPrint, googleLocation, grantPass, spendGrant } from './claims.ts';
+import {
+  assertGrantSnapshot,
+  claimPrint,
+  claimRefused,
+  googleLocation,
+  grantPass,
+  refusing,
+  spendGrant,
+} from './claims.ts';
 
 /** `/a`: the page a printed ticket's QR opens. It carries no code and reads nothing. */
 export const printClaimPageRoutes = createRouter();
@@ -34,6 +37,12 @@ register(
     new Response(renderClaimPage(c.var.nonce, requestTheme(c)), { headers: CLAIM_PAGE_HEADERS }),
 );
 
+const noStore = {
+  'cache-control': 'private, no-store',
+  'referrer-policy': 'no-referrer',
+  'x-robots-tag': 'noindex, nofollow',
+};
+
 /**
  * `/api/v1/public/print-claims`: the code is the only credential. Every refusal is one 404, and a
  * network that misses often is stopped before any lookup. Nothing here returns or logs the holder link.
@@ -41,18 +50,18 @@ register(
 export const printClaimRoutes = createRouter();
 printClaimRoutes.use('/', sameOriginOnly);
 printClaimRoutes.use('/', gateMisses(ASSET_MISSES_PER_MINUTE, { name: 'print-claim.miss' }));
-printClaimRoutes.use('/', rateLimit('RL_PRINT_CLAIM', clientRatePrefix));
+// Per address, not per /24: a venue's Wi-Fi shares one address and one bucket, and the limit still makes guessing a code pointless.
+printClaimRoutes.use('/', rateLimit('RL_PRINT_CLAIM'));
+// A grant is spent by a GET, so a HEAD or a link prefetch must not reach the handler.
+printClaimRoutes.use('/:grant/*', async (c, next) => {
+  if (c.req.method !== 'HEAD') return next();
+  return new Response(null, { status: 405, headers: { allow: 'GET', ...noStore } });
+});
 printClaimRoutes.use(
   '/:grant/*',
   gateMisses(ASSET_MISSES_PER_MINUTE, { name: 'print-claim.miss' }),
 );
 printClaimRoutes.use('/:grant/*', rateLimit('RL_PUBLIC'));
-
-const noStore = {
-  'cache-control': 'private, no-store',
-  'referrer-policy': 'no-referrer',
-  'x-robots-tag': 'noindex, nofollow',
-};
 
 register(
   printClaimRoutes,
@@ -66,10 +75,13 @@ register(
     public: true,
     codes: ['PRINT_CLAIM_REFUSED'],
   },
-  async (c) =>
-    new Response(JSON.stringify(await claimPrint(svc(c), c.req.valid('json').code)), {
+  async (c) => {
+    const ctx = svc(c);
+    const claimed = await refusing(ctx, () => claimPrint(ctx, c.req.valid('json').code));
+    return new Response(JSON.stringify(claimed), {
       headers: { ...noStore, 'content-type': 'application/json' },
-    }),
+    });
+  },
 );
 
 register(
@@ -83,23 +95,27 @@ register(
     public: true,
     codes: ['PRINT_CLAIM_REFUSED'],
   },
-  async (c) => {
+  (c) => {
     const ctx = svc(c);
     const { grant } = c.req.valid('param');
-    const pass = await grantPass(ctx, grant);
-    await appleFileGate(ctx, pass);
-    const response = await serveCurrentPassFile(ctx, pass, c.req.raw);
-    if (response.status !== 200) return response;
-    try {
-      await spendGrant(ctx, grant);
-    } catch (error) {
-      await response.body?.cancel();
-      throw error;
-    }
-    await recordCopy(ctx, pass, 'apple');
-    return new Response(response.body, {
-      status: 200,
-      headers: new Headers([...response.headers, ...Object.entries(noStore)]),
+    return refusing(ctx, async () => {
+      const snapshot = await grantPass(ctx, grant);
+      const { pass } = snapshot;
+      await appleFileGate(ctx, pass);
+      const response = await serveCurrentPassFile(ctx, pass, c.req.raw);
+      try {
+        if (response.status !== 200) throw claimRefused();
+        await assertGrantSnapshot(ctx, snapshot);
+        await spendGrant(ctx, grant);
+      } catch (error) {
+        await response.body?.cancel();
+        throw error;
+      }
+      await recordCopy(ctx, pass, 'apple');
+      return new Response(response.body, {
+        status: 200,
+        headers: new Headers([...response.headers, ...Object.entries(noStore)]),
+      });
     });
   },
 );
@@ -116,11 +132,15 @@ register(
     public: true,
     codes: ['PRINT_CLAIM_REFUSED'],
   },
-  async (c) => {
+  (c) => {
     const ctx = svc(c);
     const { grant } = c.req.valid('param');
-    const location = await googleLocation(ctx, await grantPass(ctx, grant));
-    await spendGrant(ctx, grant);
-    return new Response(null, { status: 302, headers: { ...noStore, location } });
+    return refusing(ctx, async () => {
+      const { pass } = await grantPass(ctx, grant);
+      // Spent before the offer is issued: a caller that lost a race gets nothing.
+      await spendGrant(ctx, grant);
+      const location = await googleLocation(ctx, pass);
+      return new Response(null, { status: 302, headers: { ...noStore, location } });
+    });
   },
 );
