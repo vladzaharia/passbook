@@ -7,8 +7,8 @@ import { Callout } from '../../ui/callout.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { PinDots } from '../result/approval-parts.tsx';
 import { usePinDraft } from '../result/use-pin-draft.ts';
-import { BootCard } from '../ui/boot-card.tsx';
 import { Keypad } from '../ui/keypad.tsx';
+import { StageCard } from '../ui/stage-card.tsx';
 import { issuedPins } from './pin-reset-state.ts';
 import '../result/approval-tray.css';
 
@@ -80,7 +80,7 @@ export function StaffPinReset({
     onFull,
   });
   return (
-    <BootCard title={COPY.resetTitle} line={session.staff?.name ?? null}>
+    <StageCard state="pin-reset" title={COPY.resetTitle} lede={session.staff?.name}>
       {pinNow === undefined ? (
         <div className="grid gap-4">
           <p className="scan-pin-title text-center">{COPY.resetFirst}</p>
@@ -127,6 +127,6 @@ export function StaffPinReset({
           </Button>
         </div>
       )}
-    </BootCard>
+    </StageCard>
   );
 }

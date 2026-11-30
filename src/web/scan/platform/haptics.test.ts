@@ -5,10 +5,11 @@ import { buzz, canBuzz, HAPTIC_PATTERNS } from './haptics.ts';
 import { useVerdictHaptic } from './use-verdict-haptic.ts';
 
 describe('buzz', () => {
-  it('uses one pulse for ok, two for a heads-up and three for a refusal', () => {
-    expect(HAPTIC_PATTERNS.ok).toHaveLength(1);
-    expect(HAPTIC_PATTERNS.heads_up).toHaveLength(3);
-    expect(HAPTIC_PATTERNS.refused).toHaveLength(5);
+  it('pins the spec map: light tap, double tap, one heavy tap, none for system', () => {
+    expect(HAPTIC_PATTERNS.ok).toEqual([20]);
+    expect(HAPTIC_PATTERNS.heads_up).toEqual([30, 60, 30]);
+    expect(HAPTIC_PATTERNS.refused).toEqual([120]);
+    expect(HAPTIC_PATTERNS.system).toBeUndefined();
   });
 
   it('goes through the native bridge when there is one, and not the Vibration API', () => {
@@ -19,7 +20,7 @@ describe('buzz', () => {
     expect(JSON.parse(bridge.postMessage.mock.calls[0]?.[0] as string)).toEqual({
       version: 1,
       op: 'haptic',
-      pattern: [...HAPTIC_PATTERNS.refused],
+      pattern: [...(HAPTIC_PATTERNS.refused ?? [])],
     });
     expect(vibrate).not.toHaveBeenCalled();
   });
@@ -40,7 +41,7 @@ describe('buzz', () => {
   it('falls back to the Vibration API on the web', () => {
     const vibrate = vi.fn(() => true);
     expect(buzz('ok', undefined, { vibrate })).toBe(true);
-    expect(vibrate).toHaveBeenCalledWith([...HAPTIC_PATTERNS.ok]);
+    expect(vibrate).toHaveBeenCalledWith([...(HAPTIC_PATTERNS.ok ?? [])]);
   });
 
   it('does nothing where neither exists (iOS Safari), or for a kind with no pattern', () => {
@@ -49,11 +50,10 @@ describe('buzz', () => {
     expect(buzz('undo', undefined, { vibrate: vi.fn() })).toBe(false);
   });
 
-  it('a system verdict is one long pulse', () => {
+  it('a system verdict does not buzz', () => {
     const vibrate = vi.fn(() => true);
-    expect(HAPTIC_PATTERNS.system).toEqual([200]);
-    expect(buzz('system', undefined, { vibrate })).toBe(true);
-    expect(vibrate).toHaveBeenCalledWith([200]);
+    expect(buzz('system', undefined, { vibrate })).toBe(false);
+    expect(vibrate).not.toHaveBeenCalled();
   });
 
   it('knows whether the device can buzz', () => {
@@ -80,18 +80,18 @@ describe('useVerdictHaptic', () => {
     expect(vibrate).toHaveBeenCalledTimes(1);
     rerender({ o: fixtureOutcome('refused', 'voided') });
     expect(vibrate).toHaveBeenCalledTimes(2);
-    expect(vibrate).toHaveBeenLastCalledWith([...HAPTIC_PATTERNS.refused]);
+    expect(vibrate).toHaveBeenLastCalledWith([...(HAPTIC_PATTERNS.refused ?? [])]);
   });
 
-  it('buzzes for a system verdict and a read saved offline, though the device made them', () => {
+  it('buzzes for a read saved offline, though the device made it; a system verdict is silent', () => {
     const vibrate = spy();
     const { rerender } = renderHook(({ o }) => useVerdictHaptic(o), {
       initialProps: { o: null as ReturnType<typeof fixtureOutcome> | null },
     });
     rerender({ o: fixtureOutcome('system', 'network', { local: true }) });
-    expect(vibrate).toHaveBeenLastCalledWith([...HAPTIC_PATTERNS.system]);
+    expect(vibrate).not.toHaveBeenCalled();
     rerender({ o: fixtureOutcome('queued', null, { local: true }) });
-    expect(vibrate).toHaveBeenLastCalledWith([...HAPTIC_PATTERNS.ok]);
+    expect(vibrate).toHaveBeenLastCalledWith([...(HAPTIC_PATTERNS.ok ?? [])]);
   });
 
   it('is silent with no verdict, a replay or a decision made on the device', () => {

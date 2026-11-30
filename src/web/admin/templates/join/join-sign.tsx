@@ -11,11 +11,11 @@ import {
   Button,
   DetailNotFound,
   detailError,
-  EmptyState,
   FormField,
   Input,
   PageHeader,
   Skeleton,
+  StateView,
 } from '../../../ui/index.ts';
 import { useOrgWorkspace } from '../../orgs/queries.ts';
 import { useTemplate } from '../api.ts';
@@ -150,7 +150,7 @@ export function JoinSignPage({ templateId }: { templateId: string }) {
     return (
       <>
         {header}
-        <EmptyState
+        <StateView
           art="template"
           title={JOIN_COPY.sign.none}
           action={

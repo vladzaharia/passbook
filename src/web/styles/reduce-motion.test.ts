@@ -97,4 +97,10 @@ describe('reduced motion', () => {
     }
     expect(leaks).toEqual([]);
   });
+
+  it('every scan beat fades in 120 ms under reduced motion', () => {
+    const fade = reduce.find((r) => r.body.includes('wl-b-fade 120ms'));
+    expect(fade?.selectors[0]).toContain('[data-beat][data-run]');
+    expect(moving.has('wl-b-fade')).toBe(false);
+  });
 });
