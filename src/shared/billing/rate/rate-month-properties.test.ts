@@ -52,35 +52,40 @@ const cases = (seed: number) => {
 };
 
 describe('rateMonth properties (seeded)', () => {
-  it('rates on the subscription plan, or a plan on its path after a recount', () => {
-    for (const { input, r } of cases(1)) {
-      const next = nextPlan(catalog, input.plan);
-      const moved = next && r() < 0.5;
-      const x = moved ? { ...input, changes: [{ kind: 'auto_up' as const, to: next.id }] } : input;
-      const e = rateMonth(x).evidence;
-      expect(e.plan).toBe(moved ? next.id : input.plan);
-      expect([input.plan, e.plan]).toContain(e.billedOn);
-      for (const l of rateMonth(x).lines) if (l.kind === 'extra') expect(l.plan).toBe(e.billedOn);
-    }
-  });
-
-  it('a firing month never bills above the starting plan on the same usage', () => {
+  it('an AutoUp month bills min(starting plan, starting plan − diff + effective gap), unclamped', () => {
     let fired = 0;
-    for (const { input } of cases(2)) {
+    for (const { input } of cases(1)) {
       const check = autoUpCheck(input);
       if (!check.to) continue;
-      const stay = rateMonth({ ...input, capMinor: NO_CAP }).total;
+      const stay = rateMonth({ ...input, capMinor: NO_CAP });
       const move = rateMonth({
         ...input,
         capMinor: NO_CAP,
         changes: [{ kind: 'auto_up', to: check.to }],
       });
-      expect(move.total).toBeLessThanOrEqual(stay);
+      const full = stay.total - check.diffMinor + check.effectiveGapMinor;
+      expect(move.total).toBe(Math.min(stay.total, full));
+      expect(move.evidence.billedOn).toBe(full <= stay.total ? check.to : input.plan);
+      for (const l of move.lines)
+        if (l.kind === 'extra') expect(l.plan).toBe(move.evidence.billedOn);
+      if (full > stay.total) expect(move.lines).toEqual(stay.lines);
       if (check.fires) {
         fired++;
-        expect(move.evidence.billedOn).toBe(check.to);
-        expect(move.total).toBeLessThan(stay);
+        expect(move.total).toBeLessThan(stay.total);
       }
+    }
+    expect(fired).toBeGreaterThan(20);
+  });
+
+  it('a firing month with no add-ons or discount bills the next plan for the whole month', () => {
+    let fired = 0;
+    for (const { input } of cases(2)) {
+      const x = { ...input, addons: [], discount: false, capMinor: NO_CAP };
+      const check = autoUpCheck(x);
+      if (!check.to || !check.fires) continue;
+      fired++;
+      const move = rateMonth({ ...x, changes: [{ kind: 'auto_up', to: check.to }] });
+      expect(move.total).toBe(rateMonth({ ...x, plan: check.to }).total);
     }
     expect(fired).toBeGreaterThan(20);
   });

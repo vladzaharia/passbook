@@ -15,6 +15,7 @@ import { SIM_OFF_ROWS } from './sim-off.ts';
  *   carries those terms (the catalog's Enterprise is quoted).
  * - The simulator rounds the whole month once; the rater rounds each line. Every price in these months is whole
  *   cents after the discount class, so the totals agree to the cent.
+ * - Plan ids: the simulator's `free` is the catalog's `trial` (Stub).
  * Rows carry a raised custom cap: the simulator does not clamp.
  */
 
