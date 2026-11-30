@@ -298,23 +298,16 @@ describe('lookup sheet anatomy', () => {
   it('find-me is a native Email or phone field with Find me and no keypad', async () => {
     const onFindMe = vi.fn();
     const user = userEvent.setup();
-    render(
-      <LookupSheet
-        open
-        mode="find-me"
-        api={{} as ScanApi}
-        onClose={vi.fn()}
-        onCheckIn={vi.fn()}
-        onCode={vi.fn()}
-        onFindMe={onFindMe}
-      />,
-    );
+    render(<LookupSheet open mode="find-me" onClose={vi.fn()} onFindMe={onFindMe} />);
     const field = screen.getByRole('textbox', { name: 'Email or phone' });
     expect(field).toHaveAttribute('inputmode', 'email');
     const button = screen.getByRole('button', { name: 'Find me' });
     expect(button).toBeDisabled();
+    expect(field).toHaveFocus();
     await user.type(field, '+1 555 0100');
-    expect(field).toHaveAttribute('inputmode', 'tel');
+    // One stable type and keyboard: switching them mid-typing drops autofill.
+    expect(field).toHaveAttribute('inputmode', 'email');
+    expect(field).toHaveAttribute('type', 'text');
     await user.click(button);
     expect(onFindMe).toHaveBeenCalledExactlyOnceWith('+1 555 0100');
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();

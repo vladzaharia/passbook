@@ -1,3 +1,4 @@
+import { scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import type { PinNote } from '../../machine/types.ts';
 import { PinSheet } from '../../ui/pin-sheet.tsx';
@@ -36,8 +37,8 @@ export function PinDialog({
       managers={desk.managers}
       code={desk.code}
       desk={desk.approvals === 'desk'}
-      who={R.question.replace('{name}', name)}
-      action={held ?? undefined}
+      who={scanLine(R.question, { name })}
+      line={held ? `${held}. ${R.approves}` : R.approves}
       note={desk.note}
       onApprove={desk.onApprove}
       onCancel={() => onOpenChange(false)}

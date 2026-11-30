@@ -1,8 +1,9 @@
 import { ShieldCheck, TriangleAlert } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_HELP_COPY as HELP } from '../../../shared/copy/scan-help.ts';
 import { SCAN_TRAY_COPY as COPY } from '../../../shared/copy/scan-tray.ts';
+import { requestStepUp } from '../../lib/step-up.ts';
 import { CODE_LENGTH } from '../../ui/code-field.tsx';
 import { type PinNote, pinSpent } from '../machine/fail.ts';
 import {
@@ -83,6 +84,8 @@ export interface PinSheetProps {
   /** The PIN is with the server. */
   busy?: boolean;
   testId?: string;
+  /** Back to `Approve as`; set by PinSheet when it showed that step. */
+  onBack?: (() => void) | undefined;
   onApprove: (staffId: string | undefined, pin: string) => void;
   onCancel: () => void;
 }
@@ -145,15 +148,31 @@ function ApproveAs({
 /** The one PIN sheet: title, dots, Keypad, a line, wrong PIN and lockout. */
 export function PinSheet(props: StaffPinSheetProps) {
   const [usePin, setUsePin] = useState(false);
-  if (props.principal === 'admin')
+  if (props.principal === 'admin') return <AdminStepUp {...props} />;
+  const { approvers } = props;
+  if (approvers && !usePin)
     return (
-      <Suspense>
-        <StepUpDialog size="sheet" />
-      </Suspense>
+      <ApproveAs
+        approvers={approvers}
+        onUsePin={() => {
+          approvers.onUsePin();
+          setUsePin(true);
+        }}
+      />
     );
-  if (props.approvers && !usePin)
-    return <ApproveAs approvers={props.approvers} onUsePin={() => setUsePin(true)} />;
-  return <PinPad {...props} />;
+  return <PinPad {...props} onBack={approvers ? () => setUsePin(false) : undefined} />;
+}
+
+/** An admin has no PIN: opening the sheet asks for the step-up; confirming leaves for Polaris ID. */
+function AdminStepUp({ onApprove, onCancel }: PinSheetProps) {
+  useEffect(() => {
+    requestStepUp(undefined);
+  }, []);
+  return (
+    <Suspense>
+      <StepUpDialog size="sheet" onConfirm={() => onApprove(undefined, '')} onDismiss={onCancel} />
+    </Suspense>
+  );
 }
 
 /** The Kiosk and Screen entry: no `Approve as` slot, in the type or at run time. */
@@ -162,9 +181,10 @@ export function KioskPinSheet(props: PinSheetProps) {
 }
 
 /**
- * The digits are never in state, storage, the DOM or a log (`usePinDraft`); only the keys on the
- * screen enter them. The sheet reads no keyboard: a reader's burst of digits and Enter is a scan,
- * for the wedge source to take, never six wrong PINs. A refusal clears them and shows the tries
+ * The digits are never in state, storage, the DOM or a log (`usePinDraft`). Under 640 only the
+ * keys on the screen enter them: a reader's burst of digits and Enter is a scan, for the wedge
+ * source to take, never six wrong PINs. From 640 up (consoles) a keyboard types them too; the PIN
+ * sends itself at the sixth digit, so Enter has nothing to add. A refusal clears them and shows the tries
  * left, a lockout shows how long, and nothing is retried here.
  */
 function PinPad({
@@ -179,6 +199,7 @@ function PinPad({
   note,
   busy = false,
   testId = 'scan-approval',
+  onBack,
   onApprove,
   onCancel,
 }: PinSheetProps) {
@@ -201,6 +222,7 @@ function PinPad({
   // A lockout ends on its own: the keys come back when the wait is over.
   const [served, setServed] = useState(false);
   const locked = pinSpent(note) && !served;
+  const empty = !code && managers.length === 0;
   const idle = busy || sent || locked || choosing || (!code && !manager);
   const pin = usePinDraft({
     length: CODE_LENGTH,
@@ -214,7 +236,12 @@ function PinPad({
     },
   });
   // A refused PIN is already gone: the dots shake and the keys are free again.
+  const noteKey = note ? JSON.stringify(note) : '';
+  const noteRef = useRef(note);
+  noteRef.current = note;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the note's content, not its identity
   useEffect(() => {
+    const note = noteRef.current;
     if (!note) return;
     setSent(false);
     setServed(false);
@@ -223,7 +250,13 @@ function PinPad({
     const wait = 'locked' in note ? (note.retryAfterMs ?? LOCK_MS) : LOCK_MS;
     const timer = setTimeout(() => setServed(true), wait);
     return () => clearTimeout(timer);
-  }, [note]);
+  }, [noteKey]);
+  // Answered with no PIN note (a toast elsewhere): the keys are free again.
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy) setSent(false);
+    wasBusy.current = busy;
+  }, [busy]);
   // A PIN that is sent and never answered (nothing took it) frees the keys again.
   useEffect(() => {
     if (!sent || busy) return;
@@ -244,8 +277,30 @@ function PinPad({
     setCleared(false);
     pin.push(d);
   };
+  // Desk, operator and monitor consoles have a physical keyboard; wedge readers sit on handhelds.
+  useEffect(() => {
+    if (idle || empty || !window.matchMedia?.('(min-width: 640px)').matches) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^\d$/.test(e.key)) digit(e.key);
+      else if (e.key === 'Backspace') pin.pop();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  const close = () => {
+    if (!busy) onCancel();
+  };
   return (
-    <Tray label={title} onClose={onCancel} height={614} testId={testId}>
+    <Tray
+      label={title}
+      onClose={close}
+      height={614}
+      testId={testId}
+      onEscapeKeyDown={(e) => busy && e.preventDefault()}
+    >
       <fieldset className="scan-tray-body scan-pin" aria-label={title}>
         <div className="scan-pin-head">
           <span className="scan-pin-tile" aria-hidden>
@@ -257,7 +312,8 @@ function PinPad({
             <p className="scan-pin-sub">
               {own
                 ? context
-                : scanLine(COPY.pin.approves, { action: action ?? COPY.pin.thisAction })}
+                : (context ??
+                  scanLine(COPY.pin.approves, { action: action ?? COPY.pin.thisAction }))}
             </p>
           </div>
         </div>
@@ -272,6 +328,11 @@ function PinPad({
               setChoosing(false);
             }}
           />
+        ) : empty ? (
+          <p className="scan-pin-note" role="alert" data-invalid="">
+            <TriangleAlert aria-hidden size={18} />
+            {COPY.pin.noManagers}
+          </p>
         ) : (
           <>
             {!code && manager ? (
@@ -305,6 +366,11 @@ function PinPad({
           {status}
         </p>
       </fieldset>
+      {onBack ? (
+        <button type="button" className="scan-tray-btn" disabled={busy} onClick={onBack}>
+          {SCAN_COPY.actions.back}
+        </button>
+      ) : null}
       <button type="button" className="scan-tray-btn" disabled={busy} onClick={onCancel}>
         {SCAN_COPY.actions.cancel}
       </button>

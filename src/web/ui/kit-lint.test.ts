@@ -31,6 +31,13 @@ describe('kit lint', () => {
     }
   });
 
+  it('keeps the Kiosk off the staff PinSheet: it takes KioskPinSheet, which has no Approve as', () => {
+    for (const { path, text } of files) {
+      if (!path.startsWith('scan/kiosk/') && !path.startsWith('scan/boot/kiosk')) continue;
+      expect(text, path).not.toMatch(/(?<![A-Za-z])PinSheet\b/);
+    }
+  });
+
   it('shows a Spinner only in buttons and polling rows', () => {
     const allowed = new Set(['ui/button.tsx', 'admin/templates/releases/try-sheet.tsx']);
     for (const { path, text } of files) {

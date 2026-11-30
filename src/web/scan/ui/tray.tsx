@@ -42,7 +42,7 @@ export interface TrayProps {
 }
 
 /**
- * A short bottom tray (design 6: Enter code 470, Manager PIN 588) from the dock. A grab handle,
+ * A short bottom tray (handheld design 6) from the dock under 640 px, the dialog shell from there up. A grab handle,
  * swipe down and Esc close it; focus is trapped. There is no scrim: the verdict behind stays
  * lit. Under a system keyboard it rides above the keys.
  */

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SCAN_COPY } from '../../../shared/copy/scan.ts';
+import { SCAN_HELP_COPY as HELP } from '../../../shared/copy/scan-help.ts';
 import { ApiError, errorMessage } from '../../lib/errors.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
@@ -52,7 +52,13 @@ export function RoleUnlock({ api, refetch }: { api: ScanApi; refetch: () => Prom
           Hold to switch back
         </Button>
       </div>
-      <UnlockSheet open={asking} api={api} refetch={refetch} onClose={() => setAsking(false)} />
+      <UnlockSheet
+        open={asking}
+        api={api}
+        refetch={refetch}
+        onClose={() => setAsking(false)}
+        onError={setError}
+      />
     </>
   );
 }
@@ -62,11 +68,13 @@ function UnlockSheet({
   api,
   refetch,
   onClose,
+  onError,
 }: {
   open: boolean;
   api: ScanApi;
   refetch: () => Promise<void>;
   onClose: () => void;
+  onError: (message: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<PinNote>();
@@ -84,7 +92,10 @@ function UnlockSheet({
           ...(fail.retryAfterMs ? { retryAfterMs: fail.retryAfterMs } : {}),
         });
       else if (fail.error === 'pin_invalid') setNote({ triesLeft: fail.triesLeft ?? 0 });
-      else setNote({ unreachable: true });
+      else if (fail.error === 'forbidden') {
+        onClose();
+        onError(errorMessage(cause));
+      } else setNote({ unreachable: true });
       setBusy(false);
     }
   }
@@ -92,7 +103,7 @@ function UnlockSheet({
   return (
     <PinSheet
       mode="your-pin"
-      title={SCAN_COPY.actions.managerPin}
+      title={HELP.pin.yourPin}
       line="Back to scanning?"
       note={note}
       busy={busy}

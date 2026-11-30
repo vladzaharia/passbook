@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ScanCard } from '../../../shared/contracts/scan.ts';
+import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
@@ -36,7 +37,8 @@ export function LookupBody({
 }: LookupBodyProps) {
   const lookup = useLookup(api, open, allowPeople, onCode, onPass);
   const { q, picked, busy, seconds, error, result } = lookup;
-  const LABEL = allowPeople ? 'Name, email or code' : 'Code';
+  const L = SCAN_COPY.lookup;
+  const LABEL = allowPeople ? L.placeholder : L.codeOnly;
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!picked && open && !inline) field.current?.focus();
@@ -47,7 +49,7 @@ export function LookupBody({
   return (
     <fieldset
       className="scan-lookup-content min-w-0 border-0"
-      aria-label="Pass lookup"
+      aria-label={L.region}
       data-lookup-editing={Boolean(q || picked)}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
@@ -97,17 +99,17 @@ export function LookupBody({
             loading={lookup.selecting}
             disabled={!q.trim() || seconds > 0 || lookup.selecting}
           >
-            Find pass
+            {L.submit}
           </Button>
           {error ? (
             <Callout tone="danger">
               {error}
               <Button variant="link" onClick={lookup.retry}>
-                Retry
+                {L.retry}
               </Button>
             </Callout>
           ) : null}
-          {seconds ? <p role="status">Too many lookups. Try again in {seconds} s.</p> : null}
+          {seconds ? <p role="status">{scanLine(L.rateLimited, { seconds })}</p> : null}
           {allowPeople ? (
             <LookupResults
               result={result}

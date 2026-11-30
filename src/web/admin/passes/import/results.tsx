@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Download, Mail, RefreshCw } from 'lucide-react';
+import { Download, Mail, RefreshCw, X } from 'lucide-react';
 import { useState } from 'react';
 import type { PassImportDto } from '@/shared/contracts/pass-imports.ts';
 import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
@@ -75,12 +75,24 @@ export function ImportResults({
     );
   const undone = Boolean(undo);
   const total = p.created + p.updated + p.unchanged;
+  const failed = imp.state === 'failed';
+  const clean = imp.state === 'done' && p.failed === 0 && skipped + p.skipped === 0;
   return (
     <ImportWizard
       {...wizard}
       result={{
-        title:
-          imp.state === 'failed' ? C.results.stopped : undone ? C.undo.undone : C.run.done(total),
+        title: failed ? C.results.stopped : undone ? C.undo.undone : C.run.done(total),
+        // A failed or unclean run looks sorry, no sparks; an undo is calm.
+        mood: undone || clean ? 'happy' : 'sad',
+        ...(failed && !undone
+          ? {
+              icon: (
+                <span className="inline-flex size-6 items-center justify-center rounded-full bg-danger text-accent-on">
+                  <X aria-hidden className="size-4" />
+                </span>
+              ),
+            }
+          : {}),
         onDone: () => void navigate({ href: `${orgPath(orgId, '/passes')}?importId=${imp.id}` }),
         body: (
           <div className="flex flex-col gap-6 text-left">

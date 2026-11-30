@@ -138,6 +138,8 @@ export interface NewPassCreation {
   payload: DraftPayload;
   create: CreateMutation;
   openCreated: () => void;
+  /** The grants are loaded: Done can tell whether this person may open the pass. */
+  ready: boolean;
   onCancel: () => void;
 }
 

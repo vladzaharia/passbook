@@ -19,5 +19,6 @@ export const SCAN_TRAY_COPY = {
     unreachable: "Couldn't check the PIN. Try again.",
     thisAction: 'this action',
     checking: 'Checking PIN…',
+    noManagers: 'No managers on this session.',
   },
 } as const;

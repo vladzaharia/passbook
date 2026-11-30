@@ -94,6 +94,40 @@ describe('progress and results', () => {
     await waitFor(() => expect(seen).toEqual(['/api/v1/pass-imports/imp1/results.csv']));
   });
 
+  describe('the buddy on the result', () => {
+    const mood = () => document.querySelector('[data-part="w"]')?.getAttribute('data-mood');
+    const failedRun = {
+      done: 160,
+      created: 118,
+      updated: 40,
+      unchanged: 12,
+      failed: 2,
+      skipped: 0,
+      notEmailed: 0,
+      removed: 0,
+    };
+
+    it('is happy after a clean run', async () => {
+      await open(finished());
+      await screen.findByText('172 done');
+      expect(mood()).not.toBe('sad');
+    });
+
+    it('is sad, with no sparks, when rows failed', async () => {
+      await open(finished({ progress: failedRun }));
+      await screen.findByText('170 done');
+      expect(mood()).toBe('sad');
+      expect(document.querySelectorAll('.wl-spark')).toHaveLength(0);
+    });
+
+    it('is sad with a red X when the import failed', async () => {
+      await open(finished({ state: 'failed', progress: failedRun }));
+      await screen.findByText(/The import stopped/);
+      expect(mood()).toBe('sad');
+      expect(document.querySelector('.bg-danger')).not.toBeNull();
+    });
+  });
+
   it('says what was skipped, offers the file, and links to the passes of this import', async () => {
     const user = userEvent.setup();
     const seen: string[] = [];

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { SetupGuideSchema } from '@/shared/contracts/connection-setup.ts';
+import { CONNECTION_RESULT_COPY as R } from '@/shared/copy/connection-result.ts';
 import { pluralize } from '../../../lib/format.ts';
 import { Button } from '../../../ui/button.tsx';
 import {
@@ -121,17 +122,17 @@ export function outboundResult({
   onAnother: () => void;
 }): ResultSpec {
   return {
-    title: `${host} is set up`,
+    title: R.outbound.setUp(host),
     onDone: onOpen,
     body: (
       <DoneFacts
         facts={[
-          `Delivered · ${result.status ?? 200} in ${result.durationMs} ms`,
-          `Sends ${pluralize(events, 'event')}`,
+          R.outbound.delivered(result.status ?? 200, result.durationMs),
+          R.outbound.sends(pluralize(events, 'event')),
         ]}
       >
         <Button variant="outline" onClick={onAnother}>
-          Add another
+          {R.outbound.another}
         </Button>
       </DoneFacts>
     ),

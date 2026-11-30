@@ -133,6 +133,7 @@ export function useNewPassCreation({
     payload,
     create,
     openCreated,
+    ready: grantsReady,
     onCancel: () => void navigate({ to: '/admin/passes' }),
   };
 }

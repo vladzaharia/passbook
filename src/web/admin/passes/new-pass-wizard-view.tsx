@@ -32,7 +32,12 @@ export function NewPassWizardView({ model }: { model: NewPassWizardModel }) {
         finishLabel={model.finishLabel}
         aside={aside}
         onCancel={onCancel}
-        result={createdId ? { title: 'Pass created', onDone: creation.openCreated } : undefined}
+        // Done waits for the grants: it opens the pass only when this person can read it.
+        result={
+          createdId && creation.ready
+            ? { title: 'Pass created', onDone: creation.openCreated }
+            : undefined
+        }
       >
         {at === 'org' ? (
           <OrgStep

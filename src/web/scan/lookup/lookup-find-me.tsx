@@ -1,4 +1,5 @@
 import { type Ref, useState } from 'react';
+import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanTextField } from '../input/wedge-field.tsx';
 
@@ -12,7 +13,7 @@ export interface FindMeProps {
 /** Find me on a shared screen: one native field, so the phone's keyboard and autofill work. */
 export function LookupFindMe({ onFindMe, busy = false, fieldRef }: FindMeProps) {
   const [value, setValue] = useState('');
-  const phoneLike = /^[+\d(][\d\s().+-]*$/.test(value.trim());
+  const L = SCAN_COPY.lookup;
   return (
     <form
       className="scan-lookup-content flex flex-col gap-4"
@@ -23,11 +24,12 @@ export function LookupFindMe({ onFindMe, busy = false, fieldRef }: FindMeProps) 
     >
       <ScanTextField
         {...(fieldRef ? { ref: fieldRef } : {})}
-        aria-label="Email or phone"
-        placeholder="Email or phone"
-        type={phoneLike ? 'tel' : 'email'}
-        inputMode={phoneLike ? 'tel' : 'email'}
-        autoComplete={phoneLike ? 'tel' : 'email'}
+        aria-label={L.emailOrPhone}
+        placeholder={L.emailOrPhone}
+        type="text"
+        inputMode="email"
+        autoComplete="email"
+        autoFocus
         autoCapitalize="none"
         spellCheck={false}
         maxLength={254}
@@ -37,7 +39,7 @@ export function LookupFindMe({ onFindMe, busy = false, fieldRef }: FindMeProps) 
         disabled={busy}
       />
       <Button type="submit" loading={busy} disabled={!value.trim() || busy}>
-        Find me
+        {L.findMe}
       </Button>
     </form>
   );

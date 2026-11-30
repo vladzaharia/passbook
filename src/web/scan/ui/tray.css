@@ -152,3 +152,19 @@
     line-height: 22px;
   }
 }
+
+/* From 640 up the tray is the dialog shell (sm, 384), centred; the bottom sheet is for phones. */
+@media (min-width: 640px) {
+  .scan-tray {
+    inset-block: 0;
+    inset-inline: 0;
+    width: min(24rem, calc(100vw - 32px));
+    height: fit-content;
+    margin: auto;
+    border-radius: 28px;
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
+  }
+  .scan-tray[data-fixed] {
+    height: min(var(--tray-h), calc(100dvh - 64px));
+  }
+}

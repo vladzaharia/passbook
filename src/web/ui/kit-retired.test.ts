@@ -183,6 +183,25 @@ const RETIRED: readonly Retired[] = [
     pending: [],
   },
   {
+    path: 'scan/result/approval-tray',
+    symbols: [],
+    replacement: 'PinSheet (scan/ui/pin-sheet.tsx)',
+    pending: [],
+  },
+  {
+    path: 'scan/lookup/lookup-tray',
+    symbols: [],
+    replacement: 'LookupSheet (scan/lookup/lookup-sheet.tsx)',
+    pending: [],
+  },
+  {
+    // The operator panel still mounts LookupBody inline; U-OP1 moves it onto the shared sheet.
+    path: 'scan/lookup/lookup-panel',
+    symbols: [],
+    replacement: 'LookupBody (scan/lookup/lookup-body.tsx) or LookupSheet',
+    pending: [],
+  },
+  {
     path: 'scan/customer-stage',
     symbols: ['CustomerStage'],
     replacement: 'VerdictCard.Screen (scan/result/verdict-card.tsx)',

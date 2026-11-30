@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FORBIDDEN_MESSAGE } from '../../../shared/copy/states.ts';
 import { ApiError } from '../../lib/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { FlipSheet } from './flip-sheet.tsx';
@@ -39,7 +40,7 @@ describe('device flip client', () => {
       await vi.advanceTimersByTimeAsync(2100);
     });
     expect(setRole).toHaveBeenCalledWith({ role: 'scan' });
-    expect(screen.getByRole('dialog', { name: 'Manager PIN' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Your PIN' })).toBeTruthy();
     expect(screen.getByText('Back to scanning?')).toBeTruthy();
   });
 
@@ -66,6 +67,25 @@ describe('device flip client', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Wrong PIN. 2 tries left.');
     await type('222222');
     expect(refetch).toHaveBeenCalled();
+  });
+});
+
+describe('a refused unlock', () => {
+  it("shows the server's refusal, not a PIN failure", async () => {
+    const setRole = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError({ status: 403, code: 'UNLOCK_REQUIRED' }))
+      .mockRejectedValueOnce(new ApiError({ status: 403, code: 'FORBIDDEN' }));
+    render(<RoleUnlock api={apiWith(setRole)} refetch={vi.fn()} />);
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Hold to switch back' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+    for (const d of '111111') fireEvent.click(screen.getByRole('button', { name: d }));
+    await act(async () => {});
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText(/Couldn't check the PIN/)).toBeNull();
+    expect(screen.getByText(FORBIDDEN_MESSAGE)).toBeTruthy();
   });
 });
 

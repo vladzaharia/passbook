@@ -1,3 +1,4 @@
+import { CONNECTION_RESULT_COPY } from '@/shared/copy/connection-result.ts';
 import { Button } from '../../ui/button.tsx';
 import { type SetupTopic, topicProgress } from '../../ui/webhook-setup/index.ts';
 import type { ResultSpec } from '../../ui/wizard/wizard-result.tsx';
@@ -70,12 +71,12 @@ export function providerResult({
   onAnother: () => void;
 }): ResultSpec {
   return {
-    title: `${provider} is connected`,
+    title: CONNECTION_RESULT_COPY.provider.connected(provider),
     onDone: onOpen,
     body: (
       <DoneFacts facts={facts}>
         <Button variant="outline" onClick={onAnother}>
-          Set up another
+          {CONNECTION_RESULT_COPY.provider.another}
         </Button>
       </DoneFacts>
     ),

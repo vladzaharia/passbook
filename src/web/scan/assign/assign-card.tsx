@@ -1,5 +1,5 @@
 import { CircleAlert, Loader2, Search } from 'lucide-react';
-import { type CSSProperties, useEffect, useRef } from 'react';
+import { type CSSProperties, useRef } from 'react';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import type { AssignState } from '../machine/assign-state.ts';
 import { VerdictGlyph } from '../result/verdict-glyph.tsx';
@@ -221,19 +221,6 @@ export function AssignCard({
   const card = useRef<HTMLElement>(null);
   useScrollTabStop(card);
   const view = useVisibleViewport();
-  // The Manager PIN form and its error line scroll into the card, above the on-screen keyboard.
-  const pinNote = a.pin?.note;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new PIN error line or keyboard height must scroll the form into view again
-  useEffect(() => {
-    if (!a.pin?.open) return;
-    // After layout: the card is still rising and the form may be below its edge.
-    const frame = requestAnimationFrame(() =>
-      card.current
-        ?.querySelector('[data-testid="scan-approval"]')
-        ?.scrollIntoView({ block: 'end' }),
-    );
-    return () => cancelAnimationFrame(frame);
-  }, [a.pin?.open, pinNote, view.inset]);
   const line =
     a.step === 'error' && a.error
       ? errorLine(a.error, { org: ctx.org, wait })

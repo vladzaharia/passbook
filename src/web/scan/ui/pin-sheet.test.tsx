@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectSecretAbsent } from '../../../../test/helpers/secret-absent.ts';
 import '../../lib/test-utils.tsx';
+import { dismissStepUp, pendingStepUp } from '../../lib/step-up.ts';
+import { stepUpExit } from '../../lib/step-up-exit.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
 import { fakeClock } from '../machine/store.test-support.ts';
@@ -284,9 +286,76 @@ describe('modes', () => {
     expect(screen.getByText('Pause Kiosk 1.')).toBeVisible();
   });
 
-  it('an admin gets the step-up sheet, never a keypad', () => {
+  it('an admin gets the step-up sheet, never a keypad', async () => {
     setup({ principal: 'admin' });
+    expect(await screen.findByRole('dialog', { name: "Confirm it's you" })).toBeVisible();
     expect(screen.queryByTestId('scan-keypad')).toBeNull();
+  });
+
+  it('an admin confirming goes on to onApprove and leaves for sign-in', async () => {
+    const go = vi.spyOn(stepUpExit, 'go').mockImplementation(() => undefined);
+    const { onApprove, onCancel } = setup({ principal: 'admin' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue with Polaris ID' }));
+    expect(onApprove).toHaveBeenCalledExactlyOnceWith(undefined, '');
+    expect(go).toHaveBeenCalledOnce();
+    expect(onCancel).not.toHaveBeenCalled();
+    go.mockRestore();
+    dismissStepUp();
+  });
+
+  it('an admin dismissing the step-up calls onCancel', async () => {
+    const { onApprove, onCancel } = setup({ principal: 'admin' });
+    await screen.findByRole('dialog', { name: "Confirm it's you" });
+    expect(pendingStepUp()).not.toBeNull();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onApprove).not.toHaveBeenCalled();
+  });
+
+  describe('a keyboard (from 640 up)', () => {
+    afterEach(() => vi.unstubAllGlobals());
+    const wide = (matches: boolean) => vi.stubGlobal('matchMedia', () => ({ matches }));
+
+    it('types digits and Backspace', () => {
+      wide(true);
+      const { onApprove } = setup();
+      fireEvent.keyDown(window, { key: '4' });
+      fireEvent.keyDown(window, { key: '8' });
+      expect(screen.getByRole('status')).toHaveTextContent('2 of 6 digits');
+      fireEvent.keyDown(window, { key: 'Backspace' });
+      expect(screen.getByRole('status')).toHaveTextContent('1 of 6 digits');
+      for (const d of '23456') fireEvent.keyDown(window, { key: d });
+      fireEvent.keyDown(window, { key: 'Enter' });
+      expect(onApprove).toHaveBeenCalledExactlyOnceWith('m1', '423456');
+    });
+
+    it('reads nothing on a phone', () => {
+      wide(false);
+      setup();
+      fireEvent.keyDown(window, { key: '4' });
+      expect(screen.getByRole('status')).toHaveTextContent('');
+    });
+  });
+
+  it('says so when there are no managers, with no keys to press', () => {
+    setup({ managers: [] });
+    expect(screen.getByRole('alert')).toHaveTextContent('No managers on this session.');
+    expect(screen.queryByTestId('scan-keypad')).toBeNull();
+  });
+
+  it('Esc does nothing while the PIN is being checked', () => {
+    const { onCancel } = setup({ busy: true });
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it('frees the keys when a check ends with no PIN note', () => {
+    const { rerender } = setup();
+    keys('123456');
+    expect(screen.getByRole('status')).toHaveTextContent('Checking PIN');
+    rerender({ busy: true });
+    rerender({ busy: false });
+    expect(screen.getByRole('status')).not.toHaveTextContent('Checking PIN');
   });
 
   it('a wrong PIN reads the same in every mode', () => {
@@ -317,8 +386,16 @@ describe('Approve as', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(approvers.onCancel).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Use a PIN' }));
+    expect(approvers.onUsePin).toHaveBeenCalledOnce();
     expect(screen.getByTestId('scan-keypad')).toBeVisible();
     expect(screen.getByRole('dialog', { name: 'Manager PIN' })).toBeVisible();
+  });
+
+  it('Back on the keypad returns to Approve as', () => {
+    setup({ approvers: slot() });
+    fireEvent.click(screen.getByRole('button', { name: 'Use a PIN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('dialog', { name: 'Approve as' })).toBeVisible();
   });
 
   it('is not reachable from a Kiosk or Screen entry', () => {
