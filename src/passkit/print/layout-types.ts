@@ -36,7 +36,9 @@ export interface LayoutInput<D = unknown> {
   /** Chosen design options; absent ones take the design's default. */
   options?: Readonly<Record<string, string>>;
   colours: PaletteSource;
-  mode?: 'colour' | 'mono';
+  ink?: 'colour' | 'mono';
+  /** Required, so a Test print without its watermark cannot come from leaving a flag out. */
+  mode: 'live' | 'test';
   /** Image refs the pens resolve: the logo, the holder photo, art by slot name. */
   images?: { logo?: string; photo?: string; art?: Readonly<Record<string, string>> };
   /** The print code and its drawing per symbology. */

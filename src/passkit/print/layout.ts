@@ -5,7 +5,9 @@
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
+import { drawBack } from './layout-back.ts';
 import { drawBarcode } from './layout-barcode.ts';
+import { drawBuddy } from './layout-buddy.ts';
 import { drawChips } from './layout-chips.ts';
 import { drawCode, drawTyped } from './layout-code.ts';
 import { drawFacts } from './layout-facts.ts';
@@ -14,6 +16,7 @@ import { drawCredit, drawMeta } from './layout-foot.ts';
 import { drawGauge } from './layout-gauge.ts';
 import { drawGrid } from './layout-grid.ts';
 import { drawList } from './layout-list.ts';
+import { testWatermark } from './layout-mark.ts';
 import { drawArt, drawFill, drawLogo, drawPhoto } from './layout-media.ts';
 import { drawMotif } from './layout-motif.ts';
 import { drawPerf } from './layout-perf.ts';
@@ -29,9 +32,6 @@ import { formatOf, isCard } from './schema-base.ts';
 import type { SlotType } from './schema-slots.ts';
 
 export type { LayoutContent, LayoutInput } from './layout-types.ts';
-
-/** Drawn by later packages (data, drawn primitives, back and sheet composition): nothing yet. */
-const later: Draw = () => undefined;
 
 /**
  * Every slot, stack members included, leaves through the scene guard: a slot whose drawn text names a
@@ -61,11 +61,11 @@ const DRAW: Record<SlotType, Draw> = {
   list: drawList,
   grid: drawGrid,
   chips: drawChips,
-  back: later,
+  back: drawBack,
   rule: drawRule,
   perf: drawPerf,
   fold: drawFold,
-  buddy: later,
+  buddy: drawBuddy,
   motif: drawMotif,
   gauge: drawGauge,
   barcode: drawBarcode,
@@ -124,8 +124,8 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   const format = formatOf(input.size);
   const stock = stockClass(format);
   const card = isCard(format);
-  const mono = input.mode === 'mono';
-  const palette = derivePalette(input.design, input.colours, input.mode);
+  const mono = input.ink === 'mono';
+  const palette = derivePalette(input.design, input.colours, input.ink);
   const options = optionValues(input);
   const page = pageRect(input.size);
   const blanked = new Set<string>();
@@ -172,7 +172,16 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     }
     faces.push({
       face,
-      page: { wMm: page.w, hMm: page.h, face, items: [...items, ...top] as SceneItem<D>[] },
+      page: {
+        wMm: page.w,
+        hMm: page.h,
+        face,
+        items: [
+          ...items,
+          ...(input.mode === 'test' ? testWatermark(page, mono) : []),
+          ...top,
+        ] as SceneItem<D>[],
+      },
       slots,
     });
   }

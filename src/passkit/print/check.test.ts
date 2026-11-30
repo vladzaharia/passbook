@@ -283,3 +283,32 @@ describe('checkDesign', () => {
     ).toEqual(['PRINT_FORMAT']);
   });
 });
+
+describe('card back drop order', () => {
+  const org = { id: 'org', type: 'back', box: { l: 4, t: 4, w: 40, h: 10 } };
+  const contact = { ...terms, id: 'contact', bind: { role: 'contact' } };
+  const stack = (drops: [number, number, number]) => ({
+    id: 'column',
+    type: 'stack',
+    from: 'top',
+    items: [
+      { slot: 'org', drop: drops[0] },
+      { slot: 'contact', drop: drops[1] },
+      { slot: 'terms', drop: drops[2] },
+    ],
+    box: { l: 4, t: 4, w: 40, h: 30 },
+  });
+  const back = (drops: [number, number, number]) =>
+    card([bg, code], [bg, org, contact, terms, stack(drops)]);
+  const stackIssues = (d: PrintDesign) =>
+    checkDesign(d, { motifs: new Set(), parts: new Map() }).filter((i) => i.code === 'PRINT_STACK');
+
+  it('accepts terms dropping first, then contact, then the org blocks', () => {
+    expect(stackIssues(back([4, 5, 6]))).toEqual([]);
+  });
+
+  it('refuses a stack that drops the org blocks before the terms', () => {
+    expect(stackIssues(back([6, 5, 4]))).toHaveLength(1);
+    expect(stackIssues(back([4, 6, 5]))).toHaveLength(1);
+  });
+});
