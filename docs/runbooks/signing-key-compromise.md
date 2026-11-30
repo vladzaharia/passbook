@@ -16,7 +16,7 @@ What breaks: once a certificate is revoked, passes it signed stop validating and
 
 ## Prerequisites
 
-- Profile `passbook-owner` defines `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `PASSBOOK_SESSION` (the `__Host-wallet_sid` cookie) and `PASSBOOK_CSRF` (the `x-csrf-token`), copied from a signed-in platform admin browser. Every write needs a Polaris ID sign-in less than 10 minutes old, and no API key reaches the revoke route.
+- Profile `passbook-owner` defines `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `PASSBOOK_SESSION` (the `__Host-wallet_sid` cookie) and `PASSBOOK_CSRF` (the `x-csrf-token`), copied from a signed-in platform admin browser. Revoking a certificate needs a Polaris ID sign-in less than 10 minutes old, and no API key reaches that route.
 - Access to the Apple Developer portal as the team's Account Holder or Admin.
 - `jq` and `curl` are installed.
 
@@ -58,10 +58,10 @@ Newest first. The leaked one is the `active` one, or an older `superseded` one. 
 
 Pick the case.
 
-**Per-org or connector-managed identity** (`pass.mobile.passbook`, `pass.mobile.passbook.<handle>`). Orders a new certificate through the provisioner; the old one becomes `superseded`. Wait for the run to end (about a few minutes).
+**Managed identity** (`pass.mobile.passbook.<handle>`, or the platform slot `pass.mobile.passbook`). Orders a new certificate through the provisioner; the old one becomes `superseded`. For the platform slot, revoke the old certificate by hand (step 5, second case). Wait for the run to end (a few minutes). `renew` does not work on the legacy env identity `pass.im.plrs.wallet` (`IDENTITY_NOT_ROTATABLE`); use the legacy case below.
 
 ```sh name=renew confirm="Order a new certificate for IDENTITY_ID on production?"
-: "${IDENTITY_ID:?run set-params first}" && api -X POST -H "idempotency-key: renew-$IDENTITY_ID-$(date +%Y%m%d%H%M)" "$BASE_URL/api/v1/identities/$IDENTITY_ID/renew" | jq '{id, kind, state}'
+: "${IDENTITY_ID:?run set-params first}" && api -X POST "$BASE_URL/api/v1/identities/$IDENTITY_ID/renew" | jq '{id, kind, state}'
 ```
 
 ```sh name=renew-wait confirm=no
@@ -77,24 +77,24 @@ for i in $(seq 40); do api "$BASE_URL/api/v1/identity-runs?targetId=$IDENTITY_ID
 Rebuilds every pass of the identity under the new certificate, across templates. Devices pick the new file up on their next update fetch.
 
 ```sh name=resign confirm="Re-sign every pass of IDENTITY_ID with the new certificate on production?"
-: "${IDENTITY_ID:?run set-params first}" && api -X POST -H "content-type: application/json" -H "idempotency-key: resign-$IDENTITY_ID-$(date +%Y%m%d%H%M)" --data "{\"cause\":\"resign\",\"identityId\":\"$IDENTITY_ID\"}" "$BASE_URL/api/v1/passes/bulk-reissue" | jq .
+: "${IDENTITY_ID:?run set-params first}" && api -X POST -H "content-type: application/json" --data "{\"cause\":\"resign\",\"identityId\":\"$IDENTITY_ID\"}" "$BASE_URL/api/v1/passes/bulk-reissue" | jq .
 ```
 
-Watch the run to completion on the console Status page (a `bulk_reissue` run; failures count toward `PARTIAL_FAILURE`). Revoke through PassBook is refused until a re-sign run for the identity has completed, or 72 hours have passed since the renewal.
+Watch the run to completion on the console Status page (a Bulk reissue run; failures count toward `PARTIAL_FAILURE`). Revoke through PassBook is refused until a re-sign run for the identity has completed, or 72 hours have passed since the renewal.
 
 ## 5. Revoke the old certificate
 
-**Per-org managed identity.** Starts a `revoke` run that calls Apple through the provisioner. `confirm` must be the identity's pass type ID; set it first. Refuses with `IDENTITY_REISSUE_PENDING` (409) until step 4 finished or 72 hours passed, and refuses the platform identities (`IDENTITY_PROTECTED`).
+**Per-org managed identity.** Starts a `revoke` run that calls Apple through the provisioner. `confirm` must be the identity's pass type ID; set it first. Refuses with `IDENTITY_REISSUE_PENDING` (409) until step 4 finished or 72 hours passed; with `IDENTITY_PROTECTED` for the platform slots; with `IDENTITY_CERT_NOT_REVOCABLE` for a certificate that is not `superseded` or was uploaded (`origin` is `upload`); and with `IDENTITY_CONFIRM_MISMATCH` when `PASS_TYPE_ID` is wrong. Platform slots and uploaded certificates are revoked by hand, as below.
 
 ```sh name=set-confirm confirm=no
 export PASS_TYPE_ID="${PASS_TYPE_ID:-}"
 ```
 
 ```sh name=revoke-certificate confirm="Revoke certificate CERT_ID of IDENTITY_ID at Apple? Passes it signed stop updating."
-: "${IDENTITY_ID:?run set-params first}" && : "${CERT_ID:?run set-params first}" && : "${PASS_TYPE_ID:?run set-confirm first}" && api -X POST -H "content-type: application/json" -H "idempotency-key: revoke-$CERT_ID" --data "{\"certificateId\":\"$CERT_ID\",\"reason\":\"compromised\",\"confirm\":\"$PASS_TYPE_ID\"}" "$BASE_URL/api/v1/identities/$IDENTITY_ID/revoke-certificate" | jq '{id, kind, state}'
+: "${IDENTITY_ID:?run set-params first}" && : "${CERT_ID:?run set-params first}" && : "${PASS_TYPE_ID:?run set-confirm first}" && api -X POST -H "content-type: application/json" --data "{\"certificateId\":\"$CERT_ID\",\"reason\":\"compromised\",\"confirm\":\"$PASS_TYPE_ID\"}" "$BASE_URL/api/v1/identities/$IDENTITY_ID/revoke-certificate" | jq '{id, kind, state}'
 ```
 
-**Platform identities and anything PassBook refuses, or when waiting is worse than the break.** Revoke by hand: Apple Developer portal, Certificates, Identifiers & Profiles, Certificates, select the leaked certificate (match the SHA-256 from step 2), Revoke. The provisioner never revokes a platform certificate. For the legacy row, then run [[Platform Identity Retire]] only if the identity is also being retired.
+**Platform identities, uploaded certificates, and anything PassBook refuses, or when waiting is worse than the break.** Revoke by hand: Apple Developer portal, Certificates, Identifiers & Profiles, Certificates, select the leaked certificate (match the SHA-256 from step 2), Revoke. The provisioner never revokes a platform certificate. For the legacy row, then run [[Platform Identity Retire]] only if the identity is also being retired.
 
 ## 6. Push key (`.p8`) leak
 
@@ -108,7 +108,7 @@ export PUSH_KEY_FILE="${PUSH_KEY_FILE:-}"
 ```
 
 ```sh name=push-key-upload confirm="Replace the APNs push key of the team of IDENTITY_ID on production?"
-: "${IDENTITY_ID:?run set-params first}" && : "${PUSH_KEY_ID:?run push-key-params first}" && : "${PUSH_KEY_FILE:?run push-key-params first}" && api -X PUT -H "content-type: application/json" -H "idempotency-key: push-key-$PUSH_KEY_ID" --data "$(jq -n --arg keyId "$PUSH_KEY_ID" --rawfile p8 "$PUSH_KEY_FILE" '{keyId: $keyId, p8: $p8}')" "$BASE_URL/api/v1/identities/$IDENTITY_ID/push-key" | jq '{id, pushMethod}'
+: "${IDENTITY_ID:?run set-params first}" && : "${PUSH_KEY_ID:?run push-key-params first}" && : "${PUSH_KEY_FILE:?run push-key-params first}" && api -X PUT -H "content-type: application/json" --data "$(jq -n --arg keyId "$PUSH_KEY_ID" --rawfile p8 "$PUSH_KEY_FILE" '{keyId: $keyId, p8: $p8}')" "$BASE_URL/api/v1/identities/$IDENTITY_ID/push-key" | jq '{id, pushMethod}'
 ```
 
 ```sh name=apns-check confirm=no
@@ -137,6 +137,6 @@ Then the device test: edit a pass of the identity (or send a test pass update) a
 
 - No tool lists which passes a certificate signed; passes record the identity, not the certificate. Re-sign covers every pass of the identity.
 - Re-sign rebuilds files without pushes; a device that does not fetch keeps its old pass until its next update.
-- A platform certificate (`pass.mobile.passbook`, `pass.im.plrs.wallet`) cannot be revoked through PassBook; that step is manual in the Apple portal.
+- A platform certificate (`pass.mobile.passbook`, `pass.im.plrs.wallet`) and an uploaded certificate cannot be revoked through PassBook; that step is manual in the Apple portal.
 - PassBook cannot revoke sooner than the re-sign run or 72 hours; revoking earlier is a portal action.
 - No tool finds which Apple keys or certificates exist but PassBook does not know about; compare the portal's list by hand.

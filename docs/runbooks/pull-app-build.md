@@ -61,7 +61,7 @@ Play Console: the Reader app, Testing, Internal testing, the release, Halt rollo
 
 ## 4. Ship a fixed build
 
-Revert or fix on `main`, with the gate green, then raise the version. Android clients (F-Droid, Obtainium, Play) do not downgrade, so the fix needs a higher `versionCode` in `android/app/build.gradle` (and a new `versionName`); an iOS fix needs a higher version or build number in its project. Then release the fix by the normal path:
+Revert or fix on `main`, with the gate green, then raise the version. Android clients (F-Droid, Obtainium, Play) do not downgrade, so the fix needs a higher `versionCode` in `android/app/build.gradle` (and a new `versionName`); an iOS fix gets a new build number from the workflow run (`ios/scripts/version.sh`); use a higher `X.Y.Z` when installs must show a new version. Then release the fix by the normal path:
 
 - Android: [[Release Android Reader]] (tag `android-vX.Y.Z`, uploads the AAB to the Play internal track, then feeds follow).
 - iOS sideload: [[Release iOS AltStore]] (tag `ios-vX.Y.Z`).

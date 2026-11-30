@@ -56,11 +56,13 @@ What the org's own log shows in the window:
 : "${ORG_ID:?run set-params first}" && : "${WINDOW_FROM:?run set-params first}" && api "$BASE_URL/api/v1/audit?orgId=$ORG_ID&from=$WINDOW_FROM&to=$WINDOW_TO&limit=200" | jq -r '.items[] | [.at, .actorType, .actorLabel, .action, .targetType, .targetId, .requestId] | @tsv'
 ```
 
-Everything one actor did, across orgs (the platform log; sign-ins are `auth.*`):
+Everything one actor did, across orgs (the platform log; sign-in failures are `auth.denied`):
 
 ```sh name=audit-actor confirm=no
 : "${ACTOR_ID:?run set-params first}" && : "${WINDOW_FROM:?run set-params first}" && api "$BASE_URL/api/v1/audit/platform?actorId=$ACTOR_ID&from=$WINDOW_FROM&to=$WINDOW_TO&limit=200" | jq -r '.items[] | [.at, .orgId, .actorType, .action, .targetType, .targetId, .requestId] | @tsv'
 ```
+
+If the output has `nextCursor`, repeat with `&cursor=<value>`; for a long window use the export in step 4.
 
 Decide from it: who (user, key, connection, scanner or device), which orgs the actor touched, and whether any read reached another org. A read of another org's data with no `orgId` match is a platform-level bug: stop here, contain, and treat every org the actor reached as affected.
 
@@ -70,14 +72,14 @@ Worker logs hold what the audit log does not (errors with stable codes). Read th
 
 Run the steps the scope calls for, cheapest first. Each says what it stops.
 
-Disable a user and end their sessions. The user cannot sign in; the Polaris ID session ends separately in Polaris ID. Ending an admin's sessions needs a fresh sign-in.
+A platform admin cannot be disabled here (`IDP_PLATFORM_ADMIN`, nor the break-glass account). Remove the person from the admin group in Polaris ID, then end sessions. Disable a user and end their sessions. The user cannot sign in; the Polaris ID session ends separately in Polaris ID. Ending an admin's sessions needs a fresh sign-in.
 
 ```sh name=disable-user confirm="Disable the user in ACTOR_ID on production?"
-: "${ACTOR_ID:?run set-params first}" && api -X PATCH -H "content-type: application/json" -H "idempotency-key: disable-$INCIDENT_ID" --data '{"status":"disabled"}' "$BASE_URL/api/v1/users/$ACTOR_ID" | jq '{id, status}'
+: "${ACTOR_ID:?run set-params first}" && api -X PATCH -H "content-type: application/json" --data '{"status":"disabled"}' "$BASE_URL/api/v1/users/$ACTOR_ID" | jq '{id, status}'
 ```
 
 ```sh name=revoke-sessions confirm="End every PassBook session of the user in ACTOR_ID on production?"
-: "${ACTOR_ID:?run set-params first}" && api -X POST -H "idempotency-key: sessions-$INCIDENT_ID" "$BASE_URL/api/v1/users/$ACTOR_ID/sessions/revoke" | jq .
+: "${ACTOR_ID:?run set-params first}" && api -X POST "$BASE_URL/api/v1/users/$ACTOR_ID/sessions/revoke" | jq .
 ```
 
 Revoke an API key the audit named. The key stops at once. Set `KEY_ID` to the `actorId` of the `api_key` entries; one key at a time.
@@ -87,26 +89,28 @@ export KEY_ID="${KEY_ID:-}"
 ```
 
 ```sh name=revoke-key confirm="Revoke API key KEY_ID on production?"
-: "${KEY_ID:?run set-key first}" && api -X DELETE -H "idempotency-key: revoke-$KEY_ID" "$BASE_URL/api/v1/api-keys/$KEY_ID" | jq .
+: "${KEY_ID:?run set-key first}" && api -X DELETE "$BASE_URL/api/v1/api-keys/$KEY_ID" | jq .
 ```
 
-Scanner or device actor: revoke it with `POST /api/v1/scanners/{id}/revoke` (console: Scanning, the scanner, Revoke). A connection actor: pause the connection in the console, Connections.
+Scanner or device actor: revoke it with `POST /api/v1/scanners/{id}/revoke` (console: Scanning, the scanner; the button label is unverified). A connection actor: pause the connection in the console, Connections.
 
 Freeze Polaris ID when the actor could have changed who can sign in (groups, claims, memberships). Person-only; lifted only in Polaris ID. Stops every change PassBook makes in Polaris ID, not sign-in.
 
 ```sh name=freeze-idp confirm="Freeze the Polaris ID binding on production? Lifting it is done in Polaris ID."
-api -X POST -H "content-type: application/json" -H "idempotency-key: freeze-$INCIDENT_ID" --data "{\"reason\":\"tenant incident $INCIDENT_ID\"}" "$BASE_URL/api/v1/platform/idp/freeze" | jq .
+api -X POST -H "content-type: application/json" --data "{\"reason\":\"tenant incident $INCIDENT_ID\"}" "$BASE_URL/api/v1/platform/idp/freeze" | jq .
 ```
 
 Suspend the org only when the actor is not yet stopped. Passes of the org stop updating and its API keys stop working, including the legitimate ones; an event running tonight stops with it. Audited as `org.suspend`.
 
 ```sh name=suspend-org confirm="Suspend org ORG_ID on production? Its passes stop updating and its API keys stop working."
-: "${ORG_ID:?run set-params first}" && api -X POST -H "content-type: application/json" -H "idempotency-key: suspend-$INCIDENT_ID" --data '{"status":"suspended"}' "$BASE_URL/api/v1/orgs/$ORG_ID/status" | jq '{id, status}'
+: "${ORG_ID:?run set-params first}" && api -X POST -H "content-type: application/json" --data '{"status":"suspended"}' "$BASE_URL/api/v1/orgs/$ORG_ID/status" | jq '{id, status}'
 ```
 
 A leaked pass link (`/p/:token`): rotate it per pass with `POST /api/v1/passes/{id}/rotate-link`. Pass signing keys, Google credentials and the Polaris binding key have their own runbooks: [[Signing Key Compromise]], [[Google Key Compromise]], [[Polaris Binding Compromise]]. A leaked webhook secret: rotate it on the connection in the console with no overlap.
 
 ## 4. Preserve
+
+The legal hold is step 7: it emails the org's admins, so it waits until containment and the notice decision.
 
 Export before anything ages out: audit history is kept for the days of the org's plan, and Test request logs for seven days. An export is capped at 10,000 entries and 6 an hour for a person; split a long window.
 
@@ -116,12 +120,6 @@ Export before anything ages out: audit history is kept for the days of the org's
 
 ```sh name=export-platform-audit confirm=no
 api "$BASE_URL/api/v1/audit/platform/export?from=$WINDOW_FROM&to=$WINDOW_TO" > "$HOME/incidents/$INCIDENT_ID/audit-platform.csv" && wc -l "$HOME/incidents/$INCIDENT_ID/audit-platform.csv"
-```
-
-Place a legal hold on the org so a close or purge cannot delete evidence. Only a platform admin releases it.
-
-```sh name=legal-hold confirm="Place a platform legal hold on org ORG_ID on production?"
-: "${ORG_ID:?run set-params first}" && api -X POST -H "content-type: application/json" -H "idempotency-key: hold-$INCIDENT_ID" --data "{\"reason\":\"tenant incident $INCIDENT_ID\"}" "$BASE_URL/api/v1/platform/orgs/$ORG_ID/retention/holds" | jq .
 ```
 
 Save the Worker log lines of the window from the Cloudflare dashboard into the same folder.
@@ -148,18 +146,26 @@ Passes <still update / paused for N hours>. You should <rotate API keys,
 check member list, reissue passes>. We will update you by <time>.
 ```
 
-## 7. Recover
+## 7. Legal hold
+
+Place a legal hold on the org so a close or purge cannot delete evidence. Only a platform admin releases it. **Placing a hold emails every admin of the org, including one who may be compromised.** Do it only after containment, and after deciding the notice above if the actor is an org admin.
+
+```sh name=legal-hold confirm="Place a platform legal hold on org ORG_ID on production?"
+: "${ORG_ID:?run set-params first}" && api -X POST -H "content-type: application/json" --data "{\"reason\":\"tenant incident $INCIDENT_ID\"}" "$BASE_URL/api/v1/platform/orgs/$ORG_ID/retention/holds" | jq .
+```
+
+## 8. Recover
 
 - Reactivate a suspended org once the actor is stopped:
 
 ```sh name=reactivate-org confirm="Reactivate org ORG_ID on production?"
-: "${ORG_ID:?run set-params first}" && api -X POST -H "content-type: application/json" -H "idempotency-key: reactivate-$INCIDENT_ID" --data '{"status":"active"}' "$BASE_URL/api/v1/orgs/$ORG_ID/status" | jq '{id, status}'
+: "${ORG_ID:?run set-params first}" && api -X POST -H "content-type: application/json" --data '{"status":"active"}' "$BASE_URL/api/v1/orgs/$ORG_ID/status" | jq '{id, status}'
 ```
 
 - Wrong pass content: in the console, Templates, roll the template back to the earlier approved release. The minute cron then rebuilds the affected passes.
 - Wrong data in the database: [[D1 Time Travel Restore]], last resort; it drops every write since the bookmark.
 - Re-enable Polaris ID: [[Polaris Binding Thaw]] after the Polaris ID side is clean.
-- Release the legal hold only when the owner closes the incident.
+- Release the legal hold only when the owner closes the incident: `GET /api/v1/platform/orgs/{orgId}/retention/holds` for the id, then `POST /api/v1/platform/orgs/{orgId}/retention/holds/{holdId}/release`.
 
 ## Gaps
 
