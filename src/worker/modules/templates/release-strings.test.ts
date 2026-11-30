@@ -91,6 +91,7 @@ describe('stringsChanges', () => {
     );
     expect(r.map((c) => [c.label, c.kind])).toEqual([
       ['en/p: (file)', 'changed'],
+      ['fr/p: k', 'added'],
       ['fr/p: (file)', 'added'],
     ]);
   });
@@ -98,5 +99,13 @@ describe('stringsChanges', () => {
   it('is empty when nothing changed', () => {
     const f = { 'en/p': { sha1: 'a', entries: { x: '1' } } };
     expect(stringsChanges(f, f)).toEqual([]);
+  });
+
+  it('lists the entries of a removed file', () => {
+    const r = stringsChanges({ 'de/p': { sha1: 'a', entries: { k: 'v' } } }, {});
+    expect(r.map((c) => [c.label, c.kind])).toEqual([
+      ['de/p: k', 'removed'],
+      ['de/p: (file)', 'removed'],
+    ]);
   });
 });

@@ -255,4 +255,38 @@ describe('versionDiff', () => {
       ).diff.other,
     ).toEqual([]);
   });
+
+  it('shows additionalInfoFields text and keeps styles apart', () => {
+    const f = (v: string) => ({
+      eventTicket: { additionalInfoFields: [{ key: 'k', value: v }] },
+      posterGeneric: { backFields: [{ key: 'k', value: 'same' }] },
+    });
+    const r = versionDiff(
+      { passJson: pass(f('a')), assets: [] },
+      { passJson: pass(f('b')), assets: [] },
+    );
+    expect(r.diff.fields.map((c) => c.label)).toEqual(['Additional info: k']);
+    const g = (style: string, v: string) => ({ [style]: { backFields: [{ key: 'k', value: v }] } });
+    const s = versionDiff(
+      { passJson: pass({ ...g('eventTicket', 'x'), ...g('posterGeneric', 'a') }), assets: [] },
+      { passJson: pass({ ...g('eventTicket', 'x'), ...g('posterGeneric', 'b') }), assets: [] },
+    );
+    expect(s.diff.fields).toHaveLength(1);
+  });
+
+  it('shows previewOnlyAssets, binding when/remove and org, but not display grouping', () => {
+    const m = (manifest: Record<string, unknown>) => ({ passJson: pass(), assets: [], manifest });
+    const labels = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+      versionDiff(m(a), m(b)).diff.other.map((c) => c.label);
+    expect(labels({ previewOnlyAssets: ['a.png'] }, { previewOnlyAssets: [] })).toContain(
+      'template.previewOnlyAssets[0]',
+    );
+    expect(labels({ schema: { a: 1 } }, { schema: { a: 2 } })).toEqual(['template.schema.a']);
+    expect(labels({ display: { group: 'a' } }, { display: { group: 'b' } })).toEqual([]);
+    const b = (extra: Record<string, unknown>) => ({
+      bindings: [{ to: { field: 'x' }, value: '{{a}}', ...extra }],
+    });
+    expect(versionDiff(m(b({})), m(b({ omitIfEmpty: true }))).diff.links).toHaveLength(1);
+    expect(versionDiff(m(b({})), m(b({ when: 'a' }))).diff.links).toHaveLength(1);
+  });
 });

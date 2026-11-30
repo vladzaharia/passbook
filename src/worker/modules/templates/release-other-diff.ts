@@ -19,12 +19,9 @@ export const TOP_KEYS = [
  * shows it. Everything else, new fields included, shows as "Other: <path>".
  */
 const SKIP_PASS_ROOT = new Set<string>([
-  // The build sets these per pass or per release.
-  'formatVersion',
+  // Per-pass placeholders: a holder never sees them and no tap goes through them.
   'serialNumber',
   'authenticationToken',
-  'passTypeIdentifier',
-  'teamIdentifier',
   // Own rows: colours, barcodes, "Pass: x" and link keys.
   'barcode',
   'barcodes',
@@ -44,15 +41,10 @@ const FIELD_PROPS = new Set([
   'dataDetectorTypes',
   'attributedValue',
 ]);
-const SKIP_MANIFEST_ROOT = new Set<string>([
-  // Own rows, one per binding.
-  'bindings',
-  // Gallery and baked-only metadata; none of it reaches a pass or a holder.
-  'schema',
-  'org',
-  'blueprint',
-  'previewOnlyAssets',
-]);
+// Own rows, one per binding. Everything else in the manifest (inputs schema, previewOnlyAssets,
+// org, blueprint) can change what ships or what an issuer fills in, so it shows.
+const SKIP_MANIFEST_ROOT = new Set<string>(['bindings']);
+// Gallery listing only: grouping, search terms and the gallery icon.
 const SKIP_MANIFEST_DISPLAY = new Set(['group', 'aliases', 'search', 'icon']);
 
 function flatten(node: unknown, path: string, out: Map<string, string>): void {

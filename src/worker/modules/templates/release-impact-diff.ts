@@ -1,3 +1,4 @@
+import { FIELD_GROUPS } from '../../../passkit/schema/constants.ts';
 import type { AssetEntry, PassJson } from '../../../passkit/types.ts';
 import type { ReleaseChange, TemplateReleaseImpact } from '../../../shared/contracts/index.ts';
 import { linkChanges } from './release-link-diff.ts';
@@ -7,13 +8,15 @@ import { type StringsFiles, stringsChanges } from './release-strings.ts';
 type Diff = TemplateReleaseImpact['diff'];
 type Side = { label: string | null; value: string };
 
-const FIELD_AREAS = [
-  ['headerFields', 'Header'],
-  ['primaryFields', 'Primary'],
-  ['secondaryFields', 'Secondary'],
-  ['auxiliaryFields', 'Auxiliary'],
-  ['backFields', 'Back'],
-] as const;
+// Every field array the schema knows, so a new area cannot be missed: "additionalInfoFields" is "Additional info".
+const areaName = (area: string) => {
+  const words = area
+    .replace(/Fields$/, '')
+    .replace(/([A-Z])/g, ' $1')
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+const FIELD_AREAS = FIELD_GROUPS.map((a) => [a, areaName(a)] as const);
 const STYLES = [
   'generic',
   'posterGeneric',
@@ -58,7 +61,7 @@ function fieldMap(pass: PassJson): Map<string, Side & { name: string }> {
       }[])
         if (f.key) {
           const label = typeof f.label === 'string' && f.label ? f.label : null;
-          out.set(`${area}:${f.key}`, {
+          out.set(`${style}:${area}:${f.key}`, {
             name: `${name}: ${label ?? f.key}`,
             label,
             value: text(f.value),
@@ -69,7 +72,7 @@ function fieldMap(pass: PassJson): Map<string, Side & { name: string }> {
             ['attributedValue', 'rich text'],
           ] as const)
             if (f[prop] !== undefined)
-              out.set(`${area}:${f.key}:${prop}`, {
+              out.set(`${style}:${area}:${f.key}:${prop}`, {
                 name: `${name}: ${label ?? f.key} (${name2})`,
                 label: null,
                 value: text(f[prop]),

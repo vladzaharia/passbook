@@ -52,10 +52,18 @@ function bindingsOf(side: Side | null): Map<string, string> {
             : `Pointer ${String(to.pointer ?? '')}`;
     let label = `${where} reads`;
     for (let n = 2; out.has(label); n++) label = `${where} reads (${n})`;
-    out.set(label, typeof b.value === 'string' ? b.value : JSON.stringify(b.value));
+    // The whole binding but `to`: a `when`, `remove` or `omitIfEmpty` change shows, not only its value.
+    const { to: _to, ...rest } = b;
+    const only = Object.keys(rest).length === 1 && typeof b.value === 'string';
+    out.set(label, only ? (b.value as string) : canon(rest));
   }
   return out;
 }
+
+const canon = (v: unknown): string =>
+  JSON.stringify(v, (_k, x) =>
+    rec(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x,
+  );
 
 const WINDOW = 2000;
 /** Cuts both sides to 2000 characters; when they share a long prefix, the window starts at the first difference. */

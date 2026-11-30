@@ -66,7 +66,7 @@ export function stringsChanges(
     const before = out.length;
     const w = was?.entries ?? {};
     const n = now?.entries ?? {};
-    if (was?.entries && now?.entries) {
+    if ((!was || was.entries) && (!now || now.entries)) {
       for (const [k, v] of Object.entries(n)) {
         if (w[k] === undefined) out.push(row(`${file}: ${k}`, null, v));
         else if (w[k] !== v) out.push(row(`${file}: ${k}`, w[k], v));
