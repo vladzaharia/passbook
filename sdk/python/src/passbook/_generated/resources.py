@@ -254,6 +254,32 @@ class PlatformOrgsEntitlementsResource:
         return self._core.request("PUT", f"/api/v1/platform/orgs/{_p(id)}/entitlements", body=body, result=m.PlatformOrgsEntitlementsUpdateResult, **opts)
 
 
+class PlatformOrgsUsageResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        *,
+        period: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsUsageRetrieveResult:
+        """Read any organization's usage for a period (Live) `GET /api/v1/platform/orgs/{id}/usage`"""
+        return self._core.request("GET", f"/api/v1/platform/orgs/{_p(id)}/usage", query={"period": period}, result=m.PlatformOrgsUsageRetrieveResult, **opts)
+
+    def retrieve_daily(
+        self,
+        id: str,
+        *,
+        meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"],
+        period: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsUsageRetrieveDailyResult:
+        """Read any organization's per-day usage of one meter (Live) `GET /api/v1/platform/orgs/{id}/usage/daily`"""
+        return self._core.request("GET", f"/api/v1/platform/orgs/{_p(id)}/usage/daily", query={"meter": meter, "period": period}, result=m.PlatformOrgsUsageRetrieveDailyResult, **opts)
+
+
 class PlatformOrgsLegalHoldsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -321,6 +347,7 @@ class PlatformOrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.entitlements = PlatformOrgsEntitlementsResource(core)
+        self.usage = PlatformOrgsUsageResource(core)
         self.legal_holds = PlatformOrgsLegalHoldsResource(core)
         self.retention_receipts = PlatformOrgsRetentionReceiptsResource(core)
         self.personal_labels = PlatformOrgsPersonalLabelsResource(core)
@@ -2479,6 +2506,32 @@ class MembershipsResource:
         return self._core.request("PATCH", f"/api/v1/orgs/{_p(id)}/memberships/{_p(membership_id)}", body=body, result=m.MembershipsUpdateRolesResult, **opts)
 
 
+class UsageResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        *,
+        period: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.UsageRetrieveResult:
+        """An organization's usage for a period, in its time zone `GET /api/v1/orgs/{id}/usage`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/usage", query={"period": period}, result=m.UsageRetrieveResult, **opts)
+
+    def retrieve_daily(
+        self,
+        id: str,
+        *,
+        meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"],
+        period: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.UsageRetrieveDailyResult:
+        """One meter's usage per local day of a period `GET /api/v1/orgs/{id}/usage/daily`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/usage/daily", query={"meter": meter, "period": period}, result=m.UsageRetrieveDailyResult, **opts)
+
+
 class WalletHealthResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4350,6 +4403,7 @@ class Resources:
         self.orgs = OrgsResource(core)
         self.invitations = InvitationsResource(core)
         self.memberships = MembershipsResource(core)
+        self.usage = UsageResource(core)
         self.wallet_health = WalletHealthResource(core)
         self.pass_imports = PassImportsResource(core)
         self.passes = PassesResource(core)

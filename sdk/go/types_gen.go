@@ -10725,6 +10725,49 @@ type PlatformOrgsSetStatusResponseCounts struct {
 
 type PlatformOrgsSetStatusResult = PlatformOrgsSetStatusResponse
 
+type PlatformOrgsUsageRetrieveDailyQuery struct {
+	Meter  string  `json:"meter"`
+	Period *string `json:"period,omitempty"`
+}
+
+type PlatformOrgsUsageRetrieveDailyResponse struct {
+	OrgID    string                                           `json:"orgId"`
+	Meter    string                                           `json:"meter"`
+	Period   string                                           `json:"period"`
+	StartMs  int64                                            `json:"startMs"`
+	EndMs    int64                                            `json:"endMs"`
+	TimeZone string                                           `json:"timeZone"`
+	Days     []PlatformOrgsUsageRetrieveDailyResponseDaysItem `json:"days"`
+}
+
+type PlatformOrgsUsageRetrieveDailyResponseDaysItem struct {
+	Day   string `json:"day"`
+	Value int64  `json:"value"`
+}
+
+type PlatformOrgsUsageRetrieveDailyResult = PlatformOrgsUsageRetrieveDailyResponse
+
+type PlatformOrgsUsageRetrieveQuery struct {
+	Period *string `json:"period,omitempty"`
+}
+
+type PlatformOrgsUsageRetrieveResponse struct {
+	OrgID    string                                        `json:"orgId"`
+	Period   string                                        `json:"period"`
+	StartMs  int64                                         `json:"startMs"`
+	EndMs    int64                                         `json:"endMs"`
+	TimeZone string                                        `json:"timeZone"`
+	Meters   []PlatformOrgsUsageRetrieveResponseMetersItem `json:"meters"`
+}
+
+type PlatformOrgsUsageRetrieveResponseMetersItem struct {
+	Meter string `json:"meter"`
+	Kind  string `json:"kind"`
+	Value int64  `json:"value"`
+}
+
+type PlatformOrgsUsageRetrieveResult = PlatformOrgsUsageRetrieveResponse
+
 type PlatformOrgsWalletEnrollmentsHoldParams struct {
 	Reason string `json:"reason"`
 }
@@ -17153,6 +17196,49 @@ type TestEmailsRetrieveQuery struct {
 }
 
 type TestEmailsRetrieveResult = CapturedEmailDetail
+
+type UsageRetrieveDailyQuery struct {
+	Meter  string  `json:"meter"`
+	Period *string `json:"period,omitempty"`
+}
+
+type UsageRetrieveDailyResponse struct {
+	OrgID    string                               `json:"orgId"`
+	Meter    string                               `json:"meter"`
+	Period   string                               `json:"period"`
+	StartMs  int64                                `json:"startMs"`
+	EndMs    int64                                `json:"endMs"`
+	TimeZone string                               `json:"timeZone"`
+	Days     []UsageRetrieveDailyResponseDaysItem `json:"days"`
+}
+
+type UsageRetrieveDailyResponseDaysItem struct {
+	Day   string `json:"day"`
+	Value int64  `json:"value"`
+}
+
+type UsageRetrieveDailyResult = UsageRetrieveDailyResponse
+
+type UsageRetrieveQuery struct {
+	Period *string `json:"period,omitempty"`
+}
+
+type UsageRetrieveResponse struct {
+	OrgID    string                            `json:"orgId"`
+	Period   string                            `json:"period"`
+	StartMs  int64                             `json:"startMs"`
+	EndMs    int64                             `json:"endMs"`
+	TimeZone string                            `json:"timeZone"`
+	Meters   []UsageRetrieveResponseMetersItem `json:"meters"`
+}
+
+type UsageRetrieveResponseMetersItem struct {
+	Meter string `json:"meter"`
+	Kind  string `json:"kind"`
+	Value int64  `json:"value"`
+}
+
+type UsageRetrieveResult = UsageRetrieveResponse
 
 type WalletAccountsGoogleManagedCreateParams struct {
 	Mode string `json:"mode"`

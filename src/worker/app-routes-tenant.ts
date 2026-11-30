@@ -55,6 +55,7 @@ import { settingsRoutes } from './modules/settings/routes.ts';
 import { statusRoutes } from './modules/status/routes.ts';
 import { templatesRoutes } from './modules/templates/routes.ts';
 import { templateReviewsRoutes } from './modules/templates/routes-reviews.ts';
+import { usageRoutes } from './modules/usage/routes.ts';
 import { usersRoutes } from './modules/users/routes.ts';
 import { walletProviderAccountRoutes } from './modules/wallet-providers/routes-accounts.ts';
 import { walletCredentialRoutes } from './modules/wallet-providers/routes-credentials.ts';
@@ -91,6 +92,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     // Ahead of orgsRoutes, whose session-only guard would turn a key away from the read.
     ['/api/v1/orgs', orgEntitlementsRoutes],
     ['/api/v1/orgs', walletHealthRoutes],
+    ['/api/v1/orgs', usageRoutes],
     ['/api/v1/orgs', developerOrgRoutes],
     ['/api/v1/invitations', invitationRoutes],
     ['/api/v1/orgs', passSetupRoutes],

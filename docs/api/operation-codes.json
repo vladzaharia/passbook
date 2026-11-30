@@ -9915,6 +9915,34 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "usage get /orgs/{id}/usage": [
+    "ORG_NOT_FOUND",
+    "USAGE_PERIOD_NOT_FOUND"
+  ],
+  "usage get /orgs/{id}/usage/daily": [
+    "ORG_NOT_FOUND",
+    "USAGE_PERIOD_NOT_FOUND"
+  ],
+  "usage get /{id}/usage": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "USAGE_PERIOD_NOT_FOUND",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "usage get /{id}/usage/daily": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "USAGE_PERIOD_NOT_FOUND",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "users delete /{id}/emails/{email}": [
     "EMAIL_INVALID",
     "EMAIL_NOT_FOUND",

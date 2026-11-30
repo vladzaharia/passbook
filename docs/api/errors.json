@@ -4368,6 +4368,7 @@
         "scan-agreements",
         "settings",
         "templates",
+        "usage",
         "wallet-providers",
         "workbench"
       ]
@@ -7694,6 +7695,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "USAGE_PERIOD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "usage"
       ]
     },
     {

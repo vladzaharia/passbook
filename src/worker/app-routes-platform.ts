@@ -14,6 +14,7 @@ import { identityMoveRoutes } from './modules/passes/routes-identity-moves.ts';
 import { retentionPlatformRoutes } from './modules/retention/routes.ts';
 import { retentionPlatformReleaseRoutes } from './modules/retention/routes-platform-release.ts';
 import { platformSettingsRoutes } from './modules/settings/routes-platform.ts';
+import { usagePlatformRoutes } from './modules/usage/routes.ts';
 import { walletPlatformRoutes } from './modules/wallet-providers/routes-platform-credentials.ts';
 import { devicePassPlatformRoutes } from './modules/workbench/routes-device-pass-platform.ts';
 import type { AppBindings } from './platform/context.ts';
@@ -42,6 +43,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform/apple/identity-moves', identityMoveRoutes],
     ['/api/v1/platform', walletPlatformRoutes],
     ['/api/v1/platform', platformEntitlementsRoutes],
+    ['/api/v1/platform', usagePlatformRoutes],
     ['/api/v1/platform', platformPersonalLabelsRoutes],
     ['/api/v1/platform', retentionPlatformRoutes],
     ['/api/v1/platform', orgClosedRoutes],

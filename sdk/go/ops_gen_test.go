@@ -1238,6 +1238,20 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"usage.retrieve", "GET", "/api/v1/orgs/id1/usage", false,
+		"", `{"orgId":"x","period":"x","startMs":0,"endMs":0,"timeZone":"x","meters":[{"meter":"passes_issued","kind":"total","value":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Usage.Retrieve(ctx, "id1", nil)
+		},
+	},
+	{
+		"usage.retrieveDaily", "GET", "/api/v1/orgs/id1/usage/daily", false,
+		"", `{"orgId":"x","meter":"passes_issued","period":"x","startMs":0,"endMs":0,"timeZone":"x","days":[{"day":"x","value":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Usage.RetrieveDaily(ctx, "id1", nil)
+		},
+	},
+	{
 		"orgs.stageBrandAsset", "POST", "/api/v1/orgs/id1/brand-assets", false,
 		`{"slot":"logo","png":"x"}`, `{"slot":"logo","sha":"x","version":"x","w":0,"h":0,"expiresAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -2126,6 +2140,20 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Platform.Orgs.Entitlements.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.orgs.usage.retrieve", "GET", "/api/v1/platform/orgs/id1/usage", false,
+		"", `{"orgId":"x","period":"x","startMs":0,"endMs":0,"timeZone":"x","meters":[{"meter":"passes_issued","kind":"total","value":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Orgs.Usage.Retrieve(ctx, "id1", nil)
+		},
+	},
+	{
+		"platform.orgs.usage.retrieveDaily", "GET", "/api/v1/platform/orgs/id1/usage/daily", false,
+		"", `{"orgId":"x","meter":"passes_issued","period":"x","startMs":0,"endMs":0,"timeZone":"x","days":[{"day":"x","value":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Orgs.Usage.RetrieveDaily(ctx, "id1", nil)
 		},
 	},
 	{

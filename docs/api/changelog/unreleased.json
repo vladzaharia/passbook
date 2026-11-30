@@ -3548,6 +3548,22 @@
     "note": "New: read an organization's plan, with its limits and use, the features it can use now and its PassBook footer rule. Needs org:read."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/usage new operation",
+    "class": "additive",
+    "operationId": "usage.getOrgsByIdUsage",
+    "op": "GET /api/v1/orgs/{id}/usage",
+    "change": "new operation",
+    "note": "Read an organization's usage for a period (YYYY-MM, org time zone). Needs org:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/usage/daily new operation",
+    "class": "additive",
+    "operationId": "usage.getOrgsByIdUsageDaily",
+    "op": "GET /api/v1/orgs/{id}/usage/daily",
+    "change": "new operation",
+    "note": "Read one meter per local day of a period, in the org's time zone. Needs org:read."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/workspace 200.kind: field added",
     "class": "additive",
     "operationId": "orgs.getOrgsByIdWorkspace",
@@ -4283,6 +4299,22 @@
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scans.retentionDays\" added",
     "note": "Days scans are kept: a plan limit, 30 to 3650."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/usage new operation",
+    "class": "additive",
+    "operationId": "usage.getPlatformOrgsByIdUsage",
+    "op": "GET /api/v1/platform/orgs/{id}/usage",
+    "change": "new operation",
+    "note": "Read an organization's usage for a period (YYYY-MM, org time zone). Needs platform:read."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/usage/daily new operation",
+    "class": "additive",
+    "operationId": "usage.getPlatformOrgsByIdUsageDaily",
+    "op": "GET /api/v1/platform/orgs/{id}/usage/daily",
+    "change": "new operation",
+    "note": "Read one meter per local day of a period, in the org's time zone. Needs platform:read."
   },
   {
     "key": "GET /api/v1/platform/personal-org-labels new operation",
