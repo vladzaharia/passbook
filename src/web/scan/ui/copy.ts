@@ -18,6 +18,10 @@ export const UI_COPY = {
   closed: 'Scanning closed {time}.',
   signIn: 'Sign in',
   starting: 'Starting camera…',
+  paused: 'Paused',
+  resume: 'Resume',
+  offline: 'Offline',
+  waiting: 'Waiting for connection',
 } as const;
 
 export const fill = (text: string, values: Record<string, string | number>): string =>

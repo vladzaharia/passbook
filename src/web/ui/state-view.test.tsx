@@ -6,6 +6,15 @@ import { StateView } from './state-view.tsx';
 const view = () => screen.getByTestId('state-view');
 
 describe('StateView', () => {
+  it('derives a tone from the state and lets a prop override it', () => {
+    const { rerender } = render(<StateView state="paused" art="passes" title="Paused" />);
+    expect(view()).toHaveAttribute('data-tone', 'amber');
+    rerender(<StateView state="closed" art="passes" title="Closed" />);
+    expect(view()).toHaveAttribute('data-tone', 'slate');
+    rerender(<StateView state="paused" tone="slate" art="passes" title="Back soon" />);
+    expect(view()).toHaveAttribute('data-tone', 'slate');
+  });
+
   it.each([
     ['inline', false],
     ['panel', true],

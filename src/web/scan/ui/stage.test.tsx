@@ -1,0 +1,45 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { Stage, StageChecking } from './stage.tsx';
+
+describe('Stage', () => {
+  it('shows Checking until the art loads', () => {
+    render(<Stage kind="paused" title="Paused" testId="s" />);
+    expect(screen.getByTestId('scan-checking')).toBeInTheDocument();
+  });
+  it.each([
+    ['paused', 'Paused'],
+    ['ended', 'Ended'],
+    ['closed', 'Closed'],
+  ] as const)('%s has its title and no Try again', async (kind, title) => {
+    render(<Stage kind={kind} title={title} />);
+    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  });
+  it('offline retries', async () => {
+    const onRetry = vi.fn();
+    render(
+      <Stage kind="offline" title="Offline" line="Waiting for connection" onRetry={onRetry} />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalled();
+  });
+  it('checking is a status', () => {
+    render(<StageChecking />);
+    expect(screen.getByRole('status')).toHaveTextContent('Checking');
+  });
+});
+
+describe('Stage tone', () => {
+  it('paused is amber and closed is slate, each with its own state', async () => {
+    const { rerender } = render(<Stage kind="paused" title="Paused" />);
+    const paused = await screen.findByTestId('state-view');
+    expect(paused).toHaveAttribute('data-state', 'paused');
+    expect(paused).toHaveAttribute('data-tone', 'amber');
+    rerender(<Stage kind="closed" title="Closed" />);
+    const closed = await screen.findByText('Closed');
+    expect(closed.closest('[data-testid="state-view"]')).toHaveAttribute('data-state', 'closed');
+    expect(closed.closest('[data-testid="state-view"]')).toHaveAttribute('data-tone', 'slate');
+  });
+});

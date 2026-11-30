@@ -1,9 +1,8 @@
 import { CloudOff, Search } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
-import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
-import { EmptyState } from '../../ui/empty-state.tsx';
 import { SkeletonRows } from '../../ui/skeleton.tsx';
+import { StateView } from '../../ui/state-view.tsx';
 import { ScanTextField } from '../input/wedge-field.tsx';
 import { fill } from '../ui/copy.ts';
 import { ACCESS_COPY } from '../ui/copy-access.ts';
@@ -88,30 +87,26 @@ export function InsidePanel({
       ) : null}
       <div className="scan-in-body" aria-busy={online && state.loading}>
         {!online && state.rows.length === 0 ? (
-          <EmptyState
-            inline
-            art="plugs"
+          <StateView
+            size="inline"
+            state="failed"
             title={ACCESS_COPY.inside.offline}
-            action={
-              <Button onClick={() => void inside.retry()}>{SCAN_COPY.actions.tryAgain}</Button>
-            }
+            onRetry={() => inside.retry()}
           />
         ) : state.loading && state.rows.length === 0 && !state.error ? (
           <SkeletonRows rows={5} />
         ) : state.error && state.rows.length === 0 ? (
-          <EmptyState
-            inline
-            art="plugs"
+          <StateView
+            size="inline"
+            state="failed"
             title={ACCESS_COPY.inside.failed}
-            action={
-              <Button onClick={() => void inside.retry()}>{SCAN_COPY.actions.tryAgain}</Button>
-            }
+            onRetry={() => inside.retry()}
           />
         ) : state.rows.length === 0 ? (
           searching ? (
-            <EmptyState
-              inline
-              variant="filtered"
+            <StateView
+              size="inline"
+              state="filtered"
               art="people"
               title={ACCESS_COPY.inside.noMatch}
               action={
@@ -121,8 +116,8 @@ export function InsidePanel({
               }
             />
           ) : (
-            <EmptyState
-              inline
+            <StateView
+              size="inline"
               art="wallet"
               artState="empty"
               title={ACCESS_COPY.inside.emptyTitle}
