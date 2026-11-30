@@ -5999,6 +5999,16 @@
      "used": 0
     }
    ],
+   "meters": [
+    {
+     "key": "templates",
+     "meter": "passes_issued",
+     "limit": 0,
+     "used": 0,
+     "month": "x",
+     "resetsAt": 0
+    }
+   ],
    "features": [
     {
      "key": "apple",

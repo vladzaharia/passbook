@@ -1196,7 +1196,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"orgs.plan.retrieve", "GET", "/api/v1/orgs/id1/plan", false,
-		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"features":[{"key":"apple","level":"x"}],"footer":"full","rateTier":"t60"}`,
+		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"meters":[{"key":"templates","meter":"passes_issued","limit":0,"used":0,"month":"x","resetsAt":0}],"features":[{"key":"apple","level":"x"}],"footer":"full","rateTier":"t60"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Orgs.Plan.Retrieve(ctx, "id1")
 		},

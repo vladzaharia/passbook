@@ -3460,6 +3460,14 @@
     "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.meters: field added",
+    "class": "additive",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.meters: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.rateTier: added",
     "class": "notable",
     "operationId": "",
