@@ -45,7 +45,7 @@ register(
     query: CursorQuerySchema,
     response: CatalogVersionListSchema,
   },
-  async (c) => c.json(await listCatalogVersions(serviceContext(c))),
+  async (c) => c.json(await listCatalogVersions(serviceContext(c), c.req.valid('query').cursor)),
 );
 
 register(

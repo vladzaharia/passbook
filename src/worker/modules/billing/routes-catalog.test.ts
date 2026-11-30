@@ -83,7 +83,6 @@ describe('GET /api/v1/catalog', () => {
       rows: unknown[];
     };
     // A draft version is writable; the public read looks only at the latest published one, so edit through a copy.
-    await run(env.DB, 'PRAGMA foreign_keys = OFF', []);
     await run(
       env.DB,
       "INSERT INTO catalog_versions (version, status, doc_json, created_at) SELECT 2, 'draft', doc_json, created_at FROM catalog_versions WHERE version = 1",
@@ -145,6 +144,16 @@ describe('platform catalog routes', () => {
       expect(body.status).toBe('published');
       expect(Object.keys(body.planValues)).toContain('starter');
     }
+  });
+
+  it('pages versions by cursor', async () => {
+    const page = async (q: string) =>
+      (await (await get(`/api/v1/platform/catalog/versions${q}`, admin.headers)).json()) as {
+        items: { version: number }[];
+        nextCursor: string | null;
+      };
+    expect((await page('')).items.map((v) => v.version)).toContain(1);
+    expect((await page('?cursor=1')).items).toEqual([]);
   });
 
   it('refuses another scope, an org key and an unknown version', async () => {

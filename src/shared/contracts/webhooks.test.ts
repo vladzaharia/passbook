@@ -180,6 +180,7 @@ describe('API key scopes', () => {
       'platform:status',
       'platform:templates',
       'platform:audit',
+      'platform:catalog',
       'platform:claims',
       'platform:groups',
       'brand:manage',

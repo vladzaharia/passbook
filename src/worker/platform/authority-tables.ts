@@ -1,6 +1,7 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
 export interface Edge {
@@ -210,67 +211,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
     },
   },
   entitlement_presets: { org: null, platform: { columns: ['value'] } },
-  // Catalog (0265): global and platform-written; drafts only, a published version is immutable by trigger.
-  catalog_versions: { org: null, platform: { columns: ['doc_json', 'status', 'published_at'] } },
-  catalog_plans: {
-    org: null,
-    platform: {
-      columns: [
-        'name',
-        'rank',
-        'monthly_minor',
-        'annual_minor',
-        'sellable',
-        'quoted',
-        'billable',
-        'quote_floor_minor',
-        'icon_key',
-      ],
-    },
-  },
-  catalog_plan_values: { org: null, platform: { columns: ['value'] } },
-  catalog_meters: {
-    org: null,
-    platform: { columns: ['kind', 'included', 'block_size', 'block_minor'] },
-  },
-  catalog_addons: {
-    org: null,
-    platform: {
-      columns: [
-        'ord',
-        'name',
-        'kind',
-        'grants',
-        'included_from',
-        'requires',
-        'discountable',
-        'sellable',
-        'listed',
-        'per_unit',
-        'icon_key',
-      ],
-    },
-  },
-  catalog_addon_plans: { org: null, platform: { columns: ['price_minor'] } },
-  catalog_event_passes: {
-    org: null,
-    platform: {
-      columns: [
-        'ord',
-        'price_minor',
-        'attendees',
-        'scanners',
-        'staff',
-        'emails',
-        'extra_per_100_minor',
-      ],
-    },
-  },
-  catalog_rows: {
-    org: null,
-    platform: { columns: ['group_id', 'label', 'icon_key', 'cells', 'listed'] },
-  },
-  catalog_switches: { org: null, platform: { columns: ['value'] } },
+  ...CATALOG_TABLES,
 };
 
 /** Why `purpose` may not write `table` this way (`op`), or null: the restricted-table and insert-only rules. */

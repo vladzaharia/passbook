@@ -1,5 +1,6 @@
 {
   "catalog.getPlatformCatalogVersions": {
+    "description": "Every catalog version, newest first, with its status. Drafts are editable; a published version never changes.",
     "response": {
       "items": [
         {
@@ -13,60 +14,58 @@
     }
   },
   "catalog.getPlatformCatalogVersionsById": {
+    "description": "One catalog version with its plans, meters, add-ons, event passes, pricing rows, switches and per-plan entitlement values.",
     "response": {
-      "version": 3,
+      "version": 1,
       "status": "published",
       "createdAt": 1794362400000,
       "publishedAt": 1795570500000,
       "plans": [
         {
-          "id": "0193a1b2-7c00-7000-8000-bb68c7aeb989",
-          "name": "Always open",
-          "rank": 11,
-          "monthlyMinor": 13,
-          "annualMinor": 13,
-          "sellable": false,
+          "id": "starter",
+          "name": "Admit One",
+          "rank": 1,
+          "monthlyMinor": 3900,
+          "annualMinor": 39000,
+          "sellable": true,
           "quoted": false,
-          "billable": false,
-          "iconKey": "iconKey",
+          "billable": true,
+          "iconKey": "starter",
           "meters": {
-            "tier": {
+            "live": {
               "kind": "hard",
-              "included": 36,
-              "blockSize": 24576,
-              "blockMinor": 11,
-              "upTo": 2
+              "included": 500
             }
           },
           "quoteFloorMinor": 22
         }
       ],
       "planValues": {
-        "tier": {
-          "tier": null
+        "starter": {
+          "passes.live": "500"
         }
       },
       "addons": [
         {
-          "id": "0193a1b2-7c00-7000-8000-cc27eb0e1021",
-          "name": "MISSING",
+          "id": "extra-scanners",
+          "name": "Extra scanners",
           "kind": "pack",
           "grants": [
             {
-              "key": "tier",
-              "add": 11
+              "key": "scanners",
+              "add": 5
             }
           ],
-          "includedFrom": "includedFrom",
-          "requires": ["require"],
-          "discountable": false,
-          "sellable": false,
-          "listed": false,
+          "includedFrom": "standard",
+          "requires": [],
+          "discountable": true,
+          "sellable": true,
+          "listed": true,
           "perUnit": false,
-          "iconKey": "iconKey",
+          "iconKey": "scanner",
           "plans": {
-            "tier": {
-              "priceMinor": 30
+            "starter": {
+              "priceMinor": 1900
             }
           }
         }
@@ -74,44 +73,48 @@
       "eventPass": {
         "sizes": [
           {
-            "id": "0193a1b2-7c00-7000-8000-d9eaeb685209",
-            "priceMinor": 30,
-            "attendees": 12,
-            "scanners": 27,
-            "staff": 34,
-            "emails": 19,
-            "extraPer100Minor": 39
+            "id": "small",
+            "priceMinor": 4900,
+            "attendees": 100,
+            "scanners": 2,
+            "staff": 5,
+            "emails": 500,
+            "extraPer100Minor": 900
           }
         ],
-        "doorDays": 3,
-        "plans": ["Day pass"],
-        "doorFeaturesOf": "doorFeaturesOf",
-        "discountable": false,
+        "doorDays": 10,
+        "plans": ["starter", "standard"],
+        "doorFeaturesOf": "business",
+        "discountable": true,
         "annual": false,
-        "iconKey": "iconKey"
+        "iconKey": "several-events-or-dates-on-one-pass"
       },
       "groups": [
         {
-          "id": "0193a1b2-7c00-7000-8000-7043c8723b36",
-          "label": "Front desk staff",
-          "iconKey": "iconKey"
+          "id": "use",
+          "label": "What the plan includes each month",
+          "iconKey": "area-use"
         }
       ],
       "rows": [
         {
-          "group": "Access",
-          "label": "Ada Example",
-          "iconKey": "iconKey",
+          "group": "use",
+          "label": "Live passes",
+          "iconKey": "live-passes",
           "cells": {
-            "tier": {
-              "kind": "kind"
+            "starter": {
+              "kind": "number"
             }
           },
-          "listed": false
+          "listed": true
         }
       ],
       "switches": {
-        "tier": null
+        "autoUp": {
+          "on": true,
+          "listed": false,
+          "plans": ["starter"]
+        }
       },
       "terms": {
         "overageCap": {
@@ -134,51 +137,48 @@
   },
   "catalog.getCatalog": {
     "response": {
-      "version": 3,
+      "version": 1,
       "currency": "USD",
       "plans": [
         {
-          "id": "0193a1b2-7c00-7000-8000-c5e12086bd5f",
-          "name": "Always open",
-          "rank": 11,
-          "monthlyMinor": 13,
-          "annualMinor": 13,
-          "sellable": false,
+          "id": "starter",
+          "name": "Admit One",
+          "rank": 1,
+          "monthlyMinor": 3900,
+          "annualMinor": 39000,
+          "sellable": true,
           "quoted": false,
-          "billable": false,
-          "iconKey": "iconKey",
+          "billable": true,
+          "iconKey": "starter",
           "meters": {
-            "tier": {
+            "live": {
               "kind": "hard",
-              "included": 36,
-              "blockSize": 24576,
-              "blockMinor": 11,
-              "upTo": 2
+              "included": 500
             }
           }
         }
       ],
       "addons": [
         {
-          "id": "0193a1b2-7c00-7000-8000-2e9c3abfef42",
-          "name": "MISSING",
+          "id": "extra-scanners",
+          "name": "Extra scanners",
           "kind": "pack",
           "grants": [
             {
-              "key": "tier",
-              "add": 11
+              "key": "scanners",
+              "add": 5
             }
           ],
-          "includedFrom": "includedFrom",
-          "requires": ["require"],
-          "discountable": false,
-          "sellable": false,
-          "listed": false,
+          "includedFrom": "standard",
+          "requires": [],
+          "discountable": true,
+          "sellable": true,
+          "listed": true,
           "perUnit": false,
-          "iconKey": "iconKey",
+          "iconKey": "scanner",
           "plans": {
-            "tier": {
-              "priceMinor": 30
+            "starter": {
+              "priceMinor": 1900
             }
           }
         }
@@ -186,40 +186,40 @@
       "eventPass": {
         "sizes": [
           {
-            "id": "0193a1b2-7c00-7000-8000-4c70b0419e27",
-            "priceMinor": 30,
-            "attendees": 12,
-            "scanners": 27,
-            "staff": 34,
-            "emails": 19,
-            "extraPer100Minor": 39
+            "id": "small",
+            "priceMinor": 4900,
+            "attendees": 100,
+            "scanners": 2,
+            "staff": 5,
+            "emails": 500,
+            "extraPer100Minor": 900
           }
         ],
-        "doorDays": 3,
-        "plans": ["Day pass"],
-        "doorFeaturesOf": "doorFeaturesOf",
-        "discountable": false,
+        "doorDays": 10,
+        "plans": ["starter", "standard"],
+        "doorFeaturesOf": "business",
+        "discountable": true,
         "annual": false,
-        "iconKey": "iconKey"
+        "iconKey": "several-events-or-dates-on-one-pass"
       },
       "groups": [
         {
-          "id": "0193a1b2-7c00-7000-8000-74c11e44df34",
-          "label": "Front desk staff",
-          "iconKey": "iconKey"
+          "id": "use",
+          "label": "What the plan includes each month",
+          "iconKey": "area-use"
         }
       ],
       "rows": [
         {
-          "group": "Access",
-          "label": "Ada Example",
-          "iconKey": "iconKey",
+          "group": "use",
+          "label": "Live passes",
+          "iconKey": "live-passes",
           "cells": {
-            "tier": {
-              "kind": "kind"
+            "starter": {
+              "kind": "number"
             }
           },
-          "listed": false
+          "listed": true
         }
       ],
       "terms": {

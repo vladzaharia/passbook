@@ -15,9 +15,15 @@ export interface VersionRow {
   published_at: number | null;
 }
 
-export async function listVersionRows(db: D1Database): Promise<VersionRow[]> {
+/** Newest first; `before` is the last version of the previous page. */
+export async function listVersionRows(
+  db: D1Database,
+  before: number,
+  limit: number,
+): Promise<VersionRow[]> {
   const { results } = await db
-    .prepare('SELECT * FROM catalog_versions ORDER BY version DESC')
+    .prepare('SELECT * FROM catalog_versions WHERE version < ? ORDER BY version DESC LIMIT ?')
+    .bind(before, limit)
     .all<VersionRow>();
   return results;
 }
@@ -34,7 +40,6 @@ export async function latestPublishedVersion(db: D1Database): Promise<VersionRow
 }
 
 const bool = (n: number) => n === 1;
-const orNull = <T>(v: T | null): T | null => v;
 
 interface Rows {
   plans: Record<string, unknown>[];
@@ -100,14 +105,14 @@ export async function loadCatalog(db: D1Database, row: VersionRow): Promise<Load
     return {
       id: p.id as PlanId,
       name: p.name as string,
-      rank: orNull(p.rank as number | null),
-      monthlyMinor: orNull(p.monthly_minor as number | null),
-      annualMinor: orNull(p.annual_minor as number | null),
+      rank: p.rank as number | null,
+      monthlyMinor: p.monthly_minor as number | null,
+      annualMinor: p.annual_minor as number | null,
       sellable: bool(p.sellable as number),
       quoted: bool(p.quoted as number),
       billable: bool(p.billable as number),
-      quoteFloorMinor: orNull(p.quote_floor_minor as number | null),
-      iconKey: orNull(p.icon_key as string | null),
+      quoteFloorMinor: p.quote_floor_minor as number | null,
+      iconKey: p.icon_key as string | null,
       meters: own.length
         ? (Object.fromEntries(own.map((m) => [m.meter as MeterId, meterOf(m)])) as Record<
             MeterId,

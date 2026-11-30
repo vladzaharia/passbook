@@ -82,4 +82,27 @@ describe('published rows are immutable', () => {
     await env.DB.prepare('DELETE FROM catalog_switches WHERE version = 99').run();
     await env.DB.prepare('DELETE FROM catalog_versions WHERE version = 99').run();
   });
+
+  it('aborts INSERT OR REPLACE over a published version and into its child tables', async () => {
+    await expect(
+      env.DB.prepare(
+        "INSERT OR REPLACE INTO catalog_versions (version, status, doc_json, created_at) VALUES (1, 'draft', '{}', 1)",
+      ).run(),
+    ).rejects.toThrow(/immutable/);
+    await expect(
+      env.DB.prepare(
+        "INSERT OR REPLACE INTO catalog_versions (version, status, doc_json, created_at, published_at) VALUES (98, 'published', '{}', 1, 1)",
+      ).run(),
+    ).rejects.toThrow(/immutable/);
+    await expect(
+      env.DB.prepare(
+        "INSERT OR REPLACE INTO catalog_switches (version, key, value) VALUES (1, 'autoUp', '{}')",
+      ).run(),
+    ).rejects.toThrow(/immutable/);
+    await expect(
+      env.DB.prepare(
+        "INSERT OR REPLACE INTO catalog_plan_values (version, plan, key, value) SELECT version, plan, key, '0' FROM catalog_plan_values WHERE version = 1 LIMIT 1",
+      ).run(),
+    ).rejects.toThrow(/immutable/);
+  });
 });

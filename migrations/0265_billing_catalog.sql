@@ -30,7 +30,8 @@ CREATE TABLE catalog_plan_values (
   plan TEXT NOT NULL,
   key TEXT NOT NULL,
   value TEXT NOT NULL,
-  PRIMARY KEY (version, plan, key)
+  PRIMARY KEY (version, plan, key),
+  FOREIGN KEY (version, plan) REFERENCES catalog_plans (version, id)
 );
 
 CREATE TABLE catalog_meters (
@@ -41,7 +42,8 @@ CREATE TABLE catalog_meters (
   included INTEGER,
   block_size INTEGER,
   block_minor INTEGER,
-  PRIMARY KEY (version, plan, meter)
+  PRIMARY KEY (version, plan, meter),
+  FOREIGN KEY (version, plan) REFERENCES catalog_plans (version, id)
 );
 
 CREATE TABLE catalog_addons (
@@ -58,7 +60,8 @@ CREATE TABLE catalog_addons (
   listed INTEGER NOT NULL,
   per_unit INTEGER NOT NULL,
   icon_key TEXT NOT NULL,
-  PRIMARY KEY (version, id)
+  PRIMARY KEY (version, id),
+  FOREIGN KEY (version, included_from) REFERENCES catalog_plans (version, id)
 );
 
 CREATE TABLE catalog_addon_plans (
@@ -67,7 +70,8 @@ CREATE TABLE catalog_addon_plans (
   plan TEXT NOT NULL,
   price_minor INTEGER NOT NULL,
   PRIMARY KEY (version, addon_id, plan),
-  FOREIGN KEY (version, addon_id) REFERENCES catalog_addons (version, id)
+  FOREIGN KEY (version, addon_id) REFERENCES catalog_addons (version, id),
+  FOREIGN KEY (version, plan) REFERENCES catalog_plans (version, id)
 );
 
 CREATE TABLE catalog_event_passes (
@@ -820,6 +824,9 @@ INSERT INTO catalog_switches (version, key, value) VALUES
   (1, 'autoUp', '{"on":true,"listed":false,"plans":["starter","standard","business"]}');
 
 -- Immutability: nothing under a published version changes, is added or goes.
+-- INSERT OR REPLACE deletes without firing a DELETE trigger, and a version is published only by UPDATE from draft.
+CREATE TRIGGER catalog_versions_immutable_insert BEFORE INSERT ON catalog_versions WHEN NEW.status = 'published' OR EXISTS (SELECT 1 FROM catalog_versions WHERE version = NEW.version AND status = 'published')
+BEGIN SELECT RAISE(ABORT, 'published catalog versions are immutable'); END;
 CREATE TRIGGER catalog_versions_immutable_update BEFORE UPDATE ON catalog_versions WHEN OLD.status = 'published'
 BEGIN SELECT RAISE(ABORT, 'published catalog versions are immutable'); END;
 CREATE TRIGGER catalog_versions_immutable_delete BEFORE DELETE ON catalog_versions WHEN OLD.status = 'published'

@@ -30,6 +30,7 @@ import {
   WEBHOOK_SECRET,
   ZONE,
 } from './example-canon.ts';
+import { CATALOG_SEEDS } from './example-seeds-catalog.ts';
 import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';
 import { SETUP_SEEDS } from './example-seeds-setup.ts';
@@ -164,6 +165,7 @@ const READY = {
 export const SEEDS: Record<string, unknown> = {
   ...IDP_SEEDS,
   ...DEV_ACCESS_SEEDS,
+  ...CATALOG_SEEDS,
   ...SETUP_SEEDS,
   ...WALLET_HEALTH_SEEDS,
   'pass-imports.postPassImports response': READY,

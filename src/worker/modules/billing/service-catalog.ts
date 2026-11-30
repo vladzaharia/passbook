@@ -1,7 +1,7 @@
 import type { z } from 'zod';
-import type {
+import {
   CatalogVersionDetailSchema,
-  CatalogVersionListSchema,
+  type CatalogVersionListSchema,
   PublicCatalogSchema,
 } from '../../../shared/contracts/index.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -15,12 +15,14 @@ import {
 
 type PublicCatalog = z.infer<typeof PublicCatalogSchema>;
 
+const PAGE = 50;
+
 /** The latest published version, sellable and listed rows only; the quote floor and the switches stay internal. */
 export async function getPublicCatalog(ctx: ServiceContext): Promise<PublicCatalog> {
   const row = await latestPublishedVersion(ctx.env.DB);
   if (!row) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const { catalog: c } = await loadCatalog(ctx.env.DB, row);
-  return {
+  return PublicCatalogSchema.parse({
     version: c.version,
     currency: c.currency,
     plans: c.plans
@@ -31,21 +33,24 @@ export async function getPublicCatalog(ctx: ServiceContext): Promise<PublicCatal
     groups: c.groups,
     rows: c.rows.filter((r) => r.listed),
     terms: c.terms,
-  } as PublicCatalog;
+  });
 }
 
 export async function listCatalogVersions(
   ctx: ServiceContext,
+  cursor?: string,
 ): Promise<z.infer<typeof CatalogVersionListSchema>> {
-  const rows = await listVersionRows(ctx.env.DB);
+  const before = cursor && /^\d{1,9}$/.test(cursor) ? Number(cursor) : Number.MAX_SAFE_INTEGER;
+  const rows = await listVersionRows(ctx.env.DB, before, PAGE + 1);
+  const page = rows.slice(0, PAGE);
   return {
-    items: rows.map((r) => ({
+    items: page.map((r) => ({
       version: r.version,
       status: r.status,
       createdAt: r.created_at,
       publishedAt: r.published_at,
     })),
-    nextCursor: null,
+    nextCursor: rows.length > PAGE ? String(page[PAGE - 1]?.version) : null,
   };
 }
 
@@ -56,7 +61,7 @@ export async function getCatalogVersion(
   const row = await getVersionRow(ctx.env.DB, version);
   if (!row) throw new NotFoundError('Catalog version not found.', 'CATALOG_NOT_FOUND');
   const { catalog: c, planValues } = await loadCatalog(ctx.env.DB, row);
-  return {
+  return CatalogVersionDetailSchema.parse({
     version: row.version,
     status: row.status,
     createdAt: row.created_at,
@@ -69,5 +74,5 @@ export async function getCatalogVersion(
     rows: c.rows,
     switches: c.switches,
     terms: c.terms,
-  } as z.infer<typeof CatalogVersionDetailSchema>;
+  });
 }
