@@ -72,6 +72,10 @@ export interface Conflict {
   base?: Json | FileRef;
   ours?: Json | FileRef;
   theirs?: Json | FileRef;
+  /** A name for a group of keys that merge as one, in place of the packed path. */
+  label?: string;
+  /** What each side holds, in words, when the values are a packed group. */
+  text?: { base?: string; ours?: string; theirs?: string };
 }
 
 export interface Change {

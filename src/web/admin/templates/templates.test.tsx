@@ -1136,9 +1136,7 @@ describe('template upload', () => {
         '/api/v1/templates/tpl1': () => json(templateDetail({ orgId: null, orgName: null })),
       },
     });
-    expect(
-      await screen.findByText('Only platform administrators can change a shared template.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('You do not have access')).toBeInTheDocument();
     expect(document.querySelector('input[type=file]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Upload version' })).toBeNull();
   });
@@ -1252,7 +1250,7 @@ describe('template upload', () => {
         '/api/v1/templates/missing': () => problem(404, 'NOT_FOUND', 'Template not found.'),
       },
     });
-    expect(await screen.findByText('Could not load the template')).toBeInTheDocument();
+    expect(await screen.findByText('Template not found')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Upload' })).toBeNull();
     expect(document.querySelector('input[type=file]')).toBeNull();
   });
@@ -1306,7 +1304,7 @@ describe('template upload', () => {
         },
       },
     });
-    expect(await screen.findByText('Could not read the upload')).toBeInTheDocument();
+    expect(await screen.findByText('Upload not found')).toBeInTheDocument();
     expect(seen).toEqual([ORG.id]);
     expect(screen.queryByRole('link', { name: 'Open template' })).toBeNull();
     expect(screen.queryByText('Dropped unused slot.')).toBeNull();

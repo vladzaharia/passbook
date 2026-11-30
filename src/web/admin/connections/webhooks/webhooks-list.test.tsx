@@ -36,14 +36,14 @@ describe('webhooks tab', () => {
   it('shows the empty state with Add endpoint for a manager', async () => {
     const calls: Calls[] = [];
     await open('/admin/connections?tab=webhooks', calls, hooks(calls, { endpoints: [] }));
-    expect(await screen.findByText('No webhooks')).toBeVisible();
+    expect(await screen.findByText('No webhooks yet')).toBeVisible();
     expect(screen.getAllByRole('link', { name: 'Add endpoint' }).length).toBeGreaterThan(0);
   });
 
   it('gives a reader the list without an Add button', async () => {
     const calls: Calls[] = [];
     await open('/admin/connections?tab=webhooks', calls, hooks(calls, { endpoints: [] }), reader);
-    expect(await screen.findByText('No webhooks')).toBeVisible();
+    expect(await screen.findByText('No webhooks yet')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Add endpoint' })).toBeNull();
   });
 

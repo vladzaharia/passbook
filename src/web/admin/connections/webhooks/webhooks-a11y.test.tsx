@@ -50,7 +50,7 @@ describe.each(COMBOS)('axe at %i, %s theme', (width, theme) => {
     expect((await axe(document.body)).violations).toEqual([]);
     view.unmount();
     await open('/admin/connections?tab=webhooks', [], { endpoints: [] });
-    await screen.findByText('No webhooks');
+    await screen.findByText('No webhooks yet');
     expect((await axe(document.body)).violations).toEqual([]);
   });
 

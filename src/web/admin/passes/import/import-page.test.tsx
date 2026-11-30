@@ -170,7 +170,7 @@ describe('import page', () => {
   it('refuses a member without the operate capability', async () => {
     const t = setup({}, [membershipFixture(ORG.id, { capabilities: ['passes:read'] })]);
     await t.render();
-    expect(await screen.findByText(/operator or admin role/)).toBeTruthy();
+    expect(await screen.findByText('You do not have access')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
   });
 });

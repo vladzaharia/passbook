@@ -86,8 +86,17 @@ export function checkRefs(face: PlacedFace, ctx: CheckContext, issues: PrintIssu
         if (typeof s.shape === 'object') option(s.shape.option);
         break;
       case 'stack':
-        for (const item of s.items)
-          if (!byId.has(item.slot)) ref(`stacks unknown slot ${item.slot}`);
+        for (const item of s.items) {
+          const member = byId.get(item.slot);
+          if (!member) ref(`stacks unknown slot ${item.slot}`);
+          // A stack offset leaves the dot grid, and a drop could remove the door code.
+          else if (member.type === 'code' || member.type === 'typed')
+            issues.push({
+              code: 'PRINT_STACK',
+              at: where,
+              detail: `stacks the ${member.type} slot`,
+            });
+        }
         break;
       case 'facts':
       case 'lines':
