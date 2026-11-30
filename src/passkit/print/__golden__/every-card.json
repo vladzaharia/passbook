@@ -1,0 +1,331 @@
+{
+  "pages": [
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "front",
+      "items": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 85.6,
+          "h": 54,
+          "fill": "#1d3557"
+        },
+        {
+          "type": "image",
+          "x": 0,
+          "y": 0,
+          "w": 85.6,
+          "h": 14,
+          "ref": "art-front",
+          "fit": "cover",
+          "focal": {
+            "x": 0.5,
+            "y": 0.3
+          },
+          "opacity": 0.9,
+          "fade": "bottom"
+        },
+        {
+          "type": "rect",
+          "x": 4,
+          "y": 4,
+          "w": 10,
+          "h": 10,
+          "fill": "#1d3557",
+          "radius": 2.2
+        },
+        {
+          "type": "image",
+          "x": 5.2,
+          "y": 5.2,
+          "w": 7.6,
+          "h": 7.6,
+          "ref": "logo",
+          "fit": "contain"
+        },
+        {
+          "type": "text",
+          "x": 16,
+          "baseline": 6.822,
+          "width": 27.58,
+          "size": 3.528,
+          "color": "#ffffff",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights:",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 16,
+          "baseline": 11.056,
+          "width": 17.808,
+          "size": 3.528,
+          "color": "#ffffff",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Night Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "x": 82.6,
+          "y": 16,
+          "rotate": 90,
+          "items": [
+            {
+              "type": "text",
+              "x": 0,
+              "baseline": 1.976,
+              "width": 20.652,
+              "size": 2.469,
+              "color": "#ffffff",
+              "letterSpacing": 0,
+              "runs": [
+                {
+                  "text": "Pier 4, Wellington",
+                  "face": "Rubik-Medium"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 27.976,
+          "width": 7.564,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Door 3",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 30.939,
+          "width": 7.063,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row F",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 33.902,
+          "width": 8.359,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Seat 12",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 43.857,
+          "y": 16.256,
+          "w": 33.528,
+          "h": 33.528,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 47.921,
+          "y": 20.32,
+          "w": 25.4,
+          "h": 25.4,
+          "drawing": "qr",
+          "module": 1.016,
+          "role": "door"
+        }
+      ]
+    },
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "back",
+      "items": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 85.6,
+          "h": 54,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "rect",
+          "x": 2,
+          "y": 2,
+          "w": 2,
+          "h": 50,
+          "fill": {
+            "from": "#db3643",
+            "to": "#1d3557",
+            "angle": 90
+          },
+          "radius": 1,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "group",
+          "x": 0,
+          "y": 0,
+          "items": [
+            {
+              "type": "text",
+              "x": 6,
+              "baseline": 6.822,
+              "width": 43,
+              "size": 3.528,
+              "color": "#000000",
+              "letterSpacing": 0,
+              "runs": [
+                {
+                  "text": "Harbour Lights: Night Two",
+                  "face": "Rubik-Regular"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "x": 0,
+          "y": 4.528,
+          "items": [
+            {
+              "type": "text",
+              "x": 6,
+              "baseline": 6.258,
+              "width": 40.962,
+              "size": 2.822,
+              "color": "#000000",
+              "letterSpacing": 0,
+              "runs": [
+                {
+                  "text": "Valid for one entry. No re-entry",
+                  "face": "Rubik-Regular"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "x": 6,
+              "baseline": 9.644,
+              "width": 39.497,
+              "size": 2.822,
+              "color": "#000000",
+              "letterSpacing": 0,
+              "runs": [
+                {
+                  "text": "after 9 pm. Keep this card dry.",
+                  "face": "Rubik-Regular"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "x": 0,
+          "y": 11.737,
+          "items": [
+            {
+              "type": "text",
+              "x": 6,
+              "baseline": 6.258,
+              "width": 22.71,
+              "size": 2.822,
+              "color": "#000000",
+              "letterSpacing": 0,
+              "runs": [
+                {
+                  "text": "Pier 4, Wellington",
+                  "face": "Rubik-Regular"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "clip",
+          "x": 59.6,
+          "y": 4,
+          "w": 22,
+          "h": 22,
+          "radius": 11,
+          "items": [
+            {
+              "type": "image",
+              "x": 59.6,
+              "y": 4,
+              "w": 22,
+              "h": 22,
+              "ref": "photo",
+              "fit": "cover"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 6,
+          "baseline": 50.577,
+          "width": 27.419,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Print 2 · Issued 19 Nov 2026",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 61.32,
+          "baseline": 50.577,
+          "width": 20.28,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Made with PassBook",
+              "face": "Rubik-Regular"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}

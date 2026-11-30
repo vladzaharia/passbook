@@ -1,3 +1,4 @@
+import { printArtSlot } from '../../../passkit/template/paper-assets.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import {
   type PassEmailImages,
@@ -40,7 +41,7 @@ export async function previewImages(
   const base = `/api/v1/templates/${encodeURIComponent(template.id)}/versions/${encodeURIComponent(template.version)}/assets`;
   const images: PassImageRef[] = [
     ...template.assets
-      .filter((a) => a.name.endsWith('.png') && !taken(a.name))
+      .filter((a) => a.name.endsWith('.png') && !printArtSlot(a.name) && !taken(a.name))
       .map((a) => ({
         name: a.name,
         path: `${base}/${a.name}?orgId=${encodeURIComponent(orgId)}`,

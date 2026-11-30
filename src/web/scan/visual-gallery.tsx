@@ -22,6 +22,7 @@ import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
+import { STAGE_KINDS, StageVisual } from './visual-stage.tsx';
 import { TAG_SCENARIOS, TagVisual } from './visual-tags.tsx';
 import { TRAY_CASES, TrayVisual } from './visual-trays.tsx';
 import './visual-gallery.css';
@@ -261,6 +262,8 @@ export function ScanVisualGallery() {
   if (surface === 'pin-reset') return <PinResetVisual />;
   if (surface === 'staff') return <StaffVisual by={params.get('by') ?? 'pin'} />;
   if (surface === 'closed') return <ClosedVisual who={params.get('who') ?? 'manager'} />;
+  if (surface === 'stage')
+    return <StageVisual kind={STAGE_KINDS.find((k) => k === params.get('kind')) ?? 'paused'} />;
   if (surface === 'monitor')
     return (
       <MonitorVisual

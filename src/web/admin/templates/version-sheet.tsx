@@ -1,13 +1,7 @@
 import type { ReleaseDiffValue } from '@/shared/contracts/template-release-flow.ts';
 import { formatDateTime } from '../../lib/format.ts';
-import {
-  CopyKeyValue,
-  ErrorState,
-  type KeyValueItem,
-  Sheet,
-  SheetContent,
-  Skeleton,
-} from '../../ui/index.ts';
+import { CopyKeyValue, type KeyValueItem, Sheet, SheetContent, Skeleton } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { useReleasePlan } from './releases/flow-api.ts';
 import { ReleaseDiff } from './releases/release-diff.tsx';
 import type { VersionReleases } from './releases/version-info.ts';
@@ -36,7 +30,7 @@ function Compare({ templateId, version, name, info }: Omit<Props, 'kind' | 'onCl
     `/api/v1/templates/${encodeURIComponent(templateId)}/versions/${encodeURIComponent(v.version)}/assets/${encodeURIComponent(v.asset)}?orgId=${encodeURIComponent(orgId)}`;
   if (plan.isError)
     return (
-      <ErrorState inline subject="the changes" error={plan.error} onRetry={() => plan.refetch()} />
+      <QueryFailed compact subject="changes" error={plan.error} onRetry={() => plan.refetch()} />
     );
   if (!plan.data)
     return (

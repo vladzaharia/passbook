@@ -8,15 +8,8 @@ import { api } from '@/web/lib/api.ts';
 import { useDebounced } from '@/web/lib/debounce.ts';
 import { scopePreviewAssets } from '@/web/lib/preview-batch.ts';
 import { useMediaQuery } from '../../lib/media.ts';
-import {
-  Button,
-  Card,
-  Dialog,
-  DialogContent,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-} from '../../ui/index.ts';
+import { Button, Card, Dialog, DialogContent, Skeleton, StateView } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { usePassSetup } from '../brand/api.ts';
 import { brandingUrl } from '../orgs/queries.ts';
 import { PassPreview } from './pass-preview.tsx';
@@ -133,7 +126,7 @@ export interface LivePreviewState {
   templateId: string | undefined;
   preview: Preview | undefined;
   error: unknown;
-  retry: () => void;
+  retry: () => Promise<unknown>;
   /** The organization's logo and icon over the template's own, by asset name. */
   assetUrls: Record<string, string> | undefined;
   /** The details were valid once: the card dealt in and stops looking like a sample. */
@@ -186,7 +179,7 @@ export function useLivePreview({
     templateId,
     preview: debounced.scopeKey === scopeKey ? preview.data : undefined,
     error: debounced.scopeKey === scopeKey && preview.isError ? preview.error : null,
-    retry: () => void preview.refetch(),
+    retry: () => preview.refetch(),
     dealt,
   };
 }
@@ -206,10 +199,10 @@ export function LivePreview({
   if (!templateId)
     return (
       <div className="flex aspect-[320/420] w-full max-w-xs flex-col items-center justify-center gap-2 self-center rounded-xl border border-dashed border-border-strong">
-        <EmptyState inline art="passes" title="Pick a template" />
+        <StateView size="inline" art="passes" title="Pick a template" />
       </div>
     );
-  if (error) return <ErrorState inline error={error} onRetry={retry} />;
+  if (error) return <QueryFailed subject="preview" compact error={error} onRetry={retry} />;
   if (!preview) return <Skeleton className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl" />;
   return (
     <div className={dealt ? undefined : 'opacity-55'} data-ghost={dealt ? undefined : ''}>
@@ -265,7 +258,8 @@ export function ShowPassRow({
   const wide = useMediaQuery('(min-width: 1024px)');
   const [open, setOpen] = useState(false);
   if (wide) return null;
-  if (state.error) return <ErrorState inline error={state.error} onRetry={state.retry} />;
+  if (state.error)
+    return <QueryFailed subject="preview" compact error={state.error} onRetry={state.retry} />;
   if (!state.preview) return null;
   return (
     <>

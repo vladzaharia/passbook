@@ -18010,6 +18010,9 @@ type TemplatesReleasesRetrieveImpactResponseDiff struct {
 	Images  []TemplatesReleasesRetrieveImpactResponseDiffImagesItem  `json:"images"`
 	Barcode []TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem `json:"barcode"`
 	Colors  []TemplatesReleasesRetrieveImpactResponseDiffColorsItem  `json:"colors"`
+	Links   []TemplatesReleasesRetrieveImpactResponseDiffLinksItem   `json:"links"`
+	Strings []TemplatesReleasesRetrieveImpactResponseDiffStringsItem `json:"strings"`
+	Other   []TemplatesReleasesRetrieveImpactResponseDiffOtherItem   `json:"other"`
 }
 
 type TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem struct {
@@ -18040,11 +18043,35 @@ type TemplatesReleasesRetrieveImpactResponseDiffImagesItem struct {
 	To    *string `json:"to"`
 }
 
+type TemplatesReleasesRetrieveImpactResponseDiffLinksItem struct {
+	Label string  `json:"label"`
+	Kind  string  `json:"kind"`
+	From  *string `json:"from"`
+	To    *string `json:"to"`
+}
+
+type TemplatesReleasesRetrieveImpactResponseDiffOtherItem struct {
+	Label string  `json:"label"`
+	Kind  string  `json:"kind"`
+	From  *string `json:"from"`
+	To    *string `json:"to"`
+}
+
+type TemplatesReleasesRetrieveImpactResponseDiffStringsItem struct {
+	Label string  `json:"label"`
+	Kind  string  `json:"kind"`
+	From  *string `json:"from"`
+	To    *string `json:"to"`
+}
+
 type TemplatesReleasesRetrieveImpactResponseMore struct {
 	Fields  int64 `json:"fields"`
 	Images  int64 `json:"images"`
 	Barcode int64 `json:"barcode"`
 	Colors  int64 `json:"colors"`
+	Links   int64 `json:"links"`
+	Strings int64 `json:"strings"`
+	Other   int64 `json:"other"`
 }
 
 type TemplatesReleasesRetrieveImpactResponsePasses struct {

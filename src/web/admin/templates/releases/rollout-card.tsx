@@ -6,7 +6,8 @@ import { formatCount } from '../../../lib/format.ts';
 import { useMode } from '../../../lib/mode.ts';
 import type { useOrgScope } from '../../../lib/org-filter.tsx';
 import { Buddy } from '../../../ui/art/index.ts';
-import { Button, ErrorState, ListRow, ListRows } from '../../../ui/index.ts';
+import { Button, ListRow, ListRows } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { vOf } from '../versions.ts';
 import { PlanSummary } from './plan-summary.tsx';
 import { useRollout } from './rollout-api.ts';
@@ -63,9 +64,9 @@ function RolloutBody({
   );
   if (rollout.isError)
     return wrap(
-      <ErrorState
-        inline
-        subject="the rollout"
+      <QueryFailed
+        compact
+        subject="rollout"
         error={rollout.error}
         onRetry={() => rollout.refetch()}
       />,

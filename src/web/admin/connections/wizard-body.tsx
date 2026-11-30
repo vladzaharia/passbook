@@ -2,7 +2,8 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { z } from 'zod';
 import type { ConnectorInfoSchema } from '@/shared/contracts/connections.ts';
 import { errorMessage } from '../../lib/errors.ts';
-import { ErrorState, SkeletonKeyValue } from '../../ui/index.ts';
+import { SkeletonKeyValue } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import type { MappingRow, SourceField } from '../mapping/mapping.ts';
 import type { targetsOf } from '../mapping/mapping-editor.tsx';
 import { prefixed } from './config-schema.ts';
@@ -21,7 +22,7 @@ type Connector = z.infer<typeof ConnectorInfoSchema>;
 export function WizardBody(p: {
   step: number;
   info: Connector | undefined;
-  connector: { isError: boolean; error: unknown; refetch: () => unknown };
+  connector: { isError: boolean; error: unknown; refetch: () => Promise<unknown> };
   orgId: string | undefined;
   orgName: string;
   draft: ConfigDraft;
@@ -85,7 +86,12 @@ export function WizardBody(p: {
             onSample={onSample}
           />
         ) : connector.isError ? (
-          <ErrorState inline error={connector.error} onRetry={() => void connector.refetch()} />
+          <QueryFailed
+            subject="connector"
+            compact
+            error={connector.error}
+            onRetry={() => connector.refetch()}
+          />
         ) : (
           <SkeletonKeyValue label="Loading connector" />
         )

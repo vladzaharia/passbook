@@ -236,6 +236,15 @@ export const ReleaseChangeSchema = z.object({
 });
 export type ReleaseChange = z.infer<typeof ReleaseChangeSchema>;
 
+/** A link, address, number, barcode or action target that changed, or what a barcode or action reads. */
+export const LinkChangeSchema = z.object({
+  label: z.string().max(200),
+  kind: z.enum(['added', 'removed', 'changed']),
+  from: z.string().max(2000).nullable(),
+  to: z.string().max(2000).nullable(),
+});
+export type LinkChange = z.infer<typeof LinkChangeSchema>;
+
 export const TemplateReleaseImpactQuerySchema = TemplateReleaseQueryScopeSchema.extend({
   /** The version a publish or rollback would make current. */
   version: z.string().min(1).max(64),
@@ -256,13 +265,19 @@ export const TemplateReleaseImpactSchema = z.object({
     images: z.array(ReleaseChangeSchema),
     barcode: z.array(ReleaseChangeSchema),
     colors: z.array(ReleaseChangeSchema),
+    links: z.array(LinkChangeSchema).max(500),
+    strings: z.array(LinkChangeSchema).max(500),
+    other: z.array(LinkChangeSchema).max(500),
   }),
-  /** Changes beyond the 50 listed per group. */
+  /** Changes beyond the 500 listed per group. */
   more: z.object({
     fields: z.number().int(),
     images: z.number().int(),
     barcode: z.number().int(),
     colors: z.number().int(),
+    links: z.number().int(),
+    strings: z.number().int(),
+    other: z.number().int(),
   }),
 });
 export type TemplateReleaseImpact = z.infer<typeof TemplateReleaseImpactSchema>;
