@@ -49,13 +49,13 @@ export function scannerColumns(
     {
       header: 'Kind',
       id: 'kind',
-      meta: { hideBelow: 'lg', stackHidden: true, nowrap: true },
+      meta: { hideBelow: 'md', stackHidden: true, nowrap: true },
       cell: ({ row }) => SCAN_HELP_COPY.kind[row.original.deviceRole],
     },
     {
       header: 'Owner',
       id: 'owner',
-      meta: { hideBelow: 'lg', stackHidden: true, nowrap: true },
+      meta: { hideBelow: 'md', stackHidden: true, nowrap: true },
       cell: ({ row }) => {
         const s = row.original;
         if (s.deviceRole !== 'scan' || s.kind !== 'device')
