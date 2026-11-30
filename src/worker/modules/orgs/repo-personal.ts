@@ -127,7 +127,7 @@ export async function insertPersonalOrg(
     ],
     [row.orgId, row.slug, row.name, 'active', null, '{}', row.now, row.now, row.userId],
   );
-  addOrgEntitlements(g, row.orgId, 'legacy', row.now);
+  addOrgEntitlements(g, ctx.ids, row.orgId, 'legacy', row.now);
   g.insertSelect(
     'org_invitations',
     ['id', 'org_id', 'email', 'roles', 'token_hash', 'created_at', 'expires_at', 'accepted_at'],
@@ -190,7 +190,7 @@ export async function insertOrgWithCreator(
       row.updated_at,
     ],
   );
-  addOrgEntitlements(g, row.id, preset, row.updated_at);
+  addOrgEntitlements(g, ctx.ids, row.id, preset, row.updated_at);
   g.insertSelect(
     'org_invitations',
     ['id', 'org_id', 'email', 'roles', 'token_hash', 'created_at', 'expires_at', 'accepted_at'],

@@ -30,9 +30,11 @@ import {
   WEBHOOK_SECRET,
   ZONE,
 } from './example-canon.ts';
+import { CATALOG_SEEDS } from './example-seeds-catalog.ts';
 import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';
 import { SETUP_SEEDS } from './example-seeds-setup.ts';
+import { USAGE_SEEDS } from './example-seeds-usage.ts';
 import { WALLET_HEALTH_SEEDS } from './example-seeds-wallet-health.ts';
 import { API, hex, IDS, IMPORT, IMPORT_PLAN, PASS, T, TEMPLATE } from './example-world.ts';
 
@@ -164,7 +166,9 @@ const READY = {
 export const SEEDS: Record<string, unknown> = {
   ...IDP_SEEDS,
   ...DEV_ACCESS_SEEDS,
+  ...CATALOG_SEEDS,
   ...SETUP_SEEDS,
+  ...USAGE_SEEDS,
   ...WALLET_HEALTH_SEEDS,
   'assistant.getPlatformAssistantBudget response': {
     month: '2026-11',

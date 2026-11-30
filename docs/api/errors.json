@@ -766,6 +766,15 @@
       ]
     },
     {
+      "code": "BILLING_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "BLOCK_NOT_FOUND",
       "statuses": [
         404
@@ -1173,6 +1182,51 @@
       ]
     },
     {
+      "code": "CATALOG_DRAFT_EXISTS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_NOT_DRAFT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PATCH_UNKNOWN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_VERSION_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CERT_NOT_PENDING",
       "statuses": [
         409
@@ -1345,6 +1399,24 @@
     },
     {
       "code": "CONNECTION_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_OP_DONE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_OP_NOT_FOUND",
       "statuses": [
         404
       ],
@@ -3158,6 +3230,15 @@
       ]
     },
     {
+      "code": "IF_MATCH_REQUIRED",
+      "statuses": [
+        428
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "IMAGE_BYTES",
       "statuses": [
         422
@@ -3995,6 +4076,15 @@
       ]
     },
     {
+      "code": "MONEY_SCOPE_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
       "code": "NEW_CODE_UNSUPPORTED",
       "statuses": [
         409
@@ -4073,6 +4163,7 @@
         404
       ],
       "modules": [
+        "connections",
         "platform"
       ]
     },
@@ -4130,6 +4221,24 @@
       ],
       "modules": [
         "sandbox"
+      ]
+    },
+    {
+      "code": "OAUTH_HOST_REFUSED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "OAUTH_SECRETS_REFUSED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
       ]
     },
     {
@@ -4410,6 +4519,7 @@
       ],
       "modules": [
         "api-keys",
+        "billing",
         "broadcasts",
         "connections",
         "identities",
@@ -4424,6 +4534,7 @@
         "scan-agreements",
         "settings",
         "templates",
+        "usage",
         "wallet-providers",
         "workbench"
       ]
@@ -4863,6 +4974,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PLAN_NOT_FOUND",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -7760,6 +7880,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "USAGE_PERIOD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "usage"
       ]
     },
     {

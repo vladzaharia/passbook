@@ -1,0 +1,75 @@
+{
+  "billing.getOrgsByIdBilling": {
+    "description": "Returns the billing account, the active subscription and the standing purchases. Dates are in the organization time zone.",
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "billable": false,
+      "timeZone": "America/Los_Angeles",
+      "subscription": {
+        "id": "0193a1b2-7c00-7000-8000-5378e3ab7488",
+        "planId": "0193a1b2-7c00-7000-8000-298acc8cad9a",
+        "interval": "month",
+        "status": "active",
+        "catalogVersion": 3,
+        "changeKind": "new",
+        "startsAt": 1795570500000,
+        "startsOn": "2026-12-01",
+        "endsAt": 1798162500000,
+        "endsOn": "2026-12-01"
+      },
+      "purchases": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a376a566dc80",
+          "addonId": "0193a1b2-7c00-7000-8000-7d012c55a9bd",
+          "quantity": 13,
+          "status": "active",
+          "renews": false,
+          "startsAt": 1795570500000,
+          "startsOn": "2026-12-01",
+          "endsAt": 1798162500000,
+          "endsOn": "2026-12-01"
+        }
+      ]
+    }
+  },
+  "billing.postPlatformOrgsByIdBillingPlan": {
+    "description": "Ends the active subscription and starts the new one in one write. Needs platform:billing.money on a key, or a fresh sign-in on a session. Repeating the same plan changes nothing.",
+    "request": {
+      "plan": "Day pass",
+      "interval": "month",
+      "note": "Pilot pricing through March."
+    },
+    "response": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "billable": false,
+      "timeZone": "America/Los_Angeles",
+      "subscription": {
+        "id": "0193a1b2-7c00-7000-8000-4b09944d63d8",
+        "planId": "0193a1b2-7c00-7000-8000-9caf339583dd",
+        "interval": "month",
+        "status": "active",
+        "catalogVersion": 3,
+        "changeKind": "new",
+        "startsAt": 1795570500000,
+        "startsOn": "2026-12-01",
+        "endsAt": 1798162500000,
+        "endsOn": "2026-12-01"
+      },
+      "purchases": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-5405b6934d25",
+          "addonId": "0193a1b2-7c00-7000-8000-afdc47c0b237",
+          "quantity": 13,
+          "status": "active",
+          "renews": false,
+          "startsAt": 1795570500000,
+          "startsOn": "2026-12-01",
+          "endsAt": 1798162500000,
+          "endsOn": "2026-12-01"
+        }
+      ]
+    }
+  }
+}

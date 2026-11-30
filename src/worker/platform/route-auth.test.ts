@@ -35,6 +35,7 @@ import type { AppEnv } from './env.ts';
 import { handleError } from './error-handler.ts';
 import { createRouter, register } from './openapi.ts';
 import { keyCallableOnly, withSecurity } from './openapi-security.ts';
+import { MONEY_PLATFORM_SCOPE } from './platform-key-gate.ts';
 import {
   LEGACY_SCOPE_CAPABILITY,
   legacyKeyOrAdmin,
@@ -339,6 +340,8 @@ describe('mintable scopes', () => {
       'logs:read',
       'members:read',
       'members:write',
+      'billing:read',
+      'billing:write',
       'assistant:run',
       // A Platform key's scopes join as routes accept them (platform-keys L2); route-inventory.test.ts pins the list.
       ...MINTABLE_PLATFORM_SCOPES,
@@ -364,9 +367,13 @@ describe('mintable scopes', () => {
       for (const op of Object.values(item))
         for (const entry of op.security ?? [])
           for (const scope of (entry as { apiKey?: string[] }).apiKey ?? []) named.add(scope);
+    // `billing:write` is named only by POST /operations/{id}/cancel and /retry (their write scopes are any non-read
+    // scope; the service answers 404 for a kind the key's scopes do not reach). Its money routes are platform-only until C7.
     // `scans:write` and `assistant:run` are terminal scopes: their own guards check them (scan guard-api-key.ts, the assistant's run authority), not a route rule.
     const terminal = new Set<string>(['scans:write', 'assistant:run']);
-    const unaccepted = MINTABLE_SCOPES.filter((s) => !named.has(s) && !terminal.has(s));
+    const unaccepted = MINTABLE_SCOPES.filter(
+      (s) => !named.has(s) && !terminal.has(s) && s !== MONEY_PLATFORM_SCOPE,
+    );
     expect(unaccepted).toEqual([]);
   });
 });

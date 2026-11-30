@@ -93,13 +93,20 @@ const writer: AnyConnector = {
   write: noop,
 };
 
+const okOauth = {
+  hosts: ['auth.acme.example'],
+  authorizeUrl: () => 'https://auth.acme.example/a',
+  tokenUrl: () => 'https://auth.acme.example/t',
+  scopes: () => [],
+};
+
 describe('defineRegistry refuses a declaration that does not match the methods', () => {
   it('accepts consistent declarations, including write, outbound, managed hooks and OAuth', () => {
     const managed: AnyConnector = {
       ...pushed,
       type: 'managed',
       capabilities: declareCapabilities({ inbound: { webhook: 'managed' }, auth: 'oauth2' }),
-      oauth: { authorizeUrl: () => '', tokenUrl: () => '', scopes: () => [] },
+      oauth: { ...okOauth },
       registerWebhooks: noop,
       unregisterWebhooks: noop,
     };
@@ -250,10 +257,24 @@ describe('defineRegistry refuses a declaration that does not match the methods',
       },
       /oauth/,
     ],
+    ['OAuth endpoints without auth oauth2', { ...pushed, oauth: { ...okOauth } }, /oauth/],
     [
-      'OAuth endpoints without auth oauth2',
-      { ...pushed, oauth: { authorizeUrl: () => '', tokenUrl: () => '', scopes: () => [] } },
-      /oauth/,
+      'an OAuth token URL that follows the config to another host',
+      {
+        ...pushed,
+        capabilities: declareCapabilities({ inbound: { webhook: 'manual' }, auth: 'oauth2' }),
+        oauth: { ...okOauth, tokenUrl: (c: { domain: string }) => `https://${c.domain}/t` },
+      },
+      /tokenUrl/,
+    ],
+    [
+      'an OAuth revoke URL outside oauth.hosts',
+      {
+        ...pushed,
+        capabilities: declareCapabilities({ inbound: { webhook: 'manual' }, auth: 'oauth2' }),
+        oauth: { ...okOauth, revokeUrl: () => 'https://other.example/r' },
+      },
+      /revokeUrl/,
     ],
     [
       'auth none with a secret schema',

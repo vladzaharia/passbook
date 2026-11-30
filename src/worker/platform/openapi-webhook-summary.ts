@@ -18,5 +18,9 @@ export const SUMMARY: Record<WebhookEventType, string> = {
   'pass.replaced': 'The pass was replaced by another pass, which now carries its state.',
   'push.failed': 'A Wallet push for the pass failed.',
   'email.failed': 'An email for the pass failed.',
+  'connection.run_failed': 'A sync run of a connection ended in error.',
+  'connection.health_changed': 'The health of a connection changed.',
+  'connection.conflict': 'Both sides changed the same field of a linked object.',
+  'connection.op_failed': 'An update to a connected system ran out of retries.',
   'webhook.test': 'Sent on request to test an endpoint.',
 };

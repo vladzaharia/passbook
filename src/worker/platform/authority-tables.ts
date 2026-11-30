@@ -1,6 +1,7 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
 export interface Edge {
@@ -18,8 +19,8 @@ export interface TableScope {
   mode?: 'mode';
   /** Org-less child: reached only through these foreign keys (`g.joined`, `g.insertJoined`). The first is the default. */
   edges?: Edge[];
-  /** Org-less and parentless: only a platform grant writes it, and only `columns` may change. */
-  platform?: { columns: string[] };
+  /** Org-less and parentless: only a platform grant writes it, and only `columns` may change. `rows` also lets a restricted purpose insert and delete rows (catalog drafts). */
+  platform?: { columns: string[]; rows?: true };
   /** The fixed `ON CONFLICT` target of `g.upsert`. The builder adds the tenant guard to `DO UPDATE`. */
   conflict?: string[];
   /** The column naming a pass. A holder grant writes only tables that declare it, and only its own pass's rows. */
@@ -196,6 +197,10 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // An enrolment's events (the account row itself is written by `include` parts, tied to {org} and {mode}).
   wallet_enrolment_events: { org: 'org_id', mode: 'mode' },
   org_entitlements: { org: 'org_id' },
+  // Billing (0268): platform-written; an org's own grants never reach them (restricted purposes).
+  billing_accounts: { org: 'org_id' },
+  billing_subscriptions: { org: 'org_id' },
+  billing_purchases: { org: 'org_id' },
   // A person's developer sandbox (0156): made once with its org, closed by the idle sweep; funnel columns are set once.
   developer_sandboxes: { org: 'org_id' },
   // Developer invitations (0214): written with the org's manager grant; a setup row is reached through its invitation.
@@ -210,6 +215,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
     },
   },
   entitlement_presets: { org: null, platform: { columns: ['value'] } },
+  ...CATALOG_TABLES,
 };
 
 /** Why `purpose` may not write `table` this way (`op`), or null: the restricted-table and insert-only rules. */
@@ -261,9 +267,14 @@ export const APPEND_ONLY_TABLES = ['audit_log'] as const;
  * Unguarded tables whose triggers write a guarded table. An `include` part on one would reach the guarded
  * table through the trigger, so parts refuse them. `request_log`: its insert trigger stamps the guarded
  * `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
- * (0245). A test derives the list from the migrated schema.
+ * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267).
+ * A test derives the list from the migrated schema.
  */
-export const TRIGGER_WRITES_GUARDED: readonly string[] = ['cli_sessions', 'request_log'];
+export const TRIGGER_WRITES_GUARDED: readonly string[] = [
+  'cli_sessions',
+  'connection_ops',
+  'request_log',
+];
 
 export {
   MODE_BEARING_TABLES,

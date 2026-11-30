@@ -13,10 +13,17 @@ export interface OAuthTokenEnvelope {
  * the client id and secret are Worker secrets named for the connector type.
  */
 export interface ConnectorOAuth<C> {
+  /**
+   * Exact hostnames the authorize, token and revoke URLs may have. The platform client secret is sent to
+   * these, so a URL that a connection's config can move to another host is refused at registration.
+   */
+  hosts: readonly string[];
   authorizeUrl(config: C): string;
   tokenUrl(config: C): string;
   revokeUrl?(config: C): string;
   scopes(config: C): string[];
+  /** PKCE (S256) is on unless the vendor rejects it. */
+  pkce?: boolean;
   /** For a vendor whose token response is not the standard shape. */
   parseToken?(body: Json, now: number): OAuthTokenEnvelope;
 }

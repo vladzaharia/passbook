@@ -50,6 +50,16 @@
           "used": null
         }
       ],
+      "meters": [
+        {
+          "key": "templates",
+          "meter": "passes_issued",
+          "limit": 25,
+          "used": 128,
+          "period": "2026-11",
+          "resetsAt": 1795570500000
+        }
+      ],
       "features": [
         {
           "key": "apple",

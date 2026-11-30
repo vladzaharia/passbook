@@ -20,6 +20,10 @@ const DATA: Partial<Record<string, object>> = {
   'pass.printed': { printId: 'pr1', generation: 1 },
   'pass.print_voided': { printId: 'pr1' },
   'pass.replaced': { replacedBy: 'p2' },
+  'connection.run_failed': { runId: 'r1', trigger: 'schedule' },
+  'connection.health_changed': { from: 'healthy', to: 'failing' },
+  'connection.conflict': { passId: 'p1', object: 'member', field: 'name', winner: 'platform' },
+  'connection.op_failed': { opId: 'o1', object: 'member', kind: 'update', attempts: 9 },
 };
 
 describe('openapi webhooks', () => {
@@ -34,6 +38,7 @@ describe('openapi webhooks', () => {
 
   it('validates the events the dispatcher builds against their component', () => {
     for (const type of WEBHOOK_EVENT_TYPES) {
+      const isConnection = type.startsWith('connection.');
       const event =
         type === 'webhook.test'
           ? testEnvelope({ id: 'e1', orgId: 'o1', mode: 'live', now: 1764000000000 })
@@ -42,8 +47,9 @@ describe('openapi webhooks', () => {
               eventId: 'e1',
               orgId: 'o1',
               mode: 'live',
-              passId: 'p1',
-              templateId: 't1',
+              passId: isConnection ? null : 'p1',
+              templateId: isConnection ? null : 't1',
+              ...(isConnection ? { connectionId: 'c1', connectorType: 'demo' } : {}),
               externalId: null,
               type,
               kind: type,

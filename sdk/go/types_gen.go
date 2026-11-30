@@ -546,6 +546,29 @@ type AuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type BillingRetrieveResponse struct {
+	OrgID        string                                 `json:"orgId"`
+	PayerOrgID   *string                                `json:"payerOrgId"`
+	Billable     bool                                   `json:"billable"`
+	TimeZone     string                                 `json:"timeZone"`
+	Subscription map[string]any                         `json:"subscription"`
+	Purchases    []BillingRetrieveResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingRetrieveResponsePurchasesItem struct {
+	ID       string  `json:"id"`
+	AddonID  string  `json:"addonId"`
+	Quantity int64   `json:"quantity"`
+	Status   string  `json:"status"`
+	Renews   bool    `json:"renews"`
+	StartsAt int64   `json:"startsAt"`
+	StartsOn string  `json:"startsOn"`
+	EndsAt   *int64  `json:"endsAt"`
+	EndsOn   *string `json:"endsOn"`
+}
+
+type BillingRetrieveResult = BillingRetrieveResponse
+
 type BlueprintsCheckUseParams struct {
 	OrgID       string                          `json:"orgId"`
 	Name        string                          `json:"name"`
@@ -1258,8 +1281,238 @@ type CapturedEmailPage struct {
 	NextCursor *string         `json:"nextCursor"`
 }
 
+type CatalogRetrieveResponse struct {
+	Version   int64                               `json:"version"`
+	Currency  string                              `json:"currency"`
+	Plans     []CatalogRetrieveResponsePlansItem  `json:"plans"`
+	Addons    []CatalogRetrieveResponseAddonsItem `json:"addons"`
+	EventPass CatalogRetrieveResponseEventPass    `json:"eventPass"`
+	Groups    []CatalogRetrieveResponseGroupsItem `json:"groups"`
+	Rows      []CatalogRetrieveResponseRowsItem   `json:"rows"`
+	Terms     CatalogRetrieveResponseTerms        `json:"terms"`
+}
+
+type CatalogRetrieveResponseAddonsItem struct {
+	ID           string                                                 `json:"id"`
+	Name         string                                                 `json:"name"`
+	Kind         string                                                 `json:"kind"`
+	Grants       []any                                                  `json:"grants"`
+	IncludedFrom *string                                                `json:"includedFrom"`
+	Requires     []string                                               `json:"requires"`
+	Discountable bool                                                   `json:"discountable"`
+	Sellable     bool                                                   `json:"sellable"`
+	Listed       bool                                                   `json:"listed"`
+	PerUnit      bool                                                   `json:"perUnit"`
+	IconKey      string                                                 `json:"iconKey"`
+	Plans        map[string]CatalogRetrieveResponseAddonsItemPlansValue `json:"plans"`
+}
+
+type CatalogRetrieveResponseAddonsItemGrantsItem1 struct {
+	Key string  `json:"key"`
+	Add float64 `json:"add"`
+}
+
+type CatalogRetrieveResponseAddonsItemGrantsItem2 struct {
+	Key string `json:"key"`
+	Set any    `json:"set"`
+}
+
+type CatalogRetrieveResponseAddonsItemPlansValue struct {
+	PriceMinor int64 `json:"priceMinor"`
+}
+
+type CatalogRetrieveResponseEventPass struct {
+	Sizes          []CatalogRetrieveResponseEventPassSizesItem `json:"sizes"`
+	DoorDays       int64                                       `json:"doorDays"`
+	Plans          []string                                    `json:"plans"`
+	DoorFeaturesOf string                                      `json:"doorFeaturesOf"`
+	Discountable   bool                                        `json:"discountable"`
+	Annual         bool                                        `json:"annual"`
+	IconKey        string                                      `json:"iconKey"`
+}
+
+type CatalogRetrieveResponseEventPassSizesItem struct {
+	ID               string `json:"id"`
+	PriceMinor       int64  `json:"priceMinor"`
+	Attendees        int64  `json:"attendees"`
+	Scanners         int64  `json:"scanners"`
+	Staff            int64  `json:"staff"`
+	Emails           int64  `json:"emails"`
+	ExtraPer100Minor *int64 `json:"extraPer100Minor"`
+}
+
+type CatalogRetrieveResponseGroupsItem struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	IconKey string `json:"iconKey"`
+}
+
+type CatalogRetrieveResponsePlansItem struct {
+	ID           string                                                 `json:"id"`
+	Name         string                                                 `json:"name"`
+	Rank         *int64                                                 `json:"rank"`
+	MonthlyMinor *int64                                                 `json:"monthlyMinor"`
+	AnnualMinor  *int64                                                 `json:"annualMinor"`
+	Sellable     bool                                                   `json:"sellable"`
+	Quoted       bool                                                   `json:"quoted"`
+	Billable     bool                                                   `json:"billable"`
+	IconKey      *string                                                `json:"iconKey"`
+	Meters       map[string]CatalogRetrieveResponsePlansItemMetersValue `json:"meters"`
+}
+
+type CatalogRetrieveResponsePlansItemMetersValue struct {
+	Kind       string   `json:"kind"`
+	Included   *float64 `json:"included,omitempty"`
+	BlockSize  *float64 `json:"blockSize,omitempty"`
+	BlockMinor *float64 `json:"blockMinor,omitempty"`
+	UpTo       *float64 `json:"upTo,omitempty"`
+}
+
+type CatalogRetrieveResponseRowsItem struct {
+	Group   string                                               `json:"group"`
+	Label   string                                               `json:"label"`
+	IconKey string                                               `json:"iconKey"`
+	Cells   map[string]CatalogRetrieveResponseRowsItemCellsValue `json:"cells"`
+	Listed  bool                                                 `json:"listed"`
+}
+
+type CatalogRetrieveResponseRowsItemCellsValue struct {
+	Kind string `json:"kind"`
+}
+
+type CatalogRetrieveResponseTerms struct {
+	OverageCap    CatalogRetrieveResponseTermsOverageCap    `json:"overageCap"`
+	DiscountClass CatalogRetrieveResponseTermsDiscountClass `json:"discountClass"`
+	Hold          CatalogRetrieveResponseTermsHold          `json:"hold"`
+}
+
+type CatalogRetrieveResponseTermsDiscountClass struct {
+	Pct        float64 `json:"pct"`
+	OnPlan     bool    `json:"onPlan"`
+	OnAddons   bool    `json:"onAddons"`
+	OnExtras   bool    `json:"onExtras"`
+	WithAnnual bool    `json:"withAnnual"`
+}
+
+type CatalogRetrieveResponseTermsHold struct {
+	Months   int64 `json:"months"`
+	UndoDays int64 `json:"undoDays"`
+}
+
+type CatalogRetrieveResponseTermsOverageCap struct {
+	Default   string    `json:"default"`
+	AlertsPct []float64 `json:"alertsPct"`
+}
+
 type CliTokenEnded struct {
 	Ok bool `json:"ok"`
+}
+
+type ConnectionConflictEvent struct {
+	ID         string                             `json:"id"`
+	Type       string                             `json:"type"`
+	APIVersion string                             `json:"apiVersion"`
+	CreatedAt  int64                              `json:"createdAt"`
+	OrgID      string                             `json:"orgId"`
+	Mode       string                             `json:"mode"`
+	Pass       any                                `json:"pass"`
+	Links      []ConnectionConflictEventLinksItem `json:"links,omitempty"`
+	Connection *ConnectionConflictEventConnection `json:"connection,omitempty"`
+	Data       ConnectionConflictEventData        `json:"data"`
+	RequestID  *string                            `json:"requestId,omitempty"`
+	Sample     *bool                              `json:"sample,omitempty"`
+	Simulated  *bool                              `json:"simulated,omitempty"`
+}
+
+type ConnectionConflictEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ConnectionConflictEventData struct {
+	PassID string  `json:"passId"`
+	Object string  `json:"object"`
+	Field  string  `json:"field"`
+	Winner string  `json:"winner"`
+	Rule   *string `json:"rule,omitempty"`
+}
+
+type ConnectionConflictEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
+type ConnectionHealthChangedEvent struct {
+	ID         string                                  `json:"id"`
+	Type       string                                  `json:"type"`
+	APIVersion string                                  `json:"apiVersion"`
+	CreatedAt  int64                                   `json:"createdAt"`
+	OrgID      string                                  `json:"orgId"`
+	Mode       string                                  `json:"mode"`
+	Pass       any                                     `json:"pass"`
+	Links      []ConnectionHealthChangedEventLinksItem `json:"links,omitempty"`
+	Connection *ConnectionHealthChangedEventConnection `json:"connection,omitempty"`
+	Data       ConnectionHealthChangedEventData        `json:"data"`
+	RequestID  *string                                 `json:"requestId,omitempty"`
+	Sample     *bool                                   `json:"sample,omitempty"`
+	Simulated  *bool                                   `json:"simulated,omitempty"`
+}
+
+type ConnectionHealthChangedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ConnectionHealthChangedEventData struct {
+	From      string  `json:"from"`
+	To        string  `json:"to"`
+	ErrorCode *string `json:"errorCode,omitempty"`
+}
+
+type ConnectionHealthChangedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
+type ConnectionOpFailedEvent struct {
+	ID         string                             `json:"id"`
+	Type       string                             `json:"type"`
+	APIVersion string                             `json:"apiVersion"`
+	CreatedAt  int64                              `json:"createdAt"`
+	OrgID      string                             `json:"orgId"`
+	Mode       string                             `json:"mode"`
+	Pass       any                                `json:"pass"`
+	Links      []ConnectionOpFailedEventLinksItem `json:"links,omitempty"`
+	Connection *ConnectionOpFailedEventConnection `json:"connection,omitempty"`
+	Data       ConnectionOpFailedEventData        `json:"data"`
+	RequestID  *string                            `json:"requestId,omitempty"`
+	Sample     *bool                              `json:"sample,omitempty"`
+	Simulated  *bool                              `json:"simulated,omitempty"`
+}
+
+type ConnectionOpFailedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ConnectionOpFailedEventData struct {
+	OpID     string  `json:"opId"`
+	Object   string  `json:"object"`
+	Kind     string  `json:"kind"`
+	Attempts int64   `json:"attempts"`
+	Code     *string `json:"code,omitempty"`
+	PassID   *string `json:"passId,omitempty"`
+}
+
+type ConnectionOpFailedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type ConnectionPreview struct {
@@ -1307,6 +1560,44 @@ type ConnectionPreviewWindow struct {
 	Limit    int64 `json:"limit"`
 	Since    int64 `json:"since"`
 	Excluded int64 `json:"excluded"`
+}
+
+type ConnectionRunFailedEvent struct {
+	ID         string                              `json:"id"`
+	Type       string                              `json:"type"`
+	APIVersion string                              `json:"apiVersion"`
+	CreatedAt  int64                               `json:"createdAt"`
+	OrgID      string                              `json:"orgId"`
+	Mode       string                              `json:"mode"`
+	Pass       any                                 `json:"pass"`
+	Links      []ConnectionRunFailedEventLinksItem `json:"links,omitempty"`
+	Connection *ConnectionRunFailedEventConnection `json:"connection,omitempty"`
+	Data       ConnectionRunFailedEventData        `json:"data"`
+	RequestID  *string                             `json:"requestId,omitempty"`
+	Sample     *bool                               `json:"sample,omitempty"`
+	Simulated  *bool                               `json:"simulated,omitempty"`
+}
+
+type ConnectionRunFailedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ConnectionRunFailedEventData struct {
+	RunID         string  `json:"runId"`
+	Trigger       string  `json:"trigger"`
+	ErrorCode     *string `json:"errorCode,omitempty"`
+	HttpStatus    *int64  `json:"httpStatus,omitempty"`
+	RecordsFailed *int64  `json:"recordsFailed,omitempty"`
+	OpsFailed     *int64  `json:"opsFailed,omitempty"`
+	OpsDead       *int64  `json:"opsDead,omitempty"`
+}
+
+type ConnectionRunFailedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type ConnectionsCreateBody = ConnectionsCreateParams
@@ -1779,6 +2070,78 @@ type ConnectionsListResponseItemsItemVoidWhenItem struct {
 	Values []any  `json:"values,omitempty"`
 }
 
+type ConnectionsOpsListItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        *string `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Kind          string  `json:"kind"`
+	ExternalID    *string `json:"externalId"`
+	State         string  `json:"state"`
+	Attempts      int64   `json:"attempts"`
+	DueAt         *int64  `json:"dueAt"`
+	LastErrorCode *string `json:"lastErrorCode"`
+	CreatedAt     int64   `json:"createdAt"`
+	UpdatedAt     int64   `json:"updatedAt"`
+}
+
+type ConnectionsOpsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Status *string `json:"status,omitempty"`
+}
+
+type ConnectionsOpsListResponse struct {
+	Items      []ConnectionsOpsListResponseItemsItem `json:"items"`
+	NextCursor *string                               `json:"nextCursor"`
+}
+
+type ConnectionsOpsListResponseItemsItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        *string `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Kind          string  `json:"kind"`
+	ExternalID    *string `json:"externalId"`
+	State         string  `json:"state"`
+	Attempts      int64   `json:"attempts"`
+	DueAt         *int64  `json:"dueAt"`
+	LastErrorCode *string `json:"lastErrorCode"`
+	CreatedAt     int64   `json:"createdAt"`
+	UpdatedAt     int64   `json:"updatedAt"`
+}
+
+type ConnectionsOpsRetryResponse struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        *string `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Kind          string  `json:"kind"`
+	ExternalID    *string `json:"externalId"`
+	State         string  `json:"state"`
+	Attempts      int64   `json:"attempts"`
+	DueAt         *int64  `json:"dueAt"`
+	LastErrorCode *string `json:"lastErrorCode"`
+	CreatedAt     int64   `json:"createdAt"`
+	UpdatedAt     int64   `json:"updatedAt"`
+}
+
+type ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
+
+type ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
+
+type ConnectionsOutboundSetParams struct {
+	Enabled bool `json:"enabled"`
+}
+
+type ConnectionsOutboundSetResponse struct {
+	Enabled bool  `json:"enabled"`
+	Pending int64 `json:"pending"`
+	Dead    int64 `json:"dead"`
+}
+
+type ConnectionsOutboundSetResult = ConnectionsOutboundSetResponse
+
 type ConnectionsPreviewBody = ConnectionsPreviewParams
 
 type ConnectionsPreviewParams struct {
@@ -1906,6 +2269,9 @@ type ConnectionsRetrieveResponseRunsItem struct {
 	PassesCreated *int64  `json:"passesCreated"`
 	PassesVoided  *int64  `json:"passesVoided"`
 	RecordsFailed *int64  `json:"recordsFailed"`
+	OpsSent       *int64  `json:"opsSent"`
+	OpsFailed     *int64  `json:"opsFailed"`
+	OpsDead       *int64  `json:"opsDead"`
 	ErrorCode     *string `json:"errorCode"`
 	ErrorDetail   *string `json:"errorDetail,omitempty"`
 	HttpStatus    *int64  `json:"httpStatus"`
@@ -1936,6 +2302,12 @@ type ConnectionsRetrieveSummaryResponseAttentionItem struct {
 }
 
 type ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
+
+type ConnectionsRevokeOauthResponse struct {
+	Revoked bool `json:"revoked"`
+}
+
+type ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
 
 type ConnectionsRevokePreviousWebhookSecretResponse struct {
 	ID                     string                                                                `json:"id"`
@@ -2063,6 +2435,9 @@ type ConnectionsRunsListItem struct {
 	PassesCreated *int64  `json:"passesCreated"`
 	PassesVoided  *int64  `json:"passesVoided"`
 	RecordsFailed *int64  `json:"recordsFailed"`
+	OpsSent       *int64  `json:"opsSent"`
+	OpsFailed     *int64  `json:"opsFailed"`
+	OpsDead       *int64  `json:"opsDead"`
 	ErrorCode     *string `json:"errorCode"`
 	ErrorDetail   *string `json:"errorDetail,omitempty"`
 	HttpStatus    *int64  `json:"httpStatus"`
@@ -2090,6 +2465,9 @@ type ConnectionsRunsListResponseItemsItem struct {
 	PassesCreated *int64  `json:"passesCreated"`
 	PassesVoided  *int64  `json:"passesVoided"`
 	RecordsFailed *int64  `json:"recordsFailed"`
+	OpsSent       *int64  `json:"opsSent"`
+	OpsFailed     *int64  `json:"opsFailed"`
+	OpsDead       *int64  `json:"opsDead"`
 	ErrorCode     *string `json:"errorCode"`
 	ErrorDetail   *string `json:"errorDetail,omitempty"`
 	HttpStatus    *int64  `json:"httpStatus"`
@@ -2202,6 +2580,12 @@ type ConnectionsSetupRetrieveResponseValues struct {
 }
 
 type ConnectionsSetupRetrieveResult = ConnectionsSetupRetrieveResponse
+
+type ConnectionsStartOauthResponse struct {
+	URL string `json:"url"`
+}
+
+type ConnectionsStartOauthResult = ConnectionsStartOauthResponse
 
 type ConnectionsSyncResponse struct {
 	RunID              string  `json:"runId"`
@@ -3215,21 +3599,35 @@ type DevelopersRemoveResponse struct {
 type DevelopersRemoveResult = DevelopersRemoveResponse
 
 type EmailFailedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       EmailFailedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []EmailFailedEventLinksItem `json:"links,omitempty"`
+	Connection *EmailFailedEventConnection `json:"connection,omitempty"`
+	Data       EmailFailedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type EmailFailedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type EmailFailedEventData struct {
 	Code *string `json:"code,omitempty"`
+}
+
+type EmailFailedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type EventPage struct {
@@ -6216,6 +6614,7 @@ type OrgsPlanRetrieveResponse struct {
 	Preset   *string                                `json:"preset"`
 	Label    *string                                `json:"label"`
 	Limits   []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
+	Meters   []OrgsPlanRetrieveResponseMetersItem   `json:"meters"`
 	Features []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
 	Footer   string                                 `json:"footer"`
 	RateTier *string                                `json:"rateTier"`
@@ -6230,6 +6629,15 @@ type OrgsPlanRetrieveResponseLimitsItem struct {
 	Key   string `json:"key"`
 	Limit *int64 `json:"limit"`
 	Used  *int64 `json:"used"`
+}
+
+type OrgsPlanRetrieveResponseMetersItem struct {
+	Key      string `json:"key"`
+	Meter    string `json:"meter"`
+	Limit    *int64 `json:"limit"`
+	Used     int64  `json:"used"`
+	Period   string `json:"period"`
+	ResetsAt int64  `json:"resetsAt"`
 }
 
 type OrgsPlanRetrieveResult = OrgsPlanRetrieveResponse
@@ -6325,17 +6733,24 @@ type OrgsUpdatePassSetupQuery struct {
 type OrgsUpdatePassSetupResult = PassSetupResult
 
 type PassChannelsChangedEvent struct {
-	ID         string                       `json:"id"`
-	Type       string                       `json:"type"`
-	APIVersion string                       `json:"apiVersion"`
-	CreatedAt  int64                        `json:"createdAt"`
-	OrgID      string                       `json:"orgId"`
-	Mode       string                       `json:"mode"`
-	Pass       WebhookPassRef               `json:"pass"`
-	Data       PassChannelsChangedEventData `json:"data"`
-	RequestID  *string                      `json:"requestId,omitempty"`
-	Sample     *bool                        `json:"sample,omitempty"`
-	Simulated  *bool                        `json:"simulated,omitempty"`
+	ID         string                              `json:"id"`
+	Type       string                              `json:"type"`
+	APIVersion string                              `json:"apiVersion"`
+	CreatedAt  int64                               `json:"createdAt"`
+	OrgID      string                              `json:"orgId"`
+	Mode       string                              `json:"mode"`
+	Pass       WebhookPassRef                      `json:"pass"`
+	Links      []PassChannelsChangedEventLinksItem `json:"links,omitempty"`
+	Connection *PassChannelsChangedEventConnection `json:"connection,omitempty"`
+	Data       PassChannelsChangedEventData        `json:"data"`
+	RequestID  *string                             `json:"requestId,omitempty"`
+	Sample     *bool                               `json:"sample,omitempty"`
+	Simulated  *bool                               `json:"simulated,omitempty"`
+}
+
+type PassChannelsChangedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassChannelsChangedEventData struct {
@@ -6343,6 +6758,13 @@ type PassChannelsChangedEventData struct {
 	From    string `json:"from"`
 	To      string `json:"to"`
 	Source  string `json:"source"`
+}
+
+type PassChannelsChangedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassDetail struct {
@@ -7422,17 +7844,24 @@ type PassImportsUndoParams struct{}
 type PassImportsUndoResult = PassImportUndo
 
 type PassInstalledEvent struct {
-	ID         string                 `json:"id"`
-	Type       string                 `json:"type"`
-	APIVersion string                 `json:"apiVersion"`
-	CreatedAt  int64                  `json:"createdAt"`
-	OrgID      string                 `json:"orgId"`
-	Mode       string                 `json:"mode"`
-	Pass       WebhookPassRef         `json:"pass"`
-	Data       PassInstalledEventData `json:"data"`
-	RequestID  *string                `json:"requestId,omitempty"`
-	Sample     *bool                  `json:"sample,omitempty"`
-	Simulated  *bool                  `json:"simulated,omitempty"`
+	ID         string                        `json:"id"`
+	Type       string                        `json:"type"`
+	APIVersion string                        `json:"apiVersion"`
+	CreatedAt  int64                         `json:"createdAt"`
+	OrgID      string                        `json:"orgId"`
+	Mode       string                        `json:"mode"`
+	Pass       WebhookPassRef                `json:"pass"`
+	Links      []PassInstalledEventLinksItem `json:"links,omitempty"`
+	Connection *PassInstalledEventConnection `json:"connection,omitempty"`
+	Data       PassInstalledEventData        `json:"data"`
+	RequestID  *string                       `json:"requestId,omitempty"`
+	Sample     *bool                         `json:"sample,omitempty"`
+	Simulated  *bool                         `json:"simulated,omitempty"`
+}
+
+type PassInstalledEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassInstalledEventData struct {
@@ -7444,23 +7873,44 @@ type PassInstalledEventData struct {
 	DevicePassID *string `json:"devicePassId,omitempty"`
 }
 
+type PassInstalledEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassIssuedEvent struct {
-	ID         string              `json:"id"`
-	Type       string              `json:"type"`
-	APIVersion string              `json:"apiVersion"`
-	CreatedAt  int64               `json:"createdAt"`
-	OrgID      string              `json:"orgId"`
-	Mode       string              `json:"mode"`
-	Pass       WebhookPassRef      `json:"pass"`
-	Data       PassIssuedEventData `json:"data"`
-	RequestID  *string             `json:"requestId,omitempty"`
-	Sample     *bool               `json:"sample,omitempty"`
-	Simulated  *bool               `json:"simulated,omitempty"`
+	ID         string                     `json:"id"`
+	Type       string                     `json:"type"`
+	APIVersion string                     `json:"apiVersion"`
+	CreatedAt  int64                      `json:"createdAt"`
+	OrgID      string                     `json:"orgId"`
+	Mode       string                     `json:"mode"`
+	Pass       WebhookPassRef             `json:"pass"`
+	Links      []PassIssuedEventLinksItem `json:"links,omitempty"`
+	Connection *PassIssuedEventConnection `json:"connection,omitempty"`
+	Data       PassIssuedEventData        `json:"data"`
+	RequestID  *string                    `json:"requestId,omitempty"`
+	Sample     *bool                      `json:"sample,omitempty"`
+	Simulated  *bool                      `json:"simulated,omitempty"`
+}
+
+type PassIssuedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassIssuedEventData struct {
 	Version *int64  `json:"version,omitempty"`
 	Source  *string `json:"source,omitempty"`
+}
+
+type PassIssuedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassPage struct {
@@ -7470,17 +7920,24 @@ type PassPage struct {
 }
 
 type PassPrintVoidedEvent struct {
-	ID         string                   `json:"id"`
-	Type       string                   `json:"type"`
-	APIVersion string                   `json:"apiVersion"`
-	CreatedAt  int64                    `json:"createdAt"`
-	OrgID      string                   `json:"orgId"`
-	Mode       string                   `json:"mode"`
-	Pass       WebhookPassRef           `json:"pass"`
-	Data       PassPrintVoidedEventData `json:"data"`
-	RequestID  *string                  `json:"requestId,omitempty"`
-	Sample     *bool                    `json:"sample,omitempty"`
-	Simulated  *bool                    `json:"simulated,omitempty"`
+	ID         string                          `json:"id"`
+	Type       string                          `json:"type"`
+	APIVersion string                          `json:"apiVersion"`
+	CreatedAt  int64                           `json:"createdAt"`
+	OrgID      string                          `json:"orgId"`
+	Mode       string                          `json:"mode"`
+	Pass       WebhookPassRef                  `json:"pass"`
+	Links      []PassPrintVoidedEventLinksItem `json:"links,omitempty"`
+	Connection *PassPrintVoidedEventConnection `json:"connection,omitempty"`
+	Data       PassPrintVoidedEventData        `json:"data"`
+	RequestID  *string                         `json:"requestId,omitempty"`
+	Sample     *bool                           `json:"sample,omitempty"`
+	Simulated  *bool                           `json:"simulated,omitempty"`
+}
+
+type PassPrintVoidedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassPrintVoidedEventData struct {
@@ -7488,18 +7945,32 @@ type PassPrintVoidedEventData struct {
 	Cause   *string `json:"cause,omitempty"`
 }
 
+type PassPrintVoidedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassPrintedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       PassPrintedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []PassPrintedEventLinksItem `json:"links,omitempty"`
+	Connection *PassPrintedEventConnection `json:"connection,omitempty"`
+	Data       PassPrintedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type PassPrintedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassPrintedEventData struct {
@@ -7508,18 +7979,32 @@ type PassPrintedEventData struct {
 	Voided     *int64 `json:"voided,omitempty"`
 }
 
+type PassPrintedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassRemovedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       PassRemovedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []PassRemovedEventLinksItem `json:"links,omitempty"`
+	Connection *PassRemovedEventConnection `json:"connection,omitempty"`
+	Data       PassRemovedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type PassRemovedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassRemovedEventData struct {
@@ -7528,54 +8013,96 @@ type PassRemovedEventData struct {
 	RunID   *string `json:"runId,omitempty"`
 }
 
+type PassRemovedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassReplacedEvent struct {
-	ID         string                `json:"id"`
-	Type       string                `json:"type"`
-	APIVersion string                `json:"apiVersion"`
-	CreatedAt  int64                 `json:"createdAt"`
-	OrgID      string                `json:"orgId"`
-	Mode       string                `json:"mode"`
-	Pass       WebhookPassRef        `json:"pass"`
-	Data       PassReplacedEventData `json:"data"`
-	RequestID  *string               `json:"requestId,omitempty"`
-	Sample     *bool                 `json:"sample,omitempty"`
-	Simulated  *bool                 `json:"simulated,omitempty"`
+	ID         string                       `json:"id"`
+	Type       string                       `json:"type"`
+	APIVersion string                       `json:"apiVersion"`
+	CreatedAt  int64                        `json:"createdAt"`
+	OrgID      string                       `json:"orgId"`
+	Mode       string                       `json:"mode"`
+	Pass       WebhookPassRef               `json:"pass"`
+	Links      []PassReplacedEventLinksItem `json:"links,omitempty"`
+	Connection *PassReplacedEventConnection `json:"connection,omitempty"`
+	Data       PassReplacedEventData        `json:"data"`
+	RequestID  *string                      `json:"requestId,omitempty"`
+	Sample     *bool                        `json:"sample,omitempty"`
+	Simulated  *bool                        `json:"simulated,omitempty"`
+}
+
+type PassReplacedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassReplacedEventData struct {
 	ReplacedBy string `json:"replacedBy"`
 }
 
+type PassReplacedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassRestoredEvent struct {
-	ID         string                `json:"id"`
-	Type       string                `json:"type"`
-	APIVersion string                `json:"apiVersion"`
-	CreatedAt  int64                 `json:"createdAt"`
-	OrgID      string                `json:"orgId"`
-	Mode       string                `json:"mode"`
-	Pass       WebhookPassRef        `json:"pass"`
-	Data       PassRestoredEventData `json:"data"`
-	RequestID  *string               `json:"requestId,omitempty"`
-	Sample     *bool                 `json:"sample,omitempty"`
-	Simulated  *bool                 `json:"simulated,omitempty"`
+	ID         string                       `json:"id"`
+	Type       string                       `json:"type"`
+	APIVersion string                       `json:"apiVersion"`
+	CreatedAt  int64                        `json:"createdAt"`
+	OrgID      string                       `json:"orgId"`
+	Mode       string                       `json:"mode"`
+	Pass       WebhookPassRef               `json:"pass"`
+	Links      []PassRestoredEventLinksItem `json:"links,omitempty"`
+	Connection *PassRestoredEventConnection `json:"connection,omitempty"`
+	Data       PassRestoredEventData        `json:"data"`
+	RequestID  *string                      `json:"requestId,omitempty"`
+	Sample     *bool                        `json:"sample,omitempty"`
+	Simulated  *bool                        `json:"simulated,omitempty"`
+}
+
+type PassRestoredEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassRestoredEventData struct {
 	Version *int64 `json:"version,omitempty"`
 }
 
+type PassRestoredEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassScanRefusedEvent struct {
-	ID         string                   `json:"id"`
-	Type       string                   `json:"type"`
-	APIVersion string                   `json:"apiVersion"`
-	CreatedAt  int64                    `json:"createdAt"`
-	OrgID      string                   `json:"orgId"`
-	Mode       string                   `json:"mode"`
-	Pass       WebhookPassRef           `json:"pass"`
-	Data       PassScanRefusedEventData `json:"data"`
-	RequestID  *string                  `json:"requestId,omitempty"`
-	Sample     *bool                    `json:"sample,omitempty"`
-	Simulated  *bool                    `json:"simulated,omitempty"`
+	ID         string                          `json:"id"`
+	Type       string                          `json:"type"`
+	APIVersion string                          `json:"apiVersion"`
+	CreatedAt  int64                           `json:"createdAt"`
+	OrgID      string                          `json:"orgId"`
+	Mode       string                          `json:"mode"`
+	Pass       WebhookPassRef                  `json:"pass"`
+	Links      []PassScanRefusedEventLinksItem `json:"links,omitempty"`
+	Connection *PassScanRefusedEventConnection `json:"connection,omitempty"`
+	Data       PassScanRefusedEventData        `json:"data"`
+	RequestID  *string                         `json:"requestId,omitempty"`
+	Sample     *bool                           `json:"sample,omitempty"`
+	Simulated  *bool                           `json:"simulated,omitempty"`
+}
+
+type PassScanRefusedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassScanRefusedEventData struct {
@@ -7587,18 +8114,32 @@ type PassScanRefusedEventData struct {
 	EventID   *string `json:"eventId,omitempty"`
 }
 
+type PassScanRefusedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassScanUndoneEvent struct {
-	ID         string                  `json:"id"`
-	Type       string                  `json:"type"`
-	APIVersion string                  `json:"apiVersion"`
-	CreatedAt  int64                   `json:"createdAt"`
-	OrgID      string                  `json:"orgId"`
-	Mode       string                  `json:"mode"`
-	Pass       WebhookPassRef          `json:"pass"`
-	Data       PassScanUndoneEventData `json:"data"`
-	RequestID  *string                 `json:"requestId,omitempty"`
-	Sample     *bool                   `json:"sample,omitempty"`
-	Simulated  *bool                   `json:"simulated,omitempty"`
+	ID         string                         `json:"id"`
+	Type       string                         `json:"type"`
+	APIVersion string                         `json:"apiVersion"`
+	CreatedAt  int64                          `json:"createdAt"`
+	OrgID      string                         `json:"orgId"`
+	Mode       string                         `json:"mode"`
+	Pass       WebhookPassRef                 `json:"pass"`
+	Links      []PassScanUndoneEventLinksItem `json:"links,omitempty"`
+	Connection *PassScanUndoneEventConnection `json:"connection,omitempty"`
+	Data       PassScanUndoneEventData        `json:"data"`
+	RequestID  *string                        `json:"requestId,omitempty"`
+	Sample     *bool                          `json:"sample,omitempty"`
+	Simulated  *bool                          `json:"simulated,omitempty"`
+}
+
+type PassScanUndoneEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassScanUndoneEventData struct {
@@ -7607,18 +8148,32 @@ type PassScanUndoneEventData struct {
 	StaffID   *string `json:"staffId,omitempty"`
 }
 
+type PassScanUndoneEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassScannedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       PassScannedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []PassScannedEventLinksItem `json:"links,omitempty"`
+	Connection *PassScannedEventConnection `json:"connection,omitempty"`
+	Data       PassScannedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type PassScannedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassScannedEventData struct {
@@ -7635,6 +8190,13 @@ type PassScannedEventData struct {
 	Override  *bool    `json:"override,omitempty"`
 	Offline   *bool    `json:"offline,omitempty"`
 	Amount    *float64 `json:"amount,omitempty"`
+}
+
+type PassScannedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassSetup struct {
@@ -8184,17 +8746,24 @@ type PassSummaryMatchedItem struct {
 }
 
 type PassUninstalledEvent struct {
-	ID         string                   `json:"id"`
-	Type       string                   `json:"type"`
-	APIVersion string                   `json:"apiVersion"`
-	CreatedAt  int64                    `json:"createdAt"`
-	OrgID      string                   `json:"orgId"`
-	Mode       string                   `json:"mode"`
-	Pass       WebhookPassRef           `json:"pass"`
-	Data       PassUninstalledEventData `json:"data"`
-	RequestID  *string                  `json:"requestId,omitempty"`
-	Sample     *bool                    `json:"sample,omitempty"`
-	Simulated  *bool                    `json:"simulated,omitempty"`
+	ID         string                          `json:"id"`
+	Type       string                          `json:"type"`
+	APIVersion string                          `json:"apiVersion"`
+	CreatedAt  int64                           `json:"createdAt"`
+	OrgID      string                          `json:"orgId"`
+	Mode       string                          `json:"mode"`
+	Pass       WebhookPassRef                  `json:"pass"`
+	Links      []PassUninstalledEventLinksItem `json:"links,omitempty"`
+	Connection *PassUninstalledEventConnection `json:"connection,omitempty"`
+	Data       PassUninstalledEventData        `json:"data"`
+	RequestID  *string                         `json:"requestId,omitempty"`
+	Sample     *bool                           `json:"sample,omitempty"`
+	Simulated  *bool                           `json:"simulated,omitempty"`
+}
+
+type PassUninstalledEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassUninstalledEventData struct {
@@ -8207,36 +8776,64 @@ type PassUninstalledEventData struct {
 	DevicePassID *string `json:"devicePassId,omitempty"`
 }
 
+type PassUninstalledEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassUnvoidedEvent struct {
-	ID         string                `json:"id"`
-	Type       string                `json:"type"`
-	APIVersion string                `json:"apiVersion"`
-	CreatedAt  int64                 `json:"createdAt"`
-	OrgID      string                `json:"orgId"`
-	Mode       string                `json:"mode"`
-	Pass       WebhookPassRef        `json:"pass"`
-	Data       PassUnvoidedEventData `json:"data"`
-	RequestID  *string               `json:"requestId,omitempty"`
-	Sample     *bool                 `json:"sample,omitempty"`
-	Simulated  *bool                 `json:"simulated,omitempty"`
+	ID         string                       `json:"id"`
+	Type       string                       `json:"type"`
+	APIVersion string                       `json:"apiVersion"`
+	CreatedAt  int64                        `json:"createdAt"`
+	OrgID      string                       `json:"orgId"`
+	Mode       string                       `json:"mode"`
+	Pass       WebhookPassRef               `json:"pass"`
+	Links      []PassUnvoidedEventLinksItem `json:"links,omitempty"`
+	Connection *PassUnvoidedEventConnection `json:"connection,omitempty"`
+	Data       PassUnvoidedEventData        `json:"data"`
+	RequestID  *string                      `json:"requestId,omitempty"`
+	Sample     *bool                        `json:"sample,omitempty"`
+	Simulated  *bool                        `json:"simulated,omitempty"`
+}
+
+type PassUnvoidedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassUnvoidedEventData struct {
 	ActorType *string `json:"actorType,omitempty"`
 }
 
+type PassUnvoidedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassUpdatedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       PassUpdatedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []PassUpdatedEventLinksItem `json:"links,omitempty"`
+	Connection *PassUpdatedEventConnection `json:"connection,omitempty"`
+	Data       PassUpdatedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type PassUpdatedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassUpdatedEventData struct {
@@ -8244,6 +8841,13 @@ type PassUpdatedEventData struct {
 	Cause    *string `json:"cause,omitempty"`
 	Source   *string `json:"source,omitempty"`
 	Notified *bool   `json:"notified,omitempty"`
+}
+
+type PassUpdatedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassVersion struct {
@@ -8287,22 +8891,36 @@ type PassViewsReplaceParamsItemsItem struct {
 type PassViewsReplaceResult = PassViews
 
 type PassVoidedEvent struct {
-	ID         string              `json:"id"`
-	Type       string              `json:"type"`
-	APIVersion string              `json:"apiVersion"`
-	CreatedAt  int64               `json:"createdAt"`
-	OrgID      string              `json:"orgId"`
-	Mode       string              `json:"mode"`
-	Pass       WebhookPassRef      `json:"pass"`
-	Data       PassVoidedEventData `json:"data"`
-	RequestID  *string             `json:"requestId,omitempty"`
-	Sample     *bool               `json:"sample,omitempty"`
-	Simulated  *bool               `json:"simulated,omitempty"`
+	ID         string                     `json:"id"`
+	Type       string                     `json:"type"`
+	APIVersion string                     `json:"apiVersion"`
+	CreatedAt  int64                      `json:"createdAt"`
+	OrgID      string                     `json:"orgId"`
+	Mode       string                     `json:"mode"`
+	Pass       WebhookPassRef             `json:"pass"`
+	Links      []PassVoidedEventLinksItem `json:"links,omitempty"`
+	Connection *PassVoidedEventConnection `json:"connection,omitempty"`
+	Data       PassVoidedEventData        `json:"data"`
+	RequestID  *string                    `json:"requestId,omitempty"`
+	Sample     *bool                      `json:"sample,omitempty"`
+	Simulated  *bool                      `json:"simulated,omitempty"`
+}
+
+type PassVoidedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassVoidedEventData struct {
 	ActorType *string `json:"actorType,omitempty"`
 	RunID     *string `json:"runId,omitempty"`
+}
+
+type PassVoidedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassesActivityListItem struct {
@@ -9625,6 +10243,495 @@ type PlatformAuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type PlatformCatalogCheckVersionResponse struct {
+	Version    int64                                               `json:"version"`
+	Valid      bool                                                `json:"valid"`
+	Violations []PlatformCatalogCheckVersionResponseViolationsItem `json:"violations"`
+}
+
+type PlatformCatalogCheckVersionResponseViolationsItem struct {
+	Rule     string `json:"rule"`
+	Severity string `json:"severity"`
+	Message  string `json:"message"`
+}
+
+type PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
+
+type PlatformCatalogCreateVersionResponse struct {
+	Version     int64                                            `json:"version"`
+	Status      string                                           `json:"status"`
+	CreatedAt   int64                                            `json:"createdAt"`
+	PublishedAt *int64                                           `json:"publishedAt"`
+	Plans       []PlatformCatalogCreateVersionResponsePlansItem  `json:"plans"`
+	PlanValues  map[string]map[string]any                        `json:"planValues"`
+	Addons      []PlatformCatalogCreateVersionResponseAddonsItem `json:"addons"`
+	EventPass   PlatformCatalogCreateVersionResponseEventPass    `json:"eventPass"`
+	Groups      []PlatformCatalogCreateVersionResponseGroupsItem `json:"groups"`
+	Rows        []PlatformCatalogCreateVersionResponseRowsItem   `json:"rows"`
+	Switches    map[string]any                                   `json:"switches"`
+	Terms       PlatformCatalogCreateVersionResponseTerms        `json:"terms"`
+	Etag        string                                           `json:"etag"`
+}
+
+type PlatformCatalogCreateVersionResponseAddonsItem struct {
+	ID           string                                                              `json:"id"`
+	Name         string                                                              `json:"name"`
+	Kind         string                                                              `json:"kind"`
+	Grants       []any                                                               `json:"grants"`
+	IncludedFrom *string                                                             `json:"includedFrom"`
+	Requires     []string                                                            `json:"requires"`
+	Discountable bool                                                                `json:"discountable"`
+	Sellable     bool                                                                `json:"sellable"`
+	Listed       bool                                                                `json:"listed"`
+	PerUnit      bool                                                                `json:"perUnit"`
+	IconKey      string                                                              `json:"iconKey"`
+	Plans        map[string]PlatformCatalogCreateVersionResponseAddonsItemPlansValue `json:"plans"`
+}
+
+type PlatformCatalogCreateVersionResponseAddonsItemGrantsItem1 struct {
+	Key string  `json:"key"`
+	Add float64 `json:"add"`
+}
+
+type PlatformCatalogCreateVersionResponseAddonsItemGrantsItem2 struct {
+	Key string `json:"key"`
+	Set any    `json:"set"`
+}
+
+type PlatformCatalogCreateVersionResponseAddonsItemPlansValue struct {
+	PriceMinor int64 `json:"priceMinor"`
+}
+
+type PlatformCatalogCreateVersionResponseEventPass struct {
+	Sizes          []PlatformCatalogCreateVersionResponseEventPassSizesItem `json:"sizes"`
+	DoorDays       int64                                                    `json:"doorDays"`
+	Plans          []string                                                 `json:"plans"`
+	DoorFeaturesOf string                                                   `json:"doorFeaturesOf"`
+	Discountable   bool                                                     `json:"discountable"`
+	Annual         bool                                                     `json:"annual"`
+	IconKey        string                                                   `json:"iconKey"`
+}
+
+type PlatformCatalogCreateVersionResponseEventPassSizesItem struct {
+	ID               string `json:"id"`
+	PriceMinor       int64  `json:"priceMinor"`
+	Attendees        int64  `json:"attendees"`
+	Scanners         int64  `json:"scanners"`
+	Staff            int64  `json:"staff"`
+	Emails           int64  `json:"emails"`
+	ExtraPer100Minor *int64 `json:"extraPer100Minor"`
+}
+
+type PlatformCatalogCreateVersionResponseGroupsItem struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	IconKey string `json:"iconKey"`
+}
+
+type PlatformCatalogCreateVersionResponsePlansItem struct {
+	ID              string                                                              `json:"id"`
+	Name            string                                                              `json:"name"`
+	Rank            *int64                                                              `json:"rank"`
+	MonthlyMinor    *int64                                                              `json:"monthlyMinor"`
+	AnnualMinor     *int64                                                              `json:"annualMinor"`
+	Sellable        bool                                                                `json:"sellable"`
+	Quoted          bool                                                                `json:"quoted"`
+	Billable        bool                                                                `json:"billable"`
+	IconKey         *string                                                             `json:"iconKey"`
+	Meters          map[string]PlatformCatalogCreateVersionResponsePlansItemMetersValue `json:"meters"`
+	QuoteFloorMinor *int64                                                              `json:"quoteFloorMinor"`
+}
+
+type PlatformCatalogCreateVersionResponsePlansItemMetersValue struct {
+	Kind       string   `json:"kind"`
+	Included   *float64 `json:"included,omitempty"`
+	BlockSize  *float64 `json:"blockSize,omitempty"`
+	BlockMinor *float64 `json:"blockMinor,omitempty"`
+	UpTo       *float64 `json:"upTo,omitempty"`
+}
+
+type PlatformCatalogCreateVersionResponseRowsItem struct {
+	Group   string                                                            `json:"group"`
+	Label   string                                                            `json:"label"`
+	IconKey string                                                            `json:"iconKey"`
+	Cells   map[string]PlatformCatalogCreateVersionResponseRowsItemCellsValue `json:"cells"`
+	Listed  bool                                                              `json:"listed"`
+}
+
+type PlatformCatalogCreateVersionResponseRowsItemCellsValue struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformCatalogCreateVersionResponseTerms struct {
+	OverageCap    PlatformCatalogCreateVersionResponseTermsOverageCap    `json:"overageCap"`
+	DiscountClass PlatformCatalogCreateVersionResponseTermsDiscountClass `json:"discountClass"`
+	Hold          PlatformCatalogCreateVersionResponseTermsHold          `json:"hold"`
+}
+
+type PlatformCatalogCreateVersionResponseTermsDiscountClass struct {
+	Pct        float64 `json:"pct"`
+	OnPlan     bool    `json:"onPlan"`
+	OnAddons   bool    `json:"onAddons"`
+	OnExtras   bool    `json:"onExtras"`
+	WithAnnual bool    `json:"withAnnual"`
+}
+
+type PlatformCatalogCreateVersionResponseTermsHold struct {
+	Months   int64 `json:"months"`
+	UndoDays int64 `json:"undoDays"`
+}
+
+type PlatformCatalogCreateVersionResponseTermsOverageCap struct {
+	Default   string    `json:"default"`
+	AlertsPct []float64 `json:"alertsPct"`
+}
+
+type PlatformCatalogCreateVersionResult = PlatformCatalogCreateVersionResponse
+
+type PlatformCatalogDiffVersionQuery struct {
+	Against string `json:"against"`
+}
+
+type PlatformCatalogDiffVersionResponse struct {
+	Version int64                                           `json:"version"`
+	Against int64                                           `json:"against"`
+	Changes []PlatformCatalogDiffVersionResponseChangesItem `json:"changes"`
+}
+
+type PlatformCatalogDiffVersionResponseChangesItem struct {
+	Path   string `json:"path"`
+	Before any    `json:"before,omitempty"`
+	After  any    `json:"after,omitempty"`
+}
+
+type PlatformCatalogDiffVersionResult = PlatformCatalogDiffVersionResponse
+
+type PlatformCatalogListVersionsItem struct {
+	Version     int64  `json:"version"`
+	Status      string `json:"status"`
+	CreatedAt   int64  `json:"createdAt"`
+	PublishedAt *int64 `json:"publishedAt"`
+}
+
+type PlatformCatalogListVersionsQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+}
+
+type PlatformCatalogListVersionsResponse struct {
+	Items      []PlatformCatalogListVersionsResponseItemsItem `json:"items"`
+	NextCursor *string                                        `json:"nextCursor"`
+}
+
+type PlatformCatalogListVersionsResponseItemsItem struct {
+	Version     int64  `json:"version"`
+	Status      string `json:"status"`
+	CreatedAt   int64  `json:"createdAt"`
+	PublishedAt *int64 `json:"publishedAt"`
+}
+
+type PlatformCatalogRetrieveVersionResponse struct {
+	Version     int64                                              `json:"version"`
+	Status      string                                             `json:"status"`
+	CreatedAt   int64                                              `json:"createdAt"`
+	PublishedAt *int64                                             `json:"publishedAt"`
+	Plans       []PlatformCatalogRetrieveVersionResponsePlansItem  `json:"plans"`
+	PlanValues  map[string]map[string]any                          `json:"planValues"`
+	Addons      []PlatformCatalogRetrieveVersionResponseAddonsItem `json:"addons"`
+	EventPass   PlatformCatalogRetrieveVersionResponseEventPass    `json:"eventPass"`
+	Groups      []PlatformCatalogRetrieveVersionResponseGroupsItem `json:"groups"`
+	Rows        []PlatformCatalogRetrieveVersionResponseRowsItem   `json:"rows"`
+	Switches    map[string]any                                     `json:"switches"`
+	Terms       PlatformCatalogRetrieveVersionResponseTerms        `json:"terms"`
+}
+
+type PlatformCatalogRetrieveVersionResponseAddonsItem struct {
+	ID           string                                                                `json:"id"`
+	Name         string                                                                `json:"name"`
+	Kind         string                                                                `json:"kind"`
+	Grants       []any                                                                 `json:"grants"`
+	IncludedFrom *string                                                               `json:"includedFrom"`
+	Requires     []string                                                              `json:"requires"`
+	Discountable bool                                                                  `json:"discountable"`
+	Sellable     bool                                                                  `json:"sellable"`
+	Listed       bool                                                                  `json:"listed"`
+	PerUnit      bool                                                                  `json:"perUnit"`
+	IconKey      string                                                                `json:"iconKey"`
+	Plans        map[string]PlatformCatalogRetrieveVersionResponseAddonsItemPlansValue `json:"plans"`
+}
+
+type PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1 struct {
+	Key string  `json:"key"`
+	Add float64 `json:"add"`
+}
+
+type PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem2 struct {
+	Key string `json:"key"`
+	Set any    `json:"set"`
+}
+
+type PlatformCatalogRetrieveVersionResponseAddonsItemPlansValue struct {
+	PriceMinor int64 `json:"priceMinor"`
+}
+
+type PlatformCatalogRetrieveVersionResponseEventPass struct {
+	Sizes          []PlatformCatalogRetrieveVersionResponseEventPassSizesItem `json:"sizes"`
+	DoorDays       int64                                                      `json:"doorDays"`
+	Plans          []string                                                   `json:"plans"`
+	DoorFeaturesOf string                                                     `json:"doorFeaturesOf"`
+	Discountable   bool                                                       `json:"discountable"`
+	Annual         bool                                                       `json:"annual"`
+	IconKey        string                                                     `json:"iconKey"`
+}
+
+type PlatformCatalogRetrieveVersionResponseEventPassSizesItem struct {
+	ID               string `json:"id"`
+	PriceMinor       int64  `json:"priceMinor"`
+	Attendees        int64  `json:"attendees"`
+	Scanners         int64  `json:"scanners"`
+	Staff            int64  `json:"staff"`
+	Emails           int64  `json:"emails"`
+	ExtraPer100Minor *int64 `json:"extraPer100Minor"`
+}
+
+type PlatformCatalogRetrieveVersionResponseGroupsItem struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	IconKey string `json:"iconKey"`
+}
+
+type PlatformCatalogRetrieveVersionResponsePlansItem struct {
+	ID              string                                                                `json:"id"`
+	Name            string                                                                `json:"name"`
+	Rank            *int64                                                                `json:"rank"`
+	MonthlyMinor    *int64                                                                `json:"monthlyMinor"`
+	AnnualMinor     *int64                                                                `json:"annualMinor"`
+	Sellable        bool                                                                  `json:"sellable"`
+	Quoted          bool                                                                  `json:"quoted"`
+	Billable        bool                                                                  `json:"billable"`
+	IconKey         *string                                                               `json:"iconKey"`
+	Meters          map[string]PlatformCatalogRetrieveVersionResponsePlansItemMetersValue `json:"meters"`
+	QuoteFloorMinor *int64                                                                `json:"quoteFloorMinor"`
+}
+
+type PlatformCatalogRetrieveVersionResponsePlansItemMetersValue struct {
+	Kind       string   `json:"kind"`
+	Included   *float64 `json:"included,omitempty"`
+	BlockSize  *float64 `json:"blockSize,omitempty"`
+	BlockMinor *float64 `json:"blockMinor,omitempty"`
+	UpTo       *float64 `json:"upTo,omitempty"`
+}
+
+type PlatformCatalogRetrieveVersionResponseRowsItem struct {
+	Group   string                                                              `json:"group"`
+	Label   string                                                              `json:"label"`
+	IconKey string                                                              `json:"iconKey"`
+	Cells   map[string]PlatformCatalogRetrieveVersionResponseRowsItemCellsValue `json:"cells"`
+	Listed  bool                                                                `json:"listed"`
+}
+
+type PlatformCatalogRetrieveVersionResponseRowsItemCellsValue struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformCatalogRetrieveVersionResponseTerms struct {
+	OverageCap    PlatformCatalogRetrieveVersionResponseTermsOverageCap    `json:"overageCap"`
+	DiscountClass PlatformCatalogRetrieveVersionResponseTermsDiscountClass `json:"discountClass"`
+	Hold          PlatformCatalogRetrieveVersionResponseTermsHold          `json:"hold"`
+}
+
+type PlatformCatalogRetrieveVersionResponseTermsDiscountClass struct {
+	Pct        float64 `json:"pct"`
+	OnPlan     bool    `json:"onPlan"`
+	OnAddons   bool    `json:"onAddons"`
+	OnExtras   bool    `json:"onExtras"`
+	WithAnnual bool    `json:"withAnnual"`
+}
+
+type PlatformCatalogRetrieveVersionResponseTermsHold struct {
+	Months   int64 `json:"months"`
+	UndoDays int64 `json:"undoDays"`
+}
+
+type PlatformCatalogRetrieveVersionResponseTermsOverageCap struct {
+	Default   string    `json:"default"`
+	AlertsPct []float64 `json:"alertsPct"`
+}
+
+type PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
+
+type PlatformCatalogUpdateVersionBody = PlatformCatalogUpdateVersionParams
+
+type PlatformCatalogUpdateVersionParams struct {
+	Plans      map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
+	PlanValues map[string]map[string]any                                `json:"planValues,omitempty"`
+	Meters     map[string]map[string]map[string]any                     `json:"meters,omitempty"`
+	Addons     map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
+	Rows       []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
+	Switches   map[string]any                                           `json:"switches,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionParamsAddonsValue struct {
+	Name         *string                   `json:"name,omitempty"`
+	Sellable     *bool                     `json:"sellable,omitempty"`
+	Listed       *bool                     `json:"listed,omitempty"`
+	Discountable *bool                     `json:"discountable,omitempty"`
+	IncludedFrom *string                   `json:"includedFrom,omitempty"`
+	Plans        map[string]map[string]any `json:"plans,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionParamsPlansValue struct {
+	Name            *string `json:"name,omitempty"`
+	MonthlyMinor    *int64  `json:"monthlyMinor,omitempty"`
+	AnnualMinor     *int64  `json:"annualMinor,omitempty"`
+	Sellable        *bool   `json:"sellable,omitempty"`
+	Quoted          *bool   `json:"quoted,omitempty"`
+	Billable        *bool   `json:"billable,omitempty"`
+	IconKey         *string `json:"iconKey,omitempty"`
+	QuoteFloorMinor *int64  `json:"quoteFloorMinor,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionParamsRowsItem struct {
+	Ord    int64                                                           `json:"ord"`
+	Label  *string                                                         `json:"label,omitempty"`
+	Listed *bool                                                           `json:"listed,omitempty"`
+	Cells  map[string]PlatformCatalogUpdateVersionParamsRowsItemCellsValue `json:"cells,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionParamsRowsItemCellsValue struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformCatalogUpdateVersionResponse struct {
+	Version     int64                                            `json:"version"`
+	Status      string                                           `json:"status"`
+	CreatedAt   int64                                            `json:"createdAt"`
+	PublishedAt *int64                                           `json:"publishedAt"`
+	Plans       []PlatformCatalogUpdateVersionResponsePlansItem  `json:"plans"`
+	PlanValues  map[string]map[string]any                        `json:"planValues"`
+	Addons      []PlatformCatalogUpdateVersionResponseAddonsItem `json:"addons"`
+	EventPass   PlatformCatalogUpdateVersionResponseEventPass    `json:"eventPass"`
+	Groups      []PlatformCatalogUpdateVersionResponseGroupsItem `json:"groups"`
+	Rows        []PlatformCatalogUpdateVersionResponseRowsItem   `json:"rows"`
+	Switches    map[string]any                                   `json:"switches"`
+	Terms       PlatformCatalogUpdateVersionResponseTerms        `json:"terms"`
+	Etag        string                                           `json:"etag"`
+}
+
+type PlatformCatalogUpdateVersionResponseAddonsItem struct {
+	ID           string                                                              `json:"id"`
+	Name         string                                                              `json:"name"`
+	Kind         string                                                              `json:"kind"`
+	Grants       []any                                                               `json:"grants"`
+	IncludedFrom *string                                                             `json:"includedFrom"`
+	Requires     []string                                                            `json:"requires"`
+	Discountable bool                                                                `json:"discountable"`
+	Sellable     bool                                                                `json:"sellable"`
+	Listed       bool                                                                `json:"listed"`
+	PerUnit      bool                                                                `json:"perUnit"`
+	IconKey      string                                                              `json:"iconKey"`
+	Plans        map[string]PlatformCatalogUpdateVersionResponseAddonsItemPlansValue `json:"plans"`
+}
+
+type PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem1 struct {
+	Key string  `json:"key"`
+	Add float64 `json:"add"`
+}
+
+type PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem2 struct {
+	Key string `json:"key"`
+	Set any    `json:"set"`
+}
+
+type PlatformCatalogUpdateVersionResponseAddonsItemPlansValue struct {
+	PriceMinor int64 `json:"priceMinor"`
+}
+
+type PlatformCatalogUpdateVersionResponseEventPass struct {
+	Sizes          []PlatformCatalogUpdateVersionResponseEventPassSizesItem `json:"sizes"`
+	DoorDays       int64                                                    `json:"doorDays"`
+	Plans          []string                                                 `json:"plans"`
+	DoorFeaturesOf string                                                   `json:"doorFeaturesOf"`
+	Discountable   bool                                                     `json:"discountable"`
+	Annual         bool                                                     `json:"annual"`
+	IconKey        string                                                   `json:"iconKey"`
+}
+
+type PlatformCatalogUpdateVersionResponseEventPassSizesItem struct {
+	ID               string `json:"id"`
+	PriceMinor       int64  `json:"priceMinor"`
+	Attendees        int64  `json:"attendees"`
+	Scanners         int64  `json:"scanners"`
+	Staff            int64  `json:"staff"`
+	Emails           int64  `json:"emails"`
+	ExtraPer100Minor *int64 `json:"extraPer100Minor"`
+}
+
+type PlatformCatalogUpdateVersionResponseGroupsItem struct {
+	ID      string `json:"id"`
+	Label   string `json:"label"`
+	IconKey string `json:"iconKey"`
+}
+
+type PlatformCatalogUpdateVersionResponsePlansItem struct {
+	ID              string                                                              `json:"id"`
+	Name            string                                                              `json:"name"`
+	Rank            *int64                                                              `json:"rank"`
+	MonthlyMinor    *int64                                                              `json:"monthlyMinor"`
+	AnnualMinor     *int64                                                              `json:"annualMinor"`
+	Sellable        bool                                                                `json:"sellable"`
+	Quoted          bool                                                                `json:"quoted"`
+	Billable        bool                                                                `json:"billable"`
+	IconKey         *string                                                             `json:"iconKey"`
+	Meters          map[string]PlatformCatalogUpdateVersionResponsePlansItemMetersValue `json:"meters"`
+	QuoteFloorMinor *int64                                                              `json:"quoteFloorMinor"`
+}
+
+type PlatformCatalogUpdateVersionResponsePlansItemMetersValue struct {
+	Kind       string   `json:"kind"`
+	Included   *float64 `json:"included,omitempty"`
+	BlockSize  *float64 `json:"blockSize,omitempty"`
+	BlockMinor *float64 `json:"blockMinor,omitempty"`
+	UpTo       *float64 `json:"upTo,omitempty"`
+}
+
+type PlatformCatalogUpdateVersionResponseRowsItem struct {
+	Group   string                                                            `json:"group"`
+	Label   string                                                            `json:"label"`
+	IconKey string                                                            `json:"iconKey"`
+	Cells   map[string]PlatformCatalogUpdateVersionResponseRowsItemCellsValue `json:"cells"`
+	Listed  bool                                                              `json:"listed"`
+}
+
+type PlatformCatalogUpdateVersionResponseRowsItemCellsValue struct {
+	Kind string `json:"kind"`
+}
+
+type PlatformCatalogUpdateVersionResponseTerms struct {
+	OverageCap    PlatformCatalogUpdateVersionResponseTermsOverageCap    `json:"overageCap"`
+	DiscountClass PlatformCatalogUpdateVersionResponseTermsDiscountClass `json:"discountClass"`
+	Hold          PlatformCatalogUpdateVersionResponseTermsHold          `json:"hold"`
+}
+
+type PlatformCatalogUpdateVersionResponseTermsDiscountClass struct {
+	Pct        float64 `json:"pct"`
+	OnPlan     bool    `json:"onPlan"`
+	OnAddons   bool    `json:"onAddons"`
+	OnExtras   bool    `json:"onExtras"`
+	WithAnnual bool    `json:"withAnnual"`
+}
+
+type PlatformCatalogUpdateVersionResponseTermsHold struct {
+	Months   int64 `json:"months"`
+	UndoDays int64 `json:"undoDays"`
+}
+
+type PlatformCatalogUpdateVersionResponseTermsOverageCap struct {
+	Default   string    `json:"default"`
+	AlertsPct []float64 `json:"alertsPct"`
+}
+
+type PlatformCatalogUpdateVersionResult = PlatformCatalogUpdateVersionResponse
+
 type PlatformEntitlementPresetsListResponse struct {
 	Presets []PlatformEntitlementPresetsListResponsePresetsItem `json:"presets"`
 }
@@ -10446,6 +11553,37 @@ type PlatformMetricsRetrieveOverviewResponseTotals struct {
 
 type PlatformMetricsRetrieveOverviewResult = PlatformMetricsRetrieveOverviewResponse
 
+type PlatformOrgsBillingSetPlanBody = PlatformOrgsBillingSetPlanParams
+
+type PlatformOrgsBillingSetPlanParams struct {
+	Plan     string  `json:"plan"`
+	Interval string  `json:"interval"`
+	Note     *string `json:"note,omitempty"`
+}
+
+type PlatformOrgsBillingSetPlanResponse struct {
+	OrgID        string                                            `json:"orgId"`
+	PayerOrgID   *string                                           `json:"payerOrgId"`
+	Billable     bool                                              `json:"billable"`
+	TimeZone     string                                            `json:"timeZone"`
+	Subscription map[string]any                                    `json:"subscription"`
+	Purchases    []PlatformOrgsBillingSetPlanResponsePurchasesItem `json:"purchases"`
+}
+
+type PlatformOrgsBillingSetPlanResponsePurchasesItem struct {
+	ID       string  `json:"id"`
+	AddonID  string  `json:"addonId"`
+	Quantity int64   `json:"quantity"`
+	Status   string  `json:"status"`
+	Renews   bool    `json:"renews"`
+	StartsAt int64   `json:"startsAt"`
+	StartsOn string  `json:"startsOn"`
+	EndsAt   *int64  `json:"endsAt"`
+	EndsOn   *string `json:"endsOn"`
+}
+
+type PlatformOrgsBillingSetPlanResult = PlatformOrgsBillingSetPlanResponse
+
 type PlatformOrgsCreateBody = PlatformOrgsCreateParams
 
 type PlatformOrgsCreateParams struct {
@@ -10796,6 +11934,49 @@ type PlatformOrgsSetStatusResponseCounts struct {
 }
 
 type PlatformOrgsSetStatusResult = PlatformOrgsSetStatusResponse
+
+type PlatformOrgsUsageRetrieveDailyQuery struct {
+	Meter  string  `json:"meter"`
+	Period *string `json:"period,omitempty"`
+}
+
+type PlatformOrgsUsageRetrieveDailyResponse struct {
+	OrgID    string                                           `json:"orgId"`
+	Meter    string                                           `json:"meter"`
+	Period   string                                           `json:"period"`
+	StartMs  int64                                            `json:"startMs"`
+	EndMs    int64                                            `json:"endMs"`
+	TimeZone string                                           `json:"timeZone"`
+	Days     []PlatformOrgsUsageRetrieveDailyResponseDaysItem `json:"days"`
+}
+
+type PlatformOrgsUsageRetrieveDailyResponseDaysItem struct {
+	Day   string `json:"day"`
+	Value int64  `json:"value"`
+}
+
+type PlatformOrgsUsageRetrieveDailyResult = PlatformOrgsUsageRetrieveDailyResponse
+
+type PlatformOrgsUsageRetrieveQuery struct {
+	Period *string `json:"period,omitempty"`
+}
+
+type PlatformOrgsUsageRetrieveResponse struct {
+	OrgID    string                                        `json:"orgId"`
+	Period   string                                        `json:"period"`
+	StartMs  int64                                         `json:"startMs"`
+	EndMs    int64                                         `json:"endMs"`
+	TimeZone string                                        `json:"timeZone"`
+	Meters   []PlatformOrgsUsageRetrieveResponseMetersItem `json:"meters"`
+}
+
+type PlatformOrgsUsageRetrieveResponseMetersItem struct {
+	Meter string `json:"meter"`
+	Kind  string `json:"kind"`
+	Value int64  `json:"value"`
+}
+
+type PlatformOrgsUsageRetrieveResult = PlatformOrgsUsageRetrieveResponse
 
 type PlatformOrgsWalletEnrollmentsHoldParams struct {
 	Reason string `json:"reason"`
@@ -12275,17 +13456,24 @@ type ProblemIssuesItem struct {
 }
 
 type PushFailedEvent struct {
-	ID         string              `json:"id"`
-	Type       string              `json:"type"`
-	APIVersion string              `json:"apiVersion"`
-	CreatedAt  int64               `json:"createdAt"`
-	OrgID      string              `json:"orgId"`
-	Mode       string              `json:"mode"`
-	Pass       WebhookPassRef      `json:"pass"`
-	Data       PushFailedEventData `json:"data"`
-	RequestID  *string             `json:"requestId,omitempty"`
-	Sample     *bool               `json:"sample,omitempty"`
-	Simulated  *bool               `json:"simulated,omitempty"`
+	ID         string                     `json:"id"`
+	Type       string                     `json:"type"`
+	APIVersion string                     `json:"apiVersion"`
+	CreatedAt  int64                      `json:"createdAt"`
+	OrgID      string                     `json:"orgId"`
+	Mode       string                     `json:"mode"`
+	Pass       WebhookPassRef             `json:"pass"`
+	Links      []PushFailedEventLinksItem `json:"links,omitempty"`
+	Connection *PushFailedEventConnection `json:"connection,omitempty"`
+	Data       PushFailedEventData        `json:"data"`
+	RequestID  *string                    `json:"requestId,omitempty"`
+	Sample     *bool                      `json:"sample,omitempty"`
+	Simulated  *bool                      `json:"simulated,omitempty"`
+}
+
+type PushFailedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PushFailedEventData struct {
@@ -12295,6 +13483,13 @@ type PushFailedEventData struct {
 	Code         *string `json:"code,omitempty"`
 	DevicePass   *bool   `json:"devicePass,omitempty"`
 	DevicePassID *string `json:"devicePassId,omitempty"`
+}
+
+type PushFailedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type ReleaseResponse = any
@@ -17392,6 +18587,49 @@ type TestEmailsRetrieveQuery struct {
 
 type TestEmailsRetrieveResult = CapturedEmailDetail
 
+type UsageRetrieveDailyQuery struct {
+	Meter  string  `json:"meter"`
+	Period *string `json:"period,omitempty"`
+}
+
+type UsageRetrieveDailyResponse struct {
+	OrgID    string                               `json:"orgId"`
+	Meter    string                               `json:"meter"`
+	Period   string                               `json:"period"`
+	StartMs  int64                                `json:"startMs"`
+	EndMs    int64                                `json:"endMs"`
+	TimeZone string                               `json:"timeZone"`
+	Days     []UsageRetrieveDailyResponseDaysItem `json:"days"`
+}
+
+type UsageRetrieveDailyResponseDaysItem struct {
+	Day   string `json:"day"`
+	Value int64  `json:"value"`
+}
+
+type UsageRetrieveDailyResult = UsageRetrieveDailyResponse
+
+type UsageRetrieveQuery struct {
+	Period *string `json:"period,omitempty"`
+}
+
+type UsageRetrieveResponse struct {
+	OrgID    string                            `json:"orgId"`
+	Period   string                            `json:"period"`
+	StartMs  int64                             `json:"startMs"`
+	EndMs    int64                             `json:"endMs"`
+	TimeZone string                            `json:"timeZone"`
+	Meters   []UsageRetrieveResponseMetersItem `json:"meters"`
+}
+
+type UsageRetrieveResponseMetersItem struct {
+	Meter string `json:"meter"`
+	Kind  string `json:"kind"`
+	Value int64  `json:"value"`
+}
+
+type UsageRetrieveResult = UsageRetrieveResponse
+
 type WalletAccountsGoogleManagedCreateParams struct {
 	Mode string `json:"mode"`
 }
@@ -18272,20 +19510,34 @@ type WebhookTestAttemptPageItemsItem struct {
 }
 
 type WebhookTestEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       any                  `json:"pass"`
-	Data       WebhookTestEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       any                         `json:"pass"`
+	Links      []WebhookTestEventLinksItem `json:"links,omitempty"`
+	Connection *WebhookTestEventConnection `json:"connection,omitempty"`
+	Data       WebhookTestEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type WebhookTestEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type WebhookTestEventData struct{}
+
+type WebhookTestEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
 
 type WebhookTestResult struct {
 	Ok         bool    `json:"ok"`

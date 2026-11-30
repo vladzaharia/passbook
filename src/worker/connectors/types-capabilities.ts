@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { SubscribableEventTypeSchema } from '../../shared/contracts/webhooks-events.ts';
+import type { OutboundEventTypeSchema } from '../../shared/contracts/webhooks-events.ts';
 
 /** Where records come from. `delta` needs `list`; `fetch` is one record by ref. */
 export interface ReadCapabilities {
@@ -18,7 +18,7 @@ export type InboundWebhook = 'none' | 'manual' | 'managed';
 
 export type ConnectorAuth = 'none' | 'secret' | 'oauth2';
 
-export type OutboundEventKind = z.infer<typeof SubscribableEventTypeSchema>;
+export type OutboundEventKind = z.infer<typeof OutboundEventTypeSchema>;
 
 /** What a connector declares. The registry refuses one that does not match the methods present. */
 export interface DeclaredCapabilities {

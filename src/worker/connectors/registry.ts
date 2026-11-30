@@ -65,6 +65,7 @@ function mismatches(d: ConnectorDefinition): string[] {
     );
   }
   need((caps.auth === 'oauth2') === (d.oauth !== undefined), 'auth oauth2 and oauth go together');
+  if (d.oauth) out.push(...oauthHostProblems(d.oauth));
   need(
     caps.auth !== 'none' || (d.secretSchema === undefined && webhook === 'none'),
     'auth none allows no secretSchema and no inbound webhook',
@@ -78,6 +79,32 @@ function mismatches(d: ConnectorDefinition): string[] {
     FLAG_KEYS.every((k) => k === 'snapshot' || caps[k] === derived[k]),
     'capability flags must come from declareCapabilities',
   );
+  return out;
+}
+
+/**
+ * Calls every URL builder with a config whose every value is a foreign host: a URL that follows the config
+ * lands outside `hosts` and is refused, so an org admin cannot point the platform client secret elsewhere.
+ */
+function oauthHostProblems(oauth: NonNullable<ConnectorDefinition['oauth']>): string[] {
+  const probe = new Proxy({}, { get: () => 'probe.invalid' });
+  const allowed = new Set(oauth.hosts.map((h) => h.toLowerCase()));
+  const out: string[] = [];
+  if (allowed.size === 0) out.push('oauth.hosts is empty');
+  const urls: [string, (c: never) => string][] = [
+    ['authorizeUrl', oauth.authorizeUrl],
+    ['tokenUrl', oauth.tokenUrl],
+    ...(oauth.revokeUrl ? [['revokeUrl', oauth.revokeUrl] as [string, (c: never) => string]] : []),
+  ];
+  for (const [name, build] of urls) {
+    try {
+      const url = new URL(build(probe as never));
+      if (url.protocol !== 'https:' || !allowed.has(url.hostname))
+        out.push(`oauth.${name} must be https on a host in oauth.hosts, whatever the config says`);
+    } catch {
+      out.push(`oauth.${name} must return an absolute URL for any config`);
+    }
+  }
   return out;
 }
 

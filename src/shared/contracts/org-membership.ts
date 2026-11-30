@@ -35,6 +35,8 @@ export const OrgCapabilitySchema = z.enum([
   'scanning:manage',
   'audit:read',
   'logs:read',
+  'billing:read',
+  'billing:manage',
 ]);
 export type OrgCapability = z.infer<typeof OrgCapabilitySchema>;
 
