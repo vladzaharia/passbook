@@ -63,6 +63,7 @@ export async function scheduleInstance(
       templateId: pass.templateId,
       templateVersion: pass.templateVersion,
       appleReleaseId: pass.issuingReleaseId,
+      accountId: instance.accountId,
     });
     if (
       !approved ||

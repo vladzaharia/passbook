@@ -77,6 +77,7 @@ export async function runGoogleWalletProviderOperation(
         templateId: pass.templateId,
         templateVersion: pass.templateVersion,
         appleReleaseId: pass.issuingReleaseId,
+        accountId: op.accountId,
       });
       const raw = await currentPassJson(ctx.env.DB, op.passId);
       let passJson: unknown;

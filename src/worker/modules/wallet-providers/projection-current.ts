@@ -46,6 +46,7 @@ export async function isCurrentApprovedProjection(
     appleReleaseId: metadata.sourceReleaseId,
     adapterRevision: metadata.adapterRevision,
     audiencePolicyRevision: metadata.policyRevision,
+    accountId: binding.accountId,
   });
   return approved?.release.id === binding.releaseId;
 }
