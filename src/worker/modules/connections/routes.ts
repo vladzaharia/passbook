@@ -324,7 +324,6 @@ register(
 /** /api/v1/connectors: platform catalog or a tenant-scoped integration catalog. */
 export const connectorsRoutes = createRouter();
 registerConnectorCatalogRoutes(connectorsRoutes);
-
 /** /hooks/connections: signed inbound webhooks, no session. */
 export const hooksRoutes = createRouter();
 registerConnectionWebhookRoutes(hooksRoutes);
