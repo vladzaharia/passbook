@@ -306,11 +306,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'wallet_provider.credential_verify': a('Wallet credential verified', BadgeCheck, 'success'),
   'wallet_provider.enrolment_disable': a('Wallet provider turned off', Pause, 'warning'),
   'wallet_provider.enrolment_enable': a('Wallet provider turned on', Play, 'success'),
-  'wallet_provider.enrolment_hold': a(
-    'Wallet provider held by the platform',
-    ShieldAlert,
-    'warning',
-  ),
+  'wallet_provider.enrolment_hold': a('Wallet provider held by platform', ShieldAlert, 'warning'),
   'wallet_provider.enrolment_release': a('Wallet provider released', ShieldCheck, 'info'),
   'wallet_provider.enrolment_revoke': a('Wallet provider revoked', ShieldX, 'warning'),
   'wallet_provider.enrolment_source': a('Wallet provider credential changed', I.edit, 'info'),
