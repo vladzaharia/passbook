@@ -130,6 +130,8 @@ export function registerWriteRoutes(passesRoutes: ReturnType<typeof createRouter
         create,
         // The v1 path re-checks the release and re-reads the email outcome; a stored body would not.
         create,
+        // The holder links carry the plain token; a replay re-derives them from the sealed one.
+        ({ publicUrl: _p, downloadUrl: _d, assetBaseUrl: _a, ...rest }) => rest,
       );
     },
   );

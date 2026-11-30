@@ -55,6 +55,8 @@ export interface NewPassRow {
   /** Persist a recoverable issuance-email intent in the creation transaction. */
   sendEmail?: boolean;
   mode: Mode;
+  /** Not counted as an issue: skips the monthly cap and the issue pause. */
+  replacement?: boolean;
   scanCode: string;
   barcodeHash: string | null;
   lookupHash: string | null;

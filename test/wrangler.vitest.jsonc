@@ -131,6 +131,25 @@
       "simple": { "limit": 12000, "period": 60 }
     },
     { "name": "RL_API_ORG", "namespace_id": "2022", "simple": { "limit": 6000, "period": 60 } },
+    { "name": "RL_API_KEY_T60", "namespace_id": "2040", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_API_KEY_T120", "namespace_id": "2041", "simple": { "limit": 120, "period": 60 } },
+    {
+      "name": "RL_API_KEY_T6000",
+      "namespace_id": "2042",
+      "simple": { "limit": 6000, "period": 60 }
+    },
+    { "name": "RL_API_ORG_T120", "namespace_id": "2043", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_API_ORG_T240", "namespace_id": "2044", "simple": { "limit": 240, "period": 60 } },
+    {
+      "name": "RL_API_ORG_T1200",
+      "namespace_id": "2045",
+      "simple": { "limit": 1200, "period": 60 }
+    },
+    {
+      "name": "RL_API_ORG_T12000",
+      "namespace_id": "2046",
+      "simple": { "limit": 12000, "period": 60 }
+    },
     { "name": "RL_API_TRY", "namespace_id": "2023", "simple": { "limit": 60, "period": 60 } },
     {
       "name": "RL_API_TRY_ASSET",

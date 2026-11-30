@@ -1394,10 +1394,10 @@ describe('org email settings (PS-23)', () => {
     return { org, scope: `org:${org.id}` };
   };
 
-  it('defaults the caps to 3 per hour and 500 per day, with no From name', async () => {
+  it('defaults the caps to 3 per hour and 50,000 per day, with no From name', async () => {
     const { org } = await orgScope();
     const s = await getOrgSettings(createServiceContext(appEnv), org.id);
-    expect([s['email.recipientCapPerHour'], s['email.orgCapPerDay']]).toEqual([3, 500]);
+    expect([s['email.recipientCapPerHour'], s['email.orgCapPerDay']]).toEqual([3, 50000]);
     expect(s['email.fromName']).toBeUndefined();
   });
 
@@ -1434,7 +1434,7 @@ describe('org email settings (PS-23)', () => {
     ['email.recipientCapPerHour', 21],
     ['email.recipientCapPerHour', 1.5],
     ['email.orgCapPerDay', 9],
-    ['email.orgCapPerDay', 5001],
+    ['email.orgCapPerDay', 50001],
     ['email.orgCapPerDay', '500'],
   ])('refuses %s = %s', async (key, value) => {
     const { scope } = await orgScope();
@@ -1443,20 +1443,20 @@ describe('org email settings (PS-23)', () => {
 
   it('accepts the bounds and resets to the defaults', async () => {
     const { org, scope } = await orgScope();
-    await call('PUT', '', { values: { 'email.orgCapPerDayMax': 5000 } });
+    await call('PUT', '', { values: { 'email.orgCapPerDayMax': 50000 } });
     const read = async () => {
       clearSettingsCache(env.DB);
       const s = await getOrgSettings(createServiceContext(appEnv), org.id);
       return [s['email.recipientCapPerHour'], s['email.orgCapPerDay']];
     };
     expect(
-      (await put(scope, { 'email.recipientCapPerHour': 20, 'email.orgCapPerDay': 5000 })).status,
+      (await put(scope, { 'email.recipientCapPerHour': 20, 'email.orgCapPerDay': 50000 })).status,
     ).toBe(200);
-    expect(await read()).toEqual([20, 5000]);
+    expect(await read()).toEqual([20, 50000]);
     expect(
       (await put(scope, { 'email.recipientCapPerHour': null, 'email.orgCapPerDay': null })).status,
     ).toBe(200);
-    expect(await read()).toEqual([3, 500]);
+    expect(await read()).toEqual([3, 50000]);
   });
 
   it('refuses a support address on a platform domain, which would be the reply-to', async () => {

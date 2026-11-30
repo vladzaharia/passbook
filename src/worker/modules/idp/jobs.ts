@@ -165,7 +165,7 @@ export async function drainIdp(
           await deferDirty(db, row.subject, row.version, ctx.clock.now() + DRY_DEFER_MS);
         else await clearDirty(db, row.subject, row.version);
       } else if (outcome.mark === 'fail')
-        await failDirty(db, row.subject, row.version, ctx.clock.now());
+        await failDirty(db, row.subject, row.version, ctx.clock.now(), outcome.slow);
       if (outcome.stop) {
         ctx.log.warn('idp.drain.stopped', { code: 'IDP_RUN_STOPPED', left: due.length - i - 1 });
         return;

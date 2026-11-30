@@ -109,7 +109,8 @@ export const MintableScopeSchema = z.enum(MINTABLE_SCOPES);
 
 /** `service` belongs to an org, `personal` to one member of it, `platform` to the operator (no org). */
 export const ApiKeyKindSchema = z.enum(['service', 'personal', 'platform']);
-export const API_KEY_RATE_TIERS = ['standard', 'high', 'bulk'] as const;
+/** Calls a minute per key; `api.rateTier` caps the tier a key may hold. */
+export const API_KEY_RATE_TIERS = ['t60', 't120', 't600', 't3000', 't6000', 't12000'] as const;
 
 export const ApiKeySchema = z.object({
   id: IdSchema,
@@ -137,7 +138,7 @@ export const ApiKeySchema = z.object({
   /** Templates and pass styles the key is limited to; both empty means unrestricted. */
   templateIds: z.array(IdSchema).default([]),
   passStyles: z.array(PassStyleSchema).default([]),
-  /** Null follows the deployment default. */
+  /** Null follows the plan's `api.rateTier`. */
   rateTier: z.enum(API_KEY_RATE_TIERS).nullable().default(null),
   /** The key that minted this one as its child; the child ends with it. */
   parentKeyId: IdSchema.nullable().default(null),
@@ -179,6 +180,8 @@ export const CreateApiKeySchema = z.object({
   terminalIds: z.array(IdSchema).max(20).optional(),
   mode: ModeSchema.default('live'),
   expiresAt: TimestampSchema.nullable().optional(),
+  /** Calls a minute for this key, up to the plan's `api.rateTier`; omitted follows the plan's `api.rateTier`. */
+  rateTier: z.enum(API_KEY_RATE_TIERS).optional(),
 });
 /** `secret` (`pb_live_<prefix>_<secret>`, `pbp_` personal, `pbo_` platform) is returned once. */
 export const CreatedApiKeySchema = ApiKeySchema.extend({ secret: z.string() });

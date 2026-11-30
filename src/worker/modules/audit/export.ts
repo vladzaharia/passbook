@@ -1,28 +1,21 @@
 import type { z } from 'zod';
 import type { AuditEntrySchema } from '../../../shared/contracts/audit.ts';
+import { csvLine } from '../../../shared/csv/write.ts';
 
 type Entry = z.infer<typeof AuditEntrySchema>;
 type Page = { items: Entry[]; nextCursor: string | null };
 
 const HEAD = ['Time (UTC)', 'Action', 'Actor', 'Target', 'Organization'];
 
-/** A cell that starts with a formula character would run in a spreadsheet. */
-function cell(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
-  return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-}
-
 /** One row from the redacted entry the list route returns: never detail, never a raw id the reader may not see. */
 function csvRow(e: Entry): string {
-  return `${[
+  return `${csvLine([
     new Date(e.at).toISOString(),
     e.action,
     e.actorLabel ?? e.actorType,
     e.targetLabel ?? e.targetType ?? '',
     e.orgId ?? '',
-  ]
-    .map(cell)
-    .join(',')}\r\n`;
+  ])}\r\n`;
 }
 
 const EXPORT_MAX_ROWS = 10_000;
