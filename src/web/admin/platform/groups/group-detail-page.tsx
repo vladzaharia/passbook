@@ -11,10 +11,10 @@ import {
   CardBody,
   CardHeader,
   detailError,
-  EmptyState,
   KeyValue,
   PageHeader,
   SkeletonDetail,
+  StateView,
   TwoPane,
   toast,
 } from '@/web/ui/index.ts';
@@ -42,7 +42,7 @@ export function GroupDetailPage({ groupKey }: { groupKey: string }) {
     return (
       <>
         <PageHeader title="Group" breadcrumbs={crumbs} />
-        <EmptyState art={ENTITY.group.art} title="Polaris ID is not connected" />
+        <StateView size="panel" art={ENTITY.group.art} title="Polaris ID is not connected" />
       </>
     );
   return <Detail groupKey={groupKey} />;

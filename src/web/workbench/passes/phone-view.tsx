@@ -36,7 +36,7 @@ function PhoneCard({ pass }: { pass: PassSummaryDto }) {
           open={WB_PASSES.phone.open}
         />
       ) : detail.isError ? (
-        <ToolFailed error={detail.error} onRetry={() => void detail.refetch()} />
+        <ToolFailed error={detail.error} onRetry={() => detail.refetch()} />
       ) : (
         <Skeleton className="h-32 w-full" />
       )}

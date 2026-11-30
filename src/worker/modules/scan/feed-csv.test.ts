@@ -59,7 +59,7 @@ describe('scan CSV', () => {
   it('fills the reason headline from the row, never a raw marker', () => {
     const reason = (over: Partial<ScanRecordDto>) => exportCells(record(over))[2];
     expect(reason({ outcome: 'heads_up', reason: 'already_done', kind: 'check_in' })).toBe(
-      'Already checked in',
+      'Already in',
     );
     expect(reason({ outcome: 'refused', reason: 'ended', eventName: 'Gala' })).toBe('Gala ended');
     expect(reason({ outcome: 'refused', reason: 'ended', eventName: null })).toBe('Ended');

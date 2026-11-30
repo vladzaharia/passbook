@@ -260,6 +260,45 @@ describe('Samsung expiry boundary through the drain', () => {
   });
 });
 
+describe('Samsung event roll-over through the drain', () => {
+  it('parks until the first upcoming event starts, then recompiles with no edit and parks for the next', async () => {
+    const { t, mock, ctx } = await card();
+    const first_ = t.kit.clock.now() + 2 * 3_600_000;
+    const second = t.kit.clock.now() + 5 * 3_600_000;
+    const events = [first_, second].map((at) => ({
+      dateInformation: { date: new Date(at).toISOString() },
+    }));
+    await edit(t, ctx);
+    await run(
+      t.kit.env.DB,
+      `UPDATE pass_versions SET pass_json = json_set(pass_json, '$.upcomingPassInformation', json(?)) WHERE pass_id = ?`,
+      [JSON.stringify(events), t.pass.id],
+    );
+    await drainWalletProviderSync(ctx);
+    const parked = () =>
+      first<{ next_attempt_at: number }>(
+        t.kit.env.DB,
+        `SELECT d.next_attempt_at FROM wallet_provider_instance_dirty d
+         JOIN wallet_provider_instances i ON i.id = d.instance_id WHERE i.pass_id = ?`,
+        [t.pass.id],
+      );
+    expect((await parked())?.next_attempt_at).toBe(first_);
+    const mark = mock.requests.length;
+    await drainWalletProviderSync(ctx);
+    expect(mock.requests.length).toBe(mark);
+    // The stored card-state read lapses in five minutes; the fixture's account cannot be read live again.
+    await run(
+      t.kit.env.DB,
+      'UPDATE wallet_samsung_card_state SET verified_at = verified_at + 7200001, expires_at = expires_at + 7200001',
+    );
+    t.kit.clock.advance(2 * 3_600_000 + 1);
+    await drainWalletProviderSync(ctx);
+    await drainWalletProviderSync(ctx);
+    expect(mock.requests.length).toBeGreaterThan(mark);
+    expect((await parked())?.next_attempt_at).toBeGreaterThan(first_);
+  });
+});
+
 describe('a new market wakes a parked instance (M1)', () => {
   it('delivers ADDED with a new country and the next drain sends, not at the next boundary', async () => {
     const { t, mock, ctx } = await card();

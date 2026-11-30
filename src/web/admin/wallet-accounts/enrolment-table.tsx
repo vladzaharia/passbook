@@ -7,13 +7,13 @@ import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   Button,
   DataTable,
-  EmptyState,
-  ErrorState,
   LoadMore,
   RowLink,
+  StateView,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { COPY, safeError } from './copy.ts';
 import { HoldDialog } from './hold-dialog.tsx';
 import { usePlatformEnrolments, useWalletActions } from './queries.ts';
@@ -122,7 +122,7 @@ export function EnrolmentTable({ provider }: { provider: WalletProvider }) {
   ];
   const rows = list.data?.pages.flatMap((p) => p.items) ?? [];
   if (list.isError && rows.length === 0)
-    return <ErrorState error={list.error} onRetry={() => list.refetch()} />;
+    return <QueryFailed error={list.error} subject="Enrolments" onRetry={() => list.refetch()} />;
   return (
     <>
       <DataTable
@@ -131,7 +131,7 @@ export function EnrolmentTable({ provider }: { provider: WalletProvider }) {
         fetching={list.isFetching && !list.isPending && !list.isFetchingNextPage}
         data={rows}
         getRowId={(e) => `${e.orgId}:${e.mode}`}
-        empty={<EmptyState art="wallet" title={COPY.empty} />}
+        empty={<StateView size="panel" art="wallet" title={COPY.empty} />}
         footer={<LoadMore query={list} shown={rows.length} noun={['enrolment', 'enrolments']} />}
         columns={columns}
       />

@@ -56,6 +56,23 @@ describe('Sheet drag to close', () => {
     expect(sheet.style.transform).toBe('');
   });
 
+  it('does not close a guarded sheet on a swipe; it springs back and calls onBlocked', () => {
+    const onOpenChange = vi.fn();
+    const onBlocked = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange}>
+        <SheetContent title="Key" side="right" guard onBlocked={onBlocked}>
+          <p>Body</p>
+        </SheetContent>
+      </Sheet>,
+    );
+    const sheet = screen.getByRole('dialog');
+    drag(sheet, 250, 100);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onBlocked).toHaveBeenCalledTimes(1);
+    expect(sheet.style.transform).toBe('');
+  });
+
   it('ignores a mouse drag', () => {
     const { onOpenChange, sheet } = open();
     drag(sheet, 250, 100, 'mouse');
@@ -93,5 +110,50 @@ describe('sheet scroll body', () => {
   it('stays out of the tab order when it fits', () => {
     open();
     expect(screen.getByText('Body').parentElement).not.toHaveAttribute('tabindex');
+  });
+});
+
+describe('Sheet sizes and header', () => {
+  const sheetOf = (props: Record<string, unknown>) => {
+    render(
+      <Sheet open>
+        <SheetContent title="Key" {...props}>
+          <p>Body</p>
+        </SheetContent>
+      </Sheet>,
+    );
+    return screen.getByRole('dialog');
+  };
+
+  it('sizes a side panel', () => {
+    expect(sheetOf({ side: 'right', size: 'lg' }).className).toContain('sm:w-[45rem]');
+  });
+
+  it('sizes a bottom sheet and shows its handle', () => {
+    const sheet = sheetOf({ side: 'bottom', size: 'lg' });
+    expect(sheet.className).toContain('h-[88dvh]');
+    expect(sheet.querySelector('[data-sheet-handle]')).not.toBeNull();
+  });
+
+  it('keeps the title as the name over a custom header', () => {
+    sheetOf({ header: <b>Logo</b> });
+    expect(screen.getByText('Logo')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Key' })).toBeInTheDocument();
+  });
+
+  it('guard blocks Escape, hides Close and reports the attempt', () => {
+    const onBlocked = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <Sheet open onOpenChange={onOpenChange}>
+        <SheetContent title="Key" guard onBlocked={onBlocked}>
+          <p>Body</p>
+        </SheetContent>
+      </Sheet>,
+    );
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(onBlocked).toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 });

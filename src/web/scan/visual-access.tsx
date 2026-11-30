@@ -13,7 +13,7 @@ import { fixtureDisplay } from './machine/fixtures.test-support.ts';
 import { moodOf, presentOutcome } from './machine/present.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
-import { ResultCard } from './result/result-card.tsx';
+import { VerdictCard } from './result/verdict-card.tsx';
 import {
   fakeRollCall,
   T0 as ROLL_T0,
@@ -237,7 +237,7 @@ export function AccessVisual({ scenario }: { scenario: AccessScenario }) {
           )
         }
         tint={outcome ? presentOutcome(outcome, 'door', { holdResults: false }).tint : 'none'}
-        card={outcome ? <ResultCard outcome={outcome} phase="up" /> : null}
+        card={outcome ? <VerdictCard outcome={outcome} phase="up" /> : null}
       />
       {scenario === 'direction' ? (
         <DirectionSheet open pin="out" onPick={() => undefined} onClose={() => undefined} />

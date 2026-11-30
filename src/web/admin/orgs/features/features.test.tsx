@@ -11,6 +11,7 @@ import {
   presetValues,
 } from '@/shared/contracts/entitlements.ts';
 import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 
 const PATH = '/api/v1/platform/orgs/o1/entitlements';
@@ -97,6 +98,19 @@ function open(server: Server) {
     },
   });
 }
+
+const gated = () =>
+  new Response(
+    JSON.stringify({
+      type: 'about:blank#FEATURE_NOT_INCLUDED',
+      title: 'FEATURE_NOT_INCLUDED',
+      status: 403,
+      code: 'FEATURE_NOT_INCLUDED',
+      detail: 'Not included.',
+      feature: ENTITLEMENT_KEYS[0],
+    }),
+    { status: 403, headers: { 'content-type': 'application/problem+json' } },
+  );
 
 describe('Features tab', () => {
   it('shows the preset, the features by section and where each value comes from', async () => {
@@ -270,6 +284,30 @@ describe('Features tab', () => {
       },
     });
     expect(await screen.findByRole('button', { name: /Retry|Try again/ })).toBeVisible();
+  });
+
+  it('shows no access without Try again on a 403', async () => {
+    await renderApp('/admin/platform/orgs/o1?tab=features', {
+      session: 'admin',
+      handlers: {
+        '/api/v1/orgs/o1': () => json(org),
+        [PATH]: () => problem(403, 'FORBIDDEN', 'No.'),
+      },
+    });
+    expect(await screen.findByText(STATE_COPY.forbidden)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Retry|Try again/ })).toBeNull();
+  });
+
+  it('shows Included from, not Try again, for a plan-gated refusal', async () => {
+    await renderApp('/admin/platform/orgs/o1?tab=features', {
+      session: 'admin',
+      handlers: {
+        '/api/v1/orgs/o1': () => json(org),
+        [PATH]: () => gated(),
+      },
+    });
+    expect(await screen.findByText(/^Included from /)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Retry|Try again/ })).toBeNull();
   });
 });
 

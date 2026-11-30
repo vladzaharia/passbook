@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { fixtureCard, fixtureDisplay, fixtureOutcome } from '../machine/fixtures.test-support.ts';
 import { deskOf } from './desk.ts';
-import { ResultCard } from './result-card.tsx';
+import { VerdictCard } from './verdict-card.tsx';
 
 const LIST = [
   { id: 'm1', name: 'Mara', role: 'manager' as const },
@@ -40,7 +40,7 @@ describe('who may approve in the scanner', () => {
   it('one manager who is out, a desk lead picks themselves and the request names them', () => {
     const d = deskOf(loop, { ...as('desk', 'g1'), staffList: LIST.slice(0, 2) }, vi.fn());
     const onApprove = vi.fn();
-    render(<ResultCard outcome={needs()} desk={{ ...d, onApprove }} />);
+    render(<VerdictCard outcome={needs()} desk={{ ...d, onApprove }} />);
     expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Needs a manager or desk lead');
     fireEvent.click(screen.getByTestId('scan-manager-pin'));
     // Two may approve: nobody is chosen for the person.
@@ -55,7 +55,7 @@ describe('who may approve in the scanner', () => {
 
   it('keeps the Manager words under Managers', () => {
     const d = deskOf(loop, as('managers', 'g1'), vi.fn());
-    render(<ResultCard outcome={needs()} desk={d} />);
+    render(<VerdictCard outcome={needs()} desk={d} />);
     expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Needs a manager');
     expect(screen.getByTestId('scan-verdict')).not.toHaveTextContent('desk lead');
   });

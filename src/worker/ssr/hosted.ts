@@ -9,24 +9,19 @@
 import { Lock, type LucideIcon, OctagonX } from 'lucide-react';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
-import { ART_CSS } from '../../web/ui/art/css.ts';
 import hostedCardCss from '../../web/ui/hosted-card.css?raw';
 import { appPageHead, documentStart, type PageTheme } from './head.ts';
-import { HOSTED_ART_CSS, type HostedArt, stateArtHtml } from './hosted-art.tsx';
 import { hostedCardHtml } from './hosted-card.tsx';
 import { iconHtml } from './icon.ts';
 import { orgLogoHtml, orgMarkHtml } from './org-bar.tsx';
 import { brandCss, ORG_SHELL_CSS } from './org-brand-css.ts';
+import { type HostedArt, REPLAY_SCRIPT, STATE_VIEW_CSS, stateArtHtml } from './state-view.tsx';
 import { escapeHtml, THEME_CSS, WORDMARK_CSS, wordmarkHtml } from './theme.ts';
-
-/** Click to replay the buddy's scene; same-origin, so `script-src 'self'` covers it. */
-export const REPLAY_SCRIPT = '<script src="/buddy-replay.js" defer></script>';
 
 /** Layout only: the controls' look comes from the kit (THEME_CSS), the card's from login-card.tsx. */
 export const HOSTED_CSS = `${THEME_CSS}
 ${WORDMARK_CSS}
-${ART_CSS}
-${HOSTED_ART_CSS}
+${STATE_VIEW_CSS}
 ${hostedCardCss}
 .band .mark{gap:.625rem;font-size:1.25rem;line-height:1.75rem;letter-spacing:-.015em}
 .band .mark>svg{width:1.5rem;height:1.5rem}
@@ -35,7 +30,7 @@ ${hostedCardCss}
 label{display:block;margin:0 0 .5rem}
 input:not([type="hidden"]){display:block}`;
 
-export type { HostedArt };
+export { type HostedArt, REPLAY_SCRIPT };
 
 export interface HostedPageInput {
   nonce: string;

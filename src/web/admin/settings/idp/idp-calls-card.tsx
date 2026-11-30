@@ -8,11 +8,11 @@ import {
   Card,
   CardHeader,
   DataTable,
-  EmptyState,
-  ErrorState,
   LoadMore,
   Select,
+  StateView,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useCalls } from './idp-queries.ts';
 
 interface Call {
@@ -110,11 +110,11 @@ export function IdpCallsCard() {
       {open ? (
         calls.isError && rows.length === 0 ? (
           <div className="p-4">
-            <ErrorState
-              inline
-              subject="calls"
+            <QueryFailed
               error={calls.error}
+              subject="Calls"
               onRetry={() => calls.refetch()}
+              compact
             />
           </div>
         ) : (
@@ -126,7 +126,7 @@ export function IdpCallsCard() {
             data={rows}
             getRowId={(c) => String(c.id)}
             columns={COLUMNS}
-            empty={<EmptyState inline art="log" title="No calls" />}
+            empty={<StateView size="inline" art="log" title="No calls" />}
             footer={<LoadMore query={calls} shown={rows.length} noun={['call', 'calls']} />}
           />
         )

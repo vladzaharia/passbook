@@ -1,6 +1,7 @@
 import type { Mode } from '@/shared/contracts/common.ts';
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
-import { Card, CardBody, CardHeader, ErrorState, SkeletonRows } from '@/web/ui/index.ts';
+import { Card, CardBody, CardHeader, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { PROVIDER_NAME, releaseLine, releaseSummary } from './copy.ts';
 import { CredentialRow } from './credential-row.tsx';
 import { EnrolmentTable } from './enrolment-table.tsx';
@@ -29,10 +30,11 @@ export function ProviderTab({ provider }: { provider: WalletProvider }) {
           {credentials.isPending ? (
             <SkeletonRows rows={2} label="Loading credentials" />
           ) : credentials.isError ? (
-            <ErrorState
-              subject="credentials"
+            <QueryFailed
               error={credentials.error}
+              subject="Credentials"
               onRetry={() => credentials.refetch()}
+              compact
             />
           ) : (
             <>

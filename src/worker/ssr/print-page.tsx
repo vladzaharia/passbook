@@ -8,16 +8,16 @@ import { PAPER_CSS, pageRule } from '../../web/paper/css.ts';
 import { drawPaperCode } from '../../web/paper/drawing.ts';
 import { PaperTicket } from '../../web/paper/ticket.tsx';
 import { BuddyArt } from '../../web/ui/art/buddy-art.tsx';
-import { ART_CSS } from '../../web/ui/art/css.ts';
+import { ART_CSS, STATE_SCENE_CSS } from '../../web/ui/art/css.ts';
 import inspectCss from '../../web/ui/art/scenes/inspect.css?raw';
 import type { PrintAudience, PrintPageModel } from '../modules/prints/page.ts';
 import { hasUndrawable } from '../modules/prints/pdf-coverage.ts';
 import { documentStart, type PageTheme } from './head.ts';
 import { actionHtml, hostedPage } from './hosted.ts';
-import { HOSTED_ART_CSS, stateArtHtml } from './hosted-art.tsx';
 import { iconHtml } from './icon.ts';
 import { OrgBar, OrgMark } from './org-bar.tsx';
 import { brandCss, ORG_SHELL_CSS } from './org-brand-css.ts';
+import { renderStatePage } from './state-view.tsx';
 import { RIBBON_CSS, TestRibbon } from './test-ribbon.tsx';
 import { escapeHtml, THEME_CSS } from './theme.ts';
 
@@ -43,25 +43,24 @@ const PAGE_CSS = `${RIBBON_CSS}
 .pp-error{margin:0;color:var(--pk-danger-fg,var(--pk-text-strong))}
 .callout.pp-lossy{margin:0;border-color:var(--pk-warning-border);background:var(--pk-warning-subtle)}
 .callout.pp-lossy>svg{color:var(--pk-warning)}
-.pp-empty p,.pp-unavailable p{margin:0}
+.pp-empty p{margin:0}
 ${PAPER_CSS}`;
 
 /** The org's page: its bar, then the ticket. No PassBook band; the footer line on the sheet is the only mention. */
 const HOLDER_CSS = `${THEME_CSS}${holderCss}
 ${ART_CSS}
-${HOSTED_ART_CSS}
+${STATE_SCENE_CSS}
 ${inspectCss}
 ${PAGE_CSS}
 body{padding:0}
 .pp-main{width:100%;max-width:64rem;margin:0 auto;padding:1.5rem max(var(--wl-gutter,1rem),env(safe-area-inset-left)) max(2rem,env(safe-area-inset-bottom))}
 .pp-head h1{margin:0;font-size:var(--pk-font-size-2xl);line-height:var(--pk-line-height-2xl);font-weight:var(--pk-font-weight-semibold);letter-spacing:var(--pk-tracking-tight);color:var(--pk-text-strong)}
 .pp-main .pp-stage{margin-top:1rem}
-.pp-main .pp-stage,.pp-main .pp-head,.pp-main .pp-unavailable,.pp-main .pp-back{max-width:40rem}
+.pp-main .pp-stage,.pp-main .pp-head,.pp-main .pp-back{max-width:40rem}
 .pp-lede{margin:.25rem 0 0;font-size:.875rem;line-height:1.25rem;color:var(--pk-text-muted)}
 .pp-scene{position:relative;width:128px;height:96px;margin:0 0 1rem;pointer-events:none}
 .pp-scene .wl-art{width:128px;height:96px}
 .pp-scene>[data-replay]{display:block}
-.pp-scene-pair{width:214px}
 .pp-back{display:flex;margin-top:.5rem}`;
 
 const PRINT_ONLY_CSS = `@media print{
@@ -186,11 +185,7 @@ function stateBody(props: PrintPageProps): { body: string; sheet: boolean } {
   const back = props.backHref
     ? `<div class="pp-back">${actionHtml({ label: PRINT_COPY.back, href: props.backHref })}</div>`
     : '';
-  if (model.state === 'unavailable')
-    return {
-      sheet: false,
-      body: `<div class="pp-unavailable" role="status"><p>${escapeHtml(PRINT_COPY.unavailableLine(model.orgName))}</p></div>${back}`,
-    };
+  if (model.state === 'unavailable') return { sheet: false, body: back };
   if (model.state === 'empty')
     return {
       sheet: false,
@@ -210,14 +205,12 @@ function stateBody(props: PrintPageProps): { body: string; sheet: boolean } {
 function holderPage(props: PrintPageProps): string {
   const { model } = props;
   const { body, sheet } = stateBody(props);
-  const heading = model.state === 'unavailable' ? PRINT_COPY.unavailable : PRINT_COPY.title;
-  // The buddy shows only in a state: looking over an empty page, tugging at a locked one.
+  const heading = PRINT_COPY.title;
+  // The buddy shows only in the empty state, looking over an empty page.
   const art =
-    model.state === 'unavailable'
-      ? stateArtHtml('no-access')
-      : model.state === 'empty'
-        ? renderToStaticMarkup(<BuddyArt mood="curious" scene="inspect" size="xl" playOnLoad />)
-        : '';
+    model.state === 'empty'
+      ? renderToStaticMarkup(<BuddyArt mood="curious" scene="inspect" size="xl" playOnLoad />)
+      : '';
   const bar = renderToStaticMarkup(
     <div className="pp-noprint">
       <OrgBar orgName={model.orgName} brand={props.brand} />
@@ -233,9 +226,25 @@ function holderPage(props: PrintPageProps): string {
     </div>,
   );
   const lede = sheet ? `<p class="pp-lede">${escapeHtml(PRINT_COPY.lede)}</p>` : '';
-  const pair = model.state === 'unavailable' ? ' pp-scene-pair' : '';
-  const scene = art ? `<div class="scene pp-scene${pair}" aria-hidden="true">${art}</div>` : '';
+  const scene = art ? `<div class="scene pp-scene" aria-hidden="true">${art}</div>` : '';
   return `${documentStart(props.theme)}${HEAD}<title>${escapeHtml(heading)}</title><style nonce="${props.nonce}">${HOLDER_CSS}\n${ORG_SHELL_CSS}\n${page}\n${PRINT_ONLY_CSS}${brandCss(props.brand)}</style></head><body><div class="[--wl-gutter:1rem] sm:[--wl-gutter:1.5rem]">${bar}<main class="pp-main">${scene}<div class="pp-head"><h1>${escapeHtml(heading)}</h1>${lede}</div>${body}</main>${mark}</div>${SCRIPT(props.nonce)}</body></html>`;
+}
+
+/** A print that cannot be shown: the shared no-access state, for both audiences. */
+function unavailablePage(props: PrintPageProps, orgName: string): string {
+  return renderStatePage({
+    nonce: props.nonce,
+    theme: props.theme,
+    brand: props.brand,
+    state: 'no-access',
+    title: PRINT_COPY.unavailable,
+    line: PRINT_COPY.unavailableLine(orgName),
+    ...(props.backHref
+      ? { action: actionHtml({ label: PRINT_COPY.back, href: props.backHref }) }
+      : {}),
+    head: HEAD,
+    replay: false,
+  });
 }
 
 /**
@@ -244,6 +253,7 @@ function holderPage(props: PrintPageProps): string {
  */
 export function renderPrintPage(props: PrintPageProps): string {
   const { model } = props;
+  if (model.state === 'unavailable') return unavailablePage(props, model.orgName);
   if (props.audience === 'holder') return holderPage(props);
   const strip = renderToStaticMarkup(<TestRibbon mode={model.mode} what="pass" />);
   const ribbon = strip ? `<div class="pp-ribbon">${strip}</div>` : '';
@@ -253,11 +263,10 @@ export function renderPrintPage(props: PrintPageProps): string {
     nonce: props.nonce,
     ...(props.theme ? { theme: props.theme } : {}),
     ...(props.brand ? { brand: props.brand } : {}),
-    title: model.state === 'unavailable' ? PRINT_COPY.unavailable : PRINT_COPY.staffTitle,
-    art: model.state === 'unavailable' ? 'no-access' : 'login',
+    title: PRINT_COPY.staffTitle,
+    art: 'login',
     ...(sheet ? { lede: escapeHtml(PRINT_COPY.lede) } : {}),
     wide: true,
-    ...(model.state === 'unavailable' ? { replay: false } : {}),
     css: `${PAGE_CSS}\n${page}\n${PRINT_ONLY_CSS}`,
     head: HEAD,
     body: `${ribbon}${body}`,
