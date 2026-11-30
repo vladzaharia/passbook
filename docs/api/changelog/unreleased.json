@@ -21,7 +21,7 @@
     "operationId": "assistant.deleteAssistantThreadsById",
     "op": "DELETE /api/v1/assistant/threads/{id}",
     "change": "new operation",
-    "note": "Deletes a thread of the caller's and purges its text now. The key that started the thread may call it (Test key with assistant:run and templates:write); anyone else gets 404."
+    "note": "Deletes a thread of the caller's and purges its text now. The key that started it may call it; anyone else gets 404."
   },
   {
     "key": "DELETE /api/v1/brand/web-logo 200.kind: field added",
@@ -638,7 +638,7 @@
     "operationId": "api-keys.getApiKeys",
     "op": "GET /api/v1/api-keys",
     "change": "200.items[].scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"logs:read\" added",
@@ -686,7 +686,7 @@
     "operationId": "api-keys.getApiKeysById",
     "op": "GET /api/v1/api-keys/{id}",
     "change": "200.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"logs:read\" added",
@@ -726,7 +726,7 @@
     "operationId": "api-keys.getApiKeysMe",
     "op": "GET /api/v1/api-keys/me",
     "change": "200.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"logs:read\" added",
@@ -806,7 +806,7 @@
     "operationId": "assistant.getAssistantStatus",
     "op": "GET /api/v1/assistant/status",
     "change": "200.banner: field added",
-    "note": ""
+    "note": "The assistant status carries an optional banner for the console."
   },
   {
     "key": "GET /api/v1/assistant/status 200.reason: enum value \"budget_paused\" added",
@@ -814,7 +814,7 @@
     "operationId": "assistant.getAssistantStatus",
     "op": "GET /api/v1/assistant/status",
     "change": "200.reason: enum value \"budget_paused\" added",
-    "note": ""
+    "note": "The assistant status reason can be budget_paused."
   },
   {
     "key": "GET /api/v1/assistant/status new operation",
@@ -1390,7 +1390,7 @@
     "operationId": "developer.getHome",
     "op": "GET /api/v1/developer/home",
     "change": "200.keys[].scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"logs:read\" added",
@@ -1558,7 +1558,7 @@
     "operationId": "developer.getRail",
     "op": "GET /api/v1/developer/rail",
     "change": "200.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"logs:read\" added",
@@ -3512,7 +3512,7 @@
     "operationId": "assistant.getPlatformAssistantBudget",
     "op": "GET /api/v1/platform/assistant/budget",
     "change": "new operation",
-    "note": ""
+    "note": "Platform admins read and set the pass assistant's monthly budget."
   },
   {
     "key": "GET /api/v1/platform/entitlement-presets new operation",
@@ -6888,7 +6888,7 @@
     "operationId": "api-keys.postApiKeys",
     "op": "POST /api/v1/api-keys",
     "change": "201.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"logs:read\" added",
@@ -6952,7 +6952,7 @@
     "operationId": "api-keys.postApiKeys",
     "op": "POST /api/v1/api-keys",
     "change": "body.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"logs:read\" added",
@@ -7128,7 +7128,7 @@
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|0.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
@@ -7176,7 +7176,7 @@
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
@@ -7224,7 +7224,7 @@
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.previous.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
@@ -7272,7 +7272,7 @@
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|0.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
@@ -7320,7 +7320,7 @@
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|1.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
@@ -7368,7 +7368,7 @@
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.scopes[]: enum value \"assistant:run\" added",
-    "note": ""
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
@@ -7408,7 +7408,7 @@
     "operationId": "assistant.postAssistantRuns",
     "op": "POST /api/v1/assistant/runs",
     "change": "new operation",
-    "note": ""
+    "note": "Starts a pass assistant run that creates a template or proposes edits; a Test key with assistant:run may start one."
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
@@ -7416,7 +7416,7 @@
     "operationId": "assistant.postAssistantRunsByIdApply",
     "op": "POST /api/v1/assistant/runs/{id}/apply",
     "change": "new operation",
-    "note": "Saves a run's proposal to the template as the caller, a member or the key that started the run (a version only, never a release or a pass); 409 AI_PROPOSAL_STALE when the template moved."
+    "note": "Saves a run's proposal as a version, as the member or the key that started it; never a release or pass. 409 AI_PROPOSAL_STALE if the template moved."
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
