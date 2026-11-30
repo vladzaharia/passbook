@@ -71,6 +71,12 @@
     "fix": "Apply a run whose status is proposal.",
     "retryable": false
   },
+  "AI_PASS_FORBIDDEN": {
+    "title": "Passes not allowed",
+    "when": "The member who started the run cannot change passes in this organization.",
+    "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
+    "retryable": false
+  },
   "AI_PRINCIPAL_REVOKED": {
     "title": "Starter no longer allowed",
     "when": "The member or key that started the run lost access to it.",
