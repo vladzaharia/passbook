@@ -26,6 +26,8 @@ export interface ProjectionReleaseScopeSql {
   credentialKeysetCommitmentSql: string;
   /** Trusted SQL timestamp expression. Omission is rejected. */
   nowSql?: string;
+  /** R9: an instance on an older account keeps its account's release, which is no longer the head. */
+  superseded?: boolean;
 }
 
 /**
@@ -100,7 +102,9 @@ export function projectionReleaseBindingPredicateSql(scope: ProjectionReleaseSco
       'json_valid(pc.projection_json)',
       "json_type(pc.projection_json) = 'object'",
       'length(pc.provider_identity_hash) = 64',
-      'EXISTS (SELECT 1 FROM template_release_heads head WHERE head.release_id = pr.id)',
+      scope.superseded
+        ? '1'
+        : 'EXISTS (SELECT 1 FROM template_release_heads head WHERE head.release_id = pr.id)',
     ])}
   INTERSECT
   SELECT pb.id FROM template_releases pb
@@ -165,9 +169,11 @@ export async function projectionReleaseBindingValid(
     version: string;
     sourceReleaseId: string;
     now: number;
+    superseded?: boolean;
   },
 ): Promise<boolean> {
   const predicate = projectionReleaseBindingPredicateSql({
+    superseded: scope.superseded ?? false,
     releaseIdSql: 'requested.release_id',
     orgIdSql: 'requested.org_id',
     modeSql: 'requested.mode',

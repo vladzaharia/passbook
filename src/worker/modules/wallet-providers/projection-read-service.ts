@@ -82,11 +82,13 @@ async function approvedProjection(
   )
     return null;
   let candidate = await getProjectionCandidate(ctx.env.DB, row.candidateId);
+  let superseded = false;
   if (candidate && scope.accountId && candidate.accountId !== scope.accountId) {
     // R9: the head moved to another account; the instance keeps the newest release of its own.
     const older = await ownAccountRelease(ctx, releaseScope, scope);
     if (!older) return null;
     ({ row, candidate } = older);
+    superseded = true;
   }
   if (
     !candidate ||
@@ -107,6 +109,7 @@ async function approvedProjection(
       version: scope.templateVersion,
       sourceReleaseId: scope.appleReleaseId,
       now: ctx.clock.now(),
+      superseded,
     }))
   )
     return null;
