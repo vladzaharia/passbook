@@ -119,7 +119,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'content_hash',
       'download_token_rotated_at',
     ],
-    fixed: ['id', 'created_at', 'created_by'],
+    fixed: ['id', 'created_at', 'created_by', 'brand_id'],
   },
   {
     table: 'scanners',
