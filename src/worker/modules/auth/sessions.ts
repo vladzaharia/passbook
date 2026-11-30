@@ -4,7 +4,9 @@ import type { AppEnv } from '../../platform/env.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { parseRoles } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { breakglassSessionLive } from './breakglass-live.ts';
 import * as repo from './repo-sessions.ts';
+import { auditSessionRefusal } from './session-refusal.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -95,12 +97,15 @@ export interface ResolvedSession extends SessionAuth {
 }
 
 export async function resolveSession(
-  env: Pick<AppEnv, 'DB'>,
+  env: AppEnv,
   clock: Clock,
   cookieValue: string,
 ): Promise<ResolvedSession | null> {
   if (!cookieValue || cookieValue.length > 256) return null;
-  return resolveSessionByHash(env, clock, await hashSessionCookie(cookieValue), true);
+  const idHash = await hashSessionCookie(cookieValue);
+  const resolved = await resolveSessionByHash(env, clock, idHash, true);
+  if (!resolved) await auditSessionRefusal(env, clock, idHash);
+  return resolved;
 }
 
 /** The same check from the stored id hash. A job that serves the person's own earlier request does not touch it. */
@@ -114,6 +119,8 @@ export async function resolveSessionByHash(
   if (!row || row.revoked_at !== null || row.user_status !== 'active') return null;
   const now = clock.now();
   if (now >= row.expires_at || now >= row.idle_expires_at) return null;
+  if (row.amr === 'breakglass' && !(await breakglassSessionLive(env, row.created_at, now)))
+    return null;
   const roles = parseRoles(row.roles);
   if (roles.length === 0) return null;
   const life = lifetimeFor(roles, row.amr);
