@@ -68,6 +68,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'org_exports',
   'scan_group_members',
   'scan_offline_reads',
+  'scan_help_requests',
   'scan_offline_state',
   'scan_session_changes',
   'pass_bulk_runs',
@@ -82,6 +83,10 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'usage_periods',
   'usage_gauge_daily',
   'usage_gauge_state',
+  // Kiosk agreements (0306): per org and mode, written by their own module.
+  'scan_agreements',
+  'scan_agreement_versions',
+  'scan_agreement_acceptances',
   // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
   'ai_threads',
   'ai_runs',
@@ -117,11 +122,16 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_holder_reissue_required',
   'request_log',
   'scan_offline_reads',
+  'scan_help_requests',
   'scan_session_changes',
   'pass_bulk_runs',
   'pass_bulk_locks',
   'pass_views',
   'operations',
+  // Kiosk agreements (0306): per org and mode, written by their own module.
+  'scan_agreements',
+  'scan_agreement_versions',
+  'scan_agreement_acceptances',
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
@@ -150,5 +160,8 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_token_seals',
   'pass_auth_seals',
   'scan_offline_reads',
+  'scan_help_requests',
   'pass_boundaries',
+  // Acceptances follow their pass and go with it (K-D10).
+  'scan_agreement_acceptances',
 ]);

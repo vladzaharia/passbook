@@ -548,7 +548,7 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 - `identities/repo-runs.ts`
 - `audit/repo.ts` (the tenant read repeats the captured authority)
 
-**WP-AI:** `assistant/{repo-runs,repo-turns}.ts` (the run ledger grants nothing; `SET updated_at = ?` stamps only, and the reservation reads `changes()` for its own insert)
+**WP-AI:** `assistant/{repo-runs,repo-turns,tools/repo-draft,loop/repo-loop}.ts` (the run ledger grants nothing; `SET updated_at = ?` stamps only, and the reservation reads `changes()` for its own insert)
 
 **WP-OP:** `operations/{repo,repo-write}.ts` (progress rows grant nothing; `SET updated_at = ?` stamps only)
 
@@ -585,6 +585,8 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 **WP7 (fence) and W1-13 (logic):** `scan/repo-lookup-backfill.ts`. WP7 converts its fence; W1-13 keeps the backfill logic.
 
 **MT11:** `org-lifecycle/repo.ts` (the export request and the closed-org fence repeat the admin session test in SQL: no member grant exists on a closed org)
+
+**K5:** `scan-agreements/repo.ts` (unguarded tables: the draft and agreement updates stamp `updated_at`)
 
 ## Appendix B. Guarded tables
 

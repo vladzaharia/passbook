@@ -10,6 +10,7 @@ import {
   StaleScanAuthority,
 } from './act-override.ts';
 import type { ActionHistoryPreflight, ActionPreflight } from './act-preflight.ts';
+import { loadRedeem } from './act-redeem.ts';
 import type { StopContext } from './act-stop.ts';
 import { finishEffectStop, valueRefusal } from './act-value-guard.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
@@ -130,7 +131,8 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
   ];
   if (
     checks.some((check) => !check.allow) &&
-    (!checks.every((check) => check.allow || check.why === 'needs_approval') || !req.approval)
+    (!checks.every((check) => check.allow || check.why === 'needs_approval') ||
+      (!req.approval && !req.redeem))
   ) {
     return {
       outcome: await answerWithoutRow(stopFor(action), approvalStop(found), {
@@ -152,7 +154,12 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
         credentialContext: credentials,
       };
   }
-  const approval = checks.some((check) => !check.allow) ? req.approval : undefined;
+  const needsApproval = checks.some((check) => !check.allow);
+  const approval = needsApproval ? req.approval : undefined;
+  const redeemed =
+    needsApproval && !approval && req.redeem
+      ? await loadRedeem(ctx, actor, req.redeem, requestHash, found.pass.id, deskOk)
+      : null;
   const now = ctx.clock.now();
   if (!found.liveCandidate) throw new StaleScanAuthority();
   const ownedClaim = claimOf(ctx, authorityActor, req, scanId, requestHash);
@@ -228,9 +235,10 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
         found,
         action,
         override,
-        approvedBy: verified?.id ?? null,
-        approvedRole: verified?.role ?? null,
-        approvedAuthEpoch: verified?.authEpoch ?? null,
+        approvedBy: verified?.id ?? redeemed?.approver.id ?? null,
+        approvedRole: verified?.role ?? redeemed?.approver.role ?? null,
+        approvedAuthEpoch: verified?.authEpoch ?? redeemed?.approver.authEpoch ?? null,
+        ...(redeemed ? { approvedRedeem: redeemed.redeem } : {}),
         approvedSole: alone,
         reservation,
         credentialTombstoneRefs: credentials.credentialTombstoneRefs,

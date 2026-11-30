@@ -7,7 +7,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { assertLiveFeatures } from '../scan/live-features.ts';
 import { createProjectionCandidate } from '../wallet-providers/projection-service.ts';
-import { authorizeTemplateWrite, keysApplyOnly } from './access.ts';
+import { authorizeTemplateWrite, keysApplyOnly, type TemplateAuthority } from './access.ts';
 import {
   APPLE_ADAPTER_CAPABILITIES,
   APPLE_ADAPTER_REVISION,
@@ -74,6 +74,16 @@ export async function createCandidate(
     'templates:author',
     options,
   );
+  return createCandidateAs(ctx, authority, templateId, body);
+}
+
+/** The candidate once the caller is authorized: the entry the assistant's deferred release shares. */
+export async function createCandidateAs(
+  ctx: ServiceContext,
+  authority: TemplateAuthority,
+  templateId: string,
+  body: CreateTemplateCandidate,
+): Promise<TemplateCandidate> {
   const version = await getVersion(ctx.env.DB, templateId, body.version);
   if (!version)
     throw new NotFoundError('Template version not found.', 'TEMPLATE_VERSION_NOT_FOUND');

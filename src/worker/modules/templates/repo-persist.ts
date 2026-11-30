@@ -118,7 +118,13 @@ export async function writeVersion(
     ctx,
     [authority, ...others],
     plan.isNew ? 'create' : 'version',
-    { target: plan.templateId, codes: CODES, checks, deferred },
+    {
+      target: plan.templateId,
+      codes: CODES,
+      checks,
+      deferred,
+      ...(args.also ? { alsoTables: args.also.tables } : {}),
+    },
   );
   if (source && source.orgId !== null) {
     if (source.authority?.kind !== 'session' || source.authority.orgId !== source.orgId)
@@ -228,6 +234,7 @@ export async function writeVersion(
       : undefined;
   if (lineage)
     writeLineage(writer, { templateId: plan.templateId, version: body.version, lineage, now });
+  for (const part of args.also?.parts ?? []) writer.include(part);
   const results = (await grantedBatch(ctx.env.DB, all)).at(-1) ?? [];
   const stored = await first<CommittedVersion>(
     ctx.env.DB,
