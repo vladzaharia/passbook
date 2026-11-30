@@ -5230,7 +5230,7 @@ export type PassDetail = {
   templateName?: string;
   timeZone?: string;
   email?: {
-    outcome: "queued" | "deferred" | "limited_org" | "limited_recipient" | "cancelled" | "none";
+    outcome: "queued" | "deferred" | "limited_org" | "limited_month" | "limited_recipient" | "cancelled" | "none";
     cap?: "org" | "recipient";
   };
   reissueRequired: boolean;

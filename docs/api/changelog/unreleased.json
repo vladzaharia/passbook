@@ -3668,6 +3668,14 @@
     "note": "orgId=all lists every organization you can read passes in. A sign-in gets its memberships with passes:read; an All-organizations key gets all."
   },
   {
+    "key": "GET /api/v1/passes/{id} 200.email.outcome: enum value \"limited_month\" added",
+    "class": "notable",
+    "operationId": "passes.getPassesById",
+    "op": "GET /api/v1/passes/{id}",
+    "change": "200.email.outcome: enum value \"limited_month\" added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/passes/{id} 200.orgName: field added",
     "class": "additive",
     "operationId": "passes.getPassesById",
@@ -3762,6 +3770,14 @@
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.prints[].stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/versions/{version} 200.email.outcome: enum value \"limited_month\" added",
+    "class": "notable",
+    "operationId": "passes.getPassesByIdVersionsByVersion",
+    "op": "GET /api/v1/passes/{id}/versions/{version}",
+    "change": "200.email.outcome: enum value \"limited_month\" added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.orgName: field added",
@@ -6402,6 +6418,14 @@
     "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
     "change": "new operation",
     "note": "Change brand, support and allowed channels in one write; ?dryRun=true shows the diff. Needs org:write; brand:manage for the kit; wallet:write for accounts."
+  },
+  {
+    "key": "PATCH /api/v1/passes/{id} 200.email.outcome: enum value \"limited_month\" added",
+    "class": "notable",
+    "operationId": "passes.patchPassesById",
+    "op": "PATCH /api/v1/passes/{id}",
+    "change": "200.email.outcome: enum value \"limited_month\" added",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/passes/{id} 200.orgName: field added",
@@ -9834,6 +9858,14 @@
     "note": "Undoes an ended import for 24 hours: removes its unedited passes, restores the ones it updated, cancels held mail."
   },
   {
+    "key": "POST /api/v1/passes 201.email.outcome: enum value \"limited_month\" added",
+    "class": "notable",
+    "operationId": "passes.postPasses",
+    "op": "POST /api/v1/passes",
+    "change": "201.email.outcome: enum value \"limited_month\" added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/passes 201.orgName: field added",
     "class": "additive",
     "operationId": "passes.postPasses",
@@ -9946,6 +9978,14 @@
     "note": "Passes may carry orgName, templateName and timeZone. Only lists across organizations send them."
   },
   {
+    "key": "POST /api/v1/passes/{id}/renew 200.email.outcome: enum value \"limited_month\" added",
+    "class": "notable",
+    "operationId": "passes.postPassesByIdRenew",
+    "op": "POST /api/v1/passes/{id}/renew",
+    "change": "200.email.outcome: enum value \"limited_month\" added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/passes/{id}/renew 200.orgName: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdRenew",
@@ -10016,6 +10056,14 @@
     "op": "POST /api/v1/passes/{id}/simulate",
     "change": "new operation",
     "note": "Simulate sends a real Test event for a Test pass; its signed webhooks carry the returned requestId. Live passes answer 409 SIMULATE_TEST_ONLY."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/stamps 200.email.outcome: enum value \"limited_month\" added",
+    "class": "notable",
+    "operationId": "passes.postPassesByIdStamps",
+    "op": "POST /api/v1/passes/{id}/stamps",
+    "change": "200.email.outcome: enum value \"limited_month\" added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/passes/{id}/stamps 200.orgName: field added",
@@ -14384,6 +14432,14 @@
     "op": "PUT /api/v1/passes/{id}/channels",
     "change": "200.levels: field added",
     "note": "Each channel carries levels: the chain PassBook, Plan, Organization, Template (and This pass on a pass), with the level that stops it."
+  },
+  {
+    "key": "PUT /api/v1/passes/{id}/connection 200.email.outcome: enum value \"limited_month\" added",
+    "class": "notable",
+    "operationId": "passes.putPassesByIdConnection",
+    "op": "PUT /api/v1/passes/{id}/connection",
+    "change": "200.email.outcome: enum value \"limited_month\" added",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/passes/{id}/connection 200.orgName: field added",

@@ -7615,7 +7615,7 @@ class PassDetailDeliveriesItem(_Model):
     finishedAt: int | None
 
 class PassDetailEmail(_Model):
-    outcome: _Literal["queued", "deferred", "limited_org", "limited_recipient", "cancelled", "none"] | str
+    outcome: _Literal["queued", "deferred", "limited_org", "limited_month", "limited_recipient", "cancelled", "none"] | str
     cap: _Literal["org", "recipient"] | str | None = None
 
 class PassDetailMatchedItem(_Model):

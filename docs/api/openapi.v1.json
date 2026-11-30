@@ -8009,6 +8009,7 @@
                   "queued",
                   "deferred",
                   "limited_org",
+                  "limited_month",
                   "limited_recipient",
                   "cancelled",
                   "none"
