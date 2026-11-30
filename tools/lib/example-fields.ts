@@ -20,6 +20,19 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // A print design is named by its slug; an option's values and default are the design's own words (contracts/print-designs.ts).
+  [/^print-designs\./, /(^|\.)options\[\d+\]\.id$/, 'band'],
+  [/^print-designs\./, /(^|\.)slots\[\d+\]\.id$/, 'title'],
+  [/^print-designs\./, /(^|\.)slots\[\d+\]\.type$/, 'text'],
+  [/^print-designs\./, /(^|\.)slots\[\d+\]\.bind$/, { role: 'title' }],
+  [/^print-designs\./, /(^|\.)(designs\[\d+\]\.)?id$/, 'daypass-bold'],
+  [/^print-designs\./, /(^|\.)design$/, 'daypass-bold'],
+  [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
+  [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'day-pass'],
+  [/^print-designs\./, /(^|\.)offers\[\d+\]$/, 'daypass-photo'],
+  [/^print-designs\./, /(^|\.)options\[\d+\]\.values\[\d+\]$/, nth(['wide', 'thin'])],
+  [/^print-designs\./, /(^|\.)options\[\d+\]\.default$/, 'wide'],
+  [/^print-designs\./, /(^|\.)defaultFor\[\d+\]\.format$/, 'card-landscape'],
   // An operation's kind is a dotted name from the registry, a step's state is its own word.
   [/^operations\./, /(^|\.)kind$/, 'bulk.run'],
   // A result link is an app path; its ids are plain id words.

@@ -56,6 +56,7 @@ export const TABLES: Record<string, string[]> = {
   brand: [ORG],
   operation: ['Delete sandbox', 'Sync connection', 'Update passes'],
   operationStep: ['Remove Test passes', 'Revoke keys', 'Send pages'],
+  design: ['Day pass, bold', 'Day pass, photo', 'Season card', 'Event ticket'],
 };
 
 /** Words in a path segment, from camelCase and separators. */
@@ -93,6 +94,7 @@ const KEYED: [RegExp, RegExp, string][] = [
 const RULES: [RegExp, string][] = [
   // An operation a start answers (`.operation.title`, `.operation.steps[].label`), whatever the area.
   [/^(steps)$/, 'operationStep'],
+  [/^(designs?)$/, 'design'],
   [/^(operation)$/, 'operation'],
   [/^(sandbox)$/, 'sandbox'],
   [/^(tagtype|types?)$/, 'tagType'],
@@ -148,6 +150,7 @@ const RULES: [RegExp, string][] = [
 /** Operations under the `scanners` tag that return a scanning session or one of its devices. */
 const OP_TABLES: [RegExp, string][] = [
   [/TagTypes/, 'tagType'],
+  [/PrintDesigns/, 'design'],
   [/ScanningSessions.*Devices/, 'device'],
   [/ScanningSessions/, 'session'],
 ];

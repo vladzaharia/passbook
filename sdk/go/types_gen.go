@@ -12220,6 +12220,102 @@ type PrintDesignsDownloadCalibrationPdfQuery struct {
 	Size string `json:"size"`
 }
 
+type PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfParams
+
+type PrintDesignsDownloadPreviewPdfParams struct {
+	Design  string                                       `json:"design"`
+	Size    string                                       `json:"size"`
+	Faces   *string                                      `json:"faces,omitempty"`
+	Face    *string                                      `json:"face,omitempty"`
+	Options map[string]string                            `json:"options,omitempty"`
+	Palette *PrintDesignsDownloadPreviewPdfParamsPalette `json:"palette,omitempty"`
+	Mono    *bool                                        `json:"mono,omitempty"`
+}
+
+type PrintDesignsDownloadPreviewPdfParamsPalette struct {
+	Bg     string `json:"bg"`
+	Fg     string `json:"fg"`
+	Accent string `json:"accent"`
+}
+
+type PrintDesignsListQuery struct {
+	Kind      string  `json:"kind"`
+	Size      string  `json:"size"`
+	Blueprint *string `json:"blueprint,omitempty"`
+	Has       *string `json:"has,omitempty"`
+}
+
+type PrintDesignsListResponse struct {
+	Designs []PrintDesignsListResponseDesignsItem `json:"designs"`
+	Total   int64                                 `json:"total"`
+}
+
+type PrintDesignsListResponseDesignsItem struct {
+	ID         string                                           `json:"id"`
+	Aliases    []string                                         `json:"aliases"`
+	Name       string                                           `json:"name"`
+	Signature  bool                                             `json:"signature"`
+	Kinds      []string                                         `json:"kinds"`
+	Blueprints []string                                         `json:"blueprints"`
+	Only       bool                                             `json:"only"`
+	Needs      []string                                         `json:"needs"`
+	Sizes      []string                                         `json:"sizes"`
+	Offers     []string                                         `json:"offers"`
+	Options    []PrintDesignsListResponseDesignsItemOptionsItem `json:"options"`
+	Mono       *string                                          `json:"mono"`
+	Rank       int64                                            `json:"rank"`
+}
+
+type PrintDesignsListResponseDesignsItemOptionsItem struct {
+	ID      string   `json:"id"`
+	Values  []string `json:"values"`
+	Default string   `json:"default"`
+}
+
+type PrintDesignsListResult = PrintDesignsListResponse
+
+type PrintDesignsRetrieveQuery struct {
+	Size *string `json:"size,omitempty"`
+}
+
+type PrintDesignsRetrieveResponse struct {
+	ID         string                                       `json:"id"`
+	Aliases    []string                                     `json:"aliases"`
+	Name       string                                       `json:"name"`
+	Signature  bool                                         `json:"signature"`
+	Kinds      []string                                     `json:"kinds"`
+	Blueprints []string                                     `json:"blueprints"`
+	Only       bool                                         `json:"only"`
+	Needs      []string                                     `json:"needs"`
+	Sizes      []string                                     `json:"sizes"`
+	Offers     []string                                     `json:"offers"`
+	Options    []PrintDesignsRetrieveResponseOptionsItem    `json:"options"`
+	Mono       *string                                      `json:"mono"`
+	Rank       int64                                        `json:"rank"`
+	DefaultFor []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
+	Slots      []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
+}
+
+type PrintDesignsRetrieveResponseDefaultForItem struct {
+	Kind   string `json:"kind"`
+	Format string `json:"format"`
+}
+
+type PrintDesignsRetrieveResponseOptionsItem struct {
+	ID      string   `json:"id"`
+	Values  []string `json:"values"`
+	Default string   `json:"default"`
+}
+
+type PrintDesignsRetrieveResponseSlotsItem struct {
+	ID   string         `json:"id"`
+	Type string         `json:"type"`
+	Face string         `json:"face"`
+	Bind map[string]any `json:"bind"`
+}
+
+type PrintDesignsRetrieveResult = PrintDesignsRetrieveResponse
+
 type PrintJobsCreateBody = PrintJobsCreateParams
 
 type PrintJobsCreateParams struct {

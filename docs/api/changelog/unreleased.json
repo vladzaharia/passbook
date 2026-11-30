@@ -3620,6 +3620,22 @@
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs new operation",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "new operation",
+    "note": "Lists the print designs that fit a ticket kind and size, best first. Needs staff who can print passes, or a key with passes:write."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} new operation",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "new operation",
+    "note": "Returns one print design by id or alias. With size it lists the slots each face draws there, the ids paper-slot edits."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
     "class": "additive",
     "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
@@ -9976,6 +9992,14 @@
     "op": "POST /api/v1/orgs/{orgId}/identities/apple",
     "change": "new operation",
     "note": "Starts provisioning a managed Apple identity."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview new operation",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "new operation",
+    "note": "Draws a design with sample content and a sample code as a PDF, for a card or paper size, one face or all."
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",

@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { PRINT_NEEDS } from '../../passkit/print/roles.ts';
+import { PAPER_KINDS } from '../../passkit/template/paper-schema.ts';
+import { PAPER_SIZES } from '../../passkit/template/paper-sizes.ts';
 import { IdSchema } from './common.ts';
 
 export const CALIBRATION_SIZES = ['cr80', 'cr80p'] as const;
@@ -9,3 +12,102 @@ export const CalibrationQuerySchema = z.object({
 export type CalibrationQuery = z.infer<typeof CalibrationQuerySchema>;
 
 export const CalibrationParamsSchema = z.strictObject({ orgId: IdSchema });
+
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+const ID_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
+const NeedsQuery = z
+  .string()
+  .max(200)
+  .transform((v) => v.split(',').filter(Boolean))
+  .pipe(z.array(z.enum(PRINT_NEEDS)).max(PRINT_NEEDS.length));
+
+/** The designs that fit a template, in picker order: its signature first, then what it offers, then the rest. */
+export const PrintDesignListQuerySchema = z.object({
+  kind: z.enum(PAPER_KINDS).describe('The ticket class the template prints as.'),
+  size: z.enum(PAPER_SIZES).describe('The paper or card size.'),
+  blueprint: z
+    .string()
+    .regex(ID_PATTERN)
+    .optional()
+    .describe('The blueprint slug, without `starter-`. Its signature design comes first.'),
+  has: NeedsQuery.optional().describe(
+    'Comma list of what the template provides (photo, logo, seat, ...). A design that needs more is left out.',
+  ),
+});
+export type PrintDesignListQuery = z.infer<typeof PrintDesignListQuerySchema>;
+
+export const PrintDesignIdParamsSchema = z.strictObject({
+  orgId: IdSchema,
+  id: z.string().min(1).max(64).describe('A design id or one of its retired aliases.'),
+});
+
+export const PrintDesignGetQuerySchema = z.object({
+  size: z.enum(PAPER_SIZES).optional().describe('Adds the slots of each face at this size.'),
+});
+
+export const PrintDesignOptionSchema = z.object({
+  id: z.string(),
+  values: z.array(z.string()),
+  default: z.string(),
+});
+
+export const PrintDesignSummarySchema = z.object({
+  id: z.string(),
+  aliases: z.array(z.string()),
+  name: z.string(),
+  /** A signature belongs to a blueprint; the picker badges it. */
+  signature: z.boolean(),
+  kinds: z.array(z.enum(PAPER_KINDS)),
+  /** Blueprints that list it; with `only` they are the only ones that may use it. */
+  blueprints: z.array(z.string()),
+  only: z.boolean(),
+  needs: z.array(z.enum(PRINT_NEEDS)),
+  sizes: z.array(z.enum(PAPER_SIZES)).describe('Sizes it has a frame for.'),
+  /** Signatures only: the alternates its picker shows next. */
+  offers: z.array(z.string()),
+  options: z.array(PrintDesignOptionSchema),
+  mono: z.enum(['native', 'derived']).nullable(),
+  rank: z.number().int(),
+});
+export type PrintDesignSummary = z.infer<typeof PrintDesignSummarySchema>;
+
+export const PrintDesignListResponseSchema = z.object({
+  designs: z.array(PrintDesignSummarySchema),
+  total: z.number().int(),
+});
+
+export const PrintDesignSlotSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  face: z.enum(['front', 'back', 'solo']),
+  /** The role or field the design binds it to; absent for a slot that draws no content. */
+  bind: z.record(z.string(), z.unknown()).nullable(),
+});
+
+export const PrintDesignDetailSchema = PrintDesignSummarySchema.extend({
+  defaultFor: z.array(z.object({ kind: z.enum(PAPER_KINDS), format: z.string() })),
+  /** With `size`: what each face draws there, parts expanded. These are the ids `paper-slot` edits. */
+  slots: z.array(PrintDesignSlotSchema),
+});
+export type PrintDesignDetail = z.infer<typeof PrintDesignDetailSchema>;
+
+export const PrintDesignPreviewSchema = z.strictObject({
+  design: z.string().regex(ID_PATTERN).describe('A design id or alias.'),
+  size: z.enum(PAPER_SIZES),
+  faces: z.enum(['both', 'front']).optional().describe('Card sizes: `front` uses the solo frame.'),
+  face: z
+    .enum(['all', 'front', 'back'])
+    .optional()
+    .describe('The face to draw. Default all, which is front then back on a card.'),
+  options: z.record(z.string(), z.string()).optional(),
+  palette: z
+    .strictObject({
+      bg: z.string().regex(HEX),
+      fg: z.string().regex(HEX),
+      accent: z.string().regex(HEX),
+    })
+    .optional()
+    .describe('Pass colors. Default a dark blue.'),
+  mono: z.boolean().optional().describe('One ink: the card printer K panel.'),
+});
+export type PrintDesignPreview = z.infer<typeof PrintDesignPreviewSchema>;

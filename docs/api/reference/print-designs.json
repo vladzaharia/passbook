@@ -1,5 +1,86 @@
 {
   "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
     "description": "The card printer calibration card as a PDF, cr80 landscape or cr80p portrait. The same for every organization."
+  },
+  "print-designs.getOrgsByOrgIdPrintDesigns": {
+    "description": "The print designs that fit a ticket kind and size, in picker order: the blueprint's signature first, then what it offers, then the rest by rank. A design that needs more than `has` lists is left out.",
+    "response": {
+      "designs": [
+        {
+          "id": "daypass-bold",
+          "aliases": ["daypass"],
+          "name": "Day pass, bold",
+          "signature": false,
+          "kinds": ["admission"],
+          "blueprints": ["day-pass"],
+          "only": false,
+          "needs": ["photo"],
+          "sizes": ["a4"],
+          "offers": ["daypass-photo"],
+          "options": [
+            {
+              "id": "band",
+              "values": ["wide"],
+              "default": "wide"
+            }
+          ],
+          "mono": "native",
+          "rank": 11
+        }
+      ],
+      "total": 128
+    }
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsPreview": {
+    "description": "A sample print of a design as a PDF: made-up content and a made-up code, nothing from a pass. Card sizes give the front then the back unless `face` picks one.",
+    "request": {
+      "design": "daypass-bold",
+      "size": "a4",
+      "faces": "both",
+      "face": "all",
+      "options": {
+        "tier": "thin"
+      }
+    }
+  },
+  "print-designs.getOrgsByOrgIdPrintDesignsById": {
+    "description": "One print design by id or retired alias. With `size` it lists the slots each face draws there, the ids `paper-slot` edits.",
+    "response": {
+      "id": "daypass-bold",
+      "aliases": ["daypass"],
+      "name": "Day pass, bold",
+      "signature": false,
+      "kinds": ["admission"],
+      "blueprints": ["day-pass"],
+      "only": false,
+      "needs": ["photo"],
+      "sizes": ["a4"],
+      "offers": ["daypass-photo"],
+      "options": [
+        {
+          "id": "band",
+          "values": ["wide"],
+          "default": "wide"
+        }
+      ],
+      "mono": "native",
+      "rank": 11,
+      "defaultFor": [
+        {
+          "kind": "admission",
+          "format": "card-landscape"
+        }
+      ],
+      "slots": [
+        {
+          "id": "title",
+          "type": "text",
+          "face": "front",
+          "bind": {
+            "role": "title"
+          }
+        }
+      ]
+    }
   }
 }
