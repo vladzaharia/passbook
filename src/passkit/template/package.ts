@@ -2,6 +2,7 @@ import { sha1Hex } from '../sign/sha1.ts';
 import { renderStampFiles } from '../stamps/package.ts';
 import type { AssetEntry, ImageSlot, PassJson, TemplateManifest } from '../types.ts';
 import { stripBlock } from './counters.ts';
+import { printArtSlot } from './paper-assets.ts';
 import { isWalletArtName } from './wallets/schema.ts';
 
 const decoder = new TextDecoder();
@@ -57,6 +58,7 @@ export function classifyAsset(
   const generated = STAMP_STRIP.exec(name);
   if (generated)
     return { slot: 'strip', scale: generated[2] === '3' ? 3 : 2, stamps: Number(generated[1]) };
+  if (printArtSlot(name)) return { slot: 'source', scale: 1 };
   if (name.startsWith('stamps/') && name.endsWith('.png')) return { slot: 'source', scale: 1 };
   const strings = STRINGS_NAME.exec(name);
   if (strings) return { slot: 'strings', scale: 1, locale: strings[1] as string };

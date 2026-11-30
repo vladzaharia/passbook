@@ -8,6 +8,7 @@ import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { groupedDiff } from './release-flow-diff.ts';
+import { loadStrings } from './release-strings.ts';
 import { activeRelease } from './releases.ts';
 import { scopedTemplate } from './releases-domain.ts';
 import { getVersion } from './repo.ts';
@@ -66,7 +67,13 @@ async function releaseChanges(
   const to = await getVersion(ctx.env.DB, templateId, release.version);
   const found = {
     fromVersion: previous?.version ?? null,
-    changes: from && to ? groupedDiff(from, to) : [],
+    changes:
+      from && to
+        ? groupedDiff(
+            { ...from, strings: await loadStrings(ctx, from) },
+            { ...to, strings: await loadStrings(ctx, to) },
+          )
+        : [],
   };
   if (CHANGES.size >= CHANGES_MAX) CHANGES.delete(CHANGES.keys().next().value ?? '');
   CHANGES.set(release.id, found);

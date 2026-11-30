@@ -81,16 +81,18 @@ export const ReleaseDiffValueSchema = z.discriminatedUnion('type', [
 export type ReleaseDiffValue = z.infer<typeof ReleaseDiffValueSchema>;
 
 export const ReleaseDiffGroupSchema = z.object({
-  group: z.enum(['colors', 'front', 'back', 'images', 'barcode']),
-  rows: z.array(
-    z.object({
-      label: z.string(),
-      kind: z.enum(['added', 'removed', 'changed']),
-      from: ReleaseDiffValueSchema.nullable(),
-      to: ReleaseDiffValueSchema.nullable(),
-    }),
-  ),
-  /** Rows beyond those listed. */
+  group: z.enum(['colors', 'front', 'back', 'images', 'barcode', 'links', 'strings', 'other']),
+  rows: z
+    .array(
+      z.object({
+        label: z.string(),
+        kind: z.enum(['added', 'removed', 'changed']),
+        from: ReleaseDiffValueSchema.nullable(),
+        to: ReleaseDiffValueSchema.nullable(),
+      }),
+    )
+    .max(500),
+  /** Rows beyond those sent. The first 50 show; the rest expand. */
   more: z.number().int(),
 });
 export type ReleaseDiffGroup = z.infer<typeof ReleaseDiffGroupSchema>;

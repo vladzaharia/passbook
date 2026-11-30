@@ -23,7 +23,10 @@ function u32(bytes: Uint8Array, at: number): number {
 }
 
 /** Reads IHDR and walks every chunk (lengths and CRCs). Returns an error when malformed. */
-export function parsePng(bytes: Uint8Array): PngInfo | { error: string } {
+export function parsePng(
+  bytes: Uint8Array,
+  maxPixels = MAX_PNG_PIXELS,
+): PngInfo | { error: string } {
   if (bytes.length < 45 || SIGNATURE.some((b, i) => bytes[i] !== b))
     return { error: 'Not a PNG file.' };
   let at = 8;
@@ -56,7 +59,7 @@ export function parsePng(bytes: Uint8Array): PngInfo | { error: string } {
     info.height < 1 ||
     info.width > MAX_PNG_SIDE ||
     info.height > MAX_PNG_SIDE ||
-    info.width * info.height > MAX_PNG_PIXELS
+    info.width * info.height > maxPixels
   )
     return { error: 'PNG dimensions are out of range.' };
   return info;

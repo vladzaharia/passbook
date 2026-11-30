@@ -14,8 +14,10 @@ import {
   QR_MODULES,
   QR_QUIET,
   SAFE_MARGIN_MM,
+  TYPED_PT,
 } from './check-types.ts';
 import { above, type Placed } from './frames.ts';
+import { typedNeed } from './layout-code.ts';
 import type { SlotOf } from './schema-slots.ts';
 
 export interface DoorCode {
@@ -98,4 +100,18 @@ export function checkSecondCode(
     add('PRINT_SECOND_GAP', 'under 8 mm from the door tile');
   if (slot.symbology === door.code.symbology && slot.symbology !== 'qr')
     add('PRINT_SECOND_CLASH', `a second ${slot.symbology} beside the door code`);
+}
+
+/** The typed box holds the label and two rows at the stock's floor; the code never sets smaller. */
+export function checkTyped(face: PlacedFace, p: Placed, issues: PrintIssue[]): void {
+  const slot = p.slot as SlotOf<'typed'>;
+  const add = (detail: string) =>
+    issues.push({ code: 'PRINT_TYPED', at: at(face, slot.id), detail });
+  const floor = TYPED_PT[face.stock];
+  if (slot.size < floor) add(`${slot.size} pt, floor ${floor} pt`);
+  const need = typedNeed(face.stock);
+  if (p.rect.w < need.w - 1e-6)
+    add(`${p.rect.w} mm wide, four groups at ${floor} pt need ${need.w.toFixed(1)} mm`);
+  if (p.rect.h < need.h - 1e-6)
+    add(`${p.rect.h} mm tall, two rows at ${floor} pt need ${need.h.toFixed(1)} mm`);
 }

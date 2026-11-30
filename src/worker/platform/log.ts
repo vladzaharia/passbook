@@ -1,3 +1,5 @@
+import { CAPABILITY_SHAPES } from '../../shared/capability-patterns.ts';
+
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 export type LogData = Record<string, unknown>;
 
@@ -17,17 +19,10 @@ const SENSITIVE_KEY =
 const PIN_KEY =
   /(?:^|[^a-zA-Z])[pP]in(?:[-_]?[hH]ash|[-_]?[cC]ode|s)?$|[a-z]Pin(?:Hash|Code|s)?$|(?:^|_)PINS?(?:_HASH)?$|[a-z]PINS?$/;
 
-/** Capability URLs: /p/, /b/, /d/, /j/, /t/, /w/ and /preview/ values, `?t=`, `?sig=`, `?p=`, `?m=` and `#pair=` values, ApplePass/Bearer headers, API keys (`wlt_`, `pb_`, `pbp_`, `pbo_`), scanner tokens (`wls_`), try tokens (`pbtry_`), CLI tokens (`pbcli_`), webhook secrets (`whsec_`), JWTs, PEM blocks. Shared with the developer request log. */
+/** Capability URLs and tokens (`CAPABILITY_SHAPES`), ApplePass/Bearer headers, webhook secrets, JWTs, PEM blocks and emails. Shared with the developer request log. */
 export const VALUE_PATTERNS: [RegExp, string][] = [
-  [/(\/(?:preview|p|b|d|j|t|w|w\/i)\/)[A-Za-z0-9_.~-]{12,}/g, '$1[redacted]'],
-  [/([?&](?:t|token|code|key|state|sig|exp|p|m)=)[^&\s"]+/gi, '$1[redacted]'],
-  [/#pair=[^&\s"]+/g, '#pair=[redacted]'],
+  ...CAPABILITY_SHAPES,
   [/(ApplePass|Bearer)\s+[A-Za-z0-9._~+/=-]+/g, '$1 [redacted]'],
-  [/(wlt|wls|pbp|pbo)_[A-Za-z0-9_-]+/g, '$1_[redacted]'],
-  [/pbtry_[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)?/g, 'pbtry_[redacted]'],
-  [/pbcli_[A-Za-z0-9_-]+/g, 'pbcli_[redacted]'],
-  [/pb_(?:live|test)_[A-Za-z0-9_-]+/g, 'pb_[redacted]'],
-  [/whsec_[\w-]+/g, 'whsec_[redacted]'],
   [/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[redacted jwt]'],
   [/-----BEGIN [A-Z ]+-----[\s\S]*?-----END [A-Z ]+-----/g, '[redacted pem]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted email]'],

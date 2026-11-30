@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TemplateManifest } from '../../../../passkit/types.ts';
 import { generatedSource } from '../sync.ts';
-import { buildKey } from './hash.ts';
+import { buildKey, contentVersion } from './hash.ts';
 
 const WALLETS: TemplateManifest['wallets'] = {
   schema: 1,
@@ -41,6 +41,18 @@ describe('build keys of the baked templates', () => {
         assets: [...t.assets, art],
       };
       expect(await buildKey(extended)).toBe(await buildKey(t));
+    },
+  );
+
+  it.each(templates)(
+    '%s: print art moves the version hash but not the build key',
+    async (_s, t) => {
+      const printArt = { ...art, name: 'print-front.png' };
+      const extended = { ...t, assets: [...t.assets, printArt] };
+      expect(await buildKey(extended)).toBe(await buildKey(t));
+      const version = (assets: typeof extended.assets) =>
+        contentVersion({ passJson: t.passJson, manifest: t.manifest, assets });
+      expect(await version(extended.assets)).not.toBe(await version(t.assets));
     },
   );
 

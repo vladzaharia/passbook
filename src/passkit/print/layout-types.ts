@@ -1,0 +1,83 @@
+/** Inputs and the per-face context of the layout engine (01 2.5). */
+import type { PaperSize } from '../template/paper-sizes.ts';
+import type { Rect } from './box.ts';
+import type { StockClass } from './check-types.ts';
+import type { Placed } from './frames.ts';
+import type { Credentials } from './guard.ts';
+import type { Palette, PaletteSource } from './palette.ts';
+import type { SceneItem } from './scene.ts';
+import type { Face, PrintDesign, PrintPart } from './schema.ts';
+
+/** Display strings, already formatted by the content builder. */
+export interface LayoutContent {
+  roles: Readonly<Record<string, string | readonly string[] | undefined>>;
+  fields?: Readonly<Record<string, string | readonly string[] | undefined>>;
+  /** The org name: logo initials. */
+  brand: string;
+}
+
+export interface CodeDrawing<D> {
+  drawing: D;
+  /** Symbol width in modules, without the quiet zone. */
+  modules: number;
+}
+
+export interface LayoutInput<D = unknown> {
+  /** Resolved (`extends` applied). */
+  design: PrintDesign;
+  size: PaperSize;
+  /** Card only: `both` lays out front and back, `front` the solo face. */
+  faces?: 'both' | 'front';
+  content: LayoutContent;
+  /** Chosen design options; absent ones take the design's default. */
+  options?: Readonly<Record<string, string>>;
+  colours: PaletteSource;
+  mode?: 'colour' | 'mono';
+  /** Image refs the pens resolve: the logo, the holder photo, art by slot name. */
+  images?: { logo?: string; photo?: string; art?: Readonly<Record<string, string>> };
+  /** The print code and its drawing per symbology. */
+  code: { value: string; draw: (symbology: 'qr' | 'code128') => CodeDrawing<D> };
+  issued?: { n: number; at: string; zone?: string };
+  /** The plan's mark. */
+  credit?: string;
+  credentials: Credentials;
+  parts?: ReadonlyMap<string, PrintPart>;
+  /** Copy overrides by key; the rest come from `PRINT_LABELS`. */
+  labels?: Readonly<Record<string, string>>;
+}
+
+export interface FaceCtx<D = unknown> {
+  input: LayoutInput<D>;
+  palette: Palette;
+  stock: StockClass;
+  card: boolean;
+  mono: boolean;
+  face: Face;
+  twoSided: boolean;
+  page: Rect;
+  options: Readonly<Record<string, string>>;
+  /** The face's slots by id, for stacks. */
+  slots: ReadonlyMap<string, Placed>;
+  /** Records a slot the guard emptied. */
+  blank: (id: string) => void;
+  /** Records a character set as `?` or its base letter. */
+  lossy: (flag: boolean) => void;
+}
+
+/** One slot's output: its items and the height it used from the top of its rect. */
+export interface Drawn<D = unknown> {
+  items: SceneItem<D>[];
+  h: number;
+  /** Items that must draw above everything else on the face (the code tile and symbol). */
+  top?: SceneItem<D>[];
+}
+
+/** Slot drawers work on unknown drawings; only `code` places one, taken from the input. */
+export type Draw = (ctx: FaceCtx, p: Placed) => Drawn | undefined;
+
+/** Points to mm. */
+export const PT = 25.4 / 72;
+/** Line pitch as a multiple of the size. */
+export const LEADING = 1.2;
+/** Baseline below the line's top, as a multiple of the size. */
+export const ASCENT = 0.8;

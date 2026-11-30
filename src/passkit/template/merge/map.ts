@@ -118,6 +118,19 @@ export const leaf: Rule = (cx, path, b, o, t) => {
   return decide(cx, path, kind, b, o, t);
 };
 
+/** Runs `rule`; the conflicts it records get a name and what each side holds, in words. */
+export const labeled =
+  (label: string, show: (v: V) => string): Rule =>
+  (cx, path, b, o, t) => {
+    const from = cx.conflicts.length;
+    const out = leaf(cx, path, b, o, t);
+    for (const c of cx.conflicts.slice(from)) {
+      c.label = label;
+      c.text = { base: show(c.base as V), ours: show(c.ours as V), theirs: show(c.theirs as V) };
+    }
+    return out;
+  };
+
 /**
  * Ours' order, then keys only theirs has after their nearest preceding surviving neighbour, then
  * any key neither side has (a picked value) in `keep` order.
