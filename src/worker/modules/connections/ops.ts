@@ -4,6 +4,7 @@ import { countQueries } from '../../jobs/query-counter.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import type { SafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { abortable } from './files-port.ts';
 import { type Budget, MINUTE_MS, takeBudget, windowOf } from './ops-budget.ts';
 import { CONNECTION_HOLD_MS, failOp, logLost, type Outcome, settleLogged } from './ops-fail.ts';
 import { type ConnectionRow, getConnection } from './repo.ts';
@@ -115,8 +116,17 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
       connectionId: op.connection_id,
       object: op.object,
     });
-    if (!(await releaseOp(db, op, attempt, { nextAt: now, errorCode: op.last_error_code }, now)))
-      logLost(ctx, op);
+    try {
+      if (!(await releaseOp(db, op, attempt, { nextAt: now, errorCode: op.last_error_code }, now)))
+        logLost(ctx, op);
+    } catch {
+      // Still claimed: the hold ends on its own and the op is reclaimed.
+      ctx.log.error('connection.op_release_failed', {
+        code: 'CONNECTION_OP_RELEASE_FAILED',
+        connectionId: op.connection_id,
+        object: op.object,
+      });
+    }
     return 'stuck';
   }
   if (over) {
@@ -129,6 +139,7 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   const signal = AbortSignal.timeout(WRITE_TIMEOUT_MS);
   let result: WriteResult;
   let own = false;
+  let writing = false;
   try {
     const link = op.pass_id
       ? await linkForObject(db, op.org_id, op.connection_id, op.pass_id, op.object)
@@ -139,14 +150,16 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
       prepared = await prepare(ctx, conn);
       tick.prepared.set(conn.id, prepared);
     }
-    const { cc } = prepared;
+    const { cc: base } = prepared;
     // The deadline reaches the connector's own fetch too, and a write that ignores it is still cut off.
-    const bound = AbortSignal.any([cc.signal, signal]);
+    const bound = AbortSignal.any([base.signal, signal]);
+    const cc = base.files ? { ...base, files: abortable(base.files, bound) } : base;
     const fetch: SafeFetch = (url, init = {}) =>
       cc.fetch(url, {
         ...init,
         signal: init.signal ? AbortSignal.any([init.signal, bound]) : bound,
       });
+    writing = true;
     result = await untilAborted(
       def.write(
         { ...cc, fetch, signal: bound },
@@ -166,7 +179,7 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   } catch (error) {
     // Cut off at the claim deadline: a timeout whatever the connector or safe-fetch made of it.
     const cause = signal.aborted ? new ConnectorError('TIMEOUT') : error;
-    return failOp(ctx, op, conn, def, budget, attempt, cause, now);
+    return failOp(ctx, op, conn, def, budget, attempt, cause, now, writing);
   }
   // Past this point the vendor has the write: nothing below may send it again.
   const linked = await recordLink(ctx, op, result, own, now);

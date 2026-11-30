@@ -52,13 +52,21 @@ export async function failOp(
   attempt: number,
   error: unknown,
   now: number,
+  /** The error came from `def.write`, not from setup (`prepare`, links). */
+  fromWrite: boolean,
 ): Promise<Outcome> {
   const db = ctx.env.DB;
   const failure = classify(error);
   const permanent = failure.permanent === true || PERMANENT.has(failure.code);
   // A setup failure stops the connection: its op stays pending, no attempt spent, for the turn-on.
-  // The same failure on the op that stopped it is the op's own: it dies instead of stopping again.
-  const repeat = permanent && op.last_error_code === failure.code;
+  // The same record-level failure on the op that stopped it is the op's own: it dies instead of stopping again.
+  // Setup and connection-wide failures keep stopping the connection and leave the op pending.
+  const repeat =
+    permanent &&
+    fromWrite &&
+    failure.code !== 'CONFIG' &&
+    !CONNECTION_WIDE.has(failure.code) &&
+    op.last_error_code === failure.code;
   const stops = permanent && failure.code !== 'INVALID_PAYLOAD' && !repeat;
   const delay = permanent ? null : retryDelay(attempt, randomUnit(), failure.retryAfterMs);
   const dead = !stops && (delay === null || attempt >= MAX_ATTEMPTS);
@@ -105,7 +113,7 @@ export async function failOp(
     await deferConnection(db, conn.orgId, conn.id, until, now);
     return 'stuck';
   }
-  if (CONNECTION_WIDE.has(failure.code) && !repeat) {
+  if (CONNECTION_WIDE.has(failure.code)) {
     await deferConnection(db, conn.orgId, conn.id, now + (delay ?? CONNECTION_HOLD_MS), now);
     return 'stuck';
   }

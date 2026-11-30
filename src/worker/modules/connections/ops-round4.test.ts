@@ -79,11 +79,11 @@ describe('write deadline', () => {
 });
 
 describe('repeat permanent failure', () => {
-  it('dead-letters the op that stopped the connection and goes on with the next op', async () => {
+  it('dead-letters the record-level op that stopped the connection and goes on with the next op', async () => {
     const { id, passIds } = await outboundConnection(kit, 2);
     for (const p of passIds) await addEvent(kit, p, 'pass.updated', 1);
     await runFeeds(kit.sctx);
-    upstream.failure = new ConnectorError('FORBIDDEN', { permanent: true });
+    upstream.failure = new ConnectorError('UPSTREAM', { permanent: true });
     await runOps(kit.sctx);
     expect(await getConnection(kit.env.DB, id)).toMatchObject({ enabled: false });
     await run(kit.env.DB, 'UPDATE connections SET enabled = 1 WHERE id = ?', [id]);
@@ -95,7 +95,7 @@ describe('repeat permanent failure', () => {
     const codes: string[] = [];
     await runOps(logging(codes));
     expect((await opRows()).map((o) => o.state)).toEqual(['dead', 'done']);
-    expect((await opRows())[0]).toMatchObject({ attempts: 1, last_error_code: 'FORBIDDEN' });
+    expect((await opRows())[0]).toMatchObject({ attempts: 1, last_error_code: 'UPSTREAM' });
     expect(await getConnection(kit.env.DB, id)).toMatchObject({ enabled: true });
     expect(codes).toContain('CONNECTION_OP_PERMANENT_REPEAT');
   });
