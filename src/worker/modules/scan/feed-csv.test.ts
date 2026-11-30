@@ -51,6 +51,7 @@ describe('scan CSV', () => {
     expect(csvRow(['-2', '+x', '\tx', 'a,b', 'say "hi"'])).toBe(
       `'-2,'+x,'\tx,"a,b","say ""hi"""\r\n`,
     );
+    expect(csvRow([' =1', '\n=cmd', '  @x'])).toBe(`' =1,"'\n=cmd",'  @x\r\n`);
     // A number is not text: a negative amount stays a number.
     expect(csvRow([-5])).toBe('-5\r\n');
   });

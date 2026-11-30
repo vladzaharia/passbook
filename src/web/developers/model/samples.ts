@@ -12,7 +12,7 @@ import {
   tsString,
 } from './code-literals.ts';
 import type { Lang } from './highlight.ts';
-import { bodyOf, idFor, queryOf, type SampleOp, tsSample } from './sample-ts.ts';
+import { bodyOf, idFor, isNumberLiteral, queryOf, type SampleOp, tsSample } from './sample-ts.ts';
 import type { Example } from './types.ts';
 
 export interface Sample {
@@ -169,7 +169,8 @@ function pathArgs(op: SampleOp, literal: (v: string, numeric: boolean) => string
   const type = (name: string) => op.fields.find((f) => f.where === 'path' && f.name === name)?.type;
   return [...op.path.matchAll(/\{(\w+)\}/g)].map((m) => {
     const t = type(m[1] ?? '') ?? 'string';
-    return literal(idFor(op, op.path, m[1] ?? '', t), /^(integer|number)/.test(t));
+    const v = idFor(op, op.path, m[1] ?? '', t);
+    return literal(v, /^(integer|number)/.test(t) && isNumberLiteral(v));
   });
 }
 

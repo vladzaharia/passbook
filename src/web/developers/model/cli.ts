@@ -25,9 +25,9 @@ function command(
     case 'pb.passes.create':
       return ['passbook passes create --template $PASSBOOK_TEMPLATE_ID', ...sets(op)].join(' \\\n');
     case 'pb.passes.update':
-      return [`passbook passes update ${id}`, ...sets(op), '  --notify'].join(' \\\n');
+      return [`passbook passes update ${shQuote(id)}`, ...sets(op), '  --notify'].join(' \\\n');
     case 'pb.templates.retrieveInputSchema':
-      return `passbook types ${id} > passbook-types.ts`;
+      return `passbook types ${shQuote(id)} > passbook-types.ts`;
     case 'pb.webhookEndpoints.captures.list':
       return 'passbook listen --forward-to localhost:3000/hooks';
     default:
