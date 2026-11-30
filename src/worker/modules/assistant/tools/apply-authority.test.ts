@@ -21,7 +21,7 @@ const ALL = [
 ] as const;
 const draft = {
   base: { blueprintId: STORE },
-  ops: [{ op: 'sample-set', sample: SAMPLE }],
+  ops: [{ op: 'meta', name: 'Gym' }],
   testInput: SAMPLE,
 };
 const fresh = async () => (await makeOrg(t.kit.f)).id;

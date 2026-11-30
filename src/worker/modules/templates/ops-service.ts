@@ -119,11 +119,24 @@ function resolveRefs(
 }
 
 /** Every op is checked against the full schema before any is applied; failures name the op index. */
-export function parseOps(raw: readonly Raw[], assets: readonly DraftAsset[]): Op[] {
+export function parseOps(
+  raw: readonly Raw[],
+  assets: readonly DraftAsset[],
+  /** A narrower schema every op must also pass as written (before `{name}` images resolve): the assistant's. */
+  allowed?: { safeParse(input: unknown): { success: boolean } },
+): Op[] {
   const issues: FieldIssue[] = [];
   const ops: Op[] = [];
   raw.forEach((candidate, index) => {
     const before = issues.length;
+    if (allowed && !allowed.safeParse(candidate).success) {
+      issues.push({
+        path: `ops.${index}`,
+        message: 'This op is not available to the assistant.',
+        code: 'OP_INVALID',
+      });
+      return;
+    }
     const parsed = OpSchema.safeParse(resolveRefs(candidate, index, assets, issues));
     if (parsed.success) ops.push(parsed.data as Op);
     else if (issues.length === before)

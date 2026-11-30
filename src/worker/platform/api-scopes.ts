@@ -57,6 +57,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'audit:read': 'audit:read',
   'logs:read': 'logs:read',
   'brand:manage': 'org:manage',
+  'assistant:run': 'templates:author',
 };
 
 /** A write scope that has always served the read capability of its area too. */
@@ -66,8 +67,11 @@ const ALSO_READS: Partial<Record<TenantScope, OrgCapability>> = {
   'brand:manage': 'org:read',
 };
 
-/** `scans:write` is the terminal scope (its own guard); it stands for `passes:operate` only where a call site opts in (`tenantAuthorityOf`'s `tillKey`, roll call). */
-const NOT_TENANT_AUTHORITY: readonly ApiScope[] = ['scans:write'];
+/**
+ * `scans:write` is the terminal scope (its own guard); it stands for `passes:operate` only where a call site opts in (`tenantAuthorityOf`'s `tillKey`, roll call).
+ * `assistant:run` is named on a key and never carried by a role; it exercises nothing a route checks, only the pass assistant's own run proof.
+ */
+const NOT_TENANT_AUTHORITY: readonly ApiScope[] = ['scans:write', 'assistant:run'];
 
 /** Whether a key holding `scope` may exercise `capability` in the org it belongs to. */
 export function scopeExercises(scope: ApiScope, capability: OrgCapability): boolean {

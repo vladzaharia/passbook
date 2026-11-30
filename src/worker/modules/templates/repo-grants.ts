@@ -1,5 +1,5 @@
 import { type Grant, grant, jobGrant } from '../../platform/authority.ts';
-import { type Check, rawCheck } from '../../platform/authority-checks.ts';
+import { type Check, rawCheck, unlimitedActor } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import type { DenialOptions } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -7,6 +7,7 @@ import { membershipCapability, tenantPrincipal } from '../passes/repo-authority.
 import type { TemplateAuthority } from './access.ts';
 import { userIsActiveAdmin } from './repo-grant-checks.ts';
 import { creatorGrantsParams, creatorGrantsSql } from './repo-key-creator.ts';
+import { keyRunGrantSql } from './repo-key-run.ts';
 
 /** Every table a template grant writes, typed or through parts. Anything else is refused. */
 const TEMPLATE_TABLES = [
@@ -55,6 +56,14 @@ export function templatePrincipal(authority: TemplateAuthority, deferred: boolea
     return tenantPrincipal(authority);
   }
   if (!deferred && authority.kind !== 'deferred') return tenantPrincipal(authority);
+  // A run a key started acts through the key: its grant proves the key, its scope and the org revision.
+  if (authority.kind === 'deferred' && authority.key)
+    return {
+      kind: 'api_key',
+      keyId: authority.key.keyId,
+      scope: 'templates:write',
+      orgAccessRevision: authority.orgAccessRevision,
+    };
   return {
     kind: 'membership',
     membershipId: authority.membershipId,
@@ -98,6 +107,24 @@ export function templateGrant(
       ],
       ...shared,
     });
+  if (authority.kind === 'deferred' && authority.key) {
+    const key = keyRunGrantSql(authority.key.keyId);
+    return grant(ctx, {
+      purpose: `org.template.${action}`,
+      principal: templatePrincipal(authority, deferred),
+      checks: [
+        unlimitedActor,
+        rawCheck('actor', key.sql, key.params),
+        rawCheck(
+          'actor',
+          creatorGrantsSql,
+          creatorGrantsParams(authority.membershipId, authority.userId, authority.capability),
+        ),
+        ...extra,
+      ],
+      ...shared,
+    });
+  }
   if (authority.kind === 'session' || authority.kind === 'deferred')
     return grant(ctx, {
       purpose: `org.template.${action}`,
