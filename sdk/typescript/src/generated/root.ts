@@ -23,6 +23,7 @@ import { DevelopersResource } from './resources/developers.ts';
 import { OrgsResource } from './resources/orgs.ts';
 import { InvitationsResource } from './resources/invitations.ts';
 import { MembershipsResource } from './resources/memberships.ts';
+import { PrintDesignsResource } from './resources/print-designs.ts';
 import { WalletHealthResource } from './resources/wallet-health.ts';
 import { PassImportsResource } from './resources/pass-imports.ts';
 import { PassesResource } from './resources/passes.ts';
@@ -71,6 +72,7 @@ export class Resources {
   readonly orgs: OrgsResource;
   readonly invitations: InvitationsResource;
   readonly memberships: MembershipsResource;
+  readonly printDesigns: PrintDesignsResource;
   readonly walletHealth: WalletHealthResource;
   readonly passImports: PassImportsResource;
   readonly passes: PassesResource;
@@ -117,6 +119,7 @@ export class Resources {
     this.orgs = new OrgsResource(core);
     this.invitations = new InvitationsResource(core);
     this.memberships = new MembershipsResource(core);
+    this.printDesigns = new PrintDesignsResource(core);
     this.walletHealth = new WalletHealthResource(core);
     this.passImports = new PassImportsResource(core);
     this.passes = new PassesResource(core);

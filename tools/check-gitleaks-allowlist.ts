@@ -53,6 +53,8 @@ const cases: {
     reported: false,
   },
   { name: 'demo-key-prefix', value: 'pb_test_k3Qx9Zt2', reported: false },
+  { name: 'demo-key-prefix-cut', value: 'pb_test_k3Qx9Z', reported: false },
+  { name: 'demo-key-prefix-other-tail', value: `pb_test_k3Qx9Z${rand(2)}`, reported: true },
   // A fragment boundary can cut the demo value short; any leading part of its exact shape stays silent.
   {
     name: 'demo-key-cut-name',

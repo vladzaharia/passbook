@@ -1,8 +1,10 @@
 import { Ban, Printer, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
+import { stockOf } from '@/passkit/template/paper-sizes.ts';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import { channelReason } from '@/shared/copy/channels.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
+import { known } from '@/shared/copy/print-stock.ts';
 import { reprintConfirm, voidPrintConfirm } from '../../../lib/confirms.ts';
 import { formatDateTime } from '../../../lib/format.ts';
 import { useMode } from '../../../lib/mode.ts';
@@ -20,7 +22,13 @@ import {
   StatusPill,
   toast,
 } from '../../../ui/index.ts';
-import { printPageUrl, usePassPaper, usePassPrints, usePrintActions } from '../print-api.ts';
+import {
+  printPageUrl,
+  printPdfUrl,
+  usePassPaper,
+  usePassPrints,
+  usePrintActions,
+} from '../print-api.ts';
 
 /**
  * The staff print page opens in its own tab. The tab opens first, in the click, so a browser does
@@ -55,6 +63,7 @@ export function PrintCard({
   const [ask, setAsk] = useState<'reprint' | 'void' | null>(null);
   const paper = channels.data?.effective.paper;
   const active = prints.data?.prints.find((p) => p.status === 'active');
+  const size = prints.data?.size ?? active?.size;
   const voided = pass.status === 'voided' || pass.removedAt != null;
   if (channels.isPending || prints.isPending) return null;
   if (paper && !paper.on && !active && prints.data?.prints.length === 0) return null;
@@ -93,7 +102,7 @@ export function PrintCard({
           ) : null}
           {active?.stale ? <Callout tone="warning">{PRINT_COPY.stale}</Callout> : null}
           {active ? (
-            <ListRows label={PRINT_COPY.card}>
+            <ListRows label={PRINT_COPY.card(size)}>
               <ListRow
                 leading={<Printer aria-hidden />}
                 title={PRINT_COPY.printed(active.generation)}
@@ -130,6 +139,25 @@ export function PrintCard({
               >
                 {PRINT_COPY.print}
               </Button>
+              {known(size) && stockOf(size) === 'card'
+                ? (['front', 'back'] as const).map((face) => (
+                    <Button
+                      key={face}
+                      variant="outline"
+                      iconStart={<Printer aria-hidden />}
+                      disabled={!canPrint}
+                      onClick={() =>
+                        window.open(
+                          printPdfUrl(pass.id, face, mode),
+                          '_blank',
+                          'noopener,noreferrer',
+                        )
+                      }
+                    >
+                      {face === 'front' ? PRINT_COPY.front : PRINT_COPY.backFace}
+                    </Button>
+                  ))
+                : null}
               <Button
                 variant="outline"
                 iconStart={<RotateCcw aria-hidden />}
@@ -181,7 +209,7 @@ export function PrintCard({
     );
   return (
     <Card>
-      <CardHeader title={PRINT_COPY.card} />
+      <CardHeader title={PRINT_COPY.card(size)} />
       <CardBody>{body}</CardBody>
       {dialogs}
     </Card>

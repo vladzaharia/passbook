@@ -12,6 +12,7 @@ import {
 import { bestImage, imageSlots } from '@/passkit/template/paper-assets.ts';
 import { paperContent } from '@/passkit/template/paper-content.ts';
 import { withRegionSize } from '@/passkit/template/paper-region.ts';
+import { type PaperStock, stockOf } from '@/passkit/template/paper-sizes.ts';
 import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { TemplateChannelsResponseSchema } from '@/shared/contracts/channels.ts';
 import { channelReason } from '@/shared/copy/channels.ts';
@@ -108,6 +109,7 @@ export function PaperPreview({
   onEdit,
   testBand,
   fitHeight,
+  stock,
 }: {
   passJson: Record<string, unknown> | null | undefined;
   manifest: Record<string, unknown>;
@@ -124,6 +126,8 @@ export function PaperPreview({
   testBand?: boolean | undefined;
   /** Draws the page whole, scaled to the room and at most this tall (px), instead of by its size's width. */
   fitHeight?: number | undefined;
+  /** Offers only this stock's sizes: the Paper and Card tabs of the brand preview. */
+  stock?: PaperStock | undefined;
 }) {
   const inlineCss = usePaperCss();
   const channels = useTemplatePaper(templateId, orgId);
@@ -132,7 +136,10 @@ export function PaperPreview({
     () => withRegionSize(resolvePaper(manifest.paper), timeZone),
     [manifest.paper, timeZone],
   );
-  const [picked, setPicked] = useState<PaperSize>(saved.size);
+  const options = stock ? SIZE_OPTIONS.filter((o) => stockOf(o.value) === stock) : SIZE_OPTIONS;
+  const [picked, setPicked] = useState<PaperSize>(
+    !stock || stockOf(saved.size) === stock ? saved.size : (options[0]?.value ?? saved.size),
+  );
   const [grey, setGrey] = useState(false);
   const design = useMemo<PaperDesign>(
     () => ({ ...saved, size: picked, barcode: supportsCode128(picked) ? saved.barcode : 'qr' }),
@@ -186,19 +193,19 @@ export function PaperPreview({
     <div className="flex w-full flex-col items-center gap-3" data-testid="designer-paper">
       {inlineCss ? <style>{PAPER_CSS}</style> : null}
       {blocked && paper ? (
-        <EmptyState inline art="lock" title={channelReason('paper', blocked)} />
+        <EmptyState inline art="lock" title={channelReason('paper', blocked, saved.size)} />
       ) : (
         <>
           {paper && !paper.on && paper.reason ? (
             <Callout tone="info" className="w-full">
-              {channelReason('paper', paper.reason)}
+              {channelReason('paper', paper.reason, saved.size)}
             </Callout>
           ) : null}
           <FormField label={PRINT_COPY.sizeLabel}>
             {(c) => (
               <Select
                 {...c}
-                options={SIZE_OPTIONS}
+                options={options}
                 tall
                 value={picked}
                 onValueChange={(v) => {

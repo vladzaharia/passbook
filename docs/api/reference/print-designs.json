@@ -1,0 +1,5 @@
+{
+  "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
+    "description": "The card printer calibration card as a PDF, cr80 landscape or cr80p portrait. The same for every organization."
+  }
+}

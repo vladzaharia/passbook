@@ -6234,6 +6234,14 @@
     "OPERATION_RUNNING",
     "UNAUTHENTICATED"
   ],
+  "print-designs get /{orgId}/print-designs/calibration.pdf": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "public get /wallet/samsung/{offer}": [
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",

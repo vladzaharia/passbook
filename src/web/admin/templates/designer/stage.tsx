@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react';
+import { resolvePaper } from '@/passkit/template/paper.ts';
 import {
   CHANNELS,
   type ChannelStatus,
@@ -111,6 +112,7 @@ export function DesignerStage({
     <ChannelPreviews
       source={source}
       channels={effective}
+      paperSize={resolvePaper(manifest.paper as never).size}
       notes={notes}
       walletAction={walletAction}
       apple={

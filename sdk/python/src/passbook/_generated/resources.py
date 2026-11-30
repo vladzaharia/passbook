@@ -2452,6 +2452,21 @@ class MembershipsResource:
         return self._core.request("PATCH", f"/api/v1/orgs/{_p(id)}/memberships/{_p(membership_id)}", body=body, result=m.MembershipsUpdateRolesResult, **opts)
 
 
+class PrintDesignsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def download_calibration_pdf(
+        self,
+        org_id: str,
+        *,
+        size: _Literal["cr80", "cr80p"],
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/calibration.pdf", query={"size": size}, raw=True, **opts)
+
+
 class WalletHealthResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -2834,10 +2849,13 @@ class PassesPrintsResource:
     def download_pdf(
         self,
         id: str,
+        *,
+        face: _Literal["front", "back", "all"] | None = None,
+        turn: _Literal["0", "180"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> httpx.Response:
         """The PDF of the active print, for staff `GET /api/v1/passes/{id}/print/pdf`"""
-        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/pdf", raw=True, **opts)
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/pdf", query={"face": face, "turn": turn}, raw=True, **opts)
 
     def list(
         self,
@@ -4325,6 +4343,7 @@ class Resources:
         self.orgs = OrgsResource(core)
         self.invitations = InvitationsResource(core)
         self.memberships = MembershipsResource(core)
+        self.print_designs = PrintDesignsResource(core)
         self.wallet_health = WalletHealthResource(core)
         self.pass_imports = PassImportsResource(core)
         self.passes = PassesResource(core)
