@@ -71,7 +71,7 @@ describe('create, read, update, delete', () => {
       description: 'Door',
       eventTypes: GOOD.eventTypes,
       templateIds: null,
-      apiVersion: '2026-11-20',
+      apiVersion: '2026-12-02',
       status: 'active',
     });
     expect(await openAll(endpoint.id)).toEqual([secret]);

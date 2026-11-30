@@ -56,8 +56,9 @@ export interface FeedRowOut {
   event_id: string;
   org_id: string;
   mode: 'live' | 'test';
-  pass_id: string;
-  template_id: string;
+  pass_id: string | null;
+  template_id: string | null;
+  connection_id: string | null;
   external_id: string | null;
   type: string;
   kind: string;
@@ -71,7 +72,7 @@ export interface FeedRowOut {
 export const feedOf = (db: D1Database, passId: string) =>
   all<FeedRowOut>(
     db,
-    `SELECT seq, event_id, org_id, mode, pass_id, template_id, external_id, type, kind, device,
+    `SELECT seq, event_id, org_id, mode, pass_id, template_id, connection_id, external_id, type, kind, device,
        device_count, actor_type, data, at
      FROM event_feed WHERE pass_id = ? ORDER BY seq`,
     [passId],

@@ -40,7 +40,7 @@ describe('GET /events', () => {
     expect(p1.json.nextCursor).toMatch(/^ev2\.[A-Za-z0-9_-]{22}$/);
     expect(p1.json.items[0]).toMatchObject({
       type: 'pass.issued',
-      apiVersion: '2026-11-20',
+      apiVersion: '2026-12-02',
       orgId: s.orgId,
       mode: 'live',
       pass: { id: s.passes[0]?.id, templateId: expect.any(String) },

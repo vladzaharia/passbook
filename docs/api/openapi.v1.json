@@ -29,7 +29,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -50,6 +51,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -138,7 +192,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -159,6 +214,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -231,7 +339,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -252,6 +361,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -314,7 +476,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -335,6 +498,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -393,7 +609,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -414,6 +631,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -476,7 +746,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -497,6 +768,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -552,7 +876,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -573,6 +898,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -631,7 +1009,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -652,6 +1031,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -736,7 +1168,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -757,6 +1190,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -849,7 +1335,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -870,6 +1357,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -1007,7 +1547,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1028,6 +1569,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -1121,7 +1715,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1142,6 +1737,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -1214,7 +1862,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1235,6 +1884,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -1326,7 +2028,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1347,6 +2050,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -1414,7 +2170,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1435,6 +2192,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -1500,7 +2310,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1521,6 +2332,59 @@
           },
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -1600,7 +2464,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1622,6 +2487,59 @@
           "pass": {
             "$ref": "#/components/schemas/WebhookPassRef"
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
           "data": {
             "type": "object",
             "properties": {
@@ -1633,6 +2551,644 @@
                 "maxLength": 300
               }
             }
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "ConnectionRunFailedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "connection.run_failed"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "trigger": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 300
+              },
+              "httpStatus": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "recordsFailed": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "opsFailed": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "opsDead": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "runId",
+              "trigger"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "ConnectionHealthChangedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "connection.health_changed"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "to": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "ConnectionConflictEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "connection.conflict"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "passId": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "object": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "field": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "winner": {
+                "type": "string",
+                "enum": [
+                  "platform",
+                  "external"
+                ]
+              },
+              "rule": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "passId",
+              "object",
+              "field",
+              "winner"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "simulated": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ]
+      },
+      "ConnectionOpFailedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "connection.op_failed"
+            ]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "opId": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "object": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "create",
+                  "update",
+                  "delete"
+                ]
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 300
+              },
+              "passId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "opId",
+              "object",
+              "kind",
+              "attempts"
+            ]
           },
           "requestId": {
             "type": "string"
@@ -1679,7 +3235,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "createdAt": {
@@ -1700,6 +3257,59 @@
           },
           "pass": {
             "type": "null"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ]
+            },
+            "maxItems": 20
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ]
           },
           "data": {
             "type": "object",
@@ -9895,7 +11505,11 @@
                 "pass.printed",
                 "pass.print_voided",
                 "push.failed",
-                "email.failed"
+                "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed"
               ]
             }
           },
@@ -9914,7 +11528,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           },
           "status": {
@@ -10138,6 +11753,10 @@
               "pass.print_voided",
               "push.failed",
               "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
               "webhook.test"
             ]
           },
@@ -10227,6 +11846,10 @@
                     "pass.print_voided",
                     "push.failed",
                     "email.failed",
+                    "connection.run_failed",
+                    "connection.health_changed",
+                    "connection.conflict",
+                    "connection.op_failed",
                     "webhook.test"
                   ]
                 },
@@ -10350,6 +11973,10 @@
                     "pass.print_voided",
                     "push.failed",
                     "email.failed",
+                    "connection.run_failed",
+                    "connection.health_changed",
+                    "connection.conflict",
+                    "connection.op_failed",
                     "webhook.test"
                   ]
                 },
@@ -10421,6 +12048,10 @@
               "pass.print_voided",
               "push.failed",
               "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
               "webhook.test"
             ]
           },
@@ -10606,6 +12237,18 @@
             "$ref": "#/components/schemas/EmailFailedEvent"
           },
           {
+            "$ref": "#/components/schemas/ConnectionRunFailedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ConnectionHealthChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ConnectionConflictEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ConnectionOpFailedEvent"
+          },
+          {
             "$ref": "#/components/schemas/WebhookTestEvent"
           }
         ],
@@ -10629,6 +12272,10 @@
             "pass.replaced": "#/components/schemas/PassReplacedEvent",
             "push.failed": "#/components/schemas/PushFailedEvent",
             "email.failed": "#/components/schemas/EmailFailedEvent",
+            "connection.run_failed": "#/components/schemas/ConnectionRunFailedEvent",
+            "connection.health_changed": "#/components/schemas/ConnectionHealthChangedEvent",
+            "connection.conflict": "#/components/schemas/ConnectionConflictEvent",
+            "connection.op_failed": "#/components/schemas/ConnectionOpFailedEvent",
             "webhook.test": "#/components/schemas/WebhookTestEvent"
           }
         }
@@ -64972,7 +66619,11 @@
                               "pass.printed",
                               "pass.print_voided",
                               "push.failed",
-                              "email.failed"
+                              "email.failed",
+                              "connection.run_failed",
+                              "connection.health_changed",
+                              "connection.conflict",
+                              "connection.op_failed"
                             ]
                           }
                         }
@@ -65405,7 +67056,11 @@
                         "pass.printed",
                         "pass.print_voided",
                         "push.failed",
-                        "email.failed"
+                        "email.failed",
+                        "connection.run_failed",
+                        "connection.health_changed",
+                        "connection.conflict",
+                        "connection.op_failed"
                       ]
                     }
                   }
@@ -66134,7 +67789,11 @@
                 "pass.printed",
                 "pass.print_voided",
                 "push.failed",
-                "email.failed"
+                "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed"
               ]
             },
             "minItems": 1,
@@ -66626,7 +68285,11 @@
                 "pass.printed",
                 "pass.print_voided",
                 "push.failed",
-                "email.failed"
+                "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed"
               ]
             },
             "minItems": 1,
@@ -66656,7 +68319,8 @@
             "type": "string",
             "enum": [
               "2026-12-01",
-              "2026-11-20"
+              "2026-11-20",
+              "2026-12-02"
             ]
           }
         }
@@ -66749,6 +68413,10 @@
               "pass.print_voided",
               "push.failed",
               "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
               "webhook.test"
             ],
             "default": "webhook.test"
@@ -66784,7 +68452,11 @@
                 "pass.printed",
                 "pass.print_voided",
                 "push.failed",
-                "email.failed"
+                "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed"
               ]
             },
             "minItems": 1,
@@ -66881,6 +68553,10 @@
                     "pass.print_voided",
                     "push.failed",
                     "email.failed",
+                    "connection.run_failed",
+                    "connection.health_changed",
+                    "connection.conflict",
+                    "connection.op_failed",
                     "webhook.test"
                   ]
                 },
@@ -150365,6 +152041,10 @@
                 "pass.print_voided",
                 "push.failed",
                 "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed",
                 "webhook.test"
               ]
             },
@@ -150876,6 +152556,10 @@
                 "pass.print_voided",
                 "push.failed",
                 "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed",
                 "webhook.test"
               ]
             },
@@ -151496,7 +153180,8 @@
               "type": "string",
               "enum": [
                 "2026-12-01",
-                "2026-11-20"
+                "2026-11-20",
+                "2026-12-02"
               ]
             },
             "required": false,
@@ -151618,7 +153303,8 @@
               "type": "string",
               "enum": [
                 "2026-12-01",
-                "2026-11-20"
+                "2026-11-20",
+                "2026-12-02"
               ]
             },
             "required": false,
@@ -196184,6 +197870,250 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/EmailFailedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "connection.run_failed": {
+      "post": {
+        "summary": "A sync run of a connection ended in error.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionRunFailedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "connection.health_changed": {
+      "post": {
+        "summary": "The health of a connection changed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionHealthChangedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "connection.conflict": {
+      "post": {
+        "summary": "Both sides changed the same field of a linked object.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionConflictEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges the delivery."
+          }
+        }
+      }
+    },
+    "connection.op_failed": {
+      "post": {
+        "summary": "An update to a connected system ran out of retries.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event id; stable across retries."
+            },
+            "required": true,
+            "description": "The event id; stable across retries.",
+            "name": "x-passbook-event-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The event type, such as pass.issued."
+            },
+            "required": true,
+            "description": "The event type, such as pass.issued.",
+            "name": "x-passbook-event-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "Unix seconds of this attempt."
+            },
+            "required": true,
+            "description": "Unix seconds of this attempt.",
+            "name": "x-passbook-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates."
+            },
+            "required": true,
+            "description": "v1=<hex>, HMAC-SHA256 of `<timestamp>.<body>`; may list more than one while a secret rotates.",
+            "name": "x-passbook-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionOpFailedEvent"
               }
             }
           }

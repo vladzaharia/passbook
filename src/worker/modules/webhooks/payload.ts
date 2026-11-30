@@ -1,7 +1,9 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import {
   LATEST_WEBHOOK_API_VERSION,
+  WEBHOOK_LINKS_VERSIONS,
   WEBHOOK_MAX_BODY_BYTES,
+  WEBHOOK_MAX_LINKS,
   type WebhookApiVersion,
   type WebhookEvent,
   type WebhookEventType,
@@ -14,8 +16,12 @@ export interface FeedRow {
   eventId: string;
   orgId: string;
   mode: Mode;
-  passId: string;
-  templateId: string;
+  /** Null on a `connection.*` row. */
+  passId: string | null;
+  templateId: string | null;
+  /** Set on a `connection.*` row only; `connectorType` is joined from the connection. */
+  connectionId?: string | null;
+  connectorType?: string | null;
   externalId: string | null;
   type: string;
   kind: string;
@@ -150,9 +156,53 @@ function dataOf(row: FeedRow, type: WebhookEventType): Out {
       });
     case 'email.failed':
       return pick(d, { code: 'string' });
+    case 'connection.run_failed':
+      return pick(d, {
+        runId: 'string',
+        trigger: 'string',
+        errorCode: 'string',
+        httpStatus: 'number',
+        recordsFailed: 'number',
+        opsFailed: 'number',
+        opsDead: 'number',
+      });
+    case 'connection.health_changed':
+      return pick(d, { from: 'string', to: 'string', errorCode: 'string' });
+    case 'connection.conflict':
+      return pick(d, {
+        passId: 'string',
+        object: 'string',
+        field: 'string',
+        winner: 'string',
+        rule: 'string',
+      });
+    case 'connection.op_failed':
+      return pick(d, {
+        opId: 'string',
+        object: 'string',
+        kind: 'string',
+        attempts: 'number',
+        code: 'string',
+        passId: 'string',
+      });
     case 'webhook.test':
       return {};
   }
+}
+
+/** One active link of a pass, as `links[]` shows it. */
+export interface PassLink {
+  connectionId: string;
+  objectType: string;
+  externalId: string;
+  role: 'primary' | 'secondary';
+}
+
+/** At most 20 links and 3 KB of them, so the envelope stays under the body cap whatever the external ids are. */
+function fitLinks(links: readonly PassLink[]): PassLink[] {
+  const out = links.slice(0, WEBHOOK_MAX_LINKS);
+  while (out.length > 0 && JSON.stringify(out).length > 3072) out.pop();
+  return out;
 }
 
 /** Set by the Workbench simulator; real events carry no flag. */
@@ -174,8 +224,13 @@ export function buildEnvelope(
   row: FeedRow,
   apiVersion: WebhookApiVersion = LATEST_WEBHOOK_API_VERSION,
   sample = false,
+  links: readonly PassLink[] = [],
 ): WebhookEvent {
   const type = WebhookEventTypeSchema.parse(row.type);
+  const withLinks =
+    row.passId !== null && WEBHOOK_LINKS_VERSIONS.includes(apiVersion)
+      ? { links: fitLinks(links) }
+      : {};
   return {
     id: row.eventId,
     type,
@@ -183,7 +238,14 @@ export function buildEnvelope(
     createdAt: row.at,
     orgId: row.orgId,
     mode: row.mode,
-    pass: { id: row.passId, externalId: row.externalId, templateId: row.templateId },
+    pass:
+      row.passId === null || row.templateId === null
+        ? null
+        : { id: row.passId, externalId: row.externalId, templateId: row.templateId },
+    ...withLinks,
+    ...(row.connectionId
+      ? { connection: { id: row.connectionId, connectorType: row.connectorType ?? '' } }
+      : {}),
     data: dataOf(row, type),
     ...requestIdOf(row.data),
     ...simulatedOf(row.data),

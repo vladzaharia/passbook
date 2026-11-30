@@ -47,9 +47,9 @@ export async function missingSeqs(
   const rows = await all<{ seq: number }>(
     db,
     `SELECT f.seq FROM event_feed f
-     JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
+     LEFT JOIN passes p ON p.id = f.pass_id AND p.org_id = f.org_id AND p.mode = f.mode
        AND p.test_data_quarantined = 0
-     WHERE f.org_id = ? AND f.mode = ? AND f.at >= ? AND f.at <= ?
+     WHERE f.org_id = ? AND f.mode = ? AND f.at >= ? AND f.at <= ? AND (f.pass_id IS NULL OR p.id IS NOT NULL)
        AND f.type IN (${placeholders(endpoint.eventTypes.length)}) ${templates}
        AND NOT EXISTS (SELECT 1 FROM webhook_deliveries d WHERE d.endpoint_id = ? AND d.event_seq = f.seq)
      ORDER BY f.seq LIMIT ?`,

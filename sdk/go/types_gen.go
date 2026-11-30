@@ -1239,6 +1239,113 @@ type CliTokenEnded struct {
 	Ok bool `json:"ok"`
 }
 
+type ConnectionConflictEvent struct {
+	ID         string                             `json:"id"`
+	Type       string                             `json:"type"`
+	APIVersion string                             `json:"apiVersion"`
+	CreatedAt  int64                              `json:"createdAt"`
+	OrgID      string                             `json:"orgId"`
+	Mode       string                             `json:"mode"`
+	Pass       any                                `json:"pass"`
+	Links      []ConnectionConflictEventLinksItem `json:"links,omitempty"`
+	Connection *ConnectionConflictEventConnection `json:"connection,omitempty"`
+	Data       ConnectionConflictEventData        `json:"data"`
+	RequestID  *string                            `json:"requestId,omitempty"`
+	Sample     *bool                              `json:"sample,omitempty"`
+	Simulated  *bool                              `json:"simulated,omitempty"`
+}
+
+type ConnectionConflictEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ConnectionConflictEventData struct {
+	PassID string  `json:"passId"`
+	Object string  `json:"object"`
+	Field  string  `json:"field"`
+	Winner string  `json:"winner"`
+	Rule   *string `json:"rule,omitempty"`
+}
+
+type ConnectionConflictEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
+type ConnectionHealthChangedEvent struct {
+	ID         string                                  `json:"id"`
+	Type       string                                  `json:"type"`
+	APIVersion string                                  `json:"apiVersion"`
+	CreatedAt  int64                                   `json:"createdAt"`
+	OrgID      string                                  `json:"orgId"`
+	Mode       string                                  `json:"mode"`
+	Pass       any                                     `json:"pass"`
+	Links      []ConnectionHealthChangedEventLinksItem `json:"links,omitempty"`
+	Connection *ConnectionHealthChangedEventConnection `json:"connection,omitempty"`
+	Data       ConnectionHealthChangedEventData        `json:"data"`
+	RequestID  *string                                 `json:"requestId,omitempty"`
+	Sample     *bool                                   `json:"sample,omitempty"`
+	Simulated  *bool                                   `json:"simulated,omitempty"`
+}
+
+type ConnectionHealthChangedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ConnectionHealthChangedEventData struct {
+	From      string  `json:"from"`
+	To        string  `json:"to"`
+	ErrorCode *string `json:"errorCode,omitempty"`
+}
+
+type ConnectionHealthChangedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
+type ConnectionOpFailedEvent struct {
+	ID         string                             `json:"id"`
+	Type       string                             `json:"type"`
+	APIVersion string                             `json:"apiVersion"`
+	CreatedAt  int64                              `json:"createdAt"`
+	OrgID      string                             `json:"orgId"`
+	Mode       string                             `json:"mode"`
+	Pass       any                                `json:"pass"`
+	Links      []ConnectionOpFailedEventLinksItem `json:"links,omitempty"`
+	Connection *ConnectionOpFailedEventConnection `json:"connection,omitempty"`
+	Data       ConnectionOpFailedEventData        `json:"data"`
+	RequestID  *string                            `json:"requestId,omitempty"`
+	Sample     *bool                              `json:"sample,omitempty"`
+	Simulated  *bool                              `json:"simulated,omitempty"`
+}
+
+type ConnectionOpFailedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ConnectionOpFailedEventData struct {
+	OpID     string  `json:"opId"`
+	Object   string  `json:"object"`
+	Kind     string  `json:"kind"`
+	Attempts int64   `json:"attempts"`
+	Code     *string `json:"code,omitempty"`
+	PassID   *string `json:"passId,omitempty"`
+}
+
+type ConnectionOpFailedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type ConnectionPreview struct {
 	Ok             bool                           `json:"ok"`
 	ErrorCode      *string                        `json:"errorCode,omitempty"`
@@ -1284,6 +1391,44 @@ type ConnectionPreviewWindow struct {
 	Limit    int64 `json:"limit"`
 	Since    int64 `json:"since"`
 	Excluded int64 `json:"excluded"`
+}
+
+type ConnectionRunFailedEvent struct {
+	ID         string                              `json:"id"`
+	Type       string                              `json:"type"`
+	APIVersion string                              `json:"apiVersion"`
+	CreatedAt  int64                               `json:"createdAt"`
+	OrgID      string                              `json:"orgId"`
+	Mode       string                              `json:"mode"`
+	Pass       any                                 `json:"pass"`
+	Links      []ConnectionRunFailedEventLinksItem `json:"links,omitempty"`
+	Connection *ConnectionRunFailedEventConnection `json:"connection,omitempty"`
+	Data       ConnectionRunFailedEventData        `json:"data"`
+	RequestID  *string                             `json:"requestId,omitempty"`
+	Sample     *bool                               `json:"sample,omitempty"`
+	Simulated  *bool                               `json:"simulated,omitempty"`
+}
+
+type ConnectionRunFailedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
+}
+
+type ConnectionRunFailedEventData struct {
+	RunID         string  `json:"runId"`
+	Trigger       string  `json:"trigger"`
+	ErrorCode     *string `json:"errorCode,omitempty"`
+	HttpStatus    *int64  `json:"httpStatus,omitempty"`
+	RecordsFailed *int64  `json:"recordsFailed,omitempty"`
+	OpsFailed     *int64  `json:"opsFailed,omitempty"`
+	OpsDead       *int64  `json:"opsDead,omitempty"`
+}
+
+type ConnectionRunFailedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type ConnectionsCreateBody = ConnectionsCreateParams
@@ -3285,21 +3430,35 @@ type DevelopersRemoveResponse struct {
 type DevelopersRemoveResult = DevelopersRemoveResponse
 
 type EmailFailedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       EmailFailedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []EmailFailedEventLinksItem `json:"links,omitempty"`
+	Connection *EmailFailedEventConnection `json:"connection,omitempty"`
+	Data       EmailFailedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type EmailFailedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type EmailFailedEventData struct {
 	Code *string `json:"code,omitempty"`
+}
+
+type EmailFailedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type EventPage struct {
@@ -6405,17 +6564,24 @@ type OrgsUpdatePassSetupQuery struct {
 type OrgsUpdatePassSetupResult = PassSetupResult
 
 type PassChannelsChangedEvent struct {
-	ID         string                       `json:"id"`
-	Type       string                       `json:"type"`
-	APIVersion string                       `json:"apiVersion"`
-	CreatedAt  int64                        `json:"createdAt"`
-	OrgID      string                       `json:"orgId"`
-	Mode       string                       `json:"mode"`
-	Pass       WebhookPassRef               `json:"pass"`
-	Data       PassChannelsChangedEventData `json:"data"`
-	RequestID  *string                      `json:"requestId,omitempty"`
-	Sample     *bool                        `json:"sample,omitempty"`
-	Simulated  *bool                        `json:"simulated,omitempty"`
+	ID         string                              `json:"id"`
+	Type       string                              `json:"type"`
+	APIVersion string                              `json:"apiVersion"`
+	CreatedAt  int64                               `json:"createdAt"`
+	OrgID      string                              `json:"orgId"`
+	Mode       string                              `json:"mode"`
+	Pass       WebhookPassRef                      `json:"pass"`
+	Links      []PassChannelsChangedEventLinksItem `json:"links,omitempty"`
+	Connection *PassChannelsChangedEventConnection `json:"connection,omitempty"`
+	Data       PassChannelsChangedEventData        `json:"data"`
+	RequestID  *string                             `json:"requestId,omitempty"`
+	Sample     *bool                               `json:"sample,omitempty"`
+	Simulated  *bool                               `json:"simulated,omitempty"`
+}
+
+type PassChannelsChangedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassChannelsChangedEventData struct {
@@ -6423,6 +6589,13 @@ type PassChannelsChangedEventData struct {
 	From    string `json:"from"`
 	To      string `json:"to"`
 	Source  string `json:"source"`
+}
+
+type PassChannelsChangedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassDetail struct {
@@ -7502,17 +7675,24 @@ type PassImportsUndoParams struct{}
 type PassImportsUndoResult = PassImportUndo
 
 type PassInstalledEvent struct {
-	ID         string                 `json:"id"`
-	Type       string                 `json:"type"`
-	APIVersion string                 `json:"apiVersion"`
-	CreatedAt  int64                  `json:"createdAt"`
-	OrgID      string                 `json:"orgId"`
-	Mode       string                 `json:"mode"`
-	Pass       WebhookPassRef         `json:"pass"`
-	Data       PassInstalledEventData `json:"data"`
-	RequestID  *string                `json:"requestId,omitempty"`
-	Sample     *bool                  `json:"sample,omitempty"`
-	Simulated  *bool                  `json:"simulated,omitempty"`
+	ID         string                        `json:"id"`
+	Type       string                        `json:"type"`
+	APIVersion string                        `json:"apiVersion"`
+	CreatedAt  int64                         `json:"createdAt"`
+	OrgID      string                        `json:"orgId"`
+	Mode       string                        `json:"mode"`
+	Pass       WebhookPassRef                `json:"pass"`
+	Links      []PassInstalledEventLinksItem `json:"links,omitempty"`
+	Connection *PassInstalledEventConnection `json:"connection,omitempty"`
+	Data       PassInstalledEventData        `json:"data"`
+	RequestID  *string                       `json:"requestId,omitempty"`
+	Sample     *bool                         `json:"sample,omitempty"`
+	Simulated  *bool                         `json:"simulated,omitempty"`
+}
+
+type PassInstalledEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassInstalledEventData struct {
@@ -7524,23 +7704,44 @@ type PassInstalledEventData struct {
 	DevicePassID *string `json:"devicePassId,omitempty"`
 }
 
+type PassInstalledEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassIssuedEvent struct {
-	ID         string              `json:"id"`
-	Type       string              `json:"type"`
-	APIVersion string              `json:"apiVersion"`
-	CreatedAt  int64               `json:"createdAt"`
-	OrgID      string              `json:"orgId"`
-	Mode       string              `json:"mode"`
-	Pass       WebhookPassRef      `json:"pass"`
-	Data       PassIssuedEventData `json:"data"`
-	RequestID  *string             `json:"requestId,omitempty"`
-	Sample     *bool               `json:"sample,omitempty"`
-	Simulated  *bool               `json:"simulated,omitempty"`
+	ID         string                     `json:"id"`
+	Type       string                     `json:"type"`
+	APIVersion string                     `json:"apiVersion"`
+	CreatedAt  int64                      `json:"createdAt"`
+	OrgID      string                     `json:"orgId"`
+	Mode       string                     `json:"mode"`
+	Pass       WebhookPassRef             `json:"pass"`
+	Links      []PassIssuedEventLinksItem `json:"links,omitempty"`
+	Connection *PassIssuedEventConnection `json:"connection,omitempty"`
+	Data       PassIssuedEventData        `json:"data"`
+	RequestID  *string                    `json:"requestId,omitempty"`
+	Sample     *bool                      `json:"sample,omitempty"`
+	Simulated  *bool                      `json:"simulated,omitempty"`
+}
+
+type PassIssuedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassIssuedEventData struct {
 	Version *int64  `json:"version,omitempty"`
 	Source  *string `json:"source,omitempty"`
+}
+
+type PassIssuedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassPage struct {
@@ -7550,17 +7751,24 @@ type PassPage struct {
 }
 
 type PassPrintVoidedEvent struct {
-	ID         string                   `json:"id"`
-	Type       string                   `json:"type"`
-	APIVersion string                   `json:"apiVersion"`
-	CreatedAt  int64                    `json:"createdAt"`
-	OrgID      string                   `json:"orgId"`
-	Mode       string                   `json:"mode"`
-	Pass       WebhookPassRef           `json:"pass"`
-	Data       PassPrintVoidedEventData `json:"data"`
-	RequestID  *string                  `json:"requestId,omitempty"`
-	Sample     *bool                    `json:"sample,omitempty"`
-	Simulated  *bool                    `json:"simulated,omitempty"`
+	ID         string                          `json:"id"`
+	Type       string                          `json:"type"`
+	APIVersion string                          `json:"apiVersion"`
+	CreatedAt  int64                           `json:"createdAt"`
+	OrgID      string                          `json:"orgId"`
+	Mode       string                          `json:"mode"`
+	Pass       WebhookPassRef                  `json:"pass"`
+	Links      []PassPrintVoidedEventLinksItem `json:"links,omitempty"`
+	Connection *PassPrintVoidedEventConnection `json:"connection,omitempty"`
+	Data       PassPrintVoidedEventData        `json:"data"`
+	RequestID  *string                         `json:"requestId,omitempty"`
+	Sample     *bool                           `json:"sample,omitempty"`
+	Simulated  *bool                           `json:"simulated,omitempty"`
+}
+
+type PassPrintVoidedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassPrintVoidedEventData struct {
@@ -7568,18 +7776,32 @@ type PassPrintVoidedEventData struct {
 	Cause   *string `json:"cause,omitempty"`
 }
 
+type PassPrintVoidedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassPrintedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       PassPrintedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []PassPrintedEventLinksItem `json:"links,omitempty"`
+	Connection *PassPrintedEventConnection `json:"connection,omitempty"`
+	Data       PassPrintedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type PassPrintedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassPrintedEventData struct {
@@ -7588,18 +7810,32 @@ type PassPrintedEventData struct {
 	Voided     *int64 `json:"voided,omitempty"`
 }
 
+type PassPrintedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassRemovedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       PassRemovedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []PassRemovedEventLinksItem `json:"links,omitempty"`
+	Connection *PassRemovedEventConnection `json:"connection,omitempty"`
+	Data       PassRemovedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type PassRemovedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassRemovedEventData struct {
@@ -7608,54 +7844,96 @@ type PassRemovedEventData struct {
 	RunID   *string `json:"runId,omitempty"`
 }
 
+type PassRemovedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassReplacedEvent struct {
-	ID         string                `json:"id"`
-	Type       string                `json:"type"`
-	APIVersion string                `json:"apiVersion"`
-	CreatedAt  int64                 `json:"createdAt"`
-	OrgID      string                `json:"orgId"`
-	Mode       string                `json:"mode"`
-	Pass       WebhookPassRef        `json:"pass"`
-	Data       PassReplacedEventData `json:"data"`
-	RequestID  *string               `json:"requestId,omitempty"`
-	Sample     *bool                 `json:"sample,omitempty"`
-	Simulated  *bool                 `json:"simulated,omitempty"`
+	ID         string                       `json:"id"`
+	Type       string                       `json:"type"`
+	APIVersion string                       `json:"apiVersion"`
+	CreatedAt  int64                        `json:"createdAt"`
+	OrgID      string                       `json:"orgId"`
+	Mode       string                       `json:"mode"`
+	Pass       WebhookPassRef               `json:"pass"`
+	Links      []PassReplacedEventLinksItem `json:"links,omitempty"`
+	Connection *PassReplacedEventConnection `json:"connection,omitempty"`
+	Data       PassReplacedEventData        `json:"data"`
+	RequestID  *string                      `json:"requestId,omitempty"`
+	Sample     *bool                        `json:"sample,omitempty"`
+	Simulated  *bool                        `json:"simulated,omitempty"`
+}
+
+type PassReplacedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassReplacedEventData struct {
 	ReplacedBy string `json:"replacedBy"`
 }
 
+type PassReplacedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassRestoredEvent struct {
-	ID         string                `json:"id"`
-	Type       string                `json:"type"`
-	APIVersion string                `json:"apiVersion"`
-	CreatedAt  int64                 `json:"createdAt"`
-	OrgID      string                `json:"orgId"`
-	Mode       string                `json:"mode"`
-	Pass       WebhookPassRef        `json:"pass"`
-	Data       PassRestoredEventData `json:"data"`
-	RequestID  *string               `json:"requestId,omitempty"`
-	Sample     *bool                 `json:"sample,omitempty"`
-	Simulated  *bool                 `json:"simulated,omitempty"`
+	ID         string                       `json:"id"`
+	Type       string                       `json:"type"`
+	APIVersion string                       `json:"apiVersion"`
+	CreatedAt  int64                        `json:"createdAt"`
+	OrgID      string                       `json:"orgId"`
+	Mode       string                       `json:"mode"`
+	Pass       WebhookPassRef               `json:"pass"`
+	Links      []PassRestoredEventLinksItem `json:"links,omitempty"`
+	Connection *PassRestoredEventConnection `json:"connection,omitempty"`
+	Data       PassRestoredEventData        `json:"data"`
+	RequestID  *string                      `json:"requestId,omitempty"`
+	Sample     *bool                        `json:"sample,omitempty"`
+	Simulated  *bool                        `json:"simulated,omitempty"`
+}
+
+type PassRestoredEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassRestoredEventData struct {
 	Version *int64 `json:"version,omitempty"`
 }
 
+type PassRestoredEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassScanRefusedEvent struct {
-	ID         string                   `json:"id"`
-	Type       string                   `json:"type"`
-	APIVersion string                   `json:"apiVersion"`
-	CreatedAt  int64                    `json:"createdAt"`
-	OrgID      string                   `json:"orgId"`
-	Mode       string                   `json:"mode"`
-	Pass       WebhookPassRef           `json:"pass"`
-	Data       PassScanRefusedEventData `json:"data"`
-	RequestID  *string                  `json:"requestId,omitempty"`
-	Sample     *bool                    `json:"sample,omitempty"`
-	Simulated  *bool                    `json:"simulated,omitempty"`
+	ID         string                          `json:"id"`
+	Type       string                          `json:"type"`
+	APIVersion string                          `json:"apiVersion"`
+	CreatedAt  int64                           `json:"createdAt"`
+	OrgID      string                          `json:"orgId"`
+	Mode       string                          `json:"mode"`
+	Pass       WebhookPassRef                  `json:"pass"`
+	Links      []PassScanRefusedEventLinksItem `json:"links,omitempty"`
+	Connection *PassScanRefusedEventConnection `json:"connection,omitempty"`
+	Data       PassScanRefusedEventData        `json:"data"`
+	RequestID  *string                         `json:"requestId,omitempty"`
+	Sample     *bool                           `json:"sample,omitempty"`
+	Simulated  *bool                           `json:"simulated,omitempty"`
+}
+
+type PassScanRefusedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassScanRefusedEventData struct {
@@ -7667,18 +7945,32 @@ type PassScanRefusedEventData struct {
 	EventID   *string `json:"eventId,omitempty"`
 }
 
+type PassScanRefusedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassScanUndoneEvent struct {
-	ID         string                  `json:"id"`
-	Type       string                  `json:"type"`
-	APIVersion string                  `json:"apiVersion"`
-	CreatedAt  int64                   `json:"createdAt"`
-	OrgID      string                  `json:"orgId"`
-	Mode       string                  `json:"mode"`
-	Pass       WebhookPassRef          `json:"pass"`
-	Data       PassScanUndoneEventData `json:"data"`
-	RequestID  *string                 `json:"requestId,omitempty"`
-	Sample     *bool                   `json:"sample,omitempty"`
-	Simulated  *bool                   `json:"simulated,omitempty"`
+	ID         string                         `json:"id"`
+	Type       string                         `json:"type"`
+	APIVersion string                         `json:"apiVersion"`
+	CreatedAt  int64                          `json:"createdAt"`
+	OrgID      string                         `json:"orgId"`
+	Mode       string                         `json:"mode"`
+	Pass       WebhookPassRef                 `json:"pass"`
+	Links      []PassScanUndoneEventLinksItem `json:"links,omitempty"`
+	Connection *PassScanUndoneEventConnection `json:"connection,omitempty"`
+	Data       PassScanUndoneEventData        `json:"data"`
+	RequestID  *string                        `json:"requestId,omitempty"`
+	Sample     *bool                          `json:"sample,omitempty"`
+	Simulated  *bool                          `json:"simulated,omitempty"`
+}
+
+type PassScanUndoneEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassScanUndoneEventData struct {
@@ -7687,18 +7979,32 @@ type PassScanUndoneEventData struct {
 	StaffID   *string `json:"staffId,omitempty"`
 }
 
+type PassScanUndoneEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassScannedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       PassScannedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []PassScannedEventLinksItem `json:"links,omitempty"`
+	Connection *PassScannedEventConnection `json:"connection,omitempty"`
+	Data       PassScannedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type PassScannedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassScannedEventData struct {
@@ -7715,6 +8021,13 @@ type PassScannedEventData struct {
 	Override  *bool    `json:"override,omitempty"`
 	Offline   *bool    `json:"offline,omitempty"`
 	Amount    *float64 `json:"amount,omitempty"`
+}
+
+type PassScannedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassSetup struct {
@@ -8264,17 +8577,24 @@ type PassSummaryMatchedItem struct {
 }
 
 type PassUninstalledEvent struct {
-	ID         string                   `json:"id"`
-	Type       string                   `json:"type"`
-	APIVersion string                   `json:"apiVersion"`
-	CreatedAt  int64                    `json:"createdAt"`
-	OrgID      string                   `json:"orgId"`
-	Mode       string                   `json:"mode"`
-	Pass       WebhookPassRef           `json:"pass"`
-	Data       PassUninstalledEventData `json:"data"`
-	RequestID  *string                  `json:"requestId,omitempty"`
-	Sample     *bool                    `json:"sample,omitempty"`
-	Simulated  *bool                    `json:"simulated,omitempty"`
+	ID         string                          `json:"id"`
+	Type       string                          `json:"type"`
+	APIVersion string                          `json:"apiVersion"`
+	CreatedAt  int64                           `json:"createdAt"`
+	OrgID      string                          `json:"orgId"`
+	Mode       string                          `json:"mode"`
+	Pass       WebhookPassRef                  `json:"pass"`
+	Links      []PassUninstalledEventLinksItem `json:"links,omitempty"`
+	Connection *PassUninstalledEventConnection `json:"connection,omitempty"`
+	Data       PassUninstalledEventData        `json:"data"`
+	RequestID  *string                         `json:"requestId,omitempty"`
+	Sample     *bool                           `json:"sample,omitempty"`
+	Simulated  *bool                           `json:"simulated,omitempty"`
+}
+
+type PassUninstalledEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassUninstalledEventData struct {
@@ -8287,36 +8607,64 @@ type PassUninstalledEventData struct {
 	DevicePassID *string `json:"devicePassId,omitempty"`
 }
 
+type PassUninstalledEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassUnvoidedEvent struct {
-	ID         string                `json:"id"`
-	Type       string                `json:"type"`
-	APIVersion string                `json:"apiVersion"`
-	CreatedAt  int64                 `json:"createdAt"`
-	OrgID      string                `json:"orgId"`
-	Mode       string                `json:"mode"`
-	Pass       WebhookPassRef        `json:"pass"`
-	Data       PassUnvoidedEventData `json:"data"`
-	RequestID  *string               `json:"requestId,omitempty"`
-	Sample     *bool                 `json:"sample,omitempty"`
-	Simulated  *bool                 `json:"simulated,omitempty"`
+	ID         string                       `json:"id"`
+	Type       string                       `json:"type"`
+	APIVersion string                       `json:"apiVersion"`
+	CreatedAt  int64                        `json:"createdAt"`
+	OrgID      string                       `json:"orgId"`
+	Mode       string                       `json:"mode"`
+	Pass       WebhookPassRef               `json:"pass"`
+	Links      []PassUnvoidedEventLinksItem `json:"links,omitempty"`
+	Connection *PassUnvoidedEventConnection `json:"connection,omitempty"`
+	Data       PassUnvoidedEventData        `json:"data"`
+	RequestID  *string                      `json:"requestId,omitempty"`
+	Sample     *bool                        `json:"sample,omitempty"`
+	Simulated  *bool                        `json:"simulated,omitempty"`
+}
+
+type PassUnvoidedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassUnvoidedEventData struct {
 	ActorType *string `json:"actorType,omitempty"`
 }
 
+type PassUnvoidedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
+
 type PassUpdatedEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       WebhookPassRef       `json:"pass"`
-	Data       PassUpdatedEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       WebhookPassRef              `json:"pass"`
+	Links      []PassUpdatedEventLinksItem `json:"links,omitempty"`
+	Connection *PassUpdatedEventConnection `json:"connection,omitempty"`
+	Data       PassUpdatedEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type PassUpdatedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassUpdatedEventData struct {
@@ -8324,6 +8672,13 @@ type PassUpdatedEventData struct {
 	Cause    *string `json:"cause,omitempty"`
 	Source   *string `json:"source,omitempty"`
 	Notified *bool   `json:"notified,omitempty"`
+}
+
+type PassUpdatedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassVersion struct {
@@ -8367,22 +8722,36 @@ type PassViewsReplaceParamsItemsItem struct {
 type PassViewsReplaceResult = PassViews
 
 type PassVoidedEvent struct {
-	ID         string              `json:"id"`
-	Type       string              `json:"type"`
-	APIVersion string              `json:"apiVersion"`
-	CreatedAt  int64               `json:"createdAt"`
-	OrgID      string              `json:"orgId"`
-	Mode       string              `json:"mode"`
-	Pass       WebhookPassRef      `json:"pass"`
-	Data       PassVoidedEventData `json:"data"`
-	RequestID  *string             `json:"requestId,omitempty"`
-	Sample     *bool               `json:"sample,omitempty"`
-	Simulated  *bool               `json:"simulated,omitempty"`
+	ID         string                     `json:"id"`
+	Type       string                     `json:"type"`
+	APIVersion string                     `json:"apiVersion"`
+	CreatedAt  int64                      `json:"createdAt"`
+	OrgID      string                     `json:"orgId"`
+	Mode       string                     `json:"mode"`
+	Pass       WebhookPassRef             `json:"pass"`
+	Links      []PassVoidedEventLinksItem `json:"links,omitempty"`
+	Connection *PassVoidedEventConnection `json:"connection,omitempty"`
+	Data       PassVoidedEventData        `json:"data"`
+	RequestID  *string                    `json:"requestId,omitempty"`
+	Sample     *bool                      `json:"sample,omitempty"`
+	Simulated  *bool                      `json:"simulated,omitempty"`
+}
+
+type PassVoidedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PassVoidedEventData struct {
 	ActorType *string `json:"actorType,omitempty"`
 	RunID     *string `json:"runId,omitempty"`
+}
+
+type PassVoidedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type PassesActivityListItem struct {
@@ -12510,17 +12879,24 @@ type ProblemIssuesItem struct {
 }
 
 type PushFailedEvent struct {
-	ID         string              `json:"id"`
-	Type       string              `json:"type"`
-	APIVersion string              `json:"apiVersion"`
-	CreatedAt  int64               `json:"createdAt"`
-	OrgID      string              `json:"orgId"`
-	Mode       string              `json:"mode"`
-	Pass       WebhookPassRef      `json:"pass"`
-	Data       PushFailedEventData `json:"data"`
-	RequestID  *string             `json:"requestId,omitempty"`
-	Sample     *bool               `json:"sample,omitempty"`
-	Simulated  *bool               `json:"simulated,omitempty"`
+	ID         string                     `json:"id"`
+	Type       string                     `json:"type"`
+	APIVersion string                     `json:"apiVersion"`
+	CreatedAt  int64                      `json:"createdAt"`
+	OrgID      string                     `json:"orgId"`
+	Mode       string                     `json:"mode"`
+	Pass       WebhookPassRef             `json:"pass"`
+	Links      []PushFailedEventLinksItem `json:"links,omitempty"`
+	Connection *PushFailedEventConnection `json:"connection,omitempty"`
+	Data       PushFailedEventData        `json:"data"`
+	RequestID  *string                    `json:"requestId,omitempty"`
+	Sample     *bool                      `json:"sample,omitempty"`
+	Simulated  *bool                      `json:"simulated,omitempty"`
+}
+
+type PushFailedEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type PushFailedEventData struct {
@@ -12530,6 +12906,13 @@ type PushFailedEventData struct {
 	Code         *string `json:"code,omitempty"`
 	DevicePass   *bool   `json:"devicePass,omitempty"`
 	DevicePassID *string `json:"devicePassId,omitempty"`
+}
+
+type PushFailedEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
 }
 
 type ReleaseResponse = any
@@ -18388,20 +18771,34 @@ type WebhookTestAttemptPageItemsItem struct {
 }
 
 type WebhookTestEvent struct {
-	ID         string               `json:"id"`
-	Type       string               `json:"type"`
-	APIVersion string               `json:"apiVersion"`
-	CreatedAt  int64                `json:"createdAt"`
-	OrgID      string               `json:"orgId"`
-	Mode       string               `json:"mode"`
-	Pass       any                  `json:"pass"`
-	Data       WebhookTestEventData `json:"data"`
-	RequestID  *string              `json:"requestId,omitempty"`
-	Sample     *bool                `json:"sample,omitempty"`
-	Simulated  *bool                `json:"simulated,omitempty"`
+	ID         string                      `json:"id"`
+	Type       string                      `json:"type"`
+	APIVersion string                      `json:"apiVersion"`
+	CreatedAt  int64                       `json:"createdAt"`
+	OrgID      string                      `json:"orgId"`
+	Mode       string                      `json:"mode"`
+	Pass       any                         `json:"pass"`
+	Links      []WebhookTestEventLinksItem `json:"links,omitempty"`
+	Connection *WebhookTestEventConnection `json:"connection,omitempty"`
+	Data       WebhookTestEventData        `json:"data"`
+	RequestID  *string                     `json:"requestId,omitempty"`
+	Sample     *bool                       `json:"sample,omitempty"`
+	Simulated  *bool                       `json:"simulated,omitempty"`
+}
+
+type WebhookTestEventConnection struct {
+	ID            string `json:"id"`
+	ConnectorType string `json:"connectorType"`
 }
 
 type WebhookTestEventData struct{}
+
+type WebhookTestEventLinksItem struct {
+	ConnectionID string `json:"connectionId"`
+	ObjectType   string `json:"objectType"`
+	ExternalID   string `json:"externalId"`
+	Role         string `json:"role"`
+}
 
 type WebhookTestResult struct {
 	Ok         bool    `json:"ok"`
