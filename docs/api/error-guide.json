@@ -623,6 +623,12 @@
     "fix": "Try again.",
     "retryable": true
   },
+  "BUNDLE_BRAND_MIXED": {
+    "title": "Bundle mixes brands",
+    "when": "The bundle lists passes that belong to different brands.",
+    "fix": "Keep one brand per bundle: remove the passes of the other brands or make a bundle for each.",
+    "retryable": false
+  },
   "BUNDLE_DUPLICATE_PASS": {
     "title": "Duplicate pass in bundle",
     "when": "The same pass id appears twice in the bundle.",
