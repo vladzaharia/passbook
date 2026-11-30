@@ -11,12 +11,12 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { PlaceHoldDialog } from './place-hold-dialog.tsx';
 import { type RetentionScope, useHolds } from './queries.ts';
 import { ReleaseHoldDialog } from './release-hold-dialog.tsx';
@@ -100,9 +100,20 @@ export function HoldsCard({
         {query.isPending ? (
           <SkeletonRows rows={2} label="Loading holds" />
         ) : query.isError ? (
-          <ErrorState subject="holds" error={query.error} onRetry={() => query.refetch()} />
+          <QueryFailed
+            error={query.error}
+            subject="Holds"
+            onRetry={() => query.refetch()}
+            compact
+          />
         ) : items.length === 0 ? (
-          <EmptyState inline art="lock" mood="flat" title={RETENTION_COPY.noHolds} />
+          <StateView
+            size="inline"
+            state="no-access"
+            art="lock"
+            mood="flat"
+            title={RETENTION_COPY.noHolds}
+          />
         ) : (
           <ListRows label="Legal holds">
             {items.map((hold) => (

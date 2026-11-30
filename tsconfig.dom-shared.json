@@ -1,0 +1,37 @@
+{
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "outDir": ".wrangler/tsc/dom-shared",
+    "tsBuildInfoFile": ".wrangler/tsc/dom-shared.tsbuildinfo"
+  },
+  "include": [],
+  "exclude": [],
+  "files": [
+    "src/web/lib/clipboard.ts",
+    "src/web/lib/media.ts",
+    "src/web/lib/motion.ts",
+    "src/web/lib/theme.tsx",
+    "src/web/ui/art/replay.ts",
+    "src/web/ui/button.tsx",
+    "src/web/lib/errors.ts",
+    "src/web/lib/step-up.ts",
+    "src/web/lib/change-count.ts",
+    "src/web/lib/cn.ts",
+    "src/web/ui/art/base.tsx",
+    "src/web/ui/art/wallet.tsx",
+    "src/web/ui/art/face-art.tsx",
+    "src/web/ui/art/face.tsx",
+    "src/web/ui/art/presence.ts",
+    "src/web/ui/toaster-impl.tsx",
+    "src/web/ui/toaster-queue.ts",
+    "src/web/ui/toaster.tsx",
+    "src/web/ui/button-variants.ts",
+    "src/web/ui/spinner.tsx",
+    "src/shared/contracts/common.ts",
+    "src/shared/copy/states.ts"
+  ]
+}

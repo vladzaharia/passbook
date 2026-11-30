@@ -1,14 +1,7 @@
 import type { ChannelStatus } from '@/shared/contracts/channels.ts';
 import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  ErrorState,
-  SkeletonRows,
-  Switch,
-  toast,
-} from '../../ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
+import { Card, CardBody, CardHeader, SkeletonRows, Switch, toast } from '../../ui/index.ts';
 import { useSaveSettings, useSettings } from '../settings/queries.ts';
 import { ChannelList, ChannelRow } from './channel-row.tsx';
 
@@ -42,7 +35,9 @@ export function PlatformChannelsCards() {
   const tagsOn = value('nfc.tagsEnabled');
   if (query.isPending) return <SkeletonRows rows={4} label="Loading channels" />;
   if (query.isError)
-    return <ErrorState inline error={query.error} onRetry={() => void query.refetch()} />;
+    return (
+      <QueryFailed error={query.error} subject="Channels" onRetry={() => query.refetch()} compact />
+    );
   return (
     <>
       <Card>

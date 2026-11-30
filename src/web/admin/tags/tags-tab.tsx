@@ -8,14 +8,14 @@ import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   DataTable,
-  EmptyState,
-  ErrorState,
   FilterBar,
   LoadMore,
   SegmentedControl,
   SkeletonRows,
+  StateView,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import type { ScanningSearch } from '../scanning/search.ts';
 import { useTagList } from './api.ts';
 import { KindPill } from './enroll-result.tsx';
@@ -153,7 +153,7 @@ function Inventory({
     },
   ];
   if (query.isError && !query.isFetchNextPageError) {
-    return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+    return <QueryFailed error={query.error} subject="Tags" onRetry={() => query.refetch()} />;
   }
   const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
   const filtered = Boolean(state || search.tagQ);
@@ -197,7 +197,7 @@ function Inventory({
         footer={
           <LoadMore query={query} shown={rows.length || undefined} noun={['tag', 'tags']} scoped />
         }
-        empty={<EmptyState art="badge" title={TAG_COPY.inventory.empty.headline} />}
+        empty={<StateView size="panel" art="badge" title={TAG_COPY.inventory.empty.headline} />}
       />
       {search.tag ? (
         <TagSheet id={search.tag} readOnly={readOnly} onClose={() => set({ tag: undefined })} />

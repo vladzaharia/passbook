@@ -1,5 +1,6 @@
 import type { WalletProvider } from '@/shared/contracts/wallet-providers.ts';
-import { Card, CardBody, CardHeader, ErrorState, SkeletonRows } from '@/web/ui/index.ts';
+import { Card, CardBody, CardHeader, SkeletonRows } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useWalletRelease } from './queries.ts';
 import { RELEASE_COPY } from './release-copy.ts';
 import { ReleaseMode } from './release-mode.tsx';
@@ -18,7 +19,12 @@ export function ReleaseCard({ provider }: { provider: WalletProvider }) {
         {report.isPending ? (
           <SkeletonRows rows={3} label="Loading release" />
         ) : report.isError ? (
-          <ErrorState subject="release" error={report.error} onRetry={() => report.refetch()} />
+          <QueryFailed
+            error={report.error}
+            subject="Release"
+            onRetry={() => report.refetch()}
+            compact
+          />
         ) : (
           modes
             .sort((a, b) => (a.mode === b.mode ? 0 : a.mode === 'live' ? -1 : 1))

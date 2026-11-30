@@ -29,18 +29,18 @@
 }
 @media (max-width: 639px) and (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --scan-wash-ok: rgb(34 197 94 / 0.78);
-    --scan-wash-heads: rgb(245 158 11 / 0.8);
-    --scan-wash-refused: rgb(205 30 30 / 0.82);
-    --scan-wash-system: rgb(51 65 85 / 0.82);
+    --scan-wash-ok: rgb(34 197 94 / 0.12);
+    --scan-wash-heads: rgb(245 158 11 / 0.14);
+    --scan-wash-refused: rgb(220 38 38 / 0.12);
+    --scan-wash-system: rgb(51 65 85 / 0.1);
   }
 }
 @media (max-width: 639px) {
   [data-theme="light"] {
-    --scan-wash-ok: rgb(34 197 94 / 0.78);
-    --scan-wash-heads: rgb(245 158 11 / 0.8);
-    --scan-wash-refused: rgb(205 30 30 / 0.82);
-    --scan-wash-system: rgb(51 65 85 / 0.82);
+    --scan-wash-ok: rgb(34 197 94 / 0.12);
+    --scan-wash-heads: rgb(245 158 11 / 0.14);
+    --scan-wash-refused: rgb(220 38 38 / 0.12);
+    --scan-wash-system: rgb(51 65 85 / 0.1);
   }
   /* The ring is a plain 14 px band over everything; the glow lives in the wash, under the capsule and dock. */
   .scan-ring {

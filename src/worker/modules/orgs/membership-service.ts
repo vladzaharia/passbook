@@ -39,6 +39,7 @@ import {
 } from './repo-member-writes.ts';
 import * as repo from './repo-members.ts';
 import { isPersonalOrg } from './repo-personal.ts';
+import { assertRolesEntitled } from './role-gate.ts';
 
 export const INVITATION_TTL = 7 * 24 * 60 * 60 * 1000;
 const invalidLink = () =>
@@ -200,6 +201,7 @@ export async function inviteOrgMember(
   const parsed = InviteOrgMemberSchema.safeParse(input);
   if (!parsed.success) throw new ValidationError();
   keyRoleGuard(actor, parsed.data.roles);
+  await assertRolesEntitled(ctx, orgId, parsed.data.roles);
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: parsed.data.email });
   const now = ctx.clock.now();
   const token = `${INVITE_PREFIX.member}${ctx.ids.token(32)}`;

@@ -47,8 +47,8 @@ export interface ChannelPreviewsProps {
 const Select = lazy(() => import('../ui/select.tsx').then((m) => ({ default: m.Select })));
 
 /** Its art registry is only needed when no channel is on. */
-const EmptyState = lazy(() =>
-  import('../ui/empty-state.tsx').then((m) => ({ default: m.EmptyState })),
+const StateView = lazy(() =>
+  import('../ui/state-view.tsx').then((m) => ({ default: m.StateView })),
 );
 
 /** Both pull the router (and, for Mobile, the portal) with them: loaded only when their channel opens. */
@@ -117,7 +117,7 @@ export function ChannelPreviews({
   if (!current)
     return (
       <Suspense fallback={<Skeleton className="h-32 w-full rounded-md" />}>
-        <EmptyState inline art="wallet" title={PREVIEW_COPY.nothing} action={emptyAction} />
+        <StateView size="inline" art="wallet" title={PREVIEW_COPY.nothing} action={emptyAction} />
       </Suspense>
     );
   return (

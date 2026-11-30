@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { type EntitlementValues, entitlementImpact } from '@/shared/entitlement-impact.ts';
 import { editPresetConfirm } from '@/web/lib/confirms-features.ts';
 import { UserMessageError } from '@/web/lib/errors.ts';
@@ -8,13 +9,13 @@ import {
   Button,
   Callout,
   ConfirmDialog,
-  ErrorState,
   FormDialog,
   FormField,
   Select,
   SkeletonRows,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePresets, useSetPreset } from './preset-queries.ts';
 import { draftOf, type ValueDraft, ValueField, valueFromDraft } from './value-field.tsx';
 import { FEATURE_GROUPS, formatValue } from './values.ts';
@@ -92,13 +93,18 @@ function PresetDialog({ current, onClose }: { current: string; onClose: () => vo
         dirty={dirty}
         cancelLabel={dirty ? 'Cancel' : 'Close'}
         busy={query.isPending}
-        submitLabel={!preset ? 'Retry' : pending ? 'Move the rest' : 'Continue'}
+        submitLabel={!preset ? STATE_COPY.retry : pending ? 'Move the rest' : 'Continue'}
         onSubmit={submit}
       >
         {query.isPending ? (
           <SkeletonRows label="Loading presets" />
         ) : !preset || !edit ? (
-          <ErrorState inline error={query.error} onRetry={() => void query.refetch()} />
+          <QueryFailed
+            error={query.error}
+            subject="Presets"
+            onRetry={() => query.refetch()}
+            compact
+          />
         ) : (
           <>
             <FormField label="Preset">

@@ -76,7 +76,7 @@ export function DevicePhoneView({ passes }: { passes: readonly PassSummaryDto[] 
   }
 
   if (list.isPending) return <Skeleton className="h-40 w-full" />;
-  if (list.isError) return <ToolFailed error={list.error} onRetry={() => void list.refetch()} />;
+  if (list.isError) return <ToolFailed error={list.error} onRetry={() => list.refetch()} />;
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {blocked ? (

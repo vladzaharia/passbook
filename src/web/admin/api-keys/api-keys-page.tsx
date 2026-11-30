@@ -7,14 +7,14 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
-  EmptyState,
-  ErrorState,
   LoadMore,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import './api-keys.css';
 import type { OrgCapability } from '@/shared/contracts/org-membership.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { keyColumns } from './key-columns.tsx';
 import { KeysHeader, useKeysHost } from './keys-host.tsx';
 import { type ApiKey, SCOPE_LABEL, useApiKeyPages, useRevokeKey } from './queries.ts';
@@ -49,11 +49,13 @@ export function ApiKeysView({
 
   if (access.state === 'loading') return <SkeletonRows label="Loading organization access" />;
   if (access.state === 'session-error')
-    return <ErrorState subject="session" error={access.error} onRetry={access.retry} />;
+    return <QueryFailed error={access.error} subject="Session" onRetry={access.retry} />;
   if (access.state === 'org-error')
-    return <ErrorState subject="organization access" error={access.error} onRetry={access.retry} />;
+    return (
+      <QueryFailed error={access.error} subject="Organization access" onRetry={access.retry} />
+    );
   if (access.state === 'denied') {
-    return <EmptyState heading art="lock" title="You do not have access" />;
+    return <StateView state="no-access" heading art="lock" title="You do not have access" />;
   }
   return (
     <ScopedApiKeys
@@ -146,7 +148,7 @@ function ScopedApiKeys({
     <>
       <KeysHeader title="API keys" actions={empty ? undefined : create('primary')} />
       {live.isError && liveRows.length === 0 ? (
-        <ErrorState error={live.error} onRetry={() => live.refetch()} />
+        <QueryFailed error={live.error} subject="Keys" onRetry={() => live.refetch()} />
       ) : (
         <div className="wl-keys">
           <DataTable
@@ -158,7 +160,7 @@ function ScopedApiKeys({
             data={rows}
             getRowId={(k) => k.id}
             empty={
-              <EmptyState
+              <StateView
                 art="key"
                 title={revokedCount ? 'No active API keys' : 'No API keys'}
                 action={create('primary')}
@@ -170,11 +172,11 @@ function ScopedApiKeys({
             columns={columns}
           />
           {showRevoked && revokedList.isError ? (
-            <ErrorState
-              inline
-              subject="revoked keys"
+            <QueryFailed
               error={revokedList.error}
+              subject="Revoked keys"
               onRetry={() => revokedList.refetch()}
+              compact
             />
           ) : null}
           {revokedCount > 0 ? (

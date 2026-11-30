@@ -1,0 +1,27 @@
+-- Audit and reports gates (billing E10): literal preset rows, held equal to the registry by a test.
+-- Audit retention opens `retention_epochs` rows at runtime (the minute hook), never in a trigger: a trigger has no injected clock.
+INSERT INTO entitlement_presets (preset, key, value) VALUES
+  ('trial', 'audit.retentionDays', '365'),
+  ('trial', 'audit.export', '0'),
+  ('trial', 'reports.full', '0'),
+  ('starter', 'audit.retentionDays', '365'),
+  ('starter', 'audit.export', '0'),
+  ('starter', 'reports.full', '0'),
+  ('standard', 'audit.retentionDays', '365'),
+  ('standard', 'audit.export', '0'),
+  ('standard', 'reports.full', '0'),
+  ('business', 'audit.retentionDays', '730'),
+  ('business', 'audit.export', '1'),
+  ('business', 'reports.full', '1'),
+  ('premium', 'audit.retentionDays', '1095'),
+  ('premium', 'audit.export', '1'),
+  ('premium', 'reports.full', '1'),
+  ('enterprise', 'audit.retentionDays', '2555'),
+  ('enterprise', 'audit.export', '1'),
+  ('enterprise', 'reports.full', '1'),
+  ('legacy', 'audit.retentionDays', 'null'),
+  ('legacy', 'audit.export', '1'),
+  ('legacy', 'reports.full', '1'),
+  ('developer', 'audit.retentionDays', '365'),
+  ('developer', 'audit.export', '0'),
+  ('developer', 'reports.full', '0');

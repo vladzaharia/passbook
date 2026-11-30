@@ -187,7 +187,7 @@ describe('GET /p/:token', () => {
     expect([...html.matchAll(row)].map((m) => m[1])).toEqual([`/passes/${mailed.id}`]);
   });
 
-  it('links a voided pass to the org support, once', async () => {
+  it('names the org on a voided pass and leaves the contact to the ended card', async () => {
     const pass = await kit.pass();
     await run(
       kit.env.DB,
@@ -198,9 +198,9 @@ describe('GET /p/:token', () => {
     await voidPass(jobCtxOf(kit), actor, pass.id, null);
     const html = await (await get(`/p/${await linkToken(kit.env, pass)}`)).text();
     const note = /<div role="status"[^>]*>[\s\S]*?<\/div><\/div><\/div>/.exec(html)?.[0] ?? '';
-    expect(note).toMatch(/This pass was voided on [A-Z][a-z]+ \d+, \d{4}\./);
-    expect(note).toMatch(/href="mailto:help@gym.test"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Contact /);
-    expect(html.match(/mailto:help@gym.test/g)).toHaveLength(1);
+    expect(note).toContain('Pass voided');
+    expect(note).toContain('Ask Test Gym for a new pass.');
+    expect(html).not.toContain('mailto:help@gym.test');
     await run(kit.env.DB, 'DELETE FROM settings WHERE scope = ?', [`org:${kit.org.id}`]);
     clearSettingsCache(kit.env.DB);
   });
@@ -225,7 +225,8 @@ describe('GET /p/:token', () => {
     const pass = await kit.pass();
     await removePass(jobCtxOf(kit), actor, pass.id, { message: 'Season ended <b>.' }, null);
     const html = await (await get(`/p/${await linkToken(kit.env, pass)}`)).text();
-    expect(html).toContain('This pass was removed.');
+    expect(html).toContain('Pass removed');
+    expect(html).toContain('Ask Test Gym for a new pass.');
     expect(html).toContain('Season ended &lt;b&gt;.');
     expect(html).not.toContain('This pass was voided.');
     expect(html).not.toContain('Add to Apple Wallet');
@@ -345,12 +346,12 @@ describe('GET /p/:token', () => {
     const res = await get(`/p/${'y'.repeat(43)}`);
     expect(res.headers.get('content-type')).toContain('text/html');
     const body = await res.text();
-    expect(body).toContain('<h1>This pass link does not work</h1>');
-    expect(body).toContain('It may have been replaced.');
-    expect(body).toContain('class="card" data-state="expired"');
+    const plain = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(plain).toContain('This pass link does not work It may have been replaced.');
+    expect(body).toContain('data-testid="state-view" data-state="not-found"');
     // The one way on opens the login with the reason; it names no pass, org or address.
     expect(body).toMatch(
-      /<a class="btn outline" href="\/login\?next=\/&amp;reason=link"><svg[\s\S]*?<\/svg>Email me my passes<\/a>/,
+      /<a [^>]*href="\/login\?next=\/&amp;reason=link"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Email me my passes<\/a>/,
     );
     const oldToken = await linkToken(kit.env, pass);
     await rotateLink(kit.ctx, actor, pass.id, null);

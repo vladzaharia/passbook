@@ -32,6 +32,10 @@ export const HOLDER_COPY = {
   removedMany: 'These passes were removed.',
   endedMany: 'None of these passes can be added.',
   expired: 'This pass has expired.',
+  /** The ended state's title, in the app and on /p. */
+  endedPassTitle: { voided: 'Pass voided', expired: 'Pass expired', removed: 'Pass removed' },
+  /** A bundle with nothing to add: all voided, all removed, or a mix. */
+  endedBundleTitle: { voided: 'Passes voided', removed: 'Passes removed', mixed: 'Passes ended' },
   /** The org took the pass out of Wallet; its own note follows. */
   removedPlain: 'This pass was removed.',
   removed: 'Removed from Wallet. It stays in Expired passes until you delete it.',
@@ -94,6 +98,7 @@ export const HOLDER_COPY = {
   expiredOn: (date: string) => `This pass expired on ${date}.`,
   /** The ended card's way back in: a sign-in link to the pass's holder (never names the address). */
   emailMyPasses: 'Email me my passes',
+  goToMyPasses: 'Go to My passes',
   /** The ended card's disclosure for the pass's fields. */
   details: 'Details',
   /** My passes: the closed group of voided, removed and expired passes, under the rest. */

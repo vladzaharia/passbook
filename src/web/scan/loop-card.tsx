@@ -6,8 +6,9 @@ import type { ScanOutcome } from './machine/types.ts';
 import type { useScanMachine } from './machine/use-scan-machine.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { canAddPhoto } from './result/add-photo.tsx';
+import { CheckingCard } from './result/checking-card.tsx';
 import type { PassInspection } from './result/pass-inspector.tsx';
-import { ResultCard } from './result/result-card.tsx';
+import { VerdictCard } from './result/verdict-card.tsx';
 import { BootCard } from './ui/boot-card.tsx';
 
 type Machine = ReturnType<typeof useScanMachine>;
@@ -33,8 +34,8 @@ export function loopCard({
   tagCard: ReactNode;
   result: ScanOutcome | null;
   handheld: boolean;
-  desk: ComponentProps<typeof ResultCard>['desk'];
-  approvedBy: ComponentProps<typeof ResultCard>['approvedBy'];
+  desk: ComponentProps<typeof VerdictCard>['desk'];
+  approvedBy: ComponentProps<typeof VerdictCard>['approvedBy'];
   leave: () => void;
   setPass: (pass: PassInspection) => void;
 }): ReactNode {
@@ -49,7 +50,7 @@ export function loopCard({
   if (tagCard) return tagCard;
   if (result && s.card)
     return (
-      <ResultCard
+      <VerdictCard
         key={s.card.id}
         outcome={result}
         density={handheld ? 'glance' : 'full'}
@@ -69,6 +70,7 @@ export function loopCard({
         tagRead={'input' in l && Boolean(l.input.tag)}
       />
     );
+  if (l.s === 'checking') return <CheckingCard />;
   if (l.s === 'paused')
     return (
       <BootCard title="Paused">

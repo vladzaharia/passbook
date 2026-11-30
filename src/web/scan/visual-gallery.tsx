@@ -203,6 +203,7 @@ function ScanResultVisual({
   return (
     <ScanPreviewScreen
       outcome={outcome}
+      checking={params.get('kind') === 'checking'}
       surface={surface === 'operator' ? 'operator' : 'phone'}
       phase={phase}
       density={handheld ? 'glance' : 'full'}
