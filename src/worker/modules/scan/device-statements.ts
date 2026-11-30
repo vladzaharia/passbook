@@ -3,7 +3,7 @@ import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import { SESSION_DEVICE_CAP } from '../../../shared/contracts/scan-access.ts';
 import type { CreateScanningDeviceSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
-import { storedSurfaceFor, storedSurfaceOf } from '../../../shared/scan-surfaces.ts';
+import { storedSurfaceOf } from '../../../shared/scan-surfaces.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveFollows } from './device-follows.ts';
@@ -74,7 +74,7 @@ export async function planScanningDevice(
     );
   const role = input.deviceRole;
   const surface = storedSurfaceOf(role, input.surface);
-  const overrides = resolveFollows(input.overrides, storedSurfaceFor(surface, null), stored);
+  const overrides = resolveFollows(input.overrides, role, stored);
   const settings = ScannerSettingsSchema.parse({
     ...parentSettings,
     ...overrides,

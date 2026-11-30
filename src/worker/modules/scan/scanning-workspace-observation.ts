@@ -113,6 +113,7 @@ const observedSessionSchema = z.object({
     mode: ModeSchema,
     name: z.string(),
     kind: z.enum(['device', 'terminal', 'display']),
+    device_role: z.enum(['scan', 'customer', 'monitor', 'kiosk']),
     surface: StoredSurfaceSchema,
     effective_surface: StoredEffectiveSurfaceSchema,
     overrides: z.string(),

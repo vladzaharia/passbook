@@ -10,10 +10,13 @@ const OWNER = 'src/shared/scan-roles.ts';
 const TEST_FILE =
   /\.test\.tsx?$|(^|\/)[a-z0-9-]*(?:test-support|fixtures?)\.tsx?$|-test-fixtures\.tsx?$/;
 const ROLES = 'scan|customer|monitor|kiosk';
-// `x.deviceRole`, a bare `role` and `args.role`, against a role literal, either side, `===` or `!==`.
-const SUBJECT = String.raw`(?:[\w$]+\??\.)*deviceRole|(?<![.\w$])role|\bargs\.role`;
+// A device role: `x.deviceRole`, a bare `role`, `d.role` (a door's device), `args.role` or a call like `roleOf(x)`.
+// (`attachment.role` and `authority.roles` are other things.)
+const DEVICE_ROLE = String.raw`(?:[\w$]+\??\.)*deviceRole`;
+const SUBJECT = String.raw`${DEVICE_ROLE}|(?<![.\w$])role|\b(?:d|dev|device|scanner|args)\.role|[\w$.]*[rR]ole\w*\([^()]*\)`;
+// Compared to a role literal, either side, `===` or `!==`; `.includes(x.deviceRole)`; `switch (role)`.
 const COMPARE = new RegExp(
-  String.raw`(?:${SUBJECT})\s*[!=]==\s*'(?:${ROLES})'|'(?:${ROLES})'\s*[!=]==\s*(?:${SUBJECT})\b`,
+  String.raw`(?:${SUBJECT})\s*[!=]==\s*'(?:${ROLES})'|'(?:${ROLES})'\s*[!=]==\s*(?:${SUBJECT})(?![\w$])|\.includes\(\s*${DEVICE_ROLE}\s*\)|\bswitch\s*\(\s*(?:${SUBJECT})\s*\)`,
   'g',
 );
 
@@ -31,7 +34,7 @@ export function rawRoleComparisons(rel: string, text: string): string[] {
   const { text: code } = stripComments(text);
   return [...code.matchAll(COMPARE)].map(
     (m) =>
-      `${rel}:${code.slice(0, m.index ?? 0).split('\n').length} compares a device role to a literal; use isStaffDeviceRole, isScreenRole, isKioskRole, isCustomerRole or isMonitorRole`,
+      `${rel}:${code.slice(0, m.index ?? 0).split('\n').length} compares a device role to a literal, or tests it with includes or switch; use isStaffDeviceRole, isScreenRole, isKioskRole, isCustomerRole or isMonitorRole`,
   );
 }
 

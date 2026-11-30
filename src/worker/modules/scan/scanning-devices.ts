@@ -7,7 +7,8 @@ import {
   ScanDeviceOverridesSchema,
   type UpdateScanningDeviceSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
-import { roleOfStoredSurface, storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -120,7 +121,7 @@ export async function updateScanningDevice(
   const device = await scanningDeviceRow(ctx.env.DB, parent.org_id, id);
   if (!device || device.session_id !== sessionId || device.revoked_at !== null)
     throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  refuseScreenLayout(roleOfStoredSurface(device.surface), input);
+  refuseScreenLayout(device.device_role, input);
   if (input.revision !== undefined && input.revision !== deviceConfigRevision(device))
     throw new ConflictError(
       'This device changed. Reload its settings and try again.',
@@ -147,7 +148,7 @@ export async function updateScanningDevice(
   if (
     input.surface !== undefined &&
     device.kind === 'terminal' &&
-    roleOfStoredSurface(effective) !== 'scan'
+    !isStaffDeviceRole(device.device_role)
   )
     throw new ValidationError(
       'A terminal cannot be used as a display.',
@@ -164,7 +165,7 @@ export async function updateScanningDevice(
   const storedOverrides: ScanDeviceOverrides = storedParsed.success ? storedParsed.data : {};
   const overrides = resolveFollows(
     input.overrides ?? storedOverrides,
-    effective,
+    device.device_role,
     await scanningDeviceRows(ctx.env.DB, parent.org_id, parent.id),
     storedOverrides.follows ?? [],
   );
@@ -214,7 +215,7 @@ export async function updateScanningDevice(
     now,
   );
   if (input.surface !== undefined)
-    addLinkedDeviceRole(g, id, scanner.kind, roleOfStoredSurface(effective), now);
+    addLinkedDeviceRole(g, id, scanner.kind, device.device_role, now);
   g.add(
     audited(g, ctx, {
       orgId: parent.org_id,

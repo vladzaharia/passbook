@@ -13,6 +13,7 @@ export interface ScanningDeviceRow {
   mode: 'live' | 'test';
   name: string;
   kind: 'device' | 'terminal' | 'display';
+  device_role: 'scan' | 'customer' | 'monitor' | 'kiosk';
   surface: StoredSurface;
   effective_surface: StoredEffectiveSurface;
   overrides: string;
@@ -27,7 +28,7 @@ export interface ScanningDeviceRow {
   updated_at: number;
   device_key: string | null;
 }
-const SELECT = `SELECT d.*,s.name,s.kind,s.token_hash,s.last_seen_at,s.revoked_at,s.settings,s.updated_at,
+const SELECT = `SELECT d.*,s.name,s.kind,s.device_role,s.token_hash,s.last_seen_at,s.revoked_at,s.settings,s.updated_at,
   COALESCE(u.name,'Administrator') AS admin_name FROM scanning_devices d
   JOIN scanning_sessions p ON p.id=d.session_id AND p.org_id=d.org_id AND p.mode=d.mode
   JOIN scanners s ON s.id=d.scanner_id AND s.org_id=d.org_id AND s.mode=d.mode
