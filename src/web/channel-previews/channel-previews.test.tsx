@@ -44,6 +44,16 @@ describe('ChannelPreviews', () => {
     expect(screen.getByTestId('apple-pane')).toBeInTheDocument();
   });
 
+  it('names the paper tab from the size in context', () => {
+    show({ paperSize: 'cr80' });
+    expect(screen.getByRole('radio', { name: 'Card' })).toBeInTheDocument();
+  });
+
+  it('names the paper tab Paper for a page size', () => {
+    show({ paperSize: 'a4' });
+    expect(screen.getByRole('radio', { name: 'Paper' })).toBeInTheDocument();
+  });
+
   const off = { on: false, source: 'template' as const, reason: 'template_off' as const };
   const gone = { on: false, source: 'org' as const, reason: 'not_enrolled' as const };
   const tab = (name: string) => screen.getByRole('radio', { name });
