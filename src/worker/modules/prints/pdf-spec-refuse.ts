@@ -1,19 +1,23 @@
-/** What the engine cannot draw yet: each is a refusal, so no setting is silently ignored. */
+/** What the engine cannot draw: each is a refusal, so no setting is silently ignored. */
 import { frameFor, pageRect, placeSlots } from '../../../passkit/print/frames.ts';
 import { printContext } from '../../../passkit/print/registry.ts';
 import type { Scene } from '../../../passkit/print/scene.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import type { PaperDesign } from '../../../passkit/template/paper.ts';
 
-/** The first `paper` key the layout input cannot take, as `unsupported:<key>`. */
-export function unsupportedKey(paper: PaperDesign): string | undefined {
-  if (paper.custom && paper.custom.slots.size > 0) return 'unsupported:custom.slots';
-  if (paper.palette === 'brand') return 'unsupported:palette';
-  if (paper.art && (paper.art.front || paper.art.back || paper.art.focus)) return 'unsupported:art';
-  if (paper.back && paper.back.length > 0) return 'unsupported:back';
-  if (paper.punch) return 'unsupported:punch';
-  if (paper.logo === 'hide') return 'unsupported:logo';
-  return undefined;
+/**
+ * The first `paper` key the engine cannot take, as `unsupported:<key>`. Everything else the paper
+ * block sets reaches the layout input; a punch hole is kept clear by the design's own frame, so a
+ * design that does not keep one clear cannot honour it.
+ */
+export function unsupportedKey(paper: PaperDesign, spec: PrintDesign): string | undefined {
+  if (!paper.punch) return undefined;
+  const faces = ['front', 'back', 'solo'] as const;
+  const clear = faces.some((f) => {
+    const frame = frameFor(spec, paper.size, f);
+    return frame && (frame.punch ?? spec.punch) === true;
+  });
+  return clear ? undefined : 'unsupported:punch';
 }
 
 /** Slot ids of the design, by type, over every face of the size. */

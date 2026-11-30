@@ -4,7 +4,7 @@ import {
   resolvePaper,
   withKind,
 } from '../../../passkit/template/paper.ts';
-import { bestImage, imageSlots } from '../../../passkit/template/paper-assets.ts';
+import { bestImage, imageSlots, printArtSlot } from '../../../passkit/template/paper-assets.ts';
 import { type PaperContent, paperContent } from '../../../passkit/template/paper-content.ts';
 import { forAudience } from '../../../passkit/template/paper-region.ts';
 import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
@@ -48,6 +48,27 @@ export interface PaperFiles {
   art?: string;
   /** The sheet leads with the holder's photo (a badge or ID). */
   photo?: true;
+  /** Print art by slot (`print-front`, `print-logo`, ...): file names the engine draws at 300 dpi. */
+  print?: Record<string, string>;
+}
+
+/** The template's print art by slot; `art.front` and `art.back` name another file for that face. */
+export function printFiles(
+  assets: readonly { name: string }[],
+  art?: { front?: string; back?: string },
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const a of assets) {
+    const slot = printArtSlot(a.name);
+    if (slot) out[slot] = a.name;
+  }
+  const has = (name: string | undefined) =>
+    name && assets.some((a) => a.name === name) ? name : undefined;
+  const front = has(art?.front);
+  const back = has(art?.back);
+  if (front) out['print-front'] = front;
+  if (back) out['print-back'] = back;
+  return out;
 }
 
 export interface PaperTicket {
@@ -89,12 +110,14 @@ export async function paperTicket(
   const design = { ...withKind(base, content.kind), holder: holderMayPrint(manifest) };
   const logo = bestImage(template.assets, 'logo');
   const art = content.art ? bestImage(template.assets, content.art) : undefined;
+  const print = printFiles(template.assets, design.art);
   return {
     design,
     content,
     files: {
       ...(logo ? { logo } : {}),
       ...(art ? { art } : {}),
+      ...(Object.keys(print).length > 0 ? { print } : {}),
       ...(content.photo ? { photo: true as const } : {}),
     },
   };

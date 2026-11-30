@@ -74,7 +74,7 @@ describe('gauge', () => {
   it('draws in ink in mono', () => {
     const mono = layoutScene(
       drawnInput(gauge({ shape: 'ring' }), {
-        mode: 'mono',
+        ink: 'mono',
         issued: { n: 1, at: '2026-11-19T00:00:00Z', zone: 'UTC' },
       }),
     );

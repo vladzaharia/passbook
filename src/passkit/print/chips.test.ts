@@ -60,7 +60,7 @@ describe('chips', () => {
       slot({ state: { from: 'days', styles: { on: { fill: 'accent' } } } }),
       { roles: { days }, states: { days: ['on', 'on'] } },
       'cr80',
-      { mode: 'mono' },
+      { ink: 'mono' },
     );
     const rects = r.items.flatMap((i) => (i.type === 'rect' ? [i] : []));
     expect(rects.length).toBeGreaterThan(0);

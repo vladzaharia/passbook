@@ -4,6 +4,7 @@ import type { Rect } from './box.ts';
 import type { StockClass } from './check-types.ts';
 import type { Placed } from './frames.ts';
 import type { Credentials } from './guard.ts';
+import type { SlotEdits } from './layout-edits.ts';
 import type { Palette, PaletteSource } from './palette.ts';
 import type { SceneItem } from './scene.ts';
 import type { Face, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
@@ -39,6 +40,12 @@ export interface LayoutInput<D = unknown> {
   ink?: 'colour' | 'mono';
   /** Required, so a Test print without its watermark cannot come from leaving a flag out. */
   mode: 'live' | 'test';
+  /** The org's edits to the design's slots by id: hide, rebind, retitle. */
+  edits?: SlotEdits;
+  /** `hide` leaves the logo slot out. */
+  logo?: 'show' | 'hide';
+  /** Overrides the focal point of every art slot, as fractions of the image. */
+  artFocus?: readonly [number, number];
   /** Image refs the pens resolve: the logo, the holder photo, art by slot name. */
   images?: { logo?: string; photo?: string; art?: Readonly<Record<string, string>> };
   /** The print code and its drawing per symbology. */

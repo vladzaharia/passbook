@@ -89,20 +89,8 @@ describe('spec designs', () => {
       { ...opts, face: 'back' },
     );
     expect(none).toEqual({ refused: 'engine', engineFailure: true });
-    const test = await renderSpecPdf(ctx, pass, spec, sheet('x', { mode: 'test' }), opts);
-    expect(test).toEqual({ refused: 'test-mark', engineFailure: false });
-    const home = await renderSpecPdf(
-      ctx,
-      pass,
-      spec,
-      sheet('x', { design: paper({ sheet: 'a4' }) }),
-      opts,
-    );
-    expect(home).toEqual({ refused: 'sheet', engineFailure: false });
     expect(warn.mock.calls.map((c) => [c[1].code, c[1].reason])).toEqual([
       ['PRINT_SPEC_FALLBACK', 'engine'],
-      ['PRINT_SPEC_FALLBACK', 'test-mark'],
-      ['PRINT_SPEC_FALLBACK', 'sheet'],
     ]);
     const logged = JSON.stringify(warn.mock.calls);
     expect(warn.mock.calls[0]?.[1]).toMatchObject({ orgId: 'o1', errorClass: expect.any(String) });

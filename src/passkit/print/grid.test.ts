@@ -84,7 +84,7 @@ describe('grid', () => {
   });
 
   it('keeps ink in mono', () => {
-    const r = run(slot(), {}, 'cr80', { mode: 'mono' });
+    const r = run(slot(), {}, 'cr80', { ink: 'mono' });
     for (const i of r.items) expect(i).toMatchObject({ fill: INK });
   });
 

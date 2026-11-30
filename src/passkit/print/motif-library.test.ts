@@ -34,7 +34,7 @@ describe('the motif library', () => {
         .pages[0]?.items.flatMap((i) => (i.type === 'clip' ? i.items : [i]))
         .filter((i) => i.type === 'path');
     const colour = drawn();
-    const mono = drawn({ mode: 'mono' });
+    const mono = drawn({ ink: 'mono' });
     expect(colour?.length).toBe(MOTIFS.get(id)?.paths.length);
     expect(mono?.length).toBe(colour?.length);
   });

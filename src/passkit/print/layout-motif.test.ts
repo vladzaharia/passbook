@@ -83,7 +83,7 @@ describe('motif', () => {
   });
 
   it('is omitted in mono unless it asks for strokes', () => {
-    const mono = { mode: 'mono' as const };
+    const mono = { ink: 'mono' as const };
     const none = paths(motif({}), mono);
     const some = paths(motif({ mono: 'stroke' }), mono);
     expect(none).toHaveLength(0);

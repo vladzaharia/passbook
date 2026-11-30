@@ -24,7 +24,7 @@ describe('fold', () => {
   });
 
   it('is solid ink in mono', () => {
-    const [l] = run(slot('v'), {}, 'half', { mode: 'mono' }).items;
+    const [l] = run(slot('v'), {}, 'half', { ink: 'mono' }).items;
     expect(l).toMatchObject({ color: INK });
   });
 

@@ -10,7 +10,9 @@ import type { SceneDrawing } from './pdf-scene-code.ts';
 describe('the PDF pen draws every motif', () => {
   it.each([...MOTIFS.keys()])('%s, in colour and in mono outlines', async (id) => {
     const painted = async (design: ReturnType<typeof cardWith>, mode: 'colour' | 'mono') => {
-      const scene = layoutScene(drawnInput(design, { mode })) as unknown as Scene<SceneDrawing>;
+      const scene = layoutScene(
+        drawnInput(design, { ink: mode }),
+      ) as unknown as Scene<SceneDrawing>;
       const [page] = await readPdf(await renderScene(scene, { assets: env.ASSETS, face: 'front' }));
       return (page?.content.match(/\b(f|S|B|f\*)\b/g) ?? []).length;
     };

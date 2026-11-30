@@ -98,12 +98,13 @@ export const drawArt: Draw = (ctx, p) => {
   const ref = guarded(ctx, s.id, ctx.input.images?.art?.[name]);
   if (!ref) return undefined;
   const fade = s.protect ? protectSide(ctx, p.rect) : undefined;
+  const focal = ctx.input.artFocus ?? s.focal;
   const item: SceneItem = {
     type: 'image',
     ...p.rect,
     ref,
     fit: 'cover',
-    ...(s.focal ? { focal: { x: s.focal[0], y: s.focal[1] } } : {}),
+    ...(focal ? { focal: { x: focal[0], y: focal[1] } } : {}),
     ...(s.opacity !== undefined ? { opacity: s.opacity } : {}),
     ...(fade ? { fade } : {}),
   };
@@ -121,6 +122,7 @@ export const initials = (name: string): string =>
 
 export const drawLogo: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'logo'>;
+  if (ctx.input.logo === 'hide') return undefined;
   const mono = derivedMono(ctx);
   const side = Math.min(p.rect.w, p.rect.h);
   const plate: Rect = s.plate ? centred(p.rect, side, side) : p.rect;

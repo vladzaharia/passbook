@@ -12,7 +12,9 @@ describe('the SVG pen draws every motif', () => {
       { id: 'm', type: 'motif', motif: id, mono: 'stroke', box: { l: 4, t: 4, w: 30, h: 30 } },
     ]);
     for (const mode of ['colour', 'mono'] as const) {
-      const scene = layoutScene(drawnInput(design, { mode })) as unknown as Scene<PaperDrawing>;
+      const scene = layoutScene(
+        drawnInput(design, { ink: mode }),
+      ) as unknown as Scene<PaperDrawing>;
       const { container } = render(<SceneSvg scene={scene} images={{}} label="Print" />);
       const paths = [...container.querySelectorAll('svg path')].filter((p) => p.getAttribute('d'));
       expect(paths.length).toBeGreaterThanOrEqual(MOTIFS.get(id)?.paths.length ?? 99);

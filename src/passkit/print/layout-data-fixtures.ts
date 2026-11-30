@@ -35,7 +35,7 @@ export function run(
   slot: object,
   content: Partial<LayoutContent> = {},
   size: PaperSize = 'cr80',
-  over: { mode?: 'colour' | 'mono' } = {},
+  over: { ink?: 'colour' | 'mono' } = {},
 ): Run {
   const input = inputFor(designOf([{ id: 's', ...slot }]), size, { faces: 'front', ...over });
   const withContent = {

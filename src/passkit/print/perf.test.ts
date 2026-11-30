@@ -22,7 +22,7 @@ describe('perf', () => {
   });
 
   it('is solid ink in mono, where dot screens are forbidden', () => {
-    const [l] = run(slot(false), {}, 'cr80', { mode: 'mono' }).items;
+    const [l] = run(slot(false), {}, 'cr80', { ink: 'mono' }).items;
     expect(l).toMatchObject({ color: INK });
   });
 

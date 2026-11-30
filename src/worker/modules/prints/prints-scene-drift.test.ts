@@ -4,7 +4,8 @@ import type { SceneItem } from '../../../passkit/print/scene.ts';
 import { readTextPositions } from './pdf-read-pos.ts';
 import { renderScene } from './pdf-scene.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
-import { specDesignOf, specInput } from './pdf-spec.ts';
+import { specDesignOf } from './pdf-spec.ts';
+import { specInput } from './pdf-spec-input.ts';
 import { opts, paper, pass, sheet } from './prints-scene-fixtures.ts';
 
 vi.mock('../../../generated/print-designs.ts', async (original) => {

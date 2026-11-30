@@ -10,6 +10,7 @@ import { pdfFingerprint } from './pdf-cache.ts';
 import { imageIds, loadImages, logImageProblem } from './pdf-images.ts';
 import { type PrintSheet, renderPdf } from './pdf-render.ts';
 import { designHash, renderSpecPdf, specDesignOf } from './pdf-spec.ts';
+import { brandColours } from './pdf-spec-brand.ts';
 import { doorSecrets } from './pdf-spec-secrets.ts';
 import { cachedPdf, pdfKey, putPdf } from './pdf-store.ts';
 import { type PrintWriter, writeRefresh } from './repo-write.ts';
@@ -59,9 +60,13 @@ export async function ticketPdf(
   const named = spec && hash ? { id: spec.id, version: hash.slice(0, 8) } : undefined;
   const zone = spec ? await readOrgTimeZone(ctx.env.DB, pass.orgId) : '';
   const key = pdfKey(pass.orgId, pass.id, model.printId, audience, face, turn, named);
+  const brand = spec
+    ? await brandColours(ctx, pass.orgId, model.design, model.content.colors)
+    : undefined;
   const fingerprint = await pdfFingerprint({
     sheet: sheetOf(model),
-    images: await imageIds(ctx, pass, model.files, audience),
+    images: await imageIds(ctx, pass, model.files, audience, Boolean(spec)),
+    brand,
     template: [pass.templateId, pass.templateVersion],
     face,
     turn,
@@ -69,13 +74,18 @@ export async function ticketPdf(
   });
   const hit = await cachedPdf(ctx.env.BUCKET, key, pass.version, fingerprint);
   if (hit) return hit.body;
-  const images = await loadImages(ctx, pass, model.files, undefined, audience);
+  const images = await loadImages(ctx, pass, model.files, undefined, audience, Boolean(spec));
   const drawn = spec
     ? await renderSpecPdf(
         ctx,
         pass,
         spec,
-        { ...sheetOf(model), images, secrets: await doorSecrets(ctx, pass) },
+        {
+          ...sheetOf(model),
+          images,
+          secrets: await doorSecrets(ctx, pass),
+          ...(brand ? { brand } : {}),
+        },
         { assets: ctx.env.ASSETS, zone, face, turn },
       )
     : undefined;

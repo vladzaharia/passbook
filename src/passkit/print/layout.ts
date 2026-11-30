@@ -10,6 +10,7 @@ import { drawBarcode } from './layout-barcode.ts';
 import { drawBuddy } from './layout-buddy.ts';
 import { drawChips } from './layout-chips.ts';
 import { drawCode, drawTyped } from './layout-code.ts';
+import { applyEdits, editLabels } from './layout-edits.ts';
 import { drawFacts } from './layout-facts.ts';
 import { drawFold } from './layout-fold.ts';
 import { drawCredit, drawMeta } from './layout-foot.ts';
@@ -43,6 +44,9 @@ const drawSlot: Draw = (ctx, p) => {
   ctx.blank(p.slot.id);
   return undefined;
 };
+
+/** A slot type with no drawer yet; the scene reports it as undrawn so a caller can refuse. */
+const later: Draw = () => undefined;
 
 const DRAW: Record<SlotType, Draw> = {
   fill: drawFill,
@@ -121,6 +125,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     ...raw,
     code: { ...raw.code, draw },
     credentials: { ...raw.credentials, printCode: raw.credentials.printCode ?? raw.code.value },
+    labels: { ...raw.labels, ...editLabels(raw.edits) },
   };
   const format = formatOf(input.size);
   const stock = stockClass(format);
@@ -136,7 +141,10 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   for (const { face, twoSided } of facesToDraw(input)) {
     const frame = frameFor(input.design, input.size, face);
     if (!frame) continue;
-    const { placed } = placeSlots(frame, page, input.parts ?? new Map());
+    const placed = applyEdits(
+      placeSlots(frame, page, input.parts ?? new Map()).placed,
+      input.edits,
+    );
     const shown = placed.filter(
       (p) => !p.slot.when || p.slot.when.in.includes(options[p.slot.when.option] ?? ''),
     );

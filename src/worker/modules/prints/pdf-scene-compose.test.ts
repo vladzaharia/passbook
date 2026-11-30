@@ -14,7 +14,7 @@ const MM = 72 / 25.4;
 
 describe('a composed Test sheet through the PDF pen', () => {
   it('draws the watermark, the buddy and the cut marks on one A4 page', async () => {
-    const base = inputFor(EXTRAS, 'cr80', { mode: 'test', faces: 'both' });
+    const { second: _second, ...base } = inputFor(EXTRAS, 'cr80', { mode: 'test', faces: 'both' });
     const draw = (symbology: 'qr' | 'code128') => ({
       drawing: drawPaperCode(toSvg, symbology, base.code.value) as SceneDrawing,
       modules: symbology === 'qr' ? 25 : 332,
