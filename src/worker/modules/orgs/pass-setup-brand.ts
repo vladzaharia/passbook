@@ -9,7 +9,6 @@ import type {
 import { orgSetupChecks, type SetupFacts } from '../../../shared/org-setup-checks.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import type { Actor } from '../../platform/context.ts';
-import { first } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type BrandRow, getBrand } from '../brands/repo.ts';
@@ -17,6 +16,7 @@ import { patchBrand } from '../brands/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getPassSetup } from './pass-setup.ts';
 import { assertOrgBoundKey } from './pass-setup-write.ts';
+import { livePassesOfBrand } from './repo-pass-setup.ts';
 import { assertSharedWrite } from './shared-write.ts';
 
 type Stored = Record<string, unknown>;
@@ -112,16 +112,6 @@ function planOf(patch: PassSetupPatch, row: BrandRow) {
   return { name, next, diff, look: look(stored, row.name) !== look(next, name) };
 }
 
-async function livePassesOf(ctx: ServiceContext, orgId: string, brandId: string) {
-  const row = await first<{ n: number }>(
-    ctx.env.DB,
-    `SELECT count(*) AS n FROM passes p JOIN templates t ON t.id = p.template_id
-     WHERE p.org_id = ? AND t.brand_id = ? AND p.status = 'active' AND p.deleted_at IS NULL`,
-    [orgId, brandId],
-  );
-  return row?.n ?? 0;
-}
-
 /** `PATCH pass-setup?brandId=`: the brand's own look and name. Channels and images stay the organization's. */
 export async function patchBrandSetup(
   ctx: ServiceContext,
@@ -151,7 +141,7 @@ export async function patchBrandSetup(
     throw new ConflictError('The setup changed. Reload and retry.', 'PASS_SETUP_CHANGED');
   const plan = planOf(patch, row);
   const impact = {
-    passesToUpdate: plan.look ? await livePassesOf(ctx, orgId, brandId) : 0,
+    passesToUpdate: plan.look ? await livePassesOfBrand(ctx.env.DB, orgId, brandId) : 0,
     channelStops: [],
     enrolments: [],
   };
