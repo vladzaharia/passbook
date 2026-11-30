@@ -16,6 +16,8 @@ export interface OpenRelease {
   version: string;
   readiness: JoinReadiness;
   template: Awaited<ReturnType<typeof resolveTemplate>>;
+  /** The brand of the Live release: the page and the card speak for it; null is the org. */
+  brandId: string | null;
 }
 
 /** The active release of the link's mode (never another mode's) when it can take public sign-ups. */
@@ -27,7 +29,9 @@ export async function openRelease(
   if (!release) return null;
   const template = await resolveTemplate(ctx, link.orgId, link.templateId, release.version);
   const readiness = joinReadiness(template.manifest, link.nameInput);
-  return readiness.issues.length > 0 ? null : { version: release.version, readiness, template };
+  return readiness.issues.length > 0
+    ? null
+    : { version: release.version, readiness, template, brandId: release.brandId ?? null };
 }
 
 /** Ten random digits, zero padded. */

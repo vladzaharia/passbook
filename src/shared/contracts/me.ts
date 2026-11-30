@@ -30,7 +30,16 @@ export const MyPassSchema = z.object({
   title: z.string().nullable(),
   subtitle: z.string().nullable(),
   templateName: z.string(),
+  /** The brand's name on a branded pass, else the org's. */
   orgName: z.string(),
+  /** The brand the pass was issued under; null shows the org. The logo is the org's until brands carry one. */
+  brand: z
+    .object({
+      name: z.string(),
+      logo: z.object({ url: z.string(), w: z.number().int(), h: z.number().int() }).nullable(),
+    })
+    .nullable()
+    .default(null),
   status: z.enum(['active', 'voided']),
   /** Holders see test passes too; the card carries a Test badge. */
   mode: ModeSchema.default('live'),

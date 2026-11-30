@@ -36,6 +36,8 @@ export interface MyPassRow {
   download_token: string;
   template_name: string;
   org_name: string;
+  /** The brand the pass was issued under; null is the org itself. */
+  brand_id: string | null;
   org_status: string;
   pass_json: string | null;
   /** The input; only a stamp card's count is read from it, to pick the strip. */
@@ -53,7 +55,7 @@ const SELECT = `
   SELECT p.id, p.org_id, p.identity_id, p.template_id, p.template_version, p.display_title, p.display_subtitle, p.status, p.mode, p.modified_at, p.removed_at, p.removal_message, p.last_refreshed_at,
          p.version, p.revision, p.row_version, p.release_id, p.link_generation, p.credential_generation, p.lifecycle_generation,
          p.holder_email, p.connection_id, p.external_ref, p.test_data_quarantined, p.deleted_at,
-         p.refresh_requested_at, p.download_token, p.personalization, t.name AS template_name, o.name AS org_name, o.status AS org_status,
+         p.refresh_requested_at, p.download_token, p.personalization, p.brand_id, t.name AS template_name, o.name AS org_name, o.status AS org_status,
          COALESCE((SELECT pv.pass_json FROM pass_versions pv
                    WHERE pv.pass_id = p.id AND pv.version <= p.version AND pv.pass_json IS NOT NULL
                    ORDER BY pv.version DESC LIMIT 1), p.pending_pass_json) AS pass_json,

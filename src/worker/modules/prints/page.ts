@@ -7,6 +7,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { existingChannels } from '../channels/door.ts';
 import { passChannels } from '../channels/service.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { holderOrgName } from '../passes/brand-layer.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { assertPassSnapshot, capturePassSnapshot } from '../public/snapshot.ts';
@@ -67,9 +68,12 @@ export async function printPageModel(
     existingChannels(ctx, pass),
     getOrg(ctx.env.DB, pass.orgId),
     paperTicket(ctx, pass, audience),
-    known ?? orgBrandOf(ctx, pass.orgId),
+    known ?? orgBrandOf(ctx, pass.orgId, pass.brandId),
   ]);
-  const base = { orgName: org?.name ?? '', mode: pass.mode };
+  const base = {
+    orgName: await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId),
+    mode: pass.mode,
+  };
   let model: PrintPageModel = { ...base, state: 'unavailable' };
   // A printed ticket stays viewable after a downgrade (the plan is set aside); a new one is not offered.
   if (existing.paper.on && ticket && (audience === 'staff' || ticket.design.holder)) {

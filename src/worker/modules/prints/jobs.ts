@@ -45,7 +45,7 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
       continue;
     }
     try {
-      const model = await printPageModel(ctx, pass, 'staff', brand);
+      const model = await printPageModel(ctx, pass, 'staff', pass.brandId ? undefined : brand);
       if (model.state === 'ready') {
         sheets.push({
           ...sheetOf(model),

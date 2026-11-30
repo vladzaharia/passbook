@@ -33,3 +33,14 @@ export async function brandedOrg(
     branding: { ...objectOf(org.branding), ...objectOf(own) },
   };
 }
+
+/** The name holders read for a pass: its brand's, else the org's. */
+export async function holderOrgName(
+  db: D1Database,
+  orgId: string,
+  orgName: string | undefined,
+  brandId: string | null,
+): Promise<string> {
+  const brand = brandId ? await getBrand(db, orgId, brandId) : null;
+  return brand?.name ?? orgName ?? '';
+}

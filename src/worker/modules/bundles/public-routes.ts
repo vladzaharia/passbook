@@ -101,7 +101,7 @@ register(
         theme,
         orgName: items[0]?.view.organizationName || org,
         orgLabel: org,
-        brand: await orgBrandOf(ctx, bundle.org_id),
+        brand: await orgBrandOf(ctx, bundle.org_id, members[0]?.pass.brandId),
         name: bundle.name,
         mode: bundle.mode,
         items,
@@ -118,7 +118,7 @@ register(
         ),
         publicUrl: `${baseUrl(c.env)}/b/${token}`,
         device: passDevice(c.req.header('user-agent')),
-        support: await supportContacts(ctx, bundle.org_id),
+        support: await supportContacts(ctx, bundle.org_id, members[0]?.pass.brandId),
       });
       await assertBundleMembers(
         ctx,
