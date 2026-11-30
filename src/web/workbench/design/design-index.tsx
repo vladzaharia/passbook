@@ -54,7 +54,7 @@ export function DesignIndex() {
       primary={items.length > 0 ? start : undefined}
     >
       {list.isError ? (
-        <ToolFailed error={list.error} onRetry={() => void list.refetch()} />
+        <ToolFailed error={list.error} onRetry={() => list.refetch()} />
       ) : list.isPending ? (
         <SkeletonRows rows={4} />
       ) : items.length === 0 ? (

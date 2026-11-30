@@ -2,7 +2,7 @@ import { CloudUpload, type LucideIcon } from 'lucide-react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { VerdictGlyph } from './verdict-glyph.tsx';
 
-export interface VerdictBandProps {
+export interface VerdictHeadProps {
   kind: string;
   layout: 'row' | 'stack' | 'custom';
   reason: string | null;
@@ -24,7 +24,7 @@ export interface VerdictBandProps {
 }
 
 /** The verdict: glyph, the word, its line. A hold draws a rail that runs down. */
-export function VerdictBand(p: VerdictBandProps) {
+export function VerdictHead(p: VerdictHeadProps) {
   const { CustomGlyph } = p;
   return (
     <div

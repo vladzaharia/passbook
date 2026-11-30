@@ -7,12 +7,11 @@ import { AppError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage, renderPassPage } from '../../ssr/pass-page.tsx';
-import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { svc } from '../passes/http.ts';
 import { holderZone } from '../public/holder-zone.ts';
 import { canPresent } from '../public/presentation.ts';
-import { endedFor, langOf, PAGE_HEADERS } from '../public/routes.ts';
+import { langOf, PAGE_HEADERS } from '../public/routes.ts';
 import { supportContacts } from '../public/service.ts';
 import { walletIssuanceByProvider } from '../wallet-providers/provider-policy.ts';
 import { assertBundleMember, bundleForToken, bundleMember, bundlePass } from './public-service.ts';
@@ -83,14 +82,6 @@ export function registerMemberPage(router: ReturnType<typeof createRouter>) {
           mode: pass.mode,
           device: passDevice(c.req.header('user-agent')),
           support: await supportContacts(ctx, pass.orgId),
-          endedOn: endedFor(
-            view,
-            pass,
-            pass.status === 'voided' ? await voidedAt(ctx.env.DB, pass.orgId, pass.id) : null,
-            model.passJson,
-            zone,
-            lang,
-          ),
         });
         await assertBundleMember(ctx, bundle, pass);
         return new Response(html, { headers: PAGE_HEADERS });

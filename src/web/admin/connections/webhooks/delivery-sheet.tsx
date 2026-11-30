@@ -55,7 +55,7 @@ function Body(props: OpenProps & { view: ReturnType<typeof useDeliveryView> }) {
         isError: delivery.isError,
         data: delivery.data,
         error: delivery.error,
-        refetch: () => void delivery.refetch(),
+        refetch: () => delivery.refetch(),
       }}
       endpointStatus={props.endpointStatus}
       onReplay={() => void view.replay()}

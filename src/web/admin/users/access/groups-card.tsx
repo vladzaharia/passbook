@@ -9,13 +9,13 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
   FormDialog,
   FormField,
   ListRow,
   ListRows,
   Select,
   SkeletonRows,
+  StateView,
   toast,
 } from '@/web/ui/index.ts';
 import { useGroupActions } from '../../platform/groups/queries.ts';
@@ -51,7 +51,7 @@ export function GroupsCard({ userId, person }: { userId: string; person: string 
         {groups.isPending ? (
           <SkeletonRows rows={2} label="Loading groups" />
         ) : held.length === 0 ? (
-          <EmptyState inline art="people" title={IDP_COPY.noGroups} />
+          <StateView size="inline" art="people" title={IDP_COPY.noGroups} />
         ) : (
           <ListRows label="Groups">
             {held.map((g) => (

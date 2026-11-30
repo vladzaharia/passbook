@@ -169,6 +169,7 @@
 @media (min-width: 1024px) {
   .scan-result {
     flex-direction: row;
+    flex-wrap: wrap;
     border-radius: 32px;
   }
   .scan-result:not(:has(.scan-result-body:not(:empty))) {

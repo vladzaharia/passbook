@@ -45,5 +45,5 @@ export interface DeliveryRead {
   isError: boolean;
   data: DeliveryDetail | undefined;
   error: unknown;
-  refetch: () => void;
+  refetch: () => Promise<unknown>;
 }

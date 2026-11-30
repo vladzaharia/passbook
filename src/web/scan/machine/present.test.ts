@@ -100,7 +100,7 @@ describe('presentOutcome: kind x posture', () => {
     const net = presentOutcome(system('network'), 'door', OPTS);
     expect(net).toMatchObject({
       tint: 'slate',
-      region: 'alert',
+      region: 'status',
       tone: 'system',
       beat: 'cloud',
       hold: null,
@@ -181,9 +181,9 @@ describe('viewOf: the whole state', () => {
 describe('a verdict reads the same in colour, word, region and buddy', () => {
   it.each([
     ['ok', null, 'green', 'status', 'happy'],
-    ['heads_up', 'already_done', 'amber', 'status', 'curious'],
+    ['heads_up', 'already_done', 'amber', 'alert', 'curious'],
     ['refused', 'voided', 'red', 'alert', 'sad'],
-    ['system', 'network', 'slate', 'alert', 'sad'],
+    ['system', 'network', 'slate', 'status', 'sad'],
   ] as const)('%s', (kind, reason, tint, region, mood) => {
     const view = viewOf(states.verdict(kind, reason as never));
     expect(view.tint).toBe(tint);

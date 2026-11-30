@@ -7,9 +7,9 @@ import { clearOrgPreviewBatches } from '../../../../lib/preview-batch.ts';
 import { parseAdminPath } from '../../../../lib/scope.ts';
 import { enterScope } from '../../../../lib/scope-store.ts';
 import { useSession } from '../../../../lib/session.ts';
-import { ErrorState } from '../../../../ui/error-state.tsx';
 import { ScopedDeniedPage, ScopeRefusal } from '../../../../ui/layout/error-pages.tsx';
 import { useReachableScope } from '../../../../ui/layout/scope-entry.ts';
+import { QueryFailed } from '../../../../ui/query-failed.tsx';
 import { SkeletonRows } from '../../../../ui/skeleton.tsx';
 
 /** An organization's pages open only with an active membership in it; the server decides each call. */
@@ -56,7 +56,13 @@ function OrgScopeGate() {
     );
   }
   if (scope.isError) {
-    return <ErrorState subject="organization access" error={scope.error} onRetry={scope.refetch} />;
+    return (
+      <QueryFailed
+        error={scope.error}
+        subject="organization access"
+        onRetry={() => scope.refetch()}
+      />
+    );
   }
   if (!membership) {
     return (

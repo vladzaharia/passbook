@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { fixtureCard, fixtureDisplay, fixtureOutcome } from '../machine/fixtures.test-support.ts';
-import { ResultCard } from './result-card.tsx';
+import { VerdictCard } from './verdict-card.tsx';
 
 const desk = (over = {}) => ({
   picker: null,
@@ -30,7 +30,7 @@ const type = (digits: string) =>
 describe('Use manager code', () => {
   it('offers the code with no name picked when staff sign-in is off', () => {
     const d = desk({ code: true });
-    render(<ResultCard outcome={needs()} desk={d} />);
+    render(<VerdictCard outcome={needs()} desk={d} />);
     fireEvent.click(screen.getByRole('button', { name: 'Use manager code' }));
     expect(screen.getByText('Manager code')).toBeVisible();
     expect(
@@ -45,7 +45,7 @@ describe('Use manager code', () => {
   });
 
   it('keeps the named manager when staff sign-in is on', () => {
-    render(<ResultCard outcome={needs()} desk={desk({ code: false })} />);
+    render(<VerdictCard outcome={needs()} desk={desk({ code: false })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
     expect(screen.getByText('Manager')).toBeVisible();
     expect(
@@ -55,15 +55,15 @@ describe('Use manager code', () => {
   });
 
   it('says how many tries are left, and reopens after a refused code', () => {
-    const { rerender } = render(<ResultCard outcome={needs()} desk={desk({ code: true })} />);
+    const { rerender } = render(<VerdictCard outcome={needs()} desk={desk({ code: true })} />);
     expect(screen.queryByTestId('scan-approval')).toBeNull();
-    rerender(<ResultCard outcome={needs()} desk={desk({ code: true, note: { triesLeft: 4 } })} />);
+    rerender(<VerdictCard outcome={needs()} desk={desk({ code: true, note: { triesLeft: 4 } })} />);
     expect(screen.getByText('Wrong code. 4 tries left.')).toBeVisible();
   });
 
   it('locks the field when the tries are used up', () => {
     render(
-      <ResultCard
+      <VerdictCard
         outcome={needs()}
         desk={desk({ code: true, note: { locked: true, retryAfterMs: 240_000 } })}
       />,
@@ -75,28 +75,28 @@ describe('Use manager code', () => {
 
   it('shows the real wait: person lock in minutes, hourly lock as 1 hour', () => {
     const { rerender } = render(
-      <ResultCard
+      <VerdictCard
         outcome={needs()}
         desk={desk({ code: true, note: { locked: true, retryAfterMs: 61_000 } })}
       />,
     );
     expect(screen.getByText('Too many tries. Try again in 2 min.')).toBeVisible();
     rerender(
-      <ResultCard
+      <VerdictCard
         outcome={needs()}
         desk={desk({ code: true, note: { locked: true, retryAfterMs: 1_000 } })}
       />,
     );
     expect(screen.getByText('Too many tries. Try again in 1 min.')).toBeVisible();
     rerender(
-      <ResultCard
+      <VerdictCard
         outcome={needs()}
         desk={desk({ code: true, note: { locked: true, retryAfterMs: 3_000_000 } })}
       />,
     );
     expect(screen.getByText('Too many tries. Try again in 50 min.')).toBeVisible();
     rerender(
-      <ResultCard
+      <VerdictCard
         outcome={needs()}
         desk={desk({ code: true, note: { locked: true, retryAfterMs: 3_540_001 } })}
       />,

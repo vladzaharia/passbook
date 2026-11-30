@@ -630,7 +630,7 @@ captions ("1 reward ready", "2 more for Free coffee", "Changed elsewhere", "No p
 | `CameraLayer` | `ui/camera-layer.tsx` | feed, reticle, live pill, lock outline, dim |
 | `CameraPanel` | `ui/camera-panel.tsx` | 5.2 panels |
 | `ReaderStage` | `ui/reader-stage.tsx` | reader prompt, rings in the reticle's place, no-read hint |
-| `VerdictTint` | `ui/verdict-tint.tsx` | scrim, per-kind pre-painted wash, the 10 px ring with its inner glow |
+| `VerdictRing` | `result/verdict-ring.tsx` | scrim, per-kind pre-painted wash, the 10 px ring with its inner glow |
 | `Dock` | `ui/dock.tsx` | strip and thumb row; amber pair; desk commit pair; phone keypad tray |
 | `LastScanStrip` | `ui/last-scan-strip.tsx` | 5.7 |
 | `RecentScans` | `ui/recent-scans.tsx` | the Recent sheet; Undo |
@@ -640,7 +640,7 @@ captions ("1 reward ready", "2 more for Free coffee", "Changed elsewhere", "No p
 | `Keypad`, `PinDots` | `ui/keypad.tsx` | one keypad for amounts, staff PINs and Manager PINs |
 | `ApprovalPanel` | `ui/approval-panel.tsx` | Manager PIN, as a desk panel |
 | `CardLayer` | `result/card-layer.tsx` | FLIP from the violet pass's box: rise, tuck, interrupt swap; z 9 / 11 |
-| `ResultCard` | `result/result-card.tsx` | band, identity row, display, notes (5.3, 5.8) |
+| `VerdictCard` | `result/verdict-card.tsx` | band, identity row, display, notes (5.3, 5.8) |
 | `VerdictBand`, `VerdictGlyph` | `result/verdict-band.tsx`, `result/verdict-glyph.tsx` | row, stack, stack custom, split (iPad); solid glyphs; custom icon with the verdict badge; hold rail |
 | `IdentityRow` | `result/identity-row.tsx` | pass tile or photo, holder line, meta, flags and chips, chevron; compact pass row |
 | `NotesSlot` | `result/notes-slot.tsx` | staff, refused and event notes |
