@@ -6,12 +6,16 @@ import type { AppBindings } from './context.ts';
 import { noteKeyRefused, reportDenied } from './denied.ts';
 import {
   ForbiddenError,
+  MoneyScopeRequiredError,
   PersonRequiredError,
   PlatformKeyRequiredError,
   UnauthenticatedError,
 } from './errors.ts';
 import { chargePlatformWrite } from './rate-limit.ts';
-import { isRead, type RouteAuth, type UnlessRule } from './route-auth-spec.ts';
+import { isMoneyCall, isRead, type RouteAuth, type UnlessRule } from './route-auth-spec.ts';
+
+/** The scope a Platform key needs on a `money` route. */
+export const MONEY_PLATFORM_SCOPE = 'platform:billing.money';
 
 /** A Platform key: kind `platform` and no org. Both, so a bad row fails either way. */
 export const isPlatformKey = (key: ApiKeyAuth): boolean =>
@@ -92,6 +96,10 @@ export async function platformKeyGate(
   if (!key.scopes.includes(needed)) {
     refuse('MISSING_SCOPE', needed);
     throw new ForbiddenError(`The API key lacks the ${needed} scope.`, 'MISSING_SCOPE');
+  }
+  if ((await isMoneyCall(c, decl.money)) && !key.scopes.includes(MONEY_PLATFORM_SCOPE)) {
+    refuse('MISSING_SCOPE', MONEY_PLATFORM_SCOPE);
+    throw new MoneyScopeRequiredError(MONEY_PLATFORM_SCOPE);
   }
   if (decl.key !== true && (await needsPerson(c, decl.key.unless))) {
     refuse('PERSON_REQUIRED', decl.platform);

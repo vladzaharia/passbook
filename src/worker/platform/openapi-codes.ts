@@ -10,6 +10,7 @@ type Op = {
   security?: Record<string, unknown>[];
   'x-sign-in'?: string;
   'x-step-up'?: { maxAgeSec: number; conditional: boolean };
+  'x-money'?: { conditional: boolean };
   parameters?: Param[];
   requestBody?: unknown;
   'x-codes'?: string[];
@@ -55,6 +56,7 @@ const bySecurity = (op: Op): string[] => {
           ? ['IDP_SIGN_IN_REQUIRED']
           : []),
         ...(op['x-step-up'] ? ['STEP_UP_REQUIRED'] : []),
+        ...(op['x-money'] ? ['MONEY_SCOPE_REQUIRED'] : []),
       ]
     : ['RATE_LIMITED'];
 };

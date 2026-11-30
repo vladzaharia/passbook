@@ -169,6 +169,13 @@ export class PlatformKeyRequiredError extends ForbiddenError {
   }
 }
 
+/** 403 `MONEY_SCOPE_REQUIRED`: a key on a money route lacks the scope that lets it change what an org pays. */
+export class MoneyScopeRequiredError extends ForbiddenError {
+  constructor(scope: string) {
+    super(`This changes billing and needs a key with the ${scope} scope.`, 'MONEY_SCOPE_REQUIRED');
+  }
+}
+
 /** 403 `PERSON_REQUIRED`: a platform route, or a request of one, that a key never makes. */
 export class PersonRequiredError extends ForbiddenError {
   constructor() {

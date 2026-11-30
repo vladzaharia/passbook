@@ -14,6 +14,7 @@ export const PLAN_COPY = {
   none: 'None',
   footer: 'Footer',
   limits: 'Limits',
+  usage: 'Usage',
   features: 'Features',
   placesTitle: 'Where PassBook shows',
   placesNote: 'The org picks its footer in Brand, within what its plan allows.',

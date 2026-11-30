@@ -15,7 +15,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-insert.ts',
       'src/worker/modules/scan/race-tags.ts',
     ],
-    hash: '2d0f9a17868d',
+    hash: 'ea1c75cff7c1',
   },
   'src/worker/modules/scan/repo-act-claim.ts': {
     reason:
@@ -48,7 +48,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/outcome-bucket.ts',
       'src/worker/platform/race-tag.ts',
     ],
-    hash: '9bf7d1953da0',
+    hash: 'd50551aa495f',
   },
   'src/worker/modules/events/repo.ts': {
     reason:
@@ -97,7 +97,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
     reason:
       'org scope and eligibility SQL built in this file; the scope type comes from retention/repo-sweep.ts',
     exprs: ['e.sql'],
-    hash: '612a9d06ad38',
+    hash: 'cc5f05743bb9',
   },
   'src/worker/modules/retention/repo-sweep.ts': {
     reason: 'org scope, eligibility and legal-hold SQL built in this file',

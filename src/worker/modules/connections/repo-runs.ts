@@ -202,6 +202,9 @@ export async function finishRun(
     passesCreated?: number;
     passesVoided?: number;
     recordsFailed?: number;
+    opsSent?: number;
+    opsFailed?: number;
+    opsDead?: number;
     errorCode: string | null;
     errorDetail: string | null;
     httpStatus: number | null;
@@ -282,6 +285,9 @@ export async function finishRun(
     ...(r.passesCreated === undefined ? {} : { passes_created: r.passesCreated }),
     ...(r.passesVoided === undefined ? {} : { passes_voided: r.passesVoided }),
     ...(r.recordsFailed === undefined ? {} : { records_failed: r.recordsFailed }),
+    ...(r.opsSent === undefined ? {} : { ops_sent: r.opsSent }),
+    ...(r.opsFailed === undefined ? {} : { ops_failed: r.opsFailed }),
+    ...(r.opsDead === undefined ? {} : { ops_dead: r.opsDead }),
     error_code: r.errorCode,
     error_detail: r.errorDetail,
     http_status: r.httpStatus,

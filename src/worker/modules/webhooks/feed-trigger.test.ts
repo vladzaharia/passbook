@@ -164,7 +164,10 @@ describe('every ledger writer path writes exactly one feed row, with ten endpoin
     expect(gone).toHaveLength(2);
     // Never `lastDevice: false` while no device is left (the receiver would wait for one that never comes).
     for (const r of gone)
-      expect(buildEnvelope(feedRowOf(r)).data).toMatchObject({ deviceCount: 0, lastDevice: true });
+      expect(buildEnvelope(feedRowOf({ ...r, connector_type: null })).data).toMatchObject({
+        deviceCount: 0,
+        lastDevice: true,
+      });
   });
 
   it('deviceCount ignores registrations of another credential generation', async () => {

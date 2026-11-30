@@ -6,7 +6,9 @@ export const KEY_SCOPES = SANDBOX_KEY_SCOPES.filter((s) => !isPlatformScope(s));
 
 /**
  * What a key must hold for a try token to be made from it: the sandbox key's own scopes (the New key sheet's "Full
- * sandbox" preset leaves out `audit:read`, so that is not asked). A narrower key never lends its scopes to the Workbench,
+ * sandbox" preset leaves out `audit:read`, and keys made before the billing scopes lack `billing:read`, so those are not asked). A narrower key never lends its scopes to the Workbench,
  * and the token never has more than a key the person already holds.
  */
-export const TRY_REQUIRED_SCOPES = KEY_SCOPES.filter((s) => s !== 'audit:read');
+export const TRY_REQUIRED_SCOPES = KEY_SCOPES.filter(
+  (s) => s !== 'audit:read' && s !== 'billing:read' && s !== 'billing:write',
+);
