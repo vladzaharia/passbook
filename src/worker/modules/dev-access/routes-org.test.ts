@@ -93,6 +93,19 @@ describe('POST /orgs/{id}/developer-invitations', () => {
     expect((await invitationByHash(h.env.DB, await sha256Hex(token)))?.id).toBe(dev?.id);
   });
 
+  it('refuses an advanced role below the plan, allows a basic one', async () => {
+    const { session } = await member('org_admin');
+    await setLimit(h.env.DB, org.id, 'roles.advanced', 0);
+    await expectProblem(
+      await invite(session.headers, { email: 'adv@agency.test', roles: ['template_author'] }),
+      403,
+      'FEATURE_NOT_INCLUDED',
+    );
+    expect(
+      (await invite(session.headers, { email: 'basic@agency.test', roles: ['read_only'] })).status,
+    ).toBe(201);
+  });
+
   it('refuses an integration_admin and a stale sign-in', async () => {
     const other = await member('integration_admin');
     await expectProblem(

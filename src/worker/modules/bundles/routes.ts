@@ -73,6 +73,7 @@ register(
     method: 'post',
     path: '/',
     summary: 'Create a bundle of up to 10 passes',
+    xFeature: { key: 'bundles', testWaived: true },
     body: CreateBundleSchema,
     status: 201,
     response: BundleSchema,

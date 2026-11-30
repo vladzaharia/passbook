@@ -362,6 +362,33 @@ describe('organization overview', () => {
     });
     expect(await screen.findByRole('button', { name: /try again/i })).toBeInTheDocument();
   });
+
+  it('opens Included from Backstage for the 30 day range on a plan without full reports', async () => {
+    const user = userEvent.setup();
+    const { problem } = await import('@/web/lib/test-utils.tsx');
+    await renderApp('/admin?range=30d', {
+      session: 'user',
+      memberships: [member([...READER, 'org:manage'])],
+      selectedOrg: 'o1',
+      handlers: {
+        ...handlers(),
+        '/api/v1/metrics/activity': (url) =>
+          String(url).includes('range=30d')
+            ? problem(403, 'FEATURE_NOT_INCLUDED', 'Not included.')
+            : json(orgActivity()),
+      },
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Included from Backstage' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /try again/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Upgrade to Backstage' })).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: /^Range:/ }));
+    expect(await screen.findByRole('option', { name: 'Last 30 days' })).toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: 'Last 7 days' }));
+    expect(await screen.findByRole('list', { name: 'Totals' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Included from Backstage' })).toBeNull();
+  });
 });
 
 // jsdom has no layout: width sets the viewport the kit's media queries read, and the theme
