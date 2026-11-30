@@ -5,11 +5,14 @@ import {
   ScannerSamplePassSchema,
   ScannerSchema,
 } from '../../../shared/contracts/index.ts';
+import { ScanReachPinSchema } from '../../../shared/contracts/scan-help.ts';
+import { ScanDeviceSignOutSchema } from '../../../shared/contracts/scan-session.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, requireTenantSession } from '../passes/http.ts';
+import { signOutScanner } from './device-sign-out.ts';
 import { pairHere } from './pairing-token.ts';
 import { setScannerCookie } from './routes-pair.ts';
 import {
@@ -119,6 +122,34 @@ register(
     return c.json(
       await createSamplePass(ctx, currentUserId(c), row.id, authority, passAuthority),
       201,
+    );
+  },
+);
+register(
+  scannersRoutes,
+  TAG,
+  {
+    method: 'post',
+    path: '/{id}/sign-out',
+    summary: 'Sign out the person on a device',
+    params: IdParamSchema,
+    body: ScanReachPinSchema,
+    response: ScanDeviceSignOutSchema,
+  },
+  async (c) => {
+    const ctx = serviceContext(c);
+    const row = await loadScanner(ctx, c.req.valid('param').id, modeOf(c.var.auth));
+    const authority = await scannerAuthority(ctx, authOf(c), row.orgId, 'scanning:manage');
+    return c.json(
+      await signOutScanner(
+        ctx,
+        currentUserId(c),
+        'An admin',
+        row.id,
+        authority,
+        row.orgId,
+        row.mode,
+      ),
     );
   },
 );

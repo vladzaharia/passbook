@@ -10,6 +10,7 @@ import { createRuntime, type ScanRuntime } from './platform/runtime.ts';
 
 const ScanLoop = lazy(() => import('./scan-loop.tsx').then((m) => ({ default: m.ScanLoop })));
 
+import { dropPush } from './push/web-push.ts';
 import { BootCard } from './ui/boot-card.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { ScanShell } from './ui/scan-shell.tsx';
@@ -90,6 +91,7 @@ export function Paired({
                 }
                 void runtime
                   .clear()
+                  .then(() => dropPush(api))
                   .then(() => api.signOut())
                   .then(
                     () => location.reload(),

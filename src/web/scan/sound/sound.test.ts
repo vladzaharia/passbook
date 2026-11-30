@@ -234,11 +234,11 @@ describe('sound', () => {
       expect(typeof sound[k]).toBe('function');
   });
 
-  it('fits 1.75 kB of source', () => {
+  it('fits 1.85 kB of source (1.75 kB and the request chime)', () => {
     const dir = join(process.cwd(), 'src/web/scan/sound');
     const source = ['tones.ts', 'player.ts', 'audio-unlock.ts']
       .map((f) => readFileSync(join(dir, f), 'utf8'))
       .join('\n');
-    expect(gzipSync(source, { level: 9 }).length).toBeLessThanOrEqual(1.75 * 1024);
+    expect(gzipSync(source, { level: 9 }).length).toBeLessThanOrEqual(1.85 * 1024);
   });
 });

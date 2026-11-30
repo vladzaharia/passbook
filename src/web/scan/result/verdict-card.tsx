@@ -1,16 +1,17 @@
 import { Info } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ScanCard } from '../../../shared/contracts/scan.ts';
-import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
+import { scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import { Button } from '../../ui/button.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { TagFlag } from '../assign/tag-flag.tsx';
 import { DisplayPanels } from '../display/display-panels.tsx';
+import type { RequesterHelp } from '../help/requester.ts';
 import type { Draft, PinNote, ScanOutcome } from '../machine/types.ts';
 import { AddPhoto } from './add-photo.tsx';
-import { ApprovalSheet } from './approval-sheet.tsx';
+import { DeskApproval } from './desk-approval.tsx';
 import { GlanceTail } from './glance-tail.tsx';
 import { GroupChip } from './group-chip.tsx';
 import { IdentityRow } from './identity-row.tsx';
@@ -75,6 +76,8 @@ function VerdictCardBase({
     /** The last PIN was refused. */
     note?: PinNote | undefined;
     onApprove: (staffId: string | undefined, pin: string) => void;
+    /** Ask a manager, when a manager is reachable. */
+    help?: RequesterHelp | undefined;
   };
 }) {
   const [pin, setPin] = useState(false);
@@ -235,21 +238,7 @@ function VerdictCardBase({
             <GroupChip outcome={o} onGroup={onGroup} />
           ) : null}
           {o.reason === 'needs_approval' && desk && o.approvals && !glance ? (
-            pin ? (
-              <ApprovalSheet
-                managers={desk.managers}
-                code={desk.code ?? false}
-                desk={desk.approvals === 'desk'}
-                action={o.action?.label}
-                note={desk.note}
-                onApprove={desk.onApprove}
-                onCancel={() => setPin(false)}
-              />
-            ) : (
-              <Button data-testid="scan-manager-pin" onClick={() => setPin(true)}>
-                {desk.code ? SCAN_COPY.managerCode.action : SCAN_COPY.actions.managerPin}
-              </Button>
-            )
+            <DeskApproval desk={desk} action={o.action?.label} pin={pin} setPin={setPin} />
           ) : null}
         </div>
       ) : null}
