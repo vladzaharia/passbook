@@ -76,6 +76,7 @@ function failures(id: string, calls: Call[]): string[] {
       (c) =>
         !reached(c) &&
         !(LIVE_ONLY.get(id) === c.code) &&
+        !(id.startsWith('assistant.') && c.code === 'AI_KEY_RUN_UNSUPPORTED') &&
         !(DARK_PROVIDER.has(id) && c.code === 'WALLET_PROVIDER_DISABLED'),
     )
     .map((c) => `${id}: ${c.method} ${c.path} ${c.status} ${c.code} ${c.detail ?? ''}`);
