@@ -270,16 +270,13 @@ describe('session configuration flows', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Add device' }));
     const dialog = screen.getByRole('dialog', { name: 'Add device' });
+    expect(within(dialog).getByRole('button', { name: /^Kiosk/ })).toBeDisabled();
+    expect(within(dialog).getByText('Not available yet')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /^Screen/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Device name' }), 'Visitor phone');
-    const automatic = within(dialog).getByRole('button', { name: /^Automatic/ });
-    expect(automatic).toHaveAttribute('aria-pressed', 'true');
-    expect(within(dialog).getByText('CHECK-IN')).toBeInTheDocument();
-    expect(within(dialog).getByText('CUSTOMER DISPLAY')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: /^Customer screen/ }));
-    expect(within(dialog).getByRole('button', { name: /^Customer screen/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await user.click(within(dialog).getByRole('radio', { name: 'Customer screen' }));
+    await reach(user, dialog, 'Create pairing code');
     await user.click(within(dialog).getByRole('button', { name: 'Create pairing code' }));
     expect(await screen.findByRole('dialog', { name: 'Pair Visitor phone' })).toBeInTheDocument();
     expect(s.saved()).toMatchObject({ name: 'Visitor phone', deviceRole: 'customer' });
