@@ -121,6 +121,35 @@ describe('pass target on POST /assistant/runs', () => {
     expect(await credits()).toBe(0);
   });
 
+  it('refuses a thread of the caller of another kind or target before any reservation', async () => {
+    const pass = await kit.pass({ mode: 'test' });
+    const other = await kit.pass({ mode: 'test' });
+    const { runId } = await json(await startOn(pass.id));
+    await run(kit.env.DB, `UPDATE ai_runs SET status = 'cancelled'`);
+    const thread = (
+      await first<{ thread_id: string }>(kit.env.DB, 'SELECT thread_id FROM ai_runs WHERE id = ?', [
+        runId,
+      ])
+    )?.thread_id;
+    const again = (target: unknown) =>
+      post(
+        '/runs',
+        { orgId: kit.org.id, target, message: 'More', threadId: thread },
+        { 'idempotency-key': `k-${++n}`, ...auth.admin() },
+      );
+    for (const target of [
+      { kind: 'new' },
+      { kind: 'template', id: 'tpl-1' },
+      { kind: 'pass', id: other.id },
+    ]) {
+      const res = await again(target);
+      expect(res.status).toBe(404);
+      expect((await json(res)).code).toBe('AI_THREAD_NOT_FOUND');
+    }
+    expect(await credits()).toBe(1);
+    expect((await again({ kind: 'pass', id: pass.id })).status).toBe(202);
+  });
+
   it('refuses a Test API key', async () => {
     const pass = await kit.pass({ mode: 'test' });
     const key = await auth.apiKey({

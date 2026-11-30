@@ -55,8 +55,14 @@ export async function startAssistantRun(
   const owner = { userId, keyId: principal.kind === 'api_key' ? principal.keyId : null };
   const images = await checkImages(ctx, orgId, owner, body.imageAssetIds ?? []);
   const found = body.threadId ? await getOwnThread(ctx.env.DB, orgId, userId, body.threadId) : null;
-  // The caller proved the capability of the body's target kind; a thread of another kind is not theirs to continue.
-  const existing = found && found.targetKind === body.target.kind ? found : null;
+  // The caller proved the capability of the body's target; a thread of another kind or target is not theirs to continue here.
+  if (
+    found &&
+    (found.targetKind !== body.target.kind ||
+      found.targetId !== (body.target.kind === 'new' ? null : body.target.id))
+  )
+    throw new NotFoundError('Thread not found.', 'AI_THREAD_NOT_FOUND');
+  const existing = found;
   if (existing) {
     const starter = ownerTag(owner);
     const owned = principalTagOf(await threadPrincipal(ctx.env.DB, orgId, existing.id), userId);
