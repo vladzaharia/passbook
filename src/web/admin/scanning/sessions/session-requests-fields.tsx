@@ -16,9 +16,12 @@ export const lifetimeText = (ms: number) =>
 export function SessionRequestsFields({
   draft,
   set,
+  onGated,
 }: {
   draft: SessionDraft;
   set: (patch: Partial<SessionDraft>) => void;
+  /** Set when the plan lacks door approvals: turning a gated switch on calls it instead. */
+  onGated?: (() => void) | undefined;
 }) {
   return (
     <div className="grid gap-6">
@@ -36,17 +39,21 @@ export function SessionRequestsFields({
       <SwitchRow
         label="Desk may approve"
         checked={draft.approvals === 'desk'}
-        onCheckedChange={(on) => set({ approvals: on ? 'desk' : 'managers' })}
+        onCheckedChange={(on) =>
+          on && onGated ? onGated() : set({ approvals: on ? 'desk' : 'managers' })
+        }
       />
       <SwitchRow
-        label="Photos in requests"
+        label="Photos"
         checked={draft.showPhoto}
         onCheckedChange={(showPhoto) => set({ showPhoto })}
       />
       <SwitchRow
         label="Approve from the session"
         checked={draft.remoteApprovals}
-        onCheckedChange={(remoteApprovals) => set({ remoteApprovals })}
+        onCheckedChange={(remoteApprovals) =>
+          remoteApprovals && onGated ? onGated() : set({ remoteApprovals })
+        }
       />
     </div>
   );

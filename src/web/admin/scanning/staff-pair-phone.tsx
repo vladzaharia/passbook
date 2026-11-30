@@ -1,5 +1,5 @@
 import { Smartphone } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { Button, Dialog, DialogContent, FormField, Select } from '@/web/ui/index.ts';
 import { AddDeviceDialog } from './sessions/add-device-dialog.tsx';
@@ -10,6 +10,10 @@ import type { ScanStaff } from './staff-dialogs.tsx';
 export function StaffPairPhone({ staff, onClose }: { staff: ScanStaff; onClose: () => void }) {
   const { orgId } = useOrgScope();
   const sessions = useScanningSessions(orgId ?? undefined);
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = sessions;
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
   const active = (sessions.data?.pages.flatMap((p) => p.items) ?? []).filter(
     (s) => s.status === 'active',
   );

@@ -222,6 +222,16 @@ export function revokeScannerConfirm(name: string): ConfirmCopy {
   };
 }
 
+/** Ending a staff device's sign-in: reversible, so not a danger button. */
+export function signOutDeviceConfirm(name: string): ConfirmCopy {
+  return {
+    title: `Sign out ${name}?`,
+    confirmLabel: 'Sign out',
+    description: 'Requests it claimed reopen for other staff.',
+    typed: false,
+  };
+}
+
 /** Pairing a paired scanner again: reversible, so not a danger button. */
 export function pairAgainConfirm(name: string): ConfirmCopy {
   return {

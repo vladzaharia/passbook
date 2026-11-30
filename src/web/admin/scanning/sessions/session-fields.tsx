@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { zoneOptions } from '@/web/lib/timezones.ts';
 import { IncludedGate } from '@/web/ui/included-gate.tsx';
-import { FormField, Input, Select, SwitchRow } from '@/web/ui/index.ts';
+import { Button, FormField, Input, Select, SwitchRow } from '@/web/ui/index.ts';
 import { CheckInFields } from '../check-in-fields.tsx';
 import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { AdmitsPicker } from './admits-picker.tsx';
@@ -213,9 +214,21 @@ function RequestsStep({
   set: (patch: Partial<ScannerDraft>) => void;
 }) {
   const entitled = useEntitled(draft.orgId, APPROVALS_KEY);
-  return entitled ? (
-    <SessionRequestsFields draft={draft} set={set} />
-  ) : (
-    <IncludedGate feature={APPROVALS_KEY} orgId={draft.orgId} />
+  const [gate, setGate] = useState(false);
+  if (gate)
+    return (
+      <div className="grid gap-4">
+        <IncludedGate feature={APPROVALS_KEY} orgId={draft.orgId} />
+        <Button variant="ghost" className="justify-self-start" onClick={() => setGate(false)}>
+          Back
+        </Button>
+      </div>
+    );
+  return (
+    <SessionRequestsFields
+      draft={draft}
+      set={set}
+      onGated={entitled ? undefined : () => setGate(true)}
+    />
   );
 }

@@ -30,7 +30,7 @@ export type SessionDraft = ScannerDraft & {
 export const emptySessionDraft = (): SessionDraft => ({
   ...EMPTY_DRAFT,
   timeZone: DEFAULT_TIME_ZONE,
-  remoteApprovals: false,
+  remoteApprovals: true,
   accepts: 'all',
   eventIds: [],
   lookup: true,

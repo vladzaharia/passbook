@@ -1,5 +1,5 @@
 import { QrCode, ShieldCheck } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { isApiError } from '@/web/lib/errors.ts';
@@ -42,6 +42,15 @@ export function freeName(base: string, taken: readonly string[]): string {
   }
 }
 
+/** Holds Next on the step whose gate shows; `wait` never turns another step invalid. */
+function gateErrors(base: ReturnType<typeof addErrors>, at: AddStepId | undefined) {
+  if (!at) return base;
+  return {
+    ...base,
+    [at]: { ...(base as Record<string, object | undefined>)[at], wait: 'Not in your plan.' },
+  };
+}
+
 const yes = (d: AddDeviceDraft) => d.kind === 'staff';
 
 export function AddDeviceDialog({
@@ -65,12 +74,14 @@ export function AddDeviceDialog({
     ...initial,
   }));
   // A name the dialog picked, not typed: another session's scanner may hold it, so try the next.
-  const [auto, setAuto] = useState(setup);
+  const base = initial?.name ?? `${session.name} scanner`;
+  const [auto, setAuto] = useState(setup || initial?.name !== undefined);
   const [made, setMade] = useState<{ id: string; name: string; pairing: Pairing | null }>();
   const [gated, setGated] = useState<unknown>();
-  const [upfront, setUpfront] = useState(false);
+  // The step whose plan-gated option was picked: its gate shows and holds Next until Back.
+  const [upfront, setUpfront] = useState<AddStepId>();
   const entitled = useEntitled(session.orgId, APPROVALS_KEY);
-  const gateIf = entitled ? undefined : () => setUpfront(true);
+
   const add = useAddSessionDevice(session.id);
   const staff = useSessionStaff(session.orgId);
   const zoneList = useZones(session.orgId);
@@ -90,7 +101,7 @@ export function AddDeviceDialog({
       } catch (cause) {
         if (auto && attempt < 20 && isApiError(cause) && cause.code === 'SCANNER_NAME_TAKEN') {
           tried.push(next);
-          next = freeName(`${session.name} scanner`, tried);
+          next = freeName(base, tried);
           set({ name: next });
           continue;
         }
@@ -117,17 +128,25 @@ export function AddDeviceDialog({
             ? draft.name.trim() || undefined
             : undefined,
     })),
-    errors: addErrors(draft),
-    hints: { device: 'Name the device.' },
+    errors: gateErrors(addErrors(draft), upfront),
+    hints: { device: 'Name the device.', signin: 'Not in your plan.', alerts: 'Not in your plan.' },
     fieldStep: { name: 'device', surface: 'device', personalStaffId: 'signin', alerts: 'alerts' },
     onFinish: submit,
   });
+  const gateIf = entitled ? undefined : () => setUpfront(w.id);
+  useEffect(() => {
+    if (upfront && w.id !== upfront) setUpfront(undefined);
+  }, [upfront, w.id]);
   const body = () => {
-    if (upfront)
+    if (upfront && upfront === w.id)
       return (
         <div className="grid gap-4">
           <IncludedGate feature={APPROVALS_KEY} orgId={session.orgId} />
-          <Button variant="ghost" className="justify-self-start" onClick={() => setUpfront(false)}>
+          <Button
+            variant="ghost"
+            className="justify-self-start"
+            onClick={() => setUpfront(undefined)}
+          >
             Back
           </Button>
         </div>

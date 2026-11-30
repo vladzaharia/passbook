@@ -15,6 +15,7 @@ import {
   SheetContent,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useUpdateSessionDevice } from './api.ts';
 import { DeviceFollows, followable } from './device-follows.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
@@ -48,6 +49,8 @@ export function DeviceSheet({
   const [revision, setRevision] = useState(device.configRevision);
   const [error, setError] = useState('');
   const save = useUpdateSessionDevice(session.id, device.id);
+  const orgZone = useOrgTimeZone(session.orgId);
+  const sessionZone = session.timeZone || orgZone;
   const changed = device.configRevision !== revision;
   const dirty =
     name !== device.name ||
@@ -233,7 +236,8 @@ export function DeviceSheet({
               {device.deviceRole === 'scan' && device.paired ? (
                 <DeviceRequests
                   scannerId={device.id}
-                  timeZone={session.timeZone}
+                  name={device.name}
+                  timeZone={sessionZone}
                   canManage={canManage}
                 />
               ) : null}

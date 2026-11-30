@@ -6,8 +6,9 @@ import { ScanDeviceSignOutSchema } from '@/shared/contracts/scan-session.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { startOfDay } from '@/shared/zoned.ts';
 import { api } from '@/web/lib/api.ts';
+import { signOutDeviceConfirm } from '@/web/lib/confirms.ts';
 import { formatTime, todayKey } from '@/web/lib/format.ts';
-import { Badge, Button, ConfirmDialog, toast } from '@/web/ui/index.ts';
+import { Badge, Button, ConfirmDialog, QueryFailed, toast } from '@/web/ui/index.ts';
 
 const KEY = ['admin', 'scanning', 'device-requests'] as const;
 
@@ -18,19 +19,24 @@ export function useDeviceRequests(scannerId: string, timeZone: string) {
     queryKey: [...KEY, scannerId, from],
     queryFn: ({ signal }) =>
       api.get('/api/v1/scan-help', ScanHelpAdminListSchema, {
-        query: { scannerId, from, limit: 50 },
+        query: { scannerId, from, limit: LIMIT },
         signal,
       }),
     refetchInterval: 15_000,
   });
 }
 
+const LIMIT = 50;
+
 export function DeviceRequests({
   scannerId,
+  name,
   timeZone,
   canManage,
 }: {
   scannerId: string;
+  name: string;
+  /** The session's zone, else the org's. */
   timeZone: string;
   canManage: boolean;
 }) {
@@ -58,7 +64,9 @@ export function DeviceRequests({
           </Button>
         ) : null}
       </div>
-      {items.length ? (
+      {list.isError ? (
+        <QueryFailed error={list.error} subject="requests" onRetry={() => list.refetch()} compact />
+      ) : items.length ? (
         <ul className="grid gap-2">
           {items.map((r) => (
             <li
@@ -75,6 +83,9 @@ export function DeviceRequests({
               <Badge>{SCAN_HELP_COPY.stateLabel[r.state]}</Badge>
             </li>
           ))}
+          {list.data?.nextCursor || items.length >= LIMIT ? (
+            <li className="text-xs text-fg-muted">Showing the latest {LIMIT}</li>
+          ) : null}
         </ul>
       ) : (
         <p className="text-sm text-fg-muted">{list.isPending ? 'Loading' : 'None today'}</p>
@@ -82,9 +93,7 @@ export function DeviceRequests({
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
-        title="Sign out this device?"
-        confirmLabel="Sign out"
-        destructive
+        {...signOutDeviceConfirm(name)}
         onConfirm={async () => {
           const out = await signOut.mutateAsync().catch((e: unknown) => {
             toast.error(e, 'Could not sign out');

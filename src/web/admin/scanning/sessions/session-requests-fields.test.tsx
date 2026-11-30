@@ -28,7 +28,7 @@ describe('SessionRequestsFields', () => {
     await user.click(screen.getByRole('switch', { name: 'Approve from the session' }));
     expect(latest.approvals).toBe('desk');
     expect(latest.remoteApprovals).toBe(true);
-    const photos = screen.getByRole('switch', { name: 'Photos in requests' });
+    const photos = screen.getByRole('switch', { name: 'Photos' });
     const before = latest.showPhoto;
     await user.click(photos);
     expect(latest.showPhoto).toBe(!before);

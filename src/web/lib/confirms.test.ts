@@ -10,6 +10,7 @@ import {
   revokeKeyConfirm,
   revokeScannerConfirm,
   revokeSessionsConfirm,
+  signOutDeviceConfirm,
   voidConfirm,
 } from './confirms.ts';
 
@@ -121,6 +122,17 @@ describe('scanner confirm copy', () => {
       confirmLabel: 'Go live',
       description:
         'It starts accepting live passes and stops accepting test ones. Its test scans stay in Test mode.',
+      typed: false,
+    });
+  });
+});
+
+describe('signOutDeviceConfirm', () => {
+  it('names the device and says what reopens', () => {
+    expect(signOutDeviceConfirm('Front desk')).toEqual({
+      title: 'Sign out Front desk?',
+      confirmLabel: 'Sign out',
+      description: 'Requests it claimed reopen for other staff.',
       typed: false,
     });
   });

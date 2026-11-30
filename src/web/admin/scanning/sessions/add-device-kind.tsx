@@ -1,5 +1,5 @@
 import { Check, Smartphone, Store, Tv } from 'lucide-react';
-import type { ComponentType } from 'react';
+import { type ComponentType, type KeyboardEvent, useRef } from 'react';
 import { cn } from '@/web/lib/cn.ts';
 import type { DeviceKind } from './add-device-draft.ts';
 
@@ -21,18 +21,50 @@ export function KindTiles({
   value: DeviceKind;
   onChange: (kind: DeviceKind) => void;
 }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (e: KeyboardEvent, at: number) => {
+    const step =
+      e.key === 'ArrowRight' || e.key === 'ArrowDown'
+        ? 1
+        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+          ? -1
+          : 0;
+    if (!step) return;
+    e.preventDefault();
+    for (let i = 1; i <= TILES.length; i++) {
+      const to = (at + step * i + TILES.length * i) % TILES.length;
+      const tile = TILES[to];
+      if (tile && tile.id !== 'kiosk') {
+        onChange(tile.id);
+        refs.current[to]?.focus();
+        return;
+      }
+    }
+  };
   return (
-    <fieldset aria-label="Kind" className="m-0 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-3">
-      {TILES.map(({ id, label, Icon }) => {
+    <div
+      role="radiogroup"
+      aria-label="Kind"
+      className="m-0 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-3"
+    >
+      {TILES.map(({ id, label, Icon }, at) => {
         const unavailable = id === 'kiosk';
         const selected = id === value;
         return (
+          // biome-ignore lint/a11y/useSemanticElements: a radio tile with roving focus, as the segmented control
           <button
             key={id}
+            ref={(el) => {
+              refs.current[at] = el;
+            }}
             type="button"
-            disabled={unavailable}
-            aria-pressed={unavailable ? undefined : selected}
+            role="radio"
+            aria-checked={selected}
+            aria-disabled={unavailable || undefined}
+            aria-label={unavailable ? `${label}, not available yet` : label}
+            tabIndex={selected ? 0 : -1}
             onClick={() => id !== 'kiosk' && onChange(id)}
+            onKeyDown={(e) => move(e, at)}
             className={cn(
               'flex min-w-0 items-center gap-3 rounded-lg border p-4 text-left wl-colors sm:flex-col sm:items-start sm:gap-6',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
@@ -58,6 +90,6 @@ export function KindTiles({
           </button>
         );
       })}
-    </fieldset>
+    </div>
   );
 }
