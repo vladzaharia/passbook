@@ -13,6 +13,7 @@ import { type AppEnv, baseUrl } from '../../platform/env.ts';
 import { createSafeFetch, platformHostsOf, type SafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
+import { markReconnect, needsReconnect } from './oauth-reconnect.ts';
 import type { ConnectionRow } from './repo.ts';
 import { getCredential } from './repo-credentials.ts';
 import {
@@ -173,21 +174,34 @@ export function exchangeCode(
   );
 }
 
+export interface AccessOptions {
+  /** The token the vendor just answered 401 to: it is replaced even before its expiry, unless another caller already did. */
+  rejected?: string;
+  /** Refresh when the token expires within this; the minute hook looks ahead, a sync does not. */
+  skewMs?: number;
+}
+
+const usable = (t: OAuthTokenEnvelope, now: number, o: AccessOptions) =>
+  t.access !== o.rejected &&
+  (t.expiresAt === null || t.expiresAt - (o.skewMs ?? REFRESH_SKEW_MS) > now);
+
 /**
- * A usable access token. Near expiry one caller takes the lease and refreshes; the others wait for the new
- * version instead of spending the refresh token a second time (vendors that rotate it would reject the loser).
+ * A usable access token. Near expiry (or after a 401) one caller takes the lease and refreshes; the others wait
+ * for the new version instead of spending the refresh token a second time (vendors that rotate it would reject the loser).
+ * The hook and a sync's 401 retry both come through here.
  */
 export async function accessToken(
   ctx: ServiceContext,
   def: ConnectorDefinition,
   conn: ConnectionRow,
+  opts: AccessOptions = {},
 ): Promise<string> {
   for (let step = 0; step <= WAIT_STEPS; step++) {
     const tokens = await openTokens(ctx, conn);
     if (!tokens) throw new ConnectorError('AUTH', { permanent: true });
-    if (tokens.expiresAt === null || tokens.expiresAt - REFRESH_SKEW_MS > ctx.clock.now())
-      return tokens.access;
-    if (!tokens.refresh) throw new ConnectorError('AUTH', { permanent: true });
+    if (usable(tokens, ctx.clock.now(), opts)) return tokens.access;
+    if (!tokens.refresh || (await needsReconnect(ctx, conn)))
+      throw new ConnectorError('AUTH', { permanent: true });
     const state = await getTokenState(ctx.env.DB, conn.orgId, conn.id);
     if (!state) throw new ConnectorError('AUTH', { permanent: true });
     const owner = ctx.ids.id();
@@ -201,7 +215,7 @@ export async function accessToken(
         until: now + LEASE_MS,
       })
     ) {
-      return refreshHeld(ctx, def, conn, owner);
+      return refreshHeld(ctx, def, conn, owner, opts);
     }
     await getDeps().sleep(WAIT_STEP_MS);
   }
@@ -213,13 +227,14 @@ async function refreshHeld(
   def: ConnectorDefinition,
   conn: ConnectionRow,
   owner: string,
+  opts: AccessOptions,
 ): Promise<string> {
   try {
     // Re-read under the lease: the holder before us may have just rotated.
     const state = await getTokenState(ctx.env.DB, conn.orgId, conn.id);
     const tokens = await openTokens(ctx, conn);
     if (!state || !tokens?.refresh) throw new ConnectorError('AUTH', { permanent: true });
-    if (tokens.expiresAt === null || tokens.expiresAt - REFRESH_SKEW_MS > ctx.clock.now()) {
+    if (usable(tokens, ctx.clock.now(), opts)) {
       await releaseLease(ctx.env.DB, { connectionId: conn.id, orgId: conn.orgId, owner });
       return tokens.access;
     }
@@ -246,11 +261,14 @@ async function refreshHeld(
     return next.access;
   } catch (error) {
     await releaseLease(ctx.env.DB, { connectionId: conn.id, orgId: conn.orgId, owner });
-    if (error instanceof ConnectorError && error.permanent)
+    if (error instanceof ConnectorError && error.permanent) {
       ctx.log.warn('connection.oauth.refresh_refused', {
         connectionId: conn.id,
         code: 'OAUTH_REFRESH_REFUSED',
       });
+      // The vendor refused the refresh token (invalid_grant): retrying cannot help, a new sign-in can.
+      if (error.code === 'AUTH') await markReconnect(ctx, conn);
+    }
     throw error;
   }
 }
@@ -262,6 +280,15 @@ export async function revokeOAuth(
   conn: ConnectionRow,
 ): Promise<void> {
   const client = oauthClient(ctx.env, def.type);
+  // The vendor's webhooks go while the tokens still open; a failure here never keeps the tokens.
+  try {
+    await getDeps().unregisterHooks(ctx, def, conn);
+  } catch {
+    ctx.log.warn('connection.oauth.unregister_failed', {
+      connectionId: conn.id,
+      code: 'OAUTH_UNREGISTER_FAILED',
+    });
+  }
   try {
     const state = await getTokenState(ctx.env.DB, conn.orgId, conn.id);
     const revokeUrl = state?.revokeUrl;

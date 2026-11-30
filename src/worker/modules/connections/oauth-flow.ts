@@ -12,6 +12,7 @@ import { randomBytes, sha256, sha256Hex, toBase64Url } from '../../platform/ids.
 import { assertSafeUrl, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { authorizeConnection } from './access.ts';
+import { clearReconnect } from './oauth-reconnect.ts';
 import {
   exchangeCode,
   oauthClient,
@@ -152,6 +153,7 @@ export async function finishOAuth(
     userId: auth.userId,
     now: ctx.clock.now(),
   });
+  await clearReconnect(ctx, { id: flow.connectionId, orgId: flow.orgId });
   ctx.log.info('connection.oauth.connected', {
     orgId: flow.orgId,
     connectionId: flow.connectionId,
