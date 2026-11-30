@@ -2,10 +2,21 @@ import type { PaperKind } from '@/passkit/template/paper-schema.ts';
 import type { PrintDesignDetail } from '@/shared/contracts/print-designs.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
-import { FormField, SegmentedControl, Select, SwitchRow } from '../../../ui/index.ts';
+import {
+  FormField,
+  SegmentedControl,
+  type SegmentedControlProps,
+  Select,
+  SwitchRow,
+} from '../../../ui/index.ts';
 import { addSwitchShows, designById } from './print-add-rule.ts';
 
 type Dict = Record<string, unknown>;
+
+/** A segmented choice under a visible label. */
+function Choice<V extends string>(props: SegmentedControlProps<V>) {
+  return <FormField label={props.label}>{() => <SegmentedControl {...props} />}</FormField>;
+}
 
 /** Design options, punch, ink, faces and the add-to-phone switch: the small choices of a print. */
 export function PrintOptions({
@@ -41,7 +52,7 @@ export function PrintOptions({
         </FormField>
       ))}
       {card ? (
-        <SegmentedControl
+        <Choice
           label={COPY.faces}
           value={paper.faces === 'front' ? 'front' : 'both'}
           options={[
@@ -51,7 +62,7 @@ export function PrintOptions({
           onValueChange={(v) => onEdit({ faces: v })}
         />
       ) : null}
-      <SegmentedControl
+      <Choice
         label={COPY.ink}
         value={paper.ink === 'mono' ? 'mono' : 'colour'}
         options={[
@@ -60,7 +71,7 @@ export function PrintOptions({
         ]}
         onValueChange={(v) => onEdit({ ink: v })}
       />
-      <SegmentedControl
+      <Choice
         label={COPY.logo}
         value={paper.logo === 'hide' ? 'hide' : 'show'}
         options={[

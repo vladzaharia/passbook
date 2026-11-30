@@ -41,7 +41,10 @@ function Preview({
   return (
     <div className="flex shrink-0 flex-row justify-center gap-2 @[34rem]:sticky @[34rem]:top-0 @[34rem]:w-44 @[34rem]:flex-col @[34rem]:order-last @[34rem]:self-start">
       {faces.map((face) => (
-        <div key={face} className="w-28 @[34rem]:w-full">
+        <div
+          key={face}
+          className="w-28 overflow-hidden rounded-md border border-border bg-white @[34rem]:w-full [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
+        >
           <PrintScene
             designId={designId}
             size={size}
@@ -161,7 +164,7 @@ export function PrintCustomise({
       wizard={wizard}
       finishLabel={COPY.done}
     >
-      <div className="flex flex-col gap-4 @[34rem]:flex-row @[34rem]:gap-6">
+      <div className="flex min-h-[30rem] flex-col gap-4 @[34rem]:flex-row @[34rem]:gap-6">
         {designId ? <Preview designId={designId} size={size} look={look} card={card} /> : null}
         <div className="min-w-0 flex-1">{body[wizard.id]}</div>
       </div>
