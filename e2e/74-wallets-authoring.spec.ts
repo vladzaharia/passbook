@@ -141,7 +141,8 @@ test('at 390 px the designer shows only the notice, the card and the way back', 
   await expect(page.getByText('Preview only')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to template' })).toBeVisible();
   await expect(page.getByTestId('designer-layout')).toHaveCount(0);
-  await expect(rail(page)).toHaveCount(0);
+  // The wallet switch is part of the card preview, so it stays.
+  await expect(rail(page)).toBeVisible();
 });
 
 test('roles are set, and the Google Loyalty and Samsung previews and reports show', async ({
