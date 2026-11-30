@@ -59,6 +59,7 @@ import { templateReviewsRoutes } from './modules/templates/routes-reviews.ts';
 import { usersRoutes } from './modules/users/routes.ts';
 import { walletProviderAccountRoutes } from './modules/wallet-providers/routes-accounts.ts';
 import { walletCredentialRoutes } from './modules/wallet-providers/routes-credentials.ts';
+import { googleManagedStartRoutes } from './modules/wallet-providers/routes-google-managed.ts';
 import { walletEnrolmentRoutes } from './modules/wallet-providers/routes-enrolments.ts';
 import { walletHealthRoutes } from './modules/wallet-providers/routes-health.ts';
 import { walletReissueRoutes } from './modules/wallet-providers/routes-reissue.ts';
@@ -100,6 +101,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],
+    ['/api/v1/orgs', googleManagedStartRoutes],
     ['/api/v1/orgs', walletEnrolmentRoutes],
     ['/api/v1/orgs', retentionRoutes],
     ['/api/v1/orgs', orgLifecycleRoutes],

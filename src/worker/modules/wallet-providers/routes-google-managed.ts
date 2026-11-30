@@ -38,8 +38,11 @@ const keyOf = ({ keyId }: { keyId: string | null }) => (keyId ? { keyId } : {});
 /** Mounted inside the org wallet routes (`/api/v1/orgs`, tenant session). */
 export const googleManagedOrgRoutes = createRouter();
 
+/** Mounted beside them with no session guard: a Live `identities:write` key may ask for the issuer too. */
+export const googleManagedStartRoutes = createRouter();
+
 register(
-  googleManagedOrgRoutes,
+  googleManagedStartRoutes,
   'wallet credentials',
   {
     method: 'post',
