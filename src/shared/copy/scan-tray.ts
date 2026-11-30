@@ -1,18 +1,7 @@
-/** Scanner words for the handheld's trays: Enter code and Manager PIN. `{n}` marks a value. */
+/** Scanner words for the handheld's trays: Manager PIN. `{n}` marks a value. */
 export const SCAN_TRAY_COPY = {
-  enterCode: 'Enter code',
-  field: 'Name, email or code',
-  fieldCode: 'Code',
-  codeLabel: 'Pass code',
-  lookUp: 'Look up',
-  enter: 'Enter',
-  letters: 'ABC',
-  digits: '123',
-  lettersLabel: 'Letters',
-  digitsLabel: 'Numbers',
   delete: 'Delete',
   close: 'Close',
-  noMatches: 'No matches',
   searching: 'Searching…',
   results: '{n} results.',
   tooMany: 'Too many lookups. Try again in {n} s.',

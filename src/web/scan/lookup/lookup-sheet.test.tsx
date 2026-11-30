@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
@@ -248,5 +248,75 @@ describe('lookup review and keyboard navigation', () => {
     await user.click(await screen.findByRole('button', { name: /Anna Popescu Gold/ }));
     expect(await screen.findByText('Already in')).toBeVisible();
     expect(screen.queryByText(/\{done\}/)).not.toBeInTheDocument();
+  });
+});
+
+describe('lookup sheet anatomy', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lists initials, name, pass and a status pill, with the staff label as placeholder', async () => {
+    const { user } = setup();
+    expect(screen.getByRole('textbox', { name: 'Name, email or code' })).toHaveAttribute(
+      'placeholder',
+      'Name, email or code',
+    );
+    expect(screen.getByRole('dialog', { name: 'Look up' })).toBeInTheDocument();
+    await search(user);
+    const row = await screen.findByRole('button', { name: /Anna Popescu Gold/ });
+    expect(row.querySelector('[data-initials="AP"]')).not.toBeNull();
+    expect(row).toHaveTextContent('Coffee card');
+    expect(row).toHaveTextContent('Active');
+  });
+
+  it('says No matches inline and Clear empties the field', async () => {
+    const { user, lookup } = setup();
+    lookup.mockResolvedValue({ items: [], more: false });
+    const field = await search(user, 'Zed');
+    expect(await screen.findByText('No matches')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(field).toHaveValue('');
+    expect(screen.queryByText('No matches')).toBeNull();
+  });
+
+  it('is a bottom sheet under 640 px and a right panel above', () => {
+    const media = (phone: boolean) =>
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: phone && query.includes('max-width: 639'),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    media(true);
+    const bottom = setup();
+    expect(screen.getByRole('dialog').className).toContain('wl-sheet-bottom');
+    bottom.unmount();
+    media(false);
+    setup();
+    expect(screen.getByRole('dialog').className).toContain('wl-sheet-right');
+  });
+
+  it('find-me is a native Email or phone field with Find me and no keypad', async () => {
+    const onFindMe = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <LookupSheet
+        open
+        mode="find-me"
+        api={{} as ScanApi}
+        onClose={vi.fn()}
+        onCheckIn={vi.fn()}
+        onCode={vi.fn()}
+        onFindMe={onFindMe}
+      />,
+    );
+    const field = screen.getByRole('textbox', { name: 'Email or phone' });
+    expect(field).toHaveAttribute('inputmode', 'email');
+    const button = screen.getByRole('button', { name: 'Find me' });
+    expect(button).toBeDisabled();
+    await user.type(field, '+1 555 0100');
+    expect(field).toHaveAttribute('inputmode', 'tel');
+    await user.click(button);
+    expect(onFindMe).toHaveBeenCalledExactlyOnceWith('+1 555 0100');
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
   });
 });
