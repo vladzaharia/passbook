@@ -1,4 +1,4 @@
-import { actionableValues, canonicalTargets } from '../../../../passkit/template/actionable.ts';
+import { canonicalTargets, slotTargets, UNSAFE } from '../../../../passkit/template/actionable.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { type BuiltDraft, buildDraft } from './draft-build.ts';
 import { loadDraft, memberTextOf, saveDraft } from './repo-draft.ts';
@@ -30,11 +30,29 @@ export function refusedKeyIn(ops: unknown): string | null {
 
 /**
  * Tappable targets the draft carries that the base did not and the member did not type (canonical form,
- * so a lookalike host differs). Empty means the draft adds nothing the member did not ask for.
+ * so a lookalike host differs). Empty means the draft adds nothing the member did not ask for. Pass the
+ * manifests so bindings, input defaults and lookups count. A barcode or action target is known only if
+ * the base had it in the same slot; text moves freely. A URL with userinfo or one that does not parse
+ * is always introduced.
  */
-export function introducedTargets(base: unknown, draft: unknown, memberText: string): string[] {
-  const known = new Set([...actionableValues(base), ...canonicalTargets(memberText)]);
-  return actionableValues(draft).filter((t) => !known.has(t));
+export function introducedTargets(
+  base: unknown,
+  draft: unknown,
+  memberText: string,
+  manifests: { base?: unknown; draft?: unknown } = {},
+): string[] {
+  const baseSlots = slotTargets(base, manifests.base);
+  const inBase = new Set(baseSlots.map((s) => s.target));
+  const inBaseSlot = new Set(baseSlots.map((s) => `${s.slot}|${s.target}`));
+  const typed = new Set(canonicalTargets(memberText));
+  const out = new Set<string>();
+  for (const { target, slot } of slotTargets(draft, manifests.draft)) {
+    if (target.startsWith(UNSAFE)) out.add(target.slice(UNSAFE.length));
+    else if (typed.has(target)) continue;
+    else if (!(slot === 'text' ? inBase.has(target) : inBaseSlot.has(`${slot}|${target}`)))
+      out.add(target);
+  }
+  return [...out];
 }
 
 /** The targets of a built draft that need the member's confirmation. */
@@ -47,6 +65,7 @@ export async function builtLinks(
     built.baseDoc.passJson,
     built.doc.passJson,
     await memberTextOf(ctx.env.DB, scope.orgId, scope.runId),
+    { base: built.baseDoc.manifest, draft: built.doc.manifest },
   );
 }
 

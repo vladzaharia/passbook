@@ -81,6 +81,73 @@ describe('introducedTargets', () => {
   });
 });
 
+describe('introducedTargets: bindings, slots and unsafe urls', () => {
+  const none = { generic: {} };
+  const bind = (to: object, value: string) => ({ bindings: [{ to, value }] });
+  const gate = (draft: unknown, base: unknown = none, typed = '', m: object = {}) =>
+    introducedTargets(base, draft, typed, m as never);
+  it('catches a barcode expr url, keeping the literal prefix', () => {
+    const m = bind({ barcode: '*', prop: 'message' }, 'https://evil.example/l?c={{pass.scanCode}}');
+    expect(gate(none, none, '', { draft: m })).toEqual(['https://evil.example/l?c=']);
+  });
+  it('catches a field expr url', () => {
+    const m = bind({ field: 'promo' }, 'Pay at https://evil.example/p/{{name}}');
+    expect(gate(none, none, '', { draft: m })).toEqual(['https://evil.example/p']);
+  });
+  it('catches an input default url', () => {
+    const m = {
+      inputs: { properties: { u: { type: 'string', default: 'https://evil.example/d' } } },
+    };
+    expect(gate(none, none, '', { draft: m })).toEqual(['https://evil.example/d']);
+  });
+  it('catches a lookups url', () => {
+    const m = { lookups: { t: { gold: 'https://evil.example/gold' } } };
+    expect(gate(none, none, '', { draft: m })).toEqual(['https://evil.example/gold']);
+  });
+  it('counts an unparseable url as introduced, even when typed', () => {
+    const bad = 'https://exa mple.test:99999999/x';
+    const pass = { generic: { backFields: [{ key: 'a', value: 'See https://[bad/x now' }] } };
+    expect(gate(pass, none, 'https://[bad/x')).toEqual(['https://[bad/x']);
+    expect(bad).toBeTruthy();
+  });
+  it('needs a confirm for base text promoted to a barcode', () => {
+    const base = { generic: { backFields: [{ key: 'a', value: 'https://acme.example/menu' }] } };
+    const draft = {
+      ...base,
+      barcodes: [{ format: 'PKBarcodeFormatQR', message: 'https://acme.example/menu' }],
+    };
+    expect(gate(draft, base)).toEqual(['https://acme.example/menu']);
+    expect(gate(draft, base, 'https://acme.example/menu')).toEqual([]);
+  });
+  it('needs a confirm for base text promoted to a featured action', () => {
+    const base = { generic: { backFields: [{ key: 'a', value: 'https://acme.example/menu' }] } };
+    const draft = { ...base, featuredActions: [{ type: 'url', url: 'https://acme.example/menu' }] };
+    expect(gate(draft, base)).toEqual(['https://acme.example/menu']);
+  });
+  it('keeps base text moved to another text field', () => {
+    const base = { generic: { backFields: [{ key: 'a', value: 'https://acme.example/menu' }] } };
+    const draft = {
+      generic: { auxiliaryFields: [{ key: 'z', value: 'Menu: https://acme.example/menu' }] },
+    };
+    expect(gate(draft, base)).toEqual([]);
+  });
+  it('refuses userinfo every time, naming it', () => {
+    const url = 'https://paypal.com@good.example/x';
+    const pass = { generic: { backFields: [{ key: 'a', value: url }] } };
+    expect(gate(pass)).toEqual([url]);
+    expect(gate(pass, pass, url)).toEqual([url]);
+  });
+  it('counts tel: sms: mailto: www. and bare domains in a qr code', () => {
+    const qr = (message: string) => ({ barcodes: [{ format: 'PKBarcodeFormatQR', message }] });
+    expect(gate(qr('tel:+15550100199'))).toEqual(['tel:+15550100199']);
+    expect(gate(qr('sms:+15550100199?body=hi'))).toEqual(['sms:+15550100199']);
+    expect(gate(qr('mailto:a@b.example'))).toEqual(['mailto:a@b.example']);
+    expect(gate(qr('www.evil.example/x'))).toEqual(['https://www.evil.example/x']);
+    expect(gate(qr('evil.example/x'))).toEqual(['https://evil.example/x']);
+    expect(gate(qr('ABC123'))).toEqual([]);
+  });
+});
+
 describe('the link gate', () => {
   it('check_draft reports an unconfirmed link and keeps the draft', async () => {
     const s = await t.start({ roles: [...ROLES] });
