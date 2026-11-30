@@ -103134,7 +103134,7 @@
                       "meter": "passes_issued",
                       "limit": 25,
                       "used": 128,
-                      "month": "month",
+                      "period": "2026-11",
                       "resetsAt": 1795570500000
                     }
                   ],
