@@ -99,3 +99,29 @@ test('login has no serious or critical violations', async ({ page }) => {
   await settle(page, () => expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible());
   expect(await seriousViolations(page)).toEqual([]);
 });
+
+test.describe('scan VerdictCard', () => {
+  const cards = [
+    ['ok', '&kind=ok'],
+    ['held', '&kind=heads_up'],
+    ['refused', '&kind=refused'],
+  ] as const;
+  for (const scheme of ['light', 'dark'] as const) {
+    for (const [name, query] of cards) {
+      test(`${name} card has no serious or critical violations (${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+        await page.goto(`/scan?visual=1&surface=scanner&pass=identity${query}`);
+        await settle(page, () => expect(page.getByTestId('scan-result')).toBeVisible());
+        expect(await seriousViolations(page)).toEqual([]);
+      });
+    }
+    test(`public Screen card has no serious or critical violations (${scheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await page.goto('/scan?visual=1&surface=duo&status=rejected');
+      await settle(page, () => expect(page.getByTestId('duo-customer-display')).toBeVisible());
+      expect(await seriousViolations(page)).toEqual([]);
+    });
+  }
+});

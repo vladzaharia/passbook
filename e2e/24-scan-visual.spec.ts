@@ -241,3 +241,42 @@ test('Duo customer display keeps its brand lockup and status clear in short and 
     });
   }
 });
+
+// One VerdictCard, each tone, for each audience: staff (scanner, operator) name the reason, the
+// public Screen is slate with no eyebrow and no reason.
+const tones = [
+  { kind: 'ok', status: 'accepted', signal: 'success' },
+  { kind: 'heads_up', status: 'rejected', signal: 'slate' },
+  { kind: 'refused', status: 'rejected', signal: 'slate' },
+] as const;
+for (const tone of tones) {
+  test(`VerdictCard ${tone.kind} reads right for staff and for the public Screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    for (const surface of ['scanner', 'operator'] as const) {
+      await page.goto(`/scan?visual=1&surface=${surface}&pass=identity&kind=${tone.kind}`);
+      await expect(page.getByTestId('scan-result')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId('scan-verdict')).toHaveAttribute('data-kind', tone.kind);
+      await expectNoHorizontalOverflow(page);
+      await page.screenshot({
+        animations: 'disabled',
+        path: test.info().outputPath(`scan-visual-verdict-${tone.kind}-${surface}.png`),
+      });
+    }
+    await page.goto(`/scan?visual=1&surface=duo&status=${tone.status}`);
+    const screen = page.getByTestId('duo-customer-display');
+    await expect(screen).toHaveAttribute('data-signal', tone.signal);
+    if (tone.signal === 'slate') {
+      await expect(screen.locator('.cstage-eyebrow')).toHaveCount(0);
+      await expect(screen).not.toContainText('Private pass holder');
+    }
+    await expectWithinViewport(page, '.cstage-copy');
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({
+      animations: 'disabled',
+      path: test.info().outputPath(`scan-visual-verdict-${tone.kind}-screen.png`),
+    });
+  });
+}

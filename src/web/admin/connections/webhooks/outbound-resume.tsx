@@ -1,8 +1,9 @@
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { ArrowLeft } from 'lucide-react';
+import { backTo, notFoundTitle } from '@/shared/copy/states.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useOrgScope } from '../../../lib/org-filter.tsx';
-import { DetailNotFound } from '../../../ui/empty-state.tsx';
-import { detailError, PageHeader, SkeletonDetail } from '../../../ui/index.ts';
+import { Button, detailError, PageHeader, SkeletonDetail, StateView } from '../../../ui/index.ts';
 import { useWebhookEndpoint } from './api.ts';
 import { OutboundFlow } from './outbound-flow.tsx';
 
@@ -30,7 +31,20 @@ export function OutboundResume({ endpointId }: { endpointId: string }) {
     return (
       <>
         {header}
-        <DetailNotFound entity="connection" noun="Webhook" to={TO} back="webhooks" />
+        <StateView
+          state="not-found"
+          art="torn"
+          mood="sad"
+          title={notFoundTitle('Webhook')}
+          action={
+            <Button asChild variant="outline">
+              <Link to={TO} search={{ tab: 'webhooks' }}>
+                <ArrowLeft aria-hidden />
+                {backTo('webhooks')}
+              </Link>
+            </Button>
+          }
+        />
       </>
     );
   if (!endpoint.data)
