@@ -53,6 +53,10 @@ const cases: {
     reported: false,
   },
   { name: 'demo-key-prefix', value: 'pb_test_k3Qx9Zt2', reported: false },
+  // The bare prefix cut short at a fragment boundary (seen in docs/api/openapi.v1.json).
+  { name: 'demo-key-prefix-cut', value: 'pb_test_k3Qx9Z', reported: false },
+  { name: 'demo-key-prefix-cut-2', value: 'pb_test_p7Wm4', reported: false },
+  { name: 'demo-key-prefix-wrong', value: 'pb_test_k3Qx9Y', reported: true },
   // A fragment boundary can cut the demo value short; any leading part of its exact shape stays silent.
   {
     name: 'demo-key-cut-name',
