@@ -10791,7 +10791,7 @@
     "operationId": "scanners.postScanHelpByIdResolve",
     "op": "POST /api/v1/scan-help/{id}/resolve",
     "change": "new operation",
-    "note": ""
+    "note": "Close a help request as handled or cancelled. A signed-in admin only; an API key gets 403 API_KEY_NO_APPROVAL."
   },
   {
     "key": "POST /api/v1/scan-setups 200.staff.name, adminUser.name: now nullable",
