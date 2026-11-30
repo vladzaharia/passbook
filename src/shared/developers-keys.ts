@@ -1,9 +1,9 @@
 import {
   auditScopeAllowed,
+  LIVE_ONLY_SCOPES,
   MINTABLE_SCOPES,
   PLATFORM_KEY_SCOPES,
   TEMPLATE_ACT_AS_SCOPES,
-  LIVE_ONLY_SCOPES,
   TEST_ONLY_SCOPES,
 } from './contracts/api-keys.ts';
 import type { Mode } from './contracts/common.ts';

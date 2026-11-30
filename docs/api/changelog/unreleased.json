@@ -24,14 +24,6 @@
     "note": "Deletes a thread of the caller's and purges its text now. The key that started it may call it; anyone else gets 404."
   },
   {
-    "key": "DELETE /api/v1/assistant/threads/{id} operation removed",
-    "class": "breaking",
-    "operationId": "assistant.deleteAssistantThreadsById",
-    "op": "DELETE /api/v1/assistant/threads/{id}",
-    "change": "operation removed",
-    "note": ""
-  },
-  {
     "key": "DELETE /api/v1/brand/web-logo 200.kind: field added",
     "class": "additive",
     "operationId": "brand.deleteBrandWebLogo",
@@ -54,14 +46,6 @@
     "op": "DELETE /api/v1/cli/tokens/{id}",
     "change": "new operation",
     "note": "Sign out of the CLI: a pbcli_ token ends itself. Send it as the bearer."
-  },
-  {
-    "key": "DELETE /api/v1/connections/uploads/{fileId} new operation",
-    "class": "additive",
-    "operationId": "connections.deleteConnectionsUploadsByFileId",
-    "op": "DELETE /api/v1/connections/uploads/{fileId}",
-    "change": "new operation",
-    "note": "Discard a draft upload and its stored file."
   },
   {
     "key": "DELETE /api/v1/connections/{id}/files/{fileId} new operation",
@@ -102,6 +86,14 @@
     "op": "DELETE /api/v1/connections/{id}/webhook-secret/previous",
     "change": "200.warning: field added",
     "note": "Connections carry warning: stale_deliveries while the provider keeps sending events older than its window."
+  },
+  {
+    "key": "DELETE /api/v1/connections/uploads/{fileId} new operation",
+    "class": "additive",
+    "operationId": "connections.deleteConnectionsUploadsByFileId",
+    "op": "DELETE /api/v1/connections/uploads/{fileId}",
+    "change": "new operation",
+    "note": "Discard a draft upload and its stored file."
   },
   {
     "key": "DELETE /api/v1/developer/device-passes/{id} new operation",
@@ -724,14 +716,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.getApiKeys",
-    "op": "GET /api/v1/api-keys",
-    "change": "200.items[].scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeys",
@@ -756,19 +740,19 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
-    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeys",
-    "op": "GET /api/v1/api-keys",
-    "change": "200.items[].scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:billing.money\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeys",
     "op": "GET /api/v1/api-keys",
     "change": "200.items[].scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -802,126 +786,6 @@
     "op": "GET /api/v1/api-keys",
     "change": "200.items[].scopes[]: enum value \"platform:read\" added",
     "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"assistant:run\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"assistant:run\" added",
-    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"billing:read\" added",
-    "note": "billing:read lets an org key read its plan, subscription and purchases."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:write\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"billing:write\" added",
-    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"logs:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"logs:read\" added",
-    "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"nfc:keys\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"nfc:keys\" added",
-    "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:billing.money\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"platform:billing.money\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:catalog\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"platform:catalog\" added",
-    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:claims\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"platform:claims\" added",
-    "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:groups\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"platform:groups\" added",
-    "note": "A new key scope, platform:groups, for the Polaris ID groups routes."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"platform:read\" added",
-    "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scan-setup:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"scan-setup:read\" added",
-    "note": "A key can hold scan-setup:read to read the org’s managed scanner and screen setups."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scan-setup:write\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"scan-setup:write\" added",
-    "note": "scan-setup:write is reserved: setup writes need a person, so no key route accepts it yet."
-  },
-  {
-    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scanning:admin\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysMe",
-    "op": "GET /api/v1/api-keys/me",
-    "change": "200.scopes[]: enum value \"scanning:admin\" added",
-    "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
     "key": "GET /api/v1/api-keys/{id} 200.origin: field added",
@@ -1015,14 +879,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.getApiKeysById",
-    "op": "GET /api/v1/api-keys/{id}",
-    "change": "200.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysById",
@@ -1047,19 +903,19 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
-    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.getApiKeysById",
-    "op": "GET /api/v1/api-keys/{id}",
-    "change": "200.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:billing.money\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysById",
     "op": "GET /api/v1/api-keys/{id}",
     "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -1095,20 +951,124 @@
     "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
   },
   {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"assistant:run\" added",
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"logs:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"logs:read\" added",
+    "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"nfc:keys\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"nfc:keys\" added",
+    "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:claims\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:claims\" added",
+    "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:groups\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:groups\" added",
+    "note": "A new key scope, platform:groups, for the Polaris ID groups routes."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:read\" added",
+    "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scan-setup:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"scan-setup:read\" added",
+    "note": "A key can hold scan-setup:read to read the org’s managed scanner and screen setups."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scan-setup:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"scan-setup:write\" added",
+    "note": "scan-setup:write is reserved: setup writes need a person, so no key route accepts it yet."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"scanning:admin\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"scanning:admin\" added",
+    "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
+  },
+  {
     "key": "GET /api/v1/assistant/runs/{id} new operation",
     "class": "additive",
     "operationId": "assistant.getAssistantRunsById",
     "op": "GET /api/v1/assistant/runs/{id}",
     "change": "new operation",
     "note": "Reads a run: phase, credits, proposal, links, and once there is one, preview, result ids and summary. Only its starter sees it; others get 404."
-  },
-  {
-    "key": "GET /api/v1/assistant/runs/{id} operation removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantRunsById",
-    "op": "GET /api/v1/assistant/runs/{id}",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/assistant/status 200.banner: field added",
@@ -1119,14 +1079,6 @@
     "note": "The assistant status carries an optional banner for the console."
   },
   {
-    "key": "GET /api/v1/assistant/status 200.banner: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantStatus",
-    "op": "GET /api/v1/assistant/status",
-    "change": "200.banner: field removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/assistant/status 200.nextPlan: field added",
     "class": "additive",
     "operationId": "assistant.getAssistantStatus",
@@ -1135,28 +1087,12 @@
     "note": "nextPlan {id, name} names the next self-serve plan up when it grants more assistant credits, or null. The console uses it for Upgrade to a plan."
   },
   {
-    "key": "GET /api/v1/assistant/status 200.nextPlan: field removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantStatus",
-    "op": "GET /api/v1/assistant/status",
-    "change": "200.nextPlan: field removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/assistant/status 200.reason: enum value \"budget_paused\" added",
     "class": "notable",
     "operationId": "assistant.getAssistantStatus",
     "op": "GET /api/v1/assistant/status",
     "change": "200.reason: enum value \"budget_paused\" added",
     "note": "The assistant status reason can be budget_paused."
-  },
-  {
-    "key": "GET /api/v1/assistant/status 200.reason: enum value \"budget_paused\" removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantStatus",
-    "op": "GET /api/v1/assistant/status",
-    "change": "200.reason: enum value \"budget_paused\" removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/assistant/status new operation",
@@ -1173,14 +1109,6 @@
     "op": "GET /api/v1/assistant/threads/{id}",
     "change": "new operation",
     "note": "Reads a thread of the caller's: its runs and messages. The key that started it may read it; anyone else gets 404."
-  },
-  {
-    "key": "GET /api/v1/assistant/threads/{id} operation removed",
-    "class": "breaking",
-    "operationId": "assistant.getAssistantThreadsById",
-    "op": "GET /api/v1/assistant/threads/{id}",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
@@ -1325,22 +1253,6 @@
     "op": "GET /api/v1/connections",
     "change": "param query:health: enum value \"awaiting\" added",
     "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
-  },
-  {
-    "key": "GET /api/v1/connections/summary 200.attention[].health: enum value \"awaiting\" added",
-    "class": "notable",
-    "operationId": "connections.getConnectionsSummary",
-    "op": "GET /api/v1/connections/summary",
-    "change": "200.attention[].health: enum value \"awaiting\" added",
-    "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
-  },
-  {
-    "key": "GET /api/v1/connections/uploads/{fileId} new operation",
-    "class": "additive",
-    "operationId": "connections.getConnectionsUploadsByFileId",
-    "op": "GET /api/v1/connections/uploads/{fileId}",
-    "change": "new operation",
-    "note": "Read a draft upload."
   },
   {
     "key": "GET /api/v1/connections/{id} 200.firstVerifiedArrivalAt: field added",
@@ -1511,6 +1423,22 @@
     "note": "List what the webhook ingress saw for a connection: outcome and reason, never the body."
   },
   {
+    "key": "GET /api/v1/connections/summary 200.attention[].health: enum value \"awaiting\" added",
+    "class": "notable",
+    "operationId": "connections.getConnectionsSummary",
+    "op": "GET /api/v1/connections/summary",
+    "change": "200.attention[].health: enum value \"awaiting\" added",
+    "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
+  },
+  {
+    "key": "GET /api/v1/connections/uploads/{fileId} new operation",
+    "class": "additive",
+    "operationId": "connections.getConnectionsUploadsByFileId",
+    "op": "GET /api/v1/connections/uploads/{fileId}",
+    "change": "new operation",
+    "note": "Read a draft upload."
+  },
+  {
     "key": "GET /api/v1/connectors 200.items[].capabilities.auth: field added",
     "class": "additive",
     "operationId": "connectors.getConnectors",
@@ -1525,38 +1453,6 @@
     "op": "GET /api/v1/connectors",
     "change": "200.items[].capabilities.inbound: field added",
     "note": "Connectors report capabilities.inbound.webhook: none, manual or managed (PassBook registers the vendor webhook)."
-  },
-  {
-    "key": "GET /api/v1/connectors 200.items[].capabilities.outbound.events[]: enum value \"connection.conflict\" added",
-    "class": "notable",
-    "operationId": "connectors.getConnectors",
-    "op": "GET /api/v1/connectors",
-    "change": "200.items[].capabilities.outbound.events[]: enum value \"connection.conflict\" added",
-    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
-  },
-  {
-    "key": "GET /api/v1/connectors 200.items[].capabilities.outbound.events[]: enum value \"connection.health_changed\" added",
-    "class": "notable",
-    "operationId": "connectors.getConnectors",
-    "op": "GET /api/v1/connectors",
-    "change": "200.items[].capabilities.outbound.events[]: enum value \"connection.health_changed\" added",
-    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
-  },
-  {
-    "key": "GET /api/v1/connectors 200.items[].capabilities.outbound.events[]: enum value \"connection.op_failed\" added",
-    "class": "notable",
-    "operationId": "connectors.getConnectors",
-    "op": "GET /api/v1/connectors",
-    "change": "200.items[].capabilities.outbound.events[]: enum value \"connection.op_failed\" added",
-    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
-  },
-  {
-    "key": "GET /api/v1/connectors 200.items[].capabilities.outbound.events[]: enum value \"connection.run_failed\" added",
-    "class": "notable",
-    "operationId": "connectors.getConnectors",
-    "op": "GET /api/v1/connectors",
-    "change": "200.items[].capabilities.outbound.events[]: enum value \"connection.run_failed\" added",
-    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "GET /api/v1/connectors 200.items[].capabilities.outbound: field added",
@@ -1655,14 +1551,6 @@
     "note": "Each sender recipe carries setupVersion, the version of its setup guide. It is content, not an API version."
   },
   {
-    "key": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup new operation",
-    "class": "additive",
-    "operationId": "connectors.getConnectorsWebhookPushRecipesByRecipeSetup",
-    "op": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup",
-    "change": "new operation",
-    "note": "A sender's webhook setup guide as data: steps, topics, secret origin and fix lines. Steps with verified: false may differ at the sender."
-  },
-  {
     "key": "GET /api/v1/connectors/{type} 200.capabilities.auth: field added",
     "class": "additive",
     "operationId": "connectors.getConnectorsByType",
@@ -1677,38 +1565,6 @@
     "op": "GET /api/v1/connectors/{type}",
     "change": "200.capabilities.inbound: field added",
     "note": "Connectors report capabilities.inbound.webhook: none, manual or managed (PassBook registers the vendor webhook)."
-  },
-  {
-    "key": "GET /api/v1/connectors/{type} 200.capabilities.outbound.events[]: enum value \"connection.conflict\" added",
-    "class": "notable",
-    "operationId": "connectors.getConnectorsByType",
-    "op": "GET /api/v1/connectors/{type}",
-    "change": "200.capabilities.outbound.events[]: enum value \"connection.conflict\" added",
-    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
-  },
-  {
-    "key": "GET /api/v1/connectors/{type} 200.capabilities.outbound.events[]: enum value \"connection.health_changed\" added",
-    "class": "notable",
-    "operationId": "connectors.getConnectorsByType",
-    "op": "GET /api/v1/connectors/{type}",
-    "change": "200.capabilities.outbound.events[]: enum value \"connection.health_changed\" added",
-    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
-  },
-  {
-    "key": "GET /api/v1/connectors/{type} 200.capabilities.outbound.events[]: enum value \"connection.op_failed\" added",
-    "class": "notable",
-    "operationId": "connectors.getConnectorsByType",
-    "op": "GET /api/v1/connectors/{type}",
-    "change": "200.capabilities.outbound.events[]: enum value \"connection.op_failed\" added",
-    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
-  },
-  {
-    "key": "GET /api/v1/connectors/{type} 200.capabilities.outbound.events[]: enum value \"connection.run_failed\" added",
-    "class": "notable",
-    "operationId": "connectors.getConnectorsByType",
-    "op": "GET /api/v1/connectors/{type}",
-    "change": "200.capabilities.outbound.events[]: enum value \"connection.run_failed\" added",
-    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "GET /api/v1/connectors/{type} 200.capabilities.outbound: field added",
@@ -1807,6 +1663,14 @@
     "note": "Each sender recipe carries setupVersion, the version of its setup guide. It is content, not an API version."
   },
   {
+    "key": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup new operation",
+    "class": "additive",
+    "operationId": "connectors.getConnectorsWebhookPushRecipesByRecipeSetup",
+    "op": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup",
+    "change": "new operation",
+    "note": "A sender's webhook setup guide as data: steps, topics, secret origin and fix lines. Steps with verified: false may differ at the sender."
+  },
+  {
     "key": "GET /api/v1/developer/access 200.invitedBy: field added",
     "class": "additive",
     "operationId": "developer.getAccess",
@@ -1871,14 +1735,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "developer.getHome",
-    "op": "GET /api/v1/developer/home",
-    "change": "200.keys[].scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "developer.getHome",
@@ -1911,19 +1767,19 @@
     "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
   },
   {
-    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "developer.getHome",
-    "op": "GET /api/v1/developer/home",
-    "change": "200.keys[].scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:billing.money\" added",
     "class": "notable",
     "operationId": "developer.getHome",
     "op": "GET /api/v1/developer/home",
     "change": "200.keys[].scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -2087,14 +1943,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "developer.getRail",
-    "op": "GET /api/v1/developer/rail",
-    "change": "200.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "developer.getRail",
@@ -2119,19 +1967,19 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
-    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "developer.getRail",
-    "op": "GET /api/v1/developer/rail",
-    "change": "200.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:billing.money\" added",
     "class": "notable",
     "operationId": "developer.getRail",
     "op": "GET /api/v1/developer/rail",
     "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -3442,30 +3290,6 @@
     "note": "The platform list leaves developer sandboxes out; sandboxes=show adds them and sandboxes=only lists just them."
   },
   {
-    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"billing:manage\" added",
-    "class": "notable",
-    "operationId": "organization-memberships.getOrgsMembershipsMe",
-    "op": "GET /api/v1/orgs/memberships/me",
-    "change": "200.items[].capabilities[]: enum value \"billing:manage\" added",
-    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
-  },
-  {
-    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"billing:read\" added",
-    "class": "notable",
-    "operationId": "organization-memberships.getOrgsMembershipsMe",
-    "op": "GET /api/v1/orgs/memberships/me",
-    "change": "200.items[].capabilities[]: enum value \"billing:read\" added",
-    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
-  },
-  {
-    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"logs:read\" added",
-    "class": "notable",
-    "operationId": "organization-memberships.getOrgsMembershipsMe",
-    "op": "GET /api/v1/orgs/memberships/me",
-    "change": "200.items[].capabilities[]: enum value \"logs:read\" added",
-    "note": "A new capability, logs:read, is granted with integrations:read (org admin, integration admin, read only)."
-  },
-  {
     "key": "GET /api/v1/orgs/{id} 200.personal: field added",
     "class": "additive",
     "operationId": "orgs.getOrgsById",
@@ -3651,20 +3475,20 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" added",
-    "class": "notable",
-    "operationId": "entitlements.getOrgsByIdEntitlements",
-    "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.issuePaused\" added",
-    "note": "Issuing paused: set while the organization is at its overage cap; new Live passes answer OVERAGE_CAP_REACHED."
-  },
-  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuedPerMonth\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.issuedPerMonth\" added",
     "note": "Passes issued per month: a monthly cap on the Stub plan, counted in the organization billing month."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuePaused\" added",
+    "note": "Issuing paused: set while the organization is at its overage cap; new Live passes answer OVERAGE_CAP_REACHED."
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
@@ -3940,20 +3764,20 @@
     "note": "Plan feature: beacons on passes."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.issuePaused\" added",
-    "class": "notable",
-    "operationId": "entitlements.getOrgsByIdPlan",
-    "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"passes.issuePaused\" added",
-    "note": "Issuing paused: set while the organization is at its overage cap; new Live passes answer OVERAGE_CAP_REACHED."
-  },
-  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.issuedPerMonth\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"passes.issuedPerMonth\" added",
     "note": "Passes issued per month: a monthly cap on the Stub plan, counted in the organization billing month."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.issuePaused\" added",
+    "class": "notable",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"passes.issuePaused\" added",
+    "note": "Issuing paused: set while the organization is at its overage cap; new Live passes answer OVERAGE_CAP_REACHED."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.locations\" added",
@@ -4172,12 +3996,28 @@
     "note": "wallet:read: each open wallet with last update, queued, failed in 24 h and unknown outcomes. Unreleased or unenrolled wallets are left out."
   },
   {
-    "key": "GET /api/v1/pass-imports/mappings new operation",
-    "class": "additive",
-    "operationId": "pass-imports.getPassImportsMappings",
-    "op": "GET /api/v1/pass-imports/mappings",
-    "change": "new operation",
-    "note": "Lists a template's saved column mappings."
+    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsMembershipsMe",
+    "op": "GET /api/v1/orgs/memberships/me",
+    "change": "200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsMembershipsMe",
+    "op": "GET /api/v1/orgs/memberships/me",
+    "change": "200.items[].capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"logs:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsMembershipsMe",
+    "op": "GET /api/v1/orgs/memberships/me",
+    "change": "200.items[].capabilities[]: enum value \"logs:read\" added",
+    "note": "A new capability, logs:read, is granted with integrations:read (org admin, integration admin, read only)."
   },
   {
     "key": "GET /api/v1/pass-imports/{id} 200.problems[].label: field added",
@@ -4218,6 +4058,14 @@
     "op": "GET /api/v1/pass-imports/{id}/rows",
     "change": "200.items[].wouldBe: field added",
     "note": "Each import row shows the fields it changes and what the pass would look like (changes, wouldBe)."
+  },
+  {
+    "key": "GET /api/v1/pass-imports/mappings new operation",
+    "class": "additive",
+    "operationId": "pass-imports.getPassImportsMappings",
+    "op": "GET /api/v1/pass-imports/mappings",
+    "change": "new operation",
+    "note": "Lists a template's saved column mappings."
   },
   {
     "key": "GET /api/v1/passes 200.count: field added",
@@ -4282,30 +4130,6 @@
     "op": "GET /api/v1/passes",
     "change": "orgId=all",
     "note": "orgId=all lists every organization you can read passes in. A sign-in gets its memberships with passes:read; an All-organizations key gets all."
-  },
-  {
-    "key": "GET /api/v1/passes/bulk-runs/current new operation",
-    "class": "additive",
-    "operationId": "passes.getPassesBulkRunsCurrent",
-    "op": "GET /api/v1/passes/bulk-runs/current",
-    "change": "new operation",
-    "note": "GET /passes/bulk-runs/current reports the organization's running bulk run, or the last one to end within the hour."
-  },
-  {
-    "key": "GET /api/v1/passes/bulk-runs/{id} new operation",
-    "class": "additive",
-    "operationId": "passes.getPassesBulkRunsById",
-    "op": "GET /api/v1/passes/bulk-runs/{id}",
-    "change": "new operation",
-    "note": "GET /passes/bulk-runs/{id} reports a bulk run's progress."
-  },
-  {
-    "key": "GET /api/v1/passes/views new operation",
-    "class": "additive",
-    "operationId": "passes.getPassesViews",
-    "op": "GET /api/v1/passes/views",
-    "change": "new operation",
-    "note": "GET /passes/views lists the saved views of the passes list."
   },
   {
     "key": "GET /api/v1/passes/{id} 200.email.outcome: enum value \"limited_month\" added",
@@ -4452,6 +4276,30 @@
     "note": "A version written by an identity move has source move."
   },
   {
+    "key": "GET /api/v1/passes/bulk-runs/{id} new operation",
+    "class": "additive",
+    "operationId": "passes.getPassesBulkRunsById",
+    "op": "GET /api/v1/passes/bulk-runs/{id}",
+    "change": "new operation",
+    "note": "GET /passes/bulk-runs/{id} reports a bulk run's progress."
+  },
+  {
+    "key": "GET /api/v1/passes/bulk-runs/current new operation",
+    "class": "additive",
+    "operationId": "passes.getPassesBulkRunsCurrent",
+    "op": "GET /api/v1/passes/bulk-runs/current",
+    "change": "new operation",
+    "note": "GET /passes/bulk-runs/current reports the organization's running bulk run, or the last one to end within the hour."
+  },
+  {
+    "key": "GET /api/v1/passes/views new operation",
+    "class": "additive",
+    "operationId": "passes.getPassesViews",
+    "op": "GET /api/v1/passes/views",
+    "change": "new operation",
+    "note": "GET /passes/views lists the saved views of the passes list."
+  },
+  {
     "key": "GET /api/v1/platform/apple-calls new operation",
     "class": "additive",
     "operationId": "wallet-identities.getPlatformAppleCalls",
@@ -4498,14 +4346,6 @@
     "op": "GET /api/v1/platform/assistant/budget",
     "change": "new operation",
     "note": "Platform admins read and set the pass assistant's monthly budget."
-  },
-  {
-    "key": "GET /api/v1/platform/assistant/budget operation removed",
-    "class": "breaking",
-    "operationId": "assistant.getPlatformAssistantBudget",
-    "op": "GET /api/v1/platform/assistant/budget",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/platform/catalog/versions new operation",
@@ -4757,20 +4597,20 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" added",
-    "class": "notable",
-    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
-    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.issuePaused\" added",
-    "note": "Issuing paused: set while the organization is at its overage cap; new Live passes answer OVERAGE_CAP_REACHED."
-  },
-  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuedPerMonth\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.issuedPerMonth\" added",
     "note": "Passes issued per month: a monthly cap on the Stub plan, counted in the organization billing month."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" added",
+    "class": "notable",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuePaused\" added",
+    "note": "Issuing paused: set while the organization is at its overage cap; new Live passes answer OVERAGE_CAP_REACHED."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
@@ -5965,30 +5805,6 @@
     "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
   },
   {
-    "key": "GET /api/v1/templates/previews 200.items[].warnings[].fix: field added",
-    "class": "additive",
-    "operationId": "templates.getTemplatesPreviews",
-    "op": "GET /api/v1/templates/previews",
-    "change": "200.items[].warnings[].fix: field added",
-    "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
-  },
-  {
-    "key": "GET /api/v1/templates/previews ORG_REQUIRED: now 422",
-    "class": "notable",
-    "operationId": "templates.getTemplatesPreviews",
-    "op": "GET /api/v1/templates/previews",
-    "change": "ORG_REQUIRED: now 422",
-    "note": "A member who does not name an organization now gets 422 ORG_REQUIRED, not 403. Send orgId."
-  },
-  {
-    "key": "GET /api/v1/templates/uploads/{id} 200.report.issues[].fix: field added",
-    "class": "additive",
-    "operationId": "templates.getTemplatesUploadsById",
-    "op": "GET /api/v1/templates/uploads/{id}",
-    "change": "200.report.issues[].fix: field added",
-    "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
-  },
-  {
     "key": "GET /api/v1/templates/{id} 200.headVersion: field added",
     "class": "additive",
     "operationId": "templates.getTemplatesById",
@@ -6131,6 +5947,30 @@
     "op": "GET /api/v1/templates/{id}/versions/{version}/wallet-reports",
     "change": "new operation",
     "note": "Per-wallet (Google, Samsung) fidelity reports for a stored template version."
+  },
+  {
+    "key": "GET /api/v1/templates/previews 200.items[].warnings[].fix: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesPreviews",
+    "op": "GET /api/v1/templates/previews",
+    "change": "200.items[].warnings[].fix: field added",
+    "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+  },
+  {
+    "key": "GET /api/v1/templates/previews ORG_REQUIRED: now 422",
+    "class": "notable",
+    "operationId": "templates.getTemplatesPreviews",
+    "op": "GET /api/v1/templates/previews",
+    "change": "ORG_REQUIRED: now 422",
+    "note": "A member who does not name an organization now gets 422 ORG_REQUIRED, not 403. Send orgId."
+  },
+  {
+    "key": "GET /api/v1/templates/uploads/{id} 200.report.issues[].fix: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesUploadsById",
+    "op": "GET /api/v1/templates/uploads/{id}",
+    "change": "200.report.issues[].fix: field added",
+    "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
   },
   {
     "key": "GET /api/v1/test-inbox 200.items[].failed: field added",
@@ -6299,14 +6139,6 @@
     "op": "GET /api/v1/webhook-endpoints",
     "change": "200.items[].eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
-  },
-  {
-    "key": "GET /api/v1/webhook-endpoints/setup new operation",
-    "class": "additive",
-    "operationId": "webhooks.getWebhookEndpointsSetup",
-    "op": "GET /api/v1/webhook-endpoints/setup",
-    "change": "new operation",
-    "note": "The setup guide for the server that receives webhooks: store the secret, verify the signature, answer 2xx."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id} 200.apiVersion: enum value \"2026-12-02\" added",
@@ -7021,6 +6853,14 @@
     "note": "List the recent test sends of a webhook endpoint (sample event type, status, code and timing, kept 7 days), newest first."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/setup new operation",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsSetup",
+    "op": "GET /api/v1/webhook-endpoints/setup",
+    "change": "new operation",
+    "note": "The setup guide for the server that receives webhooks: store the secret, verify the signature, answer 2xx."
+  },
+  {
     "key": "GET /api/v1/workbench/contexts 200.orgs[].timeZone: field added",
     "class": "additive",
     "operationId": "workbench.getContexts",
@@ -7061,20 +6901,20 @@
     "note": "Navigation counts for one Test context: errors, failed deliveries, emails, expiring keys, quickstart and sandbox quotas. Browser only."
   },
   {
-    "key": "GET /b/{token}/wallet/google new operation",
-    "class": "additive",
-    "operationId": "public.getBByTokenWalletGoogle",
-    "op": "GET /b/{token}/wallet/google",
-    "change": "new operation",
-    "note": "Opens one Google save link for every eligible pass of a bundle."
-  },
-  {
     "key": "GET /b/{token}/{passId} new operation",
     "class": "additive",
     "operationId": "public.getBByTokenByPassId",
     "op": "GET /b/{token}/{passId}",
     "change": "new operation",
     "note": "A bundle's member page, under the bundle link: no member link, print, resend or sign-in. Peeks on /b open it."
+  },
+  {
+    "key": "GET /b/{token}/wallet/google new operation",
+    "class": "additive",
+    "operationId": "public.getBByTokenWalletGoogle",
+    "op": "GET /b/{token}/wallet/google",
+    "change": "new operation",
+    "note": "Opens one Google save link for every eligible pass of a bundle."
   },
   {
     "key": "GET /d/{code} new operation",
@@ -7091,6 +6931,14 @@
     "op": "GET /hooks/oauth/{type}/callback",
     "change": "new operation",
     "note": "The vendor redirects the browser here after sign-in. A state that is unknown, used, expired or from another user, session or org answers 404."
+  },
+  {
+    "key": "Pass input: required issue path",
+    "class": "notable",
+    "operationId": "",
+    "op": "Pass input errors",
+    "change": "issues[].path: input.<field> for input problems",
+    "note": "Input problems report path input.<field>, and a missing field names its full location in <field> is required."
   },
   {
     "key": "PATCH /api/v1/brand 200.kind: field added",
@@ -7139,6 +6987,15 @@
     "op": "PATCH /api/v1/broadcasts/{id}",
     "change": "body.message: optional input field added",
     "note": "A change run's lock-screen text; {Label} tokens read each pass's new value (120 characters). Needs notify."
+  },
+  {
+    "key": "PATCH /api/v1/broadcasts/{id} body.target: unknown keys now refused",
+    "class": "breaking",
+    "operationId": "broadcasts.patchBroadcastsById",
+    "op": "PATCH /api/v1/broadcasts/{id}",
+    "change": "body.target: unknown keys now refused",
+    "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
+    "unversioned": true
   },
   {
     "key": "PATCH /api/v1/broadcasts/{id} body.target.expectCount: optional input field added",
@@ -7227,23 +7084,6 @@
     "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
   },
   {
-    "key": "PATCH /api/v1/broadcasts/{id} body.target: unknown keys now refused",
-    "class": "breaking",
-    "operationId": "broadcasts.patchBroadcastsById",
-    "op": "PATCH /api/v1/broadcasts/{id}",
-    "change": "body.target: unknown keys now refused",
-    "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
-    "unversioned": true
-  },
-  {
-    "key": "PATCH /api/v1/connections/uploads/{fileId} new operation",
-    "class": "additive",
-    "operationId": "connections.patchConnectionsUploadsByFileId",
-    "op": "PATCH /api/v1/connections/uploads/{fileId}",
-    "change": "new operation",
-    "note": "Read a draft again with another sheet or records path; counts against the upload limit of 30 an hour."
-  },
-  {
     "key": "PATCH /api/v1/connections/{id} 200.firstVerifiedArrivalAt: field added",
     "class": "additive",
     "operationId": "connections.patchConnectionsById",
@@ -7274,6 +7114,14 @@
     "op": "PATCH /api/v1/connections/{id}",
     "change": "unknown template or org: now 404",
     "note": "An unknown defaultTemplateId or orgId is now 404 TEMPLATE_NOT_FOUND or ORG_NOT_FOUND, not 422. The problem body keeps the field in issues."
+  },
+  {
+    "key": "PATCH /api/v1/connections/uploads/{fileId} new operation",
+    "class": "additive",
+    "operationId": "connections.patchConnectionsUploadsByFileId",
+    "op": "PATCH /api/v1/connections/uploads/{fileId}",
+    "change": "new operation",
+    "note": "Read a draft again with another sheet or records path; counts against the upload limit of 30 an hour."
   },
   {
     "key": "PATCH /api/v1/identities/{id} 200.handle: field added",
@@ -8511,14 +8359,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeys",
-    "op": "POST /api/v1/api-keys",
-    "change": "201.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeys",
@@ -8543,19 +8383,19 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
-    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeys",
-    "op": "POST /api/v1/api-keys",
-    "change": "201.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:billing.money\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeys",
     "op": "POST /api/v1/api-keys",
     "change": "201.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -8631,14 +8471,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeys",
-    "op": "POST /api/v1/api-keys",
-    "change": "body.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"billing:read\" added",
     "class": "additive",
     "operationId": "api-keys.postApiKeys",
@@ -8703,19 +8535,19 @@
     "note": "Platform keys may hold platform:audit: read the ledger of calls to Polaris ID."
   },
   {
-    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:billing\" added",
-    "class": "additive",
-    "operationId": "api-keys.postApiKeys",
-    "op": "POST /api/v1/api-keys",
-    "change": "body.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:billing.money\" added",
     "class": "additive",
     "operationId": "api-keys.postApiKeys",
     "op": "POST /api/v1/api-keys",
     "change": "body.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:billing\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -8839,519 +8671,6 @@
     "note": "A template or style restriction narrows templates:read but no longer pairs with the template write, review and publish scopes, whose routes do not honor it."
   },
   {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.origin: field added",
-    "class": "additive",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.origin: field added",
-    "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"bulk\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"bulk\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"high\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"high\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"standard\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"standard\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t120\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"t120\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t12000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"t12000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t3000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"t3000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t60\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"t60\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t600\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"t600\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t6000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.rateTier: enum value \"t6000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"assistant:run\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"assistant:run\" added",
-    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"billing:read\" added",
-    "note": "billing:read lets an org key read its plan, subscription and purchases."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:write\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"billing:write\" added",
-    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"logs:read\" added",
-    "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:billing.money\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"platform:billing.money\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:catalog\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"platform:catalog\" added",
-    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:claims\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"platform:claims\" added",
-    "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:groups\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"platform:groups\" added",
-    "note": "A new key scope, platform:groups, for the Polaris ID groups routes."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|0.scopes[]: enum value \"platform:read\" added",
-    "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.origin: field added",
-    "class": "additive",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.origin: field added",
-    "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"bulk\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"bulk\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"high\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"high\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"standard\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"standard\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t120\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"t120\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t12000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"t12000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t3000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"t3000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t60\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"t60\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t600\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"t600\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t6000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.rateTier: enum value \"t6000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"assistant:run\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"assistant:run\" added",
-    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"billing:read\" added",
-    "note": "billing:read lets an org key read its plan, subscription and purchases."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:write\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"billing:write\" added",
-    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"logs:read\" added",
-    "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:billing.money\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"platform:billing.money\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:catalog\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"platform:catalog\" added",
-    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:claims\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"platform:claims\" added",
-    "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:groups\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"platform:groups\" added",
-    "note": "A new key scope, platform:groups, for the Polaris ID groups routes."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.key|1.scopes[]: enum value \"platform:read\" added",
-    "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.origin: field added",
-    "class": "additive",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.origin: field added",
-    "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"bulk\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"bulk\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"high\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"high\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"standard\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"standard\" removed",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
-    "unversioned": true
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t120\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"t120\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t12000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"t12000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t3000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"t3000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t60\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"t60\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t600\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"t600\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t6000\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.rateTier: enum value \"t6000\" added",
-    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"assistant:run\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"assistant:run\" added",
-    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"billing:read\" added",
-    "note": "billing:read lets an org key read its plan, subscription and purchases."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:write\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"billing:write\" added",
-    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"logs:read\" added",
-    "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:billing.money\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"platform:billing.money\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:catalog\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"platform:catalog\" added",
-    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:claims\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"platform:claims\" added",
-    "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:groups\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"platform:groups\" added",
-    "note": "A new key scope, platform:groups, for the Polaris ID groups routes."
-  },
-  {
-    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:read\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysMeRotate",
-    "op": "POST /api/v1/api-keys/me/rotate",
-    "change": "201.previous.scopes[]: enum value \"platform:read\" added",
-    "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
-  },
-  {
     "key": "POST /api/v1/api-keys/{id}/retire API_KEY_CHANGED: new code",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRetire",
@@ -9451,14 +8770,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysByIdRotate",
-    "op": "POST /api/v1/api-keys/{id}/rotate",
-    "change": "201.key|0.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -9483,19 +8794,19 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
-    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysByIdRotate",
-    "op": "POST /api/v1/api-keys/{id}/rotate",
-    "change": "201.key|0.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:billing.money\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -9622,14 +8933,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysByIdRotate",
-    "op": "POST /api/v1/api-keys/{id}/rotate",
-    "change": "201.key|1.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -9654,19 +8957,19 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
-    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysByIdRotate",
-    "op": "POST /api/v1/api-keys/{id}/rotate",
-    "change": "201.key|1.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:billing.money\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -9793,14 +9096,6 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
-    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"assistant:run\" removed",
-    "class": "breaking",
-    "operationId": "api-keys.postApiKeysByIdRotate",
-    "op": "POST /api/v1/api-keys/{id}/rotate",
-    "change": "201.previous.scopes[]: enum value \"assistant:run\" removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -9825,19 +9120,19 @@
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
   },
   {
-    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:billing\" added",
-    "class": "notable",
-    "operationId": "api-keys.postApiKeysByIdRotate",
-    "op": "POST /api/v1/api-keys/{id}/rotate",
-    "change": "201.previous.scopes[]: enum value \"platform:billing\" added",
-    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
-  },
-  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:billing.money\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing\" added",
     "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
@@ -9873,20 +9168,501 @@
     "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.origin: field added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.origin: field added",
+    "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"bulk\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"bulk\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"high\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"high\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"standard\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"standard\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t120\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t120\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t12000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t12000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t3000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t3000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t60\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t60\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t600\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t600\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t6000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t6000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"assistant:run\" added",
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"logs:read\" added",
+    "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:claims\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:claims\" added",
+    "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:groups\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:groups\" added",
+    "note": "A new key scope, platform:groups, for the Polaris ID groups routes."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:read\" added",
+    "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.origin: field added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.origin: field added",
+    "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"bulk\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"bulk\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"high\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"high\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"standard\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"standard\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t120\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t120\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t12000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t12000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t3000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t3000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t60\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t60\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t600\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t600\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t6000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t6000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"assistant:run\" added",
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"logs:read\" added",
+    "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:claims\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:claims\" added",
+    "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:groups\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:groups\" added",
+    "note": "A new key scope, platform:groups, for the Polaris ID groups routes."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:read\" added",
+    "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.origin: field added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.origin: field added",
+    "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"bulk\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"bulk\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"high\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"high\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"standard\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"standard\" removed",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000.",
+    "unversioned": true
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t120\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t120\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t12000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t12000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t3000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t3000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t60\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t60\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t600\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t600\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t6000\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t6000\" added",
+    "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"assistant:run\" added",
+    "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"logs:read\" added",
+    "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:claims\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:claims\" added",
+    "note": "New scope platform:claims. Only a platform admin session acts on it; no key can hold it."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:groups\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:groups\" added",
+    "note": "A new key scope, platform:groups, for the Polaris ID groups routes."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:read\" added",
+    "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
+  },
+  {
     "key": "POST /api/v1/assistant/images new operation",
     "class": "additive",
     "operationId": "assistant.postAssistantImages",
     "op": "POST /api/v1/assistant/images",
     "change": "new operation",
     "note": "Adds a PNG (2 MB at most, base64) for a run. Pass the returned id in imageAssetIds when starting a run; only the adder can use it, once."
-  },
-  {
-    "key": "POST /api/v1/assistant/images operation removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantImages",
-    "op": "POST /api/v1/assistant/images",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "POST /api/v1/assistant/runs new operation",
@@ -9897,14 +9673,6 @@
     "note": "Starts a pass assistant run that creates a template or proposes edits. imageAssetIds takes up to two images added with POST /assistant/images."
   },
   {
-    "key": "POST /api/v1/assistant/runs operation removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRuns",
-    "op": "POST /api/v1/assistant/runs",
-    "change": "operation removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
     "class": "additive",
     "operationId": "assistant.postAssistantRunsByIdApply",
@@ -9913,28 +9681,12 @@
     "note": "Saves a run's proposal as a version, as the member or the key that started it; never a release or pass. 409 AI_PROPOSAL_STALE if the template moved."
   },
   {
-    "key": "POST /api/v1/assistant/runs/{id}/apply operation removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdApply",
-    "op": "POST /api/v1/assistant/runs/{id}/apply",
-    "change": "operation removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
     "class": "additive",
     "operationId": "assistant.postAssistantRunsByIdCancel",
     "op": "POST /api/v1/assistant/runs/{id}/cancel",
     "change": "new operation",
     "note": "Stops a run and charges the credits it used. The key that started the run may call it; anyone else gets 404."
-  },
-  {
-    "key": "POST /api/v1/assistant/runs/{id}/cancel operation removed",
-    "class": "breaking",
-    "operationId": "assistant.postAssistantRunsByIdCancel",
-    "op": "POST /api/v1/assistant/runs/{id}/cancel",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "POST /api/v1/broadcasts 201.message: field added",
@@ -9959,6 +9711,15 @@
     "op": "POST /api/v1/broadcasts",
     "change": "body.message: optional input field added",
     "note": "A change run's lock-screen text; {Label} tokens read each pass's new value (120 characters). Needs notify."
+  },
+  {
+    "key": "POST /api/v1/broadcasts body.target: unknown keys now refused",
+    "class": "breaking",
+    "operationId": "broadcasts.postBroadcasts",
+    "op": "POST /api/v1/broadcasts",
+    "change": "body.target: unknown keys now refused",
+    "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
+    "unversioned": true
   },
   {
     "key": "POST /api/v1/broadcasts body.target.expectCount: optional input field added",
@@ -10047,15 +9808,6 @@
     "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
   },
   {
-    "key": "POST /api/v1/broadcasts body.target: unknown keys now refused",
-    "class": "breaking",
-    "operationId": "broadcasts.postBroadcasts",
-    "op": "POST /api/v1/broadcasts",
-    "change": "body.target: unknown keys now refused",
-    "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
-    "unversioned": true
-  },
-  {
     "key": "POST /api/v1/broadcasts clear follow-up covers unchanged passes",
     "class": "notable",
     "operationId": "broadcasts.postBroadcasts",
@@ -10094,6 +9846,86 @@
     "op": "POST /api/v1/broadcasts",
     "change": "request: templates resolve by the key mode release",
     "note": "A Test key reads templates at their Test release; with no release in the key mode and no active passes it is 404 TEMPLATE_NOT_FOUND."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/cancel 200.message: field added",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdCancel",
+    "op": "POST /api/v1/broadcasts/{id}/cancel",
+    "change": "200.message: field added",
+    "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/cancel 200.target.version: field added",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdCancel",
+    "op": "POST /api/v1/broadcasts/{id}/cancel",
+    "change": "200.target.version: field added",
+    "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/retry 201.message: field added",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdRetry",
+    "op": "POST /api/v1/broadcasts/{id}/retry",
+    "change": "201.message: field added",
+    "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/retry 201.target.version: field added",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdRetry",
+    "op": "POST /api/v1/broadcasts/{id}/retry",
+    "change": "201.target.version: field added",
+    "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/retry optional parameter query:expectCount added",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdRetry",
+    "op": "POST /api/v1/broadcasts/{id}/retry",
+    "change": "optional parameter query:expectCount added",
+    "note": "A change run resumes over the passes it never changed: send the count it has left (409 SELECTION_CHANGED when it moved, 422 EXPECT_COUNT_REQUIRED without it)."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/send 200.message: field added",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdSend",
+    "op": "POST /api/v1/broadcasts/{id}/send",
+    "change": "200.message: field added",
+    "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/send 200.target.version: field added",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdSend",
+    "op": "POST /api/v1/broadcasts/{id}/send",
+    "change": "200.target.version: field added",
+    "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/stop 200.target.version: field added",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdStop",
+    "op": "POST /api/v1/broadcasts/{id}/stop",
+    "change": "200.target.version: field added",
+    "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/stop new operation",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdStop",
+    "op": "POST /api/v1/broadcasts/{id}/stop",
+    "change": "new operation",
+    "note": "Stops a sending run after its current chunk; it ends cancelled with errorCode BROADCAST_STOPPED."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/{id}/undo new operation",
+    "class": "additive",
+    "operationId": "broadcasts.postBroadcastsByIdUndo",
+    "op": "POST /api/v1/broadcasts/{id}/undo",
+    "change": "new operation",
+    "note": "Undoes a change run for 24 hours: restores each input still at the value the run set, silently. Asking again returns the same undo."
   },
   {
     "key": "POST /api/v1/broadcasts/preview 200.blocked: field added",
@@ -10166,6 +9998,15 @@
     "op": "POST /api/v1/broadcasts/preview",
     "change": "body.patch: optional input field added",
     "note": "The change to preview: per input a value, or {set}, {clear}, {shift} or {add}."
+  },
+  {
+    "key": "POST /api/v1/broadcasts/preview body.target: unknown keys now refused",
+    "class": "breaking",
+    "operationId": "broadcasts.postBroadcastsPreview",
+    "op": "POST /api/v1/broadcasts/preview",
+    "change": "body.target: unknown keys now refused",
+    "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
+    "unversioned": true
   },
   {
     "key": "POST /api/v1/broadcasts/preview body.target.expectCount: optional input field added",
@@ -10254,15 +10095,6 @@
     "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
   },
   {
-    "key": "POST /api/v1/broadcasts/preview body.target: unknown keys now refused",
-    "class": "breaking",
-    "operationId": "broadcasts.postBroadcastsPreview",
-    "op": "POST /api/v1/broadcasts/preview",
-    "change": "body.target: unknown keys now refused",
-    "note": "A target key it does not define (status, holderEmail, templateId, ...) is 422 BROADCAST_UNSUPPORTED_FILTER, not dropped. Safety fix; no version opt-in.",
-    "unversioned": true
-  },
-  {
     "key": "POST /api/v1/broadcasts/preview request: templates resolve by the key mode release",
     "class": "notable",
     "operationId": "broadcasts.postBroadcastsPreview",
@@ -10271,108 +10103,12 @@
     "note": "Preview resolves templates by the key mode release, as create does."
   },
   {
-    "key": "POST /api/v1/broadcasts/{id}/cancel 200.message: field added",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdCancel",
-    "op": "POST /api/v1/broadcasts/{id}/cancel",
-    "change": "200.message: field added",
-    "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/cancel 200.target.version: field added",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdCancel",
-    "op": "POST /api/v1/broadcasts/{id}/cancel",
-    "change": "200.target.version: field added",
-    "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/retry 201.message: field added",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdRetry",
-    "op": "POST /api/v1/broadcasts/{id}/retry",
-    "change": "201.message: field added",
-    "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/retry 201.target.version: field added",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdRetry",
-    "op": "POST /api/v1/broadcasts/{id}/retry",
-    "change": "201.target.version: field added",
-    "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/retry optional parameter query:expectCount added",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdRetry",
-    "op": "POST /api/v1/broadcasts/{id}/retry",
-    "change": "optional parameter query:expectCount added",
-    "note": "A change run resumes over the passes it never changed: send the count it has left (409 SELECTION_CHANGED when it moved, 422 EXPECT_COUNT_REQUIRED without it)."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/send 200.message: field added",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdSend",
-    "op": "POST /api/v1/broadcasts/{id}/send",
-    "change": "200.message: field added",
-    "note": "A change run's lock-screen text, with its {Label} tokens. Null for a message."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/send 200.target.version: field added",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdSend",
-    "op": "POST /api/v1/broadcasts/{id}/send",
-    "change": "200.target.version: field added",
-    "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/stop 200.target.version: field added",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdStop",
-    "op": "POST /api/v1/broadcasts/{id}/stop",
-    "change": "200.target.version: field added",
-    "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/stop new operation",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdStop",
-    "op": "POST /api/v1/broadcasts/{id}/stop",
-    "change": "new operation",
-    "note": "Stops a sending run after its current chunk; it ends cancelled with errorCode BROADCAST_STOPPED."
-  },
-  {
-    "key": "POST /api/v1/broadcasts/{id}/undo new operation",
-    "class": "additive",
-    "operationId": "broadcasts.postBroadcastsByIdUndo",
-    "op": "POST /api/v1/broadcasts/{id}/undo",
-    "change": "new operation",
-    "note": "Undoes a change run for 24 hours: restores each input still at the value the run set, silently. Asking again returns the same undo."
-  },
-  {
     "key": "POST /api/v1/cli/sessions new operation",
     "class": "additive",
     "operationId": "cli.postSessions",
     "op": "POST /api/v1/cli/sessions",
     "change": "new operation",
     "note": "Start a CLI sign-in (passbook login): returns a device code and the code the person types at /workbench/cli."
-  },
-  {
-    "key": "POST /api/v1/cli/sessions/lookup new operation",
-    "class": "additive",
-    "operationId": "cli.postSessionsLookup",
-    "op": "POST /api/v1/cli/sessions/lookup",
-    "change": "new operation",
-    "note": "Look up a typed CLI code: the device, where it started and the account approving. A miss, expired and used code answer alike."
-  },
-  {
-    "key": "POST /api/v1/cli/sessions/token new operation",
-    "class": "additive",
-    "operationId": "cli.postSessionsToken",
-    "op": "POST /api/v1/cli/sessions/token",
-    "change": "new operation",
-    "note": "Poll a CLI sign-in with its device code: 400 pending, slow down, denied or expired, else a 30-day Test token, once."
   },
   {
     "key": "POST /api/v1/cli/sessions/{id}/approve new operation",
@@ -10389,6 +10125,22 @@
     "op": "POST /api/v1/cli/sessions/{id}/deny",
     "change": "new operation",
     "note": "Deny a CLI sign-in. Polaris ID, a recent sign-in and a cookie session only."
+  },
+  {
+    "key": "POST /api/v1/cli/sessions/lookup new operation",
+    "class": "additive",
+    "operationId": "cli.postSessionsLookup",
+    "op": "POST /api/v1/cli/sessions/lookup",
+    "change": "new operation",
+    "note": "Look up a typed CLI code: the device, where it started and the account approving. A miss, expired and used code answer alike."
+  },
+  {
+    "key": "POST /api/v1/cli/sessions/token new operation",
+    "class": "additive",
+    "operationId": "cli.postSessionsToken",
+    "op": "POST /api/v1/cli/sessions/token",
+    "change": "new operation",
+    "note": "Poll a CLI sign-in with its device code: 400 pending, slow down, denied or expired, else a 30-day Test token, once."
   },
   {
     "key": "POST /api/v1/connections 201.firstVerifiedArrivalAt: field added",
@@ -10437,6 +10189,126 @@
     "op": "POST /api/v1/connections",
     "change": "unknown template or org: now 404",
     "note": "An unknown defaultTemplateId or orgId is now 404 TEMPLATE_NOT_FOUND or ORG_NOT_FOUND, not 422. The problem body keeps the field in issues."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/files new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdFiles",
+    "op": "POST /api/v1/connections/{id}/files",
+    "change": "new operation",
+    "note": "Upload a new revision of a connection file. apply=true applies it and starts a sync. The same bytes as the current revision return unchanged: true."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/files ORG_INACTIVE: now 403",
+    "class": "notable",
+    "operationId": "connections.postConnectionsByIdFiles",
+    "op": "POST /api/v1/connections/{id}/files",
+    "change": "ORG_INACTIVE: now 403",
+    "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/files/{fileId}/apply new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdFilesByFileIdApply",
+    "op": "POST /api/v1/connections/{id}/files/{fileId}/apply",
+    "change": "new operation",
+    "note": "Apply a pending revision (it becomes current) and start a sync."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/files/{fileId}/apply ORG_INACTIVE: now 403",
+    "class": "notable",
+    "operationId": "connections.postConnectionsByIdFilesByFileIdApply",
+    "op": "POST /api/v1/connections/{id}/files/{fileId}/apply",
+    "change": "ORG_INACTIVE: now 403",
+    "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/links new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdLinks",
+    "op": "POST /api/v1/connections/{id}/links",
+    "change": "new operation",
+    "note": "Link a pass to an upstream object of a connection."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/oauth/revoke new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOauthRevoke",
+    "op": "POST /api/v1/connections/{id}/oauth/revoke",
+    "change": "new operation",
+    "note": "Disconnect an OAuth connection: revokes at the vendor and deletes the stored tokens."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/oauth/start new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOauthStart",
+    "op": "POST /api/v1/connections/{id}/oauth/start",
+    "change": "new operation",
+    "note": "Returns the vendor sign-in URL for an OAuth connection. The redirect URI is fixed by the server. Needs a signed-in person, not a key."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/ops/{opId}/retry new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOpsByOpIdRetry",
+    "op": "POST /api/v1/connections/{id}/ops/{opId}/retry",
+    "change": "new operation",
+    "note": "Put a dead outbound operation back in its lane; a replay changes nothing. Operations die after 9 attempts."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/preview new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdPreview",
+    "op": "POST /api/v1/connections/{id}/preview",
+    "change": "new operation",
+    "note": "Preview a sync: what the next sync would create, update or skip over 30 days of records. Send arrivalId to preview a kept webhook arrival. Writes nothing."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/probe new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdProbe",
+    "op": "POST /api/v1/connections/{id}/probe",
+    "change": "new operation",
+    "note": "Probe a saved REST connection, with its stored secrets or a config override. Stored secrets never go to a new host. Same limits as the unsaved probe."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/sync 202.operationId: field added",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdSync",
+    "op": "POST /api/v1/connections/{id}/sync",
+    "change": "202.operationId: field added",
+    "note": "operationId names the operation that shows the sync; null when the sync joined a run that was already open. Read it with GET /api/v1/operations/{id}."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/sync ORG_INACTIVE: now 403",
+    "class": "notable",
+    "operationId": "connections.postConnectionsByIdSync",
+    "op": "POST /api/v1/connections/{id}/sync",
+    "change": "ORG_INACTIVE: now 403",
+    "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/webhook-secret 200.firstVerifiedArrivalAt: field added",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdWebhookSecret",
+    "op": "POST /api/v1/connections/{id}/webhook-secret",
+    "change": "200.firstVerifiedArrivalAt: field added",
+    "note": "Connections carry firstVerifiedArrivalAt: when the first correctly signed webhook arrived, or null."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/webhook-secret 200.health: enum value \"awaiting\" added",
+    "class": "notable",
+    "operationId": "connections.postConnectionsByIdWebhookSecret",
+    "op": "POST /api/v1/connections/{id}/webhook-secret",
+    "change": "200.health: enum value \"awaiting\" added",
+    "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/webhook-secret 200.warning: field added",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdWebhookSecret",
+    "op": "POST /api/v1/connections/{id}/webhook-secret",
+    "change": "200.warning: field added",
+    "note": "Connections carry warning: stale_deliveries while the provider keeps sending events older than its window."
   },
   {
     "key": "POST /api/v1/connections/probe new operation",
@@ -10549,126 +10421,6 @@
     "op": "POST /api/v1/connections/uploads",
     "change": "new operation",
     "note": "Upload a CSV, Excel or JSON file as a draft: returns its columns, a preview and ID column candidates. Draft files last 23 hours. Takes Idempotency-Key."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/files ORG_INACTIVE: now 403",
-    "class": "notable",
-    "operationId": "connections.postConnectionsByIdFiles",
-    "op": "POST /api/v1/connections/{id}/files",
-    "change": "ORG_INACTIVE: now 403",
-    "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/files new operation",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdFiles",
-    "op": "POST /api/v1/connections/{id}/files",
-    "change": "new operation",
-    "note": "Upload a new revision of a connection file. apply=true applies it and starts a sync. The same bytes as the current revision return unchanged: true."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/files/{fileId}/apply ORG_INACTIVE: now 403",
-    "class": "notable",
-    "operationId": "connections.postConnectionsByIdFilesByFileIdApply",
-    "op": "POST /api/v1/connections/{id}/files/{fileId}/apply",
-    "change": "ORG_INACTIVE: now 403",
-    "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/files/{fileId}/apply new operation",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdFilesByFileIdApply",
-    "op": "POST /api/v1/connections/{id}/files/{fileId}/apply",
-    "change": "new operation",
-    "note": "Apply a pending revision (it becomes current) and start a sync."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/links new operation",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdLinks",
-    "op": "POST /api/v1/connections/{id}/links",
-    "change": "new operation",
-    "note": "Link a pass to an upstream object of a connection."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/oauth/revoke new operation",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdOauthRevoke",
-    "op": "POST /api/v1/connections/{id}/oauth/revoke",
-    "change": "new operation",
-    "note": "Disconnect an OAuth connection: revokes at the vendor and deletes the stored tokens."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/oauth/start new operation",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdOauthStart",
-    "op": "POST /api/v1/connections/{id}/oauth/start",
-    "change": "new operation",
-    "note": "Returns the vendor sign-in URL for an OAuth connection. The redirect URI is fixed by the server. Needs a signed-in person, not a key."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/ops/{opId}/retry new operation",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdOpsByOpIdRetry",
-    "op": "POST /api/v1/connections/{id}/ops/{opId}/retry",
-    "change": "new operation",
-    "note": "Put a dead outbound operation back in its lane; a replay changes nothing. Operations die after 9 attempts."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/preview new operation",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdPreview",
-    "op": "POST /api/v1/connections/{id}/preview",
-    "change": "new operation",
-    "note": "Preview a sync: what the next sync would create, update or skip over 30 days of records. Send arrivalId to preview a kept webhook arrival. Writes nothing."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/probe new operation",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdProbe",
-    "op": "POST /api/v1/connections/{id}/probe",
-    "change": "new operation",
-    "note": "Probe a saved REST connection, with its stored secrets or a config override. Stored secrets never go to a new host. Same limits as the unsaved probe."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/sync 202.operationId: field added",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdSync",
-    "op": "POST /api/v1/connections/{id}/sync",
-    "change": "202.operationId: field added",
-    "note": "operationId names the operation that shows the sync; null when the sync joined a run that was already open. Read it with GET /api/v1/operations/{id}."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/sync ORG_INACTIVE: now 403",
-    "class": "notable",
-    "operationId": "connections.postConnectionsByIdSync",
-    "op": "POST /api/v1/connections/{id}/sync",
-    "change": "ORG_INACTIVE: now 403",
-    "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/webhook-secret 200.firstVerifiedArrivalAt: field added",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdWebhookSecret",
-    "op": "POST /api/v1/connections/{id}/webhook-secret",
-    "change": "200.firstVerifiedArrivalAt: field added",
-    "note": "Connections carry firstVerifiedArrivalAt: when the first correctly signed webhook arrived, or null."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/webhook-secret 200.health: enum value \"awaiting\" added",
-    "class": "notable",
-    "operationId": "connections.postConnectionsByIdWebhookSecret",
-    "op": "POST /api/v1/connections/{id}/webhook-secret",
-    "change": "200.health: enum value \"awaiting\" added",
-    "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
-  },
-  {
-    "key": "POST /api/v1/connections/{id}/webhook-secret 200.warning: field added",
-    "class": "additive",
-    "operationId": "connections.postConnectionsByIdWebhookSecret",
-    "op": "POST /api/v1/connections/{id}/webhook-secret",
-    "change": "200.warning: field added",
-    "note": "Connections carry warning: stale_deliveries while the provider keeps sending events older than its window."
   },
   {
     "key": "POST /api/v1/developer/device-passes new operation",
@@ -11274,46 +11026,6 @@
     "note": "An unknown defaultIdentityId is now 404 IDENTITY_NOT_FOUND, not 422. The problem body keeps the field in issues."
   },
   {
-    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"billing:manage\" added",
-    "class": "notable",
-    "operationId": "organization-memberships.postOrgsInvitationsAccept",
-    "op": "POST /api/v1/orgs/invitations/accept",
-    "change": "200.capabilities[]: enum value \"billing:manage\" added",
-    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
-  },
-  {
-    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"billing:read\" added",
-    "class": "notable",
-    "operationId": "organization-memberships.postOrgsInvitationsAccept",
-    "op": "POST /api/v1/orgs/invitations/accept",
-    "change": "200.capabilities[]: enum value \"billing:read\" added",
-    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
-  },
-  {
-    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"logs:read\" added",
-    "class": "notable",
-    "operationId": "organization-memberships.postOrgsInvitationsAccept",
-    "op": "POST /api/v1/orgs/invitations/accept",
-    "change": "200.capabilities[]: enum value \"logs:read\" added",
-    "note": "A new capability, logs:read, is granted with integrations:read (org admin, integration admin, read only)."
-  },
-  {
-    "key": "POST /api/v1/orgs/invitations/accept 200.personal: field added",
-    "class": "additive",
-    "operationId": "organization-memberships.postOrgsInvitationsAccept",
-    "op": "POST /api/v1/orgs/invitations/accept",
-    "change": "200.personal: field added",
-    "note": "Organizations carry personal: true for a personal org."
-  },
-  {
-    "key": "POST /api/v1/orgs/invitations/accept 200.testOnly: field added",
-    "class": "additive",
-    "operationId": "organization-memberships.postOrgsInvitationsAccept",
-    "op": "POST /api/v1/orgs/invitations/accept",
-    "change": "200.testOnly: field added",
-    "note": "Memberships carry testOnly: true for a developer sandbox, which never holds Live."
-  },
-  {
     "key": "POST /api/v1/orgs/{id}/developer-invitations 403.code: DEVELOPER_INVITE_ROLE_NEEDS_SESSION added",
     "class": "additive",
     "operationId": "developer-invitations.postOrgsByIdDeveloperInvitations",
@@ -11450,6 +11162,46 @@
     "note": "passes:write: sends uncertain updates past the 10 minute window to settle; answers due and waiting."
   },
   {
+    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"logs:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.capabilities[]: enum value \"logs:read\" added",
+    "note": "A new capability, logs:read, is granted with integrations:read (org admin, integration admin, read only)."
+  },
+  {
+    "key": "POST /api/v1/orgs/invitations/accept 200.personal: field added",
+    "class": "additive",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.personal: field added",
+    "note": "Organizations carry personal: true for a personal org."
+  },
+  {
+    "key": "POST /api/v1/orgs/invitations/accept 200.testOnly: field added",
+    "class": "additive",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.testOnly: field added",
+    "note": "Memberships carry testOnly: true for a developer sandbox, which never holds Live."
+  },
+  {
     "key": "POST /api/v1/pass-imports request.mapping: field added",
     "class": "additive",
     "operationId": "pass-imports.postPassImports",
@@ -11552,46 +11304,6 @@
     "op": "POST /api/v1/passes",
     "change": "idempotency-key reserved prefixes",
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
-  },
-  {
-    "key": "POST /api/v1/passes/bulk-print 202.operationId: field added",
-    "class": "additive",
-    "operationId": "passes.postPassesBulkPrint",
-    "op": "POST /api/v1/passes/bulk-print",
-    "change": "202.operationId: field added",
-    "note": "operationId names the operation that shows the print job; null when nothing was printed. The PDF stays at GET /api/v1/passes/bulk-print/{jobId}/pdf."
-  },
-  {
-    "key": "POST /api/v1/passes/bulk-reissue 202.operationId: field added",
-    "class": "additive",
-    "operationId": "passes.postPassesBulkReissue",
-    "op": "POST /api/v1/passes/bulk-reissue",
-    "change": "202.operationId: field added",
-    "note": "operationId names the operation that shows the rebuild; null for a platform-wide run or a branding run."
-  },
-  {
-    "key": "POST /api/v1/passes/bulk-runs new operation",
-    "class": "additive",
-    "operationId": "passes.postPassesBulkRuns",
-    "op": "POST /api/v1/passes/bulk-runs",
-    "change": "new operation",
-    "note": "POST /passes/bulk-runs voids, emails or removes every pass a filter matches, in the background. expectCount must equal the count, or 409 SELECTION_CHANGED."
-  },
-  {
-    "key": "POST /api/v1/passes/bulk-runs/{id}/stop new operation",
-    "class": "additive",
-    "operationId": "passes.postPassesBulkRunsByIdStop",
-    "op": "POST /api/v1/passes/bulk-runs/{id}/stop",
-    "change": "new operation",
-    "note": "POST /passes/bulk-runs/{id}/stop stops a bulk run after its current chunk."
-  },
-  {
-    "key": "POST /api/v1/passes/bulk/channels 200.operationId: field added",
-    "class": "additive",
-    "operationId": "passes.postPassesBulkChannels",
-    "op": "POST /api/v1/passes/bulk/channels",
-    "change": "200.operationId: field added",
-    "note": "operationId names the operation that shows the code replacements; null when none is to be replaced."
   },
   {
     "key": "POST /api/v1/passes/{id}/print/drawn new operation",
@@ -11850,6 +11562,46 @@
     "note": "Passes may carry orgName, templateName and timeZone. Only lists across organizations send them."
   },
   {
+    "key": "POST /api/v1/passes/bulk-print 202.operationId: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesBulkPrint",
+    "op": "POST /api/v1/passes/bulk-print",
+    "change": "202.operationId: field added",
+    "note": "operationId names the operation that shows the print job; null when nothing was printed. The PDF stays at GET /api/v1/passes/bulk-print/{jobId}/pdf."
+  },
+  {
+    "key": "POST /api/v1/passes/bulk-reissue 202.operationId: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesBulkReissue",
+    "op": "POST /api/v1/passes/bulk-reissue",
+    "change": "202.operationId: field added",
+    "note": "operationId names the operation that shows the rebuild; null for a platform-wide run or a branding run."
+  },
+  {
+    "key": "POST /api/v1/passes/bulk-runs new operation",
+    "class": "additive",
+    "operationId": "passes.postPassesBulkRuns",
+    "op": "POST /api/v1/passes/bulk-runs",
+    "change": "new operation",
+    "note": "POST /passes/bulk-runs voids, emails or removes every pass a filter matches, in the background. expectCount must equal the count, or 409 SELECTION_CHANGED."
+  },
+  {
+    "key": "POST /api/v1/passes/bulk-runs/{id}/stop new operation",
+    "class": "additive",
+    "operationId": "passes.postPassesBulkRunsByIdStop",
+    "op": "POST /api/v1/passes/bulk-runs/{id}/stop",
+    "change": "new operation",
+    "note": "POST /passes/bulk-runs/{id}/stop stops a bulk run after its current chunk."
+  },
+  {
+    "key": "POST /api/v1/passes/bulk/channels 200.operationId: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesBulkChannels",
+    "op": "POST /api/v1/passes/bulk/channels",
+    "change": "200.operationId: field added",
+    "note": "operationId names the operation that shows the code replacements; null when none is to be replaced."
+  },
+  {
     "key": "POST /api/v1/platform/apple/identities new operation",
     "class": "additive",
     "operationId": "wallet-identities.postPlatformAppleIdentities",
@@ -11946,14 +11698,6 @@
     "note": "Polaris ID groups: list, create, rename, delete, and manage their org rules and manual members."
   },
   {
-    "key": "POST /api/v1/platform/idp/groups/ensure new operation",
-    "class": "additive",
-    "operationId": "polaris-groups.postPlatformIdpGroupsEnsure",
-    "op": "POST /api/v1/platform/idp/groups/ensure",
-    "change": "new operation",
-    "note": "Polaris ID groups: list, create, rename, delete, and manage their org rules and manual members."
-  },
-  {
     "key": "POST /api/v1/platform/idp/groups/{key}/members new operation",
     "class": "additive",
     "operationId": "polaris-groups.postPlatformIdpGroupsByKeyMembers",
@@ -11966,6 +11710,14 @@
     "class": "additive",
     "operationId": "polaris-groups.postPlatformIdpGroupsByKeyRules",
     "op": "POST /api/v1/platform/idp/groups/{key}/rules",
+    "change": "new operation",
+    "note": "Polaris ID groups: list, create, rename, delete, and manage their org rules and manual members."
+  },
+  {
+    "key": "POST /api/v1/platform/idp/groups/ensure new operation",
+    "class": "additive",
+    "operationId": "polaris-groups.postPlatformIdpGroupsEnsure",
+    "op": "POST /api/v1/platform/idp/groups/ensure",
     "change": "new operation",
     "note": "Polaris ID groups: list, create, rename, delete, and manage their org rules and manual members."
   },
@@ -12218,14 +11970,6 @@
     "note": "Callable with a live, org-bound scanning:admin key; the secret is in this answer only."
   },
   {
-    "key": "POST /api/v1/scan-staff/reset-untagged new operation",
-    "class": "additive",
-    "operationId": "scan-staff.postScanStaffResetUntagged",
-    "op": "POST /api/v1/scan-staff/reset-untagged",
-    "change": "new operation",
-    "note": "Admins ask everyone whose PIN predates PIN tags for a new PIN with POST /scan-staff/reset-untagged."
-  },
-  {
     "key": "POST /api/v1/scan-staff/{id}/reset-pin 200.pin: now nullable",
     "class": "notable",
     "operationId": "scan-staff.postScanStaffByIdResetPin",
@@ -12256,6 +12000,14 @@
     "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
     "change": "new operation",
     "note": "Admins lift a staff member's daily PIN lock with POST /scan-staff/{id}/unlock-pin."
+  },
+  {
+    "key": "POST /api/v1/scan-staff/reset-untagged new operation",
+    "class": "additive",
+    "operationId": "scan-staff.postScanStaffResetUntagged",
+    "op": "POST /api/v1/scan-staff/reset-untagged",
+    "change": "new operation",
+    "note": "Admins ask everyone whose PIN predates PIN tags for a new PIN with POST /scan-staff/reset-untagged."
   },
   {
     "key": "POST /api/v1/scan/actions 200.exitAllowed: field added",
@@ -13386,6 +13138,14 @@
     "note": "Marks out every place, collects the lent tag (not_returned reports it lost); no visit. Same key repeats the answer. VISITOR_NOT_IN is gone."
   },
   {
+    "key": "POST /api/v1/scan/sign-out body.read: optional input field added",
+    "class": "additive",
+    "operationId": "scan.postScanSignOut",
+    "op": "POST /api/v1/scan/sign-out",
+    "change": "body.read: optional input field added",
+    "note": "Tap the lent tag instead of naming the pass (passId or read). tag defaults to none (pass) or returned (read). Not lent: 409 TAG_NOT_LENT."
+  },
+  {
     "key": "POST /api/v1/scan/sign-out body.read.source: enum value \"keyboard\" added",
     "class": "additive",
     "operationId": "scan.postScanSignOut",
@@ -13400,14 +13160,6 @@
     "op": "POST /api/v1/scan/sign-out",
     "change": "body.read.source: enum value \"reader\" added",
     "note": "A tag read from an external NFC reader is sent with source reader."
-  },
-  {
-    "key": "POST /api/v1/scan/sign-out body.read: optional input field added",
-    "class": "additive",
-    "operationId": "scan.postScanSignOut",
-    "op": "POST /api/v1/scan/sign-out",
-    "change": "body.read: optional input field added",
-    "note": "Tap the lent tag instead of naming the pass (passId or read). tag defaults to none (pass) or returned (read). Not lent: 409 TAG_NOT_LENT."
   },
   {
     "key": "POST /api/v1/scan/sign-out keys: accepted at a Desk terminal",
@@ -14602,198 +14354,6 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"capacity\" added",
-    "class": "notable",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.preset: enum value \"capacity\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"club\" added",
-    "class": "notable",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.preset: enum value \"club\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"conference\" added",
-    "class": "notable",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.preset: enum value \"conference\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"counter\" added",
-    "class": "notable",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.preset: enum value \"counter\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"gates\" added",
-    "class": "notable",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.preset: enum value \"gates\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"pickup\" added",
-    "class": "notable",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.preset: enum value \"pickup\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.appearance: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].devices[].overrides.appearance: field added",
-    "note": "A device can override the session's appearance (light, dark or system)."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.follows: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].devices[].overrides.follows: field added",
-    "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.monitorAudience: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].devices[].overrides.monitorAudience: field added",
-    "note": "A Monitor or Customer screen can override who it shows: public or staff."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].surface: enum value \"customer\" removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].devices[].surface: enum value \"customer\" removed",
-    "note": "The desk and customer surface roles are replaced by deviceRole."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].surface: enum value \"desk\" removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].devices[].surface: enum value \"desk\" removed",
-    "note": "The desk and customer surface roles are replaced by deviceRole."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.appearance: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].settings.appearance: field added",
-    "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.deskActions: field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].settings.deskActions: field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.monitorAudience: field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "200|1.sessions[].settings.monitorAudience: field added",
-    "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.appearance: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.doors[].more.appearance: optional input field added",
-    "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.deskActions: input field removed",
-    "class": "breaking",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.doors[].more.deskActions: input field removed",
-    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.monitorAudience: optional input field added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.doors[].more.monitorAudience: optional input field added",
-    "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"capacity\" added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.preset: enum value \"capacity\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"club\" added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.preset: enum value \"club\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"conference\" added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.preset: enum value \"conference\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"counter\" added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.preset: enum value \"counter\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"gates\" added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.preset: enum value \"gates\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"pickup\" added",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "body.preset: enum value \"pickup\" added",
-    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
-  },
-  {
-    "key": "POST /api/v1/scanning-sessions/setup new operation",
-    "class": "additive",
-    "operationId": "scanners.postScanningSessionsSetup",
-    "op": "POST /api/v1/scanning-sessions/setup",
-    "change": "new operation",
-    "note": "Set up scanning in one call: places, events, staff, sessions and devices."
-  },
-  {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.alerts: field added",
     "class": "additive",
     "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -15378,6 +14938,198 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"capacity\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.preset: enum value \"capacity\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"club\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.preset: enum value \"club\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"conference\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.preset: enum value \"conference\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"counter\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.preset: enum value \"counter\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"gates\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.preset: enum value \"gates\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.preset: enum value \"pickup\" added",
+    "class": "notable",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.preset: enum value \"pickup\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.appearance: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].devices[].overrides.appearance: field added",
+    "note": "A device can override the session's appearance (light, dark or system)."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.follows: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].devices[].overrides.follows: field added",
+    "note": "Overrides may carry follows: up to 64 scanner ids a customer screen shows (default all); kept inert on scanner surfaces."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.monitorAudience: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].devices[].overrides.monitorAudience: field added",
+    "note": "A Monitor or Customer screen can override who it shows: public or staff."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].surface: enum value \"customer\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].devices[].surface: enum value \"customer\" removed",
+    "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].surface: enum value \"desk\" removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].devices[].surface: enum value \"desk\" removed",
+    "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.appearance: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.appearance: field added",
+    "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.deskActions: field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.deskActions: field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.monitorAudience: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "200|1.sessions[].settings.monitorAudience: field added",
+    "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.appearance: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.appearance: optional input field added",
+    "note": "Device settings take appearance (system, light or dark). Absent: light on screens and kiosks, system on staff devices."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.deskActions: input field removed",
+    "class": "breaking",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.deskActions: input field removed",
+    "note": "Removed: monitors no longer act. A Desk device approves held scans through Requests."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.monitorAudience: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.doors[].more.monitorAudience: optional input field added",
+    "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"capacity\" added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.preset: enum value \"capacity\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"club\" added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.preset: enum value \"club\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"conference\" added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.preset: enum value \"conference\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"counter\" added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.preset: enum value \"counter\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"gates\" added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.preset: enum value \"gates\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup body.preset: enum value \"pickup\" added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "body.preset: enum value \"pickup\" added",
+    "note": "Setup presets club, conference, gates, counter, pickup and capacity join the first three."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/setup new operation",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsSetup",
+    "op": "POST /api/v1/scanning-sessions/setup",
+    "change": "new operation",
+    "note": "Set up scanning in one call: places, events, staff, sessions and devices."
+  },
+  {
     "key": "POST /api/v1/scans/{id}/undo 200.exitAllowed: field added",
     "class": "additive",
     "operationId": "scans.postScansByIdUndo",
@@ -15408,14 +15160,6 @@
     "op": "POST /api/v1/status/incidents/{id}/resolve",
     "change": "new operation",
     "note": "Resolves an incident note; it stays on the page for 14 days."
-  },
-  {
-    "key": "POST /api/v1/templates/uploads WORKFLOW_START: now 503",
-    "class": "notable",
-    "operationId": "templates.postTemplatesUploads",
-    "op": "POST /api/v1/templates/uploads",
-    "change": "WORKFLOW_START: now 503",
-    "note": "An import that cannot start now answers 503 WORKFLOW_START, not 502. Retry later."
   },
   {
     "key": "POST /api/v1/templates/{id}/archive 200.headVersion: field added",
@@ -15762,6 +15506,14 @@
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
   },
   {
+    "key": "POST /api/v1/templates/uploads WORKFLOW_START: now 503",
+    "class": "notable",
+    "operationId": "templates.postTemplatesUploads",
+    "op": "POST /api/v1/templates/uploads",
+    "change": "WORKFLOW_START: now 503",
+    "note": "An import that cannot start now answers 503 WORKFLOW_START, not 502. Retry later."
+  },
+  {
     "key": "POST /api/v1/users/{id}/emails 202.lastRoles[]: enum value \"console\" added",
     "class": "notable",
     "operationId": "users.postUsersByIdEmails",
@@ -16002,94 +15754,6 @@
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
-    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.apiVersion: enum value \"2026-12-02\" added",
-    "class": "notable",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "201.endpoint.apiVersion: enum value \"2026-12-02\" added",
-    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.conflict\" added",
-    "class": "notable",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "201.endpoint.eventTypes[]: enum value \"connection.conflict\" added",
-    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.health_changed\" added",
-    "class": "notable",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "201.endpoint.eventTypes[]: enum value \"connection.health_changed\" added",
-    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.op_failed\" added",
-    "class": "notable",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "201.endpoint.eventTypes[]: enum value \"connection.op_failed\" added",
-    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.run_failed\" added",
-    "class": "notable",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "201.endpoint.eventTypes[]: enum value \"connection.run_failed\" added",
-    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
-    "class": "notable",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
-    "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.conflict\" added",
-    "class": "additive",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "body.eventTypes[]: enum value \"connection.conflict\" added",
-    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.health_changed\" added",
-    "class": "additive",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "body.eventTypes[]: enum value \"connection.health_changed\" added",
-    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.op_failed\" added",
-    "class": "additive",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "body.eventTypes[]: enum value \"connection.op_failed\" added",
-    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.run_failed\" added",
-    "class": "additive",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "body.eventTypes[]: enum value \"connection.run_failed\" added",
-    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
-  },
-  {
-    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"pass.replaced\" added",
-    "class": "additive",
-    "operationId": "webhooks.postWebhookEndpointsCapture",
-    "op": "POST /api/v1/webhook-endpoints/capture",
-    "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
-    "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
-  },
-  {
     "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"connection.conflict\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
@@ -16175,6 +15839,94 @@
     "operationId": "webhooks.postWebhookEndpointsByIdTest",
     "op": "POST /api/v1/webhook-endpoints/{id}/test",
     "change": "body.type: enum value \"pass.replaced\" added",
+    "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.apiVersion: enum value \"2026-12-02\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
+    "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"pass.replaced\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
@@ -16306,14 +16058,6 @@
     "note": "Saves a named column mapping for a template; the same name replaces it."
   },
   {
-    "key": "PUT /api/v1/passes/views new operation",
-    "class": "additive",
-    "operationId": "passes.putPassesViews",
-    "op": "PUT /api/v1/passes/views",
-    "change": "new operation",
-    "note": "PUT /passes/views replaces the saved views (at most 20)."
-  },
-  {
     "key": "PUT /api/v1/passes/{id}/assets/{name} ASSET_SIZE: now 413",
     "class": "notable",
     "operationId": "passes.putPassesByIdAssetsByName",
@@ -16376,6 +16120,14 @@
     "op": "PUT /api/v1/passes/{id}/member-photo",
     "change": "ASSET_SIZE: now 413",
     "note": "An image over the size limit is now 413 ASSET_SIZE, not 422. An empty body is 422 ASSET_NOT_PNG."
+  },
+  {
+    "key": "PUT /api/v1/passes/views new operation",
+    "class": "additive",
+    "operationId": "passes.putPassesViews",
+    "op": "PUT /api/v1/passes/views",
+    "change": "new operation",
+    "note": "PUT /passes/views replaces the saved views (at most 20)."
   },
   {
     "key": "PUT /api/v1/platform/entitlement-presets new operation",
@@ -16523,20 +16275,20 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" added",
-    "class": "notable",
-    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
-    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.issuePaused\" added",
-    "note": "Issuing paused: set while the organization is at its overage cap; new Live passes answer OVERAGE_CAP_REACHED."
-  },
-  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuedPerMonth\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.issuedPerMonth\" added",
     "note": "Passes issued per month: a monthly cap on the Stub plan, counted in the organization billing month."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" added",
+    "class": "notable",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuePaused\" added",
+    "note": "Issuing paused: set while the organization is at its overage cap; new Live passes answer OVERAGE_CAP_REACHED."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
@@ -16787,14 +16539,6 @@
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
   },
   {
-    "key": "Pass input: required issue path",
-    "class": "notable",
-    "operationId": "",
-    "op": "Pass input errors",
-    "change": "issues[].path: input.<field> for input problems",
-    "note": "Input problems report path input.<field>, and a missing field names its full location in <field> is required."
-  },
-  {
     "key": "Scanning devices: deviceRole, staff fields, approval forms",
     "class": "notable",
     "operationId": "",
@@ -16827,14 +16571,6 @@
     "note": "Test mode passes print and template styles on any plan; limits, NFC, connectors and org-wide features still apply. Go live checks the Live plan."
   },
   {
-    "key": "Workbench token: file reads rate limit",
-    "class": "notable",
-    "operationId": "",
-    "op": "Workbench token",
-    "change": "template file reads: own rate limit",
-    "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
-  },
-  {
     "key": "webhook pass.removed data.runId: field added",
     "class": "additive",
     "operationId": "webhook.pass.removed",
@@ -16865,5 +16601,13 @@
     "op": "webhook pass.voided",
     "change": "data.runId: field added",
     "note": "pass.voided data carries runId when a bulk run (POST /passes/bulk-runs) made the change."
+  },
+  {
+    "key": "Workbench token: file reads rate limit",
+    "class": "notable",
+    "operationId": "",
+    "op": "Workbench token",
+    "change": "template file reads: own rate limit",
+    "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
   }
 ]

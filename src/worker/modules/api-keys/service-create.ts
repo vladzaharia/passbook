@@ -1,10 +1,5 @@
 import type { z } from 'zod';
-import {
-  auditScopeAllowed,
-  TEMPLATE_ACT_AS_SCOPES,
-  LIVE_ONLY_SCOPES,
-  TEST_ONLY_SCOPES,
-} from '../../../shared/contracts/api-keys.ts';
+import { TEMPLATE_ACT_AS_SCOPES } from '../../../shared/contracts/api-keys.ts';
 import type { CreateApiKeySchema } from '../../../shared/contracts/index.ts';
 import type { ApiKeyKind } from '../../platform/api-key-token.ts';
 import { CREDENTIAL_SCOPES, effectiveScopes } from '../../platform/api-scopes.ts';
@@ -13,7 +8,6 @@ import { ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { orgIsActive } from '../orgs/repo.ts';
-import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId, delegableScopes } from './access.ts';
 import { attenuate } from './attenuate.ts';
 import { assertIpAllowEntitled } from './ip-allow-gate.ts';
@@ -23,6 +17,12 @@ import { countOpenChildren, getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';
 import type { ApiKeyRow } from './repo-row.ts';
 import { assertSandboxCeiling } from './sandbox-ceiling.ts';
+import {
+  assertAuditScope,
+  assertLiveOnlyScopes,
+  assertTestOnlyScopes,
+  invalid,
+} from './scope-modes.ts';
 import { type ApiKeyDto, parseRoles, parseScopes, type Resources, toDto } from './service-dto.ts';
 import { type CliMint, newSecret } from './service-secret.ts';
 
@@ -82,35 +82,6 @@ export function assertOrgBoundScopes(scopes: readonly string[], kind: ApiKeyKind
   )
     throw invalid('These scopes are for keys of one organization.', 'API_KEY_ORG_SCOPE_ORG_ONLY');
 }
-
-/** Review and release work with Test keys only; a Live key never holds them, named or through a role. */
-export function assertTestOnlyScopes(scopes: readonly string[], mode: 'live' | 'test'): void {
-  const over = scopes.filter((s) => (TEST_ONLY_SCOPES as readonly string[]).includes(s));
-  if (mode === 'live' && over.length)
-    throw invalid(`${over.join(', ')} work with Test keys only.`, 'API_KEY_SCOPE_TEST_ONLY');
-}
-
-/** Billing has no mode: a Test key holding a money scope would move Live money. */
-export function assertLiveOnlyScopes(scopes: readonly string[], mode: 'live' | 'test'): void {
-  const over = scopes.filter((s) => (LIVE_ONLY_SCOPES as readonly string[]).includes(s));
-  if (mode === 'test' && over.length)
-    throw invalid(`${over.join(', ')} works with Live keys only.`, 'API_KEY_SCOPE_LIVE_ONLY');
-}
-
-/** Reading the audit log shows Live and Test rows alike (the log has no mode), so only a Live key holds it, or a developer sandbox key (Test only). */
-export async function assertAuditScope(
-  db: D1Database,
-  orgId: string | null,
-  scopes: readonly string[],
-  mode: 'live' | 'test',
-): Promise<void> {
-  if (!scopes.includes('audit:read') || mode === 'live') return;
-  if (auditScopeAllowed(mode, orgId !== null && (await orgIsDeveloper(db, orgId)))) return;
-  throw invalid('audit:read works with Live keys only.', 'API_KEY_SCOPE_LIVE_ONLY');
-}
-
-export const invalid = (message: string, code: string, path = 'scopes') =>
-  new ValidationError(message, [{ path, message }], code);
 
 /** What `kind` a request mints, and whether it fits the creator and the key's other settings. */
 function kindOf(authority: ApiKeyAuthority, input: z.infer<typeof CreateApiKeySchema>): ApiKeyKind {
@@ -336,3 +307,5 @@ export async function createApiKey(
   await createKey(ctx, row, authority, audit, { terminalIds, templateIds, passStyles });
   return { ...toDto(row, { templateIds, passStyles }), secret };
 }
+
+export { assertAuditScope, assertLiveOnlyScopes, assertTestOnlyScopes, invalid };

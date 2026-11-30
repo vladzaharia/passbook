@@ -146,8 +146,11 @@ describe('connection.health_changed', () => {
     }
     const passIdOf = async (id: string) =>
       JSON.parse(
-        (await first<FeedRowOut>(db(), 'SELECT * FROM event_feed WHERE event_id = ?', [`cev-op-${id}`]))
-          ?.data ?? '{}',
+        (
+          await first<FeedRowOut>(db(), 'SELECT * FROM event_feed WHERE event_id = ?', [
+            `cev-op-${id}`,
+          ])
+        )?.data ?? '{}',
       ).passId;
     expect(await passIdOf('op-live')).toBe(live.id);
     expect(await passIdOf('op-test')).toBeNull();

@@ -1,6 +1,6 @@
 import type { Hono } from 'hono';
-import { platformBillingRoutes } from './modules/billing/routes-accounts.ts';
 import { assistantPlatformRoutes } from './modules/assistant/routes-platform.ts';
+import { platformBillingRoutes } from './modules/billing/routes-accounts.ts';
 import { catalogPlatformRoutes } from './modules/billing/routes-catalog.ts';
 import { catalogDraftRoutes } from './modules/billing/routes-catalog-draft.ts';
 import { platformIdentityRoutes } from './modules/identities/routes-platform.ts';
