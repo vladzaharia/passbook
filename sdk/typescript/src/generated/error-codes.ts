@@ -23,6 +23,7 @@ export type ErrorCode =
   | 'AI_RUN_ACTIVE'
   | 'AI_RUN_FAILED'
   | 'AI_RUN_NOT_FOUND'
+  | 'AI_SHARE_PAUSED'
   | 'AI_THREAD_NOT_FOUND'
   | 'AI_UNAVAILABLE'
   | 'ALREADY_PERSONALIZED'
