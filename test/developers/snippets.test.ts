@@ -43,7 +43,7 @@ const name = (path: string) =>
     ?.replace(/\.(ts|sh)$/, '') ?? path;
 
 /** Refusals that say the example's entity does not exist in this organization, not that the snippet is wrong. */
-const ABSENT = new Set(['DNS_FAILED', 'VISITOR_HOST_UNKNOWN']);
+const ABSENT = new Set(['DNS_FAILED', 'DNS_UNAVAILABLE', 'VISITOR_HOST_UNKNOWN']);
 
 /** A snippet ran if the API answered it: the key was accepted, the route exists, the body was valid. */
 const reached = (c: Call) =>
