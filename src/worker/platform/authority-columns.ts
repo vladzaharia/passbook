@@ -60,7 +60,6 @@ const passBump = [
   'credential_generation',
   'image_generation',
 ];
-
 export const EPOCH_TABLES: EpochTable[] = [
   {
     table: 'orgs',
