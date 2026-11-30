@@ -323,11 +323,11 @@
   },
   "connections.postConnectionsByIdOauthStart": {
     "resource": "connections",
-    "method": "oauthStart"
+    "method": "startOauth"
   },
   "connections.postConnectionsByIdOauthRevoke": {
     "resource": "connections",
-    "method": "oauthRevoke"
+    "method": "revokeOauth"
   },
   "connections.postConnectionsByIdSync": {
     "resource": "connections",
@@ -363,7 +363,7 @@
   },
   "connections.getHooksOauthByTypeCallback": {
     "resource": "connections",
-    "method": "oauthCallback",
+    "method": "receiveOauthCallback",
     "sdk": false,
     "reason": "Browser redirect target for a vendor sign-in, authenticated by the session cookie and a single-use state, not an API key."
   },

@@ -1719,24 +1719,6 @@ func (r *ConnectionsResource) List(ctx context.Context, query *ConnectionsListQu
 	return newPager[ConnectionsListItem](r.c, call{method: "GET", path: "/api/v1/connections", query: queryValues(query)}, "cursor", opts)
 }
 
-// OauthRevoke Disconnect: revoke at the vendor and delete the connection's tokens `POST /api/v1/connections/{id}/oauth/revoke`
-func (r *ConnectionsResource) OauthRevoke(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsOauthRevokeResult, error) {
-	var out ConnectionsOauthRevokeResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/oauth/revoke"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// OauthStart Start a connection's OAuth sign-in; the redirect URI is fixed by the server `POST /api/v1/connections/{id}/oauth/start`
-func (r *ConnectionsResource) OauthStart(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsOauthStartResult, error) {
-	var out ConnectionsOauthStartResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/oauth/start"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Preview Preview a sync, or what one received webhook made `POST /api/v1/connections/{id}/preview`
 func (r *ConnectionsResource) Preview(ctx context.Context, id string, body *ConnectionsPreviewBody, opts ...RequestOption) (*ConnectionsPreviewResult, error) {
 	var out ConnectionsPreviewResult
@@ -1782,6 +1764,15 @@ func (r *ConnectionsResource) RetrieveSummary(ctx context.Context, opts ...Reque
 	return &out, nil
 }
 
+// RevokeOauth Disconnect: revoke at the vendor and delete the connection's tokens `POST /api/v1/connections/{id}/oauth/revoke`
+func (r *ConnectionsResource) RevokeOauth(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRevokeOauthResult, error) {
+	var out ConnectionsRevokeOauthResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/oauth/revoke"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RevokePreviousWebhookSecret Stop accepting the previous webhook secret now `DELETE /api/v1/connections/{id}/webhook-secret/previous`
 func (r *ConnectionsResource) RevokePreviousWebhookSecret(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRevokePreviousWebhookSecretResult, error) {
 	var out ConnectionsRevokePreviousWebhookSecretResult
@@ -1795,6 +1786,15 @@ func (r *ConnectionsResource) RevokePreviousWebhookSecret(ctx context.Context, i
 func (r *ConnectionsResource) RotateWebhookSecret(ctx context.Context, id string, query *ConnectionsRotateWebhookSecretQuery, opts ...RequestOption) (*ConnectionsRotateWebhookSecretResult, error) {
 	var out ConnectionsRotateWebhookSecretResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/webhook-secret", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// StartOauth Start a connection's OAuth sign-in; the redirect URI is fixed by the server `POST /api/v1/connections/{id}/oauth/start`
+func (r *ConnectionsResource) StartOauth(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsStartOauthResult, error) {
+	var out ConnectionsStartOauthResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/oauth/start"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

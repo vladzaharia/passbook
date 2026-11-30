@@ -58512,7 +58512,7 @@
           "values"
         ]
       },
-      "ConnectionsOauthStartResponse": {
+      "ConnectionsStartOauthResponse": {
         "type": "object",
         "properties": {
           "url": {
@@ -58524,7 +58524,7 @@
           "url"
         ]
       },
-      "ConnectionsOauthRevokeResponse": {
+      "ConnectionsRevokeOauthResponse": {
         "type": "object",
         "properties": {
           "revoked": {
@@ -142612,7 +142612,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectionsOauthStartResponse"
+                  "$ref": "#/components/schemas/ConnectionsStartOauthResponse"
+                },
+                "example": {
+                  "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
                 }
               }
             }
@@ -142631,8 +142634,9 @@
         "operationId": "connections.postConnectionsByIdOauthStart",
         "x-sdk": {
           "resource": "connections",
-          "method": "oauthStart"
+          "method": "startOauth"
         },
+        "description": "Starts the vendor sign-in for a connection and returns the vendor's authorize URL. The redirect URI is fixed by the server, the state is single-use and expires in 10 minutes, and PKCE (S256) is used where the vendor supports it. Needs a signed-in person (not a key) with a recent sign-in. Needs connections:write.",
         "security": [
           {
             "apiKey": [
@@ -142691,7 +142695,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectionsOauthRevokeResponse"
+                  "$ref": "#/components/schemas/ConnectionsRevokeOauthResponse"
+                },
+                "example": {
+                  "revoked": true
                 }
               }
             }
@@ -142710,8 +142717,9 @@
         "operationId": "connections.postConnectionsByIdOauthRevoke",
         "x-sdk": {
           "resource": "connections",
-          "method": "oauthRevoke"
+          "method": "revokeOauth"
         },
+        "description": "Disconnects a connection from its vendor: revokes the token at the vendor where it can and always deletes the stored tokens. Needs a recent sign-in. Needs connections:write.",
         "security": [
           {
             "apiKey": [
@@ -192179,7 +192187,7 @@
         "operationId": "connections.getHooksOauthByTypeCallback",
         "x-sdk": {
           "resource": "connections",
-          "method": "oauthCallback",
+          "method": "receiveOauthCallback",
           "sdk": false,
           "reason": "Browser redirect target for a vendor sign-in, authenticated by the session cookie and a single-use state, not an API key."
         },

@@ -230,10 +230,6 @@ __all__ = [
     "ConnectionsListResponseItemsItemMappingValueTransform",
     "ConnectionsListResponseItemsItemVoidWhenItem",
     "ConnectionsListResult",
-    "ConnectionsOauthRevokeResponse",
-    "ConnectionsOauthRevokeResult",
-    "ConnectionsOauthStartResponse",
-    "ConnectionsOauthStartResult",
     "ConnectionsPreviewBody",
     "ConnectionsPreviewParams",
     "ConnectionsPreviewResult",
@@ -255,6 +251,8 @@ __all__ = [
     "ConnectionsRetrieveSummaryResponse",
     "ConnectionsRetrieveSummaryResponseAttentionItem",
     "ConnectionsRetrieveSummaryResult",
+    "ConnectionsRevokeOauthResponse",
+    "ConnectionsRevokeOauthResult",
     "ConnectionsRevokePreviousWebhookSecretResponse",
     "ConnectionsRevokePreviousWebhookSecretResponseMappingValue",
     "ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform",
@@ -286,6 +284,8 @@ __all__ = [
     "ConnectionsSetupRetrieveResponseTest",
     "ConnectionsSetupRetrieveResponseValues",
     "ConnectionsSetupRetrieveResult",
+    "ConnectionsStartOauthResponse",
+    "ConnectionsStartOauthResult",
     "ConnectionsSyncResponse",
     "ConnectionsSyncResult",
     "ConnectionsTestConfigBody",
@@ -3734,12 +3734,6 @@ class ConnectionsListResponseItemsItemVoidWhenItem(_Model):
     op: _Literal["in", "present"] | str
     values: _List[str | float | bool] | None = None
 
-class ConnectionsOauthRevokeResponse(_Model):
-    revoked: _Literal[True]
-
-class ConnectionsOauthStartResponse(_Model):
-    url: str
-
 class ConnectionsPreviewParams(_Model):
     arrivalId: str | None = None
 
@@ -3868,6 +3862,9 @@ class ConnectionsRetrieveSummaryResponseAttentionItem(_Model):
     health: _Literal["unknown", "awaiting", "healthy", "degraded", "failing", "paused", "disabled"] | str
     lastErrorCode: str | None
     lastErrorAt: int | None
+
+class ConnectionsRevokeOauthResponse(_Model):
+    revoked: _Literal[True]
 
 class ConnectionsRevokePreviousWebhookSecretResponse(_Model):
     id: str
@@ -4092,6 +4089,9 @@ class ConnectionsSetupRetrieveResponseValues(_Model):
     signatureHeader: str | None
     timestampHeader: str | None
     hasSecret: bool
+
+class ConnectionsStartOauthResponse(_Model):
+    url: str
 
 class ConnectionsSyncResponse(_Model):
     runId: str
@@ -17119,10 +17119,6 @@ ConnectionsLinksSearchResult = ConnectionsLinksSearchResponse
 
 ConnectionsListResult = ConnectionsListResponse
 
-ConnectionsOauthRevokeResult = ConnectionsOauthRevokeResponse
-
-ConnectionsOauthStartResult = ConnectionsOauthStartResponse
-
 ConnectionsPreviewBody = ConnectionsPreviewParams
 
 ConnectionsPreviewResult = ConnectionPreview
@@ -17139,6 +17135,8 @@ ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 
 ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
 
+ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
+
 ConnectionsRevokePreviousWebhookSecretResult = ConnectionsRevokePreviousWebhookSecretResponse
 
 ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecretResponse
@@ -17146,6 +17144,8 @@ ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecretResponse
 ConnectionsRunsListResult = ConnectionsRunsListResponse
 
 ConnectionsSetupRetrieveResult = ConnectionsSetupRetrieveResponse
+
+ConnectionsStartOauthResult = ConnectionsStartOauthResponse
 
 ConnectionsSyncResult = ConnectionsSyncResponse
 

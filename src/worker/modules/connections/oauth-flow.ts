@@ -12,8 +12,8 @@ import { assertSafeUrl, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { activeMembership } from '../orgs/repo-members.ts';
 import { exchangeCode, oauthClient, redirectUri, sealTokens } from './oauth-tokens.ts';
-import { type ConnectionRow, getConnection } from './repo.ts';
-import { consumeFlow, insertFlow, storeConnectedTokens } from './repo-oauth.ts';
+import { type ConnectionRow, getConnection, patchConnection } from './repo.ts';
+import { consumeFlow, deleteTokens, insertFlow, storeConnectedTokens } from './repo-oauth.ts';
 
 /** A flow lives ten minutes. */
 export const OAUTH_FLOW_TTL_MS = 10 * 60_000;
@@ -114,6 +114,16 @@ export async function finishOAuth(
     userId: caller.userId,
     now: ctx.clock.now(),
   });
+  const pointed = await patchConnection(
+    ctx,
+    flow.connectionId,
+    { credentialId: flow.connectionId },
+    { actor: { orgId: flow.orgId } },
+  );
+  if (!pointed) {
+    await deleteTokens(ctx.env.DB, { connectionId: flow.connectionId, orgId: flow.orgId });
+    throw refused();
+  }
   ctx.log.info('connection.oauth.connected', {
     orgId: flow.orgId,
     connectionId: flow.connectionId,

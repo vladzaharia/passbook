@@ -474,17 +474,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"connections.oauthRevoke", "POST", "/api/v1/connections/id1/oauth/revoke", false,
+		"connections.revokeOauth", "POST", "/api/v1/connections/id1/oauth/revoke", false,
 		"", `{"revoked":true}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Connections.OauthRevoke(ctx, "id1")
+			return c.Connections.RevokeOauth(ctx, "id1")
 		},
 	},
 	{
-		"connections.oauthStart", "POST", "/api/v1/connections/id1/oauth/start", false,
+		"connections.startOauth", "POST", "/api/v1/connections/id1/oauth/start", false,
 		"", `{"url":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Connections.OauthStart(ctx, "id1")
+			return c.Connections.StartOauth(ctx, "id1")
 		},
 	},
 	{

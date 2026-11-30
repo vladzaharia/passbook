@@ -119,7 +119,7 @@ export function getTokenState(db: D1Database, connectionId: string): Promise<Tok
   );
 }
 
-/** First connect or reconnect: the envelope, the state row and the connection's pointer change together. */
+/** First connect or reconnect: the envelope and the state row change together (the connection's pointer moves through the connection grant). */
 export async function storeConnectedTokens(
   db: D1Database,
   c: { connectionId: string; orgId: string; envelope: Envelope; userId: string; now: number },
@@ -151,11 +151,6 @@ export async function storeConnectedTokens(
        SELECT ?, ?, 1, ? WHERE EXISTS (SELECT 1 FROM credentials WHERE id = ? AND org_id = ?)
        ON CONFLICT (connection_id) DO UPDATE SET version = version + 1, lease_owner = NULL, lease_until = 0, connected_at = excluded.connected_at`,
       [c.connectionId, c.orgId, c.now, c.connectionId, c.orgId],
-    ),
-    stmt(
-      db,
-      'UPDATE connections SET credential_id = ? WHERE id = ? AND org_id = ? AND credential_id IS NOT ?',
-      [c.connectionId, c.connectionId, c.orgId, c.connectionId],
     ),
   ]);
   if ((results[1]?.meta.changes ?? 0) !== 1) throw new Error('oauth connect lost its connection');
@@ -237,17 +232,12 @@ export async function rotateTokens(
   return (results[2]?.meta.changes ?? 0) === 1;
 }
 
-/** Disconnect: the tokens, their history and the pointer all go. */
+/** Disconnect: the tokens and their history go. The caller clears the connection's pointer first. */
 export async function deleteTokens(
   db: D1Database,
   c: { connectionId: string; orgId: string },
 ): Promise<void> {
   await batch(db, [
-    stmt(
-      db,
-      'UPDATE connections SET credential_id = NULL WHERE id = ? AND org_id = ? AND credential_id = ?',
-      [c.connectionId, c.orgId, c.connectionId],
-    ),
     stmt(db, 'DELETE FROM connection_oauth_history WHERE connection_id = ? AND org_id = ?', [
       c.connectionId,
       c.orgId,

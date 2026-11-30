@@ -1399,5 +1399,17 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "connections.postConnectionsByIdOauthStart": {
+    "response": {
+      "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+    },
+    "description": "Starts the vendor sign-in for a connection and returns the vendor's authorize URL. The redirect URI is fixed by the server, the state is single-use and expires in 10 minutes, and PKCE (S256) is used where the vendor supports it. Needs a signed-in person (not a key) with a recent sign-in. Needs connections:write."
+  },
+  "connections.postConnectionsByIdOauthRevoke": {
+    "response": {
+      "revoked": true
+    },
+    "description": "Disconnects a connection from its vendor: revokes the token at the vendor where it can and always deletes the stored tokens. Needs a recent sign-in. Needs connections:write."
   }
 }

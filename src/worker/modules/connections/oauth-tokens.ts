@@ -13,7 +13,7 @@ import { type AppEnv, baseUrl } from '../../platform/env.ts';
 import { createSafeFetch, platformHostsOf, type SafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
-import type { ConnectionRow } from './repo.ts';
+import { type ConnectionRow, patchConnection } from './repo.ts';
 import { getCredential } from './repo-credentials.ts';
 import {
   claimLease,
@@ -260,6 +260,7 @@ export async function revokeOAuth(
       code: 'OAUTH_REVOKE_FAILED',
     });
   } finally {
+    await patchConnection(ctx, conn.id, { credentialId: null }, { actor: { orgId: conn.orgId } });
     await deleteTokens(ctx.env.DB, { connectionId: conn.id, orgId: conn.orgId });
   }
 }

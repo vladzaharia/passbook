@@ -2244,7 +2244,7 @@
  },
  {
   "id": "connections.postConnectionsByIdOauthRevoke",
-  "call": "connections.oauth_revoke",
+  "call": "connections.revoke_oauth",
   "published": true,
   "http": "POST",
   "path": "/api/v1/connections/{id}/oauth/revoke",
@@ -2266,7 +2266,7 @@
  },
  {
   "id": "connections.postConnectionsByIdOauthStart",
-  "call": "connections.oauth_start",
+  "call": "connections.start_oauth",
   "published": true,
   "http": "POST",
   "path": "/api/v1/connections/{id}/oauth/start",
