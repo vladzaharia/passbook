@@ -44,6 +44,7 @@ const GROUPS: Record<string, (typeof GROUP_ORDER)[number]> = {
   connectors: 'Connections',
   orgs: 'Organization',
   brand: 'Organization',
+  brands: 'Organization',
   apiKeys: 'Organization',
   operations: 'Organization',
   auditEntries: 'Organization',
