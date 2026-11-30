@@ -1,6 +1,7 @@
 export * from './api-keys.ts';
 export * from './assistant.ts';
 export * from './audit.ts';
+export * from './brands.ts';
 export * from './broadcasts.ts';
 export * from './bundles.ts';
 export * from './channels.ts';

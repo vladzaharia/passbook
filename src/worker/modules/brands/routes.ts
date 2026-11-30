@@ -1,0 +1,132 @@
+import {
+  BrandListSchema,
+  BrandParamSchema,
+  BrandSchema,
+  CreateBrandSchema,
+  UpdateBrandSchema,
+} from '../../../shared/contracts/brands.ts';
+import { OrgIdParamSchema } from '../../../shared/contracts/identities.ts';
+import { idempotentJson, principalOf } from '../../platform/idempotency.ts';
+import { createRouter, register } from '../../platform/openapi.ts';
+import { serviceContext } from '../../platform/service-context.ts';
+import { requestActor } from '../audit/http.ts';
+import { assertOrgBoundKey } from '../orgs/pass-setup-write.ts';
+import { authOf, tenantAuthorityOf } from '../passes/http.ts';
+import { createBrand, listOrgBrands, patchBrand, readBrand, removeBrand } from './service.ts';
+
+/** Mount at /api/v1/orgs, ahead of `orgsRoutes`. A key reads with `org:read` and writes with `brand:manage`. */
+export const brandsRoutes = createRouter();
+
+const READ = { scope: ['org:read', 'brand:manage'], capability: 'org:read' } as const;
+const WRITE = { scope: ['brand:manage'], capability: 'org:manage' } as const;
+
+register(
+  brandsRoutes,
+  'brands',
+  {
+    method: 'get',
+    path: '/{orgId}/brands',
+    summary: 'List the organization and its brands, with the identity slots in use',
+    params: OrgIdParamSchema,
+    response: BrandListSchema,
+    auth: READ,
+  },
+  async (c) => {
+    const { orgId } = c.req.valid('param');
+    const ctx = serviceContext(c);
+    await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:read');
+    return c.json(await listOrgBrands(ctx, orgId));
+  },
+);
+
+register(
+  brandsRoutes,
+  'brands',
+  {
+    method: 'post',
+    path: '/{orgId}/brands',
+    summary: 'Create a brand; it takes a slot of the identity limit (Idempotency-Key)',
+    params: OrgIdParamSchema,
+    body: CreateBrandSchema,
+    status: 201,
+    response: BrandSchema,
+    auth: WRITE,
+  },
+  async (c) => {
+    const { orgId } = c.req.valid('param');
+    const body = c.req.valid('json');
+    const ctx = serviceContext(c);
+    const auth = authOf(c);
+    assertOrgBoundKey(await tenantAuthorityOf(ctx, auth, orgId, 'org:manage'));
+    return idempotentJson(
+      c,
+      ctx,
+      {
+        orgId,
+        mode: auth.kind === 'scanner' ? 'live' : auth.mode,
+        principal: principalOf(auth),
+        body,
+      },
+      201,
+      () => createBrand(ctx, requestActor(c), orgId, body),
+    );
+  },
+);
+
+register(
+  brandsRoutes,
+  'brands',
+  {
+    method: 'get',
+    path: '/{orgId}/brands/{brandId}',
+    summary: 'Read a brand',
+    params: BrandParamSchema,
+    response: BrandSchema,
+    auth: READ,
+  },
+  async (c) => {
+    const { orgId, brandId } = c.req.valid('param');
+    const ctx = serviceContext(c);
+    await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:read');
+    return c.json(await readBrand(ctx, orgId, brandId));
+  },
+);
+
+register(
+  brandsRoutes,
+  'brands',
+  {
+    method: 'patch',
+    path: '/{orgId}/brands/{brandId}',
+    summary: 'Change a brand’s name or look; expectedRevision guards against a stale edit',
+    params: BrandParamSchema,
+    body: UpdateBrandSchema,
+    response: BrandSchema,
+    auth: WRITE,
+  },
+  async (c) => {
+    const { orgId, brandId } = c.req.valid('param');
+    const ctx = serviceContext(c);
+    assertOrgBoundKey(await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:manage'));
+    return c.json(await patchBrand(ctx, requestActor(c), orgId, brandId, c.req.valid('json')));
+  },
+);
+
+register(
+  brandsRoutes,
+  'brands',
+  {
+    method: 'delete',
+    path: '/{orgId}/brands/{brandId}',
+    summary: 'Archive a brand and free its slot; refused while templates use it',
+    params: BrandParamSchema,
+    response: BrandSchema,
+    auth: WRITE,
+  },
+  async (c) => {
+    const { orgId, brandId } = c.req.valid('param');
+    const ctx = serviceContext(c);
+    assertOrgBoundKey(await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:manage'));
+    return c.json(await removeBrand(ctx, requestActor(c), orgId, brandId));
+  },
+);
