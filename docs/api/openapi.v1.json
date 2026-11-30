@@ -105616,6 +105616,7 @@
                       "id": "0193a1b2-7c00-7000-8000-0000000000d1",
                       "provider": "apple",
                       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "brandId": "0193a1b2-7c00-7000-8000-000000000044",
                       "label": "Welcome back",
                       "identifier": "pass.mobile.passbook.northwind",
                       "kind": "platform",
@@ -106126,6 +106127,7 @@
                         "id": "0193a1b2-7c00-7000-8000-0000000000d1",
                         "provider": "apple",
                         "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "brandId": "0193a1b2-7c00-7000-8000-000000000044",
                         "label": "Welcome back",
                         "identifier": "pass.mobile.passbook.northwind",
                         "kind": "platform",
@@ -152117,6 +152119,7 @@
                       "id": "0193a1b2-7c00-7000-8000-035e09af762f",
                       "provider": "apple",
                       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "brandId": "0193a1b2-7c00-7000-8000-000000000044",
                       "label": "Northwind staging identity",
                       "identifier": "pass.mobile.passbook.northwind",
                       "kind": "platform",
@@ -152205,7 +152208,8 @@
                 "$ref": "#/components/schemas/IdentityRunsStartManagedParams"
               },
               "example": {
-                "handle": "northwind"
+                "handle": "northwind",
+                "brandId": "0193a1b2-7c00-7000-8000-000000000044"
               }
             }
           }

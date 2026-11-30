@@ -85,6 +85,7 @@ function shapeFits(ctx: Ctx, s: Json, seed: Json): boolean {
 
 const KIND_KEYS: Record<string, string> = {
   org: 'org',
+  brand: 'brand',
   template: 'template',
   pass: 'pass',
   holder: 'holder',

@@ -7,6 +7,9 @@ import { createServiceContext } from '../../platform/service-context.ts';
 import { requireManagedSlot } from './identity-gates.ts';
 import { managedIdentityCount } from './repo-provision.ts';
 
+/** A brand starting its own Apple ID: the org's existing row takes a slot. */
+const NEW_BRAND = 'new-brand';
+
 let env: AppEnv;
 beforeAll(async () => {
   env = await makeEnv();
@@ -37,11 +40,15 @@ describe('identity.managed limit', () => {
     await seedGoogle(org.id);
     expect(await managedIdentityCount(env.DB, org.id, 'apple')).toBe(1);
     expect(await managedIdentityCount(env.DB, org.id, 'google')).toBe(1);
-    expect(await refusedWhen(() => requireManagedSlot(ctx, org.id, 'apple'))).toBeNull();
+    expect(await refusedWhen(() => requireManagedSlot(ctx, org.id, 'apple', NEW_BRAND))).toBeNull();
     expect(await refusedWhen(() => requireManagedSlot(ctx, org.id, 'google'))).toBeNull();
     await setLimit(env.DB, org.id, 'identity.managed', 1);
     for (const provider of ['apple', 'google'] as const)
-      expect(await refusedWhen(() => requireManagedSlot(ctx, org.id, provider))).toMatchObject({
+      expect(
+        await refusedWhen(() =>
+          requireManagedSlot(ctx, org.id, provider, provider === 'apple' ? NEW_BRAND : null),
+        ),
+      ).toMatchObject({
         status: 403,
         code: 'FEATURE_LIMIT_REACHED',
         feature: 'identity.managed',
@@ -55,9 +62,9 @@ describe('identity.managed limit', () => {
     const apple = await makeOrg(fixtures(env), { preset: 'premium' });
     await setLimit(env.DB, apple.id, 'identity.managed', 1);
     await seedApple(apple.id, 1);
-    expect((await refusedWhen(() => requireManagedSlot(ctx, apple.id, 'apple')))?.code).toBe(
-      'FEATURE_LIMIT_REACHED',
-    );
+    expect(
+      (await refusedWhen(() => requireManagedSlot(ctx, apple.id, 'apple', NEW_BRAND)))?.code,
+    ).toBe('FEATURE_LIMIT_REACHED');
     expect(await refusedWhen(() => requireManagedSlot(ctx, apple.id, 'google'))).toBeNull();
     const google = await makeOrg(fixtures(env), { preset: 'premium' });
     await setLimit(env.DB, google.id, 'identity.managed', 1);
@@ -65,21 +72,25 @@ describe('identity.managed limit', () => {
     expect((await refusedWhen(() => requireManagedSlot(ctx, google.id, 'google')))?.code).toBe(
       'FEATURE_LIMIT_REACHED',
     );
-    expect(await refusedWhen(() => requireManagedSlot(ctx, google.id, 'apple'))).toBeNull();
+    expect(
+      await refusedWhen(() => requireManagedSlot(ctx, google.id, 'apple', NEW_BRAND)),
+    ).toBeNull();
   });
 
   it('Backstage has none and an uncapped plan has no limit', async () => {
     const ctx = createServiceContext(env);
     const bs = await makeOrg(fixtures(env), { preset: 'business' });
-    expect(await refusedWhen(() => requireManagedSlot(ctx, bs.id, 'apple'))).toMatchObject({
+    expect(
+      await refusedWhen(() => requireManagedSlot(ctx, bs.id, 'apple', NEW_BRAND)),
+    ).toMatchObject({
       code: 'FEATURE_NOT_INCLUDED',
     });
     const ent = await makeOrg(fixtures(env), { preset: 'enterprise' });
     await seedApple(ent.id, 1);
-    expect(await refusedWhen(() => requireManagedSlot(ctx, ent.id, 'apple'))).toBeNull();
+    expect(await refusedWhen(() => requireManagedSlot(ctx, ent.id, 'apple', NEW_BRAND))).toBeNull();
     await setLimit(env.DB, ent.id, 'identity.managed', 1);
-    expect((await refusedWhen(() => requireManagedSlot(ctx, ent.id, 'apple')))?.code).toBe(
-      'FEATURE_LIMIT_REACHED',
-    );
+    expect(
+      (await refusedWhen(() => requireManagedSlot(ctx, ent.id, 'apple', NEW_BRAND)))?.code,
+    ).toBe('FEATURE_LIMIT_REACHED');
   });
 });
