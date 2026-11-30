@@ -25,12 +25,14 @@ import {
   recordOutcome,
   stalePassCode,
 } from './sync-fetch.ts';
+import { finishObservedChange } from './sync-observed.ts';
 import {
   type ObservedClaim,
   type RetainedItemOptions,
   retainedCandidate,
   retainedOptions,
 } from './sync-retained.ts';
+import { applyVoidHold } from './sync-void-guard.ts';
 import type { RetainedWebhookCandidate } from './webhook-retention-items.ts';
 
 export { runRefs } from './sync-refs.ts';
@@ -89,46 +91,6 @@ export interface ApplyChangesResult {
   effectFree: boolean;
 }
 
-async function finishObservedChange(
-  observer: ChangeObserver,
-  index: number,
-  token: string,
-  result: ChangeItemResult,
-  ref: string,
-  extra: ApplyExtra,
-): Promise<void> {
-  if (typeof result === 'string') {
-    await observer.finish(index, token, result);
-  } else if ('outcome' in result) {
-    if (result.outcome === 'release_blocked') {
-      const proven =
-        result.effectFree === true && extra.release?.kind === 'blocked' && !extra.passes.get(ref);
-      await observer.finish(index, token, proven ? 'blocked' : 'uncertain', result.releaseBlocked);
-    } else if (
-      (result.outcome === 'fenced' || result.outcome === 'deferred') &&
-      result.effectFree === true
-    ) {
-      // Lost before any effect: the item goes back to pending and the job retries it.
-      await observer.finish(index, token, 'retry');
-    } else if (
-      result.outcome === 'invalid' ||
-      result.outcome === 'fenced' ||
-      result.outcome === 'deferred'
-    ) {
-      await observer.finish(index, token, 'uncertain');
-    } else {
-      await observer.finish(index, token, 'success');
-    }
-  } else {
-    await observer.finish(
-      index,
-      token,
-      result.code === 'INVALID_PAYLOAD' ? 'failed' : 'retry',
-      result.code,
-    );
-  }
-}
-
 /** Embedded records and deletions are applied directly; bare refs are fetched. */
 export async function applyChanges(
   sctx: ServiceContext,
@@ -152,6 +114,8 @@ export async function applyChanges(
       effectFree: false,
     };
   }
+  const held = await applyVoidHold(sctx, conn, changes);
+  if (held) return { totals, failure: held, samples: [], stale: false, effectFree: false };
   const extra: ApplyExtra = {
     passes: await prefetchPasses(
       sctx,

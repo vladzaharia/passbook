@@ -7720,6 +7720,15 @@
       ]
     },
     {
+      "code": "VOID_HOLD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "WALLET_ACCOUNT_CONFLICT",
       "statuses": [
         409

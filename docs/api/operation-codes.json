@@ -1388,6 +1388,17 @@
     "UNSAFE_URL",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections post /{id}/void-hold": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VOID_HOLD_NOT_FOUND",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "connections post /{id}/webhook-failures/{retentionId}/replay": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",

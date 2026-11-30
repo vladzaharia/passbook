@@ -30,6 +30,7 @@ import {
   type TenantPassWrite,
   tenantAuthorityOf,
 } from '../passes/http.ts';
+import { stepUpWhen, voidChangeNeedsStepUp } from '../passes/routes-bulk-step-up.ts';
 import { limitChanges } from './change-limit.ts';
 import { previewChange } from './change-preview.ts';
 import { type BroadcastScope, requireBroadcast } from './guards.ts';
@@ -121,6 +122,7 @@ register(
   },
 );
 
+broadcastsRoutes.post('/', stepUpWhen(voidChangeNeedsStepUp));
 register(
   broadcastsRoutes,
   'broadcasts',

@@ -121,7 +121,25 @@ beforeAll(async () => {
       .run();
 });
 const INVITE = { email: 'new@example.test', roles: ['org_admin'] };
+const manyIds = Array.from({ length: 26 }, (_, i) => `p${i}`);
 const SENSITIVE: [string, string, unknown?][] = [
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'void', ids: manyIds }],
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'remove', ids: manyIds }],
+  [
+    'POST',
+    '/api/v1/passes/bulk',
+    { orgId: 'o1', action: 'void', selection: { filter: {}, expectCount: 26 } },
+  ],
+  [
+    'POST',
+    '/api/v1/passes/bulk-runs',
+    { orgId: 'o1', action: 'void', selection: { filter: {}, expectCount: 500 } },
+  ],
+  [
+    'POST',
+    '/api/v1/broadcasts',
+    { orgId: 'o1', kind: 'change', patch: { $void: true }, target: { passIds: manyIds } },
+  ],
   [
     'POST',
     '/api/v1/api-keys',
@@ -181,6 +199,18 @@ const SENSITIVE: [string, string, unknown?][] = [
 
 // Calls that must not be asked: the same routes without the sensitive part.
 const NOT_ASKED: [string, string, unknown][] = [
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'void', ids: manyIds.slice(0, 25) }],
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'send_email', ids: manyIds }],
+  [
+    'POST',
+    '/api/v1/passes/bulk-runs',
+    { orgId: 'o1', action: 'send_email', selection: { filter: {}, expectCount: 500 } },
+  ],
+  [
+    'POST',
+    '/api/v1/broadcasts',
+    { orgId: 'o1', kind: 'change', patch: { $design: true }, target: { passIds: manyIds } },
+  ],
   ['PATCH', '/api/v1/connections/c1', { name: 'Renamed' }],
   ['PATCH', '/api/v1/webhook-endpoints/w1', { description: 'x' }],
   ['POST', '/api/v1/orgs/o1/invitations', { email: 'new@example.test', roles: ['read_only'] }],
@@ -245,7 +275,7 @@ describe('step-up route inventory', () => {
       fake,
       fake.apiKey({
         orgId: 'o1',
-        scopes: ['api-keys:write', 'connections:write', 'webhooks:manage'],
+        scopes: ['api-keys:write', 'connections:write', 'webhooks:manage', 'passes:write'],
       }),
       [method, path, body],
     );
@@ -279,6 +309,7 @@ describe('step-up route inventory', () => {
         "PATCH /api/v1/webhook-endpoints/:id",
         "POST /api/v1/api-keys",
         "POST /api/v1/api-keys/:id/rotate",
+        "POST /api/v1/broadcasts",
         "POST /api/v1/cli/sessions/:id/approve",
         "POST /api/v1/cli/sessions/:id/deny",
         "POST /api/v1/connections",
@@ -306,6 +337,8 @@ describe('step-up route inventory', () => {
         "POST /api/v1/orgs/:orgId/exports/:exportId/link",
         "POST /api/v1/orgs/:orgId/identities/apple",
         "POST /api/v1/orgs/:orgId/reopen",
+        "POST /api/v1/passes/bulk",
+        "POST /api/v1/passes/bulk-runs",
         "POST /api/v1/platform/apple/identities",
         "POST /api/v1/platform/apple/identities/:id/default",
         "POST /api/v1/platform/apple/identity-moves",

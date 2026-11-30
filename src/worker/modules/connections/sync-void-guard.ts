@@ -1,0 +1,77 @@
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
+import type { ConnectionRow } from './repo.ts';
+import {
+  countLinkedLive,
+  countRecentConnectionVoids,
+  getVoidHold,
+  putVoidHold,
+} from './repo-void-hold.ts';
+import type { Failure } from './runtime.ts';
+
+/** A window of voids is held when it passes both: more than this many passes ... */
+export const VOID_HOLD_MIN_PASSES = 50;
+/** ... and more than this share of the connection's live passes. */
+export const VOID_HOLD_MIN_SHARE = 0.2;
+export const VOID_WINDOW_MS = 60 * 60_000;
+/** How long voids run unchecked after an admin confirms a hold. */
+export const VOID_CONFIRM_MS = 60 * 60_000;
+
+export const VOID_HOLD_FAILURE: Failure = {
+  code: 'CONNECTION_VOID_HOLD',
+  httpStatus: null,
+  retryAfterMs: null,
+};
+
+/**
+ * Held when the voids of the last hour plus `pending` more pass the thresholds and no admin
+ * confirmation is open. Writes the hold, one audit row and an error log; returns the failure that
+ * ends the run, or null to carry on.
+ */
+export async function voidHoldFailure(
+  sctx: ServiceContext,
+  conn: ConnectionRow,
+  pending: number,
+): Promise<Failure | null> {
+  const db = sctx.env.DB;
+  const now = sctx.clock.now();
+  const recent = await countRecentConnectionVoids(db, conn.orgId, conn.id, now - VOID_WINDOW_MS);
+  const planned = recent + pending;
+  if (planned <= VOID_HOLD_MIN_PASSES) return null;
+  const existing = await getVoidHold(db, conn.orgId, conn.id);
+  if (existing?.confirmedUntil != null && existing.confirmedUntil > now) return null;
+  const live = await countLinkedLive(db, conn.orgId, conn.id);
+  if (planned <= (live + recent) * VOID_HOLD_MIN_SHARE) return null;
+  await putVoidHold(db, conn.orgId, conn.id, { now, planned, live });
+  if (!existing || existing.confirmedUntil !== null) {
+    sctx.log.error('connection.void_hold', {
+      connectionId: conn.id,
+      orgId: conn.orgId,
+      code: 'CONNECTION_VOID_HOLD',
+    });
+    await recordAudit(sctx, {
+      orgId: conn.orgId,
+      actorType: 'connection',
+      actorId: conn.id,
+      action: 'connection.void_hold',
+      targetType: 'connection',
+      targetId: conn.id,
+      detail: { code: 'CONNECTION_VOID_HOLD', planned, live },
+    });
+  }
+  return VOID_HOLD_FAILURE;
+}
+
+/** The guard for one batch of changes: deleted refs count as voids when the policy voids them. */
+export function applyVoidHold(
+  sctx: ServiceContext,
+  conn: ConnectionRow,
+  changes: readonly { deleted?: boolean }[],
+): Promise<Failure | null> {
+  if (conn.onMissing !== 'void' && conn.voidWhen.length === 0) return Promise.resolve(null);
+  return voidHoldFailure(
+    sctx,
+    conn,
+    conn.onMissing === 'void' ? changes.filter((c) => c.deleted).length : 0,
+  );
+}
