@@ -30,7 +30,7 @@ export type ApiKeyCurrent = {
   orgId: string | null;
   name: string;
   prefix: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:claims" | "platform:groups" | "brand:manage">;
   mode?: "live" | "test";
   createdAt: number;
   lastUsedAt: number | null;
@@ -46,7 +46,7 @@ export type ApiKeyDetail = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:claims" | "platform:groups" | "brand:manage">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -82,7 +82,7 @@ export type ApiKeyMinted = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:claims" | "platform:groups" | "brand:manage">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -114,7 +114,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:claims" | "platform:groups" | "brand:manage">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -139,7 +139,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:claims" | "platform:groups" | "brand:manage">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -164,7 +164,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:claims" | "platform:groups" | "brand:manage">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -189,7 +189,7 @@ export type ApiKeysCreateParams = {
   orgId: string | null;
   name: string;
   kind?: "service" | "personal" | "platform";
-  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet">;
+  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog">;
   roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -207,7 +207,7 @@ export type ApiKeysListResponse = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:claims" | "platform:groups" | "brand:manage">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -777,6 +777,100 @@ export type CapturedEmailDetail = {
 export type CapturedEmailPage = {
   items: Array<CapturedEmail>;
   nextCursor: string | null;
+};
+
+export type CatalogRetrieveResponse = {
+  version: number;
+  currency: "USD";
+  plans: Array<{
+    id: string;
+    name: string;
+    rank: number | null;
+    monthlyMinor: number | null;
+    annualMinor: number | null;
+    sellable: boolean;
+    quoted: boolean;
+    billable: boolean;
+    iconKey: string | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+  }>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    grants: Array<{
+      key: string;
+      add: number;
+    } | {
+      key: string;
+      set: number | string;
+    }>;
+    includedFrom: string | null;
+    requires: Array<string>;
+    discountable: boolean;
+    sellable: boolean;
+    listed: boolean;
+    perUnit: boolean;
+    iconKey: string;
+    plans: Record<string, {
+      priceMinor: number;
+    }>;
+  }>;
+  eventPass: {
+    sizes: Array<{
+      id: string;
+      priceMinor: number;
+      attendees: number;
+      scanners: number;
+      staff: number;
+      emails: number;
+      extraPer100Minor: number | null;
+    }>;
+    doorDays: number;
+    plans: Array<string>;
+    doorFeaturesOf: string;
+    discountable: boolean;
+    annual: false;
+    iconKey: string;
+  };
+  groups: Array<{
+    id: string;
+    label: string;
+    iconKey: string;
+  }>;
+  rows: Array<{
+    group: string;
+    label: string;
+    iconKey: string;
+    cells: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+    listed: boolean;
+  }>;
+  terms: {
+    overageCap: {
+      default: "next_plan_price";
+      alertsPct: Array<number>;
+    };
+    discountClass: {
+      pct: number;
+      onPlan: true;
+      onAddons: true;
+      onExtras: false;
+      withAnnual: false;
+    };
+    hold: {
+      months: number;
+      undoDays: number;
+    };
+  };
 };
 
 export type CliTokenEnded = {
@@ -7976,6 +8070,115 @@ export type PlatformAuditEntriesListResponse = {
     detail?: unknown;
   }>;
   nextCursor: string | null;
+};
+
+export type PlatformCatalogListVersionsResponse = {
+  items: Array<{
+    version: number;
+    status: "draft" | "published";
+    createdAt: number;
+    publishedAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type PlatformCatalogRetrieveVersionResponse = {
+  version: number;
+  status: "draft" | "published";
+  createdAt: number;
+  publishedAt: number | null;
+  plans: Array<{
+    id: string;
+    name: string;
+    rank: number | null;
+    monthlyMinor: number | null;
+    annualMinor: number | null;
+    sellable: boolean;
+    quoted: boolean;
+    billable: boolean;
+    iconKey: string | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+    quoteFloorMinor: number | null;
+  }>;
+  planValues: Record<string, Record<string, unknown>>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    grants: Array<{
+      key: string;
+      add: number;
+    } | {
+      key: string;
+      set: number | string;
+    }>;
+    includedFrom: string | null;
+    requires: Array<string>;
+    discountable: boolean;
+    sellable: boolean;
+    listed: boolean;
+    perUnit: boolean;
+    iconKey: string;
+    plans: Record<string, {
+      priceMinor: number;
+    }>;
+  }>;
+  eventPass: {
+    sizes: Array<{
+      id: string;
+      priceMinor: number;
+      attendees: number;
+      scanners: number;
+      staff: number;
+      emails: number;
+      extraPer100Minor: number | null;
+    }>;
+    doorDays: number;
+    plans: Array<string>;
+    doorFeaturesOf: string;
+    discountable: boolean;
+    annual: false;
+    iconKey: string;
+  };
+  groups: Array<{
+    id: string;
+    label: string;
+    iconKey: string;
+  }>;
+  rows: Array<{
+    group: string;
+    label: string;
+    iconKey: string;
+    cells: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+    listed: boolean;
+  }>;
+  switches: Record<string, unknown>;
+  terms: {
+    overageCap: {
+      default: "next_plan_price";
+      alertsPct: Array<number>;
+    };
+    discountClass: {
+      pct: number;
+      onPlan: true;
+      onAddons: true;
+      onExtras: false;
+      withAnnual: false;
+    };
+    hold: {
+      months: number;
+      undoDays: number;
+    };
+  };
 };
 
 export type PlatformEntitlementPresetsListResponse = {

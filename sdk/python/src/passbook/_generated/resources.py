@@ -426,6 +426,28 @@ class PlatformAppleIdentityMovesResource:
         return self._core.request("GET", "/api/v1/platform/apple/identity-moves/preview", query={"fromIdentityId": from_identity_id, "toIdentityId": to_identity_id}, result=m.PlatformAppleIdentityMovesPreviewResult, **opts)
 
 
+class PlatformCatalogResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list_versions(
+        self,
+        *,
+        cursor: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformCatalogListVersionsItem]:
+        """Catalog versions, newest first `GET /api/v1/platform/catalog/versions`"""
+        return self._core.paginate("GET", "/api/v1/platform/catalog/versions", query={"cursor": cursor}, result=m.PlatformCatalogListVersionsResult, cursor_param="cursor", **opts)
+
+    def retrieve_version(
+        self,
+        id: int,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformCatalogRetrieveVersionResult:
+        """One catalog version with every row and the per-plan entitlement values `GET /api/v1/platform/catalog/versions/{id}`"""
+        return self._core.request("GET", f"/api/v1/platform/catalog/versions/{_p(id)}", result=m.PlatformCatalogRetrieveVersionResult, **opts)
+
+
 class PlatformEntitlementPresetsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1087,6 +1109,7 @@ class PlatformResource:
         self.apple_calls = PlatformAppleCallsResource(core)
         self.apple_identities = PlatformAppleIdentitiesResource(core)
         self.apple_identity_moves = PlatformAppleIdentityMovesResource(core)
+        self.catalog = PlatformCatalogResource(core)
         self.entitlement_presets = PlatformEntitlementPresetsResource(core)
         self.idp = PlatformIdpResource(core)
         self.groups = PlatformGroupsResource(core)

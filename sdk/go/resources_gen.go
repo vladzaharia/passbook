@@ -422,6 +422,30 @@ func (r *PlatformAppleIdentityMovesResource) Preview(ctx context.Context, query 
 	return &out, nil
 }
 
+type PlatformCatalogResource struct {
+	c *core
+}
+
+func newPlatformCatalogResource(c *core) *PlatformCatalogResource {
+	return &PlatformCatalogResource{
+		c: c,
+	}
+}
+
+// ListVersions Catalog versions, newest first `GET /api/v1/platform/catalog/versions`
+func (r *PlatformCatalogResource) ListVersions(ctx context.Context, query *PlatformCatalogListVersionsQuery, opts ...RequestOption) *Pager[PlatformCatalogListVersionsItem] {
+	return newPager[PlatformCatalogListVersionsItem](r.c, call{method: "GET", path: "/api/v1/platform/catalog/versions", query: queryValues(query)}, "cursor", opts)
+}
+
+// RetrieveVersion One catalog version with every row and the per-plan entitlement values `GET /api/v1/platform/catalog/versions/{id}`
+func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetrieveVersionResult, error) {
+	var out PlatformCatalogRetrieveVersionResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/catalog/versions/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformEntitlementPresetsResource struct {
 	c *core
 }
@@ -1197,6 +1221,7 @@ type PlatformResource struct {
 	AppleCalls         *PlatformAppleCallsResource
 	AppleIdentities    *PlatformAppleIdentitiesResource
 	AppleIdentityMoves *PlatformAppleIdentityMovesResource
+	Catalog            *PlatformCatalogResource
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
 	Groups             *PlatformGroupsResource
@@ -1220,6 +1245,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		AppleCalls:         newPlatformAppleCallsResource(c),
 		AppleIdentities:    newPlatformAppleIdentitiesResource(c),
 		AppleIdentityMoves: newPlatformAppleIdentityMovesResource(c),
+		Catalog:            newPlatformCatalogResource(c),
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),
 		Groups:             newPlatformGroupsResource(c),

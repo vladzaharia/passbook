@@ -28722,6 +28722,558 @@
           "items"
         ]
       },
+      "PlatformCatalogListVersionsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "published"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "publishedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "version",
+                "status",
+                "createdAt",
+                "publishedAt"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "PlatformCatalogRetrieveVersionResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "publishedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "monthlyMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "annualMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "sellable": {
+                  "type": "boolean"
+                },
+                "quoted": {
+                  "type": "boolean"
+                },
+                "billable": {
+                  "type": "boolean"
+                },
+                "iconKey": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "meters": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "hard",
+                          "blocks",
+                          "review",
+                          "agreed"
+                        ]
+                      },
+                      "included": {
+                        "type": "number"
+                      },
+                      "blockSize": {
+                        "type": "number"
+                      },
+                      "blockMinor": {
+                        "type": "number"
+                      },
+                      "upTo": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                },
+                "quoteFloorMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "rank",
+                "monthlyMinor",
+                "annualMinor",
+                "sellable",
+                "quoted",
+                "billable",
+                "iconKey",
+                "meters",
+                "quoteFloorMinor"
+              ]
+            }
+          },
+          "planValues": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "addons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "pack",
+                    "feature",
+                    "timeboxed",
+                    "one_off"
+                  ]
+                },
+                "grants": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "add": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "add"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "set": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "string"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "set"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "includedFrom": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "requires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "discountable": {
+                  "type": "boolean"
+                },
+                "sellable": {
+                  "type": "boolean"
+                },
+                "listed": {
+                  "type": "boolean"
+                },
+                "perUnit": {
+                  "type": "boolean"
+                },
+                "iconKey": {
+                  "type": "string"
+                },
+                "plans": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "priceMinor": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "priceMinor"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "grants",
+                "includedFrom",
+                "requires",
+                "discountable",
+                "sellable",
+                "listed",
+                "perUnit",
+                "iconKey",
+                "plans"
+              ]
+            }
+          },
+          "eventPass": {
+            "type": "object",
+            "properties": {
+              "sizes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "priceMinor": {
+                      "type": "integer"
+                    },
+                    "attendees": {
+                      "type": "integer"
+                    },
+                    "scanners": {
+                      "type": "integer"
+                    },
+                    "staff": {
+                      "type": "integer"
+                    },
+                    "emails": {
+                      "type": "integer"
+                    },
+                    "extraPer100Minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "priceMinor",
+                    "attendees",
+                    "scanners",
+                    "staff",
+                    "emails",
+                    "extraPer100Minor"
+                  ]
+                }
+              },
+              "doorDays": {
+                "type": "integer"
+              },
+              "plans": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "doorFeaturesOf": {
+                "type": "string"
+              },
+              "discountable": {
+                "type": "boolean"
+              },
+              "annual": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "iconKey": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sizes",
+              "doorDays",
+              "plans",
+              "doorFeaturesOf",
+              "discountable",
+              "annual",
+              "iconKey"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "iconKey": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "iconKey"
+              ]
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "iconKey": {
+                  "type": "string"
+                },
+                "cells": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "listed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "group",
+                "label",
+                "iconKey",
+                "cells",
+                "listed"
+              ]
+            }
+          },
+          "switches": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "overageCap": {
+                "type": "object",
+                "properties": {
+                  "default": {
+                    "type": "string",
+                    "enum": [
+                      "next_plan_price"
+                    ]
+                  },
+                  "alertsPct": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "required": [
+                  "default",
+                  "alertsPct"
+                ]
+              },
+              "discountClass": {
+                "type": "object",
+                "properties": {
+                  "pct": {
+                    "type": "number"
+                  },
+                  "onPlan": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "onAddons": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "onExtras": {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  "withAnnual": {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  }
+                },
+                "required": [
+                  "pct",
+                  "onPlan",
+                  "onAddons",
+                  "onExtras",
+                  "withAnnual"
+                ]
+              },
+              "hold": {
+                "type": "object",
+                "properties": {
+                  "months": {
+                    "type": "integer"
+                  },
+                  "undoDays": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "months",
+                  "undoDays"
+                ]
+              }
+            },
+            "required": [
+              "overageCap",
+              "discountClass",
+              "hold"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "createdAt",
+          "publishedAt",
+          "plans",
+          "planValues",
+          "addons",
+          "eventPass",
+          "groups",
+          "rows",
+          "switches",
+          "terms"
+        ]
+      },
       "PlatformOrgsLegalHoldsReleaseResponse": {
         "type": "object",
         "properties": {
@@ -74826,6 +75378,474 @@
           "resolvedAt"
         ]
       },
+      "CatalogRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "monthlyMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "annualMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "sellable": {
+                  "type": "boolean"
+                },
+                "quoted": {
+                  "type": "boolean"
+                },
+                "billable": {
+                  "type": "boolean"
+                },
+                "iconKey": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "meters": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "hard",
+                          "blocks",
+                          "review",
+                          "agreed"
+                        ]
+                      },
+                      "included": {
+                        "type": "number"
+                      },
+                      "blockSize": {
+                        "type": "number"
+                      },
+                      "blockMinor": {
+                        "type": "number"
+                      },
+                      "upTo": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "rank",
+                "monthlyMinor",
+                "annualMinor",
+                "sellable",
+                "quoted",
+                "billable",
+                "iconKey",
+                "meters"
+              ]
+            }
+          },
+          "addons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "pack",
+                    "feature",
+                    "timeboxed",
+                    "one_off"
+                  ]
+                },
+                "grants": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "add": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "add"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "set": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "string"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "set"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "includedFrom": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "requires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "discountable": {
+                  "type": "boolean"
+                },
+                "sellable": {
+                  "type": "boolean"
+                },
+                "listed": {
+                  "type": "boolean"
+                },
+                "perUnit": {
+                  "type": "boolean"
+                },
+                "iconKey": {
+                  "type": "string"
+                },
+                "plans": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "priceMinor": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "priceMinor"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "grants",
+                "includedFrom",
+                "requires",
+                "discountable",
+                "sellable",
+                "listed",
+                "perUnit",
+                "iconKey",
+                "plans"
+              ]
+            }
+          },
+          "eventPass": {
+            "type": "object",
+            "properties": {
+              "sizes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "priceMinor": {
+                      "type": "integer"
+                    },
+                    "attendees": {
+                      "type": "integer"
+                    },
+                    "scanners": {
+                      "type": "integer"
+                    },
+                    "staff": {
+                      "type": "integer"
+                    },
+                    "emails": {
+                      "type": "integer"
+                    },
+                    "extraPer100Minor": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "priceMinor",
+                    "attendees",
+                    "scanners",
+                    "staff",
+                    "emails",
+                    "extraPer100Minor"
+                  ]
+                }
+              },
+              "doorDays": {
+                "type": "integer"
+              },
+              "plans": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "doorFeaturesOf": {
+                "type": "string"
+              },
+              "discountable": {
+                "type": "boolean"
+              },
+              "annual": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              },
+              "iconKey": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sizes",
+              "doorDays",
+              "plans",
+              "doorFeaturesOf",
+              "discountable",
+              "annual",
+              "iconKey"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "iconKey": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "iconKey"
+              ]
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "iconKey": {
+                  "type": "string"
+                },
+                "cells": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "additionalProperties": {}
+                  }
+                },
+                "listed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "group",
+                "label",
+                "iconKey",
+                "cells",
+                "listed"
+              ]
+            }
+          },
+          "terms": {
+            "type": "object",
+            "properties": {
+              "overageCap": {
+                "type": "object",
+                "properties": {
+                  "default": {
+                    "type": "string",
+                    "enum": [
+                      "next_plan_price"
+                    ]
+                  },
+                  "alertsPct": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "required": [
+                  "default",
+                  "alertsPct"
+                ]
+              },
+              "discountClass": {
+                "type": "object",
+                "properties": {
+                  "pct": {
+                    "type": "number"
+                  },
+                  "onPlan": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "onAddons": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "onExtras": {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  "withAnnual": {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  }
+                },
+                "required": [
+                  "pct",
+                  "onPlan",
+                  "onAddons",
+                  "onExtras",
+                  "withAnnual"
+                ]
+              },
+              "hold": {
+                "type": "object",
+                "properties": {
+                  "months": {
+                    "type": "integer"
+                  },
+                  "undoDays": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "months",
+                  "undoDays"
+                ]
+              }
+            },
+            "required": [
+              "overageCap",
+              "discountClass",
+              "hold"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "currency",
+          "plans",
+          "addons",
+          "eventPass",
+          "groups",
+          "rows",
+          "terms"
+        ]
+      },
       "PlatformMetricsRetrieveOverviewResponse": {
         "type": "object",
         "properties": {
@@ -111297,54 +112317,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "version": {
-                            "type": "integer"
-                          },
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "draft",
-                              "published"
-                            ]
-                          },
-                          "createdAt": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "publishedAt": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ],
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "version",
-                          "status",
-                          "createdAt",
-                          "publishedAt"
-                        ]
-                      }
-                    },
-                    "nextCursor": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "items",
-                    "nextCursor"
-                  ]
+                  "$ref": "#/components/schemas/PlatformCatalogListVersionsResponse"
                 }
               }
             }
@@ -111361,6 +112334,10 @@
           }
         },
         "operationId": "catalog.getPlatformCatalogVersions",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "listVersions"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -111413,506 +112390,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "version": {
-                      "type": "integer"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "draft",
-                        "published"
-                      ]
-                    },
-                    "createdAt": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "publishedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "plans": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "rank": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          },
-                          "monthlyMinor": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          },
-                          "annualMinor": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          },
-                          "sellable": {
-                            "type": "boolean"
-                          },
-                          "quoted": {
-                            "type": "boolean"
-                          },
-                          "billable": {
-                            "type": "boolean"
-                          },
-                          "iconKey": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "meters": {
-                            "type": [
-                              "object",
-                              "null"
-                            ],
-                            "additionalProperties": {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string",
-                                  "enum": [
-                                    "hard",
-                                    "blocks",
-                                    "review",
-                                    "agreed"
-                                  ]
-                                },
-                                "included": {
-                                  "type": "number"
-                                },
-                                "blockSize": {
-                                  "type": "number"
-                                },
-                                "blockMinor": {
-                                  "type": "number"
-                                },
-                                "upTo": {
-                                  "type": "number"
-                                }
-                              },
-                              "required": [
-                                "kind"
-                              ]
-                            }
-                          },
-                          "quoteFloorMinor": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "rank",
-                          "monthlyMinor",
-                          "annualMinor",
-                          "sellable",
-                          "quoted",
-                          "billable",
-                          "iconKey",
-                          "meters",
-                          "quoteFloorMinor"
-                        ]
-                      }
-                    },
-                    "planValues": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "object",
-                        "additionalProperties": {}
-                      }
-                    },
-                    "addons": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "kind": {
-                            "type": "string",
-                            "enum": [
-                              "pack",
-                              "feature",
-                              "timeboxed",
-                              "one_off"
-                            ]
-                          },
-                          "grants": {
-                            "type": "array",
-                            "items": {
-                              "anyOf": [
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "key": {
-                                      "type": "string"
-                                    },
-                                    "add": {
-                                      "type": "number"
-                                    }
-                                  },
-                                  "required": [
-                                    "key",
-                                    "add"
-                                  ]
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "key": {
-                                      "type": "string"
-                                    },
-                                    "set": {
-                                      "anyOf": [
-                                        {
-                                          "type": "number"
-                                        },
-                                        {
-                                          "type": "string"
-                                        }
-                                      ]
-                                    }
-                                  },
-                                  "required": [
-                                    "key",
-                                    "set"
-                                  ]
-                                }
-                              ]
-                            }
-                          },
-                          "includedFrom": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "requires": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "discountable": {
-                            "type": "boolean"
-                          },
-                          "sellable": {
-                            "type": "boolean"
-                          },
-                          "listed": {
-                            "type": "boolean"
-                          },
-                          "perUnit": {
-                            "type": "boolean"
-                          },
-                          "iconKey": {
-                            "type": "string"
-                          },
-                          "plans": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "object",
-                              "properties": {
-                                "priceMinor": {
-                                  "type": "integer"
-                                }
-                              },
-                              "required": [
-                                "priceMinor"
-                              ]
-                            }
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "kind",
-                          "grants",
-                          "includedFrom",
-                          "requires",
-                          "discountable",
-                          "sellable",
-                          "listed",
-                          "perUnit",
-                          "iconKey",
-                          "plans"
-                        ]
-                      }
-                    },
-                    "eventPass": {
-                      "type": "object",
-                      "properties": {
-                        "sizes": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "priceMinor": {
-                                "type": "integer"
-                              },
-                              "attendees": {
-                                "type": "integer"
-                              },
-                              "scanners": {
-                                "type": "integer"
-                              },
-                              "staff": {
-                                "type": "integer"
-                              },
-                              "emails": {
-                                "type": "integer"
-                              },
-                              "extraPer100Minor": {
-                                "type": [
-                                  "integer",
-                                  "null"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "priceMinor",
-                              "attendees",
-                              "scanners",
-                              "staff",
-                              "emails",
-                              "extraPer100Minor"
-                            ]
-                          }
-                        },
-                        "doorDays": {
-                          "type": "integer"
-                        },
-                        "plans": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "doorFeaturesOf": {
-                          "type": "string"
-                        },
-                        "discountable": {
-                          "type": "boolean"
-                        },
-                        "annual": {
-                          "type": "boolean",
-                          "enum": [
-                            false
-                          ]
-                        },
-                        "iconKey": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "sizes",
-                        "doorDays",
-                        "plans",
-                        "doorFeaturesOf",
-                        "discountable",
-                        "annual",
-                        "iconKey"
-                      ]
-                    },
-                    "groups": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "label": {
-                            "type": "string"
-                          },
-                          "iconKey": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "label",
-                          "iconKey"
-                        ]
-                      }
-                    },
-                    "rows": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "group": {
-                            "type": "string"
-                          },
-                          "label": {
-                            "type": "string"
-                          },
-                          "iconKey": {
-                            "type": "string"
-                          },
-                          "cells": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "kind"
-                              ],
-                              "additionalProperties": {}
-                            }
-                          },
-                          "listed": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "group",
-                          "label",
-                          "iconKey",
-                          "cells",
-                          "listed"
-                        ]
-                      }
-                    },
-                    "switches": {
-                      "type": "object",
-                      "additionalProperties": {}
-                    },
-                    "terms": {
-                      "type": "object",
-                      "properties": {
-                        "overageCap": {
-                          "type": "object",
-                          "properties": {
-                            "default": {
-                              "type": "string",
-                              "enum": [
-                                "next_plan_price"
-                              ]
-                            },
-                            "alertsPct": {
-                              "type": "array",
-                              "items": {
-                                "type": "number"
-                              }
-                            }
-                          },
-                          "required": [
-                            "default",
-                            "alertsPct"
-                          ]
-                        },
-                        "discountClass": {
-                          "type": "object",
-                          "properties": {
-                            "pct": {
-                              "type": "number"
-                            },
-                            "onPlan": {
-                              "type": "boolean",
-                              "enum": [
-                                true
-                              ]
-                            },
-                            "onAddons": {
-                              "type": "boolean",
-                              "enum": [
-                                true
-                              ]
-                            },
-                            "onExtras": {
-                              "type": "boolean",
-                              "enum": [
-                                false
-                              ]
-                            },
-                            "withAnnual": {
-                              "type": "boolean",
-                              "enum": [
-                                false
-                              ]
-                            }
-                          },
-                          "required": [
-                            "pct",
-                            "onPlan",
-                            "onAddons",
-                            "onExtras",
-                            "withAnnual"
-                          ]
-                        },
-                        "hold": {
-                          "type": "object",
-                          "properties": {
-                            "months": {
-                              "type": "integer"
-                            },
-                            "undoDays": {
-                              "type": "integer"
-                            }
-                          },
-                          "required": [
-                            "months",
-                            "undoDays"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "overageCap",
-                        "discountClass",
-                        "hold"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "version",
-                    "status",
-                    "createdAt",
-                    "publishedAt",
-                    "plans",
-                    "planValues",
-                    "addons",
-                    "eventPass",
-                    "groups",
-                    "rows",
-                    "switches",
-                    "terms"
-                  ]
+                  "$ref": "#/components/schemas/PlatformCatalogRetrieveVersionResponse"
                 }
               }
             }
@@ -111929,6 +112407,10 @@
           }
         },
         "operationId": "catalog.getPlatformCatalogVersionsById",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "retrieveVersion"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -157055,472 +157537,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "version": {
-                      "type": "integer"
-                    },
-                    "currency": {
-                      "type": "string",
-                      "enum": [
-                        "USD"
-                      ]
-                    },
-                    "plans": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "rank": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          },
-                          "monthlyMinor": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          },
-                          "annualMinor": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ]
-                          },
-                          "sellable": {
-                            "type": "boolean"
-                          },
-                          "quoted": {
-                            "type": "boolean"
-                          },
-                          "billable": {
-                            "type": "boolean"
-                          },
-                          "iconKey": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "meters": {
-                            "type": [
-                              "object",
-                              "null"
-                            ],
-                            "additionalProperties": {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string",
-                                  "enum": [
-                                    "hard",
-                                    "blocks",
-                                    "review",
-                                    "agreed"
-                                  ]
-                                },
-                                "included": {
-                                  "type": "number"
-                                },
-                                "blockSize": {
-                                  "type": "number"
-                                },
-                                "blockMinor": {
-                                  "type": "number"
-                                },
-                                "upTo": {
-                                  "type": "number"
-                                }
-                              },
-                              "required": [
-                                "kind"
-                              ]
-                            }
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "rank",
-                          "monthlyMinor",
-                          "annualMinor",
-                          "sellable",
-                          "quoted",
-                          "billable",
-                          "iconKey",
-                          "meters"
-                        ]
-                      }
-                    },
-                    "addons": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "kind": {
-                            "type": "string",
-                            "enum": [
-                              "pack",
-                              "feature",
-                              "timeboxed",
-                              "one_off"
-                            ]
-                          },
-                          "grants": {
-                            "type": "array",
-                            "items": {
-                              "anyOf": [
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "key": {
-                                      "type": "string"
-                                    },
-                                    "add": {
-                                      "type": "number"
-                                    }
-                                  },
-                                  "required": [
-                                    "key",
-                                    "add"
-                                  ]
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "key": {
-                                      "type": "string"
-                                    },
-                                    "set": {
-                                      "anyOf": [
-                                        {
-                                          "type": "number"
-                                        },
-                                        {
-                                          "type": "string"
-                                        }
-                                      ]
-                                    }
-                                  },
-                                  "required": [
-                                    "key",
-                                    "set"
-                                  ]
-                                }
-                              ]
-                            }
-                          },
-                          "includedFrom": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          },
-                          "requires": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "discountable": {
-                            "type": "boolean"
-                          },
-                          "sellable": {
-                            "type": "boolean"
-                          },
-                          "listed": {
-                            "type": "boolean"
-                          },
-                          "perUnit": {
-                            "type": "boolean"
-                          },
-                          "iconKey": {
-                            "type": "string"
-                          },
-                          "plans": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "object",
-                              "properties": {
-                                "priceMinor": {
-                                  "type": "integer"
-                                }
-                              },
-                              "required": [
-                                "priceMinor"
-                              ]
-                            }
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "kind",
-                          "grants",
-                          "includedFrom",
-                          "requires",
-                          "discountable",
-                          "sellable",
-                          "listed",
-                          "perUnit",
-                          "iconKey",
-                          "plans"
-                        ]
-                      }
-                    },
-                    "eventPass": {
-                      "type": "object",
-                      "properties": {
-                        "sizes": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "priceMinor": {
-                                "type": "integer"
-                              },
-                              "attendees": {
-                                "type": "integer"
-                              },
-                              "scanners": {
-                                "type": "integer"
-                              },
-                              "staff": {
-                                "type": "integer"
-                              },
-                              "emails": {
-                                "type": "integer"
-                              },
-                              "extraPer100Minor": {
-                                "type": [
-                                  "integer",
-                                  "null"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "priceMinor",
-                              "attendees",
-                              "scanners",
-                              "staff",
-                              "emails",
-                              "extraPer100Minor"
-                            ]
-                          }
-                        },
-                        "doorDays": {
-                          "type": "integer"
-                        },
-                        "plans": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "doorFeaturesOf": {
-                          "type": "string"
-                        },
-                        "discountable": {
-                          "type": "boolean"
-                        },
-                        "annual": {
-                          "type": "boolean",
-                          "enum": [
-                            false
-                          ]
-                        },
-                        "iconKey": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "sizes",
-                        "doorDays",
-                        "plans",
-                        "doorFeaturesOf",
-                        "discountable",
-                        "annual",
-                        "iconKey"
-                      ]
-                    },
-                    "groups": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "label": {
-                            "type": "string"
-                          },
-                          "iconKey": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "label",
-                          "iconKey"
-                        ]
-                      }
-                    },
-                    "rows": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "group": {
-                            "type": "string"
-                          },
-                          "label": {
-                            "type": "string"
-                          },
-                          "iconKey": {
-                            "type": "string"
-                          },
-                          "cells": {
-                            "type": "object",
-                            "additionalProperties": {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "kind"
-                              ],
-                              "additionalProperties": {}
-                            }
-                          },
-                          "listed": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "group",
-                          "label",
-                          "iconKey",
-                          "cells",
-                          "listed"
-                        ]
-                      }
-                    },
-                    "terms": {
-                      "type": "object",
-                      "properties": {
-                        "overageCap": {
-                          "type": "object",
-                          "properties": {
-                            "default": {
-                              "type": "string",
-                              "enum": [
-                                "next_plan_price"
-                              ]
-                            },
-                            "alertsPct": {
-                              "type": "array",
-                              "items": {
-                                "type": "number"
-                              }
-                            }
-                          },
-                          "required": [
-                            "default",
-                            "alertsPct"
-                          ]
-                        },
-                        "discountClass": {
-                          "type": "object",
-                          "properties": {
-                            "pct": {
-                              "type": "number"
-                            },
-                            "onPlan": {
-                              "type": "boolean",
-                              "enum": [
-                                true
-                              ]
-                            },
-                            "onAddons": {
-                              "type": "boolean",
-                              "enum": [
-                                true
-                              ]
-                            },
-                            "onExtras": {
-                              "type": "boolean",
-                              "enum": [
-                                false
-                              ]
-                            },
-                            "withAnnual": {
-                              "type": "boolean",
-                              "enum": [
-                                false
-                              ]
-                            }
-                          },
-                          "required": [
-                            "pct",
-                            "onPlan",
-                            "onAddons",
-                            "onExtras",
-                            "withAnnual"
-                          ]
-                        },
-                        "hold": {
-                          "type": "object",
-                          "properties": {
-                            "months": {
-                              "type": "integer"
-                            },
-                            "undoDays": {
-                              "type": "integer"
-                            }
-                          },
-                          "required": [
-                            "months",
-                            "undoDays"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "overageCap",
-                        "discountClass",
-                        "hold"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "version",
-                    "currency",
-                    "plans",
-                    "addons",
-                    "eventPass",
-                    "groups",
-                    "rows",
-                    "terms"
-                  ]
+                  "$ref": "#/components/schemas/CatalogRetrieveResponse"
                 }
               }
             }
@@ -157537,6 +157554,10 @@
           }
         },
         "operationId": "catalog.getCatalog",
+        "x-sdk": {
+          "resource": "catalog",
+          "method": "retrieve"
+        },
         "security": [],
         "x-public": true,
         "x-codes": [

@@ -168,6 +168,22 @@ __all__ = [
     "CapturedEmail",
     "CapturedEmailDetail",
     "CapturedEmailPage",
+    "CatalogRetrieveResponse",
+    "CatalogRetrieveResponseAddonsItem",
+    "CatalogRetrieveResponseAddonsItemGrantsItem1",
+    "CatalogRetrieveResponseAddonsItemGrantsItem2",
+    "CatalogRetrieveResponseAddonsItemPlansValue",
+    "CatalogRetrieveResponseEventPass",
+    "CatalogRetrieveResponseEventPassSizesItem",
+    "CatalogRetrieveResponseGroupsItem",
+    "CatalogRetrieveResponsePlansItem",
+    "CatalogRetrieveResponsePlansItemMetersValue",
+    "CatalogRetrieveResponseRowsItem",
+    "CatalogRetrieveResponseRowsItemCellsValue",
+    "CatalogRetrieveResponseTerms",
+    "CatalogRetrieveResponseTermsDiscountClass",
+    "CatalogRetrieveResponseTermsHold",
+    "CatalogRetrieveResponseTermsOverageCap",
     "CliTokenEnded",
     "ConnectionPreview",
     "ConnectionPreviewColumnsItem",
@@ -1264,6 +1280,27 @@ __all__ = [
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
     "PlatformAuditEntriesListResult",
+    "PlatformCatalogListVersionsItem",
+    "PlatformCatalogListVersionsResponse",
+    "PlatformCatalogListVersionsResponseItemsItem",
+    "PlatformCatalogListVersionsResult",
+    "PlatformCatalogRetrieveVersionResponse",
+    "PlatformCatalogRetrieveVersionResponseAddonsItem",
+    "PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1",
+    "PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem2",
+    "PlatformCatalogRetrieveVersionResponseAddonsItemPlansValue",
+    "PlatformCatalogRetrieveVersionResponseEventPass",
+    "PlatformCatalogRetrieveVersionResponseEventPassSizesItem",
+    "PlatformCatalogRetrieveVersionResponseGroupsItem",
+    "PlatformCatalogRetrieveVersionResponsePlansItem",
+    "PlatformCatalogRetrieveVersionResponsePlansItemMetersValue",
+    "PlatformCatalogRetrieveVersionResponseRowsItem",
+    "PlatformCatalogRetrieveVersionResponseRowsItemCellsValue",
+    "PlatformCatalogRetrieveVersionResponseTerms",
+    "PlatformCatalogRetrieveVersionResponseTermsDiscountClass",
+    "PlatformCatalogRetrieveVersionResponseTermsHold",
+    "PlatformCatalogRetrieveVersionResponseTermsOverageCap",
+    "PlatformCatalogRetrieveVersionResult",
     "PlatformEntitlementPresetsListResponse",
     "PlatformEntitlementPresetsListResponsePresetsItem",
     "PlatformEntitlementPresetsListResult",
@@ -2499,7 +2536,7 @@ class ApiKeyCurrent(_Model):
     orgId: str | None
     name: str
     prefix: str
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdAt: int
     lastUsedAt: int | None
@@ -2514,7 +2551,7 @@ class ApiKeyDetail(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2543,7 +2580,7 @@ class ApiKeyMinted(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2576,7 +2613,7 @@ class ApiKeyRotationKey1(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2602,7 +2639,7 @@ class ApiKeyRotationKey2(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2627,7 +2664,7 @@ class ApiKeyRotationPrevious(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2650,7 +2687,7 @@ class ApiKeysCreateParams(_Model):
     orgId: str | None
     name: str
     kind: _Literal["service", "personal", "platform"] | str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "brand:manage", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet"] | str] | None = None
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "brand:manage", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet", "platform:catalog"] | str] | None = None
     roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str] | None = None
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
@@ -2666,7 +2703,7 @@ class ApiKeysListItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2696,7 +2733,7 @@ class ApiKeysListResponseItemsItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -3308,6 +3345,113 @@ class CapturedEmailDetail(_Model):
 class CapturedEmailPage(_Model):
     items: _List[CapturedEmail]
     nextCursor: str | None
+
+class CatalogRetrieveResponse(_Model):
+    version: int
+    currency: _Literal["USD"] | str
+    plans: _List[CatalogRetrieveResponsePlansItem]
+    addons: _List[CatalogRetrieveResponseAddonsItem]
+    eventPass: CatalogRetrieveResponseEventPass
+    groups: _List[CatalogRetrieveResponseGroupsItem]
+    rows: _List[CatalogRetrieveResponseRowsItem]
+    terms: CatalogRetrieveResponseTerms
+
+class CatalogRetrieveResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    grants: _List[CatalogRetrieveResponseAddonsItemGrantsItem1 | CatalogRetrieveResponseAddonsItemGrantsItem2]
+    includedFrom: str | None
+    requires: _List[str]
+    discountable: bool
+    sellable: bool
+    listed: bool
+    perUnit: bool
+    iconKey: str
+    plans: _Dict[str, CatalogRetrieveResponseAddonsItemPlansValue]
+
+class CatalogRetrieveResponseAddonsItemGrantsItem1(_Model):
+    key: str
+    add: float
+
+class CatalogRetrieveResponseAddonsItemGrantsItem2(_Model):
+    key: str
+    set: float | str
+
+class CatalogRetrieveResponseAddonsItemPlansValue(_Model):
+    priceMinor: int
+
+class CatalogRetrieveResponseEventPass(_Model):
+    sizes: _List[CatalogRetrieveResponseEventPassSizesItem]
+    doorDays: int
+    plans: _List[str]
+    doorFeaturesOf: str
+    discountable: bool
+    annual: _Literal[False]
+    iconKey: str
+
+class CatalogRetrieveResponseEventPassSizesItem(_Model):
+    id: str
+    priceMinor: int
+    attendees: int
+    scanners: int
+    staff: int
+    emails: int
+    extraPer100Minor: int | None
+
+class CatalogRetrieveResponseGroupsItem(_Model):
+    id: str
+    label: str
+    iconKey: str
+
+class CatalogRetrieveResponsePlansItem(_Model):
+    id: str
+    name: str
+    rank: int | None
+    monthlyMinor: int | None
+    annualMinor: int | None
+    sellable: bool
+    quoted: bool
+    billable: bool
+    iconKey: str | None
+    meters: _Dict[str, CatalogRetrieveResponsePlansItemMetersValue] | None
+
+class CatalogRetrieveResponsePlansItemMetersValue(_Model):
+    kind: _Literal["hard", "blocks", "review", "agreed"] | str
+    included: float | None = None
+    blockSize: float | None = None
+    blockMinor: float | None = None
+    upTo: float | None = None
+
+class CatalogRetrieveResponseRowsItem(_Model):
+    group: str
+    label: str
+    iconKey: str
+    cells: _Dict[str, CatalogRetrieveResponseRowsItemCellsValue]
+    listed: bool
+
+class CatalogRetrieveResponseRowsItemCellsValue(_Model):
+    kind: str
+
+class CatalogRetrieveResponseTerms(_Model):
+    overageCap: CatalogRetrieveResponseTermsOverageCap
+    discountClass: CatalogRetrieveResponseTermsDiscountClass
+    hold: CatalogRetrieveResponseTermsHold
+
+class CatalogRetrieveResponseTermsDiscountClass(_Model):
+    pct: float
+    onPlan: _Literal[True]
+    onAddons: _Literal[True]
+    onExtras: _Literal[False]
+    withAnnual: _Literal[False]
+
+class CatalogRetrieveResponseTermsHold(_Model):
+    months: int
+    undoDays: int
+
+class CatalogRetrieveResponseTermsOverageCap(_Model):
+    default: _Literal["next_plan_price"] | str
+    alertsPct: _List[float]
 
 class CliTokenEnded(_Model):
     ok: _Literal[True]
@@ -10125,6 +10269,134 @@ class PlatformAuditEntriesListResponseItemsItem(_Model):
     targetLabel: str | None = None
     requestId: str | None
     detail: _Any | None = None
+
+class PlatformCatalogListVersionsItem(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+
+class PlatformCatalogListVersionsResponse(_Model):
+    items: _List[PlatformCatalogListVersionsResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformCatalogListVersionsResponseItemsItem(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+
+class PlatformCatalogRetrieveVersionResponse(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+    plans: _List[PlatformCatalogRetrieveVersionResponsePlansItem]
+    planValues: _Dict[str, _Dict[str, _Any]]
+    addons: _List[PlatformCatalogRetrieveVersionResponseAddonsItem]
+    eventPass: PlatformCatalogRetrieveVersionResponseEventPass
+    groups: _List[PlatformCatalogRetrieveVersionResponseGroupsItem]
+    rows: _List[PlatformCatalogRetrieveVersionResponseRowsItem]
+    switches: _Dict[str, _Any]
+    terms: PlatformCatalogRetrieveVersionResponseTerms
+
+class PlatformCatalogRetrieveVersionResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    grants: _List[PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1 | PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem2]
+    includedFrom: str | None
+    requires: _List[str]
+    discountable: bool
+    sellable: bool
+    listed: bool
+    perUnit: bool
+    iconKey: str
+    plans: _Dict[str, PlatformCatalogRetrieveVersionResponseAddonsItemPlansValue]
+
+class PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1(_Model):
+    key: str
+    add: float
+
+class PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem2(_Model):
+    key: str
+    set: float | str
+
+class PlatformCatalogRetrieveVersionResponseAddonsItemPlansValue(_Model):
+    priceMinor: int
+
+class PlatformCatalogRetrieveVersionResponseEventPass(_Model):
+    sizes: _List[PlatformCatalogRetrieveVersionResponseEventPassSizesItem]
+    doorDays: int
+    plans: _List[str]
+    doorFeaturesOf: str
+    discountable: bool
+    annual: _Literal[False]
+    iconKey: str
+
+class PlatformCatalogRetrieveVersionResponseEventPassSizesItem(_Model):
+    id: str
+    priceMinor: int
+    attendees: int
+    scanners: int
+    staff: int
+    emails: int
+    extraPer100Minor: int | None
+
+class PlatformCatalogRetrieveVersionResponseGroupsItem(_Model):
+    id: str
+    label: str
+    iconKey: str
+
+class PlatformCatalogRetrieveVersionResponsePlansItem(_Model):
+    id: str
+    name: str
+    rank: int | None
+    monthlyMinor: int | None
+    annualMinor: int | None
+    sellable: bool
+    quoted: bool
+    billable: bool
+    iconKey: str | None
+    meters: _Dict[str, PlatformCatalogRetrieveVersionResponsePlansItemMetersValue] | None
+    quoteFloorMinor: int | None
+
+class PlatformCatalogRetrieveVersionResponsePlansItemMetersValue(_Model):
+    kind: _Literal["hard", "blocks", "review", "agreed"] | str
+    included: float | None = None
+    blockSize: float | None = None
+    blockMinor: float | None = None
+    upTo: float | None = None
+
+class PlatformCatalogRetrieveVersionResponseRowsItem(_Model):
+    group: str
+    label: str
+    iconKey: str
+    cells: _Dict[str, PlatformCatalogRetrieveVersionResponseRowsItemCellsValue]
+    listed: bool
+
+class PlatformCatalogRetrieveVersionResponseRowsItemCellsValue(_Model):
+    kind: str
+
+class PlatformCatalogRetrieveVersionResponseTerms(_Model):
+    overageCap: PlatformCatalogRetrieveVersionResponseTermsOverageCap
+    discountClass: PlatformCatalogRetrieveVersionResponseTermsDiscountClass
+    hold: PlatformCatalogRetrieveVersionResponseTermsHold
+
+class PlatformCatalogRetrieveVersionResponseTermsDiscountClass(_Model):
+    pct: float
+    onPlan: _Literal[True]
+    onAddons: _Literal[True]
+    onExtras: _Literal[False]
+    withAnnual: _Literal[False]
+
+class PlatformCatalogRetrieveVersionResponseTermsHold(_Model):
+    months: int
+    undoDays: int
+
+class PlatformCatalogRetrieveVersionResponseTermsOverageCap(_Model):
+    default: _Literal["next_plan_price"] | str
+    alertsPct: _List[float]
 
 class PlatformEntitlementPresetsListResponse(_Model):
     presets: _List[PlatformEntitlementPresetsListResponsePresetsItem]
@@ -17548,6 +17820,10 @@ PlatformAppleIdentityMovesListResult = PlatformAppleIdentityMovesListResponse
 PlatformAppleIdentityMovesPreviewResult = PlatformAppleIdentityMovesPreviewResponse
 
 PlatformAuditEntriesListResult = PlatformAuditEntriesListResponse
+
+PlatformCatalogListVersionsResult = PlatformCatalogListVersionsResponse
+
+PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
 
 PlatformEntitlementPresetsListResult = PlatformEntitlementPresetsListResponse
 

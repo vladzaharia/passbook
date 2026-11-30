@@ -1,0 +1,244 @@
+{
+  "catalog.getPlatformCatalogVersions": {
+    "response": {
+      "items": [
+        {
+          "version": 3,
+          "status": "published",
+          "createdAt": 1794362400000,
+          "publishedAt": 1795570500000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "catalog.getPlatformCatalogVersionsById": {
+    "response": {
+      "version": 3,
+      "status": "published",
+      "createdAt": 1794362400000,
+      "publishedAt": 1795570500000,
+      "plans": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-bb68c7aeb989",
+          "name": "Always open",
+          "rank": 11,
+          "monthlyMinor": 13,
+          "annualMinor": 13,
+          "sellable": false,
+          "quoted": false,
+          "billable": false,
+          "iconKey": "iconKey",
+          "meters": {
+            "tier": {
+              "kind": "hard",
+              "included": 36,
+              "blockSize": 24576,
+              "blockMinor": 11,
+              "upTo": 2
+            }
+          },
+          "quoteFloorMinor": 22
+        }
+      ],
+      "planValues": {
+        "tier": {
+          "tier": null
+        }
+      },
+      "addons": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-cc27eb0e1021",
+          "name": "MISSING",
+          "kind": "pack",
+          "grants": [
+            {
+              "key": "tier",
+              "add": 11
+            }
+          ],
+          "includedFrom": "includedFrom",
+          "requires": ["require"],
+          "discountable": false,
+          "sellable": false,
+          "listed": false,
+          "perUnit": false,
+          "iconKey": "iconKey",
+          "plans": {
+            "tier": {
+              "priceMinor": 30
+            }
+          }
+        }
+      ],
+      "eventPass": {
+        "sizes": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-d9eaeb685209",
+            "priceMinor": 30,
+            "attendees": 12,
+            "scanners": 27,
+            "staff": 34,
+            "emails": 19,
+            "extraPer100Minor": 39
+          }
+        ],
+        "doorDays": 3,
+        "plans": ["Day pass"],
+        "doorFeaturesOf": "doorFeaturesOf",
+        "discountable": false,
+        "annual": false,
+        "iconKey": "iconKey"
+      },
+      "groups": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-7043c8723b36",
+          "label": "Front desk staff",
+          "iconKey": "iconKey"
+        }
+      ],
+      "rows": [
+        {
+          "group": "Access",
+          "label": "Ada Example",
+          "iconKey": "iconKey",
+          "cells": {
+            "tier": {
+              "kind": "kind"
+            }
+          },
+          "listed": false
+        }
+      ],
+      "switches": {
+        "tier": null
+      },
+      "terms": {
+        "overageCap": {
+          "default": "next_plan_price",
+          "alertsPct": [38]
+        },
+        "discountClass": {
+          "pct": 17,
+          "onPlan": true,
+          "onAddons": true,
+          "onExtras": false,
+          "withAnnual": false
+        },
+        "hold": {
+          "months": 15,
+          "undoDays": 8
+        }
+      }
+    }
+  },
+  "catalog.getCatalog": {
+    "response": {
+      "version": 3,
+      "currency": "USD",
+      "plans": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-c5e12086bd5f",
+          "name": "Always open",
+          "rank": 11,
+          "monthlyMinor": 13,
+          "annualMinor": 13,
+          "sellable": false,
+          "quoted": false,
+          "billable": false,
+          "iconKey": "iconKey",
+          "meters": {
+            "tier": {
+              "kind": "hard",
+              "included": 36,
+              "blockSize": 24576,
+              "blockMinor": 11,
+              "upTo": 2
+            }
+          }
+        }
+      ],
+      "addons": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-2e9c3abfef42",
+          "name": "MISSING",
+          "kind": "pack",
+          "grants": [
+            {
+              "key": "tier",
+              "add": 11
+            }
+          ],
+          "includedFrom": "includedFrom",
+          "requires": ["require"],
+          "discountable": false,
+          "sellable": false,
+          "listed": false,
+          "perUnit": false,
+          "iconKey": "iconKey",
+          "plans": {
+            "tier": {
+              "priceMinor": 30
+            }
+          }
+        }
+      ],
+      "eventPass": {
+        "sizes": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-4c70b0419e27",
+            "priceMinor": 30,
+            "attendees": 12,
+            "scanners": 27,
+            "staff": 34,
+            "emails": 19,
+            "extraPer100Minor": 39
+          }
+        ],
+        "doorDays": 3,
+        "plans": ["Day pass"],
+        "doorFeaturesOf": "doorFeaturesOf",
+        "discountable": false,
+        "annual": false,
+        "iconKey": "iconKey"
+      },
+      "groups": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-74c11e44df34",
+          "label": "Front desk staff",
+          "iconKey": "iconKey"
+        }
+      ],
+      "rows": [
+        {
+          "group": "Access",
+          "label": "Ada Example",
+          "iconKey": "iconKey",
+          "cells": {
+            "tier": {
+              "kind": "kind"
+            }
+          },
+          "listed": false
+        }
+      ],
+      "terms": {
+        "overageCap": {
+          "default": "next_plan_price",
+          "alertsPct": [38]
+        },
+        "discountClass": {
+          "pct": 17,
+          "onPlan": true,
+          "onAddons": true,
+          "onExtras": false,
+          "withAnnual": false
+        },
+        "hold": {
+          "months": 15,
+          "undoDays": 8
+        }
+      }
+    }
+  }
+}
