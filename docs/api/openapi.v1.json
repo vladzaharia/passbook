@@ -142730,7 +142730,7 @@
           "resource": "assistantRuns",
           "method": "cancel"
         },
-        "description": "Stops a running run and refunds unused credits. Returns the run.",
+        "description": "Stops a running run and charges the credits it used. Returns the run.",
         "x-sign-in": "idp",
         "x-codes": [
           "AI_KEY_SCOPE_MISSING",

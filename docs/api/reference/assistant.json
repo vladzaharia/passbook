@@ -124,7 +124,7 @@
     }
   },
   "assistant.postAssistantRunsByIdCancel": {
-    "description": "Stops a running run and refunds unused credits. Returns the run.",
+    "description": "Stops a running run and charges the credits it used. Returns the run.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-99a2c856e791",
       "threadId": "0193a1b2-7c00-7000-8000-c285a619ebb0",
