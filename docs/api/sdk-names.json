@@ -433,6 +433,10 @@
     "resource": "connections",
     "method": "create"
   },
+  "connections.postConnectionsByIdBackfill": {
+    "resource": "connections",
+    "method": "backfill"
+  },
   "connections.postConnectionsByIdConflictsByCidResolve": {
     "resource": "connections.conflicts",
     "method": "resolve"
@@ -444,6 +448,10 @@
   "connections.postConnectionsByIdFilesByFileIdApply": {
     "resource": "connections.files",
     "method": "apply"
+  },
+  "connections.postConnectionsByIdHooksByAction": {
+    "resource": "connections",
+    "method": "setHooks"
   },
   "connections.postConnectionsByIdLinks": {
     "resource": "connections.links",

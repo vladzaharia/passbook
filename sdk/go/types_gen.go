@@ -1600,6 +1600,20 @@ type ConnectionRunFailedEventLinksItem struct {
 	Role         string `json:"role"`
 }
 
+type ConnectionsBackfillBody = ConnectionsBackfillParams
+
+type ConnectionsBackfillParams struct {
+	From int64 `json:"from"`
+	To   int64 `json:"to"`
+}
+
+type ConnectionsBackfillResponse struct {
+	RunID       string  `json:"runId"`
+	OperationID *string `json:"operationId"`
+}
+
+type ConnectionsBackfillResult = ConnectionsBackfillResponse
+
 type ConnectionsConflictsListItem struct {
 	ID            string  `json:"id"`
 	ConnectionID  string  `json:"connectionId"`
@@ -2554,6 +2568,13 @@ type ConnectionsRunsListResponseItemsItem struct {
 	HttpStatus    *int64  `json:"httpStatus"`
 	DurationMs    *int64  `json:"durationMs"`
 }
+
+type ConnectionsSetHooksResponse struct {
+	Registered int64  `json:"registered"`
+	ExpiresAt  *int64 `json:"expiresAt"`
+}
+
+type ConnectionsSetHooksResult = ConnectionsSetHooksResponse
 
 type ConnectionsSetupRetrieveResponse struct {
 	Direction       string                                        `json:"direction"`

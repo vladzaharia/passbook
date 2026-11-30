@@ -236,6 +236,10 @@ __all__ = [
     "ConnectionRunFailedEventConnection",
     "ConnectionRunFailedEventData",
     "ConnectionRunFailedEventLinksItem",
+    "ConnectionsBackfillBody",
+    "ConnectionsBackfillParams",
+    "ConnectionsBackfillResponse",
+    "ConnectionsBackfillResult",
     "ConnectionsConflictsListItem",
     "ConnectionsConflictsListResponse",
     "ConnectionsConflictsListResponseItemsItem",
@@ -346,6 +350,8 @@ __all__ = [
     "ConnectionsRunsListResponse",
     "ConnectionsRunsListResponseItemsItem",
     "ConnectionsRunsListResult",
+    "ConnectionsSetHooksResponse",
+    "ConnectionsSetHooksResult",
     "ConnectionsSetupRetrieveResponse",
     "ConnectionsSetupRetrieveResponseProvider",
     "ConnectionsSetupRetrieveResponseProviderDocsItem",
@@ -3918,6 +3924,14 @@ class ConnectionRunFailedEventLinksItem(_Model):
     externalId: str
     role: _Literal["primary", "secondary"] | str
 
+class ConnectionsBackfillParams(_Model):
+    from_: int = _Field(alias="from")
+    to: int
+
+class ConnectionsBackfillResponse(_Model):
+    runId: str
+    operationId: str | None
+
 class ConnectionsConflictsListItem(_Model):
     id: str
     connectionId: str
@@ -4690,6 +4704,10 @@ class ConnectionsRunsListResponseItemsItem(_Model):
     errorDetail: str | None = None
     httpStatus: int | None
     durationMs: int | None
+
+class ConnectionsSetHooksResponse(_Model):
+    registered: int
+    expiresAt: int | None
 
 class ConnectionsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
@@ -18567,6 +18585,10 @@ BundlesSendEmailBody = BundlesSendEmailParams
 
 BundlesSendEmailResult = BundlesSendEmailResponse
 
+ConnectionsBackfillBody = ConnectionsBackfillParams
+
+ConnectionsBackfillResult = ConnectionsBackfillResponse
+
 ConnectionsConflictsListResult = ConnectionsConflictsListResponse
 
 ConnectionsConflictsResolveBody = ConnectionsConflictsResolveParams
@@ -18634,6 +18656,8 @@ ConnectionsRevokePreviousWebhookSecretResult = ConnectionsRevokePreviousWebhookS
 ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecretResponse
 
 ConnectionsRunsListResult = ConnectionsRunsListResponse
+
+ConnectionsSetHooksResult = ConnectionsSetHooksResponse
 
 ConnectionsSetupRetrieveResult = ConnectionsSetupRetrieveResponse
 

@@ -474,6 +474,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.backfill", "POST", "/api/v1/connections/id1/backfill", false,
+		`{"from":0,"to":0}`, `{"runId":"x","operationId":"x"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ConnectionsBackfillBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Connections.Backfill(ctx, "id1", &b)
+		},
+	},
+	{
 		"connections.conflicts.list", "GET", "/api/v1/connections/id1/conflicts", false,
 		"", `{"items":[{"id":"x","connectionId":"x","passId":"x","objectType":"x","field":"x","winner":"platform","rule":"master","state":"open","kept":"platform","createdAt":0,"resolvedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -521,6 +532,13 @@ var generatedOps = []opCase{
 		"", `{"file":{"id":"x","connectionId":"x","revision":0,"state":"draft","name":"x","format":"csv","sheet":"x","bytes":0,"rows":0,"skipped":{"noId":0,"duplicate":0},"diff":{"added":0,"changed":0,"removed":0,"examples":{"added":["x"],"changed":["x"],"removed":["x"]}},"applied":false,"createdBy":"x","createdByName":"x","createdAt":0,"expiresAt":0,"supersededAt":0},"runId":"x","workflowInstanceId":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Connections.Files.Apply(ctx, "id1", "id2")
+		},
+	},
+	{
+		"connections.setHooks", "POST", "/api/v1/connections/id1/hooks/id2", false,
+		"", `{"registered":0,"expiresAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.SetHooks(ctx, "id1", "id2")
 		},
 	},
 	{

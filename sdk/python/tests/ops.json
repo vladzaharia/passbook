@@ -2186,6 +2186,33 @@
   }
  },
  {
+  "id": "connections.postConnectionsByIdBackfill",
+  "call": "connections.backfill",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/backfill",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "from": 0,
+   "to": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "runId": "x",
+   "operationId": "x"
+  }
+ },
+ {
   "id": "connections.getConnectionsByIdConflicts",
   "call": "connections.conflicts.list",
   "published": true,
@@ -2475,6 +2502,34 @@
    },
    "runId": "x",
    "workflowInstanceId": "x"
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdHooksByAction",
+  "call": "connections.set_hooks",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/hooks/{action}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "action",
+    "py": "action",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "registered": 0,
+   "expiresAt": 0
   }
  },
  {
