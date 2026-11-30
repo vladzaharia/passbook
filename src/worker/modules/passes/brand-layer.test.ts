@@ -9,7 +9,10 @@ let h: TestHarness;
 beforeEach(async () => {
   h = await harness();
 });
-afterEach(() => h.restore());
+afterEach(() => {
+  vi.restoreAllMocks();
+  h.restore();
+});
 
 describe('brandedOrg', () => {
   it('logs a coded warning and keeps the org look when the brand look does not parse', async () => {
@@ -19,11 +22,16 @@ describe('brandedOrg', () => {
     await run(
       h.env.DB,
       `INSERT INTO brands (id, org_id, name, branding, status, revision, created_at, updated_at)
-       VALUES (?, ?, 'Acme Kids', 'not json', 'active', 1, 1, 1)`,
+       VALUES (?, ?, 'Acme Kids', '{"marker":1}', 'active', 1, 1, 1)`,
       [brandId, made.id],
     );
     const org = await getOrg(h.env.DB, made.id);
     const warn = vi.fn();
+    const parse = JSON.parse;
+    vi.spyOn(JSON, 'parse').mockImplementation((text, reviver) => {
+      if (String(text).includes('"marker"')) throw new SyntaxError('bad');
+      return parse(text, reviver);
+    });
     const out = await brandedOrg(h.env.DB, org as NonNullable<typeof org>, brandId, { warn });
     expect(out.name).toBe('Acme Kids');
     expect(warn).toHaveBeenCalledWith('brand.look_invalid', {
