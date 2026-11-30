@@ -11,6 +11,11 @@ export const ALLOWLIST: Record<string, { owner: string; reason: string }> = {
     owner: 'foundation',
     reason: 'one factory per table, split when next touched',
   },
+  'src/worker/platform/authority-columns.ts': {
+    owner: 'foundation',
+    reason:
+      'guarded-column registry, one entry per table; two lines over, split by area when next touched',
+  },
   'test/helpers/fake-auth.ts': {
     owner: 'foundation',
     reason: 'four lines over, split when next touched',

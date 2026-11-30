@@ -4,7 +4,8 @@ import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
 import { errorMessage } from '../../../lib/errors.ts';
 import { useMediaQuery } from '../../../lib/media.ts';
 import { useSession } from '../../../lib/session.ts';
-import { Callout, Card, ErrorState, Skeleton } from '../../../ui/index.ts';
+import { Callout, Card, Skeleton } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useTemplate } from '../../templates/api.ts';
 import { useCheckImport } from './api.ts';
 import { useSavedMappings, useSaveMapping } from './api-run.ts';
@@ -177,11 +178,7 @@ export function MatchStep({
   const template = useTemplate(imp.templateId, orgId);
   if (template.isError)
     return (
-      <ErrorState
-        subject="the template"
-        error={template.error}
-        onRetry={() => template.refetch()}
-      />
+      <QueryFailed subject="template" error={template.error} onRetry={() => template.refetch()} />
     );
   if (!template.data) return <Skeleton className="h-64" />;
   return (

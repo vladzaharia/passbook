@@ -16,6 +16,8 @@ export interface QueryFailedProps {
   onRetry?: () => Promise<unknown>;
   /** A section of a page: the small art, no buddy. */
   compact?: boolean;
+  /** The org for a plan-gated page; read from the route when absent. */
+  orgId?: string;
 }
 
 const cap = (s: string): string => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
@@ -24,6 +26,12 @@ const cap = (s: string): string => `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
 const IncludedGate = lazy(() =>
   import('./included-gate.tsx').then((m) => ({ default: m.IncludedGate })),
 );
+
+/** Reads the route's org only when the caller gave none, so a caller without a router passes it. */
+function RoutedGate({ feature }: { feature: NonNullable<ReturnType<typeof gatedFeature>> }) {
+  const orgId = useParams({ strict: false }).orgId;
+  return <IncludedGate feature={feature} orgId={orgId} />;
+}
 
 /** The StateView props for one failure; the plan-gated page is IncludedFromView (QueryFailed). */
 export function stateForError(error: unknown, subject: string): StateViewProps {
@@ -81,10 +89,9 @@ function useWait(error: unknown): boolean {
  * is Included from, 403 no access, 404 not found, offline waits for the network, 429 and 503 wait
  * out Retry-After, anything else is `Something went wrong` with Try again and the request id.
  */
-export function QueryFailed({ error, subject, onRetry, compact }: QueryFailedProps) {
+export function QueryFailed({ error, subject, onRetry, compact, orgId }: QueryFailedProps) {
   const online = useOnline();
   const waiting = useWait(error);
-  const orgId = useParams({ strict: false }).orgId;
   const inflight = useRef<Promise<unknown> | null>(null);
   const wasOffline = useRef(false);
   const offline = isOffline(error);
@@ -108,7 +115,7 @@ export function QueryFailed({ error, subject, onRetry, compact }: QueryFailedPro
   if (gated) {
     return (
       <Suspense fallback={null}>
-        <IncludedGate feature={gated} orgId={orgId} />
+        {orgId ? <IncludedGate feature={gated} orgId={orgId} /> : <RoutedGate feature={gated} />}
       </Suspense>
     );
   }

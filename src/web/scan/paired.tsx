@@ -11,9 +11,9 @@ import { createRuntime, type ScanRuntime } from './platform/runtime.ts';
 const ScanLoop = lazy(() => import('./scan-loop.tsx').then((m) => ({ default: m.ScanLoop })));
 
 import { dropPush } from './push/web-push.ts';
-import { BootCard } from './ui/boot-card.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { ScanShell } from './ui/scan-shell.tsx';
+import { StageChecking } from './ui/stage.tsx';
 
 export function Paired({
   session,
@@ -61,7 +61,7 @@ export function Paired({
     update();
     return runtime.store.subscribe(update);
   }, [runtime, onMachine]);
-  if (!runtime) return <ScanShell cardMode="boot" card={<BootCard title="Loading scanner…" />} />;
+  if (!runtime) return <ScanShell cardMode="boot" card={<StageChecking />} />;
   return (
     <ScanAssetScope.Provider
       value={

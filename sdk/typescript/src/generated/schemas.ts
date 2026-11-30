@@ -11356,6 +11356,79 @@ export type ScanFeedRow = {
   undoneAt: number | null;
 };
 
+export type ScanHelpListResponse = {
+  items: Array<{
+    id: string;
+    sessionId: string;
+    zoneId: string | null;
+    requesterScannerId: string;
+    requesterStaffId: string | null;
+    requesterRole: "door" | "desk" | "manager" | null;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    needs: "manager" | "desk";
+    requestHash: string | null;
+    passId: string | null;
+    scanId: string | null;
+    reasonCode: string | null;
+    actionId: string | null;
+    amount: number | null;
+    max: number | null;
+    state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
+    level: "normal" | "escalated";
+    raisedAt: number;
+    expiresAt: number;
+    claimedByStaffId: string | null;
+    claimedByScannerId: string | null;
+    claimedAt: number | null;
+    decidedByStaffId: string | null;
+    decidedByScannerId: string | null;
+    decidedAt: number | null;
+    denyReason: "not_eligible" | "see_desk" | "already_used" | "other" | null;
+    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | null;
+    grantExpiresAt: number | null;
+    usedScanId: string | null;
+    version: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanHelpRetrieveResponse = {
+  id: string;
+  sessionId: string;
+  zoneId: string | null;
+  requesterScannerId: string;
+  requesterStaffId: string | null;
+  requesterRole: "door" | "desk" | "manager" | null;
+  requesterClass: "scan" | "kiosk";
+  kind: "approval" | "help";
+  topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+  needs: "manager" | "desk";
+  requestHash: string | null;
+  passId: string | null;
+  scanId: string | null;
+  reasonCode: string | null;
+  actionId: string | null;
+  amount: number | null;
+  max: number | null;
+  state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
+  level: "normal" | "escalated";
+  raisedAt: number;
+  expiresAt: number;
+  claimedByStaffId: string | null;
+  claimedByScannerId: string | null;
+  claimedAt: number | null;
+  decidedByStaffId: string | null;
+  decidedByScannerId: string | null;
+  decidedAt: number | null;
+  denyReason: "not_eligible" | "see_desk" | "already_used" | "other" | null;
+  resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | null;
+  grantExpiresAt: number | null;
+  usedScanId: string | null;
+  version: number;
+};
+
 export type ScanLookupRow = {
   passId: string;
   title: string;
@@ -13012,6 +13085,7 @@ export type ScanningSession = {
     opensAt: number | null;
     closesAt: number | null;
   };
+  remoteApprovals: boolean;
   createdAt: number;
   updatedAt: number;
   deviceCount: number;
@@ -13099,6 +13173,7 @@ export type ScanningSessionDetail = {
     opensAt: number | null;
     closesAt: number | null;
   };
+  remoteApprovals: boolean;
   createdAt: number;
   updatedAt: number;
   deviceCount: number;
@@ -13426,6 +13501,7 @@ export type ScanningSessionsUpdateParams = {
     dates?: Record<string, Array<string>>;
   } | null;
   status?: "active" | "paused" | "ended";
+  remoteApprovals?: boolean;
   removeDevices?: boolean;
   revision?: number;
 };

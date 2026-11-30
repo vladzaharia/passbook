@@ -561,6 +561,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.workspace.session.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.workspace.session.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.session.settings.appearance: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -4485,6 +4493,22 @@
     "note": "List an agreement's versions, newest first."
   },
   {
+    "key": "GET /api/v1/scan-help new operation",
+    "class": "additive",
+    "operationId": "scanners.getScanHelp",
+    "op": "GET /api/v1/scan-help",
+    "change": "new operation",
+    "note": "List help and approval requests for the org, filterable by session, scanner and state."
+  },
+  {
+    "key": "GET /api/v1/scan-help/{id} new operation",
+    "class": "additive",
+    "operationId": "scanners.getScanHelpById",
+    "op": "GET /api/v1/scan-help/{id}",
+    "change": "new operation",
+    "note": "Read one help or approval request."
+  },
+  {
     "key": "GET /api/v1/scan-setups 200.items[].deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scanners.getScanSetups",
@@ -4603,6 +4627,54 @@
     "op": "GET /api/v1/scan-staff",
     "change": "query orgId: now optional",
     "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].coverage: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].coverage: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].deviceRole: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].deviceRole: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].lastScanAt: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].lastScanAt: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].openRequests: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].openRequests: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].paused: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].paused: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].signedIn: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].signedIn: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
   },
   {
     "key": "GET /api/v1/scan/devices 200.items[].surface: enum value \"customer\" removed",
@@ -4957,6 +5029,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "GET /api/v1/scan/session 200.workspace.session.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.workspace.session.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
+  },
+  {
     "key": "GET /api/v1/scan/session 200.workspace.session.settings.appearance: field added",
     "class": "additive",
     "operationId": "scan.getScanSession",
@@ -5075,6 +5155,14 @@
     "op": "GET /api/v1/scanners/{id}/pairing",
     "change": "callable by scan-setup:read key",
     "note": "Callable with an org-bound scan-setup:read key; the poll never shows the code."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions 200.items[].remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessions",
+    "op": "GET /api/v1/scanning-sessions",
+    "change": "200.items[].remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
     "key": "GET /api/v1/scanning-sessions 200.items[].settings.appearance: field added",
@@ -5331,6 +5419,14 @@
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].surface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scanning-sessions/{id} 200.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanningSessionsById",
+    "op": "GET /api/v1/scanning-sessions/{id}",
+    "change": "200.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.settings.appearance: field added",
@@ -7148,6 +7244,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "PATCH /api/v1/scanning-sessions/{id} 200.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "200.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
+  },
+  {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.patchScanningSessionsById",
@@ -7178,6 +7282,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "422 SCAN_MODE_MISMATCH for another mode's event: now 404 EVENT_NOT_FOUND",
     "note": "Another mode's event is as good as unknown: no existence oracle."
+  },
+  {
+    "key": "PATCH /api/v1/scanning-sessions/{id} body.remoteApprovals: optional input field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanningSessionsById",
+    "op": "PATCH /api/v1/scanning-sessions/{id}",
+    "change": "body.remoteApprovals: optional input field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} body.removeDevices: optional input field added",
@@ -10834,6 +10946,14 @@
     "note": "Publish a draft version, which makes it current and immutable."
   },
   {
+    "key": "POST /api/v1/scan-help/{id}/resolve new operation",
+    "class": "additive",
+    "operationId": "scanners.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan-help/{id}/resolve",
+    "change": "new operation",
+    "note": "Close a help request as handled or withdrawn. A signed-in admin only; an API key is refused."
+  },
+  {
     "key": "POST /api/v1/scan-setups 200.staff.name, adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.postScanSetups",
@@ -11266,6 +11386,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/device 200.session.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scan.postScanDevice",
+    "op": "POST /api/v1/scan/device",
+    "change": "200.session.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
+  },
+  {
     "key": "POST /api/v1/scan/device 200.session.settings.appearance: field added",
     "class": "additive",
     "operationId": "scan.postScanDevice",
@@ -11352,6 +11480,22 @@
     "op": "POST /api/v1/scan/device",
     "change": "body.capabilities.surfaces[]: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/devices/{id}/pause new operation",
+    "class": "additive",
+    "operationId": "scan.postScanDevicesByIdPause",
+    "op": "POST /api/v1/scan/devices/{id}/pause",
+    "change": "new operation",
+    "note": "A manager scanner device can pause a kiosk of its session; the kiosk shows it is paused."
+  },
+  {
+    "key": "POST /api/v1/scan/devices/{id}/resume new operation",
+    "class": "additive",
+    "operationId": "scan.postScanDevicesByIdResume",
+    "op": "POST /api/v1/scan/devices/{id}/resume",
+    "change": "new operation",
+    "note": "A manager scanner device can resume a paused kiosk of its session."
   },
   {
     "key": "POST /api/v1/scan/devices/{id}/sign-out new operation",
@@ -11706,6 +11850,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/pair 200.workspace.session.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.workspace.session.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
+  },
+  {
     "key": "POST /api/v1/scan/pair 200.workspace.session.settings.appearance: field added",
     "class": "additive",
     "operationId": "scan.postScanPair",
@@ -12048,6 +12200,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.surface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.workspace.session.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.workspace.session.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.session.settings.appearance: field added",
@@ -12426,6 +12586,14 @@
     "note": "The surface is null for a device that has only a deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.workspace.session.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.workspace.session.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.session.settings.appearance: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -12464,6 +12632,14 @@
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.staffEnded: field added",
     "note": "staffEnded says who signed this device's staff out remotely, and when."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.workspace.session.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.workspace.session.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
     "key": "POST /api/v1/scan/staff/extend new operation",
@@ -12728,6 +12904,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.surface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.workspace.session.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.appearance: field added",
@@ -13312,6 +13496,14 @@
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].surface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions 201.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessions",
+    "op": "POST /api/v1/scanning-sessions",
+    "change": "201.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.settings.appearance: field added",
@@ -13928,6 +14120,14 @@
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].surface: enum value null added",
     "note": "The surface is null for a device that has only a deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanning-sessions/{id}/hold 200.remoteApprovals: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanningSessionsByIdHold",
+    "op": "POST /api/v1/scanning-sessions/{id}/hold",
+    "change": "200.remoteApprovals: field added",
+    "note": "Sessions carry remoteApprovals: whether devices may ask for remote approval. Turning it on needs scanning.approvals in Live."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.appearance: field added",

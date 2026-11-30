@@ -13,3 +13,15 @@
   height: 0;
   pointer-events: none;
 }
+
+/* Reduced motion: every beat is a 120 ms fade into its end pose. */
+@keyframes wl-b-fade {
+  from {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-buddy[data-scene="scan"][data-beat][data-run] {
+    animation: wl-b-fade 120ms linear var(--wl-beat-at) backwards;
+  }
+}

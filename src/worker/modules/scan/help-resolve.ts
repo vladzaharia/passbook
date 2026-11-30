@@ -15,6 +15,7 @@ import {
   type Responder,
   responderOf,
 } from './help-claim.ts';
+import { requireApprovalsReach } from './help-gate.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { requireFreshReach } from './reach-fresh.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
@@ -88,6 +89,7 @@ export async function resolveHelp(
   if (body.outcome !== 'handled')
     requireFreshReach(ctx, actor, body.outcome === 'approved' ? 'approve' : 'deny');
   const row = await helpInReach(ctx, actor, id);
+  await requireApprovalsReach(ctx, actor);
   const state = OUTCOME_STATE[body.outcome];
   const by = who.userId ? 'admin' : 'responder';
   // The same decider repeating the same decision is a retry, not a change.
