@@ -186,6 +186,7 @@ export async function closeRun(
     return true;
   };
 
+  const oauthConn = !!conn && !!connectors.get(conn.connectorType)?.oauth;
   const reschedule = options.reschedule ?? true;
   const intervalMs = conn
     ? (conn.intervalSeconds ??
@@ -219,7 +220,7 @@ export async function closeRun(
     const breakerOpenUntil = open ? now + breakerDelayMs(failures) : null;
     const retryAt = now + Math.max(intervalMs, failure.retryAfterMs ?? 0);
     // A refused refresh token is not retried on a schedule: the mark stays until the person signs in again.
-    const reconnect = failure.code === 'AUTH' && (await needsReconnect(sctx, conn));
+    const reconnect = failure.code === 'AUTH' && oauthConn && (await needsReconnect(sctx, conn));
     const updated = await patchConnection(
       sctx,
       connectionId,
@@ -254,6 +255,8 @@ export async function closeRun(
     return updated === 0 ? markStaleRace() : false;
   }
 
+  // A refused refresh token outranks a run that still finished on the old access token.
+  const reconnect = oauthConn && (await needsReconnect(sctx, conn));
   const partial = totals.errors > 0;
   const updated = await patchConnection(
     sctx,
@@ -261,11 +264,15 @@ export async function closeRun(
     {
       consecutiveFailures: 0,
       breakerOpenUntil: null,
-      health: partial ? 'degraded' : 'healthy',
+      health: reconnect ? 'failing' : partial ? 'degraded' : 'healthy',
       lastRunAt: now,
       lastSuccessAt: now,
-      ...(partial ? { lastErrorCode: 'RECORD_ERRORS', lastErrorAt: now } : { lastErrorCode: null }),
-      ...(reschedule ? { nextRunAt: schedules(conn) ? now + intervalMs : null } : {}),
+      ...(reconnect
+        ? { lastErrorCode: OAUTH_RECONNECT, lastErrorAt: now }
+        : partial
+          ? { lastErrorCode: 'RECORD_ERRORS', lastErrorAt: now }
+          : { lastErrorCode: null }),
+      ...(reschedule ? { nextRunAt: schedules(conn) && !reconnect ? now + intervalMs : null } : {}),
       updatedAt: now,
     },
     guardOf(outcome, keysetGuard),

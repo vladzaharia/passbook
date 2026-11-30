@@ -12,7 +12,13 @@ import type { AppEnv } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
 import { markReconnect } from './oauth-reconnect.ts';
-import { egress, type OAuthClient, oauthHostAllowed, tokenCall } from './oauth-token-call.ts';
+import {
+  CALL_TIMEOUT_MS,
+  egress,
+  type OAuthClient,
+  oauthHostAllowed,
+  tokenCall,
+} from './oauth-token-call.ts';
 import type { ConnectionRow } from './repo.ts';
 import { getCredential } from './repo-credentials.ts';
 import {
@@ -197,7 +203,9 @@ async function holdLease(
   conn: Pick<ConnectionRow, 'id' | 'orgId'>,
   owner: string,
 ): Promise<boolean> {
-  for (let step = 0; step <= WAIT_STEPS; step++) {
+  // A refresh in flight holds the lease for at most one vendor call.
+  const deadline = ctx.clock.now() + CALL_TIMEOUT_MS;
+  for (let step = 0; step <= CALL_TIMEOUT_MS / WAIT_STEP_MS; step++) {
     const now = ctx.clock.now();
     if (
       await claimLease(ctx.env.DB, {
@@ -209,6 +217,7 @@ async function holdLease(
       })
     )
       return true;
+    if (now >= deadline) break;
     await getDeps().sleep(WAIT_STEP_MS);
   }
   return false;
@@ -233,10 +242,11 @@ export async function revokeOAuth(
   const owner = ctx.ids.id();
   try {
     // The same lease as a refresh: one that is in flight finishes first, so it cannot mint a refresh token nobody revokes.
-    const held = await holdLease(ctx, conn, owner);
+    // Without the lease the current refresh token is revoked anyway; the row is then gone, so the in-flight rotation fails closed.
+    await holdLease(ctx, conn, owner);
     const state = await getTokenState(ctx.env.DB, conn.orgId, conn.id);
     const revokeUrl = state?.revokeUrl;
-    if (held && revokeUrl && client && oauthHostAllowed(def, revokeUrl)) {
+    if (revokeUrl && client && oauthHostAllowed(def, revokeUrl)) {
       const tokens = await openTokens(ctx, conn);
       if (tokens) {
         await egress(ctx, def)(revokeUrl, {
@@ -250,7 +260,6 @@ export async function revokeOAuth(
         });
       }
     }
-    if (!held) throw new ConnectorError('UPSTREAM');
   } catch {
     ctx.log.warn('connection.oauth.revoke_failed', {
       connectionId: conn.id,

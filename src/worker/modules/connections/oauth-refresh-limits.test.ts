@@ -16,6 +16,8 @@ import { needsReconnect, OAUTH_RECONNECT } from './oauth-reconnect.ts';
 import { refreshOAuthTokens, TICK_BUDGET_MS } from './oauth-refresh-job.ts';
 import { accessToken, revokeOAuth } from './oauth-tokens.ts';
 import { getConnection } from './repo.ts';
+import { getCredential } from './repo-credentials.ts';
+import { claimLease } from './repo-oauth.ts';
 import { insertRun } from './repo-runs.ts';
 import { addMembership, createDemo, type Kit, makeKit, publicResolver } from './test-kit.ts';
 
@@ -84,6 +86,40 @@ async function connected(): Promise<string> {
   return id;
 }
 
+/** Starts and closes a run of the connection the way a finished sync does. */
+async function closeSync(id: string, failure: RunOutcome['failure']): Promise<void> {
+  const runId = kit.ids.id();
+  await insertRun(
+    kit.sctx,
+    {
+      id: runId,
+      connectionId: id,
+      trigger: 'webhook',
+      startedAt: kit.clock.now(),
+      expected: {
+        orgId: kit.org.id,
+        generation: (await row(id)).generation,
+        credentialKeysetCommitment: kit.credentialKeysetCommitment,
+      },
+    },
+    { orgId: kit.org.id },
+  );
+  const outcome: RunOutcome = {
+    source: 'webhook',
+    instanceId: null,
+    runId,
+    orgId: kit.org.id,
+    generation: (await row(id)).generation,
+    connectionMode: (await row(id)).mode,
+    credentialKeysetCommitment: kit.credentialKeysetCommitment,
+    totals: { seen: 0, changed: 0, created: 0, missing: 0, errors: 0 },
+    failure,
+    stale: false,
+    startedAt: kit.clock.now(),
+  };
+  await closeRun(kit.sctx, id, outcome, { countsForBreaker: true });
+}
+
 const row = async (id: string) => (await getConnection(kit.env.DB, id))!;
 
 describe('the reconnect mark', () => {
@@ -92,36 +128,7 @@ describe('the reconnect mark', () => {
     kit.clock.set(kit.clock.now() + HOUR);
     mock.failToken = { status: 400, error: 'invalid_grant' };
     await expect(accessToken(ctx, def, await row(id))).rejects.toMatchObject({ code: 'AUTH' });
-    const runId = kit.ids.id();
-    await insertRun(
-      kit.sctx,
-      {
-        id: runId,
-        connectionId: id,
-        trigger: 'webhook',
-        startedAt: kit.clock.now(),
-        expected: {
-          orgId: kit.org.id,
-          generation: (await row(id)).generation,
-          credentialKeysetCommitment: kit.credentialKeysetCommitment,
-        },
-      },
-      { orgId: kit.org.id },
-    );
-    const outcome: RunOutcome = {
-      source: 'webhook',
-      instanceId: null,
-      runId,
-      orgId: kit.org.id,
-      generation: (await row(id)).generation,
-      connectionMode: (await row(id)).mode,
-      credentialKeysetCommitment: kit.credentialKeysetCommitment,
-      totals: { seen: 0, changed: 0, created: 0, missing: 0, errors: 0 },
-      failure: { code: 'AUTH', httpStatus: null, retryAfterMs: null },
-      stale: false,
-      startedAt: kit.clock.now(),
-    };
-    await closeRun(kit.sctx, id, outcome, { countsForBreaker: true });
+    await closeSync(id, { code: 'AUTH', httpStatus: null, retryAfterMs: null });
     const after = await row(id);
     expect(after.lastErrorCode).toBe(OAUTH_RECONNECT);
     expect(after.nextRunAt).toBeNull();
@@ -138,6 +145,21 @@ describe('the reconnect mark', () => {
     await expect(accessToken(ctx, def, await row(id))).rejects.toThrow();
     expect(await needsReconnect(ctx, { id, orgId: kit.org.id })).toBe(true);
     expect(await needsReconnect(ctx, { id, orgId: 'other-org' })).toBe(false);
+  });
+});
+
+describe('a look-ahead refusal while the access token still works', () => {
+  it('reports reconnect after a sync that finishes, and does not reschedule it', async () => {
+    const id = await connected();
+    kit.clock.set(kit.clock.now() + HOUR - 5 * 60_000);
+    mock.failToken = { status: 400, error: 'invalid_grant' };
+    await refreshOAuthTokens(ctx);
+    expect(await needsReconnect(ctx, await row(id))).toBe(true);
+    await closeSync(id, null);
+    const after = await row(id);
+    expect(after.health).toBe('failing');
+    expect(after.lastErrorCode).toBe(OAUTH_RECONNECT);
+    expect(after.nextRunAt).toBeNull();
   });
 });
 
@@ -194,6 +216,25 @@ describe('revoke and the lease', () => {
     await Promise.all([refreshing, revokeOAuth(ctx, def, c)]);
     const revoked = mock.calls.find((x) => x.kind === 'revoke');
     expect(revoked?.form.get('token')).toBe('RT-2');
+  });
+});
+
+describe('revoke without the lease', () => {
+  it('revokes the current refresh token anyway when a refresh holds the lease too long', async () => {
+    const id = await connected();
+    const c = await row(id);
+    const claimed = await claimLease(kit.env.DB, {
+      connectionId: id,
+      orgId: kit.org.id,
+      owner: 'stuck',
+      now: kit.clock.now(),
+      until: kit.clock.now() + 30_000,
+    });
+    expect(claimed).toBe(true);
+    setDeps({ sleep: async () => kit.clock.set(kit.clock.now() + 400) });
+    await revokeOAuth(ctx, def, c);
+    expect(mock.calls.find((x) => x.kind === 'revoke')?.form.get('token')).toBe('RT-1');
+    expect(await getCredential(kit.env.DB, kit.org.id, id)).toBeNull();
   });
 });
 
