@@ -88,6 +88,8 @@ export const AssistantRunSchema = z.object({
       ops: z.array(z.record(z.string(), z.unknown())),
     })
     .nullable(),
+  /** A `question` run's links the member did not write; replying with them confirms them. */
+  links: z.array(z.string()),
   /** The template a finished create run made. */
   resultTemplateId: z.string().nullable(),
   startedAt: TimestampSchema,

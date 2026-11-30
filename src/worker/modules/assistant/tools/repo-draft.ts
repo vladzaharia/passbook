@@ -11,6 +11,8 @@ export interface StoredDraft {
   /** The run's own images (D13), written when the run starts. Ops point at them by name. */
   assets?: DraftAsset[];
   testInput?: Record<string, unknown>;
+  /** Targets the member must confirm; set when the run ends as a question for them. */
+  links?: string[];
   /** Apply progress, so a replayed step resumes instead of making a second template. */
   applied?: {
     templateId?: string;
