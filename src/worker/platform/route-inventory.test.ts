@@ -88,6 +88,8 @@ const PUBLIC = [
   'POST /auth/magic/request',
   'POST /auth/magic/resend',
   'POST /hooks/connections/:id',
+  // A connector's OAuth redirect back: the single-use state value is the credential (modules/connections/oauth-routes.ts).
+  'GET /hooks/oauth/:type/callback',
   // Polaris ID's SCIM push: a bearer token (a hashed idp_scim_tokens row, or SCIM_BEARER_TOKEN while none is active; constant-time compare) is the credential (modules/idp/scim-auth.ts).
   'DELETE /scim/v2/Groups/:id',
   'DELETE /scim/v2/Users/:id',
@@ -400,6 +402,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/idp/setup',
   'GET /api/v1/platform/invitations',
   'GET /api/v1/platform/orgs/:id/entitlements',
+  'GET /api/v1/platform/orgs/:id/usage',
+  'GET /api/v1/platform/orgs/:id/usage/daily',
   'GET /api/v1/platform/orgs/:orgId/retention/holds',
   'GET /api/v1/platform/orgs/:orgId/retention/receipts',
   'GET /api/v1/platform/orgs/:orgId/retention/receipts/:receiptId/download',
