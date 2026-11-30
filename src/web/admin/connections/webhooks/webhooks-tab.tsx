@@ -12,12 +12,12 @@ import {
   Button,
   Callout,
   DataTable,
-  EmptyState,
-  ErrorState,
   RelTime,
   RowLink,
+  StateView,
   useNow,
 } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { EVENT_LABEL } from '../../../ui/webhooks/labels.ts';
 import { useWebhookEndpoints } from './api.ts';
 import { EndpointStatus } from './endpoint-status.tsx';
@@ -111,9 +111,9 @@ export function WebhooksTab() {
   );
 
   if (!orgId) return <OrgChooser inline />;
-  if (!canRead) return <EmptyState art="lock" title={STATE_COPY.forbidden} />;
+  if (!canRead) return <StateView state="no-access" art="lock" title={STATE_COPY.forbidden} />;
   if (list.isError && rows.length === 0)
-    return <ErrorState error={list.error} onRetry={() => void list.refetch()} />;
+    return <QueryFailed subject="webhooks" error={list.error} onRetry={() => list.refetch()} />;
   return (
     <div className="flex flex-col gap-4">
       {test ? <Callout>Test endpoints get test events only.</Callout> : null}
@@ -125,9 +125,9 @@ export function WebhooksTab() {
         loading={list.isPending && canRead}
         fetching={list.isFetching && !list.isPending}
         empty={
-          <EmptyState
+          <StateView
             art="plugs"
-            title="No webhooks"
+            title="No webhooks yet"
             action={canManage ? <AddEndpointButton /> : undefined}
           />
         }

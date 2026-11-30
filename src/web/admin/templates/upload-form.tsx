@@ -16,13 +16,13 @@ import {
   CardBody,
   CardHeader,
   DetailNotFound,
-  ErrorState,
   FormField,
   Input,
   PageHeader,
   Select,
   SkeletonDetail,
 } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { useImportStatus, useTemplate, useUploadTemplate } from './api.ts';
 import { type PackageInfo, readPackage, UploadDrop } from './upload-drop.tsx';
 import { UploadReport } from './upload-report.tsx';
@@ -140,11 +140,7 @@ export function UploadForm({
         {isApiError(result.error) && (result.error.isForbidden || result.error.isNotFound) ? (
           <DetailNotFound entity="template" to="/admin/templates" />
         ) : (
-          <ErrorState
-            error={result.error}
-            title="Could not load the template"
-            onRetry={() => void result.refetch()}
-          />
+          <QueryFailed subject="template" error={result.error} onRetry={() => result.refetch()} />
         )}
       </>
     );
@@ -276,11 +272,7 @@ export function UploadForm({
         Uploads create inactive versions. The Test view does not isolate template changes.
       </Callout>
       {status.isError ? (
-        <ErrorState
-          error={status.error}
-          title="Could not read the upload"
-          onRetry={() => void status.refetch()}
-        />
+        <QueryFailed subject="upload" error={status.error} onRetry={() => status.refetch()} />
       ) : (
         // TwoPane's layout with a named aside, so it stays distinct from the nav landmark.
         <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">

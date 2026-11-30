@@ -4,8 +4,8 @@ import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
 import { ModeLabel as ModePill } from '../../ui/layout/mode-label.tsx';
 import { SegmentedControl } from '../../ui/segmented-control.tsx';
-import { BootCard } from './boot-card.tsx';
 import { fill, UI_COPY } from './copy.ts';
+import { StageCard } from './stage-card.tsx';
 
 export interface StartPanelProps {
   scannerName: string;
@@ -35,9 +35,10 @@ export function StartPanel(p: StartPanelProps) {
         ? fill(UI_COPY.closed, { time: p.time ?? '' })
         : null;
   return (
-    <BootCard
+    <StageCard
+      state="start"
       title={p.scannerName}
-      line={
+      lede={
         <>
           {p.orgName} <ModePill mode={p.mode} className="ml-1 align-middle" />
         </>
@@ -94,6 +95,6 @@ export function StartPanel(p: StartPanelProps) {
         <Camera aria-hidden />
         {SCAN_COPY.actions.startScanning}
       </Button>
-    </BootCard>
+    </StageCard>
   );
 }

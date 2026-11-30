@@ -1,3 +1,4 @@
+import { printArtSlot } from '../../../passkit/template/paper-assets.ts';
 import { isWalletArtName } from '../../../passkit/template/wallets/schema.ts';
 import type { AssetEntry, PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -152,8 +153,9 @@ export interface AssetDigest {
 }
 
 /**
- * What the Apple candidate hash covers: the version minus the `wallets` block and `wallets/**` art,
- * which only Google and Samsung read. A version that differs only there has the same Apple hash.
+ * What the Apple candidate hash covers: the version minus the `wallets` block, `wallets/**` art and print art,
+ * which only Google, Samsung and the printed ticket read. A version that differs only there has
+ * the same Apple hash.
  */
 export function appleCandidateContent<A extends { name: string }>(
   manifest: TemplateManifest,
@@ -163,7 +165,7 @@ export function appleCandidateContent<A extends { name: string }>(
   const { wallets: _wallets, ...rest } = isRecord ? manifest : ({} as TemplateManifest);
   return {
     manifest: isRecord && 'wallets' in manifest ? (rest as TemplateManifest) : manifest,
-    assets: assets.filter((asset) => !isWalletArtName(asset.name)),
+    assets: assets.filter((asset) => !isWalletArtName(asset.name) && !printArtSlot(asset.name)),
   };
 }
 

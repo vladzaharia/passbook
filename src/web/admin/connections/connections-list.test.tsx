@@ -256,7 +256,7 @@ describe('connections list', () => {
       });
 
       if (state === 'empty') {
-        expect(await screen.findByText('No connections')).toBeVisible();
+        expect(await screen.findByText('No connections yet')).toBeVisible();
       } else {
         expect(await screen.findByRole('link', { name: 'MemberSpot sync' })).toBeVisible();
       }
@@ -274,7 +274,7 @@ describe('connections list', () => {
         '/api/v1/connections': () => json({ items: [], nextCursor: null }),
       },
     });
-    expect(await screen.findByText('No connections')).toBeInTheDocument();
+    expect(await screen.findByText('No connections yet')).toBeInTheDocument();
     expect(container.querySelector('[data-art="plugs"]')).not.toBeNull();
     expect(screen.getAllByRole('link', { name: 'New connection' }).length).toBeGreaterThan(0);
   });

@@ -13567,6 +13567,127 @@ type ScanFeedRow struct {
 	UndoneAt    *int64   `json:"undoneAt"`
 }
 
+type ScanHelpListItem struct {
+	ID                 string   `json:"id"`
+	SessionID          string   `json:"sessionId"`
+	ZoneID             *string  `json:"zoneId"`
+	RequesterScannerID string   `json:"requesterScannerId"`
+	RequesterStaffID   *string  `json:"requesterStaffId"`
+	RequesterRole      *string  `json:"requesterRole"`
+	RequesterClass     string   `json:"requesterClass"`
+	Kind               string   `json:"kind"`
+	Topic              string   `json:"topic"`
+	Needs              string   `json:"needs"`
+	RequestHash        *string  `json:"requestHash"`
+	PassID             *string  `json:"passId"`
+	ScanID             *string  `json:"scanId"`
+	ReasonCode         *string  `json:"reasonCode"`
+	ActionID           *string  `json:"actionId"`
+	Amount             *float64 `json:"amount"`
+	Max                *float64 `json:"max"`
+	State              string   `json:"state"`
+	Level              string   `json:"level"`
+	RaisedAt           int64    `json:"raisedAt"`
+	ExpiresAt          int64    `json:"expiresAt"`
+	ClaimedByStaffID   *string  `json:"claimedByStaffId"`
+	ClaimedByScannerID *string  `json:"claimedByScannerId"`
+	ClaimedAt          *int64   `json:"claimedAt"`
+	DecidedByStaffID   *string  `json:"decidedByStaffId"`
+	DecidedByScannerID *string  `json:"decidedByScannerId"`
+	DecidedAt          *int64   `json:"decidedAt"`
+	DenyReason         *string  `json:"denyReason"`
+	ResolvedBy         *string  `json:"resolvedBy"`
+	GrantExpiresAt     *int64   `json:"grantExpiresAt"`
+	UsedScanID         *string  `json:"usedScanId"`
+	Version            int64    `json:"version"`
+}
+
+type ScanHelpListQuery struct {
+	SessionID *string `json:"sessionId,omitempty"`
+	ScannerID *string `json:"scannerId,omitempty"`
+	State     *string `json:"state,omitempty"`
+	From      *int64  `json:"from,omitempty"`
+	To        *int64  `json:"to,omitempty"`
+	Cursor    *string `json:"cursor,omitempty"`
+}
+
+type ScanHelpListResponse struct {
+	Items      []ScanHelpListResponseItemsItem `json:"items"`
+	NextCursor *string                         `json:"nextCursor"`
+}
+
+type ScanHelpListResponseItemsItem struct {
+	ID                 string   `json:"id"`
+	SessionID          string   `json:"sessionId"`
+	ZoneID             *string  `json:"zoneId"`
+	RequesterScannerID string   `json:"requesterScannerId"`
+	RequesterStaffID   *string  `json:"requesterStaffId"`
+	RequesterRole      *string  `json:"requesterRole"`
+	RequesterClass     string   `json:"requesterClass"`
+	Kind               string   `json:"kind"`
+	Topic              string   `json:"topic"`
+	Needs              string   `json:"needs"`
+	RequestHash        *string  `json:"requestHash"`
+	PassID             *string  `json:"passId"`
+	ScanID             *string  `json:"scanId"`
+	ReasonCode         *string  `json:"reasonCode"`
+	ActionID           *string  `json:"actionId"`
+	Amount             *float64 `json:"amount"`
+	Max                *float64 `json:"max"`
+	State              string   `json:"state"`
+	Level              string   `json:"level"`
+	RaisedAt           int64    `json:"raisedAt"`
+	ExpiresAt          int64    `json:"expiresAt"`
+	ClaimedByStaffID   *string  `json:"claimedByStaffId"`
+	ClaimedByScannerID *string  `json:"claimedByScannerId"`
+	ClaimedAt          *int64   `json:"claimedAt"`
+	DecidedByStaffID   *string  `json:"decidedByStaffId"`
+	DecidedByScannerID *string  `json:"decidedByScannerId"`
+	DecidedAt          *int64   `json:"decidedAt"`
+	DenyReason         *string  `json:"denyReason"`
+	ResolvedBy         *string  `json:"resolvedBy"`
+	GrantExpiresAt     *int64   `json:"grantExpiresAt"`
+	UsedScanID         *string  `json:"usedScanId"`
+	Version            int64    `json:"version"`
+}
+
+type ScanHelpRetrieveResponse struct {
+	ID                 string   `json:"id"`
+	SessionID          string   `json:"sessionId"`
+	ZoneID             *string  `json:"zoneId"`
+	RequesterScannerID string   `json:"requesterScannerId"`
+	RequesterStaffID   *string  `json:"requesterStaffId"`
+	RequesterRole      *string  `json:"requesterRole"`
+	RequesterClass     string   `json:"requesterClass"`
+	Kind               string   `json:"kind"`
+	Topic              string   `json:"topic"`
+	Needs              string   `json:"needs"`
+	RequestHash        *string  `json:"requestHash"`
+	PassID             *string  `json:"passId"`
+	ScanID             *string  `json:"scanId"`
+	ReasonCode         *string  `json:"reasonCode"`
+	ActionID           *string  `json:"actionId"`
+	Amount             *float64 `json:"amount"`
+	Max                *float64 `json:"max"`
+	State              string   `json:"state"`
+	Level              string   `json:"level"`
+	RaisedAt           int64    `json:"raisedAt"`
+	ExpiresAt          int64    `json:"expiresAt"`
+	ClaimedByStaffID   *string  `json:"claimedByStaffId"`
+	ClaimedByScannerID *string  `json:"claimedByScannerId"`
+	ClaimedAt          *int64   `json:"claimedAt"`
+	DecidedByStaffID   *string  `json:"decidedByStaffId"`
+	DecidedByScannerID *string  `json:"decidedByScannerId"`
+	DecidedAt          *int64   `json:"decidedAt"`
+	DenyReason         *string  `json:"denyReason"`
+	ResolvedBy         *string  `json:"resolvedBy"`
+	GrantExpiresAt     *int64   `json:"grantExpiresAt"`
+	UsedScanID         *string  `json:"usedScanId"`
+	Version            int64    `json:"version"`
+}
+
+type ScanHelpRetrieveResult = ScanHelpRetrieveResponse
+
 type ScanLookupRow struct {
 	PassID       string  `json:"passId"`
 	Title        string  `json:"title"`
@@ -15069,25 +15190,26 @@ type ScanningDeviceOverrides struct {
 }
 
 type ScanningSession struct {
-	ID           string                  `json:"id"`
-	OrgID        string                  `json:"orgId"`
-	OrgName      string                  `json:"orgName"`
-	Mode         string                  `json:"mode"`
-	Name         string                  `json:"name"`
-	Status       string                  `json:"status"`
-	Accepts      any                     `json:"accepts"`
-	Settings     ScanningSessionSettings `json:"settings"`
-	ZoneIds      []string                `json:"zoneIds,omitempty"`
-	TimeZone     string                  `json:"timeZone"`
-	Hours        map[string]any          `json:"hours,omitempty"`
-	HoursInvalid *bool                   `json:"hoursInvalid,omitempty"`
-	Hold         map[string]any          `json:"hold,omitempty"`
-	Window       *ScanningSessionWindow  `json:"window,omitempty"`
-	CreatedAt    int64                   `json:"createdAt"`
-	UpdatedAt    int64                   `json:"updatedAt"`
-	DeviceCount  int64                   `json:"deviceCount"`
-	OnlineCount  int64                   `json:"onlineCount"`
-	Today        int64                   `json:"today"`
+	ID              string                  `json:"id"`
+	OrgID           string                  `json:"orgId"`
+	OrgName         string                  `json:"orgName"`
+	Mode            string                  `json:"mode"`
+	Name            string                  `json:"name"`
+	Status          string                  `json:"status"`
+	Accepts         any                     `json:"accepts"`
+	Settings        ScanningSessionSettings `json:"settings"`
+	ZoneIds         []string                `json:"zoneIds,omitempty"`
+	TimeZone        string                  `json:"timeZone"`
+	Hours           map[string]any          `json:"hours,omitempty"`
+	HoursInvalid    *bool                   `json:"hoursInvalid,omitempty"`
+	Hold            map[string]any          `json:"hold,omitempty"`
+	Window          *ScanningSessionWindow  `json:"window,omitempty"`
+	RemoteApprovals bool                    `json:"remoteApprovals"`
+	CreatedAt       int64                   `json:"createdAt"`
+	UpdatedAt       int64                   `json:"updatedAt"`
+	DeviceCount     int64                   `json:"deviceCount"`
+	OnlineCount     int64                   `json:"onlineCount"`
+	Today           int64                   `json:"today"`
 }
 
 type ScanningSessionAccepts1 struct {
@@ -15104,27 +15226,28 @@ type ScanningSessionAccepts3 struct {
 }
 
 type ScanningSessionDetail struct {
-	ID           string                              `json:"id"`
-	OrgID        string                              `json:"orgId"`
-	OrgName      string                              `json:"orgName"`
-	Mode         string                              `json:"mode"`
-	Name         string                              `json:"name"`
-	Status       string                              `json:"status"`
-	Accepts      any                                 `json:"accepts"`
-	Settings     ScanningSessionDetailSettings       `json:"settings"`
-	ZoneIds      []string                            `json:"zoneIds,omitempty"`
-	TimeZone     string                              `json:"timeZone"`
-	Hours        map[string]any                      `json:"hours,omitempty"`
-	HoursInvalid *bool                               `json:"hoursInvalid,omitempty"`
-	Hold         map[string]any                      `json:"hold,omitempty"`
-	Window       *ScanningSessionDetailWindow        `json:"window,omitempty"`
-	CreatedAt    int64                               `json:"createdAt"`
-	UpdatedAt    int64                               `json:"updatedAt"`
-	DeviceCount  int64                               `json:"deviceCount"`
-	OnlineCount  int64                               `json:"onlineCount"`
-	Today        int64                               `json:"today"`
-	Devices      []ScanningDevice                    `json:"devices"`
-	Activity     []ScanningSessionDetailActivityItem `json:"activity,omitempty"`
+	ID              string                              `json:"id"`
+	OrgID           string                              `json:"orgId"`
+	OrgName         string                              `json:"orgName"`
+	Mode            string                              `json:"mode"`
+	Name            string                              `json:"name"`
+	Status          string                              `json:"status"`
+	Accepts         any                                 `json:"accepts"`
+	Settings        ScanningSessionDetailSettings       `json:"settings"`
+	ZoneIds         []string                            `json:"zoneIds,omitempty"`
+	TimeZone        string                              `json:"timeZone"`
+	Hours           map[string]any                      `json:"hours,omitempty"`
+	HoursInvalid    *bool                               `json:"hoursInvalid,omitempty"`
+	Hold            map[string]any                      `json:"hold,omitempty"`
+	Window          *ScanningSessionDetailWindow        `json:"window,omitempty"`
+	RemoteApprovals bool                                `json:"remoteApprovals"`
+	CreatedAt       int64                               `json:"createdAt"`
+	UpdatedAt       int64                               `json:"updatedAt"`
+	DeviceCount     int64                               `json:"deviceCount"`
+	OnlineCount     int64                               `json:"onlineCount"`
+	Today           int64                               `json:"today"`
+	Devices         []ScanningDevice                    `json:"devices"`
+	Activity        []ScanningSessionDetailActivityItem `json:"activity,omitempty"`
 }
 
 type ScanningSessionDetailAccepts1 struct {
@@ -15586,15 +15709,16 @@ type ScanningSessionsSetupResult = ScanSetupAnswer
 type ScanningSessionsUpdateBody = ScanningSessionsUpdateParams
 
 type ScanningSessionsUpdateParams struct {
-	Name          *string                               `json:"name,omitempty"`
-	TimeZone      *string                               `json:"timeZone,omitempty"`
-	Accepts       any                                   `json:"accepts,omitempty"`
-	Settings      *ScanningSessionsUpdateParamsSettings `json:"settings,omitempty"`
-	ZoneIds       []string                              `json:"zoneIds,omitempty"`
-	Hours         map[string]any                        `json:"hours,omitempty"`
-	Status        *string                               `json:"status,omitempty"`
-	RemoveDevices *bool                                 `json:"removeDevices,omitempty"`
-	Revision      *int64                                `json:"revision,omitempty"`
+	Name            *string                               `json:"name,omitempty"`
+	TimeZone        *string                               `json:"timeZone,omitempty"`
+	Accepts         any                                   `json:"accepts,omitempty"`
+	Settings        *ScanningSessionsUpdateParamsSettings `json:"settings,omitempty"`
+	ZoneIds         []string                              `json:"zoneIds,omitempty"`
+	Hours           map[string]any                        `json:"hours,omitempty"`
+	Status          *string                               `json:"status,omitempty"`
+	RemoteApprovals *bool                                 `json:"remoteApprovals,omitempty"`
+	RemoveDevices   *bool                                 `json:"removeDevices,omitempty"`
+	Revision        *int64                                `json:"revision,omitempty"`
 }
 
 type ScanningSessionsUpdateParamsAccepts1 struct {

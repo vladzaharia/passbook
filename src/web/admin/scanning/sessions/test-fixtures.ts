@@ -8,6 +8,7 @@ export const managedSession = ScanningSessionDetailSchema.parse({
   mode: 'live',
   name: 'Membership desk',
   status: 'active',
+  remoteApprovals: false,
   accepts: null,
   settings: {
     ...scannerFixture().settings,

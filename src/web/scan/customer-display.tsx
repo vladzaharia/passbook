@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { toneOfStatus } from './bridge-tone.ts';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
 import { VerdictScreen } from './result/verdict-card-screen.tsx';
+import { useScreenCue } from './sound/use-screen-cue.ts';
 
 const DisplayStatus = z.enum(['ready', 'checking', 'accepted', 'checkedOut', 'rejected', 'failed']);
 const DisplayBranding = z.strictObject({
@@ -73,6 +74,7 @@ export function CustomerDisplayPage() {
     };
   }, []);
 
+  useScreenCue(display.status, display.revision);
   const brandName = display.branding?.name ?? 'PassBook';
   const logoUrl = display.branding?.logoSha
     ? `/api/v1/scan/branding/logo?v=${display.branding.logoSha}`

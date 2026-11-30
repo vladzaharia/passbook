@@ -1,7 +1,8 @@
 import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useOrgScope } from '../../../lib/org-filter.tsx';
-import { EmptyState, PageHeader } from '../../../ui/index.ts';
+import { PageHeader, StateView } from '../../../ui/index.ts';
 import { RecentImports } from './recent.tsx';
 import { SourceStep } from './source-step.tsx';
 
@@ -16,7 +17,7 @@ export function ImportPage() {
     <>
       <PageHeader title={C.title} breadcrumbs={CRUMBS} />
       {!canOperate ? (
-        <EmptyState art="lock" title={C.forbidden} />
+        <StateView state="no-access" art="lock" title={STATE_COPY.forbidden} />
       ) : (
         <SourceStep orgId={orgId}>
           <RecentImports orgId={orgId} />

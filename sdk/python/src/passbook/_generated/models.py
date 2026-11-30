@@ -1865,6 +1865,12 @@ __all__ = [
     "ScanEventsUpdateParams",
     "ScanEventsUpdateResult",
     "ScanFeedRow",
+    "ScanHelpListItem",
+    "ScanHelpListResponse",
+    "ScanHelpListResponseItemsItem",
+    "ScanHelpListResult",
+    "ScanHelpRetrieveResponse",
+    "ScanHelpRetrieveResult",
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
@@ -13445,6 +13451,112 @@ class ScanFeedRow(_Model):
     scannerName: str | None
     undoneAt: int | None
 
+class ScanHelpListItem(_Model):
+    id: str
+    sessionId: str
+    zoneId: str | None
+    requesterScannerId: str
+    requesterStaffId: str | None
+    requesterRole: _Literal["door", "desk", "manager", None] | str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    needs: _Literal["manager", "desk"] | str
+    requestHash: str | None
+    passId: str | None
+    scanId: str | None
+    reasonCode: str | None
+    actionId: str | None
+    amount: float | None
+    max: float | None
+    state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    expiresAt: int
+    claimedByStaffId: str | None
+    claimedByScannerId: str | None
+    claimedAt: int | None
+    decidedByStaffId: str | None
+    decidedByScannerId: str | None
+    decidedAt: int | None
+    denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    grantExpiresAt: int | None
+    usedScanId: str | None
+    version: int
+
+class ScanHelpListResponse(_Model):
+    items: _List[ScanHelpListResponseItemsItem]
+    nextCursor: str | None
+
+class ScanHelpListResponseItemsItem(_Model):
+    id: str
+    sessionId: str
+    zoneId: str | None
+    requesterScannerId: str
+    requesterStaffId: str | None
+    requesterRole: _Literal["door", "desk", "manager", None] | str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    needs: _Literal["manager", "desk"] | str
+    requestHash: str | None
+    passId: str | None
+    scanId: str | None
+    reasonCode: str | None
+    actionId: str | None
+    amount: float | None
+    max: float | None
+    state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    expiresAt: int
+    claimedByStaffId: str | None
+    claimedByScannerId: str | None
+    claimedAt: int | None
+    decidedByStaffId: str | None
+    decidedByScannerId: str | None
+    decidedAt: int | None
+    denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    grantExpiresAt: int | None
+    usedScanId: str | None
+    version: int
+
+class ScanHelpRetrieveResponse(_Model):
+    id: str
+    sessionId: str
+    zoneId: str | None
+    requesterScannerId: str
+    requesterStaffId: str | None
+    requesterRole: _Literal["door", "desk", "manager", None] | str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    needs: _Literal["manager", "desk"] | str
+    requestHash: str | None
+    passId: str | None
+    scanId: str | None
+    reasonCode: str | None
+    actionId: str | None
+    amount: float | None
+    max: float | None
+    state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    expiresAt: int
+    claimedByStaffId: str | None
+    claimedByScannerId: str | None
+    claimedAt: int | None
+    decidedByStaffId: str | None
+    decidedByScannerId: str | None
+    decidedAt: int | None
+    denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    grantExpiresAt: int | None
+    usedScanId: str | None
+    version: int
+
 class ScanLookupRow(_Model):
     passId: str
     title: str
@@ -14725,6 +14837,7 @@ class ScanningSession(_Model):
     hoursInvalid: _Literal[True] | None = None
     hold: _Dict[str, _Any] | None = None
     window: ScanningSessionWindow | None = None
+    remoteApprovals: bool
     createdAt: int
     updatedAt: int
     deviceCount: int
@@ -14756,6 +14869,7 @@ class ScanningSessionDetail(_Model):
     hoursInvalid: _Literal[True] | None = None
     hold: _Dict[str, _Any] | None = None
     window: ScanningSessionDetailWindow | None = None
+    remoteApprovals: bool
     createdAt: int
     updatedAt: int
     deviceCount: int
@@ -15151,6 +15265,7 @@ class ScanningSessionsUpdateParams(_Model):
     zoneIds: _List[str] | None = None
     hours: _Dict[str, _Any] | None = None
     status: _Literal["active", "paused", "ended"] | str | None = None
+    remoteApprovals: bool | None = None
     removeDevices: bool | None = None
     revision: int | None = None
 
@@ -18363,6 +18478,10 @@ ScanEventsRetrieveResult = ScanEvent
 ScanEventsUpdateBody = ScanEventsUpdateParams
 
 ScanEventsUpdateResult = ScanEvent
+
+ScanHelpListResult = ScanHelpListResponse
+
+ScanHelpRetrieveResult = ScanHelpRetrieveResponse
 
 ScanPrevious = _Dict[str, _Any] | None
 
