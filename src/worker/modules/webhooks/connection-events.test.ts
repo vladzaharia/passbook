@@ -154,6 +154,7 @@ describe('connection.health_changed', () => {
       ).passId;
     expect(await passIdOf('op-live')).toBe(live.id);
     expect(await passIdOf('op-test')).toBeNull();
+    await run(db(), "DELETE FROM event_feed WHERE event_id LIKE 'cev-op-op-%'");
   });
 
   it('rolls back with its batch', async () => {

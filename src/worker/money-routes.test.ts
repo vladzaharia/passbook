@@ -9,6 +9,9 @@ import { moneyOf } from './platform/sign-in-guard.ts';
 // it is classified: `money` moves or commits money (a step-up session, `billing:write`, or `platform:billing.money`);
 // `none` only edits drafts or reads state.
 const MONEY_CLASS: Record<string, 'money' | 'none'> = {
+  'PATCH /api/v1/platform/catalog/versions/:id': 'none',
+  'POST /api/v1/platform/catalog/versions': 'none',
+  'POST /api/v1/platform/catalog/versions/:id/validate': 'none',
   'POST /api/v1/platform/orgs/:id/billing/plan': 'money',
 };
 

@@ -43,6 +43,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scanning_sessions'),
   inOrg('scan_zones'),
   inOrg('webhook_endpoints'),
+  // Connection events have no pass to cascade from.
+  inOrg('event_feed'),
   inOrg('webhook_capture_hours'),
   // Before the keys and the org invitations they point at. A claim points at both kinds of invitation, and a
   // rule ends with its org.
