@@ -25,6 +25,8 @@ import { embedSceneImages } from './pdf-images-scene.ts';
 import type { ImageSource } from './pdf-images-types.ts';
 import { renderScene } from './pdf-scene.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
+import { incompleteScene, unsupportedKey } from './pdf-spec-refuse.ts';
+import type { DoorSecrets } from './pdf-spec-secrets.ts';
 
 export const SPEC_FALLBACK = 'PRINT_SPEC_FALLBACK';
 
@@ -38,9 +40,12 @@ export function specDesignOf(
   return found && hasFrame(found, paper.size) ? found : undefined;
 }
 
-/** A short hash of the resolved design: an edit to it is a new version for every cache. */
+/** The full hash of the resolved design: an edit to it is a new version for every cache. */
+export const designHash = (design: PrintDesign): Promise<string> => pdfFingerprint(design);
+
+/** The short form that names the R2 object. */
 export const designVersion = async (design: PrintDesign): Promise<string> =>
-  (await pdfFingerprint(design)).slice(0, 8);
+  (await designHash(design)).slice(0, 8);
 
 /** The symbol alone: the engine places the quiet zone itself. */
 function symbolOnly(d: NonNullable<ReturnType<typeof drawPaperCode>>): {
@@ -82,6 +87,8 @@ export interface SpecSheet {
   mode?: 'live' | 'test';
   mark: BrandMark;
   issued?: { generation: number; at?: string };
+  /** What the door reads beyond the scan code; the guard keeps it off the paper. */
+  secrets?: DoorSecrets;
   images: { logo?: ImageSource; art?: ImageSource; photo?: ImageSource };
 }
 
@@ -127,6 +134,8 @@ export function specInput(
       tokens: [pass.authToken, pass.downloadToken],
       capabilityUrls: [pass.webServiceUrl],
       printCode: sheet.code,
+      barcodeMessages: sheet.secrets?.barcodeMessages ?? [],
+      lookup: sheet.secrets?.lookup,
     },
     parts: printContext().parts,
   };
@@ -139,9 +148,13 @@ export interface SpecOptions {
   turn: PrintTurn;
 }
 
+/** The engine's answer: the PDF, or why it refused. An engine failure is not cached by the caller. */
+export type SpecResult = Uint8Array | { refused: string; engineFailure: boolean };
+
 /**
- * The PDF of a print through the engine, or null (logged) when the engine refuses it: the test
- * mark and the home sheet are not drawn by the engine yet, and a face the design lacks is no PDF.
+ * The PDF of a print through the engine, or a refusal (logged) when it cannot draw the print: the
+ * test mark and the home sheet are not drawn by the engine yet, a face the design lacks is no PDF,
+ * and a setting or slot the engine cannot take is never dropped quietly.
  */
 export async function renderSpecPdf(
   ctx: ServiceContext,
@@ -149,22 +162,27 @@ export async function renderSpecPdf(
   spec: PrintDesign,
   sheet: SpecSheet,
   options: SpecOptions,
-): Promise<Uint8Array | null> {
+): Promise<SpecResult> {
   const refuse = (reason: string, error?: unknown) => {
     ctx.log.warn('prints.pdf_spec_fallback', {
       code: SPEC_FALLBACK,
       reason,
       design: spec.id,
       passId: pass.id,
-      ...(error instanceof Error ? { error: error.message } : {}),
+      orgId: pass.orgId,
+      ...(error instanceof Error ? { errorClass: error.name } : {}),
     });
-    return null;
+    return { refused: reason, engineFailure: error !== undefined };
   };
   const { design: paper } = sheet;
   if (sheet.mode === 'test') return refuse('test-mark');
   if (paper.sheet && sheetApplies(paper.size)) return refuse('sheet');
+  const unsupported = unsupportedKey(paper);
+  if (unsupported) return refuse(unsupported);
   try {
     const scene = layoutScene(specInput(pass, sheet, spec, options.zone));
+    const incomplete = incompleteScene(scene, spec, paper);
+    if (incomplete) return refuse(incomplete);
     const sources = new Map<string, ImageSource>();
     for (const [ref, src] of [
       ['logo', sheet.images.logo],

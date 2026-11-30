@@ -76,6 +76,7 @@ interface Faces<D> {
   faces: FaceOut<D>[];
   lossy: boolean;
   blanked: string[];
+  undrawn: SlotType[];
 }
 
 function facesToDraw(input: LayoutInput): { face: Face; twoSided: boolean }[] {
@@ -118,6 +119,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   const options = optionValues(input);
   const page = pageRect(input.size);
   const blanked = new Set<string>();
+  const undrawn = new Set<SlotType>();
   let lossy = false;
   const faces: FaceOut<D>[] = [];
   for (const { face, twoSided } of facesToDraw(input)) {
@@ -127,6 +129,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     const shown = placed.filter(
       (p) => !p.slot.when || p.slot.when.in.includes(options[p.slot.when.option] ?? ''),
     );
+    for (const p of shown) if (DRAW[p.slot.type] === later) undrawn.add(p.slot.type);
     const stacked = new Set(
       shown.flatMap((p) => (p.slot.type === 'stack' ? p.slot.items.map((i) => i.slot) : [])),
     );
@@ -165,15 +168,16 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       slots,
     });
   }
-  return { faces, lossy, blanked: [...blanked] };
+  return { faces, lossy, blanked: [...blanked], undrawn: [...undrawn] };
 }
 
 /** The Scene for one print: card `both` is front then back; card `front` and paper are one page. */
 export function layoutScene<D>(input: LayoutInput<D>): Scene<D> {
-  const { faces, lossy, blanked } = layoutFaces(input);
+  const { faces, lossy, blanked, undrawn } = layoutFaces(input);
   return {
     pages: faces.map((f) => f.page),
     lossy,
     ...(blanked.length ? { blanked } : {}),
+    ...(undrawn.length ? { undrawn } : {}),
   };
 }

@@ -1,3 +1,4 @@
+import { PRINT_ENGINE_VERSION } from '../../../passkit/print/version.ts';
 import { PAPER_SPECS } from '../../../passkit/template/paper-sizes.ts';
 import type { PrintFace, PrintTurn } from '../../../shared/contracts/prints.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -8,7 +9,8 @@ import { type PrintAudience, type PrintPageModel, printPageModel } from './page.
 import { pdfFingerprint } from './pdf-cache.ts';
 import { imageIds, loadImages, logImageProblem } from './pdf-images.ts';
 import { type PrintSheet, renderPdf } from './pdf-render.ts';
-import { designVersion, renderSpecPdf, specDesignOf } from './pdf-spec.ts';
+import { designHash, renderSpecPdf, specDesignOf } from './pdf-spec.ts';
+import { doorSecrets } from './pdf-spec-secrets.ts';
 import { cachedPdf, pdfKey, putPdf } from './pdf-store.ts';
 import { type PrintWriter, writeRefresh } from './repo-write.ts';
 
@@ -53,8 +55,9 @@ export async function ticketPdf(
   const turn = faced ? (options.turn ?? 0) : 0;
   await writeRefresh(ctx, writer, pass.id, model.printId, pass.version, model.paperHash);
   const spec = specDesignOf(model.design);
-  const version = spec ? await designVersion(spec) : undefined;
-  const named = spec && version ? { id: spec.id, version } : undefined;
+  const hash = spec ? await designHash(spec) : undefined;
+  const named = spec && hash ? { id: spec.id, version: hash.slice(0, 8) } : undefined;
+  const zone = spec ? await readOrgTimeZone(ctx.env.DB, pass.orgId) : '';
   const key = pdfKey(pass.orgId, pass.id, model.printId, audience, face, turn, named);
   const fingerprint = await pdfFingerprint({
     sheet: sheetOf(model),
@@ -62,27 +65,28 @@ export async function ticketPdf(
     template: [pass.templateId, pass.templateVersion],
     face,
     turn,
-    spec: named,
+    spec: spec && hash ? { id: spec.id, hash, zone, engine: PRINT_ENGINE_VERSION } : undefined,
   });
   const hit = await cachedPdf(ctx.env.BUCKET, key, pass.version, fingerprint);
   if (hit) return hit.body;
   const images = await loadImages(ctx, pass, model.files, undefined, audience);
-  const bytes =
-    (spec &&
-      (await renderSpecPdf(
+  const drawn = spec
+    ? await renderSpecPdf(
         ctx,
         pass,
         spec,
-        { ...sheetOf(model), images },
-        {
-          assets: ctx.env.ASSETS,
-          zone: await readOrgTimeZone(ctx.env.DB, pass.orgId),
-          face,
-          turn,
-        },
-      ))) ||
-    (await renderLegacy(ctx, model, images, face, turn));
-  await putPdf(ctx.env.BUCKET, key, bytes, { passVersion: pass.version, fingerprint });
+        { ...sheetOf(model), images, secrets: await doorSecrets(ctx, pass) },
+        { assets: ctx.env.ASSETS, zone, face, turn },
+      )
+    : undefined;
+  if (drawn instanceof Uint8Array) {
+    await putPdf(ctx.env.BUCKET, key, drawn, { passVersion: pass.version, fingerprint });
+    return drawn;
+  }
+  const bytes = await renderLegacy(ctx, model, images, face, turn);
+  // An engine failure may pass on a retry: only a settled refusal keeps the legacy copy.
+  if (!drawn?.engineFailure)
+    await putPdf(ctx.env.BUCKET, key, bytes, { passVersion: pass.version, fingerprint });
   return bytes;
 }
 
