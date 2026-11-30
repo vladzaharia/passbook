@@ -14,12 +14,13 @@ beforeAll(async () => {
 
 const preset = (orgId: string, value: string) =>
   run(f.kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [value, orgId]);
+// Stub holds no tags (nfc.tags 0), so lifting the level also lifts the tag cap: this file tests the level.
 const level = (orgId: string, value: string) =>
   run(
     f.kit.env.DB,
     `INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at)
-     VALUES (?, 'nfc', ?, 1)`,
-    [orgId, JSON.stringify(value)],
+     VALUES (?, 'nfc', ?, 1), (?, 'nfc.tags', 'null', 1)`,
+    [orgId, JSON.stringify(value), orgId],
   );
 const active = (orgId: string) =>
   all<{ id: string }>(

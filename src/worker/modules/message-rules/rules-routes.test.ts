@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { setLimit } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
 import { type RuleKit, ruleKit } from './test-kit.ts';
 
@@ -107,15 +108,22 @@ describe('message rule routes', () => {
     ).not.toBe(200);
   });
 
-  it('caps active rules at 10 per org and mode, and lets paused ones be added', async () => {
+  it('caps active rules at the plan value per org and mode, and lets paused ones be added', async () => {
     await run(kit.env.DB, 'DELETE FROM message_rules');
+    await setLimit(kit.env.DB, kit.org.id, 'messages.rules', 10);
     for (let i = 0; i < 10; i++)
       expect(
         (await kit.send('POST', '/message-rules', kit.ruleBody({ name: `R${i}` }))).status,
       ).toBe(201);
     const eleventh = await kit.send('POST', '/message-rules', kit.ruleBody());
-    expect(eleventh.status).toBe(409);
-    expect(await json(eleventh)).toMatchObject({ code: 'RULE_LIMIT' });
+    expect(eleventh.status).toBe(403);
+    expect(await json(eleventh)).toMatchObject({
+      code: 'FEATURE_LIMIT_REACHED',
+      feature: 'messages.rules',
+      limit: 10,
+      used: 10,
+    });
+    await setLimit(kit.env.DB, kit.org.id, 'messages.rules', null);
     expect((await kit.send('POST', '/message-rules', kit.ruleBody({ on: false }))).status).toBe(
       201,
     );

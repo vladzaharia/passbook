@@ -40,6 +40,7 @@ import { dailyGuestPasses } from '../modules/retention/guest-passes.ts';
 import { dailyPhotos, dailyReceipts } from '../modules/retention/jobs.ts';
 import { dailySandbox, sweepSandboxForwards } from '../modules/sandbox/jobs.ts';
 import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan/jobs.ts';
+import { minuteScanRetention } from '../modules/scan/jobs-epochs.ts';
 import { autoTapOut } from '../modules/scan/occupancy/jobs.ts';
 import { sweepSessionHours } from '../modules/scan/session-hours-job.ts';
 import { recordCronRun } from '../modules/status/cron.ts';
@@ -95,6 +96,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.backfill', run: backfillScanLookups },
     { name: 'scan.occupancy', run: autoTapOut },
     { name: 'scan.session_hours', run: sweepSessionHours },
+    { name: 'scan.retention', run: minuteScanRetention },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'wallet.sync', run: drainWalletProviderSync },
@@ -138,7 +140,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'identities.rotation_plan', run: dailyRotationPlan },
     { name: 'wallet.google_keys', run: dailyGoogleKeys },
     { name: 'wallet.credential_checks', run: enqueueCredentialChecks },
-    { name: 'scan.retention', run: dailyScans },
+    { name: 'scan.purge', run: dailyScans },
     { name: 'join.retention', run: dailyJoin },
     { name: 'channels.retention', run: dailyChannels },
     { name: 'orgs.branding_gc', run: sweepBrandingGc },

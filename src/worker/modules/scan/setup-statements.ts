@@ -26,6 +26,7 @@ import { addScannerTemplates, addSetupInsert } from './repo-admin-unguarded.ts';
 import { addScannerInsert } from './repo-scanners.ts';
 import { requirePairingAuthority } from './repo-scanners-pair.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
+import { ruleSaveChecks } from './rules-gate.ts';
 import { acceptedTemplateIds, type CheckedAdmits, checkAccepts } from './scanner-validation.ts';
 import { loadScanner } from './scanner-views.ts';
 import { addEnrollment, type DeviceEnrollment } from './scanning-enrollment.ts';
@@ -172,6 +173,7 @@ export async function planSetup(
         : []),
       ...eventsOpen([...(accepts?.eventIds ?? []).map(made), made(settings.checkIn?.eventId)]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], attached),
+      ...ruleSaveChecks(DEFAULT_SETTINGS, settings, deviceRole),
     ],
   };
 }

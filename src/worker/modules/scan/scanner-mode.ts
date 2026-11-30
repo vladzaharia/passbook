@@ -14,6 +14,7 @@ import {
   scannerEpoch,
   sessionEpoch,
 } from './repo-admin-grant.ts';
+import { usesCustomScreen } from './repo-custom-screens.ts';
 import { assertAdminConfigurationAuthority } from './repo-scanner-configuration-authority.ts';
 import { addScannerPatchSessionSync } from './repo-scanner-configuration-sync.ts';
 import { addScannerMode } from './repo-scanners.ts';
@@ -93,11 +94,10 @@ export async function changeMode(
   // Go live leaves the Test waiver: every waived feature the scanner uses must be on the Live plan.
   const liveChecks =
     input.mode === 'live'
-      ? await assertLiveFeatures(
-          ctx,
-          row.orgId,
-          liveNeeds(row.deviceRole, JSON.parse(row.settings)),
-        )
+      ? await assertLiveFeatures(ctx, row.orgId, [
+          ...liveNeeds(row.deviceRole, JSON.parse(row.settings), device?.surface),
+          ...((await usesCustomScreen(db, row.orgId)) ? [{ key: 'scanning.displayCustom' }] : []),
+        ])
       : [];
   const now = ctx.clock.now();
   const g = adminGrant(

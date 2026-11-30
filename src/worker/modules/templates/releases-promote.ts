@@ -25,5 +25,6 @@ export async function promoteToLive(
       'This version has not been released in Test. Release it in Test first.',
       'TEMPLATE_NOT_TESTED',
     );
+  // Test waives pass features; createCandidate checks each one it uses against the Live plan, in the write.
   return createCandidate(ctx, auth, templateId, body);
 }

@@ -5,6 +5,7 @@ import type {
 import type { AuthContext } from '../../platform/auth.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { assertLiveFeatures } from '../scan/live-features.ts';
 import { createProjectionCandidate } from '../wallet-providers/projection-service.ts';
 import { authorizeTemplateWrite, keysApplyOnly, type TemplateAuthority } from './access.ts';
 import {
@@ -20,6 +21,7 @@ import { userNames } from './repo-release-names.ts';
 import { releasedCandidateIds } from './repo-release-state.ts';
 import { writeCandidate } from './repo-release-write.ts';
 import { type CandidateRow, listApprovals, listCandidates } from './repo-releases.ts';
+import { versionFeatures } from './version-features.ts';
 
 type Envelope = Pick<CandidateRow, 'version' | 'contentHash' | 'authorId' | 'versionAuthorId'>;
 
@@ -87,6 +89,10 @@ export async function createCandidateAs(
     throw new NotFoundError('Template version not found.', 'TEMPLATE_VERSION_NOT_FOUND');
   if (!version.report.ok)
     throw new ConflictError('The template version is invalid.', 'VERSION_INVALID');
+  // Test waives pass features; every move of a version to Live checks the ones it uses.
+  // The refusal is read here for its message; the same checks ride the grant, so a plan change before the commit refuses too.
+  const liveChecks =
+    body.mode === 'live' ? await assertLiveFeatures(ctx, body.orgId, versionFeatures(version)) : [];
   const hashes = await sealedDigest(ctx, version);
   const reused = await reusable(ctx, templateId, body, {
     version: version.version,
@@ -117,13 +123,20 @@ export async function createCandidateAs(
     createdAt: now,
   };
   candidate.candidateHash = await hashCandidate(snapshot(candidate));
-  await writeCandidate(ctx, authority, candidate, hashes, {
-    candidateId: candidate.id,
-    version: candidate.version,
-    mode: body.mode,
-    provider: body.provider,
-    candidateHash: candidate.candidateHash,
-  });
+  await writeCandidate(
+    ctx,
+    authority,
+    candidate,
+    hashes,
+    {
+      candidateId: candidate.id,
+      version: candidate.version,
+      mode: body.mode,
+      provider: body.provider,
+      candidateHash: candidate.candidateHash,
+    },
+    liveChecks,
+  );
   return toCandidate(
     candidate,
     [],

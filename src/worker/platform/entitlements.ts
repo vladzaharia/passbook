@@ -52,8 +52,28 @@ export function entitlementsOf(ctx: ServiceContext, orgId: string): Promise<Enti
 }
 
 async function readEntitlements(ctx: ServiceContext, orgId: string): Promise<Entitlements> {
+  return entitlementsOfRows(ctx, orgId, await entitlementRows(ctx.env.DB, orgId));
+}
+
+/** Hands a request the rows its caller already read in a batch, so the door's own read costs no trip. */
+export function seedEntitlements(
+  ctx: ServiceContext,
+  orgId: string,
+  rows: readonly { key: string; value: string }[],
+): void {
+  if (ctx.requestId === null) return;
+  const key = `${ctx.requestId}:${orgId}`;
+  if (!memo.has(key)) memo.set(key, Promise.resolve(entitlementsOfRows(ctx, orgId, rows)));
+}
+
+/** The values of rows already read (e.g. in a caller's batch). */
+export function entitlementsOfRows(
+  ctx: ServiceContext,
+  orgId: string,
+  rows: readonly { key: string; value: string }[],
+): Entitlements {
   const out: Entitlements = {};
-  for (const row of await entitlementRows(ctx.env.DB, orgId)) {
+  for (const row of rows) {
     const key = ENTITLEMENT_KEYS.find((k) => k === row.key);
     // A stored key the registry lacks is ignored; one with an invalid value is logged and left out (denied).
     if (key === undefined) continue;

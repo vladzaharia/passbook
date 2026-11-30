@@ -26,6 +26,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'request_log',
   'cli_sessions',
   'request_log_budget',
+  'retention_epochs',
   'scanner_setups',
   'template_release_reissues',
   'workflow_release_snapshots',

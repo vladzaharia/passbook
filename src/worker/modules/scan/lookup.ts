@@ -2,8 +2,10 @@ import type { z } from 'zod';
 import type { ScanLookupResultSchema } from '../../../shared/contracts/scan-session.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { bumpIfStmt } from '../../platform/counters.ts';
+import { entitlementsOfRows } from '../../platform/entitlements.ts';
 import { ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
+import { entitlementRowsStmt } from '../../platform/repo-entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { doorChannels } from '../channels/door.ts';
@@ -141,12 +143,25 @@ export async function lookup(
       const candidateStmts = pageRows.map((row) => byIdStmt(ctx.env.DB, actor.orgId, row.id));
       const results =
         candidateStmts.length || historyPlan.stmts.length
-          ? await ctx.env.DB.batch([...candidateStmts, ...historyPlan.stmts])
+          ? await ctx.env.DB.batch([
+              ...candidateStmts,
+              ...historyPlan.stmts,
+              entitlementRowsStmt(ctx.env.DB, actor.orgId),
+            ])
           : [];
+      const entitlements = results.length
+        ? entitlementsOfRows(
+            ctx,
+            actor.orgId,
+            (results[results.length - 1]?.results ?? []) as { key: string; value: string }[],
+          )
+        : undefined;
       const candidates = results
         .slice(0, candidateStmts.length)
         .flatMap((result) => candidatesOf(result));
-      const history = await historyPlan.finish(results.slice(candidateStmts.length));
+      const history = await historyPlan.finish(
+        results.slice(candidateStmts.length, results.length - 1),
+      );
       const byId = new Map(candidates.map((candidate) => [candidate.pass.id, candidate]));
       const page = await Promise.all(
         pageRows.map(async (row): Promise<LookupEntry | null> => {
@@ -160,7 +175,7 @@ export async function lookup(
           }
           candidate.credentialTombstoneRefs = keys.credentialTombstoneRefs;
           candidate.otherModeCredentialTombstoneRefs = keys.otherModeCredentialTombstoneRefs;
-          const found = await foundOf(ctx, candidate, actor);
+          const found = await foundOf(ctx, candidate, actor, { entitlements });
           if (!found) {
             uncertain = true;
             return null;
