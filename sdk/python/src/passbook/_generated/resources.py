@@ -3393,6 +3393,33 @@ class ScanEventsResource:
         return self._core.request("PATCH", f"/api/v1/scan-events/{_p(id)}", body=body, result=m.ScanEventsUpdateResult, **opts)
 
 
+class ScanHelpResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        *,
+        session_id: str | None = None,
+        scanner_id: str | None = None,
+        state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | None = None,
+        from_: int | None | None = None,
+        to: int | None | None = None,
+        cursor: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanHelpListItem]:
+        """Help requests `GET /api/v1/scan-help`"""
+        return self._core.paginate("GET", "/api/v1/scan-help", query={"sessionId": session_id, "scannerId": scanner_id, "state": state, "from": from_, "to": to, "cursor": cursor}, result=m.ScanHelpListResult, cursor_param="cursor", **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanHelpRetrieveResult:
+        """Help request `GET /api/v1/scan-help/{id}`"""
+        return self._core.request("GET", f"/api/v1/scan-help/{_p(id)}", result=m.ScanHelpRetrieveResult, **opts)
+
+
 class ScanSetupsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4326,6 +4353,7 @@ class Resources:
         self.roll_calls = RollCallsResource(core)
         self.scan_agreements = ScanAgreementsResource(core)
         self.scan_events = ScanEventsResource(core)
+        self.scan_help = ScanHelpResource(core)
         self.scan_setups = ScanSetupsResource(core)
         self.scan_staff = ScanStaffResource(core)
         self.scan_zones = ScanZonesResource(core)

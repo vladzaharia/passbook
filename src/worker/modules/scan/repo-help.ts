@@ -51,7 +51,7 @@ export interface HelpRow {
   version: number;
 }
 
-const SELECT = `SELECT h.*, d.device_role AS requester_device_role FROM scan_help_requests h
+export const HELP_SELECT = `SELECT h.*, d.device_role AS requester_device_role FROM scan_help_requests h
   LEFT JOIN scanners d ON d.id=h.requester_scanner_id AND d.org_id=h.org_id AND d.mode=h.mode`;
 
 export const helpOf = (r: HelpRow): ScanHelpRequest => ({
@@ -156,7 +156,7 @@ export const helpById = (
   mode: Mode,
   id: string,
 ): Promise<HelpRow | null> =>
-  first<HelpRow>(db, `${SELECT} WHERE h.id=? AND h.org_id=? AND h.mode=?`, [id, orgId, mode]);
+  first<HelpRow>(db, `${HELP_SELECT} WHERE h.id=? AND h.org_id=? AND h.mode=?`, [id, orgId, mode]);
 
 export const helpByKey = (
   db: D1Database,
@@ -167,7 +167,7 @@ export const helpByKey = (
 ): Promise<HelpRow | null> =>
   first<HelpRow>(
     db,
-    `${SELECT} WHERE h.requester_scanner_id=? AND h.idempotency_key=? AND h.org_id=? AND h.mode=?`,
+    `${HELP_SELECT} WHERE h.requester_scanner_id=? AND h.idempotency_key=? AND h.org_id=? AND h.mode=?`,
     [scannerId, key, orgId, mode],
   );
 
@@ -195,7 +195,7 @@ export function listHelp(
   params.push(filter.limit ?? 100);
   return all<HelpRow>(
     db,
-    `${SELECT} WHERE ${where.join(' AND ')} ORDER BY h.raised_at DESC, h.id DESC LIMIT ?`,
+    `${HELP_SELECT} WHERE ${where.join(' AND ')} ORDER BY h.raised_at DESC, h.id DESC LIMIT ?`,
     params,
   );
 }
@@ -204,7 +204,7 @@ export function listHelp(
 export function lapsedHelp(db: D1Database, now: number, limit: number): Promise<HelpRow[]> {
   return all<HelpRow>(
     db,
-    `${SELECT} WHERE (h.state IN ('open','claimed') AND h.expires_at<=?)
+    `${HELP_SELECT} WHERE (h.state IN ('open','claimed') AND h.expires_at<=?)
         OR (h.state='approved' AND h.grant_expires_at<=?)
      ORDER BY h.expires_at LIMIT ?`,
     [now, now, limit],
@@ -220,7 +220,7 @@ export function unclaimedHelp(
 ): Promise<HelpRow[]> {
   return all<HelpRow>(
     db,
-    `${SELECT} WHERE h.state='open' AND h.raised_at<=? AND h.expires_at>? ORDER BY h.raised_at LIMIT ?`,
+    `${HELP_SELECT} WHERE h.state='open' AND h.raised_at<=? AND h.expires_at>? ORDER BY h.raised_at LIMIT ?`,
     [raisedBy, now, limit],
   );
 }

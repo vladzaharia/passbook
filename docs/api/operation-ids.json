@@ -512,6 +512,8 @@
   "scan.postScanUnpair",
   "scan.putScanDraft",
   "scan.putScanPush",
+  "scanners.getScanHelp",
+  "scanners.getScanHelpById",
   "scanners.getScanSetups",
   "scanners.getScanSetupsById",
   "scanners.getScanners",

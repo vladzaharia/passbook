@@ -8,6 +8,7 @@ import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scopeSessionId } from './actor.ts';
 import type { ScanActor } from './guard.ts';
+import { requireApprovalsReach } from './help-gate.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { deriveHelpFacts } from './help-raise-facts.ts';
 import { pushHelp } from './push.ts';
@@ -51,8 +52,11 @@ export async function raiseHelp(
   const db = ctx.env.DB;
   const seen = await helpByKey(db, orgId, mode, scanner.id, req.idempotencyKey);
   if (seen) return { request: helpOf(seen), responders: 0 };
-  if (req.kind === 'approval' && !(await remoteApprovalsOn(db, orgId, mode, sessionId)))
-    throw helpError('HELP_FORBIDDEN', 'This session does not allow remote approval.');
+  if (req.kind === 'approval') {
+    if (!(await remoteApprovalsOn(db, orgId, mode, sessionId)))
+      throw helpError('HELP_FORBIDDEN', 'This session does not allow remote approval.');
+    await requireApprovalsReach(ctx, actor);
+  }
   const now = ctx.clock.now();
   const load = await helpLoad(db, { orgId, mode, sessionId, scannerId: scanner.id, now });
   if (
