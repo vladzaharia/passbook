@@ -64,14 +64,17 @@ export async function renderSpecPdf(
   options: SpecOptions,
 ): Promise<SpecResult> {
   const refuse = (reason: string, error?: unknown) => {
-    ctx.log.warn('prints.pdf_spec_fallback', {
+    const fields = {
       code: SPEC_FALLBACK,
       reason,
       design: spec.id,
       passId: pass.id,
       orgId: pass.orgId,
       ...(error instanceof Error ? { errorClass: error.name } : {}),
-    });
+    };
+    // An engine failure is a bug to fix, not a setting the engine declines: it logs at error, never its message.
+    if (error === undefined) ctx.log.warn('prints.pdf_spec_fallback', fields);
+    else ctx.log.error('prints.pdf_spec_fallback', fields);
     return { refused: reason, engineFailure: error !== undefined };
   };
   const { design: paper } = sheet;

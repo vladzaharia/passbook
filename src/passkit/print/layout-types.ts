@@ -85,6 +85,8 @@ export interface FaceCtx<D = unknown> {
   slots: ReadonlyMap<string, Placed>;
   /** Records a slot the guard emptied. */
   blank: (id: string) => void;
+  /** Records something the scene cannot draw (a link with no origin, a glyph with no art), so a caller can refuse. */
+  undraw: (what: string) => void;
   /** Records a character set as `?` or its base letter. */
   lossy: (flag: boolean) => void;
 }

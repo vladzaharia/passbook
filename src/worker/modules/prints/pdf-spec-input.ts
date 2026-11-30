@@ -91,11 +91,13 @@ export interface SpecSheet {
   design: PaperDesign;
   content: PaperContent;
   code: string;
-  mode?: 'live' | 'test';
+  mode: 'live' | 'test';
   mark: BrandMark;
   issued?: { generation: number; at?: string };
   /** What the door reads beyond the scan code; the guard keeps it off the paper. */
   secrets?: DoorSecrets;
+  /** The org's public site (`org.website`), for a `link: org-site` code. */
+  orgSite?: string;
   /** The org's own pass colours, read when the design's palette is `brand`. */
   brand?: PassColours;
   images: {
@@ -142,7 +144,7 @@ export function specInput(
       ...(custom ? { custom } : {}),
     },
     ink: c.ink === 'mono' ? 'mono' : 'colour',
-    mode: sheet.mode ?? 'live',
+    mode: sheet.mode,
     ...(edits ? { edits } : {}),
     ...(paper.logo === 'hide' ? { logo: 'hide' as const } : {}),
     ...(paper.art?.focus ? { artFocus: paper.art.focus } : {}),
@@ -169,6 +171,8 @@ export function specInput(
       },
     },
     motifs: MOTIFS,
+    // No `claimBase`: a claim link stays undrawn (and the print falls back) until the claim page exists.
+    ...(sheet.orgSite ? { links: { orgSite: sheet.orgSite } } : {}),
     ...(sheet.issued?.at
       ? { issued: { n: sheet.issued.generation, at: sheet.issued.at, zone } }
       : {}),

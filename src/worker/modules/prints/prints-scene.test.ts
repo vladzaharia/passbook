@@ -78,7 +78,7 @@ describe('spec designs', () => {
   });
 
   it('refuses with a logged code, the error class and the org, never the message', async () => {
-    const { ctx, warn } = stub();
+    const { ctx, warn, error } = stub();
     const spec = specDesignOf(paper())!;
     // The solo frame has no back page.
     const none = await renderSpecPdf(
@@ -89,11 +89,12 @@ describe('spec designs', () => {
       { ...opts, face: 'back' },
     );
     expect(none).toEqual({ refused: 'engine', engineFailure: true });
-    expect(warn.mock.calls.map((c) => [c[1].code, c[1].reason])).toEqual([
+    expect(warn).not.toHaveBeenCalled();
+    expect(error.mock.calls.map((c) => [c[1].code, c[1].reason])).toEqual([
       ['PRINT_SPEC_FALLBACK', 'engine'],
     ]);
-    const logged = JSON.stringify(warn.mock.calls);
-    expect(warn.mock.calls[0]?.[1]).toMatchObject({ orgId: 'o1', errorClass: expect.any(String) });
+    const logged = JSON.stringify(error.mock.calls);
+    expect(error.mock.calls[0]?.[1]).toMatchObject({ orgId: 'o1', errorClass: expect.any(String) });
     expect(logged).not.toContain('error"');
     expect(logged).not.toContain('Ada Lovelace');
   });

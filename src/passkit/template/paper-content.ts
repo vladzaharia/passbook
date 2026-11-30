@@ -23,7 +23,7 @@ import {
   type PaperDay,
   withBindings,
 } from './paper-content-bind.ts';
-import { ART_ORDER, wantsPhoto } from './paper-content-util.ts';
+import { ART_ORDER, plainOnly, wantsPhoto } from './paper-content-util.ts';
 import { checkInOnce, declaredTimes, printZone } from './paper-declared.ts';
 import { designSlots } from './paper-design-slots.ts';
 import { type PaperColors, paperInk } from './paper-ink.ts';
@@ -157,9 +157,10 @@ export function paperContent(input: PaperContentInput): PaperContent {
     manifest.wallets?.roles,
     evalExpr,
   );
+  const evalPaper = plainOnly(evalExpr);
   const evalText = (e: Expr): string | undefined => {
     try {
-      return plain(evalExpr(e));
+      return plain(evalPaper(e));
     } catch (error) {
       // A bad expression is the author's data problem: nothing printed. Anything else is a bug.
       if (!(error instanceof ExprError)) throw error;
@@ -320,7 +321,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
   };
   return withBindings(content, {
     field,
-    evalExpr,
+    evalExpr: evalPaper,
     credentials,
     orgZone: input.orgTimeZone,
     slots: input.slots ?? designSlots(design, kind),

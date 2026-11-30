@@ -85,8 +85,19 @@ describe('barcode slot', () => {
     expect(solo('front')).not.toContain('"code"');
   });
 
-  it('draws nothing without a link target', () => {
-    expect(codes(back({ link: 'org-site' }), { links: {} }).items).toHaveLength(0);
+  it('reports a link with no target as undrawn, not blank', () => {
+    const { scene, items } = codes(back({ link: 'org-site' }), { links: {} });
+    expect(items).toHaveLength(0);
+    expect(scene.undrawn).toContain('barcode:org-site');
+    expect(scene.blanked ?? []).not.toContain('bc');
+    const claim = codes(back({ link: 'claim' }), { links: { orgSite: 'https://harbour.example' } });
+    expect(claim.scene.undrawn).toContain('barcode:claim');
+  });
+
+  it('draws the org site link when the site is given', () => {
+    const { scene, items } = codes(back({ link: 'org-site' }));
+    expect(items).toHaveLength(1);
+    expect(scene.undrawn ?? []).toEqual([]);
   });
 
   it.each([

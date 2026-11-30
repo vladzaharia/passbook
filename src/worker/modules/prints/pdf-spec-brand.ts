@@ -4,6 +4,12 @@ import type { PaperDesign } from '../../../passkit/template/paper.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBranding } from '../passes/branding.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
+import { getOrgSettings } from '../settings/service.ts';
+
+/** The org's public site, for a print's `link: org-site` code. */
+export async function orgSiteOf(ctx: ServiceContext, orgId: string): Promise<string | undefined> {
+  return (await getOrgSettings(ctx, orgId))['org.website'];
+}
 
 export async function brandColours(
   ctx: ServiceContext,

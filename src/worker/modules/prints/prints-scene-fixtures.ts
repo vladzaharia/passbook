@@ -40,12 +40,14 @@ export const sheet = (title: string, over: Partial<Parameters<typeof renderSpecP
   content: content(title),
   code: 'PABCDEFGHIJKLMNOPQRSTUVWXYZ',
   mark: 'none' as const,
+  mode: 'live' as const,
   images: {},
   ...over,
 });
 export const stub = () => {
   const warn = vi.fn();
-  return { ctx: { log: { warn } } as unknown as ServiceContext, warn };
+  const error = vi.fn();
+  return { ctx: { log: { warn, error } } as unknown as ServiceContext, warn, error };
 };
 export const opts = {
   assets: env.ASSETS,

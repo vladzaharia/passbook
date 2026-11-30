@@ -91,6 +91,13 @@ describe('motif', () => {
     expect(some.every((p) => p.fill === undefined && p.stroke?.role === '#000000')).toBe(true);
   });
 
+  it('reports the template glyph as undrawn', () => {
+    const design = cardWith([
+      { id: 'm', type: 'motif', motif: 'glyph:blueprint', box: { l: 4, t: 4, w: 30, h: 30 } },
+    ]);
+    expect(layoutScene(drawnInput(design)).undrawn).toContain('glyph:blueprint');
+  });
+
   it('draws nothing for an unknown motif', () => {
     const design = motif({ motif: 'nope' });
     expect(paths(design, { motifs: new Map() })).toHaveLength(0);

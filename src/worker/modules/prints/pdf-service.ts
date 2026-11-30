@@ -10,7 +10,7 @@ import { pdfFingerprint } from './pdf-cache.ts';
 import { imageIds, loadImages, logImageProblem } from './pdf-images.ts';
 import { type PrintSheet, renderPdf } from './pdf-render.ts';
 import { designHash, renderSpecPdf, specDesignOf } from './pdf-spec.ts';
-import { brandColours } from './pdf-spec-brand.ts';
+import { brandColours, orgSiteOf } from './pdf-spec-brand.ts';
 import { doorSecrets } from './pdf-spec-secrets.ts';
 import { cachedPdf, pdfKey, putPdf } from './pdf-store.ts';
 import { type PrintWriter, writeRefresh } from './repo-write.ts';
@@ -63,10 +63,12 @@ export async function ticketPdf(
   const brand = spec
     ? await brandColours(ctx, pass.orgId, model.design, model.content.colors)
     : undefined;
+  const orgSite = spec ? await orgSiteOf(ctx, pass.orgId) : undefined;
   const fingerprint = await pdfFingerprint({
     sheet: sheetOf(model),
     images: await imageIds(ctx, pass, model.files, audience, Boolean(spec)),
     brand,
+    orgSite,
     template: [pass.templateId, pass.templateVersion],
     face,
     turn,
@@ -82,9 +84,11 @@ export async function ticketPdf(
         spec,
         {
           ...sheetOf(model),
+          mode: model.mode,
           images,
           secrets: await doorSecrets(ctx, pass),
           ...(brand ? { brand } : {}),
+          ...(orgSite ? { orgSite } : {}),
         },
         { assets: ctx.env.ASSETS, zone, face, turn },
       )
