@@ -26,7 +26,7 @@ describe('calibration card', () => {
     expect((await kit.api(`${URL_}?size=cr80`)).status).toBe(401);
     expect((await kit.api(`${URL_}?size=cr80`, { headers: kit.auth.user() })).status).toBe(403);
     const key = await kit.auth.apiKey({ scopes: ['passes:read'] });
-    expect((await kit.api(`${URL_}?size=cr80`, { headers: key })).status).toBe(401);
+    expect((await kit.api(`${URL_}?size=cr80`, { headers: key })).status).toBe(403);
   });
 
   it('refuses a missing or unknown size', async () => {
