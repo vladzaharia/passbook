@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { FlaskConical, Rocket, Smartphone } from 'lucide-react';
 import type { AssistantRun } from '@/shared/contracts/assistant.ts';
 import { AI_UI } from '../../../shared/copy/assistant-ui.ts';
-import { Badge, Button, CreditChip, Skeleton } from '../../ui/index.ts';
+import { Badge, Buddy, Button, CreditChip, Skeleton } from '../../ui/index.ts';
 import { PassPreview } from '../passes/pass-preview.tsx';
 import { useTemplatePreview } from '../templates/api.ts';
 
@@ -49,7 +49,11 @@ export function ResultStep({
   const templateId = run.resultTemplateId;
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
+      <div
+        data-art-host=""
+        className="wl-buddy-room relative w-fit pt-1 [--wl-buddy-room:3.5rem]"
+      >
+        <Buddy size="sm" at="start" mood="happy" scene="cheer" />
         <CreditChip used={run.credits.charged} left={left} limit={limit} />
       </div>
       {templateId ? <PassPreviewPair templateId={templateId} orgId={orgId} /> : null}

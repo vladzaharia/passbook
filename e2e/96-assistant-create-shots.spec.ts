@@ -94,6 +94,11 @@ test('entry points', async ({ page }) => {
   await page.goto(`/admin/o/${org.id}/passes`);
   await expect(page.getByRole('link', { name: 'Describe it' }).first()).toBeVisible();
   await shoot(page, 'a4-passes-empty');
+  await page.goto(`/admin/o/${org.id}/blueprints`);
+  await expect(page.getByRole('link', { name: 'Describe it' })).toBeVisible();
+  await shoot(page, 'a3-blueprints');
+  await page.getByRole('link', { name: 'Describe it' }).click();
+  await expect(page.getByRole('textbox', { name: 'Describe your pass' })).toBeVisible();
 });
 
 const DESCRIBE: [string, Partial<AssistantStatus> & { used?: number }, boolean][] = [

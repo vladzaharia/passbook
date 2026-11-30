@@ -52,3 +52,39 @@ describe('Describe it entry', () => {
     expect(await screen.findByRole('link', { name: 'Describe it' })).toBeInTheDocument();
   });
 });
+
+describe('Describe it entry on Blueprints', () => {
+  const blueprints = (caps: OrgCapability[] | undefined, status: AssistantStatus) =>
+    renderApp('/admin/blueprints', {
+      session: 'admin',
+      memberships: [member(caps)],
+      selectedOrg: 'org1',
+      handlers: {
+        '/api/v1/templates': () =>
+          json({ items: [templateSummary({ blueprint: true })], nextCursor: null }),
+        '/api/v1/templates/previews': previewsHandler,
+        '/api/v1/assistant/status': statusHandler(status),
+      },
+    });
+
+  it('links to the create flow', async () => {
+    await blueprints(undefined, statusFixture());
+    const link = await screen.findByRole('link', { name: 'Describe it' });
+    expect(link.getAttribute('href')).toContain('/templates/describe');
+  });
+
+  it('stays hidden without templates:author', async () => {
+    await blueprints(
+      OrgCapabilitySchema.options.filter((c) => c !== 'templates:author'),
+      statusFixture(),
+    );
+    await screen.findByRole('heading', { name: 'Blueprints' });
+    expect(screen.queryByRole('link', { name: 'Describe it' })).toBeNull();
+  });
+
+  it('stays hidden when the org is off', async () => {
+    await blueprints(undefined, statusFixture({ available: false, reason: 'org_off' }));
+    await screen.findByRole('heading', { name: 'Blueprints' });
+    expect(screen.queryByRole('link', { name: 'Describe it' })).toBeNull();
+  });
+});

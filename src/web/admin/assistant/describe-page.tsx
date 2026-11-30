@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Rocket, Undo2 } from 'lucide-react';
+import { Check, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { AI_ABOUT_CREATE, AI_UI } from '../../../shared/copy/assistant-ui.ts';
 import { api } from '../../lib/api.ts';
@@ -139,7 +139,7 @@ export function DescribePage() {
           {AI_UI.startOver}
         </Button>
         <Button
-          iconStart={<Rocket aria-hidden />}
+          iconStart={<Check aria-hidden />}
           onClick={() =>
             void navigate({
               to: orgPath(orgId, `/templates/${data.resultTemplateId}`),

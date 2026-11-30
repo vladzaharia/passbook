@@ -6,6 +6,7 @@ import { pluralize } from '@/web/lib/format.ts';
 import { useArrivalMode } from '../../lib/motion.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { Buddy, Button, EmptyState, ErrorState, FilterBar, PageHeader } from '../../ui/index.ts';
+import { DescribeLink } from '../assistant/describe-link.tsx';
 import { TemplateGallerySkeleton } from '../templates/gallery.tsx';
 import { useBlueprints } from './api.ts';
 import { BlueprintTile } from './blueprint-tile.tsx';
@@ -54,11 +55,14 @@ export function BlueprintsPage() {
         title="Blueprints"
         actions={
           canUpload ? (
-            <Button asChild variant="outline" iconStart={<Upload aria-hidden />}>
-              <Link to="/admin/templates/upload" search={{ orgId }}>
-                Upload template
-              </Link>
-            </Button>
+            <>
+              <DescribeLink />
+              <Button asChild variant="outline" iconStart={<Upload aria-hidden />}>
+                <Link to="/admin/templates/upload" search={{ orgId }}>
+                  Upload template
+                </Link>
+              </Button>
+            </>
           ) : undefined
         }
       />
