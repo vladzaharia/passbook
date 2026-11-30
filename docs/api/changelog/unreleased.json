@@ -798,7 +798,7 @@
     "operationId": "assistant.getAssistantRunsById",
     "op": "GET /api/v1/assistant/runs/{id}",
     "change": "new operation",
-    "note": "Reads a run: phase, credits and its proposal. Only the member or the key that started it sees it; anyone else gets 404."
+    "note": "Reads a run: phase, credits, proposal, and the links a question waits on. Only the member or key that started it sees it; others get 404."
   },
   {
     "key": "GET /api/v1/assistant/status 200.banner: field added",

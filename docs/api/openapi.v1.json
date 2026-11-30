@@ -57083,6 +57083,12 @@
               "ops"
             ]
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "resultTemplateId": {
             "type": [
               "string",
@@ -57112,6 +57118,7 @@
           "interim",
           "credits",
           "proposal",
+          "links",
           "resultTemplateId",
           "startedAt",
           "endedAt"
@@ -57224,6 +57231,12 @@
               "ops"
             ]
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "resultTemplateId": {
             "type": [
               "string",
@@ -57253,6 +57266,7 @@
           "interim",
           "credits",
           "proposal",
+          "links",
           "resultTemplateId",
           "startedAt",
           "endedAt"
