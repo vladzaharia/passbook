@@ -133341,6 +133341,64 @@
         ]
       }
     },
+    "/api/v1/print-designs/calibration.pdf": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "The card printer calibration card as a PDF",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cr80",
+                "cr80p"
+              ],
+              "description": "cr80 is landscape, cr80p portrait."
+            },
+            "required": true,
+            "description": "cr80 is landscape, cr80p portrait.",
+            "name": "size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.getPrintDesignsCalibrationPdf",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "downloadCalibrationPdf"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/pass-imports/mappings": {
       "get": {
         "summary": "A template's saved column mappings",

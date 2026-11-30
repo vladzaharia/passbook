@@ -6009,6 +6009,7 @@
     "OPERATION_RUNNING",
     "UNAUTHENTICATED"
   ],
+  "print-designs get /calibration.pdf": [],
   "public get /wallet/samsung/{offer}": [
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",

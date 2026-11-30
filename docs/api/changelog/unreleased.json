@@ -3716,6 +3716,14 @@
     "note": "Platform admins read the Google and Samsung release per mode: state, credentials, enrollments by readiness, templates and provider copies."
   },
   {
+    "key": "GET /api/v1/print-designs/calibration.pdf new operation",
+    "class": "additive",
+    "operationId": "print-designs.getPrintDesignsCalibrationPdf",
+    "op": "GET /api/v1/print-designs/calibration.pdf",
+    "change": "new operation",
+    "note": "Signed-in staff download the card printer calibration card as a PDF, for cr80 or cr80p."
+  },
+  {
     "key": "GET /api/v1/request-logs new operation",
     "class": "additive",
     "operationId": "workbench.listRequestLogs",

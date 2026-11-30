@@ -1,0 +1,130 @@
+import { PDFDocument, PDFName } from 'pdf-lib';
+import { describe, expect, it } from 'vitest';
+import { PT } from '../prints/pdf-kit.ts';
+import { readPdf } from '../prints/pdf-read.ts';
+import { pdfKit } from '../prints/pdf-test-fixtures.ts';
+import { CAL_QR_TAG } from './calibration.ts';
+import {
+  calibrationLayout,
+  DOT_MM,
+  PAGE_MM,
+  QR_DOTS,
+  QR_MODULES,
+  SAFE_MM,
+} from './calibration-layout.ts';
+
+const URL_ = '/print-designs/calibration.pdf';
+
+const contentOf = async (bytes: Uint8Array): Promise<string> =>
+  (await readPdf(bytes))[0]?.content ?? '';
+const bytesOf = async (res: Response) => new Uint8Array(await res.arrayBuffer());
+
+describe('calibration card', () => {
+  it('needs a signed-in person', async () => {
+    const { kit } = await pdfKit();
+    expect((await kit.api(`${URL_}?size=cr80`)).status).toBe(401);
+  });
+
+  it('refuses a missing or unknown size', async () => {
+    const { kit } = await pdfKit();
+    for (const q of ['', '?size=a4', '?size=cr80x'])
+      expect((await kit.api(`${URL_}${q}`, { headers: kit.auth.admin() })).status).toBe(422);
+  });
+
+  it.each(['cr80', 'cr80p'] as const)(
+    'draws %s at the card size with its viewer preferences',
+    async (size) => {
+      const { kit } = await pdfKit();
+      const res = await kit.api(`${URL_}?size=${size}`, { headers: kit.auth.admin() });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toBe('application/pdf');
+      expect(res.headers.get('cache-control')).toBe('private, no-store');
+      const bytes = await bytesOf(res);
+      const doc = await PDFDocument.load(bytes);
+      const page = doc.getPage(0);
+      expect(doc.getPageCount()).toBe(1);
+      const { width, height } = page.getSize();
+      expect(width).toBeCloseTo(PAGE_MM[size].w * PT, 2);
+      expect(height).toBeCloseTo(PAGE_MM[size].h * PT, 2);
+      const prefs = doc.catalog.lookup(PDFName.of('ViewerPreferences'));
+      expect(String(prefs)).toContain('/PrintScaling /None');
+      expect(String(prefs)).toContain('/PickTrayByPDFSize true');
+    },
+  );
+
+  it.each(['cr80', 'cr80p'] as const)(
+    'puts three symbols and both blacks on the page (%s)',
+    async (size) => {
+      const { kit } = await pdfKit();
+      const text = await contentOf(
+        await bytesOf(await kit.api(`${URL_}?size=${size}`, { headers: kit.auth.admin() })),
+      );
+      expect(text.match(new RegExp(`/${CAL_QR_TAG}\\s+BMC`, 'g'))).toHaveLength(3);
+      expect(text).toMatch(/\b0 g\b/);
+      expect(text).toMatch(/\b0\.078\d* g\b/);
+    },
+  );
+});
+
+describe('calibration symbols', () => {
+  it.each(['cr80', 'cr80p'] as const)(
+    'draw every module corner on a whole dot (%s)',
+    async (size) => {
+      const { kit } = await pdfKit();
+      const content = await contentOf(
+        await bytesOf(await kit.api(`${URL_}?size=${size}`, { headers: kit.auth.admin() })),
+      );
+      const blocks = [...content.matchAll(new RegExp(`/${CAL_QR_TAG}\\s+BMC([\\s\\S]*?)EMC`, 'g'))];
+      expect(blocks).toHaveLength(3);
+      const h = PAGE_MM[size].h;
+      for (const [i, block] of blocks.entries()) {
+        const points = [...(block[1] ?? '').matchAll(/(-?[\d.]+) (-?[\d.]+) [ml]\b/g)];
+        expect(points.length).toBeGreaterThan(50);
+        const unit = (QR_DOTS[i] ?? 1) * DOT_MM;
+        const onGrid = (dots: number) => Math.abs(dots - Math.round(dots)) < 0.01;
+        for (const m of points) {
+          expect(onGrid(Number(m[1]) / PT / DOT_MM)).toBe(true);
+          expect(onGrid((h - Number(m[2]) / PT) / DOT_MM)).toBe(true);
+        }
+        const xs = points.map((m) => Number(m[1]) / PT);
+        expect((Math.max(...xs) - Math.min(...xs)) / unit).toBeCloseTo(QR_MODULES, 1);
+      }
+    },
+  );
+});
+
+describe('calibration layout', () => {
+  it.each(['cr80', 'cr80p'] as const)(
+    'keeps every symbol on the 1/300 in grid and inside the safe zone (%s)',
+    (size) => {
+      const layout = calibrationLayout(size);
+      expect(layout.qr.map((q) => q.dots)).toEqual([...QR_DOTS]);
+      for (const q of layout.qr) {
+        expect(Number.isInteger(q.x)).toBe(true);
+        expect(Number.isInteger(q.y)).toBe(true);
+        const side = QR_MODULES * q.dots * DOT_MM;
+        expect(q.x * DOT_MM).toBeGreaterThanOrEqual(SAFE_MM);
+        expect(q.x * DOT_MM + side).toBeLessThanOrEqual(layout.page.w - SAFE_MM);
+        expect(q.y * DOT_MM + side).toBeLessThanOrEqual(layout.page.h - SAFE_MM);
+        expect(q.y * DOT_MM).toBeGreaterThanOrEqual(layout.punch.h);
+      }
+    },
+  );
+
+  it.each(['cr80', 'cr80p'] as const)('keeps symbols and patches apart (%s)', (size) => {
+    const l = calibrationLayout(size);
+    const boxes = [
+      ...l.qr.map((q) => {
+        const s = QR_MODULES * q.dots * DOT_MM;
+        return { x: q.x * DOT_MM, y: q.y * DOT_MM, w: s, h: s };
+      }),
+      l.black,
+      l.dark,
+    ];
+    const hit = (a: (typeof boxes)[0], b: (typeof boxes)[0]) =>
+      a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    for (const [i, a] of boxes.entries())
+      for (const b of boxes.slice(i + 1))
+        if (a !== l.black || b !== l.dark) expect(hit(a, b)).toBe(false);
+  });
+});

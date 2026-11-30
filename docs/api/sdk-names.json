@@ -1563,6 +1563,10 @@
     "resource": "platform.idp.setup",
     "method": "start"
   },
+  "print-designs.getPrintDesignsCalibrationPdf": {
+    "resource": "printDesigns",
+    "method": "downloadCalibrationPdf"
+  },
   "public.getBByToken": {
     "resource": "public.bundles",
     "method": "retrievePage",
