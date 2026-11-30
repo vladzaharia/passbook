@@ -10735,6 +10735,7 @@
                 "members:write",
                 "audit:read",
                 "logs:read",
+                "assistant:run",
                 "platform:read",
                 "platform:orgs",
                 "platform:users",
@@ -10886,6 +10887,7 @@
                         "members:write",
                         "audit:read",
                         "logs:read",
+                        "assistant:run",
                         "platform:read",
                         "platform:orgs",
                         "platform:users",
@@ -11133,6 +11135,7 @@
                         "members:write",
                         "audit:read",
                         "logs:read",
+                        "assistant:run",
                         "platform:read",
                         "platform:orgs",
                         "platform:users",
@@ -11378,6 +11381,7 @@
                     "members:write",
                     "audit:read",
                     "logs:read",
+                    "assistant:run",
                     "platform:read",
                     "platform:orgs",
                     "platform:users",
@@ -11627,6 +11631,7 @@
                 "members:write",
                 "audit:read",
                 "logs:read",
+                "assistant:run",
                 "platform:read",
                 "platform:orgs",
                 "platform:users",
@@ -12053,6 +12058,7 @@
                 "members:write",
                 "audit:read",
                 "logs:read",
+                "assistant:run",
                 "platform:read",
                 "platform:orgs",
                 "platform:users",
@@ -28733,6 +28739,155 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "PlatformAssistantBudgetRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "spentUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "budgetUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "enum": [
+                    50
+                  ]
+                },
+                {
+                  "type": "number",
+                  "enum": [
+                    80
+                  ]
+                },
+                {
+                  "type": "number",
+                  "enum": [
+                    95
+                  ]
+                },
+                {
+                  "type": "number",
+                  "enum": [
+                    100
+                  ]
+                }
+              ]
+            }
+          },
+          "killed": {
+            "type": "boolean"
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "topOrgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orgId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "credits": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "orgId",
+                "name",
+                "credits",
+                "usd"
+              ]
+            }
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "usd"
+              ]
+            }
+          },
+          "forecastUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "turnedOff": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "by",
+              "at"
+            ]
+          }
+        },
+        "required": [
+          "month",
+          "spentUsd",
+          "budgetUsd",
+          "thresholds",
+          "killed",
+          "paused",
+          "topOrgs",
+          "daily",
+          "forecastUsd",
+          "runs",
+          "credits",
+          "turnedOff"
         ]
       },
       "PlatformOrgsLegalHoldsReleaseResponse": {
@@ -56864,6 +57019,7 @@
             "enum": [
               "no_key",
               "platform_off",
+              "budget_paused",
               "org_off",
               null
             ]
@@ -56897,15 +57053,727 @@
               "timeZone"
             ]
           },
+          "nextPlan": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
           "paused": {
             "type": "boolean"
+          },
+          "banner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "budget_low",
+              "credits_out",
+              null
+            ]
           }
         },
         "required": [
           "available",
           "reason",
           "credits",
-          "paused"
+          "nextPlan",
+          "paused",
+          "banner"
+        ]
+      },
+      "AssistantRunsUploadImageParams": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000000
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AssistantRunsUploadImageResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "width",
+          "height",
+          "size"
+        ]
+      },
+      "AssistantRunsStartParams": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "new"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "template"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              }
+            ]
+          },
+          "threadId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "imageAssetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "target",
+          "message"
+        ]
+      },
+      "AssistantRunsStartResponse": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId",
+          "operationId"
+        ]
+      },
+      "AssistantRunsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "create",
+              "modify"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "proposal",
+              "question",
+              "cancelled",
+              "capped",
+              "refused",
+              "upstream_error",
+              "failed",
+              "killed",
+              "crashed"
+            ]
+          },
+          "operationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "reading",
+              "choosing",
+              "drafting",
+              "checking",
+              "making",
+              "ready",
+              null
+            ]
+          },
+          "phaseDetail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "interim": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credits": {
+            "type": "object",
+            "properties": {
+              "reserved": {
+                "type": "integer"
+              },
+              "charged": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "reserved",
+              "charged"
+            ]
+          },
+          "proposal": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "templateId": {
+                "type": "string"
+              },
+              "baseVersion": {
+                "type": "string"
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "templateId",
+              "baseVersion",
+              "ops"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resultTemplateId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "templateId": {
+                "type": "string"
+              },
+              "testReleaseId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "testPassId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "templateId",
+              "testReleaseId",
+              "testPassId"
+            ]
+          },
+          "preview": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "summary": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
+          "startedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "threadId",
+          "kind",
+          "status",
+          "operationId",
+          "phase",
+          "phaseDetail",
+          "interim",
+          "credits",
+          "proposal",
+          "links",
+          "resultTemplateId",
+          "result",
+          "preview",
+          "summary",
+          "startedAt",
+          "endedAt"
+        ]
+      },
+      "AssistantRunsCancelResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "threadId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "create",
+              "modify"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "proposal",
+              "question",
+              "cancelled",
+              "capped",
+              "refused",
+              "upstream_error",
+              "failed",
+              "killed",
+              "crashed"
+            ]
+          },
+          "operationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "reading",
+              "choosing",
+              "drafting",
+              "checking",
+              "making",
+              "ready",
+              null
+            ]
+          },
+          "phaseDetail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "interim": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "credits": {
+            "type": "object",
+            "properties": {
+              "reserved": {
+                "type": "integer"
+              },
+              "charged": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "reserved",
+              "charged"
+            ]
+          },
+          "proposal": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "templateId": {
+                "type": "string"
+              },
+              "baseVersion": {
+                "type": "string"
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            },
+            "required": [
+              "templateId",
+              "baseVersion",
+              "ops"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resultTemplateId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "templateId": {
+                "type": "string"
+              },
+              "testReleaseId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "testPassId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "templateId",
+              "testReleaseId",
+              "testPassId"
+            ]
+          },
+          "preview": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "summary": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
+          "startedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "threadId",
+          "kind",
+          "status",
+          "operationId",
+          "phase",
+          "phaseDetail",
+          "interim",
+          "credits",
+          "proposal",
+          "links",
+          "resultTemplateId",
+          "result",
+          "preview",
+          "summary",
+          "startedAt",
+          "endedAt"
+        ]
+      },
+      "AssistantRunsApplyResponse": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateId",
+          "version"
+        ]
+      },
+      "AssistantThreadsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetKind": {
+            "type": "string",
+            "enum": [
+              "new",
+              "template",
+              "pass"
+            ]
+          },
+          "targetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resultTemplateId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastActivityAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "queued",
+                    "running",
+                    "done",
+                    "proposal",
+                    "question",
+                    "cancelled",
+                    "capped",
+                    "refused",
+                    "upstream_error",
+                    "failed",
+                    "killed",
+                    "crashed"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "status"
+              ]
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "runId",
+                "role",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "targetKind",
+          "targetId",
+          "resultTemplateId",
+          "createdAt",
+          "lastActivityAt",
+          "runs",
+          "messages"
+        ]
+      },
+      "AssistantThreadsDeleteResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
         ]
       },
       "ConnectionsPreviewParams": {
@@ -73355,6 +74223,7 @@
                       "members:write",
                       "audit:read",
                       "logs:read",
+                      "assistant:run",
                       "platform:read",
                       "platform:orgs",
                       "platform:users",
@@ -73613,6 +74482,7 @@
                 "logs:read",
                 "members:read",
                 "members:write",
+                "assistant:run",
                 "platform:read",
                 "platform:users",
                 "platform:orgs",
@@ -95807,6 +96677,7 @@
                           "members:write",
                           "audit:read",
                           "logs:read",
+                          "assistant:run",
                           "platform:read",
                           "platform:orgs",
                           "platform:users",
@@ -99753,6 +100624,7 @@
                                 "members:write",
                                 "audit:read",
                                 "logs:read",
+                                "assistant:run",
                                 "platform:read",
                                 "platform:orgs",
                                 "platform:users",
@@ -111303,6 +112175,88 @@
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/assistant/budget": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:status",
+        "summary": "Assistant spend against the monthly budget, thresholds hit and the kill switch",
+        "tags": [
+          "assistant"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAssistantBudgetRetrieveResponse"
+                },
+                "example": {
+                  "month": "2026-11",
+                  "spentUsd": 152.4,
+                  "budgetUsd": 190,
+                  "thresholds": [
+                    50,
+                    80
+                  ],
+                  "killed": false,
+                  "paused": false,
+                  "topOrgs": [
+                    {
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Rain City Fit",
+                      "credits": 420,
+                      "usd": 18.4
+                    }
+                  ],
+                  "daily": [
+                    {
+                      "day": "2026-11-29",
+                      "usd": 6.2
+                    }
+                  ],
+                  "forecastUsd": 32,
+                  "runs": 24,
+                  "credits": 17,
+                  "turnedOff": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.getPlatformAssistantBudget",
+        "x-sdk": {
+          "resource": "platform.assistantBudget",
+          "method": "retrieve"
+        },
+        "description": "Assistant spend against the monthly budget, the thresholds hit this month and the kill switch.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
         ]
       }
     },
@@ -141335,7 +142289,12 @@
                     "resetsAt": 1795570500000,
                     "timeZone": "America/Los_Angeles"
                   },
-                  "paused": false
+                  "nextPlan": {
+                    "id": "0193a1b2-7c00-7000-8000-2ce0077fc9e8",
+                    "name": "Always open"
+                  },
+                  "paused": false,
+                  "banner": "budget_low"
                 }
               }
             }
@@ -141363,6 +142322,807 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/assistant/images": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add a PNG (at most 2 MB) for a run to use; pass its id in imageAssetIds",
+        "tags": [
+          "assistant"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRunsUploadImageParams"
+              },
+              "example": {
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantRunsUploadImageResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-6918e099d71a",
+                  "width": 320,
+                  "height": 100,
+                  "size": 24576
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.postAssistantImages",
+        "x-sdk": {
+          "resource": "assistantRuns",
+          "method": "uploadImage"
+        },
+        "description": "Adds a PNG (at most 2 MB, base64) for a run to use. Pass the returned id in `imageAssetIds` when starting a run. Only the member or key that added it can use it, once.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AI_KEY_SCOPE_MISSING",
+          "AI_RUN_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/assistant/runs": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Start an assistant run that creates a template or proposes edits to one (Idempotency-Key)",
+        "tags": [
+          "assistant"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRunsStartParams"
+              },
+              "example": {
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "target": {
+                  "kind": "new"
+                },
+                "threadId": "0193a1b2-7c00-7000-8000-f33abac5eeb6",
+                "message": "icon@2x.png derived from the @3x image.",
+                "imageAssetIds": [
+                  "0193a1b2-7c00-7000-8000-12073ac03eac"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantRunsStartResponse"
+                },
+                "example": {
+                  "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                  "operationId": "0193a1b2-7c00-7000-8000-3e57e75ce425"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.postAssistantRuns",
+        "x-sdk": {
+          "resource": "assistantRuns",
+          "method": "start"
+        },
+        "description": "Starts a run that creates a template or proposes edits to one. Returns the run id and the tracked operation. Send an `Idempotency-Key` to retry safely.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AI_CREDITS_EXHAUSTED",
+          "AI_DAILY_LIMIT",
+          "AI_IMAGE_NOT_FOUND",
+          "AI_KEY_SCOPE_MISSING",
+          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_RUN_ACTIVE",
+          "AI_THREAD_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_CREATOR_GONE",
+          "KEY_CREATOR_NOT_MEMBER",
+          "KEY_TEST_ONLY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "OPERATION_RUNNING",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/assistant/runs/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Where a run is: phase, credits and its proposal",
+        "tags": [
+          "assistant"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantRunsRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-18ab92c0ab34",
+                  "threadId": "0193a1b2-7c00-7000-8000-00f83aac3c50",
+                  "kind": "create",
+                  "status": "done",
+                  "operationId": "0193a1b2-7c00-7000-8000-e01d7c313b97",
+                  "phase": "ready",
+                  "phaseDetail": "Reading the template.",
+                  "interim": "Choosing a layout for the stamp card.",
+                  "credits": {
+                    "reserved": 35,
+                    "charged": 3
+                  },
+                  "proposal": {
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "baseVersion": "3",
+                    "ops": [
+                      {
+                        "tier": null
+                      }
+                    ]
+                  },
+                  "links": [
+                    "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  ],
+                  "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "result": {
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "testReleaseId": "0193a1b2-7c00-7000-8000-000000000013",
+                    "testPassId": "0193a1b2-7c00-7000-8000-0000000000c1"
+                  },
+                  "preview": {
+                    "tier": null
+                  },
+                  "summary": [
+                    {
+                      "label": "Database",
+                      "value": "Day pass"
+                    }
+                  ],
+                  "startedAt": 1794362400000,
+                  "endedAt": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.getAssistantRunsById",
+        "x-sdk": {
+          "resource": "assistantRuns",
+          "method": "retrieve"
+        },
+        "description": "One run: its status, phase, credits, and the proposal or template it made. Only the member who started it can read it.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "AI_KEY_SCOPE_MISSING",
+          "AI_PRINCIPAL_REVOKED",
+          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_RUN_NOT_FOUND",
+          "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "OPS_FAILED",
+          "OPS_INVALID",
+          "OP_FAILED",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/assistant/runs/{id}/cancel": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Stop a run; the credits it used are charged",
+        "tags": [
+          "assistant"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantRunsCancelResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-99a2c856e791",
+                  "threadId": "0193a1b2-7c00-7000-8000-c285a619ebb0",
+                  "kind": "create",
+                  "status": "done",
+                  "operationId": "0193a1b2-7c00-7000-8000-29c89fcc490c",
+                  "phase": "ready",
+                  "phaseDetail": "Reading the template.",
+                  "interim": "Choosing a layout for the stamp card.",
+                  "credits": {
+                    "reserved": 35,
+                    "charged": 3
+                  },
+                  "proposal": {
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "baseVersion": "3",
+                    "ops": [
+                      {
+                        "tier": null
+                      }
+                    ]
+                  },
+                  "links": [
+                    "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  ],
+                  "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "result": {
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "testReleaseId": "0193a1b2-7c00-7000-8000-000000000013",
+                    "testPassId": "0193a1b2-7c00-7000-8000-0000000000c1"
+                  },
+                  "preview": {
+                    "tier": null
+                  },
+                  "summary": [
+                    {
+                      "label": "Database",
+                      "value": "Day pass"
+                    }
+                  ],
+                  "startedAt": 1794362400000,
+                  "endedAt": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.postAssistantRunsByIdCancel",
+        "x-sdk": {
+          "resource": "assistantRuns",
+          "method": "cancel"
+        },
+        "description": "Stops a running run and charges the credits it used. Returns the run.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AI_KEY_SCOPE_MISSING",
+          "AI_RUN_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/assistant/runs/{id}/apply": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Save the run's proposal to the template as the caller",
+        "tags": [
+          "assistant"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantRunsApplyResponse"
+                },
+                "example": {
+                  "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "version": "3"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.postAssistantRunsByIdApply",
+        "x-sdk": {
+          "resource": "assistantRuns",
+          "method": "apply"
+        },
+        "description": "Saves a finished modify run's proposal as a new template version. Fails if the template moved on since the run began or a plan limit is reached.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "AI_KEY_SCOPE_MISSING",
+          "AI_NO_PROPOSAL",
+          "AI_PROPOSAL_STALE",
+          "AI_RUN_NOT_FOUND",
+          "API_KEY_MISSING",
+          "ASSETS_INVALID",
+          "ASSET_NOT_FOUND",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_CREATOR_GONE",
+          "KEY_CREATOR_NOT_MEMBER",
+          "KEY_TEST_ONLY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "OPS_FAILED",
+          "OPS_INVALID",
+          "OP_FAILED",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "ORG_PERSONAL",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_ASSET_CONFLICT",
+          "TEMPLATE_BAKED",
+          "TEMPLATE_BASE_STALE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_SLUG_CONFLICT",
+          "TEMPLATE_VERSION_CONFLICT",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_INVALID",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/assistant/threads/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "A thread of the caller's: its runs and messages",
+        "tags": [
+          "assistant"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantThreadsRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-e69bb9126c57",
+                  "title": "Day pass",
+                  "targetKind": "new",
+                  "targetId": "0193a1b2-7c00-7000-8000-6037de5f6f47",
+                  "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "createdAt": 1794362400000,
+                  "lastActivityAt": 1795570500000,
+                  "runs": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000023",
+                      "status": "done"
+                    }
+                  ],
+                  "messages": [
+                    {
+                      "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                      "role": "user",
+                      "text": "Make a day pass with a stamp for each visit."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.getAssistantThreadsById",
+        "x-sdk": {
+          "resource": "assistantThreads",
+          "method": "retrieve"
+        },
+        "description": "A thread and its turns. Only the member who started it can read it.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AI_KEY_SCOPE_MISSING",
+          "AI_RUN_NOT_FOUND",
+          "AI_THREAD_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "delete": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Delete a thread of the caller's; its text is purged now",
+        "tags": [
+          "assistant"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantThreadsDeleteResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.deleteAssistantThreadsById",
+        "x-sdk": {
+          "resource": "assistantThreads",
+          "method": "delete"
+        },
+        "description": "Deletes a thread and its turns.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AI_KEY_SCOPE_MISSING",
+          "AI_RUN_ACTIVE",
+          "AI_RUN_NOT_FOUND",
+          "AI_THREAD_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",

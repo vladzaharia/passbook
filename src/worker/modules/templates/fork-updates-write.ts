@@ -229,9 +229,9 @@ export async function commitMerge(
 ): Promise<'ok' | 'stale'> {
   const g = templateMergeGrant(ctx, u.orgId, { checks: fences(u, state), target: u.id });
   const now = ctx.clock.now();
-  const [insert] = versionStatementSql(m.version);
+  const [insert] = versionStatementSql(m.version, true);
   g.include(writePart(`${insert.sql} AND {grant}`, insert.params, RACE_TEMPLATE_VERSION_INSERT));
-  const h = versionHashesSql(u.templateId, m.version.version, m.hashes, now);
+  const h = versionHashesSql(u.templateId, m.version.version, m.hashes, now, undefined, true);
   g.include(writePart(`${h.sql} AND {grant}`, h.params));
   moveHeadToMerge(g, u.templateId, m.version.version, u.oursVersion);
   bases(g, ctx, u, m.version.version, [

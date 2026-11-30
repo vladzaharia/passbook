@@ -89,7 +89,8 @@ function sealItems(g: Grant, row: RetainedRow): void {
 const deleteInbox = (g: Grant, connectionId: string, eventId: string) =>
   plainWrite(
     g,
-    'DELETE FROM connection_inbox WHERE connection_id = ? AND event_id = ? AND {grant}',
+    `DELETE FROM connection_inbox WHERE connection_id IN
+       (SELECT c.id FROM connections c WHERE c.id = ? AND c.org_id = {org}) AND event_id = ? AND {grant}`,
     [connectionId, eventId],
   );
 
