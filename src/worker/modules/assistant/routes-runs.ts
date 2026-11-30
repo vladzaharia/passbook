@@ -12,7 +12,7 @@ import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platfor
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
 import { uploadImage } from './images.ts';
-import { ownerOf } from './owner.ts';
+import { ownerOf, ownerOfRun, proveRunCapability, runCapability } from './owner.ts';
 import { applyProposal } from './service-apply.ts';
 import { cancelRun, loadOwnRun } from './service-run.ts';
 import { startAssistantRun } from './service-start.ts';
@@ -20,9 +20,11 @@ import { runView } from './service-view.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
-const WRITE = { scope: 'templates:write', capability: 'templates:author' } as const;
+// No capability on the route: a pass run needs `passes:operate` and a template run `templates:author`, so
+// each handler proves the one its target needs (`runCapability`). A key holds templates:write only.
+const WRITE = { scope: 'templates:write' } as const;
 // A key reads its own run through the scopes it started it with.
-const READ = { scope: 'templates:write', capability: 'templates:author' } as const;
+const READ = { scope: 'templates:write' } as const;
 
 export function registerAssistantRuns(router: Router): void {
   register(
@@ -89,7 +91,7 @@ export function registerAssistantRuns(router: Router): void {
       const auth = authOf(c);
       const body = c.req.valid('json');
       const orgId = orgIdOf(auth, body.orgId);
-      const authority = await tenantAuthorityOf(ctx, auth, orgId, 'templates:author');
+      const authority = await tenantAuthorityOf(ctx, auth, orgId, runCapability(body.target.kind));
       const key = idempotencyKeyHeader(c.req.header('idempotency-key')) ?? null;
       return idempotentJson(
         c,
@@ -118,10 +120,10 @@ export function registerAssistantRuns(router: Router): void {
       const ctx = svc(c);
       const auth = authOf(c);
       const orgId = orgIdOf(auth, c.req.valid('query').orgId);
-      const owner = await ownerOf(ctx, auth, orgId, 'templates:author');
-      return c.json(
-        await runView(ctx, orgId, await loadOwnRun(ctx, orgId, owner, c.req.valid('param').id)),
-      );
+      const owner = await ownerOfRun(ctx, auth, orgId);
+      const row = await loadOwnRun(ctx, orgId, owner, c.req.valid('param').id);
+      await proveRunCapability(ctx, auth, orgId, row.target_kind);
+      return c.json(await runView(ctx, orgId, row));
     },
   );
 
@@ -142,8 +144,15 @@ export function registerAssistantRuns(router: Router): void {
       const ctx = svc(c);
       const auth = authOf(c);
       const orgId = orgIdOf(auth, c.req.valid('query').orgId);
-      const owner = await ownerOf(ctx, auth, orgId, 'templates:author');
-      return c.json(await cancelRun(ctx, orgId, owner, c.req.valid('param').id));
+      const owner = await ownerOfRun(ctx, auth, orgId);
+      const id = c.req.valid('param').id;
+      await proveRunCapability(
+        ctx,
+        auth,
+        orgId,
+        (await loadOwnRun(ctx, orgId, owner, id)).target_kind,
+      );
+      return c.json(await cancelRun(ctx, orgId, owner, id));
     },
   );
 

@@ -12,7 +12,7 @@ import { tenantPassForWrite } from '../passes/pass-access.ts';
 import { updatePass } from '../passes/service.ts';
 import { applyTemplateOps } from '../templates/ops-service.ts';
 import { getTemplate } from '../templates/repo.ts';
-import { ownerOf } from './owner.ts';
+import { ownerOfRun, proveRunCapability } from './owner.ts';
 import { loadOwnRun, proposalOf } from './service-run.ts';
 import { loadDraft, saveDraft } from './tools/repo-draft.ts';
 
@@ -37,8 +37,9 @@ export async function applyProposal(
   orgId: string,
   id: string,
 ): Promise<ApplyRunResponse> {
-  const owner = await ownerOf(ctx, auth, orgId, 'templates:author');
+  const owner = await ownerOfRun(ctx, auth, orgId);
   const row = await loadOwnRun(ctx, orgId, owner, id);
+  await proveRunCapability(ctx, auth, orgId, row.target_kind);
   const proposal = proposalOf(row);
   if (!proposal) throw new ConflictError('This run has no proposal to apply.', 'AI_NO_PROPOSAL');
   if (proposal.kind === 'pass') return applyPassProposal(ctx, auth, orgId, id, proposal);

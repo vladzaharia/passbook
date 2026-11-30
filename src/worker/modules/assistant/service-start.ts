@@ -54,9 +54,9 @@ export async function startAssistantRun(
     throw status.reason === 'budget_paused' ? new AiBudgetPausedError() : new AiUnavailableError();
   const owner = { userId, keyId: principal.kind === 'api_key' ? principal.keyId : null };
   const images = await checkImages(ctx, orgId, owner, body.imageAssetIds ?? []);
-  const existing = body.threadId
-    ? await getOwnThread(ctx.env.DB, orgId, userId, body.threadId)
-    : null;
+  const found = body.threadId ? await getOwnThread(ctx.env.DB, orgId, userId, body.threadId) : null;
+  // The caller proved the capability of the body's target kind; a thread of another kind is not theirs to continue.
+  const existing = found && found.targetKind === body.target.kind ? found : null;
   if (existing) {
     const starter = ownerTag(owner);
     const owned = principalTagOf(await threadPrincipal(ctx.env.DB, orgId, existing.id), userId);

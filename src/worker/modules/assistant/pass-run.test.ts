@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { MODE_HEADER } from '../../../shared/contracts/common.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
@@ -238,5 +239,38 @@ describe('pass run to proposal, apply and stale', () => {
     );
     expect(row?.status).toBe('question');
     expect(JSON.parse(row?.draft ?? 'null')?.links).toEqual(['https://evil.example/x']);
+  });
+});
+
+describe('pass runs need passes:operate, not templates:author', () => {
+  it('lets a pass operator run on and apply to a Test pass, and refuses a template run', async () => {
+    const operator = await member(['pass_operator']);
+    const pass = await kit.pass({ mode: 'test' });
+    const started = await startOn(pass.id, { ...operator.headers, [MODE_HEADER]: 'test' });
+    expect(started.status).toBe(202);
+    const { runId } = await json(started);
+    model.script(
+      message([
+        use('b', 'check_pass_change', {
+          changes: [{ field: 'memberName', valueJson: '"Sam Rivera"' }],
+        }),
+      ]),
+      message([finish('c', { outcome: 'proposal', summary: 'Renamed.' })]),
+    );
+    await drive(kit, { orgId: kit.org.id, runId, membershipId: '', userId: '' }, {});
+    const headers = { ...operator.headers, [MODE_HEADER]: 'test' };
+    const read = await app.request(url(`/runs/${runId}?${q()}`), { headers }, kit.env);
+    expect(read.status).toBe(200);
+    const applied = await post(`/runs/${runId}/apply?${q()}`, {}, headers);
+    expect(applied.status).toBe(200);
+    expect((await json(applied)).passId).toBe(pass.id);
+
+    const onTemplate = await post(
+      '/runs',
+      { orgId: kit.org.id, target: { kind: 'template', id: 'tpl-1' }, message: 'Add a field' },
+      { 'idempotency-key': `k-${++n}`, ...headers },
+    );
+    expect(onTemplate.status).toBe(403);
+    expect(await credits()).toBe(1);
   });
 });
