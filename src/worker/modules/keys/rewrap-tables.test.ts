@@ -114,6 +114,8 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 1 },
     tables: ['connection_webhook_retention'],
   },
+  // keys.reseal seals every place again (D19b-03).
+  'modules/keys/reseal-plan.ts': { calls: { encryptSecret: 1 }, tables: [...ENVELOPE_TABLES] },
   'modules/join/links.ts': { calls: { issueToken: 2 }, tables: ['join_link_seals'] },
   'modules/join/repo-links.ts': { calls: { sealPart: 2 }, tables: ['join_link_seals'] },
   'modules/identities/pending-key.ts': { calls: { encryptSecret: 1 }, tables: ['credentials'] },
@@ -223,9 +225,13 @@ describe('every call that seals a value', () => {
     ['../../**/*.ts', '!../../**/*.test.ts', '!../../**/*fixtures.ts', '!../../**/test-kit.ts'],
     { query: '?raw', import: 'default', eager: true },
   ) as Record<string, string>;
-  // Glob keys are relative to this directory: `../x` is modules/x, `../../x` is src/worker/x.
+  // Glob keys are relative to this directory: `./x` is modules/keys/x, `../x` is modules/x, `../../x` is src/worker/x.
   const key = (file: string) =>
-    file.startsWith('../../') ? file.slice(6) : `modules/${file.slice(3)}`;
+    file.startsWith('./')
+      ? `modules/keys/${file.slice(2)}`
+      : file.startsWith('../../')
+        ? file.slice(6)
+        : `modules/${file.slice(3)}`;
   const observed: Record<string, Record<string, number>> = {};
   for (const [file, text] of Object.entries(sources)) {
     const calls = callSites(text);

@@ -18,6 +18,7 @@ import { dailyRotationPlan } from '../modules/identities/rotation-plan.ts';
 import { drainIdp, reconcileIdp } from '../modules/idp/jobs.ts';
 import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
 import { dailyJoin } from '../modules/join/jobs.ts';
+import { resealEnvelopes } from '../modules/keys/reseal.ts';
 import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
@@ -106,6 +107,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'audit.retention', run: minuteAudit },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
+    { name: 'keys.reseal', run: resealEnvelopes },
     { name: 'wallet.sync', run: drainWalletProviderSync },
     { name: 'wallet.google_review', run: syncGoogleClassReviews },
     {
