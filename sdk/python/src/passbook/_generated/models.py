@@ -5225,8 +5225,9 @@ class IdentitiesCertificatesRevokeResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -5283,6 +5284,7 @@ class IdentitiesCreateResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesCreateResponseNfcKeysItem(_Model):
     id: str
@@ -5334,6 +5336,7 @@ class IdentitiesListResponse1ItemsItem(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesListResponse1ItemsItemNfcKeysItem(_Model):
     id: str
@@ -5395,6 +5398,7 @@ class IdentitiesPushKeyDeleteResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesPushKeyDeleteResponseNfcKeysItem(_Model):
     id: str
@@ -5443,6 +5447,7 @@ class IdentitiesPushKeyUploadResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesPushKeyUploadResponseNfcKeysItem(_Model):
     id: str
@@ -5460,8 +5465,9 @@ class IdentitiesRenewResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -5502,6 +5508,7 @@ class IdentitiesRetrieveResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesRetrieveResponseNfcKeysItem(_Model):
     id: str
@@ -5552,6 +5559,7 @@ class IdentitiesRotateResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesRotateResponseNfcKeysItem(_Model):
     id: str
@@ -5604,6 +5612,7 @@ class IdentitiesUpdateResponse(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentitiesUpdateResponseNfcKeysItem(_Model):
     id: str
@@ -5621,8 +5630,9 @@ class IdentityRunsCancelResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -5640,8 +5650,9 @@ class IdentityRunsListResponseItemsItem(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -5655,8 +5666,9 @@ class IdentityRunsRetrieveResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -5670,8 +5682,9 @@ class IdentityRunsRetryResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -5683,13 +5696,15 @@ class IdentityRunsRetryResponse(_Model):
 
 class IdentityRunsStartManagedParams(_Model):
     handle: str | None = None
+    brandId: str | None = None
 
 class IdentityRunsStartManagedResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -10046,8 +10061,9 @@ class PlatformAppleIdentitiesCreateResponse(_Model):
     id: str
     orgId: str | None
     kind: _Literal["provision", "rotate", "revoke"] | str
-    targetType: _Literal["identity", "org", "wallet_credential"] | str
+    targetType: _Literal["identity", "org", "wallet_credential", "brand"] | str
     targetId: str
+    brandId: str | None = None
     state: _Literal["queued", "running", "waiting", "succeeded", "failed", "cancelled"] | str
     step: str | None
     attempt: int
@@ -10092,6 +10108,7 @@ class PlatformAppleIdentitiesListResponseItemsItem(_Model):
     issuing: bool | None = None
     nextRotationAt: int | None = None
     handle: str | None = None
+    brandId: str | None = None
     slot: _Literal["root", "devtest", None] | str
     purpose: _Literal["passes", "device_test"] | str
     managed: _Literal["connector", "deployment"] | str
@@ -16710,6 +16727,7 @@ class WalletIdentitiesListResponseItemsItem(_Model):
     id: str
     provider: _Literal["apple"] | str
     orgId: str | None
+    brandId: str | None = None
     label: str
     identifier: str
     kind: _Literal["platform", "managed", "own"] | str

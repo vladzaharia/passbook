@@ -771,7 +771,8 @@
         404
       ],
       "modules": [
-        "brands"
+        "brands",
+        "identities"
       ]
     },
     {

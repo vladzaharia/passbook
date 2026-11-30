@@ -113,6 +113,14 @@
     "unversioned": true
   },
   {
+    "key": "DELETE /api/v1/identities/{id}/push-key 200.brandId: field added",
+    "class": "additive",
+    "operationId": "identities.deleteIdentitiesByIdPushKey",
+    "op": "DELETE /api/v1/identities/{id}/push-key",
+    "change": "200.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/identities/{id}/push-key 200.handle: field added",
     "class": "additive",
     "operationId": "identities.deleteIdentitiesByIdPushKey",
@@ -2449,6 +2457,14 @@
     "note": "Where one event was sent: its delivery to each endpoint, with state and last attempt. Needs passes:read."
   },
   {
+    "key": "GET /api/v1/identities 200|0.items[].brandId: field added",
+    "class": "additive",
+    "operationId": "identities.getIdentities",
+    "op": "GET /api/v1/identities",
+    "change": "200|0.items[].brandId: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/identities 200|0.items[].handle: field added",
     "class": "additive",
     "operationId": "identities.getIdentities",
@@ -2495,6 +2511,14 @@
     "op": "GET /api/v1/identities",
     "change": "200|0.items[].status: field added",
     "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
+  },
+  {
+    "key": "GET /api/v1/identities/{id} 200.brandId: field added",
+    "class": "additive",
+    "operationId": "identities.getIdentitiesById",
+    "op": "GET /api/v1/identities/{id}",
+    "change": "200.brandId: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/identities/{id} 200.handle: field added",
@@ -2553,12 +2577,44 @@
     "note": "Lists an identity's certificate history."
   },
   {
+    "key": "GET /api/v1/identity-runs 200.items[].brandId: field added",
+    "class": "additive",
+    "operationId": "identity-runs.getIdentityRuns",
+    "op": "GET /api/v1/identity-runs",
+    "change": "200.items[].brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/identity-runs 200.items[].targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "identity-runs.getIdentityRuns",
+    "op": "GET /api/v1/identity-runs",
+    "change": "200.items[].targetType: enum value \"brand\" added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/identity-runs new operation",
     "class": "additive",
     "operationId": "identity-runs.getIdentityRuns",
     "op": "GET /api/v1/identity-runs",
     "change": "new operation",
     "note": "Lists provisioning runs."
+  },
+  {
+    "key": "GET /api/v1/identity-runs/{id} 200.brandId: field added",
+    "class": "additive",
+    "operationId": "identity-runs.getIdentityRunsById",
+    "op": "GET /api/v1/identity-runs/{id}",
+    "change": "200.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/identity-runs/{id} 200.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "identity-runs.getIdentityRunsById",
+    "op": "GET /api/v1/identity-runs/{id}",
+    "change": "200.targetType: enum value \"brand\" added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/identity-runs/{id} new operation",
@@ -3339,6 +3395,30 @@
     "note": "Reads a brand."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.identity.brandId: field added",
+    "class": "additive",
+    "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+    "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+    "change": "200.apple.identity.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.brandId: field added",
+    "class": "additive",
+    "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+    "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+    "change": "200.apple.run.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+    "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+    "change": "200.apple.run.targetType: enum value \"brand\" added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/pass-setup new operation",
     "class": "additive",
     "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
@@ -3657,6 +3737,14 @@
     "op": "GET /api/v1/platform/apple-calls",
     "change": "new operation",
     "note": "Lists recorded Apple provisioning calls."
+  },
+  {
+    "key": "GET /api/v1/platform/apple/identities 200.items[].brandId: field added",
+    "class": "additive",
+    "operationId": "wallet-identities.getPlatformAppleIdentities",
+    "op": "GET /api/v1/platform/apple/identities",
+    "change": "200.items[].brandId: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/apple/identities 200.items[].readiness: field added",
@@ -5620,6 +5708,14 @@
     "note": "Removed. Action: keep your own list of hosts."
   },
   {
+    "key": "GET /api/v1/wallet-identities 200.items[].brandId: field added",
+    "class": "additive",
+    "operationId": "wallet-identities.getWalletIdentities",
+    "op": "GET /api/v1/wallet-identities",
+    "change": "200.items[].brandId: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/wallet-identities new operation",
     "class": "additive",
     "operationId": "wallet-identities.getWalletIdentities",
@@ -6347,6 +6443,14 @@
     "note": "Read a draft again with another sheet or records path; counts against the upload limit of 30 an hour."
   },
   {
+    "key": "PATCH /api/v1/identities/{id} 200.brandId: field added",
+    "class": "additive",
+    "operationId": "identities.patchIdentitiesById",
+    "op": "PATCH /api/v1/identities/{id}",
+    "change": "200.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/identities/{id} 200.handle: field added",
     "class": "additive",
     "operationId": "identities.patchIdentitiesById",
@@ -6465,6 +6569,30 @@
     "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
     "change": "new operation",
     "note": "Changes a brand name or look; expectedRevision guards a stale edit (409 BRAND_CHANGED)."
+  },
+  {
+    "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.identity.brandId: field added",
+    "class": "additive",
+    "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+    "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+    "change": "200.view.apple.identity.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.brandId: field added",
+    "class": "additive",
+    "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+    "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+    "change": "200.view.apple.run.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+    "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+    "change": "200.view.apple.run.targetType: enum value \"brand\" added",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/orgs/{orgId}/pass-setup new operation",
@@ -8916,6 +9044,14 @@
     "unversioned": true
   },
   {
+    "key": "POST /api/v1/identities 201.brandId: field added",
+    "class": "additive",
+    "operationId": "identities.postIdentities",
+    "op": "POST /api/v1/identities",
+    "change": "201.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/identities 201.handle: field added",
     "class": "additive",
     "operationId": "identities.postIdentities",
@@ -8964,6 +9100,22 @@
     "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
   },
   {
+    "key": "POST /api/v1/identities/{id}/renew 202.brandId: field added",
+    "class": "additive",
+    "operationId": "identities.postIdentitiesByIdRenew",
+    "op": "POST /api/v1/identities/{id}/renew",
+    "change": "202.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/identities/{id}/renew 202.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "identities.postIdentitiesByIdRenew",
+    "op": "POST /api/v1/identities/{id}/renew",
+    "change": "202.targetType: enum value \"brand\" added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/identities/{id}/renew new operation",
     "class": "additive",
     "operationId": "identities.postIdentitiesByIdRenew",
@@ -8972,12 +9124,36 @@
     "note": "Starts a certificate renewal run."
   },
   {
+    "key": "POST /api/v1/identities/{id}/revoke-certificate 202.brandId: field added",
+    "class": "additive",
+    "operationId": "identities.postIdentitiesByIdRevokeCertificate",
+    "op": "POST /api/v1/identities/{id}/revoke-certificate",
+    "change": "202.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/identities/{id}/revoke-certificate 202.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "identities.postIdentitiesByIdRevokeCertificate",
+    "op": "POST /api/v1/identities/{id}/revoke-certificate",
+    "change": "202.targetType: enum value \"brand\" added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/identities/{id}/revoke-certificate new operation",
     "class": "additive",
     "operationId": "identities.postIdentitiesByIdRevokeCertificate",
     "op": "POST /api/v1/identities/{id}/revoke-certificate",
     "change": "new operation",
     "note": "Revokes one certificate of an identity."
+  },
+  {
+    "key": "POST /api/v1/identities/{id}/rotate 200.brandId: field added",
+    "class": "additive",
+    "operationId": "identities.postIdentitiesByIdRotate",
+    "op": "POST /api/v1/identities/{id}/rotate",
+    "change": "200.brandId: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/identities/{id}/rotate 200.handle: field added",
@@ -9028,12 +9204,44 @@
     "note": "Identities report kind, status, handle, issuing, rotation and nextRotationAt."
   },
   {
+    "key": "POST /api/v1/identity-runs/{id}/cancel 200.brandId: field added",
+    "class": "additive",
+    "operationId": "identity-runs.postIdentityRunsByIdCancel",
+    "op": "POST /api/v1/identity-runs/{id}/cancel",
+    "change": "200.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/identity-runs/{id}/cancel 200.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "identity-runs.postIdentityRunsByIdCancel",
+    "op": "POST /api/v1/identity-runs/{id}/cancel",
+    "change": "200.targetType: enum value \"brand\" added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/identity-runs/{id}/cancel new operation",
     "class": "additive",
     "operationId": "identity-runs.postIdentityRunsByIdCancel",
     "op": "POST /api/v1/identity-runs/{id}/cancel",
     "change": "new operation",
     "note": "Cancels an open provisioning run."
+  },
+  {
+    "key": "POST /api/v1/identity-runs/{id}/retry 202.brandId: field added",
+    "class": "additive",
+    "operationId": "identity-runs.postIdentityRunsByIdRetry",
+    "op": "POST /api/v1/identity-runs/{id}/retry",
+    "change": "202.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/identity-runs/{id}/retry 202.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "identity-runs.postIdentityRunsByIdRetry",
+    "op": "POST /api/v1/identity-runs/{id}/retry",
+    "change": "202.targetType: enum value \"brand\" added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/identity-runs/{id}/retry new operation",
@@ -9458,6 +9666,30 @@
     "op": "POST /api/v1/orgs/{orgId}/exports",
     "change": "202.operationId: field added",
     "note": "operationId names the operation that shows the export. The download stays a separate call: POST /api/v1/orgs/{orgId}/exports/{exportId}/link."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/identities/apple 202.brandId: field added",
+    "class": "additive",
+    "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+    "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+    "change": "202.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/identities/apple 202.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+    "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+    "change": "202.targetType: enum value \"brand\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/identities/apple body.brandId: optional input field added",
+    "class": "additive",
+    "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
+    "op": "POST /api/v1/orgs/{orgId}/identities/apple",
+    "change": "body.brandId: optional input field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/identities/apple new operation",
@@ -9930,6 +10162,22 @@
     "op": "POST /api/v1/passes/bulk/channels",
     "change": "200.operationId: field added",
     "note": "operationId names the operation that shows the code replacements; null when none is to be replaced."
+  },
+  {
+    "key": "POST /api/v1/platform/apple/identities 202.brandId: field added",
+    "class": "additive",
+    "operationId": "wallet-identities.postPlatformAppleIdentities",
+    "op": "POST /api/v1/platform/apple/identities",
+    "change": "202.brandId: field added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/platform/apple/identities 202.targetType: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "wallet-identities.postPlatformAppleIdentities",
+    "op": "POST /api/v1/platform/apple/identities",
+    "change": "202.targetType: enum value \"brand\" added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/platform/apple/identities new operation",
@@ -15034,6 +15282,14 @@
     "op": "PUT /api/v1/brand/web-logo",
     "change": "200.personal: field added",
     "note": "Organizations carry personal: true for a personal org."
+  },
+  {
+    "key": "PUT /api/v1/identities/{id}/push-key 200.brandId: field added",
+    "class": "additive",
+    "operationId": "identities.putIdentitiesByIdPushKey",
+    "op": "PUT /api/v1/identities/{id}/push-key",
+    "change": "200.brandId: field added",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/identities/{id}/push-key 200.handle: field added",

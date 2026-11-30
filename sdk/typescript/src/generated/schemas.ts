@@ -2671,8 +2671,9 @@ export type IdentitiesCertificatesRevokeResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -2749,6 +2750,7 @@ export type IdentitiesCreateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesDeleteResponse = {
@@ -2804,6 +2806,7 @@ export type IdentitiesListResponse = {
     issuing?: boolean;
     nextRotationAt?: number | null;
     handle?: string | null;
+    brandId?: string | null;
   }>;
   nextCursor: string | null;
 } | {
@@ -2871,6 +2874,7 @@ export type IdentitiesPushKeyDeleteResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesPushKeyUploadParams = {
@@ -2926,14 +2930,16 @@ export type IdentitiesPushKeyUploadResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesRenewResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -2992,6 +2998,7 @@ export type IdentitiesRetrieveResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesRotateParams = {
@@ -3049,6 +3056,7 @@ export type IdentitiesRotateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentitiesUpdateParams = {
@@ -3108,14 +3116,16 @@ export type IdentitiesUpdateResponse = {
   issuing?: boolean;
   nextRotationAt?: number | null;
   handle?: string | null;
+  brandId?: string | null;
 };
 
 export type IdentityRunsCancelResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -3131,8 +3141,9 @@ export type IdentityRunsListResponse = {
     id: string;
     orgId: string | null;
     kind: "provision" | "rotate" | "revoke";
-    targetType: "identity" | "org" | "wallet_credential";
+    targetType: "identity" | "org" | "wallet_credential" | "brand";
     targetId: string;
+    brandId?: string | null;
     state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
     step: string | null;
     attempt: number;
@@ -3149,8 +3160,9 @@ export type IdentityRunsRetrieveResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -3165,8 +3177,9 @@ export type IdentityRunsRetryResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -3179,14 +3192,16 @@ export type IdentityRunsRetryResponse = {
 
 export type IdentityRunsStartManagedParams = {
   handle?: string;
+  brandId?: string;
 };
 
 export type IdentityRunsStartManagedResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -6936,6 +6951,7 @@ export type PassSetup = {
       id: string;
       provider: "apple";
       orgId: string | null;
+      brandId?: string | null;
       label: string;
       identifier: string;
       kind: "platform" | "managed" | "own";
@@ -6955,8 +6971,9 @@ export type PassSetup = {
       id: string;
       orgId: string | null;
       kind: "provision" | "rotate" | "revoke";
-      targetType: "identity" | "org" | "wallet_credential";
+      targetType: "identity" | "org" | "wallet_credential" | "brand";
       targetId: string;
+      brandId?: string | null;
       state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
       step: string | null;
       attempt: number;
@@ -7927,8 +7944,9 @@ export type PlatformAppleIdentitiesCreateResponse = {
   id: string;
   orgId: string | null;
   kind: "provision" | "rotate" | "revoke";
-  targetType: "identity" | "org" | "wallet_credential";
+  targetType: "identity" | "org" | "wallet_credential" | "brand";
   targetId: string;
+  brandId?: string | null;
   state: "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
   step: string | null;
   attempt: number;
@@ -7988,6 +8006,7 @@ export type PlatformAppleIdentitiesListResponse = {
     issuing?: boolean;
     nextRotationAt?: number | null;
     handle?: string | null;
+    brandId?: string | null;
     slot: "root" | "devtest" | null;
     purpose: "passes" | "device_test";
     managed: "connector" | "deployment";
@@ -15146,6 +15165,7 @@ export type WalletIdentitiesListResponse = {
     id: string;
     provider: "apple";
     orgId: string | null;
+    brandId?: string | null;
     label: string;
     identifier: string;
     kind: "platform" | "managed" | "own";

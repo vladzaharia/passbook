@@ -2509,6 +2509,7 @@
   "identity runs post /{id}/retry": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "BRAND_NOT_FOUND",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -2536,6 +2537,7 @@
   "identity runs post /{orgId}/identities/apple": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "BRAND_NOT_FOUND",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",

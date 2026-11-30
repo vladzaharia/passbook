@@ -3473,6 +3473,7 @@ type IdentitiesCertificatesRevokeResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -3536,6 +3537,7 @@ type IdentitiesCreateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesCreateResponseNfcKeysItem struct {
@@ -3595,6 +3597,7 @@ type IdentitiesListResponse1ItemsItem struct {
 	Issuing            *bool                                         `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                        `json:"nextRotationAt,omitempty"`
 	Handle             *string                                       `json:"handle,omitempty"`
+	BrandID            *string                                       `json:"brandId,omitempty"`
 }
 
 type IdentitiesListResponse1ItemsItemNfcKeysItem struct {
@@ -3660,6 +3663,7 @@ type IdentitiesPushKeyDeleteResponse struct {
 	Issuing            *bool                                        `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                       `json:"nextRotationAt,omitempty"`
 	Handle             *string                                      `json:"handle,omitempty"`
+	BrandID            *string                                      `json:"brandId,omitempty"`
 }
 
 type IdentitiesPushKeyDeleteResponseNfcKeysItem struct {
@@ -3715,6 +3719,7 @@ type IdentitiesPushKeyUploadResponse struct {
 	Issuing            *bool                                        `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                       `json:"nextRotationAt,omitempty"`
 	Handle             *string                                      `json:"handle,omitempty"`
+	BrandID            *string                                      `json:"brandId,omitempty"`
 }
 
 type IdentitiesPushKeyUploadResponseNfcKeysItem struct {
@@ -3738,6 +3743,7 @@ type IdentitiesRenewResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -3781,6 +3787,7 @@ type IdentitiesRetrieveResponse struct {
 	Issuing            *bool                                   `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                  `json:"nextRotationAt,omitempty"`
 	Handle             *string                                 `json:"handle,omitempty"`
+	BrandID            *string                                 `json:"brandId,omitempty"`
 }
 
 type IdentitiesRetrieveResponseNfcKeysItem struct {
@@ -3838,6 +3845,7 @@ type IdentitiesRotateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesRotateResponseNfcKeysItem struct {
@@ -3897,6 +3905,7 @@ type IdentitiesUpdateResponse struct {
 	Issuing            *bool                                 `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                `json:"nextRotationAt,omitempty"`
 	Handle             *string                               `json:"handle,omitempty"`
+	BrandID            *string                               `json:"brandId,omitempty"`
 }
 
 type IdentitiesUpdateResponseNfcKeysItem struct {
@@ -3920,6 +3929,7 @@ type IdentityRunsCancelResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -3941,6 +3951,7 @@ type IdentityRunsListResponseItemsItem struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -3957,6 +3968,7 @@ type IdentityRunsRetrieveResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -3973,6 +3985,7 @@ type IdentityRunsRetryResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -3984,7 +3997,8 @@ type IdentityRunsRetryResponse struct {
 }
 
 type IdentityRunsStartManagedParams struct {
-	Handle *string `json:"handle,omitempty"`
+	Handle  *string `json:"handle,omitempty"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type IdentityRunsStartManagedResponse struct {
@@ -3993,6 +4007,7 @@ type IdentityRunsStartManagedResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -9309,6 +9324,7 @@ type PlatformAppleIdentitiesCreateResponse struct {
 	Kind       string  `json:"kind"`
 	TargetType string  `json:"targetType"`
 	TargetID   string  `json:"targetId"`
+	BrandID    *string `json:"brandId,omitempty"`
 	State      string  `json:"state"`
 	Step       *string `json:"step"`
 	Attempt    int64   `json:"attempt"`
@@ -9355,6 +9371,7 @@ type PlatformAppleIdentitiesListResponseItemsItem struct {
 	Issuing            *bool                                                     `json:"issuing,omitempty"`
 	NextRotationAt     *int64                                                    `json:"nextRotationAt,omitempty"`
 	Handle             *string                                                   `json:"handle,omitempty"`
+	BrandID            *string                                                   `json:"brandId,omitempty"`
 	Slot               *string                                                   `json:"slot"`
 	Purpose            string                                                    `json:"purpose"`
 	Managed            string                                                    `json:"managed"`
@@ -17591,6 +17608,7 @@ type WalletIdentitiesListResponseItemsItem struct {
 	ID             string  `json:"id"`
 	Provider       string  `json:"provider"`
 	OrgID          *string `json:"orgId"`
+	BrandID        *string `json:"brandId,omitempty"`
 	Label          string  `json:"label"`
 	Identifier     string  `json:"identifier"`
 	Kind           string  `json:"kind"`

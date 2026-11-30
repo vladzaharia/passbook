@@ -171,7 +171,7 @@ function chainOf(
   ];
 }
 
-async function loadApple(
+export async function loadApple(
   ctx: ServiceContext,
   orgId: string,
   mode: Mode,

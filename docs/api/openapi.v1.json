@@ -3812,6 +3812,15 @@
                     "minLength": 1,
                     "maxLength": 64
                   },
+                  "brandId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "default": null
+                  },
                   "label": {
                     "type": "string"
                   },
@@ -3946,13 +3955,23 @@
                     "enum": [
                       "identity",
                       "org",
-                      "wallet_credential"
+                      "wallet_credential",
+                      "brand"
                     ]
                   },
                   "targetId": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "brandId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "default": null
                   },
                   "state": {
                     "type": "string",
@@ -32316,6 +32335,15 @@
                   ],
                   "default": null
                 },
+                "brandId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "default": null
+                },
                 "slot": {
                   "type": [
                     "string",
@@ -32515,13 +32543,23 @@
             "enum": [
               "identity",
               "org",
-              "wallet_credential"
+              "wallet_credential",
+              "brand"
             ]
           },
           "targetId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           },
           "state": {
             "type": "string",
@@ -66466,13 +66504,23 @@
             "enum": [
               "identity",
               "org",
-              "wallet_credential"
+              "wallet_credential",
+              "brand"
             ]
           },
           "targetId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           },
           "state": {
             "type": "string",
@@ -66830,6 +66878,15 @@
                         "string",
                         "null"
                       ],
+                      "default": null
+                    },
+                    "brandId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64,
                       "default": null
                     }
                   },
@@ -67289,6 +67346,15 @@
               "null"
             ],
             "default": null
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           }
         },
         "required": [
@@ -67596,6 +67662,15 @@
               "string",
               "null"
             ],
+            "default": null
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
             "default": null
           }
         },
@@ -67937,6 +68012,15 @@
               "string",
               "null"
             ],
+            "default": null
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
             "default": null
           }
         },
@@ -68282,6 +68366,15 @@
               "string",
               "null"
             ],
+            "default": null
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
             "default": null
           }
         },
@@ -68652,6 +68745,15 @@
               "null"
             ],
             "default": null
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           }
         },
         "required": [
@@ -68960,6 +69062,15 @@
               "null"
             ],
             "default": null
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           }
         },
         "required": [
@@ -69012,13 +69123,23 @@
             "enum": [
               "identity",
               "org",
-              "wallet_credential"
+              "wallet_credential",
+              "brand"
             ]
           },
           "targetId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           },
           "state": {
             "type": "string",
@@ -69208,13 +69329,23 @@
                   "enum": [
                     "identity",
                     "org",
-                    "wallet_credential"
+                    "wallet_credential",
+                    "brand"
                   ]
                 },
                 "targetId": {
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "brandId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "default": null
                 },
                 "state": {
                   "type": "string",
@@ -69323,13 +69454,23 @@
             "enum": [
               "identity",
               "org",
-              "wallet_credential"
+              "wallet_credential",
+              "brand"
             ]
           },
           "targetId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           },
           "state": {
             "type": "string",
@@ -69425,13 +69566,23 @@
             "enum": [
               "identity",
               "org",
-              "wallet_credential"
+              "wallet_credential",
+              "brand"
             ]
           },
           "targetId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           },
           "state": {
             "type": "string",
@@ -69527,13 +69678,23 @@
             "enum": [
               "identity",
               "org",
-              "wallet_credential"
+              "wallet_credential",
+              "brand"
             ]
           },
           "targetId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           },
           "state": {
             "type": "string",
@@ -69626,6 +69787,15 @@
                   ],
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "brandId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "default": null
                 },
                 "label": {
                   "type": "string"
@@ -69734,6 +69904,11 @@
           "handle": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9]{1,29}$"
+          },
+          "brandId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         }
       },
@@ -69766,13 +69941,23 @@
             "enum": [
               "identity",
               "org",
-              "wallet_credential"
+              "wallet_credential",
+              "brand"
             ]
           },
           "targetId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           },
           "state": {
             "type": "string",
@@ -151722,6 +151907,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "AUTHORITY_DENIED",
+          "BRAND_NOT_FOUND",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -152074,6 +152260,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "AUTHORITY_DENIED",
+          "BRAND_NOT_FOUND",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
