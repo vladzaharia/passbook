@@ -69,6 +69,8 @@ export const IdentitySchema = z.object({
   nextRotationAt: TimestampSchema.nullable().default(null),
   /** `pass.mobile.passbook.<handle>` for a managed identity. */
   handle: z.string().nullable().default(null),
+  /** The brand the identity signs for; null is the organization itself. */
+  brandId: IdSchema.nullable().default(null),
 });
 export type IdentityDto = z.infer<typeof IdentitySchema>;
 /** Oldest first (the platform identity leads); `cursor` is the last id of the previous page. */
@@ -191,8 +193,10 @@ export const IdentityRunSchema = z.object({
   id: IdSchema,
   orgId: IdSchema.nullable(),
   kind: IdentityRunKindSchema,
-  targetType: z.enum(['identity', 'org', 'wallet_credential']),
+  targetType: z.enum(['identity', 'org', 'wallet_credential', 'brand']),
   targetId: IdSchema,
+  /** The brand a provision run is for; null is the organization itself. */
+  brandId: IdSchema.nullable().default(null),
   state: IdentityRunStateSchema,
   step: z.string().nullable(),
   attempt: z.number().int().nonnegative(),
@@ -212,13 +216,18 @@ export const IdentityRunListQuerySchema = PageQuerySchema.extend({
 /** The handle of `pass.mobile.passbook.<handle>`: 2 to 30 lowercase letters or digits, starting with a letter. */
 export const IdentityHandleSchema = z.string().regex(HANDLE_PATTERN);
 export const OrgIdParamSchema = z.object({ orgId: IdSchema });
-export const StartManagedIdentitySchema = z.object({ handle: IdentityHandleSchema.optional() });
+export const StartManagedIdentitySchema = z.object({
+  handle: IdentityHandleSchema.optional(),
+  /** The brand to provision for; omitted is the organization itself. */
+  brandId: IdSchema.optional(),
+});
 
 /** One row of the cross-provider list. Apple only until the Google and Samsung identities land. */
 export const WalletIdentitySchema = z.object({
   id: IdSchema,
   provider: z.literal('apple'),
   orgId: IdSchema.nullable(),
+  brandId: IdSchema.nullable().default(null),
   label: z.string(),
   identifier: z.string(),
   kind: IdentityKindSchema,

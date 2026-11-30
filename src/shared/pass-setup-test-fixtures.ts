@@ -69,6 +69,7 @@ export function identityOf(over: Partial<WalletIdentityDto> = {}): WalletIdentit
     id: 'idn_1',
     provider: 'apple',
     orgId: 'org_1',
+    brandId: null,
     label: 'Acme Fitness',
     identifier: 'pass.mobile.passbook.acmefitness',
     kind: 'managed',

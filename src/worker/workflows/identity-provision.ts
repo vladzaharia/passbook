@@ -7,8 +7,8 @@ import { passTypeOf } from '../modules/identities/handles.ts';
 import { assertIssueBudget, failRun, postCheck } from '../modules/identities/provision-finish.ts';
 import { stepHandle } from '../modules/identities/provision-handle.ts';
 import {
+  brandNameOf,
   identifierOf,
-  orgNameOf,
   recordPassType,
 } from '../modules/identities/provision-pass-type.ts';
 import {
@@ -161,11 +161,15 @@ async function resolvePassType(ctx: ServiceContext, rpc: AppleRpc, runId: string
   }
   if (!ref.handle) throw new UpstreamError('The run has no handle.', 'IDENTITY_RUN_INCOMPLETE');
   const identifier = passTypeOf(ref.handle);
-  const orgName = await orgNameOf(ctx, run.target_id);
-  const created = await rpc.createPassType(ref.handle, `${orgName} (PassBook)`, runId);
+  const name = await brandNameOf(ctx, run);
+  const created = await rpc.createPassType(ref.handle, `${name} (PassBook)`, runId);
   // The provisioner knows no owners: an existing pass type must be the one this org reserved.
   const reserved = await handleOwner(ctx.env.DB, ref.handle);
-  if (created.identifier !== identifier || reserved?.orgId !== run.target_id) {
+  if (
+    created.identifier !== identifier ||
+    reserved?.orgId !== run.org_id ||
+    reserved.brandId !== run.brand_id
+  ) {
     ctx.log.error('identity.pass_type_mismatch', {
       runId,
       code: 'IDENTITY_PASS_TYPE_MISMATCH',

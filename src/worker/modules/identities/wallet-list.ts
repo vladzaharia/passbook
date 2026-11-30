@@ -38,6 +38,7 @@ export async function listWalletIdentities(
         id: row.id,
         provider: 'apple',
         orgId: row.org_id,
+        brandId: row.brand_id,
         label: row.label,
         identifier: row.pass_type_identifier,
         kind: row.provenance,

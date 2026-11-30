@@ -146,7 +146,7 @@ register(
       ctx,
       { orgId, mode: auth.mode, principal: principalOf(auth), body: { orgId, ...body } },
       202,
-      () => startManagedIdentity(ctx, requestActor(c), orgId, body.handle),
+      () => startManagedIdentity(ctx, requestActor(c), orgId, body.handle, body.brandId ?? null),
     );
   },
 );

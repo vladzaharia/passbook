@@ -8,6 +8,8 @@ export interface ProvisioningIdentity {
   id: string;
   /** Null for a platform identity. */
   orgId: string | null;
+  /** The brand the identity signs for; null is the organization itself. */
+  brandId?: string | null;
   label: string;
   passTypeIdentifier: string;
   teamIdentifier: string;
@@ -34,12 +36,13 @@ export async function insertProvisioningIdentity(
     stmt(
       db,
       `INSERT INTO signing_identities
-         (id, org_id, label, pass_type_identifier, team_identifier, source, credential_id, nfc_enabled,
+         (id, org_id, brand_id, label, pass_type_identifier, team_identifier, source, credential_id, nfc_enabled,
           is_default, issuing, provenance, purpose, rotation, handle, asc_pass_type_id, asc_account, created_at)
-       VALUES (?, ?, ?, ?, ?, 'db', ?, ?, 0, 0, ?, ?, 'auto', ?, ?, 'platform', ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, 'db', ?, ?, 0, 0, ?, ?, 'auto', ?, ?, 'platform', ?)`,
       [
         p.id,
         p.orgId,
+        p.brandId ?? null,
         p.label,
         p.passTypeIdentifier,
         p.teamIdentifier,
@@ -75,23 +78,25 @@ export function getManagedState(db: D1Database, id: string): Promise<ManagedStat
   );
 }
 
-/** A managed identity of the org, with or without a certificate yet. */
+/** The live managed identity of an org brand (null: the org itself), with or without a certificate yet. */
 export function managedIdentityOf(
   db: D1Database,
   orgId: string,
+  brandId: string | null = null,
 ): Promise<{ id: string; pass_type_identifier: string; cert_pem: string | null } | null> {
   return first(
     db,
     `SELECT id, pass_type_identifier, cert_pem FROM signing_identities
-     WHERE org_id = ? AND provenance = 'managed' ORDER BY cert_pem IS NULL, created_at, id LIMIT 1`,
-    [orgId],
+     WHERE org_id = ? AND brand_id IS ? AND provenance = 'managed' AND retired_at IS NULL
+     ORDER BY cert_pem IS NULL, created_at, id LIMIT 1`,
+    [orgId, brandId],
   );
 }
 
 export function identityByPassType(db: D1Database, passTypeIdentifier: string) {
-  return first<{ id: string; org_id: string | null }>(
+  return first<{ id: string; org_id: string | null; brand_id: string | null }>(
     db,
-    'SELECT id, org_id FROM signing_identities WHERE pass_type_identifier = ?',
+    'SELECT id, org_id, brand_id FROM signing_identities WHERE pass_type_identifier = ?',
     [passTypeIdentifier],
   );
 }
@@ -194,16 +199,6 @@ export async function platformAdminEmails(db: D1Database): Promise<string[]> {
   return rows.map((r) => r.primary_email);
 }
 
-/** The handle an org already holds: one managed pass type per org. */
-export async function handleOfOrg(db: D1Database, orgId: string): Promise<string | null> {
-  const row = await first<{ handle: string }>(
-    db,
-    'SELECT handle FROM identity_handles WHERE org_id = ? ORDER BY reserved_at, handle LIMIT 1',
-    [orgId],
-  );
-  return row?.handle ?? null;
-}
-
 /** A passes reissue for the identity finished after `since`: installed passes carry the new signature. */
 export async function reissueDrained(
   db: D1Database,
@@ -231,7 +226,7 @@ export async function managedIdentityCount(
       ? await first<{ n: number }>(
           db,
           `SELECT COUNT(*) AS n FROM signing_identities
-           WHERE org_id = ? AND provenance = 'managed' AND cert_pem IS NOT NULL`,
+           WHERE org_id = ? AND provenance = 'managed' AND cert_pem IS NOT NULL AND retired_at IS NULL`,
           [orgId],
         )
       : await first<{ n: number }>(

@@ -3,6 +3,7 @@ import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
+import { getBrand } from '../brands/repo.ts';
 import { getOrgRow } from '../orgs/repo.ts';
 import { RESERVED_HANDLES } from './handles.ts';
 import { requireManagedSlot } from './identity-gates.ts';
@@ -23,6 +24,7 @@ export function toRunDto(r: RunRow): IdentityRunDto {
     kind: r.kind,
     targetType: r.target_type,
     targetId: r.target_id,
+    brandId: r.brand_id,
     state: r.state,
     step: r.step,
     attempt: r.attempt,
@@ -61,16 +63,22 @@ export async function listRuns(
   };
 }
 
-/** What provisioning needs, for a first start and a retry alike: an active org, the feature, no identity yet. */
-async function assertCanProvision(ctx: ServiceContext, orgId: string): Promise<void> {
+/** What provisioning needs, for a first start and a retry alike: an active org and brand, the feature, no identity yet. */
+async function assertCanProvision(
+  ctx: ServiceContext,
+  orgId: string,
+  brandId: string | null,
+): Promise<void> {
   const org = await getOrgRow(ctx.env.DB, orgId);
   if (org?.status !== 'active') throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  if ((await managedIdentityOf(ctx.env.DB, orgId))?.cert_pem)
+  if (brandId && (await getBrand(ctx.env.DB, orgId, brandId))?.status !== 'active')
+    throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
+  if ((await managedIdentityOf(ctx.env.DB, orgId, brandId))?.cert_pem)
     throw new ConflictError(
       'This organization already has a managed identity.',
       'IDENTITY_ALREADY_PROVISIONED',
     );
-  await requireManagedSlot(ctx, orgId, 'apple');
+  await requireManagedSlot(ctx, orgId, 'apple', brandId);
 }
 
 /** Starts the managed identity of an org, or returns the run already open for it. */
@@ -79,8 +87,9 @@ export async function startManagedIdentity(
   actor: Actor,
   orgId: string,
   handle: string | undefined,
+  brandId: string | null = null,
 ): Promise<IdentityRunDto> {
-  await assertCanProvision(ctx, orgId);
+  await assertCanProvision(ctx, orgId, brandId);
   if (handle && RESERVED_HANDLES.has(handle))
     throw new ValidationError(
       'This handle is reserved. Choose another.',
@@ -89,6 +98,7 @@ export async function startManagedIdentity(
     );
   const started = await startProvision(ctx, {
     orgId,
+    brandId,
     ...(handle ? { handle } : {}),
     createdBy: actor.type === 'user' ? actor.id : null,
   });
@@ -141,12 +151,15 @@ export async function retryRun(
   const createdBy = actor.type === 'user' ? actor.id : null;
   let started: StartedRun;
   if (run.kind === 'provision') {
-    await assertCanProvision(ctx, run.target_id);
+    const orgId = run.org_id;
+    if (!orgId) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+    await assertCanProvision(ctx, orgId, run.brand_id);
     const ref = run.external_ref
       ? (JSON.parse(run.external_ref) as { requestedHandle?: string })
       : {};
     started = await startProvision(ctx, {
-      orgId: run.target_id,
+      orgId,
+      brandId: run.brand_id,
       ...(ref.requestedHandle ? { handle: ref.requestedHandle } : {}),
       createdBy,
     });
@@ -157,7 +170,7 @@ export async function retryRun(
     action: 'identity.run_retry',
     targetType: run.target_type,
     targetId: run.target_id,
-    detail: { runId: run.id, newRunId: started.runId },
+    detail: { runId: run.id, newRunId: started.runId, brandId: run.brand_id },
   });
   return toRunDto(await requireRun(ctx, started.runId));
 }
