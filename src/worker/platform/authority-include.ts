@@ -7,6 +7,7 @@ import {
   PART_EDGES,
   PART_EXEMPT,
   PART_READ_ORG,
+  PART_REPLACE,
   PART_SHARED_INSERTS,
   PLATFORM_PART_TABLES,
   PLATFORM_SHARED_TABLES,
@@ -130,7 +131,7 @@ function lintPart(part: GrantPart, scope: GrantScope, holder: boolean): string {
   if (hasCommaJoin(text)) throw override('A part joins with JOIN ... ON, not a comma.');
   const tables = KNOWN_TABLES();
   for (const m of text.matchAll(
-    /\b([a-z_]\w*)\s*(?:\([^()]*\))?\s+AS\s*(?:NOT\s+)?(?:MATERIALIZED\s+)?\(/gi,
+    /\b([a-z_]\w*)\s*(?:\([^()]*\))?\s*AS\s*(?:NOT\s+)?(?:MATERIALIZED\s+)?\(/gi,
   ))
     if (tables.has((m[1] ?? '').toLowerCase())) throw override(`A CTE cannot shadow ${m[1]}.`);
   return text;
@@ -178,6 +179,12 @@ function lintWrite(text: string, scope: GrantScope, holder: boolean): string {
     );
   if (!KNOWN_TABLES().has(table))
     throw override(`${table} is on no table list, so a part cannot write it.`);
+  // REPLACE deletes the row holding any conflicting key, whoever owns it, before the new row's ties count.
+  if (
+    /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i.test(text) &&
+    !(kind === 'insert' && table in PART_REPLACE)
+  )
+    throw override('A write part cannot REPLACE: use ON CONFLICT DO UPDATE.');
   if (!hasConjunct(text, /\{grant\}/g))
     throw override('A write part must carry {grant} as a conjunct.');
   // insertExpressions reads the first SELECT only, so a compound would hide later rows from the ties.

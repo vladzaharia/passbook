@@ -116,7 +116,11 @@ export function closeOf(text: string, open: number): number {
 // `x.org_id IS NULL OR x.org_id = {org}` reads platform rows or the tenant's: that OR is part of the term.
 const PLATFORM_OR_OWN =
   /\b(([a-z_]\w*)\.org_id\s+IS\s+NULL\s+OR\s+)\2\.org_id\s*=\s*\{org\}|\b([a-z_]\w*)\.org_id\s*=\s*\{org\}(\s+OR\s+\3\.org_id\s+IS\s+NULL)\b/gi;
-const LEAD = /(?:^|\b(?:AND|WHERE|ON|HAVING))\s*$/i;
+const LEAD = /(?:^|\b(?:AND|WHERE|ON))\s*$/i;
+// A term ties rows only in a WHERE or ON clause; an AND chain in SET, a select list, RETURNING, ORDER BY or
+// HAVING is a value or an ordering, not a filter.
+const CLAUSE =
+  /\b(?:WHERE|ON|HAVING|SET|SELECT|RETURNING|ORDER|GROUP|VALUES|FROM|JOIN|LIMIT|WINDOW|USING)\b/gi;
 const TRAIL =
   /^\s*(?:$|\)|AND\b|WHERE\b|GROUP\b|ORDER\b|LIMIT\b|RETURNING\b|HAVING\b|WINDOW\b|UNION\b|ON\b|LEFT\b|INNER\b|CROSS\b|JOIN\b)/i;
 const CLAUSE_END =
@@ -130,6 +134,28 @@ const CLAUSE_END =
 export interface ConjunctScope {
   level?: number;
   condition?: boolean;
+  /**
+   * The position of the reference the term ties. A term in the ON of a LEFT JOIN holds only for that join's
+   * own table (the preserved side keeps its rows either way), and one in a RIGHT or FULL JOIN's ON for none.
+   */
+  joined?: number;
+}
+
+/** False when the term's clause at this level is not WHERE or ON, or is an outer join's ON for another table. */
+function clauseHolds(level: string, before: number, open: number, scope: ConjunctScope): boolean {
+  const head = level.slice(0, before);
+  let last: RegExpMatchArray | undefined;
+  for (const m of head.matchAll(CLAUSE)) last = m;
+  if (!last) return true;
+  const word = last[0].toUpperCase();
+  if (word === 'WHERE') return true;
+  if (word !== 'ON' || /^\s*CONFLICT\b/i.test(head.slice((last.index ?? 0) + 2))) return false;
+  if (scope.condition) return true;
+  const join = [...head.slice(0, last.index).matchAll(/\bJOIN\b/gi)].pop();
+  const kind = head.slice(0, join?.index ?? 0);
+  if (/\b(?:RIGHT|FULL)(?:\s+OUTER)?\s*$/i.test(kind)) return false;
+  if (!/\bLEFT(?:\s+OUTER)?\s*$/i.test(kind)) return true;
+  return scope.joined === open + 1 + (join?.index ?? 0);
 }
 
 /**
@@ -169,6 +195,7 @@ export function isConjunct(
     let before = level.slice(0, from - open - 1);
     if (from !== at) before = before.replace(/(?:\bEXISTS|[\w.{}]+\s+IN)\s*$/i, '');
     if (!LEAD.test(before) || !TRAIL.test(level.slice(to - open - 1))) return false;
+    if (!clauseHolds(level, from - open - 1, open, scope)) return false;
     if (open < 0 || open === scope.level || (scope.condition && isSubquery(open))) return true;
     // A term of one arm of `EXISTS (... UNION ...)` does not hold for the group.
     if (isSubquery(open) && /\b(?:UNION|INTERSECT|EXCEPT)\b/i.test(level)) return false;

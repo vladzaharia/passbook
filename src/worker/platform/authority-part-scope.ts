@@ -34,7 +34,7 @@ const REF = /\b(?:FROM|JOIN)\s+([a-z_]\w*)(\s*[.(])?(?:\s+(?:AS\s+)?([a-z_]\w*))
 const UPDATE_HEAD =
   /(?<!\bDO\s+)\bUPDATE(?:\s+OR\s+\w+)?\s+([a-z_]\w*)(?:\s+(?:AS\s+)?([a-z_]\w*))?/i;
 const CTE =
-  /(?:\bWITH(?:\s+RECURSIVE)?|,)\s*([a-z_]\w*)\s*(?:\([^()]*\))?\s+AS\s*(?:NOT\s+)?(?:MATERIALIZED\s+)?\(/gi;
+  /(?:\bWITH(?:\s+RECURSIVE)?|,)\s*([a-z_]\w*)\s*(?:\([^()]*\))?\s*AS\s*(?:NOT\s+)?(?:MATERIALIZED\s+)?\(/gi;
 
 const isSubquery = (text: string, open: number) =>
   /^\s*(?:SELECT|WITH)\b/i.test(text.slice(open + 1));
@@ -123,7 +123,7 @@ export const refersTo = (s: PartScope, d: Def, qualifier: string | undefined, at
 
 const col = (column: string) => `(?:\\b([a-z_]\\w*)\\.|(?<![\\w.]))${column}`;
 const conjunct = (s: PartScope, d: Def, at: number, end: number) =>
-  isConjunct(s.text, at, end, { level: d.level });
+  isConjunct(s.text, at, end, { level: d.level, joined: d.at });
 
 /**
  * `d.column = {marker}` (either side) as a conjunct at `d`'s level. `strict` refuses the platform-or-own form
