@@ -95,7 +95,8 @@ export async function runFeed(
   const rows = await readFeed(db, conn.orgId, cursor, options.batchSize ?? FEED_BATCH);
   if (rows.length === 0) return 0;
   const { cc } = await prepare(ctx, conn);
-  const wanted = new Set<string>(caps.outbound.events);
+  // A connection event is never forwarded: a failed op would raise one, and that one a new op.
+  const wanted = new Set<string>(caps.outbound.events.filter((t) => !t.startsWith('connection.')));
   const ops: NewOp[] = [];
   const links = await linksOfPasses(
     db,

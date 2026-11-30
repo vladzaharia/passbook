@@ -41,6 +41,14 @@ export const SubscribableEventTypeSchema = z.enum(
   ],
 );
 
+/** What a connector may send upstream: a connection event never loops back (a failed op would raise an event, which would raise an op). */
+export const OutboundEventTypeSchema = z.enum(
+  SUBSCRIBABLE_EVENT_TYPES.filter((t) => !t.startsWith('connection.')) as [
+    Exclude<WebhookEventType, 'webhook.test' | `connection.${string}`>,
+    ...Exclude<WebhookEventType, 'webhook.test' | `connection.${string}`>[],
+  ],
+);
+
 /** Additive changes need no new version; a rename, removal or change of meaning does. */
 /** Oldest first. `2026-12-01` was stamped before it matched a changelog date; endpoints that carry it keep it. */
 export const WEBHOOK_API_VERSIONS = ['2026-12-01', '2026-11-20', '2026-12-02'] as const;

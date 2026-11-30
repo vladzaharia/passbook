@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import {
   auditScopeAllowed,
   TEMPLATE_ACT_AS_SCOPES,
+  LIVE_ONLY_SCOPES,
   TEST_ONLY_SCOPES,
 } from '../../../shared/contracts/api-keys.ts';
 import type { CreateApiKeySchema } from '../../../shared/contracts/index.ts';
@@ -87,6 +88,13 @@ export function assertTestOnlyScopes(scopes: readonly string[], mode: 'live' | '
   const over = scopes.filter((s) => (TEST_ONLY_SCOPES as readonly string[]).includes(s));
   if (mode === 'live' && over.length)
     throw invalid(`${over.join(', ')} work with Test keys only.`, 'API_KEY_SCOPE_TEST_ONLY');
+}
+
+/** Billing has no mode: a Test key holding a money scope would move Live money. */
+export function assertLiveOnlyScopes(scopes: readonly string[], mode: 'live' | 'test'): void {
+  const over = scopes.filter((s) => (LIVE_ONLY_SCOPES as readonly string[]).includes(s));
+  if (mode === 'test' && over.length)
+    throw invalid(`${over.join(', ')} works with Live keys only.`, 'API_KEY_SCOPE_LIVE_ONLY');
 }
 
 /** Reading the audit log shows Live and Test rows alike (the log has no mode), so only a Live key holds it, or a developer sandbox key (Test only). */
@@ -269,6 +277,7 @@ export async function createApiKey(
   await assertSandboxCeiling(ctx.env.DB, orgId, effectiveScopes(input.scopes, input.roles, mode));
   const held = effectiveScopes(input.scopes, input.roles, mode);
   assertTestOnlyScopes(input.scopes, mode);
+  assertLiveOnlyScopes(held, mode);
   await assertAuditScope(ctx.env.DB, orgId, held, mode);
   assertCredentialKey(held, kind, mode, input.expiresAt, now);
   assertOrgBoundScopes(held, kind);

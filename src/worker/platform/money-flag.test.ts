@@ -113,6 +113,19 @@ describe('money flag on a platform route', () => {
   });
 });
 
+describe('money with platformKeys own', () => {
+  it('is refused when the route is built', () => {
+    expect(() =>
+      requireCaller({
+        scope: 'passes:read',
+        capability: 'passes:read',
+        platformKeys: 'own',
+        money: true,
+      } as never),
+    ).toThrow(/platformKeys/);
+  });
+});
+
 describe('money flag on a tenant route', () => {
   const auth = { scope: 'passes:read', capability: 'passes:read', money: true } as const;
 

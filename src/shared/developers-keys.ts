@@ -3,6 +3,7 @@ import {
   MINTABLE_SCOPES,
   PLATFORM_KEY_SCOPES,
   TEMPLATE_ACT_AS_SCOPES,
+  LIVE_ONLY_SCOPES,
   TEST_ONLY_SCOPES,
 } from './contracts/api-keys.ts';
 import type { Mode } from './contracts/common.ts';
@@ -87,6 +88,7 @@ export function fullAccess(mode: Mode) {
 
 const isPlatformKeyScope = (s: string): s is (typeof PLATFORM_KEY_SCOPES)[number] =>
   (PLATFORM_KEY_SCOPES as readonly string[]).includes(s);
+const isLiveOnly = (s: string) => (LIVE_ONLY_SCOPES as readonly string[]).includes(s);
 const isTestOnly = (s: string) => (TEST_ONLY_SCOPES as readonly string[]).includes(s);
 const ORG_ONLY: readonly string[] = [
   'org:write',
@@ -155,6 +157,7 @@ export function holdableScopes(
       (kind === 'service' || s !== 'scans:write') &&
       (kind !== 'platform' || !ORG_ONLY.includes(s)) &&
       (mode === 'test' || !isTestOnly(s)) &&
+      (mode === 'live' || !isLiveOnly(s)) &&
       (s !== 'audit:read' || auditScopeAllowed(mode, developerOrg)) &&
       (capabilities === null || capabilities.includes(MINTABLE_SCOPE_CAPABILITY[s])),
   );

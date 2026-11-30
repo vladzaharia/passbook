@@ -6,7 +6,7 @@ import {
   SecretOverlapSchema,
   VoidWhenSchema,
 } from './connections-mapping.ts';
-import { SubscribableEventTypeSchema } from './webhooks-events.ts';
+import { OutboundEventTypeSchema } from './webhooks-events.ts';
 
 const Bool = z.boolean().default(false);
 const NO_READ = { fetch: false, list: false, delta: false, import: false, upload: false };
@@ -88,7 +88,7 @@ export const ConnectorInfoSchema = z.object({
       .object({ webhook: z.enum(['none', 'manual', 'managed']) })
       .default({ webhook: 'none' }),
     /** Event kinds sent upstream. */
-    outbound: z.object({ events: z.array(SubscribableEventTypeSchema) }).default({ events: [] }),
+    outbound: z.object({ events: z.array(OutboundEventTypeSchema) }).default({ events: [] }),
     auth: z.enum(['none', 'secret', 'oauth2']).default('none'),
   }),
   /** JSON Schema that drives the config form. */

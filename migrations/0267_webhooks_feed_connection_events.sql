@@ -163,6 +163,8 @@ BEGIN
   WHERE c.id = NEW.connection_id;
 END;
 
+-- A health change has no row id to derive an event id from (the other two triggers use their row's id), so this one
+-- draws 96 random bits. INSERT OR IGNORE keeps a collision harmless; a feed event id is opaque and never ordered.
 CREATE TRIGGER connections_health_feed AFTER UPDATE OF health ON connections
 WHEN NEW.health IS NOT OLD.health
   AND NOT EXISTS (SELECT 1 FROM settings WHERE scope = 'platform' AND key = 'events.feed' AND value = '"off"')
@@ -182,6 +184,6 @@ BEGIN
   SELECT 'cev-op-' || NEW.id, NEW.org_id, 'live', NEW.connection_id, 'connection.op_failed',
     'connection.op_failed', NULL,
     json_object('opId', NEW.id, 'object', NEW.object, 'kind', NEW.kind, 'attempts', NEW.attempts,
-      'code', NEW.last_error_code, 'passId', NEW.pass_id), NEW.updated_at
+      'code', NEW.last_error_code, 'passId', (SELECT p.id FROM passes p WHERE p.id = NEW.pass_id AND p.mode = 'live')), NEW.updated_at
   FROM orgs o WHERE o.id = NEW.org_id AND o.status = 'active' AND o.kind <> 'developer';
 END;

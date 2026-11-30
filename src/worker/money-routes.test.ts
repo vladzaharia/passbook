@@ -1,6 +1,8 @@
+import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
 import { fakeAuth } from '../../test/helpers/fake-auth.ts';
 import { createApp } from './app.ts';
+import type { AppEnv } from './platform/env.ts';
 import { moneyOf } from './platform/sign-in-guard.ts';
 
 // Every non-GET route of the billing and catalog areas, with how it treats money. A new route fails here until
@@ -25,4 +27,22 @@ it('classifies every non-GET billing and catalog route, and flags the money ones
   const keys = [...found.keys()].sort();
   expect(keys).toEqual(Object.keys(MONEY_CLASS).sort());
   for (const [key, flagged] of found) expect(flagged, key).toBe(MONEY_CLASS[key] === 'money');
+});
+
+it('x-money in the OpenAPI document equals moneyOf for every route', async () => {
+  const fake = fakeAuth();
+  const app = createApp({ stores: fake.stores });
+  const res = await app.request('/api/v1/openapi.json', { headers: fake.admin() }, env as AppEnv);
+  const doc = (await res.json()) as {
+    paths: Record<string, Record<string, { 'x-money'?: unknown }>>;
+  };
+  const documented = new Set<string>();
+  for (const [path, item] of Object.entries(doc.paths))
+    for (const [method, op] of Object.entries(item))
+      if (op['x-money'])
+        documented.add(`${method.toUpperCase()} ${path.replace(/\{([^}]+)\}/g, ':$1')}`);
+  const flagged = new Set<string>();
+  for (const r of app.routes)
+    if (r.method !== 'ALL' && moneyOf(r.handler)) flagged.add(`${r.method} ${r.path}`);
+  expect([...documented].sort()).toEqual([...flagged].sort());
 });

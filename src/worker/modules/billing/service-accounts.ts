@@ -44,7 +44,7 @@ export async function readOrgBilling(ctx: ServiceContext, orgId: string): Promis
   const on = (ms: number | null) => (ms === null ? null : localDay(ms, zone));
   return {
     orgId,
-    payerOrgId: account.payer_org_id,
+    payerOrgId: account.payer_org_id === orgId ? orgId : null,
     billable: account.billable === 1,
     timeZone: zone,
     subscription: sub && {

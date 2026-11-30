@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { makeOrg } from '../../../../test/helpers/index.ts';
+import { makeOrg, makePass, makeTemplate } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { createDemo, type Kit, makeKit } from '../connections/test-kit.ts';
 import { buildEnvelope } from './payload.ts';
@@ -126,6 +126,31 @@ describe('connection.health_changed', () => {
       errorCode: 'AUTH',
     });
     expect(row?.at).toBe(7);
+  });
+
+  it('names the pass only when it is Live', async () => {
+    const template = makeTemplate({ id: kit.templateId, orgId: kit.org.id }).resolved;
+    const live = await makePass(kit, { orgId: kit.org.id, template });
+    const test = await makePass(kit, { orgId: kit.org.id, template, mode: 'test' });
+    for (const [id, pass] of [
+      ['op-live', live.id],
+      ['op-test', test.id],
+    ] as const) {
+      await run(
+        db(),
+        `INSERT INTO connection_ops (id, org_id, connection_id, op_key, event_seq, object, kind, pass_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 7, 'member', 'update', ?, 1, 1)`,
+        [id, kit.org.id, connId, `k-${id}`, pass],
+      );
+      await run(db(), "UPDATE connection_ops SET state = 'dead' WHERE id = ?", [id]);
+    }
+    const passIdOf = async (id: string) =>
+      JSON.parse(
+        (await first<FeedRowOut>(db(), 'SELECT * FROM event_feed WHERE event_id = ?', [`cev-op-${id}`]))
+          ?.data ?? '{}',
+      ).passId;
+    expect(await passIdOf('op-live')).toBe(live.id);
+    expect(await passIdOf('op-test')).toBeNull();
   });
 
   it('rolls back with its batch', async () => {

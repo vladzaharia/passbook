@@ -8,12 +8,13 @@ import { QuotasSchema } from './workbench-read.ts';
 
 /**
  * The scopes a sandbox key may hold: every mintable scope except minting keys, the terminal scope, the
- * Live-only scanning setup and the platform scopes. The sandbox key has all of them; a key made in the portal holds a subset.
+ * Live-only scanning setup, billing writes and the platform scopes. The sandbox key has all of them; a key made in the portal holds a subset.
  */
 export const SANDBOX_KEY_SCOPES = MINTABLE_SCOPES.filter(
   (s) =>
     s !== 'api-keys:write' &&
     s !== 'scans:write' &&
+    s !== 'billing:write' &&
     !(CREDENTIAL_SCOPES as readonly string[]).includes(s) &&
     !(PLATFORM_KEY_SCOPES as readonly string[]).includes(s),
 );

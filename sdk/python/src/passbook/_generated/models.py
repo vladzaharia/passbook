@@ -2937,7 +2937,7 @@ class AuditEntriesListResponseItemsItem(_Model):
 
 class BillingRetrieveResponse(_Model):
     orgId: str
-    payerOrgId: str
+    payerOrgId: str | None
     billable: bool
     timeZone: str
     subscription: _Dict[str, _Any] | None
@@ -4933,7 +4933,7 @@ class ConnectorsListItemCapabilitiesInbound(_Model):
     webhook: _Literal["none", "manual", "managed"] | str
 
 class ConnectorsListItemCapabilitiesOutbound(_Model):
-    events: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
+    events: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed"] | str]
 
 class ConnectorsListItemCapabilitiesRead(_Model):
     fetch: bool | None = None
@@ -5022,7 +5022,7 @@ class ConnectorsListResponseItemsItemCapabilitiesInbound(_Model):
     webhook: _Literal["none", "manual", "managed"] | str
 
 class ConnectorsListResponseItemsItemCapabilitiesOutbound(_Model):
-    events: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
+    events: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed"] | str]
 
 class ConnectorsListResponseItemsItemCapabilitiesRead(_Model):
     fetch: bool | None = None
@@ -5189,7 +5189,7 @@ class ConnectorsRetrieveResponseCapabilitiesInbound(_Model):
     webhook: _Literal["none", "manual", "managed"] | str
 
 class ConnectorsRetrieveResponseCapabilitiesOutbound(_Model):
-    events: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
+    events: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed"] | str]
 
 class ConnectorsRetrieveResponseCapabilitiesRead(_Model):
     fetch: bool | None = None
@@ -11876,7 +11876,7 @@ class PlatformOrgsBillingSetPlanParams(_Model):
 
 class PlatformOrgsBillingSetPlanResponse(_Model):
     orgId: str
-    payerOrgId: str
+    payerOrgId: str | None
     billable: bool
     timeZone: str
     subscription: _Dict[str, _Any] | None

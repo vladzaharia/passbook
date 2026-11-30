@@ -33,7 +33,8 @@ export const BillingPurchaseSchema = z.object({
 
 export const OrgBillingSchema = z.object({
   orgId: IdSchema,
-  payerOrgId: IdSchema,
+  /** The paying org, shown only when it is this org: another org's id is not a tenant's to read. */
+  payerOrgId: IdSchema.nullable(),
   billable: z.boolean(),
   /** The org's time zone: every `...On` date is read in it. */
   timeZone: z.string(),

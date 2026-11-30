@@ -91,6 +91,16 @@ describe('GET /orgs/{id}/billing', () => {
     });
   });
 
+  it('hides a payer that is another org', async () => {
+    const p = await people();
+    await run(rk.kit.env.DB, 'UPDATE billing_accounts SET payer_org_id = ? WHERE org_id = ?', [
+      (await rk.org(['org_admin'])).orgId,
+      p.orgId,
+    ]);
+    const body = (await (await call('GET', orgPath(p.orgId), p.admin)).json()) as OrgBillingDto;
+    expect(body.payerOrgId).toBeNull();
+  });
+
   it('reads dates in the org zone, never UTC', async () => {
     const p = await people();
     // 02:00 UTC on 2 January is the evening of 1 January in the default Los Angeles zone.

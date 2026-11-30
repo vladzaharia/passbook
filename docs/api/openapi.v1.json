@@ -25875,7 +25875,10 @@
             "maxLength": 64
           },
           "payerOrgId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "minLength": 1,
             "maxLength": 64
           },
@@ -32669,7 +32672,10 @@
             "maxLength": 64
           },
           "payerOrgId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "minLength": 1,
             "maxLength": 64
           },
@@ -68278,11 +68284,7 @@
                               "pass.printed",
                               "pass.print_voided",
                               "push.failed",
-                              "email.failed",
-                              "connection.run_failed",
-                              "connection.health_changed",
-                              "connection.conflict",
-                              "connection.op_failed"
+                              "email.failed"
                             ]
                           }
                         }
@@ -68715,11 +68717,7 @@
                         "pass.printed",
                         "pass.print_voided",
                         "push.failed",
-                        "email.failed",
-                        "connection.run_failed",
-                        "connection.health_changed",
-                        "connection.conflict",
-                        "connection.op_failed"
+                        "email.failed"
                       ]
                     }
                   }

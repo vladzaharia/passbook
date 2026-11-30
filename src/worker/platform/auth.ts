@@ -208,6 +208,9 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
   const level = signInOf(auth);
   const ownOnlyAdmitted = 'scope' in auth && auth.signIn === 'any';
   const platformKeysOwn = 'scope' in auth && auth.platformKeys === 'own';
+  // A `platformKeys: 'own'` read returns before the money check, so a route cannot be both.
+  if (platformKeysOwn && 'money' in auth && auth.money)
+    throw new Error("money cannot combine with platformKeys: 'own'");
   if (
     ownOnlyAdmitted &&
     ('capability' in auth || 'session' in auth || 'stepUp' in auth || 'tillKey' in auth)

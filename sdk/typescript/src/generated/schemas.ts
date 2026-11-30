@@ -281,7 +281,7 @@ export type AuditEntriesListResponse = {
 
 export type BillingRetrieveResponse = {
   orgId: string;
-  payerOrgId: string;
+  payerOrgId: string | null;
   billable: boolean;
   timeZone: string;
   subscription: {
@@ -2282,7 +2282,7 @@ export type ConnectorsListResponse = {
         webhook: "none" | "manual" | "managed";
       };
       outbound?: {
-        events: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+        events: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed">;
       };
       auth?: "none" | "secret" | "oauth2";
     };
@@ -2427,7 +2427,7 @@ export type ConnectorsRetrieveResponse = {
       webhook: "none" | "manual" | "managed";
     };
     outbound?: {
-      events: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+      events: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed">;
     };
     auth?: "none" | "secret" | "oauth2";
   };
@@ -9464,7 +9464,7 @@ export type PlatformOrgsBillingSetPlanParams = {
 
 export type PlatformOrgsBillingSetPlanResponse = {
   orgId: string;
-  payerOrgId: string;
+  payerOrgId: string | null;
   billable: boolean;
   timeZone: string;
   subscription: {

@@ -101,6 +101,8 @@ export const TEST_ONLY_SCOPES = [
   'templates:publish',
   'logs:read',
 ] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
+/** Billing has no mode, so a Test key never holds `billing:write`; only a Live key does. */
+export const LIVE_ONLY_SCOPES = ['billing:write'] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
 /** Template scopes act as the key's creator: a key with no human creator (a platform key, a child) never holds them. */
 export const TEMPLATE_ACT_AS_SCOPES = [
   'templates:write',

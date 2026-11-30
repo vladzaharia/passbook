@@ -402,7 +402,7 @@ type AuditEntriesListResponseItemsItem struct {
 
 type BillingRetrieveResponse struct {
 	OrgID        string                                 `json:"orgId"`
-	PayerOrgID   string                                 `json:"payerOrgId"`
+	PayerOrgID   *string                                `json:"payerOrgId"`
 	Billable     bool                                   `json:"billable"`
 	TimeZone     string                                 `json:"timeZone"`
 	Subscription map[string]any                         `json:"subscription"`
@@ -11380,7 +11380,7 @@ type PlatformOrgsBillingSetPlanParams struct {
 
 type PlatformOrgsBillingSetPlanResponse struct {
 	OrgID        string                                            `json:"orgId"`
-	PayerOrgID   string                                            `json:"payerOrgId"`
+	PayerOrgID   *string                                           `json:"payerOrgId"`
 	Billable     bool                                              `json:"billable"`
 	TimeZone     string                                            `json:"timeZone"`
 	Subscription map[string]any                                    `json:"subscription"`

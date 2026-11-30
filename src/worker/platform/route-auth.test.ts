@@ -366,6 +366,8 @@ describe('mintable scopes', () => {
       for (const op of Object.values(item))
         for (const entry of op.security ?? [])
           for (const scope of (entry as { apiKey?: string[] }).apiKey ?? []) named.add(scope);
+    // `billing:write` is named only by POST /operations/{id}/cancel and /retry (their write scopes are any non-read
+    // scope; the service answers 404 for a kind the key's scopes do not reach). Its money routes are platform-only until C7.
     // `scans:write` is the terminal scope: modules/scan/guard-api-key.ts checks it, not a route rule.
     const unaccepted = MINTABLE_SCOPES.filter(
       (s) => !named.has(s) && s !== 'scans:write' && s !== MONEY_PLATFORM_SCOPE,
