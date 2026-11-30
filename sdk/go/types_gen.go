@@ -9275,13 +9275,20 @@ type PassesPrintsCreateResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 	Code        string  `json:"code"`
 }
 
 type PassesPrintsCreateResult = PassesPrintsCreateResponse
 
+type PassesPrintsDownloadPdfQuery struct {
+	Face *string `json:"face,omitempty"`
+	Turn *string `json:"turn,omitempty"`
+}
+
 type PassesPrintsListResponse struct {
 	Prints []PassesPrintsListResponsePrintsItem `json:"prints"`
+	Size   *string                              `json:"size,omitempty"`
 }
 
 type PassesPrintsListResponsePrintsItem struct {
@@ -9294,6 +9301,7 @@ type PassesPrintsListResponsePrintsItem struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsListResult = PassesPrintsListResponse
@@ -9308,6 +9316,7 @@ type PassesPrintsMarkDrawnResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsMarkDrawnResult = PassesPrintsMarkDrawnResponse
@@ -9322,6 +9331,7 @@ type PassesPrintsVoidResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsVoidResult = PassesPrintsVoidResponse
@@ -12627,6 +12637,10 @@ type PlatformWalletReleaseRetrieveResponseReleasesItemTemplates struct {
 }
 
 type PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
+
+type PrintDesignsDownloadCalibrationPdfQuery struct {
+	Size string `json:"size"`
+}
 
 type PrintJobsCreateBody = PrintJobsCreateParams
 

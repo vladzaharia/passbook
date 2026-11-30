@@ -47541,6 +47541,9 @@
               "null"
             ]
           },
+          "size": {
+            "type": "string"
+          },
           "code": {
             "type": "string"
           }
@@ -47614,6 +47617,9 @@
                     "string",
                     "null"
                   ]
+                },
+                "size": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -47628,6 +47634,9 @@
                 "voidCause"
               ]
             }
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -47685,6 +47694,9 @@
               "string",
               "null"
             ]
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -47750,6 +47762,9 @@
               "string",
               "null"
             ]
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -105656,16 +105671,6 @@
                       "used": null
                     }
                   ],
-                  "meters": [
-                    {
-                      "key": "templates",
-                      "meter": "passes_issued",
-                      "limit": 25,
-                      "used": 128,
-                      "period": "2026-11",
-                      "resetsAt": 1795570500000
-                    }
-                  ],
                   "features": [
                     {
                       "key": "apple",
@@ -106124,6 +106129,86 @@
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
           "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/print-designs/calibration.pdf": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "The card printer calibration card as a PDF",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cr80",
+                "cr80p"
+              ],
+              "description": "cr80 is landscape, cr80p portrait."
+            },
+            "required": true,
+            "description": "cr80 is landscape, cr80p portrait.",
+            "name": "size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "downloadCalibrationPdf"
+        },
+        "description": "The card printer calibration card as a PDF, cr80 landscape or cr80p portrait. The same for every organization.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
@@ -135794,9 +135879,11 @@
                       "stale": false,
                       "createdAt": 1794362400000,
                       "voidedAt": null,
-                      "voidCause": "refund"
+                      "voidCause": "refund",
+                      "size": "a4"
                     }
-                  ]
+                  ],
+                  "size": "a4"
                 }
               }
             }
@@ -136038,6 +136125,33 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "front",
+                "back",
+                "all"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "face",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "180"
+              ],
+              "default": "0"
+            },
+            "required": false,
+            "name": "turn",
+            "in": "query"
           }
         ],
         "responses": {
@@ -149363,9 +149477,6 @@
                       "passesCreated": 1,
                       "passesVoided": 0,
                       "recordsFailed": 0,
-                      "opsSent": 16,
-                      "opsFailed": 21,
-                      "opsDead": 16,
                       "errorCode": null,
                       "errorDetail": null,
                       "httpStatus": 200,
@@ -150118,9 +150229,6 @@
                       "passesCreated": 1,
                       "passesVoided": 0,
                       "recordsFailed": 0,
-                      "opsSent": 16,
-                      "opsFailed": 21,
-                      "opsDead": 16,
                       "errorCode": null,
                       "errorDetail": null,
                       "httpStatus": 200,

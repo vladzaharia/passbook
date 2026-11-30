@@ -3748,6 +3748,14 @@
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf",
+    "change": "new operation",
+    "note": "Staff who can print passes for an organisation, and keys with passes:write, download the card printer calibration card as a PDF, for cr80 or cr80p."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
     "class": "additive",
     "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleManaged",
@@ -3988,6 +3996,22 @@
     "note": "wallet.messaged records what a wallet did with a change message: notified, updated only (the card changed, no alert) or not accepted."
   },
   {
+    "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:face added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrintPdf",
+    "op": "GET /api/v1/passes/{id}/print/pdf",
+    "change": "optional parameter query:face added",
+    "note": "Card sizes print one face per PDF: face=front, back or all (default). Other sizes ignore it."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:turn added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrintPdf",
+    "op": "GET /api/v1/passes/{id}/print/pdf",
+    "change": "optional parameter query:turn added",
+    "note": "turn=180 turns the back page half a turn for card printers that feed it upside down (default 0)."
+  },
+  {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].passVersion: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdPrints",
@@ -3996,12 +4020,28 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
+    "key": "GET /api/v1/passes/{id}/prints 200.prints[].size: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.prints[].size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].stale: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdPrints",
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.prints[].stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/prints 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.size: field added",
+    "note": "The paper size of the pass's template, such as cr80, with or without an active print."
   },
   {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.email.outcome: enum value \"limited_month\" added",
@@ -10386,6 +10426,14 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintDrawn",
+    "op": "POST /api/v1/passes/{id}/print/drawn",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
     "key": "POST /api/v1/passes/{id}/print/drawn new operation",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -10402,6 +10450,14 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/prints 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrints",
+    "op": "POST /api/v1/passes/{id}/prints",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
     "key": "POST /api/v1/passes/{id}/prints 200.stale: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrints",
@@ -10416,6 +10472,14 @@
     "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
     "change": "200.passVersion: field added",
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.stale: field added",

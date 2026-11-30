@@ -97,7 +97,11 @@ export const ROWS_V1_A: readonly PricingRow[] = [
   wallets('Google Wallet', all(T), F),
   wallets('Samsung Wallet', [F, F, T, T, T, T], F),
   wallets('Mobile web ticket and pass page', all(T)),
-  wallets('Paper tickets and print sheets', [F, T, T, T, T, T]),
+  // The icon id stays as it was when the label changed.
+  {
+    ...wallets('Paper tickets and cards', [F, T, T, T, T, T]),
+    iconKey: 'paper-tickets-and-print-sheets',
+  },
   wallets('NFC tags (cards, fobs, stickers, wristbands)', [
     F,
     ad('nfc-tags-50'),

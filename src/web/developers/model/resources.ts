@@ -15,6 +15,7 @@ export const GROUP_ORDER = [
 const GROUPS: Record<string, (typeof GROUP_ORDER)[number]> = {
   passes: 'Passes',
   printJobs: 'Passes',
+  printDesigns: 'Passes',
   passImports: 'Passes',
   bundles: 'Passes',
   holders: 'Passes',

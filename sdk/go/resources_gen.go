@@ -2820,6 +2820,21 @@ func (r *UsageResource) RetrieveDaily(ctx context.Context, id string, query *Usa
 	return &out, nil
 }
 
+type PrintDesignsResource struct {
+	c *core
+}
+
+func newPrintDesignsResource(c *core) *PrintDesignsResource {
+	return &PrintDesignsResource{
+		c: c,
+	}
+}
+
+// DownloadCalibrationPDF The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`
+func (r *PrintDesignsResource) DownloadCalibrationPDF(ctx context.Context, orgId string, query *PrintDesignsDownloadCalibrationPdfQuery, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/calibration.pdf", query: queryValues(query)}, opts)
+}
+
 type WalletHealthResource struct {
 	c *core
 }
@@ -3238,8 +3253,8 @@ func (r *PassesPrintsResource) DownloadAsset(ctx context.Context, id string, nam
 }
 
 // DownloadPDF The PDF of the active print, for staff `GET /api/v1/passes/{id}/print/pdf`
-func (r *PassesPrintsResource) DownloadPDF(ctx context.Context, id string, opts ...RequestOption) (*http.Response, error) {
-	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/pdf"}, opts)
+func (r *PassesPrintsResource) DownloadPDF(ctx context.Context, id string, query *PassesPrintsDownloadPdfQuery, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/pdf", query: queryValues(query)}, opts)
 }
 
 // List A pass's prints, newest first; codes are never listed `GET /api/v1/passes/{id}/prints`
@@ -4756,6 +4771,7 @@ type Resources struct {
 	Invitations          *InvitationsResource
 	Memberships          *MembershipsResource
 	Usage                *UsageResource
+	PrintDesigns         *PrintDesignsResource
 	WalletHealth         *WalletHealthResource
 	PassImports          *PassImportsResource
 	Passes               *PassesResource
@@ -4806,6 +4822,7 @@ func newResources(c *core) Resources {
 		Invitations:          newInvitationsResource(c),
 		Memberships:          newMembershipsResource(c),
 		Usage:                newUsageResource(c),
+		PrintDesigns:         newPrintDesignsResource(c),
 		WalletHealth:         newWalletHealthResource(c),
 		PassImports:          newPassImportsResource(c),
 		Passes:               newPassesResource(c),

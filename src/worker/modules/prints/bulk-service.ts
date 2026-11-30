@@ -1,5 +1,7 @@
+import { resolvePaper } from '../../../passkit/template/paper.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { BulkPrintStarted, BulkPrintStatus } from '../../../shared/contracts/prints.ts';
+import { printLabel } from '../../../shared/copy/print-stock.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
@@ -13,6 +15,7 @@ import type { ScopeArg } from '../passes/scope.ts';
 import { getTemplate } from '../templates/repo.ts';
 import { readBulkStatus, writeBulkStatus } from './bulk-status.ts';
 import { bulkKey, bulkMarkerKey } from './pdf-store.ts';
+import { manifestOf } from './repo.ts';
 import { adminWriter } from './repo-write.ts';
 import { ADMIN_PRINTS_PER_HOUR, mintPrint } from './service.ts';
 
@@ -57,7 +60,7 @@ export async function startBulkPrint(
       if (!(error instanceof AppError) || error.status >= 500) throw error;
       const reason =
         error.code === 'PRINTING_OFF'
-          ? `Paper is off for ${(await getTemplate(ctx.env.DB, pass.templateId))?.name ?? 'this template'}`
+          ? `${await stockWord(ctx, pass)} is off for ${(await getTemplate(ctx.env.DB, pass.templateId))?.name ?? 'this template'}`
           : error.message;
       skipped.push({ id: pass.id, code: error.code, reason });
     }
@@ -140,4 +143,10 @@ export async function bulkPrintPdf(
     status?.state === 'ready' ? await ctx.env.BUCKET.get(bulkKey(who.orgId, jobId, 'pdf')) : null;
   if (!object) throw new NotFoundError('Print job not found.', 'PRINT_JOB_NOT_FOUND');
   return object;
+}
+
+/** Card or Paper, by the size the pass's template prints at. */
+async function stockWord(ctx: ServiceContext, pass: Pass): Promise<string> {
+  const manifest = await manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
+  return printLabel(resolvePaper(manifest?.paper).size);
 }
