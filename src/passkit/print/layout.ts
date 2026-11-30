@@ -5,9 +5,12 @@
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
+import { drawBarcode } from './layout-barcode.ts';
 import { drawCode, drawTyped } from './layout-code.ts';
 import { drawCredit, drawMeta } from './layout-foot.ts';
+import { drawGauge } from './layout-gauge.ts';
 import { drawArt, drawFill, drawLogo, drawPhoto } from './layout-media.ts';
+import { drawMotif } from './layout-motif.ts';
 import { stackDraw } from './layout-stack.ts';
 import { drawLines, drawText } from './layout-text.ts';
 import type { Draw, Drawn, FaceCtx, LayoutInput } from './layout-types.ts';
@@ -55,9 +58,9 @@ const DRAW: Record<SlotType, Draw> = {
   perf: later,
   fold: later,
   buddy: later,
-  motif: later,
-  gauge: later,
-  barcode: later,
+  motif: drawMotif,
+  gauge: drawGauge,
+  barcode: drawBarcode,
 };
 
 /** One slot's output on a face, for tests and the designer's hit boxes. */
