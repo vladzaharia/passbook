@@ -10,6 +10,12 @@ const key = ACTION_ICON.pushKey;
 /** Identity expiry, managed identity runs and Google issuer and key events. */
 export const IDENTITY_RUN_ACTIONS = {
   ...PASS_RUN_ACTIONS,
+  'brand.created': a('Brand created', rotate, 'success'),
+  'brand.updated': a('Brand updated', rotate, 'info'),
+  'brand.archived': a('Brand archived', rotate, 'warning'),
+  'identity.dormant': a('Identity idle', Clock, 'warning'),
+  'identity.retired': a('Identity retired', rotate, 'warning'),
+  'template.brand': a('Template brand changed', rotate, 'info'),
   'identity.expired': a('Identity expired', Clock, 'danger'),
   'identity.expiring': a('Identity expiring', Clock, 'warning'),
   'identity.platform_default_changed': a('Default identity changed', rotate, 'info'),
