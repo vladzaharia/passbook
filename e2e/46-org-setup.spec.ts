@@ -40,6 +40,7 @@ async function newOrg(api: Api, prefix: string) {
     slug,
     name: `Setup ${slug}`,
     addMe: true,
+    preset: 'premium',
   });
 }
 

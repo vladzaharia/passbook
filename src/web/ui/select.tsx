@@ -1,5 +1,6 @@
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { Check, ChevronDown } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
 import { CONTROL, CONTROL_HEIGHT } from './input.tsx';
 
@@ -9,6 +10,8 @@ export interface SelectOption {
   disabled?: boolean;
   /** Tooltip, for a disabled option's why. */
   title?: string;
+  /** Decorative mark before the label, in the list and the trigger. */
+  icon?: ReactNode;
 }
 
 export interface SelectProps {
@@ -105,7 +108,16 @@ export function Select({
                 <SelectPrimitive.ItemIndicator className="absolute left-2">
                   <Check aria-hidden className="size-4 text-accent-fg" />
                 </SelectPrimitive.ItemIndicator>
-                <SelectPrimitive.ItemText>{o.label}</SelectPrimitive.ItemText>
+                <SelectPrimitive.ItemText>
+                  {o.icon ? (
+                    <span className="inline-flex items-center gap-2">
+                      {o.icon}
+                      {o.label}
+                    </span>
+                  ) : (
+                    o.label
+                  )}
+                </SelectPrimitive.ItemText>
               </SelectPrimitive.Item>
             ))}
           </SelectPrimitive.Viewport>
