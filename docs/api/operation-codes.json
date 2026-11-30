@@ -422,6 +422,68 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "brands delete /{orgId}/brands/{brandId}": [
+    "BRAND_IN_USE",
+    "BRAND_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "brands get /{orgId}/brands": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "brands get /{orgId}/brands/{brandId}": [
+    "BRAND_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "brands patch /{orgId}/brands/{brandId}": [
+    "BRAND_CHANGED",
+    "BRAND_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "brands post /{orgId}/brands": [
+    "ACTOR_CHANGED",
+    "AUTHORITY_DENIED",
+    "BRAND_NOT_FOUND",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REUSED",
+    "LINEAGE_CHANGED",
+    "NOT_FOUND",
+    "ORG_ACCESS_CHANGED",
+    "ORG_FORBIDDEN",
+    "RETENTION_CHANGED",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "STALE",
+    "TEMPLATE_RELEASE_CHANGED",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "broadcasts get /": [
     "FORBIDDEN",
     "NOT_FOUND",

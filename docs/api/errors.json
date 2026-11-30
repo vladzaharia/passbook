@@ -730,6 +730,15 @@
       ]
     },
     {
+      "code": "BRAND_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "brands"
+      ]
+    },
+    {
       "code": "BRAND_IMAGE_NOT_FOUND",
       "statuses": [
         404
@@ -739,12 +748,30 @@
       ]
     },
     {
+      "code": "BRAND_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "brands"
+      ]
+    },
+    {
       "code": "BRAND_MARK_NOT_ALLOWED",
       "statuses": [
         403
       ],
       "modules": [
         "orgs"
+      ]
+    },
+    {
+      "code": "BRAND_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "brands"
       ]
     },
     {
@@ -4318,6 +4345,7 @@
       ],
       "modules": [
         "api-keys",
+        "brands",
         "broadcasts",
         "connections",
         "identities",

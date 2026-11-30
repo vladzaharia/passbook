@@ -11,7 +11,7 @@ import { ConflictError, FeatureLimitError, NotFoundError } from '../../platform/
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { managedIdentityCount } from '../identities/repo-provision.ts';
-import { getOrg } from '../orgs/repo.ts';
+import { getOrgRow } from '../orgs/repo.ts';
 import {
   archiveBrand,
   type BrandRow,
@@ -63,7 +63,7 @@ export async function listOrgBrands(
   ctx: ServiceContext,
   orgId: string,
 ): Promise<{ items: Brand[]; slots: Slots }> {
-  const org = await getOrg(ctx.env.DB, orgId);
+  const org = await getOrgRow(ctx.env.DB, orgId);
   if (!org) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
   const rows = await listBrands(ctx.env.DB, orgId);
   const [limit, apple, google] = await Promise.all([

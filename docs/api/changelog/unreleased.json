@@ -217,6 +217,22 @@
     "note": "Developer invitations: invite, list and revoke by organization (members:manage, or a Live key naming members:write), and list and remove developers."
   },
   {
+    "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId} new operation",
+    "class": "additive",
+    "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandId",
+    "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}: new",
+    "class": "notable",
+    "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandId",
+    "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}",
+    "change": "new endpoint",
+    "note": "Archives a brand and frees its slot; 409 BRAND_IN_USE while a template uses it."
+  },
+  {
     "key": "DELETE /api/v1/pass-imports/mappings new operation",
     "class": "additive",
     "operationId": "pass-imports.deletePassImportsMappings",
@@ -3313,6 +3329,38 @@
     "op": "GET /api/v1/orgs/{id}/workspace",
     "change": "200.personalOwner: field added",
     "note": "Organizations carry personal: true for a personal org; platform views add personalOwner."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/brands new operation",
+    "class": "additive",
+    "operationId": "brands.getOrgsByOrgIdBrands",
+    "op": "GET /api/v1/orgs/{orgId}/brands",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/brands: new",
+    "class": "notable",
+    "operationId": "brands.getOrgsByOrgIdBrands",
+    "op": "GET /api/v1/orgs/{orgId}/brands",
+    "change": "new endpoint",
+    "note": "List the organization and its brands, with identity slots in use."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/brands/{brandId} new operation",
+    "class": "additive",
+    "operationId": "brands.getOrgsByOrgIdBrandsByBrandId",
+    "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/brands/{brandId}: new",
+    "class": "notable",
+    "operationId": "brands.getOrgsByOrgIdBrandsByBrandId",
+    "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}",
+    "change": "new endpoint",
+    "note": "Reads a brand."
   },
   {
     "key": "GET /api/v1/orgs/{orgId}/pass-setup new operation",
@@ -6435,6 +6483,22 @@
     "note": "Changes a member's roles. The membership id changes; personal API keys tied to the old membership stop working. Service keys are unaffected."
   },
   {
+    "key": "PATCH /api/v1/orgs/{orgId}/brands/{brandId} new operation",
+    "class": "additive",
+    "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
+    "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}: new",
+    "class": "notable",
+    "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
+    "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
+    "change": "new endpoint",
+    "note": "Changes a brand name or look; expectedRevision guards a stale edit (409 BRAND_CHANGED)."
+  },
+  {
     "key": "PATCH /api/v1/orgs/{orgId}/pass-setup new operation",
     "class": "additive",
     "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
@@ -9410,6 +9474,22 @@
     "op": "POST /api/v1/orgs/{orgId}/brand-assets",
     "change": "new operation",
     "note": "Stage a logo, icon or web logo PNG; it answers the sha and version a pass-setup save names. Unused uploads are deleted later. Needs org:write or brand:manage."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/brands new operation",
+    "class": "additive",
+    "operationId": "brands.postOrgsByOrgIdBrands",
+    "op": "POST /api/v1/orgs/{orgId}/brands",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/brands: new",
+    "class": "notable",
+    "operationId": "brands.postOrgsByOrgIdBrands",
+    "op": "POST /api/v1/orgs/{orgId}/brands",
+    "change": "new endpoint",
+    "note": "Creates a brand; it takes a slot of identity.managed (the org holds one, so a limit of 3 allows 2 brands). Over the limit answers 403 FEATURE_LIMIT_REACHED."
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/exports 202.operationId: field added",
