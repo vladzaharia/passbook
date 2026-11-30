@@ -12,6 +12,7 @@ import {
   fetchBytes,
   type IssueTestInput,
   noStep,
+  postBytes,
   sharedLoader,
   signedOutApi,
   useDesignerHost,
@@ -146,6 +147,12 @@ export function workbenchDesignerHost({
     useReleaseStep: useWorkbenchReleaseStep,
     release: (templateId, version, key) => releaseInTest(api, orgId, templateId, version, key),
     issueTest: (input) => issueTestPass(api, orgId, input),
+    printSample: async (org, body, signal) =>
+      postBytes(`/api/v1/orgs/${org}/print-designs/preview`, body, {
+        headers: { authorization: `Bearer ${await client.token()}` },
+        credentials: 'same-origin',
+        ...(signal ? { signal } : {}),
+      }),
     ...(extras ? { extras } : {}),
   };
 }

@@ -39,8 +39,8 @@ import {
 } from '../../../ui/index.ts';
 import { useBrandMark } from '../../brand/api.ts';
 import { useLoadedUrls } from './assets.ts';
-import { PaperEditor } from './paper-editor.tsx';
 import { paperSizeLabel } from './paper-size-label.ts';
+import { PrintSection } from './print-section.tsx';
 
 /** A code of the print code's shape, so the preview draws a real QR; never a real ticket's. */
 const SAMPLE_CODE = 'PSAMPLEABCDEFGHIJKLMNOPQRST';
@@ -261,13 +261,20 @@ export function PaperPreview({
               {PRINT_COPY.editLayout}
             </Button>
           ) : null}
-          {onEdit && !saved.derived ? (
-            <PaperEditor
-              design={saved}
-              kind={holderClassOf(manifest)}
+          {onEdit && !saved.derived && orgId && templateId ? (
+            <PrintSection
+              orgId={orgId}
+              templateId={templateId}
+              size={picked}
+              saved={saved}
               manifest={manifest}
               passJson={passJson}
+              kind={saved.kind ?? holderClassOf(manifest)}
               onEdit={onEdit}
+              onSize={(size) => {
+                setPicked(size);
+                onEdit({ size });
+              }}
             />
           ) : null}
         </>

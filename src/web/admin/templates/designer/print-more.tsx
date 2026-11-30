@@ -1,0 +1,148 @@
+import {
+  PAPER_KINDS,
+  type PaperBarcode,
+  type PaperDesign,
+  type PaperKind,
+  sheetApplies,
+  supportsCode128,
+  withKind,
+} from '@/passkit/template/paper.ts';
+import { PRINT_COPY } from '@/shared/copy/print.ts';
+import { PRINT_SIZE_COPY } from '@/shared/copy/print-sizes.ts';
+import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
+import {
+  CheckboxField,
+  FormField,
+  Input,
+  SegmentedControl,
+  Select,
+  SwitchRow,
+} from '../../../ui/index.ts';
+
+const BARCODES = [
+  { value: 'qr', label: 'QR' },
+  { value: 'code128', label: 'Code 128' },
+] as const;
+const OWN = 'own';
+const AUTO = 'auto';
+const SHEETS = [
+  { value: OWN, label: PRINT_SIZE_COPY.sheetOwn },
+  { value: 'a4', label: PRINT_SIZE_COPY.sheetA4 },
+  { value: 'letter', label: PRINT_SIZE_COPY.sheetLetter },
+];
+const KINDS = [
+  { value: AUTO, label: PRINT_COPY.kindAuto },
+  ...PAPER_KINDS.map((value) => ({ value, label: PRINT_COPY.kinds[value] })),
+];
+
+interface Props {
+  saved: PaperDesign;
+  /** The class the layout resolves to, the block's or the derived one. */
+  kind: PaperKind;
+  onEdit: (patch: PaperPatch) => void;
+}
+
+/** Ticket class, barcode, holder sheet, the buddy, fold marks and who may print. */
+export function PrintBasics({ saved, kind, onEdit }: Props) {
+  const full = saved.size === 'a4' || saved.size === 'letter';
+  return (
+    <div className="flex flex-col gap-3">
+      <FormField label={PRINT_COPY.kindLabel}>
+        {(c) => (
+          <Select
+            {...c}
+            options={KINDS}
+            value={saved.kind ?? AUTO}
+            onValueChange={(v) => onEdit({ kind: v === AUTO ? null : (v as PaperKind) })}
+            className="w-full sm:w-64"
+          />
+        )}
+      </FormField>
+      {supportsCode128(saved.size) ? (
+        <SegmentedControl
+          label="Barcode"
+          options={BARCODES}
+          value={saved.barcode}
+          onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
+        />
+      ) : null}
+      {sheetApplies(saved.size) ? (
+        <FormField label={PRINT_SIZE_COPY.sheetLabel}>
+          {(c) => (
+            <Select
+              {...c}
+              options={SHEETS}
+              value={saved.sheet ?? OWN}
+              onValueChange={(v) => onEdit({ sheet: v === OWN ? null : (v as 'a4' | 'letter') })}
+              className="w-full sm:w-64"
+            />
+          )}
+        </FormField>
+      ) : null}
+      <SwitchRow
+        label={PRINT_COPY.buddyLabel}
+        checked={saved.buddy}
+        onCheckedChange={(on) => onEdit({ buddy: on })}
+      />
+      {full ? (
+        <CheckboxField
+          label={PRINT_COPY.foldLabel}
+          checked={saved.fold}
+          onCheckedChange={(on) => onEdit({ fold: on === true })}
+        />
+      ) : null}
+      <CheckboxField
+        label="Holders can print"
+        checked={withKind(saved, kind).holder}
+        onCheckedChange={(on) => onEdit({ holder: on === true, effectiveKind: kind })}
+      />
+    </div>
+  );
+}
+
+const list = (v: string, sep: string) =>
+  v
+    .split(sep)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+/** Template fields, terms and what to bring: the printed text the layout fills. */
+export function PrintTexts({ saved, onEdit }: Pick<Props, 'saved' | 'onEdit'>) {
+  const terms = typeof saved.terms === 'string' ? saved.terms : '';
+  const bring = typeof saved.bring === 'string' ? saved.bring.split('\n').join('; ') : '';
+  return (
+    <div className="flex flex-col gap-3">
+      <FormField label="Fields">
+        {(c) => (
+          <Input
+            {...c}
+            placeholder="seat, section"
+            key={saved.fields.join(',')}
+            defaultValue={saved.fields.join(', ')}
+            onBlur={(e) => onEdit({ fields: list(e.target.value, ',') })}
+          />
+        )}
+      </FormField>
+      <FormField label="Terms">
+        {(c) => (
+          <Input
+            {...c}
+            key={terms}
+            defaultValue={terms}
+            onBlur={(e) => onEdit({ terms: e.target.value })}
+          />
+        )}
+      </FormField>
+      <FormField label={PRINT_COPY.bringLabel}>
+        {(c) => (
+          <Input
+            {...c}
+            key={bring}
+            defaultValue={bring}
+            onBlur={(e) => onEdit({ bring: list(e.target.value, ';').join('\n') })}
+          />
+        )}
+      </FormField>
+    </div>
+  );
+}

@@ -1,0 +1,56 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { resolvePaper } from '@/passkit/template/paper.ts';
+import { installDomShims } from '@/web/lib/test-utils.tsx';
+import { PrintBasics, PrintTexts } from './print-more.tsx';
+
+const saved = (p: Record<string, unknown>) =>
+  resolvePaper({ schema: 1, size: 'a4', barcode: 'qr', ...p } as never);
+
+beforeAll(installDomShims);
+
+describe('print basics', () => {
+  it('offers a home sheet for card sizes only, and Code 128 only where it fits', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(<PrintBasics saved={saved({ size: 'cr80p' })} kind="admission" onEdit={onEdit} />);
+    expect(screen.queryByRole('radio', { name: 'Code 128' })).toBeNull();
+    await user.click(screen.getByRole('combobox', { name: /Holder sheet/ }));
+    await user.click(await screen.findByRole('option', { name: /^A4/ }));
+    expect(onEdit).toHaveBeenLastCalledWith({ sheet: 'a4' });
+  });
+
+  it('edits barcode, holder, buddy and fold marks', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(<PrintBasics saved={saved({})} kind="admission" onEdit={onEdit} />);
+    await user.click(screen.getByRole('radio', { name: 'Code 128' }));
+    expect(onEdit).toHaveBeenLastCalledWith({ barcode: 'code128' });
+    await user.click(screen.getByRole('checkbox', { name: 'Holders can print' }));
+    expect(onEdit).toHaveBeenLastCalledWith({ holder: false, effectiveKind: 'admission' });
+    await user.click(screen.getByRole('switch', { name: 'PassBook buddy' }));
+    expect(onEdit).toHaveBeenLastCalledWith({ buddy: true });
+    await user.click(screen.getByRole('checkbox', { name: 'Fold marks' }));
+    expect(onEdit).toHaveBeenLastCalledWith({ fold: false });
+  });
+
+  it('shows an ID kind as staff-only and writes holder true when ticked', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(<PrintBasics saved={saved({ kind: 'badge' })} kind="badge" onEdit={onEdit} />);
+    const box = screen.getByRole('checkbox', { name: 'Holders can print' });
+    expect(box).not.toBeChecked();
+    await user.click(box);
+    expect(onEdit).toHaveBeenLastCalledWith({ holder: true, effectiveKind: 'badge' });
+  });
+
+  it('writes the fields list on blur', async () => {
+    const user = userEvent.setup();
+    const onEdit = vi.fn();
+    render(<PrintTexts saved={saved({})} onEdit={onEdit} />);
+    await user.type(screen.getByRole('textbox', { name: 'Fields' }), 'seat, row');
+    await user.tab();
+    expect(onEdit).toHaveBeenLastCalledWith({ fields: ['seat', 'row'] });
+  });
+});
