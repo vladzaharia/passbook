@@ -160,10 +160,15 @@ describe('follow-up routes for the key that started a run', () => {
     'refuses a key holding only %s',
     async (scope) => {
       const { runId, key } = await keyOwner();
+      const creator = await first<{ created_by: string }>(
+        kit.env.DB,
+        'SELECT created_by FROM api_keys WHERE id = ?',
+        [key.id],
+      );
       const short = await makeApiKey(kit.fx, {
         orgId: kit.org.id,
         kind: 'service',
-        createdBy: (await makeUser(kit.fx)).id,
+        createdBy: creator?.created_by ?? '',
         scopes: [scope],
         mode: 'test',
       });
