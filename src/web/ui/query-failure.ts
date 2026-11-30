@@ -15,8 +15,8 @@ export function isOffline(error: unknown): boolean {
   return error instanceof TypeError && /fetch|network/i.test(error.message);
 }
 
-/** A failure the Workbench's own copy does not cover: plan-gated, not found, unavailable. */
+/** A failure the Workbench's own copy does not cover: plan-gated, not found, throttled, unavailable. */
 export function isClassified(error: unknown): boolean {
   const status = isApiError(error) ? error.status : 0;
-  return !!gatedFeature(error) || status === 404 || status === 503;
+  return !!gatedFeature(error) || status === 404 || status === 429 || status === 503;
 }

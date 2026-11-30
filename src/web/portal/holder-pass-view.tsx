@@ -146,7 +146,7 @@ export function HolderPassView(props: HolderPassViewProps) {
       {props.panel ? null : (
         <div className="wl-holder-pass">
           <div
-            className={`relative isolate w-full ${state === 'active' ? 'max-w-[22rem]' : 'max-w-[16rem]'}`}
+            className={`relative isolate w-full ${state === 'active' ? 'max-w-[22rem]' : 'mx-auto max-w-[16rem] sm:mx-0'}`}
           >
             {props.pass}
           </div>
