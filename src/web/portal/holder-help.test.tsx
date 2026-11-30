@@ -60,7 +60,7 @@ describe('holder help copy', () => {
 describe('the pass page', () => {
   it('says "removed" plainly', () => {
     view({ state: 'removed' });
-    expect(screen.getByRole('status')).toHaveTextContent(HOLDER_COPY.removedPlain);
+    expect(screen.getByRole('status')).toHaveTextContent('Pass removed');
     expect(screen.getByRole('status')).not.toHaveTextContent('Expired passes');
   });
 
@@ -74,16 +74,14 @@ describe('the pass page', () => {
   });
 
   it.each([
-    ['voided', 'This pass was voided on 3 November 2026.'],
-    ['expired', 'This pass expired on 3 November 2026.'],
-  ] as const)('a %s pass shows the date and the org contact', async (state, line) => {
-    const { container } = view({ state, endedOn: '3 November 2026' });
+    ['voided', 'Pass voided'],
+    ['expired', 'Pass expired'],
+  ] as const)('a %s pass shows the shared title and asks the org', async (state, title) => {
+    const { container } = view({ state });
     const note = screen.getByRole('status');
-    expect(note).toHaveTextContent(line);
-    expect(within(note).getByRole('link', { name: 'Contact Gym' })).toHaveAttribute(
-      'href',
-      'mailto:help@gym.test',
-    );
+    expect(note).toHaveTextContent(title);
+    expect(note).toHaveTextContent('Ask Gym for a new pass.');
+    expect(within(note).queryByRole('link', { name: 'Contact Gym' })).toBeNull();
     expect(screen.queryByRole('button', { name: HOLDER_COPY.emailPassAgain })).toBeNull();
     expect((await axe(container)).violations).toEqual([]);
   });

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, KeyRound } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import { POLARIS_ID_COPY } from '@/shared/copy/auth-page.ts';
 import { wbLabel } from '@/shared/copy/workbench-shell.ts';
 import { WB_EMPTY, WB_STATES } from '@/shared/copy/workbench-states.ts';
@@ -13,9 +13,17 @@ import { Button } from '../../ui/button.tsx';
 import { EmptyState, STAGE_SURFACE } from '../../ui/empty-state.tsx';
 import { ErrorState } from '../../ui/error-state.tsx';
 import { NoAccessState } from '../../ui/no-access-state.tsx';
+import { isClassified } from '../../ui/query-failure.ts';
+
 import { Skeleton } from '../../ui/skeleton.tsx';
+import { rateLimitedLine } from '../bench/state.tsx';
 import { adminLink } from '../host/tool-host.tsx';
 import { AREA_ICON } from '../shell/nav-model.ts';
+
+/** The shared classifier loads with the first classified failure, not with the kit. */
+const QueryFailed = lazy(() =>
+  import('../../ui/query-failed.tsx').then((m) => ({ default: m.QueryFailed })),
+);
 
 /** One title scale for every Workbench state, heading or not. */
 export const STATE_TITLE = 'text-base font-semibold text-fg-strong';
@@ -185,9 +193,7 @@ export function failedLine(error: unknown): string {
     if (error.code === 'WORKBENCH_TEST_ONLY') return WB_STATES.failed.tokenOnly;
     if (error.status === 401 || error.status === 403) return WB_STATES.failed.access;
     if (error.status === 429)
-      return error.retryAfter && error.retryAfter > 0
-        ? WB_STATES.failed.rateLimitedIn(Math.ceil(error.retryAfter))
-        : WB_STATES.failed.rateLimited;
+      return rateLimitedLine(error.retryAfter && Math.ceil(error.retryAfter));
   }
   return WB_STATES.failed.server;
 }
@@ -206,6 +212,13 @@ export function ToolFailed({
   reason?: string;
   onRetry: () => unknown;
 }) {
+  if (isClassified(error)) {
+    return (
+      <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+        <QueryFailed error={error} subject="data" onRetry={async () => onRetry()} />
+      </Suspense>
+    );
+  }
   return (
     <ErrorState
       error={error}

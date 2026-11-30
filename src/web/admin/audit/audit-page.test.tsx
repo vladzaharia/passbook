@@ -583,7 +583,7 @@ describe('audit page', () => {
       session: 'admin',
       handlers: { '/api/v1/audit/platform': () => problem(500, 'x', 'x') },
     });
-    expect(await screen.findByText('Something went wrong. Try again.')).toBeInTheDocument();
+    expect(await screen.findByText('The log did not load.')).toBeInTheDocument();
     expect(container.querySelector('search[aria-label="Filters"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });

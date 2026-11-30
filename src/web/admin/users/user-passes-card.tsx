@@ -12,14 +12,14 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   LoadMore,
   SkeletonRows,
+  StateView,
   StatusPill,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { ENTITY } from '../../lib/entities.ts';
 import { useUserPasses } from './queries.ts';
 
@@ -47,9 +47,9 @@ export function UserPassesCard({ userId }: { userId: string }) {
           <SkeletonRows rows={3} label="Loading passes" />
         </CardBody>
       ) : query.isError && rows.length === 0 ? (
-        <ErrorState subject="passes" error={query.error} onRetry={() => query.refetch()} />
+        <QueryFailed error={query.error} subject="Passes" onRetry={() => query.refetch()} compact />
       ) : rows.length === 0 ? (
-        <EmptyState art={ENTITY.pass.art} title="No passes" />
+        <StateView art={ENTITY.pass.art} title="No passes" />
       ) : (
         <CardBody>
           <ListRows label="Passes">

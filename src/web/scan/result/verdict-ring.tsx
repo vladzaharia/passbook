@@ -3,9 +3,9 @@ export type Tint = 'green' | 'amber' | 'red' | 'slate' | 'none';
 const KINDS = ['green', 'amber', 'red', 'slate'] as const;
 
 /**
- * The scrim and one pre-painted wash per kind, so a verdict only changes opacity (80 ms). The ring is a separate top layer (z 40), so the capsule's glass sits between them.
+ * The stage wrapper: the scrim and one pre-painted wash per kind, so a verdict only changes opacity (80 ms). The ring is a separate top layer (z 40), so the capsule's glass sits between them.
  */
-export function VerdictTint({
+export function VerdictWash({
   tint,
   onDismiss,
 }: {

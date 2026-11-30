@@ -156,7 +156,7 @@ test('the org brand leads holder pages, and the mark follows its level', async (
   const adminCtx = await browser.newContext({ storageState: 'e2e/.auth/admin.json' });
   const staff = await adminCtx.newPage();
   await staff.goto(`/api/v1/passes/${pass.id}/print`);
-  await expect(staff.locator('.brand img.org-logo')).toBeVisible();
+  await expect(staff.locator('header img.org-logo')).toBeVisible();
   await shoot(staff, 'print-full');
   await staff.goto(`/api/v1/orgs/${orgId}/email-preview`);
   await expect(staff.locator('img[src*="/brand/"]')).toBeVisible();

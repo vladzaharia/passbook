@@ -6,15 +6,15 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   ListRow,
   ListRows,
   MetaLink,
   RelTime,
   SkeletonRows,
+  StateView,
   useNow,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useDrift } from './idp-queries.ts';
 
 /** Where Polaris ID and PassBook disagree. Empty is a good state, so the buddy shows it. */
@@ -24,12 +24,12 @@ export function IdpDriftCard({ buddy }: { buddy: boolean }) {
   const items = drift.data?.items ?? [];
   if (drift.isSuccess && items.length === 0) {
     return buddy ? (
-      <EmptyState art="pulse" title="No differences" />
+      <StateView art="pulse" title="No differences" />
     ) : (
       <Card>
         <CardHeader title="Differences" />
         <CardBody>
-          <EmptyState inline art="pulse" title="No differences" />
+          <StateView size="inline" art="pulse" title="No differences" />
         </CardBody>
       </Card>
     );
@@ -41,11 +41,11 @@ export function IdpDriftCard({ buddy }: { buddy: boolean }) {
         {drift.isPending ? (
           <SkeletonRows label="Loading differences" />
         ) : drift.isError ? (
-          <ErrorState
-            inline
-            subject="differences"
+          <QueryFailed
             error={drift.error}
+            subject="Differences"
             onRetry={() => drift.refetch()}
+            compact
           />
         ) : (
           <ListRows label="Differences">

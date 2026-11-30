@@ -13,13 +13,13 @@ import {
   CardHeader,
   ConfirmDialog,
   DropdownMenuItem,
-  ErrorState,
   ListRows,
   MoreMenu,
   SkeletonRows,
   StatusPill,
   toast,
 } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { isUnavailable, useSetupActions, useSetupStatus } from './setup-queries.tsx';
 import { SetupRow } from './setup-rows.tsx';
 
@@ -104,7 +104,12 @@ export function SetupCard({
         {setup.isPending ? (
           <SkeletonRows label="Loading set up" />
         ) : setup.isError ? (
-          <ErrorState inline subject="set up" error={setup.error} onRetry={() => setup.refetch()} />
+          <QueryFailed
+            error={setup.error}
+            subject="Set up"
+            onRetry={() => setup.refetch()}
+            compact
+          />
         ) : (
           <>
             <ListRows label="Set up" className="wl-stagger">

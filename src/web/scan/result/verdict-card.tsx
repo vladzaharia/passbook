@@ -7,30 +7,25 @@ import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import { Button } from '../../ui/button.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { TagFlag } from '../assign/tag-flag.tsx';
-import { tagReasonLine } from '../assign/tag-lines.ts';
 import { DisplayPanels } from '../display/display-panels.tsx';
-import { scanIcon } from '../display/icons.ts';
 import type { RequesterHelp } from '../help/requester.ts';
-import { accessLines, directionPill } from '../machine/access-view.ts';
-import { admitLine } from '../machine/admit-line.ts';
 import type { Draft, PinNote, ScanOutcome } from '../machine/types.ts';
-import { verdictLine } from '../machine/verdict-lines.ts';
 import { AddPhoto } from './add-photo.tsx';
 import { DeskApproval } from './desk-approval.tsx';
 import { GlanceTail } from './glance-tail.tsx';
 import { GroupChip } from './group-chip.tsx';
 import { IdentityRow } from './identity-row.tsx';
-import { isDenied, outcomeNotes } from './notes.ts';
 import { useScrollCue } from './use-scroll-cue.ts';
 import { ValuePicker } from './value-picker.tsx';
-import { VerdictBand } from './verdict-band.tsx';
+import { VerdictHead } from './verdict-head.tsx';
+import { verdictView } from './verdict-view.ts';
 import './result.css';
 import './identity.css';
 import './motion.css';
 import './result-glance.css';
 import './result-keyfact.css';
 
-export function ResultCard({
+export function VerdictCard({
   outcome: o,
   phase,
   onAction,
@@ -44,7 +39,10 @@ export function ResultCard({
   addPhoto,
   density = 'full',
   approvedBy,
+  size = 'stage',
 }: {
+  /** `inline` is a feed row; `stage` fills the staff stage. */
+  size?: 'inline' | 'stage';
   /** `glance` is the handheld's card: verdict, who, one fact. The rest is in the pass sheet. */
   density?: 'full' | 'glance';
   /** Set when this device may add photos: the desk card offers it for a pass with none. */
@@ -79,6 +77,8 @@ export function ResultCard({
     onApprove: (staffId: string | undefined, pin: string) => void;
     /** Ask a manager, when a manager is reachable. */
     help?: RequesterHelp | undefined;
+    /** Ask a manager, when a manager is reachable. */
+    help?: RequesterHelp | undefined;
   };
 }) {
   const [pin, setPin] = useState(false);
@@ -89,72 +89,15 @@ export function ResultCard({
   useEffect(() => {
     if (refused) setPin(true);
   }, [refused]);
-  const d = o.display;
-  const ok = o.kind === 'ok';
-  const chip = (ok || o.kind === 'heads_up') && Boolean(o.bundle || o.group);
-  // A read saved offline is a check-in the door has taken: it wears the green verdict.
-  const shown = o.kind === 'queued' ? 'ok' : o.kind;
-  const ready = o.kind === 'ready';
-  const noExit =
-    o.reason === 'not_accepted' && o.checkIn?.direction === 'out' && o.checkIn.mode !== 'in_out';
-  const noReentry =
-    o.reason === 'already_done' && o.checkIn?.mode === 'in_out' && !o.checkIn.inside;
-  const now = o.at ?? 0;
-  const line =
-    tagReasonLine(o, tagRead) ??
-    verdictLine(o, clock ?? Date.now(), {
-      desk: desk?.approvals === 'desk',
-      group: density === 'glance',
-      short: density === 'glance',
-    });
-  const held = accessLines(o, now);
-  const admit = admitLine(o);
-  const pill = directionPill(o);
-  const systemTitle =
-    o.action?.id === 'undo'
-      ? 'Undone'
-      : held
-        ? held.title
-        : ok
-          ? o.action?.kind === 'check_in'
-            ? o.checkIn?.direction === 'out'
-              ? 'Checked out'
-              : SCAN_COPY.verdict.checkedIn
-            : (o.action?.label ?? 'Done')
-          : line
-            ? line.headline
-            : 'Choose an action';
-  const custom =
-    ok &&
-    Boolean(d?.header.title) &&
-    o.action?.id !== 'undo' &&
-    o.checkIn?.direction !== 'out' &&
-    pill !== 'out';
-  // After Check in more the word counts them: Checked in 3 more.
-  const grouped = ok && Boolean(o.group) && density === 'glance' && !held && line;
-  const title = noExit
-    ? 'Check-out not allowed'
-    : noReentry
-      ? 'No re-entry'
-      : grouped
-        ? grouped.headline
-        : systemTitle;
-  // The verdict word is always the headline; a template's own line sits under it.
-  const glance = density === 'glance' && !ready;
-  const nameInBand = custom && !glance && Boolean(d) && d?.header.title === d?.identity.holder;
-  const customLine =
-    custom && !noExit && !noReentry && !(glance && d?.header.title === d?.identity.holder)
-      ? d?.header.title
-      : null;
-  const CustomGlyph = ok && !glance && d?.header.icon ? scanIcon(d.header.icon) : null;
-  const layout =
-    custom && !glance ? 'custom' : shown === 'ok' || shown === 'heads_up' ? 'row' : 'stack';
-  const denied = isDenied(o, now);
-  // A saved read says what is true: the server has not confirmed it yet.
-  const notes =
-    glance && o.kind === 'queued'
-      ? [SCAN_HANDHELD_COPY.queue.notConfirmedNote]
-      : outcomeNotes(o, d, eventNote, denied);
+  const v = verdictView(o, {
+    density,
+    deskApprovals: desk?.approvals === 'desk',
+    tagRead,
+    clock,
+    eventNote,
+  });
+  const { d, ok, chip, shown, ready, noExit, noReentry, line, held, admit, pill, title } = v;
+  const { glance, nameInBand, customLine, CustomGlyph, layout, denied, notes } = v;
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || phase !== 'rising' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -180,10 +123,11 @@ export function ResultCard({
       data-reason={o.reason}
       data-milestone={o.milestone || undefined}
       data-testid="scan-result"
+      data-size={size}
       aria-labelledby="scan-result-heading"
     >
       {!ready ? (
-        <VerdictBand
+        <VerdictHead
           kind={shown}
           layout={layout}
           reason={o.reason}

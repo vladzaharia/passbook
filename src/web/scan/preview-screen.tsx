@@ -14,11 +14,12 @@ import { ScanStoreContext } from './machine/use-scan-machine.ts';
 import { OperatorPanel } from './operator/operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
-import { ResultCard } from './result/result-card.tsx';
+import { CheckingCard } from './result/checking-card.tsx';
+import { VerdictCard } from './result/verdict-card.tsx';
+import type { Tint } from './result/verdict-ring.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
-import type { Tint } from './ui/verdict-tint.tsx';
 import './visual-gallery.css';
 
 const DEMO_BRANDING: ScanBranding = {
@@ -38,6 +39,8 @@ function useStaticStore(recent: Recent[], at: number) {
 export interface ScanPreviewScreenProps {
   /** None: the door is ready for the next code. */
   outcome: ScanOutcome | null;
+  /** The read is out and the verdict is not back: the card slot shows Checking… */
+  checking?: boolean;
   /** The camera layer; a plain stage when absent. */
   camera?: ReactNode;
   /** The way the scanner reads, for the dock button and the state line. */
@@ -137,6 +140,7 @@ function OperatorSidebar({
  */
 export function ScanPreviewScreen({
   outcome,
+  checking = false,
   camera,
   direction,
   surface = 'phone',
@@ -214,8 +218,10 @@ export function ScanPreviewScreen({
           />
         }
         card={
-          outcome ? (
-            <ResultCard
+          checking ? (
+            <CheckingCard />
+          ) : outcome ? (
+            <VerdictCard
               outcome={outcome}
               phase={phase}
               onPass={onPass}

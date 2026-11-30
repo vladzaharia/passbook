@@ -251,13 +251,14 @@ describe('motion helpers', () => {
 });
 
 describe('ErrorState and offline', () => {
-  it('maps an unreadable response to one sentence and hides the request id under Details', () => {
+  it('maps an unreadable response to one sentence and shows the request id as a Ref line', () => {
     const error = new ApiError({ status: 502, code: 'invalid_response', requestId: 'req-1' });
     expect(errorMessage(error)).toBe('Could not read the response. Reload.');
     const { container } = render(<ErrorState error={error} onRetry={() => {}} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Could not read the response. Reload.');
     expect(container.querySelector('[data-art="unplugged"]')).not.toBeNull();
-    expect(container.querySelector('details')).toHaveTextContent('Request req-1');
+    expect(screen.getByRole('button', { name: 'Ref req-1' })).toBeInTheDocument();
+    expect(container.querySelector('details')).toBeNull();
     expect(container.firstElementChild).toHaveAttribute('data-tone', 'system');
     expect(container.firstElementChild?.className).toContain('bg-(--pk-slate-bg)');
   });

@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { StateView } from './state-view.tsx';
 
 const view = () => screen.getByTestId('state-view');
@@ -80,5 +81,36 @@ describe('StateView', () => {
       />,
     );
     expect(await screen.findByTestId('late-art')).toBeInTheDocument();
+  });
+
+  describe('failed', () => {
+    it('draws the unplugged art by default', () => {
+      const { container } = render(
+        <StateView state="failed" size="inline" title="Something went wrong" />,
+      );
+      expect(
+        container.querySelector('[data-art="unplugged"], [data-name="unplugged"]'),
+      ).not.toBeNull();
+    });
+
+    it('offers Try again and shows the busy state while the retry runs', async () => {
+      let done: () => void = () => {};
+      const onRetry = vi.fn(() => new Promise<void>((r) => (done = r)));
+      render(<StateView state="failed" title="Something went wrong" onRetry={onRetry} />);
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(onRetry).toHaveBeenCalledOnce();
+      await waitFor(() => expect(screen.getByRole('button', { name: /Try again/ })).toBeDisabled());
+      done();
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled());
+    });
+
+    it('shows the request id as one copyable Ref line', async () => {
+      const writeText = vi.fn(async () => {});
+      vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+      render(<StateView state="failed" title="Something went wrong" reference="req_42" />);
+      await userEvent.click(screen.getByRole('button', { name: 'Ref req_42' }));
+      expect(writeText).toHaveBeenCalledWith('req_42');
+      vi.unstubAllGlobals();
+    });
   });
 });

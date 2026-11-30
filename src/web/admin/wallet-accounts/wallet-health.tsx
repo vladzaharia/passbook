@@ -5,15 +5,8 @@ import { cn } from '@/web/lib/cn.ts';
 import { formatFullIn } from '@/web/lib/format.ts';
 import { formatRecentDateTimeIn } from '@/web/lib/format-recent.ts';
 import type { Tone } from '@/web/lib/status.ts';
-import {
-  Button,
-  Callout,
-  ErrorState,
-  Skeleton,
-  StatusPill,
-  toast,
-  WalletArt,
-} from '@/web/ui/index.ts';
+import { Button, Callout, Skeleton, StatusPill, toast, WalletArt } from '@/web/ui/index.ts';
+import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { HEALTH, safeError } from './copy.ts';
 import { useOrgWalletHealth, useWalletRecheck } from './health-queries.ts';
@@ -101,7 +94,7 @@ export function WalletHealthPanel({
   if (health.isError)
     return (
       <div className="border-t border-border pt-4">
-        <ErrorState title={HEALTH.loadError} onRetry={() => void health.refetch()} />
+        <QueryFailed error={health.error} subject="Health" onRetry={() => health.refetch()} />
       </div>
     );
   if (!item) return null;
