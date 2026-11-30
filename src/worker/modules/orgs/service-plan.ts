@@ -89,7 +89,7 @@ export async function readOrgPlan(
     const used = meter ? period.used[meter] : (usageOf[key] ?? null);
     limits.push({ key, limit, used });
     if (meter && used !== null)
-      meters.push({ key, meter, limit, used, month: period.month, resetsAt: period.resetsAt });
+      meters.push({ key, meter, limit, used, period: period.month, resetsAt: period.resetsAt });
   }
   const feature = (key: PlanFeatureKey): boolean => {
     switch (key) {

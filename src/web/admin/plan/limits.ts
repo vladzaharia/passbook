@@ -154,7 +154,7 @@ export function viewOfOrgPlan(plan: OrgPlanDto): PlanView {
       limit: m.limit,
       used: m.used,
       state: stateOf(m.limit, m.used),
-      period: `${m.month}-01`,
+      period: `${m.period}-01`,
     })),
   };
 }

@@ -5096,7 +5096,7 @@ export type OrgsPlanRetrieveResponse = {
     meter: "passes_issued" | "emails" | "ai_credits";
     limit: number | null;
     used: number;
-    month: string;
+    period: string;
     resetsAt: number;
   }>;
   features: Array<{

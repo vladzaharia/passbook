@@ -106,7 +106,7 @@ describe('GET /orgs/{id}/plan', () => {
       expect.arrayContaining(['ai.credits', 'email.perMonth']),
     );
     for (const m of body.meters) {
-      expect(m.month).toMatch(/^\d{4}-\d{2}$/);
+      expect(m.period).toMatch(/^\d{4}-\d{2}$/);
       expect(limitOf(body, m.key)?.used).toBe(m.used);
     }
   });

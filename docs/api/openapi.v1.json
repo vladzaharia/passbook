@@ -24102,7 +24102,7 @@
                   "type": "integer",
                   "minimum": 0
                 },
-                "month": {
+                "period": {
                   "type": "string",
                   "description": "The usage period, YYYY-MM."
                 },
@@ -24116,7 +24116,7 @@
                 "meter",
                 "limit",
                 "used",
-                "month",
+                "period",
                 "resetsAt"
               ]
             }
@@ -103126,6 +103126,16 @@
                       "key": "email.perDay",
                       "limit": 500,
                       "used": null
+                    }
+                  ],
+                  "meters": [
+                    {
+                      "key": "templates",
+                      "meter": "passes_issued",
+                      "limit": 25,
+                      "used": 128,
+                      "month": "month",
+                      "resetsAt": 1795570500000
                     }
                   ],
                   "features": [

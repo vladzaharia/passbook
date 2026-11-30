@@ -7419,7 +7419,7 @@ class OrgsPlanRetrieveResponseMetersItem(_Model):
     meter: _Literal["passes_issued", "emails", "ai_credits"] | str
     limit: int | None
     used: int
-    month: str
+    period: str
     resetsAt: int
 
 class OrgsReopenResponse(_Model):

@@ -40,7 +40,7 @@ export const OrgPlanSchema = z.object({
       meter: z.enum(['passes_issued', 'emails', 'ai_credits']),
       limit: z.number().int().min(0).nullable().describe('Null is no limit.'),
       used: z.number().int().min(0),
-      month: z.string().describe('The usage period, YYYY-MM.'),
+      period: z.string().describe('The usage period, YYYY-MM.'),
       resetsAt: z.number().int().describe('When the period ends, in ms.'),
     }),
   ),

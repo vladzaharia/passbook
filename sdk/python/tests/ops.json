@@ -6005,7 +6005,7 @@
      "meter": "passes_issued",
      "limit": 0,
      "used": 0,
-     "month": "x",
+     "period": "x",
      "resetsAt": 0
     }
    ],

@@ -6092,7 +6092,7 @@ type OrgsPlanRetrieveResponseMetersItem struct {
 	Meter    string `json:"meter"`
 	Limit    *int64 `json:"limit"`
 	Used     int64  `json:"used"`
-	Month    string `json:"month"`
+	Period   string `json:"period"`
 	ResetsAt int64  `json:"resetsAt"`
 }
 
