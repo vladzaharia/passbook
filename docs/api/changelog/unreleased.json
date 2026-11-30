@@ -13835,5 +13835,13 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   }
 ]
