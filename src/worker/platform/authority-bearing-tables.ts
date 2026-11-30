@@ -98,6 +98,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'ai_runs',
   'ai_run_turns',
   'ai_run_messages',
+  'ai_images',
 ]);
 export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'broadcasts',

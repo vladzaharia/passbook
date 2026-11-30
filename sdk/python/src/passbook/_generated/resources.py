@@ -116,6 +116,51 @@ class ApiKeysResource:
         return self._core.request("POST", "/api/v1/api-keys/me/rotate", body=body, result=m.ApiKeysRotateCurrentResult, **opts)
 
 
+class AssistantRunsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def apply(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRunsApplyResult:
+        """Save the run's proposal to the template as the caller `POST /api/v1/assistant/runs/{id}/apply`"""
+        return self._core.request("POST", f"/api/v1/assistant/runs/{_p(id)}/apply", result=m.AssistantRunsApplyResult, **opts)
+
+    def cancel(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRunsCancelResult:
+        """Stop a run; the credits it used are charged `POST /api/v1/assistant/runs/{id}/cancel`"""
+        return self._core.request("POST", f"/api/v1/assistant/runs/{_p(id)}/cancel", result=m.AssistantRunsCancelResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRunsRetrieveResult:
+        """Where a run is: phase, credits and its proposal `GET /api/v1/assistant/runs/{id}`"""
+        return self._core.request("GET", f"/api/v1/assistant/runs/{_p(id)}", result=m.AssistantRunsRetrieveResult, **opts)
+
+    def start(
+        self,
+        body: m.AssistantRunsStartBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRunsStartResult:
+        """Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs`"""
+        return self._core.request("POST", "/api/v1/assistant/runs", body=body, result=m.AssistantRunsStartResult, **opts)
+
+    def upload_image(
+        self,
+        body: m.AssistantRunsUploadImageBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRunsUploadImageResult:
+        """Add a PNG (at most 2 MB) for a run to use; pass its id in imageAssetIds `POST /api/v1/assistant/images`"""
+        return self._core.request("POST", "/api/v1/assistant/images", body=body, result=m.AssistantRunsUploadImageResult, **opts)
+
+
 class AssistantResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -126,6 +171,27 @@ class AssistantResource:
     ) -> m.AssistantRetrieveStatusResult:
         """Whether the pass assistant is available to the organization, and its credits `GET /api/v1/assistant/status`"""
         return self._core.request("GET", "/api/v1/assistant/status", result=m.AssistantRetrieveStatusResult, **opts)
+
+
+class AssistantThreadsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def delete(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantThreadsDeleteResult:
+        """Delete a thread of the caller's; its text is purged now `DELETE /api/v1/assistant/threads/{id}`"""
+        return self._core.request("DELETE", f"/api/v1/assistant/threads/{_p(id)}", result=m.AssistantThreadsDeleteResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantThreadsRetrieveResult:
+        """A thread of the caller's: its runs and messages `GET /api/v1/assistant/threads/{id}`"""
+        return self._core.request("GET", f"/api/v1/assistant/threads/{_p(id)}", result=m.AssistantThreadsRetrieveResult, **opts)
 
 
 class AuditEntriesResource:
@@ -4362,7 +4428,9 @@ class Resources:
 
     def __init__(self, core: Core) -> None:
         self.api_keys = ApiKeysResource(core)
+        self.assistant_runs = AssistantRunsResource(core)
         self.assistant = AssistantResource(core)
+        self.assistant_threads = AssistantThreadsResource(core)
         self.audit_entries = AuditEntriesResource(core)
         self.platform = PlatformResource(core)
         self.brand = BrandResource(core)
