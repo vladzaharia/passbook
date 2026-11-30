@@ -3908,6 +3908,14 @@
     "note": "turn=180 turns the back page half a turn for card printers that feed it upside down (default 0)."
   },
   {
+    "key": "GET /api/v1/passes/{id}/prints 200.prints[].claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.prints[].claimedAt: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].passVersion: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdPrints",
@@ -10402,6 +10410,14 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/print/drawn 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintDrawn",
+    "op": "POST /api/v1/passes/{id}/print/drawn",
+    "change": "200.claimedAt: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -10416,6 +10432,14 @@
     "op": "POST /api/v1/passes/{id}/print/drawn",
     "change": "new operation",
     "note": "POST /passes/{id}/print/drawn records that the active print was drawn again from the pass as it is now, clearing stale."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrints",
+    "op": "POST /api/v1/passes/{id}/prints",
+    "change": "200.claimedAt: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/passes/{id}/prints 200.passVersion: field added",
@@ -10440,6 +10464,14 @@
     "op": "POST /api/v1/passes/{id}/prints",
     "change": "200.stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+    "change": "200.claimedAt: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.passVersion: field added",
