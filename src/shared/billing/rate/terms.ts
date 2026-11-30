@@ -9,11 +9,18 @@ export const planTerms = (input: RateInput, id: PlanId): CatalogPlan => {
   return p;
 };
 
-/** The discount class: plan, add-ons and event passes, never extras, never with annual or an overlay. */
-export const discountPctOf = (input: RateInput): number =>
-  input.discount && input.interval === 'month' && !input.overlay
-    ? input.catalog.terms.discountClass.pct
-    : 0;
+/** The discount class: never with an overlay; with annual only when the catalog says so. */
+export const discountPctOf = (input: RateInput): number => {
+  const dc = input.catalog.terms.discountClass;
+  const annualOk: boolean = dc.withAnnual;
+  return input.discount && (input.interval === 'month' || annualOk) && !input.overlay ? dc.pct : 0;
+};
+
+/** The discount on plan prices, when the class covers them. */
+export const planPct = (input: RateInput, pct: number): number => {
+  const on: boolean = input.catalog.terms.discountClass.onPlan;
+  return on ? pct : 0;
+};
 
 export const metersOf = (input: RateInput, id: PlanId): Record<MeterId, MeterTerms> => {
   if (input.overlay) return input.overlay.meters;
@@ -34,16 +41,22 @@ export const term = (input: RateInput) => {
   if (!input.term) throw new RangeError('annual billing needs a term');
   const t = input.term;
   if (t.days <= 0 || t.daysLeft < 0 || t.daysLeft > t.days) throw new RangeError('term days');
+  if (t.starts && t.paidPlan !== undefined && t.paidPlan !== input.plan) {
+    throw new RangeError('a term that starts is paid for its own plan');
+  }
   return t;
 };
 
+/** Unlimited and Developer cost nothing, so a change from them bills the new plan's whole price. */
 const annualOf = (input: RateInput, id: PlanId): number => {
+  if (!planTerms(input, id).billable) return 0;
   const a = planTerms(input, id).annualMinor;
   if (a === null) throw new RangeError(`plan ${id} has no annual price`);
   return a;
 };
 
 const monthlyOf = (input: RateInput, id: PlanId): number => {
+  if (!planTerms(input, id).billable) return 0;
   const m = planTerms(input, id).monthlyMinor;
   if (m === null) throw new RangeError(`plan ${id} has no monthly price`);
   return m;
@@ -52,8 +65,8 @@ const monthlyOf = (input: RateInput, id: PlanId): number => {
 /** The gap between two plans for one month: discounted monthly prices, or annual prices ÷ 12. */
 export const gapMinor = (input: RateInput, from: PlanId, to: PlanId, pct: number): number =>
   input.interval === 'year'
-    ? prorate(annualOf(input, to) - annualOf(input, from), 1, 12)
-    : feeMinor(monthlyOf(input, to) - monthlyOf(input, from), pct);
+    ? feeMinor(annualOf(input, to) - annualOf(input, from), planPct(input, pct), 1, 12)
+    : feeMinor(monthlyOf(input, to) - monthlyOf(input, from), planPct(input, pct));
 
 /** D3: a chosen upgrade's price difference for the remaining local days (annual: to term end). */
 export const upgradeProration = (
@@ -66,14 +79,15 @@ export const upgradeProration = (
   if (input.interval === 'month') {
     return feeMinor(
       monthlyOf(input, to) - monthlyOf(input, from),
-      pct,
+      planPct(input, pct),
       input.days - day,
       input.days,
     );
   }
   const t = term(input);
-  return prorate(
+  return feeMinor(
     annualOf(input, to) - annualOf(input, from),
+    planPct(input, pct),
     Math.max(t.daysLeft - day, 0),
     t.days,
   );
@@ -87,8 +101,8 @@ export const planLines = (input: RateInput, pct: number): RateLine[] => {
   const amountMinor = o
     ? o.priceMinor
     : input.interval === 'month'
-      ? feeMinor(monthlyOf(input, input.plan), pct)
-      : annualOf(input, input.plan);
+      ? feeMinor(monthlyOf(input, input.plan), planPct(input, pct))
+      : feeMinor(annualOf(input, input.plan), planPct(input, pct));
   return amountMinor ? [{ kind: 'plan', amountMinor, timing: 'advance', plan: input.plan }] : [];
 };
 
@@ -100,11 +114,15 @@ export const followOnLines = (input: RateInput): RateLine[] => {
   return [{ kind: 'auto_up', amountMinor, timing: 'arrears', plan: paid, to: input.plan }];
 };
 
-/** Changes go up the ladder to self-serve plans; an AutoUp move goes one plan up; upgrades fall inside the period. */
+/**
+ * Changes go up the ladder to self-serve plans; an AutoUp move goes one plan up; upgrades fall inside the period,
+ * in day order.
+ */
 export const checkChanges = (input: RateInput): void => {
   const changes = changesOf(input);
   if (changes.length && input.overlay) throw new RangeError('an overlay has no plan changes');
   let from = input.plan;
+  let day = 0;
   for (const ch of changes) {
     const to = planTerms(input, ch.to);
     if (!isSelfServe(to) || (to.rank ?? -1) <= (planTerms(input, from).rank ?? -1)) {
@@ -117,6 +135,10 @@ export const checkChanges = (input: RateInput): void => {
       !(Number.isInteger(ch.day) && ch.day >= 0 && ch.day < input.days)
     ) {
       throw new RangeError('upgrade day outside the period');
+    }
+    if (ch.kind === 'upgrade') {
+      if (ch.day < day) throw new RangeError('changes out of day order');
+      day = ch.day;
     }
     from = ch.to;
   }

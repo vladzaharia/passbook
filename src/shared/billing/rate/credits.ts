@@ -9,7 +9,9 @@ export const applyCredits = (
   if (at === undefined && credits.some((c) => c.expiresAt !== null)) {
     throw new RangeError('a credit with an expiry needs the rating time');
   }
-  const order = [...credits].sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1));
+  const order = [...credits].sort(
+    (a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
   let due = Math.max(totalMinor, 0);
   const lines: RateLine[] = [];
   const left: { id: string; amountMinor: number }[] = [];

@@ -7,13 +7,21 @@ import { prorate, sumMinor } from './money.ts';
 import { changesOf, checkChanges, discountPctOf, gapMinor, metersOf, pathOf } from './terms.ts';
 import type { PlanChange, RateCandidate, RateInput } from './types.ts';
 
-/** Rule 2a's guarantee: the full path, and the path cut before each AutoUp move. */
+/**
+ * Rule 2a's guarantee: the full path, and for each AutoUp move the path without it and the moves after it.
+ * Chosen upgrades stay, re-based on the plan the path is on.
+ */
 const candidatePaths = (changes: readonly PlanChange[]): (readonly PlanChange[])[] => [
   changes,
-  ...changes.flatMap((c, i) => (c.kind === 'auto_up' ? [changes.slice(0, i)] : [])),
+  ...changes.flatMap((c, i) =>
+    c.kind === 'auto_up' ? [changes.filter((x, j) => j < i || x.kind !== 'auto_up')] : [],
+  ),
 ];
 
-/** Rates each candidate unclamped and keeps the lowest; a tie keeps the full path. */
+/**
+ * Rates each candidate unclamped and keeps the lowest; a tie keeps the full path. The full path's annual add-on
+ * settlements past this period are added to the winner: the org is on the full path's plan from now on.
+ */
 export const billPath = (
   input: RateInput,
   pct: number,
@@ -21,9 +29,17 @@ export const billPath = (
   const rated = candidatePaths(changesOf(input)).map((p) => ratePath(input, p, pct));
   const [full, ...rest] = rated;
   if (!full) throw new RangeError('no path');
-  const chosen = rest.reduce((best, r) => (r.totalMinor < best.totalMinor ? r : best), full);
+  const best = rest.reduce((b, r) => (r.totalMinor < b.totalMinor ? r : b), full);
+  const lines = [...best.lines, ...full.future];
+  const chosen = { ...best, lines, totalMinor: sumMinor(lines) };
   if (!rest.length) return { chosen };
-  return { chosen, candidates: rated.map((r) => ({ plan: r.plan, totalMinor: r.totalMinor })) };
+  const candidates = rated.map((r) => ({
+    plan: r.plan,
+    path: r.path,
+    totalMinor: r.totalMinor,
+    chosen: r === best,
+  }));
+  return { chosen, candidates };
 };
 
 export interface AutoUpCheck {

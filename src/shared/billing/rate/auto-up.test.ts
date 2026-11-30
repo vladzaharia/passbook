@@ -44,8 +44,8 @@ describe('AutoUp month (rule 2a)', () => {
     expect(r.total).toBe(14900);
     expect(r.evidence).toMatchObject({ plan: 'standard', billedOn: 'standard', extrasMinor: 0 });
     expect(r.evidence.candidates).toEqual([
-      { plan: 'standard', totalMinor: 14900 },
-      { plan: 'starter', totalMinor: 17600 },
+      { plan: 'standard', path: ['starter', 'standard'], totalMinor: 14900, chosen: true },
+      { plan: 'starter', path: ['starter'], totalMinor: 17600, chosen: false },
     ]);
     expect(rate({ ...G, usage: usage(3000) }).total).toBe(17600);
   });
@@ -80,7 +80,7 @@ describe('AutoUp month (rule 2a)', () => {
       ['addon_included', -2900],
       ['extra', 4000],
     ]);
-    expect(r.evidence.candidates?.[1]).toEqual({ plan: 'standard', totalMinor: 54300 });
+    expect(r.evidence.candidates?.[1]).toMatchObject({ plan: 'standard', totalMinor: 54300 });
   });
 
   it('H: fires at 17,401, not at 17,400', () => {

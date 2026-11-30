@@ -54,19 +54,28 @@ export const extraLines = (ratings: readonly MeterRating[], plan: PlanId): RateL
       quantity: r.blocks,
     }));
 
-/** D3: an upgrade in the last 7 local days blends both plans' allowances by days (rounded up, for the customer). */
+/** A stretch of the period on one plan; null terms (Unlimited, Developer) take the last plan's allowances. */
+export interface Segment {
+  terms: Record<MeterId, MeterTerms> | null;
+  days: number;
+}
+
+/** D3: upgrades in the last 7 local days blend every segment's allowances by days (rounded up, for the customer). */
 export const blendAllowances = (
-  prev: Record<MeterId, MeterTerms>,
-  next: Record<MeterId, MeterTerms>,
-  day: number,
+  segments: readonly Segment[],
+  last: Record<MeterId, MeterTerms>,
   days: number,
 ): Allowances => {
   const out: Allowances = {};
   for (const m of BILLED_METERS) {
-    const a = prev[m];
-    const b = next[m];
-    if (b.kind !== 'blocks' || (a.kind !== 'blocks' && a.kind !== 'hard')) continue;
-    out[m] = Math.ceil((a.included * day + b.included * (days - day)) / days);
+    const b = last[m];
+    if (b.kind !== 'blocks') continue;
+    const sum = segments.reduce((n, s) => {
+      const a = s.terms?.[m];
+      const included = a && (a.kind === 'blocks' || a.kind === 'hard') ? a.included : b.included;
+      return n + included * s.days;
+    }, 0);
+    out[m] = Math.ceil(sum / days);
   }
   return out;
 };

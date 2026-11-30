@@ -24,8 +24,9 @@ const rateCore = (input: RateInput): { lines: RateLine[]; evidence: RateEvidence
   const plan = pathOf(input).at(-1) ?? input.plan;
   const pct = discountPctOf(input);
   const base = { plan, interval: input.interval, discountPct: pct, creditsLeft: [] };
-  if (!input.overlay && !planTerms(input, input.plan).billable) {
-    // Unlimited and Developer are never billed.
+  if (!input.overlay && !planTerms(input, input.plan).billable && !input.changes?.length) {
+    // Unlimited and Developer are never billed; event passes are not sold on them, so this refuses any.
+    eventPassLines(input, plan, pct);
     const evidence = { ...base, billedOn: plan, meters: [], extrasMinor: 0, capMinor: null };
     return { lines: [], evidence };
   }
@@ -48,10 +49,15 @@ const rateCore = (input: RateInput): { lines: RateLine[]; evidence: RateEvidence
   return { lines, evidence };
 };
 
+/** Credits (D10); a statement never goes below zero: the excess carries forward as a credit. */
 const withCredits = (input: RateInput, lines: RateLine[], evidence: RateEvidence): RateResult => {
-  const credit = applyCredits(input.credits ?? [], sumMinor(lines), input.at);
-  const all = [...lines, ...credit.lines];
-  return { lines: all, total: sumMinor(all), evidence: { ...evidence, creditsLeft: credit.left } };
+  const sum = sumMinor(lines);
+  const carry: RateLine[] =
+    sum < 0 ? [{ kind: 'credit_carry', amountMinor: -sum, timing: 'arrears' }] : [];
+  const credit = applyCredits(input.credits ?? [], Math.max(sum, 0), input.at);
+  const all = [...lines, ...carry, ...credit.lines];
+  const e = { ...evidence, creditsLeft: credit.left, ...(sum < 0 ? { carryMinor: -sum } : {}) };
+  return { lines: all, total: sumMinor(all), evidence: e };
 };
 
 /**

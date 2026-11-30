@@ -14,6 +14,8 @@ export interface HeldAddonLine {
   quantity: number;
   /** Local day (0-based) it was bought this period; absent when held from the period start. */
   fromDay?: number;
+  /** The plan it was bought on, when a change this period put the org there; absent means the starting plan. */
+  plan?: PlanId;
 }
 
 export type PlanChange =
@@ -82,7 +84,9 @@ export type RateLineKind =
   | 'over_cap'
   | 'event_pass'
   | 'event_pass_extra'
-  | 'credit';
+  | 'credit'
+  /** A statement below zero: the excess, carried to the next statement as a credit. */
+  | 'credit_carry';
 
 export interface RateLine {
   kind: RateLineKind;
@@ -110,14 +114,18 @@ export interface MeterRating {
 }
 
 export interface RateCandidate {
+  /** The plan the path ends on. */
   plan: PlanId;
+  /** Starting plan first. */
+  path: PlanId[];
   totalMinor: number;
+  chosen: boolean;
 }
 
 export interface RateEvidence {
   /** The subscription's plan at the period end. */
   plan: PlanId;
-  /** The plan the month is billed on; differs from `plan` only on a rule 2a recount. */
+  /** The plan whose allowances rate the month; a rule 2a recount is the candidate marked `chosen`. */
   billedOn: PlanId;
   interval: 'month' | 'year';
   discountPct: number;
@@ -128,6 +136,8 @@ export interface RateEvidence {
   /** Rule 2a: each plan the period was on, rated unclamped with its own add-ons. */
   candidates?: RateCandidate[];
   creditsLeft: { id: string; amountMinor: number }[];
+  /** What a statement below zero carries forward as a new credit. */
+  carryMinor?: number;
   /** Add-ons held that the overlay neither includes nor prices; not billed. */
   unpriced?: string[];
 }
