@@ -10,7 +10,7 @@ import {
 } from '@/web/ui/index.ts';
 import { planIcon } from '../orgs/features/plan-icons.ts';
 import { viewOfOrgPlan } from './limits.ts';
-import { FeatureChecklist, FooterRow, LimitList } from './plan-parts.tsx';
+import { FeatureChecklist, FooterRow, LimitList, MeterList } from './plan-parts.tsx';
 import { useOrgPlan } from './queries.ts';
 
 const NO_PLAN = 'No plan on this organization.';
@@ -52,6 +52,14 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
               <LimitList rows={view.limits} />
             </CardBody>
           </Card>
+          {view.meters.length > 0 ? (
+            <Card role="region" aria-labelledby="plan-usage">
+              <CardHeader title={<span id="plan-usage">{PLAN_COPY.usage}</span>} />
+              <CardBody>
+                <MeterList rows={view.meters} />
+              </CardBody>
+            </Card>
+          ) : null}
           <Card role="region" aria-labelledby="plan-features">
             <CardHeader title={<span id="plan-features">{PLAN_COPY.features}</span>} />
             <CardBody className="flex flex-col gap-5">

@@ -2,9 +2,9 @@ import { Check } from 'lucide-react';
 import { FOOTER_SAMPLE, PLAN_COPY } from '@/shared/copy/plans.ts';
 import type { FooterLevel } from '@/shared/plan-facts.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { formatCount } from '@/web/lib/format.ts';
+import { formatCount, formatMonthYear } from '@/web/lib/format.ts';
 import { ProgressBar } from '@/web/ui/index.ts';
-import type { LimitRow } from './limits.ts';
+import type { LimitRow, MeterRow } from './limits.ts';
 
 const valueText = (r: LimitRow): string => {
   if (r.limit === null)
@@ -84,5 +84,31 @@ export function FooterRow({ level }: { level: FooterLevel }) {
       <span className="text-xs text-fg-muted">{PLAN_COPY.footer}</span>
       <span className="text-sm font-medium text-fg-strong">{FOOTER_SAMPLE[level]}</span>
     </div>
+  );
+}
+
+/** Limits counted per period: name, use against the cap, and the period it is counted in. */
+export function MeterList({ rows }: { rows: readonly MeterRow[] }) {
+  return (
+    <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
+      {rows.map((r) => (
+        <li key={r.key} className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-sm text-fg-muted">{r.label}</span>
+            <span className="text-sm font-medium tabular-nums text-fg-strong">{valueText(r)}</span>
+          </div>
+          {r.limit !== null && r.limit > 0 ? (
+            <ProgressBar
+              label={r.label}
+              value={r.used ?? 0}
+              max={r.limit}
+              valueText={valueText(r)}
+              tone={r.state === 'ok' ? 'accent' : 'warning'}
+            />
+          ) : null}
+          <span className="text-xs text-fg-muted">{formatMonthYear(r.period)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

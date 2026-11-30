@@ -31,6 +31,13 @@ export interface PlanView {
   limits: LimitRow[];
   features: string[];
   footer: FooterLevel;
+  /** Limits counted per usage period, shown apart from the holdings. */
+  meters: MeterRow[];
+}
+
+export interface MeterRow extends LimitRow {
+  /** The usage period, `YYYY-MM-01`. */
+  period: string;
 }
 
 const stateOf = (limit: number | null, used: number | null): LimitRow['state'] => {
@@ -75,6 +82,7 @@ export function viewOfValues(values: Record<string, unknown>): PlanView {
     }),
     features: channelNames(facts),
     footer: facts.footer,
+    meters: [],
   };
 }
 
@@ -95,6 +103,12 @@ const LIMIT_ORDER: readonly EntitlementKey[] = [
   'api.keys',
   'webhooks.endpoints',
   'connections',
+  'scanning.staff',
+  'scanning.zones',
+  'nfc.tags',
+  'messages.rules',
+  'members.developers',
+  'identity.managed',
   'email.perDay',
   'messages.perDay',
   'passes.changesPerDay',
@@ -120,8 +134,10 @@ export function viewOfOrgPlan(plan: OrgPlanDto): PlanView {
     if (name === undefined) return [];
     return [f.key === 'api' && f.level === 'read' ? `${name}, read only` : name];
   });
+  const metered = new Set<EntitlementKey>(plan.meters.map((m) => m.key));
   return {
-    limits: [...plan.limits]
+    limits: plan.limits
+      .filter((l) => !metered.has(l.key))
       .sort((a, b) => rank(a.key) - rank(b.key))
       .map(({ key, limit, used }) => ({
         key,
@@ -132,11 +148,19 @@ export function viewOfOrgPlan(plan: OrgPlanDto): PlanView {
       })),
     features: [...channels, ...others],
     footer: plan.footer,
+    meters: plan.meters.map((m) => ({
+      key: m.key,
+      label: limitLabel(m.key),
+      limit: m.limit,
+      used: m.used,
+      state: stateOf(m.limit, m.used),
+      period: `${m.month}-01`,
+    })),
   };
 }
 
 /** The limits at 80% or more, fullest first. */
 export const pressedLimits = (view: PlanView): LimitRow[] =>
-  view.limits
+  [...view.limits, ...view.meters]
     .filter((r) => r.state !== 'ok')
     .sort((a, b) => (b.used ?? 0) / (b.limit ?? 1) - (a.used ?? 0) / (a.limit ?? 1));

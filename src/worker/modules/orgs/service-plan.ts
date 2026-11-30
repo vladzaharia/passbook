@@ -18,10 +18,18 @@ import { levels } from '../channels/service.ts';
 import { TEST_ORG_CAP } from '../join/caps.ts';
 import { emailCeiling } from '../settings/inherit.ts';
 import { getPlatformSettings } from '../settings/service.ts';
+import { type UsageMeter, usageThisPeriod } from '../usage/usage-daily.ts';
 import { isPersonalOrg } from './repo-personal.ts';
 import { orgUsage, plansOf } from './repo-usage.ts';
 
 /** Limits the app does not enforce yet: left off the page until it does. */
+/** Limits counted per usage period, and the meter that counts each. */
+const METERED: Partial<Record<EntitlementKey, UsageMeter>> = {
+  'passes.issuedPerMonth': 'passes_issued',
+  'email.perMonth': 'emails',
+  'ai.credits': 'ai_credits',
+};
+
 const NOT_ENFORCED: readonly EntitlementKey[] = ['domains'];
 
 /**
@@ -35,13 +43,14 @@ export async function readOrgPlan(
   orgId: string,
   mode: Mode,
 ): Promise<OrgPlanDto> {
-  const [values, usage, plans, blocked, platform, personal] = await Promise.all([
+  const [values, usage, plans, blocked, platform, personal, period] = await Promise.all([
     entitlementsOf(ctx, orgId),
     orgUsage(ctx.env.DB, orgId, ctx.clock.now()),
     plansOf(ctx.env.DB, [orgId]),
     levels(ctx, orgId, mode),
     getPlatformSettings(ctx),
     isPersonalOrg(ctx.env.DB, orgId),
+    usageThisPeriod(ctx, orgId, Object.values(METERED)),
   ]);
   const plan = plans.get(orgId) ?? null;
   const usageOf = usage as Record<string, number>;
@@ -63,6 +72,7 @@ export async function readOrgPlan(
     return plan;
   };
   const limits: OrgPlanDto['limits'] = [];
+  const meters: OrgPlanDto['meters'] = [];
   for (const key of ENTITLEMENT_KEYS) {
     if (entitlementDef(key).kind !== 'limit' || NOT_ENFORCED.includes(key)) continue;
     if (parentOn[key] === false) continue;
@@ -75,7 +85,11 @@ export async function readOrgPlan(
       continue;
     const limit = effective(key, planValue);
     if (limit === 0) continue;
-    limits.push({ key, limit, used: usageOf[key] ?? null });
+    const meter = METERED[key];
+    const used = meter ? period.used[meter] : (usageOf[key] ?? null);
+    limits.push({ key, limit, used });
+    if (meter && used !== null)
+      meters.push({ key, meter, limit, used, month: period.month, resetsAt: period.resetsAt });
   }
   const feature = (key: PlanFeatureKey): boolean => {
     switch (key) {
@@ -106,6 +120,7 @@ export async function readOrgPlan(
     preset: plan?.preset ?? null,
     label: plan?.label ?? null,
     limits,
+    meters,
     features,
     footer: mark === 'quiet' || mark === 'none' ? mark : 'full',
     rateTier: API_KEY_RATE_TIERS.find((t) => t === values['api.rateTier']) ?? null,
