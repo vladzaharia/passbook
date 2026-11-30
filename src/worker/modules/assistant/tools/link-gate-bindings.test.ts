@@ -167,3 +167,24 @@ describe('link gate: domains next to braces, underscores and @', () => {
     expect(gate(m)).toEqual([]);
   });
 });
+
+describe('link gate: a free input stands for at least one character', () => {
+  const free = { type: 'string' };
+  it('catches a domain built on a free input', () => {
+    const m = manifest(FIELD, 'Claim at {{memberId}}.evil.com', { memberId: free });
+    expect(gate(m)).toEqual(['https://x.evil.com']);
+    expect(gate(manifest(FIELD, '{{a}}{{b}}.com', { a: free, b: free }))).toEqual([
+      'https://xx.com',
+    ]);
+  });
+  it('leaves ordinary bindings alone', () => {
+    expect(gate(manifest(FIELD, 'Hi {{input.name}}', { input: free }))).toEqual([]);
+    expect(gate(manifest(FIELD, '{{pass.url}}'))).toEqual([]);
+    expect(gate(manifest(FIELD, 'support@{{org.domain}}', { org: free }))).toEqual([]);
+    expect(gate(manifest(FIELD, 'Visit {{site}}/tickets', { site: free }))).toEqual([]);
+  });
+  it('knows a domain binding the base already had', () => {
+    const m = manifest(FIELD, 'Claim at {{memberId}}.example.com', { memberId: free });
+    expect(gate(m, m)).toEqual([]);
+  });
+});

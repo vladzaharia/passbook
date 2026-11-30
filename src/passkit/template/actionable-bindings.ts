@@ -12,9 +12,11 @@ import { ExprError, evaluate, exprReferences } from './expr.ts';
 const MAX_RENDERS = 64;
 const BARE = /^\{\{\s*[\w.[\]\s-]+\}\}$/;
 const KEYED = /\[\s*([\w-]+)\s*\]/g;
+/** A free input renders as this word, then as a hole that reads as one character: `{{a}}.evil.com` is a domain. */
+const FREE = 'q9free9q';
 
 type Rec = Record<string, unknown>;
-type Values = (Json | undefined)[];
+type Values = Json[];
 
 function keysOf(node: unknown, out: Set<string>): void {
   if (!isRec(node)) return;
@@ -36,11 +38,16 @@ function inputValues(spec: unknown, sample: unknown, keys: string[]): Values | n
   const all = [s.default, s.const, ...listed(s.enum), ...listed(s.examples), sample, ...keys];
   const seen = new Map<string, Json>();
   for (const v of all) if (v !== undefined) seen.set(JSON.stringify(v), v as Json);
-  return seen.size > 0 ? [...seen.values()] : [undefined];
+  return seen.size > 0 ? [...seen.values()] : [FREE];
 }
 
 const text = (v: Json | undefined) =>
-  v === undefined || v === null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  (v === undefined || v === null
+    ? ''
+    : typeof v === 'object'
+      ? JSON.stringify(v)
+      : String(v)
+  ).replace(new RegExp(FREE, 'gi'), '{{}}');
 
 /** The expression rendered with every combination of candidate values, or null when that is unbounded. */
 function renderings(expr: string, manifest: Rec): string[] | null {
@@ -73,7 +80,7 @@ function renderings(expr: string, manifest: Rec): string[] | null {
         out.push(text(evaluate(expr, { input, lookups, pass: {}, passIsInput })));
         return;
       }
-      for (const v of axis[1]) go(i + 1, v === undefined ? input : { ...input, [axis[0]]: v });
+      for (const v of axis[1]) go(i + 1, { ...input, [axis[0]]: v });
     };
     go(0, {});
     return out;

@@ -62,8 +62,7 @@ export function canonicalTargets(text: string): string[] {
     if (v) out.add(v);
   };
   const clean = (s: string) => literalPart(s).replace(TRAILING, '');
-  // A template path (`{{input.name}}`) is not a domain; the literal around it still is.
-  let rest = fold(text).replace(/\{\{[^}]*\}\}/g, ' ');
+  let rest = fold(text);
   const take = (re: RegExp, to: (m: string) => string | null) => {
     rest = rest.replace(re, (m) => {
       add(to(m));
@@ -78,6 +77,8 @@ export function canonicalTargets(text: string): string[] {
     if (body === '') return null;
     return scheme === 'mailto' ? `mailto:${body.toLowerCase()}` : `${scheme}:${phoneDigits(body)}`;
   });
+  // A template path stands for at least one character: `{{a}}.evil.com` renders as a domain.
+  rest = rest.replace(/\{\{[^}]*\}\}/g, 'x');
   take(WWW_URL, (m) => canonicalUrl(`https://${clean(m)}`));
   take(EMAIL, (m) => `mailto:${m.toLowerCase()}`);
   take(DOMAIN, (m) => canonicalUrl(`https://${clean(m)}`));
