@@ -7159,6 +7159,14 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED"
   ],
+  "scan post /devices/{id}/sign-out": [
+    "FORBIDDEN",
+    "REACH_FORBIDDEN",
+    "SCANNER_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_MODE_LIVE_ONLY",
+    "STAFF_NOT_BOUND"
+  ],
   "scan post /help": [
     "ACTOR_CHANGED",
     "ASSET_SLOT",
@@ -8756,6 +8764,18 @@
     "UNAUTHENTICATED",
     "VALIDATION",
     "WALLET_PROJECTION_UNSUPPORTED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scanners post /{id}/sign-out": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_NOT_FOUND",
+    "SCANNING_SESSION_NOT_FOUND",
+    "SCAN_MODE_LIVE_ONLY",
+    "STAFF_NOT_BOUND",
+    "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/token": [

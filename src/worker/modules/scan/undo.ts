@@ -16,6 +16,12 @@ import type { ConsoleUndo } from './feed.ts';
 import { refuseKeyApproval } from './guard-api-key.ts';
 import { isDeskMarkOut, undoDeskMarkOut } from './occupancy/undo-mark-out.ts';
 import { undoWindowMinutes } from './outcome.ts';
+import {
+  auditRemoteUndo,
+  inActorSession,
+  isRemoteUndo,
+  requireFreshRemoteUndo,
+} from './remote-undo.ts';
 import { readOrgTimeZone } from './repo-org-clock.ts';
 import type { ScanRedeem } from './repo-redeem-grant.ts';
 import { scanByKey } from './repo-scans.ts';
@@ -24,7 +30,7 @@ import { guardMiss, undoApprovalGuard } from './repo-undo-approval-guard.ts';
 import { readOccupancyUndo } from './repo-undo-occupancy.ts';
 import { readUndo } from './repo-undo-read.ts';
 import { prepareUndoRetention } from './repo-undo-retention.ts';
-import { scanPolicy } from './rules.ts';
+import { type PolicyVerdict, scanPolicy } from './rules.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 import { planUndoAnswer } from './undo-answer.ts';
@@ -96,7 +102,7 @@ async function run(
   const now = ctx.clock.now();
   if (maxAgeMs !== undefined && now - target.at > maxAgeMs)
     throw new ForbiddenError('This scan is too old to undo.', 'SCAN_UNDO_EXPIRED');
-  const verdict =
+  let verdict: PolicyVerdict =
     maxAgeMs !== undefined && actor.principal === 'admin'
       ? { allow: true }
       : scanPolicy(policyActor(actor), {
@@ -113,6 +119,27 @@ async function run(
               localDay(target.at, actor.timeZone) === localDay(now, actor.timeZone),
           },
         });
+  let remote = false;
+  if (!verdict.allow && isRemoteUndo(actor, target) && actor.role === 'manager') {
+    const remoteVerdict = scanPolicy(policyActor(actor), {
+      kind: 'remote_undo',
+      now,
+      undoWindowMinutes: await undoWindowMinutes(ctx),
+      scan: {
+        actorKey: target.actorKey,
+        staffId: target.staffId,
+        apiKeyId: target.apiKeyId ?? null,
+        at: target.at,
+        sameScannerToday: false,
+        sameSession: await inActorSession(ctx, actor, target.scannerId),
+      },
+    });
+    if (remoteVerdict.allow) {
+      requireFreshRemoteUndo(ctx, actor);
+      verdict = remoteVerdict;
+      remote = true;
+    }
+  }
   let approver: { id: string; authEpoch: number; redeem?: ScanRedeem } | null = null;
   let redeemed: RedeemSnapshot | null = null;
   if (!verdict.allow) {
@@ -202,6 +229,7 @@ async function run(
   }
   const finished = answer.finish(after, id);
   deferTermClear({ ctx, actor, target, event: plan.event, approver });
+  if (remote) await auditRemoteUndo(ctx, actor, target, id);
   return finished;
 }
 

@@ -36,6 +36,7 @@ import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
 import { registerScanBrandingRoute } from './routes-branding.ts';
+import { registerScanDeviceRoutes } from './routes-devices.ts';
 import { registerScanDraftRoutes } from './routes-draft.ts';
 import { registerScanEnrollmentRoutes } from './routes-enrollment.ts';
 import { mountScanGuards } from './routes-guards.ts';
@@ -109,6 +110,7 @@ registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
+registerScanDeviceRoutes(scanRoutes);
 
 register(
   scanRoutes,

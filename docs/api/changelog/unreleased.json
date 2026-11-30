@@ -313,6 +313,14 @@
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
   },
   {
+    "key": "DELETE /api/v1/scan/staff 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.deleteScanStaff",
+    "op": "DELETE /api/v1/scan/staff",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.alerts: field added",
     "class": "additive",
     "operationId": "scan.deleteScanStaff",
@@ -4002,6 +4010,14 @@
     "op": "GET /api/v1/scan/session",
     "change": "200.staff.pinResetRequired: field added",
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+  },
+  {
+    "key": "GET /api/v1/scan/session 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.getScanSession",
+    "op": "GET /api/v1/scan/session",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.alerts: field added",
@@ -9852,6 +9868,14 @@
     "note": "The desk and customer surface roles are replaced by deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/devices/{id}/sign-out new operation",
+    "class": "additive",
+    "operationId": "scan.postScanDevicesByIdSignOut",
+    "op": "POST /api/v1/scan/devices/{id}/sign-out",
+    "change": "new operation",
+    "note": "A manager's scanner device can sign out another device in its session; the target sees who ended it."
+  },
+  {
     "key": "POST /api/v1/scan/help new operation",
     "class": "additive",
     "operationId": "scan.postScanHelp",
@@ -9962,6 +9986,14 @@
     "op": "POST /api/v1/scan/pair",
     "change": "200.staff.pinResetRequired: field added",
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+  },
+  {
+    "key": "POST /api/v1/scan/pair 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanPair",
+    "op": "POST /api/v1/scan/pair",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.alerts: field added",
@@ -10298,6 +10330,14 @@
     "op": "POST /api/v1/scan/role",
     "change": "200.staff.pinResetRequired: field added",
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
+  },
+  {
+    "key": "POST /api/v1/scan/role 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanRole",
+    "op": "POST /api/v1/scan/role",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.alerts: field added",
@@ -10668,6 +10708,14 @@
     "note": "The signed-in staff member reports pinResetRequired while they must choose a new PIN."
   },
   {
+    "key": "POST /api/v1/scan/staff 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaff",
+    "op": "POST /api/v1/scan/staff",
+    "change": "200.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
+  },
+  {
     "key": "POST /api/v1/scan/staff 200.workspace.device.alerts: field added",
     "class": "additive",
     "operationId": "scan.postScanStaff",
@@ -10954,6 +11002,14 @@
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.scanner.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/pin 200.session.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffPin",
+    "op": "POST /api/v1/scan/staff/pin",
+    "change": "200.session.staffEnded: field added",
+    "note": "staffEnded says who signed this device's staff out remotely, and when."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.alerts: field added",
@@ -11498,6 +11554,14 @@
     "op": "POST /api/v1/scanners/{id}/sample-pass",
     "change": "SCANNER_NOT_FOUND: now 404",
     "note": "An unknown scanner is now 404 SCANNER_NOT_FOUND, not 422."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/sign-out new operation",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdSignOut",
+    "op": "POST /api/v1/scanners/{id}/sign-out",
+    "change": "new operation",
+    "note": "An admin can sign out the staff member on a scanner device."
   },
   {
     "key": "POST /api/v1/scanners/{id}/token 200.token: now nullable",
