@@ -23,6 +23,6 @@
       "ts": "create-webhook-endpoint.ts",
       "curl": "create-webhook-endpoint.sh"
     },
-    "sandbox": "DNS_FAILED"
+    "sandbox": "DNS_UNAVAILABLE"
   }
 ]

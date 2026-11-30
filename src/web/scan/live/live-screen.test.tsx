@@ -11,6 +11,7 @@ class LiveSocket {
   static instances: LiveSocket[] = [];
   readyState = LiveSocket.OPEN;
   onmessage: ((event: { data: string }) => void) | null = null;
+  onopen: (() => void) | null = null;
   onclose: ((event: { code: number }) => void) | null = null;
 
   constructor(_url: string) {
@@ -140,6 +141,45 @@ describe('customer live screen Buddy', () => {
     if (!logo) throw new Error('Expected the configured organization logo.');
     fireEvent.error(logo);
     expect(container.querySelector('.cstage-brand-mark span')).toBeInTheDocument();
+  });
+
+  it('never names the person or the reason on a public held or refused card', () => {
+    const base = sessionFixture();
+    const session = {
+      ...base,
+      scanner: base.scanner ? { ...base.scanner, deviceRole: 'customer' as const } : null,
+    };
+    const { container } = render(<LiveScreen session={session} refetch={vi.fn(async () => {})} />);
+    const refused = {
+      ...row('refused', `${ID.slice(0, -1)}5`),
+      holder: 'Sam Rivera',
+      reason: 'expired' as const,
+    };
+    act(() => LiveSocket.instances.at(-1)?.publish(refused));
+    const hero = container.querySelector('[data-testid="duo-customer-display"]');
+    expect(hero).toHaveAttribute('data-status', 'rejected');
+    expect(container.querySelector('h1')).toHaveTextContent('Please see the desk');
+    expect(container.textContent).not.toMatch(/Sam Rivera|expired/i);
+    expect(container.querySelector('img')).toBeNull();
+    expect(hero?.querySelector('[aria-live="polite"]')).not.toBeNull();
+  });
+
+  it('shows Offline and Waiting for connection with no button after a drop', () => {
+    vi.useFakeTimers();
+    const base = sessionFixture();
+    const session = {
+      ...base,
+      scanner: base.scanner ? { ...base.scanner, deviceRole: 'customer' as const } : null,
+    };
+    const { container } = render(<LiveScreen session={session} refetch={vi.fn(async () => {})} />);
+    act(() => LiveSocket.instances.at(-1)?.onopen?.());
+    act(() => LiveSocket.instances.at(-1)?.snapshot());
+    act(() => LiveSocket.instances.at(-1)?.close());
+    const hero = container.querySelector('[data-testid="duo-customer-display"]');
+    expect(hero).toHaveAttribute('data-status', 'offline');
+    expect(container.querySelector('h1')).toHaveTextContent('Offline');
+    expect(container).toHaveTextContent('Waiting for connection');
+    expect(container.querySelector('button, img')).toBeNull();
   });
 
   it('shows the session welcome when idle, the fixed copy otherwise', () => {

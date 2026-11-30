@@ -232,7 +232,7 @@ test('Duo customer display keeps its brand lockup and status clear in short and 
     await page.emulateMedia({ colorScheme: viewport.scheme, reducedMotion: 'no-preference' });
     await page.goto('/scan?visual=1&surface=duo&status=accepted');
     await expect(page.getByText('Northwind Live')).toBeVisible();
-    await expect(page.getByRole('heading', { name: "You're checked in" })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Checked in', exact: true })).toBeVisible();
     await expectWithinViewport(page, '.cstage-copy');
     await expectNoHorizontalOverflow(page);
     await page.screenshot({

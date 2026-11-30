@@ -244,28 +244,34 @@ export function versionContentMatches(
   );
 }
 
-/** The insert (once) and the read-back that proves the stored content equals the incoming one. */
-export function versionStatementSql(v: NewVersion): [SqlText, SqlText] {
+/**
+ * The insert (once) and the read-back that proves the stored content equals the incoming one. `tenant` (a
+ * tenant grant's part) takes the template id from a template of `{org}`.
+ */
+export function versionStatementSql(v: NewVersion, tenant = false): [SqlText, SqlText] {
   const content = [
     JSON.stringify(v.manifest),
     JSON.stringify(v.passJson),
     JSON.stringify(v.assets),
     JSON.stringify(v.report),
   ];
+  const head = tenant ? [] : [v.templateId];
   return [
     {
       sql: `INSERT INTO template_versions
          (template_id, version, build_key, manifest, pass_json, assets, report, created_by, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
-       WHERE NOT EXISTS (SELECT 1 FROM template_versions WHERE template_id = ? AND version = ?)
+       SELECT ${tenant ? 't.id' : '?'}, ?, ?, ?, ?, ?, ?, ?, ?
+       ${tenant ? 'FROM templates t WHERE t.id = ? AND t.org_id = {org} AND' : 'WHERE'}
+         NOT EXISTS (SELECT 1 FROM template_versions WHERE template_id = ? AND version = ?)
          AND NOT EXISTS (SELECT 1 FROM template_version_tombstones WHERE template_id = ? AND version = ?)`,
       params: [
-        v.templateId,
+        ...head,
         v.version,
         v.buildKey,
         ...content,
         v.createdBy,
         v.createdAt,
+        ...(tenant ? [v.templateId] : []),
         v.templateId,
         v.version,
         v.templateId,

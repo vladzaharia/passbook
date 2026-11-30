@@ -276,7 +276,10 @@ describe('pass detail', () => {
       'href',
       '/passes',
     );
-    expect(screen.queryByRole('link', { name: 'Contact Henrys' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Contact Henrys' })).toHaveAttribute(
+      'href',
+      'mailto:help@gym.test',
+    );
     expect(screen.queryByRole('link', { name: 'Add to Apple Wallet' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Show barcode' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Refresh/ })).toBeNull();

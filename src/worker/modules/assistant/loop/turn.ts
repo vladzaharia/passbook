@@ -1,6 +1,7 @@
 import { APIError } from '@anthropic-ai/sdk';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { getPlatformSettings } from '../../settings/service.ts';
+import { loadRunImages } from '../images.ts';
 import { createModelClient, type Message } from '../model/client.ts';
 import { classify, type Outcome } from '../model/outcome.ts';
 import { callCost } from '../model/pricing.ts';
@@ -97,7 +98,12 @@ export async function runTurn(
     listTurns(db, p.orgId, p.runId),
     listMessages(db, p.orgId, p.runId),
   ]);
-  const estInput = estimateInput(turns, rows, orgContext.length + descriptionOf(rows).length);
+  const images = await loadRunImages(ctx, p.orgId, p.runId);
+  const estInput = estimateInput(
+    turns,
+    rows,
+    orgContext.length + descriptionOf(rows).length + images.length * 4000,
+  );
 
   const mine = turns.filter((t) => t.turn === turn);
   if (mine.length > 0) {
@@ -200,6 +206,7 @@ export async function runTurn(
       buildRequest({
         orgContext,
         description: descriptionOf(rows),
+        images: images.map((i) => i.modelBase64),
         turns: historyOf(rows),
         maxTokens,
       }),

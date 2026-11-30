@@ -92,6 +92,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     // Ahead of orgsRoutes, whose session-only guard would turn a key away from the read.
     ['/api/v1/orgs', orgEntitlementsRoutes],
     ['/api/v1/orgs', walletHealthRoutes],
+    ['/api/v1/orgs', printDesignsRoutes],
     ['/api/v1/orgs', developerOrgRoutes],
     ['/api/v1/invitations', invitationRoutes],
     ['/api/v1/orgs', passSetupRoutes],
@@ -109,7 +110,6 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/template-reviews', templateReviewsRoutes],
     ['/api/v1/operations', operationsRoutes],
     ['/api/v1/passes', passesRoutes],
-    ['/api/v1/print-designs', printDesignsRoutes],
     ['/api/v1/pass-imports', passImportRoutes],
     ['/api/v1/bundles', bundlesRoutes],
     ['/api/v1/join-links', joinLinksRoutes],

@@ -3,6 +3,7 @@ import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { ENDED_STATE } from '../../shared/state-presets.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { StateView } from '../ui/state-view.tsx';
+import type { HolderSupport } from './holder-parts.tsx';
 
 /** /p: "Email me my passes" posts here; `state` is the answer the redirect carried. */
 export interface EndedSignIn {
@@ -23,6 +24,7 @@ export function EndedCard({
   message,
   myPassesHref,
   signin,
+  support,
 }: {
   state: 'voided' | 'expired' | 'removed';
   /** A bundle names its passes in the plural. */
@@ -33,7 +35,11 @@ export function EndedCard({
   /** The portal: where My passes lives. */
   myPassesHref?: string | undefined;
   signin?: EndedSignIn | undefined;
+  /** The org's own contact; PassBook's platform fallback never shows. */
+  support?: HolderSupport | null | undefined;
 }) {
+  const contact = support && !support.platform ? support : null;
+  const contactHref = contact?.email ? `mailto:${contact.email}` : contact?.url;
   const action = myPassesHref ? (
     <a
       href={myPassesHref}
@@ -74,6 +80,16 @@ export function EndedCard({
           </>
         }
         action={action}
+        secondary={
+          contactHref ? (
+            <a
+              href={contactHref}
+              className={`${buttonVariants({ variant: 'outline', size: 'lg' })} ${BTN}`}
+            >
+              {HOLDER_COPY.contact(orgName)}
+            </a>
+          ) : undefined
+        }
       />
     </div>
   );

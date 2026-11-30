@@ -25,6 +25,7 @@ export const SCOPE_LABEL: Record<string, string> = {
   'nfc:write': 'Assign, remove and report NFC tags',
   'audit:read': 'Read the audit log (Live keys)',
   'logs:read': 'Read the Test request log (Test keys)',
+  'assistant:run': 'Run the pass assistant (Test keys, with Edit templates)',
   'members:read': 'Read members and developers',
   'members:write': 'Invite and remove members and developers (Live keys)',
   'api-keys:write': 'Manage its own child keys',
