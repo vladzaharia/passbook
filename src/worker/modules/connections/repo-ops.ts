@@ -106,7 +106,7 @@ export const listFeedTargets = (db: D1Database, limit: number) =>
     [limit],
   );
 
-/** Sends a target to the back of the line when a run left its cursor where it was. */
+/** Sends a target to the back of the line after a run that did not move its cursor. */
 export const touchOutbound = (db: D1Database, orgId: string, connectionId: string, now: number) =>
   run(db, 'UPDATE connection_outbound SET updated_at = ? WHERE connection_id = ? AND org_id = ?', [
     now,
