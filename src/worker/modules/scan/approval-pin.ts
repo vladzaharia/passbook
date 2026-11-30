@@ -1,13 +1,13 @@
 import {
-  SCAN_HELP_ERROR_STATUS,
   type ScanApprovalPinMode,
   ScanApprovalPinModeSchema,
   type ScanReachFreshAction,
 } from '../../../shared/contracts/scan-help.ts';
-import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';
+import { helpError } from './help-raise-errors.ts';
 import { requireFreshReach } from './reach-fresh.ts';
+import { approvalPinValue } from './repo-approvers.ts';
 import { getStaff } from './repo-staff.ts';
 import { verifyNamedPin } from './staff-session.ts';
 
@@ -24,10 +24,7 @@ export interface PinDecision {
  * mode on takes hold at once. Anything unreadable falls back to the default, `shared`.
  */
 export async function approvalPinMode(db: D1Database, orgId: string): Promise<ScanApprovalPinMode> {
-  const row = await db
-    .prepare('SELECT value FROM settings WHERE scope = ? AND key = ?')
-    .bind(`org:${orgId}`, APPROVAL_PIN_SETTING)
-    .first<{ value: string }>();
+  const row = await approvalPinValue(db, orgId, APPROVAL_PIN_SETTING);
   if (!row) return 'shared';
   try {
     const parsed = ScanApprovalPinModeSchema.safeParse(JSON.parse(row.value));
@@ -59,20 +56,14 @@ export async function requireDecisionPin(
         orgId: actor.orgId,
         code: 'APPROVAL_PIN_REQUIRED',
       });
-      throw new AppError(
-        'APPROVAL_PIN_REQUIRED',
-        SCAN_HELP_ERROR_STATUS.APPROVAL_PIN_REQUIRED,
-        'Enter your PIN to approve.',
-      );
+      throw helpError('APPROVAL_PIN_REQUIRED', 'Enter your PIN to approve.');
     }
     if (pinMode === 'shared') requireFreshReach(ctx, actor, action);
     return { pinMode, pinEntered: false };
   }
-  if (!device || !actor.staff)
-    throw new AppError('STAFF_NOT_BOUND', SCAN_HELP_ERROR_STATUS.STAFF_NOT_BOUND, 'Sign in first.');
+  if (!device || !actor.staff) throw helpError('STAFF_NOT_BOUND', 'Sign in first.');
   const staff = await getStaff(ctx.env.DB, actor.orgId, actor.staff.id);
-  if (!staff || staff.disabledAt !== null)
-    throw new AppError('STAFF_NOT_BOUND', SCAN_HELP_ERROR_STATUS.STAFF_NOT_BOUND, 'Sign in first.');
+  if (!staff || staff.disabledAt !== null) throw helpError('STAFF_NOT_BOUND', 'Sign in first.');
   await verifyNamedPin(ctx, device, staff, staff.id, pin);
   return { pinMode, pinEntered: true };
 }

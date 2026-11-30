@@ -5387,5 +5387,16 @@
       "paused": false,
       "at": 1795570500000
     }
+  },
+  "scan.getScanApprovers": {
+    "response": {
+      "items": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "firstName": "Tomas",
+          "role": "door"
+        }
+      ]
+    }
   }
 }

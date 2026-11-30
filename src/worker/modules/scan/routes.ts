@@ -34,6 +34,7 @@ import { lookup } from './lookup.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
+import { registerScanApproverRoutes } from './routes-approvers.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
 import { registerScanBrandingRoute } from './routes-branding.ts';
 import { registerScanDeviceRoutes } from './routes-devices.ts';
@@ -112,6 +113,7 @@ registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
+registerScanApproverRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 
 register(

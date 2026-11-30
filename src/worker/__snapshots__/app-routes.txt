@@ -1678,6 +1678,7 @@ POST /api/v1/api-keys/:id/retire
 ALL /api/v1/settings/*
 ALL /api/v1/settings/*
 PUT /api/v1/settings
+PUT /api/v1/settings
 GET /api/v1/settings
 GET /api/v1/settings
 PUT /api/v1/settings
@@ -1906,6 +1907,9 @@ POST /api/v1/scan/devices/:id/resume
 POST /api/v1/scan/devices/:id/resume
 POST /api/v1/scan/devices/:id/resume
 POST /api/v1/scan/devices/:id/resume
+ALL /api/v1/scan/approvers
+GET /api/v1/scan/approvers
+GET /api/v1/scan/approvers
 ALL /api/v1/scan/push
 GET /api/v1/scan/push
 PUT /api/v1/scan/push
