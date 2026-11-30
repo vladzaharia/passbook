@@ -9,7 +9,7 @@ import { toast } from '../../ui/toaster.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
 import type { PinNote } from '../machine/types.ts';
-import { ApprovalSheet } from '../result/approval-sheet.tsx';
+import { PinSheet } from '../ui/pin-sheet.tsx';
 import { Stage } from '../ui/stage.tsx';
 
 /** The session is active but outside its hours: when it opens, and Open now for a Manager. */
@@ -85,11 +85,12 @@ export function ClosedCard({
         {said}
       </p>
       {asking ? (
-        <ApprovalSheet
+        <PinSheet
           managers={managers}
           code={session.staffList === null}
           action={SCAN_COPY.closed.openNowTitle}
           note={note}
+          busy={busy}
           onApprove={(staffId, pin) => void open({ ...(staffId ? { staffId } : {}), pin })}
           onCancel={() => {
             setAsking(false);

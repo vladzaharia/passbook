@@ -177,6 +177,18 @@ const RETIRED: readonly Retired[] = [
     pending: ['developers/ui/code-header.tsx', 'developers/ui/code.tsx'],
   },
   {
+    path: 'scan/role/unlock-sheet',
+    symbols: [],
+    replacement: 'PinSheet (scan/ui/pin-sheet.tsx); RoleUnlock is scan/role/role-unlock.tsx',
+    pending: [],
+  },
+  {
+    path: 'scan/result/approval-sheet',
+    symbols: [],
+    replacement: 'PinSheet (scan/ui/pin-sheet.tsx)',
+    pending: [],
+  },
+  {
     path: 'scan/customer-stage',
     symbols: ['CustomerStage'],
     replacement: 'VerdictCard.Screen (scan/result/verdict-card.tsx)',

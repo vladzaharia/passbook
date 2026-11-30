@@ -7,8 +7,8 @@ import type { RequesterHelp } from '../help/requester.ts';
 import type { PinNote, ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import type { Approver } from '../result/approval-parts.tsx';
-import { ApprovalTray } from '../result/approval-tray.tsx';
 import { DockButton } from './dock.tsx';
+import { PinSheet } from './pin-sheet.tsx';
 
 export interface DockApproval {
   managers: Approver[];
@@ -103,7 +103,7 @@ function HeldApproval({
         {SCAN_HANDHELD_COPY.sheet.done}
       </DockButton>
       {open && !nobody ? (
-        <ApprovalTray
+        <PinSheet
           action={outcome.action?.label}
           who={whoOf(outcome)}
           managers={approval.managers}

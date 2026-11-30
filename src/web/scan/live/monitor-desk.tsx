@@ -1,16 +1,15 @@
 import { useCallback, useState } from 'react';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
-import { Sheet, SheetContent } from '../../ui/sheet.tsx';
 import './monitor-why.css';
 import { toast } from '../../ui/toaster.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
 import type { PinNote } from '../machine/fail.ts';
 import { scanId } from '../platform/id.ts';
-import { ApprovalSheet } from '../result/approval-sheet.tsx';
 import { fill } from '../ui/copy.ts';
 import { ACCESS_COPY } from '../ui/copy-access.ts';
+import { PinSheet } from '../ui/pin-sheet.tsx';
 
 /**
  * Let in from a feed row: one tap, the scan the server named. The server decides who may and
@@ -62,32 +61,18 @@ export function useLetIn(
     },
     [api, onDone, onUndone],
   );
-  const sheet = (
-    <Sheet
-      open={asking !== null}
-      onOpenChange={(next) => {
-        if (next) return;
+  const sheet = asking ? (
+    <PinSheet
+      managers={[]}
+      code
+      action={SCAN_COPY.actions.letIn}
+      note={pinNote}
+      onApprove={(_id, pin) => void send(asking, pin)}
+      onCancel={() => {
         setAsking(null);
         setPinNote(undefined);
       }}
-    >
-      <SheetContent title={SCAN_COPY.actions.managerPin} hideTitle>
-        <div className="mon-approval">
-          <ApprovalSheet
-            managers={[]}
-            code
-            desk={false}
-            action={SCAN_COPY.actions.letIn}
-            note={pinNote}
-            onApprove={(_id, pin) => asking && void send(asking, pin)}
-            onCancel={() => {
-              setAsking(null);
-              setPinNote(undefined);
-            }}
-          />
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
+    />
+  ) : null;
   return { letIn: (row: ScanLiveRow) => void send(row), sheet };
 }

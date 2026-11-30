@@ -26,7 +26,7 @@ const AdminStart = lazy(() =>
   import('./boot/admin-start.tsx').then((m) => ({ default: m.AdminStart })),
 );
 const RoleUnlock = lazy(() =>
-  import('./role/unlock-sheet.tsx').then((m) => ({ default: m.RoleUnlock })),
+  import('./role/role-unlock.tsx').then((m) => ({ default: m.RoleUnlock })),
 );
 const LiveScreen = lazy(() =>
   import('./live/live-screen.tsx').then((m) => ({ default: m.LiveScreen })),

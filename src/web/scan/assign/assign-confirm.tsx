@@ -5,8 +5,8 @@ import { formatShortDate } from '../../lib/format.ts';
 import { RadioGroup } from '../../ui/radio-group.tsx';
 import { ScanTextField } from '../input/wedge-field.tsx';
 import type { AssignState } from '../machine/assign-state.ts';
-import { ApprovalSheet } from '../result/approval-sheet.tsx';
 import { fill } from '../ui/copy.ts';
+import { PinSheet } from '../ui/pin-sheet.tsx';
 import { Identity } from './assign-steps.tsx';
 import { TAG_EXTRA_COPY } from './copy.ts';
 import { TagChip } from './tag-chip.tsx';
@@ -163,7 +163,7 @@ export function ConfirmBody({
         </p>
       ) : null}
       {a.pin?.open && !manager ? (
-        <ApprovalSheet
+        <PinSheet
           managers={managers}
           code={code}
           action={pinLine(a, name)}

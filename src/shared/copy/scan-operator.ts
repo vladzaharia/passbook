@@ -167,7 +167,6 @@ export const OPERATOR_COPY = {
     pin: {
       title: 'Manager PIN',
       question: 'Let {name} in?',
-      approves: 'Approves this entry only.',
     },
   },
   history: {

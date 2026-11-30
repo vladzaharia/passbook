@@ -62,11 +62,8 @@ const mount = (api = fakeApi()) => {
 };
 
 const submitPin = async () => {
-  const form = await screen.findByTestId('scan-approval');
-  fireEvent.change(form.querySelector('input') as HTMLInputElement, {
-    target: { value: '123456' },
-  });
-  fireEvent.submit(form);
+  await screen.findByTestId('scan-approval');
+  for (const d of '123456') fireEvent.click(screen.getByRole('button', { name: d }));
 };
 
 const needsManager = () =>

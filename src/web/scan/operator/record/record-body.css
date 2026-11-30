@@ -153,30 +153,6 @@
   margin-inline: auto;
 }
 
-/* the PIN dialog */
-.op-pin-held {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--pk-danger-subtle);
-  color: var(--pk-danger);
-  font-size: 13px;
-  font-weight: 600;
-}
-.op-pin-held svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-.op-pin-foot {
-  margin-top: 12px;
-  color: var(--op-muted);
-  font-size: 12px;
-}
-
 @media (max-width: 760px) {
   .op-rec-body[data-cols="2"] {
     grid-template-columns: minmax(0, 1fr);

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { ApiError, errorMessage } from '../../lib/errors.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
-import { CodeField } from '../../ui/code-field.tsx';
-import { FormField } from '../../ui/field.tsx';
-import { Sheet, SheetContent } from '../../ui/sheet.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
+import { toFail } from '../api/to-fail.ts';
+import type { PinNote } from '../machine/fail.ts';
+import { PinSheet } from '../ui/pin-sheet.tsx';
 
 const HOLD_MS = 2000;
 
@@ -67,40 +68,37 @@ function UnlockSheet({
   refetch: () => Promise<void>;
   onClose: () => void;
 }) {
-  const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  async function submit() {
+  const [note, setNote] = useState<PinNote>();
+  async function submit(pin: string) {
     setBusy(true);
-    setError('');
+    setNote(undefined);
     try {
       await api.setRole({ role: 'scan', unlock: { pin } });
       await refetch();
     } catch (cause) {
-      setError(errorMessage(cause));
-      setPin('');
+      const fail = toFail(cause);
+      if (fail.error === 'pin_locked')
+        setNote({
+          locked: true,
+          ...(fail.retryAfterMs ? { retryAfterMs: fail.retryAfterMs } : {}),
+        });
+      else if (fail.error === 'pin_invalid') setNote({ triesLeft: fail.triesLeft ?? 0 });
+      else setNote({ unreachable: true });
       setBusy(false);
     }
   }
+  if (!open) return null;
   return (
-    <Sheet open={open} onOpenChange={(value) => !value && !busy && onClose()}>
-      <SheetContent title="Back to scanning?" className="scan-detail-sheet">
-        <form
-          className="grid gap-4 p-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submit();
-          }}
-        >
-          <FormField label="Staff PIN">
-            {(p) => <CodeField id={p.id} value={pin} onChange={setPin} disabled={busy} />}
-          </FormField>
-          {error ? <Callout tone="danger">{error}</Callout> : null}
-          <Button type="submit" disabled={pin.length !== 6} loading={busy}>
-            Switch back
-          </Button>
-        </form>
-      </SheetContent>
-    </Sheet>
+    <PinSheet
+      mode="your-pin"
+      title={SCAN_COPY.actions.managerPin}
+      line="Back to scanning?"
+      note={note}
+      busy={busy}
+      testId="scan-unlock"
+      onApprove={(_id, pin) => void submit(pin)}
+      onCancel={() => !busy && onClose()}
+    />
   );
 }

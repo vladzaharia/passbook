@@ -5,14 +5,20 @@ import '../../lib/test-utils.tsx';
 import type { RawRead } from '../input/types.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
 import { fakeClock } from '../machine/store.test-support.ts';
-import { shortName } from './approval-parts.tsx';
-import { ApprovalTray, type ApprovalTrayProps } from './approval-tray.tsx';
+import { shortName } from '../result/approval-parts.tsx';
+import {
+  KioskPinSheet,
+  PinSheet,
+  type PinSheetApprovers,
+  type StaffPinSheetProps,
+  waitLine,
+} from './pin-sheet.tsx';
 
 const maya = { id: 'm1', name: 'Maya Ruiz', role: 'manager' };
 const noor = { id: 'm2', name: 'Noor Khan', role: 'manager' };
 
-function setup(over: Partial<ApprovalTrayProps> = {}) {
-  const props: ApprovalTrayProps = {
+function setup(over: Partial<StaffPinSheetProps> = {}) {
+  const props: StaffPinSheetProps = {
     action: 'Redeem 1 Free coffee',
     managers: [maya],
     code: false,
@@ -22,12 +28,12 @@ function setup(over: Partial<ApprovalTrayProps> = {}) {
     onCancel: vi.fn(),
     ...over,
   };
-  const view = render(<ApprovalTray {...props} />);
+  const view = render(<PinSheet {...props} />);
   return {
     ...props,
     view,
-    rerender: (next: Partial<ApprovalTrayProps>) =>
-      view.rerender(<ApprovalTray {...props} {...next} />),
+    rerender: (next: Partial<StaffPinSheetProps>) =>
+      view.rerender(<PinSheet {...props} {...next} />),
   };
 }
 const key = (d: string) => fireEvent.click(screen.getByRole('button', { name: d }));
@@ -38,7 +44,7 @@ const keys = (digits: string) => {
 beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterEach(() => vi.useRealTimers());
 
-describe('Manager PIN tray', () => {
+describe('Manager PIN sheet', () => {
   it('names the action and the manager', () => {
     setup();
     expect(screen.getByRole('dialog', { name: 'Manager PIN' })).toBeVisible();
@@ -255,5 +261,86 @@ describe('shortName', () => {
     expect(shortName('Maya Ruiz')).toBe('Maya R.');
     expect(shortName('Ana María de la Cruz')).toBe('Ana C.');
     expect(shortName('Maya')).toBe('Maya');
+  });
+});
+
+describe('modes', () => {
+  it('Your PIN names the act on its line and keeps no manager row', () => {
+    const { onApprove } = setup({
+      mode: 'your-pin',
+      line: 'Approve: Let in Dana R. · Door 1',
+      managers: [maya, noor],
+    });
+    expect(screen.getByRole('dialog', { name: 'Your PIN' })).toBeVisible();
+    expect(screen.getByText('Approve: Let in Dana R. · Door 1')).toBeVisible();
+    expect(screen.queryByText('Maya Ruiz')).toBeNull();
+    keys('123456');
+    expect(onApprove).toHaveBeenCalledExactlyOnceWith(undefined, '123456');
+  });
+
+  it("Confirm it's you says what for", () => {
+    setup({ mode: 'confirm', line: 'Pause Kiosk 1.' });
+    expect(screen.getByRole('dialog', { name: "Confirm it's you" })).toBeVisible();
+    expect(screen.getByText('Pause Kiosk 1.')).toBeVisible();
+  });
+
+  it('an admin gets the step-up sheet, never a keypad', () => {
+    setup({ principal: 'admin' });
+    expect(screen.queryByTestId('scan-keypad')).toBeNull();
+  });
+
+  it('a wrong PIN reads the same in every mode', () => {
+    setup({ mode: 'your-pin', note: { triesLeft: 3 } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Wrong PIN. 3 tries left.');
+  });
+});
+
+describe('Approve as', () => {
+  const rows = [
+    { id: 's1', label: 'Sam', role: 'manager' },
+    { id: 's2', label: 'Ana R.', role: 'desk' },
+  ];
+  const slot = (): PinSheetApprovers => ({
+    rows,
+    onPick: vi.fn(),
+    onUsePin: vi.fn(),
+    onCancel: vi.fn(),
+  });
+
+  it('shows the rows from props; a row picks, Cancel leaves, Use a PIN opens the keypad', () => {
+    const approvers = slot();
+    setup({ approvers });
+    expect(screen.getByRole('dialog', { name: 'Approve as' })).toBeVisible();
+    expect(screen.queryByTestId('scan-keypad')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Ana R\./ }));
+    expect(approvers.onPick).toHaveBeenCalledWith('s2');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(approvers.onCancel).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Use a PIN' }));
+    expect(screen.getByTestId('scan-keypad')).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'Manager PIN' })).toBeVisible();
+  });
+
+  it('is not reachable from a Kiosk or Screen entry', () => {
+    render(
+      <KioskPinSheet
+        mode="your-pin"
+        // @ts-expect-error the Kiosk entry has no approvers slot
+        approvers={slot()}
+        onApprove={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('dialog', { name: 'Approve as' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Your PIN' })).toBeVisible();
+  });
+});
+
+describe('waitLine', () => {
+  it('rounds up to a minute and tops out at 1 hour', () => {
+    expect(waitLine(61_000)).toBe('2 min');
+    expect(waitLine(1_000)).toBe('1 min');
+    expect(waitLine(3_000_000)).toBe('50 min');
+    expect(waitLine(3_540_001)).toBe('1 hour');
   });
 });

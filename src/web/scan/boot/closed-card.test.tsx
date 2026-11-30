@@ -68,7 +68,7 @@ describe('Closed screen', () => {
     );
     await userEvent.click(await screen.findByRole('button', { name: SCAN_COPY.closed.openNow }));
     expect(openNow).not.toHaveBeenCalled();
-    expect(screen.getByText(SCAN_COPY.managerCode.title)).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: SCAN_COPY.managerCode.title })).toBeTruthy();
   });
   it('shows a refusal without opening', async () => {
     const openNow = vi.fn(async () => {

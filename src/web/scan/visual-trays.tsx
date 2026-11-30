@@ -10,6 +10,7 @@ import { ScanPreviewScreen } from './preview-screen.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
 import { MenuTrigger } from './ui/capsule.tsx';
 import { CountChip } from './ui/chips.tsx';
+import { PinSheet } from './ui/pin-sheet.tsx';
 import { ScanMenu } from './ui/scan-menu.tsx';
 import { SCAN_VISUAL_CASES } from './visual-cases.test-support.ts';
 import { lookFromUrl } from './visual-handheld.ts';
@@ -27,6 +28,9 @@ export const TRAY_CASES = [
   'pin-code',
   'pin-nobody',
   'pin-approved',
+  'pin-your',
+  'pin-confirm',
+  'pin-approvers',
   'ask',
   'ask-waiting',
   'ask-claimed',
@@ -219,6 +223,30 @@ export function TrayVisual({ tray }: { tray: TrayCase }) {
         : {})}
     >
       <DemoSteps tray={tray} />
+      {['pin-your', 'pin-confirm', 'pin-approvers', 'pin-wrong', 'pin-locked'].includes(tray) ? (
+        <PinSheet
+          mode={tray === 'pin-confirm' ? 'confirm' : tray === 'pin-your' ? 'your-pin' : 'manager'}
+          line={tray === 'pin-confirm' ? 'Pause Kiosk 1.' : 'Approve: Let in Dana R. · Door 1'}
+          managers={MANAGERS.slice(0, 1)}
+          note={approval.note}
+          onApprove={() => undefined}
+          onCancel={() => undefined}
+          {...(tray === 'pin-approvers'
+            ? {
+                approvers: {
+                  rows: [
+                    { id: 'a', label: 'Sam', role: 'manager' },
+                    { id: 'b', label: 'Ana R.', role: 'desk' },
+                    { id: 'c', label: 'Ana K.', role: 'desk' },
+                  ],
+                  onPick: () => undefined,
+                  onUsePin: () => undefined,
+                  onCancel: () => undefined,
+                },
+              }
+            : {})}
+        />
+      ) : null}
       {enter ? (
         <LookupSheet
           open

@@ -10,7 +10,7 @@ import { LiveScreen } from './live/live-screen.tsx';
 import { FIXTURE_NOW, fixtureOutcome } from './machine/fixture-data.test-support.ts';
 import { ScanPreviewScreen } from './preview-screen.tsx';
 import { type PassInspection, PassInspector } from './result/pass-inspector.tsx';
-import { RoleUnlock } from './role/unlock-sheet.tsx';
+import { RoleUnlock } from './role/role-unlock.tsx';
 import { MenuTrigger } from './ui/capsule.tsx';
 import { CountChip } from './ui/chips.tsx';
 import { ACCESS_SCENARIOS, AccessVisual } from './visual-access.tsx';
