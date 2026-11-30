@@ -142,3 +142,28 @@ describe('link gate: domains in prose', () => {
     expect(pass('Hours: 9-5. Mon.–Fri. Seat 12, row 4. Price 3.50, e.g. a latte.')).toEqual([]);
   });
 });
+
+describe('link gate: domains next to braces, underscores and @', () => {
+  const back = (value: string) => ({ generic: { backFields: [{ key: 'b', value }] } });
+  const pass = (value: string) => introducedTargets(none, back(value), '');
+  const EVIL = ['https://evil.com'];
+  it('catches a domain inside or beside braces', () => {
+    expect(pass('Visit {evil.com}')).toEqual(EVIL);
+    expect(pass('Info{evil.com')).toEqual(EVIL);
+    expect(pass('Visit evil.com}')).toEqual(EVIL);
+  });
+  it('catches a domain followed by an underscore', () => {
+    expect(pass('evil.com_')).toEqual(EVIL);
+    expect(pass('evil.com_x')).toEqual(EVIL);
+  });
+  it('catches a domain after a bare @', () => {
+    expect(pass('Follow @evil.com')).toEqual(EVIL);
+  });
+  it('reads an email once and skips template paths', () => {
+    expect(pass('Write name@example.com')).toEqual(['mailto:name@example.com']);
+    const m = manifest(FIELD, 'Hi {{input.name}}, see {{pass.scanCode}}', {
+      input: { type: 'string' },
+    });
+    expect(gate(m)).toEqual([]);
+  });
+});
