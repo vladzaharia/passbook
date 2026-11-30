@@ -38,5 +38,6 @@ export const SCOPE_LABEL: Record<string, string> = {
   'platform:settings': 'Platform settings',
   'platform:status': 'Status',
   'platform:templates': 'Platform templates',
+  'platform:catalog': 'Billing catalog versions',
   'platform:audit': 'Platform audit log',
 };

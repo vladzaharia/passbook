@@ -17,6 +17,7 @@ import { identitiesRoutes } from './modules/identities/routes.ts';
 import { identityRevokeRoutes } from './modules/identities/routes-revoke.ts';
 import { identityProvisionRoutes, identityRunsRoutes } from './modules/identities/routes-runs.ts';
 import { walletIdentitiesRoutes } from './modules/identities/routes-wallet.ts';
+import { catalogPublicRoutes } from './modules/billing/routes-catalog.ts';
 import { invitationRoutes } from './modules/idp/invitations/routes.ts';
 import { userClaimsRoutes } from './modules/idp/routes-claims.ts';
 import { userHoldRoutes } from './modules/idp/routes-ops.ts';
@@ -143,6 +144,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/settings', settingsRoutes],
     ['/api/v1/audit', auditRoutes],
     ['/api/v1/status', statusRoutes],
+    ['/api/v1/catalog', catalogPublicRoutes],
     ['/api/v1/metrics', metricsPlatformRoutes],
     ['/api/v1/metrics', metricsRoutes],
     ['/api/v1/scan', scanPairRoutes],

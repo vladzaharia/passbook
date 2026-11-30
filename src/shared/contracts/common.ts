@@ -110,6 +110,8 @@ export const ApiScopeSchema = z.enum([
   'platform:status',
   'platform:templates',
   'platform:audit',
+  /** Reads the billing catalog versions. */
+  'platform:catalog',
   /** Reads and edits custom claims on Polaris ID users and groups. */
   'platform:claims',
   /** Creates and edits Polaris ID groups, their org rules and manual members. */

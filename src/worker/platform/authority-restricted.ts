@@ -1,3 +1,4 @@
+import { billingCatalogRestricted } from './authority-restricted/billing-catalog.ts';
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
 import { nfcRestricted } from './authority-restricted/nfc.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
@@ -8,6 +9,7 @@ const AREAS: readonly RestrictedEntries[] = [
   walletRestricted,
   entitlementsRestricted,
   nfcRestricted,
+  billingCatalogRestricted,
 ];
 
 function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, readonly string[]>> {
