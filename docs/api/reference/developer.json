@@ -78,7 +78,7 @@
     "response": {
       "mode": "test",
       "scopes": ["passes:read", "passes:write", "templates:read", "webhooks:manage"],
-      "tier": "standard",
+      "tier": "t60",
       "limitPerMinute": 60,
       "callsLastHour": 11,
       "series": [0, 0, 1, 0, 0, 2, 3, 1, 0, 0, 2, 2],

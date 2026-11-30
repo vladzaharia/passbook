@@ -59,7 +59,7 @@ export const ORG_FIELDS: readonly SettingField[] = [
     label: 'Emails per day',
     kind: 'int',
     optional: true,
-    range: [10, 5000],
+    range: [10, 50000],
     schema: O['email.orgCapPerDay'],
   },
   {

@@ -72,8 +72,12 @@ export interface Addon {
   id: string;
   name: string;
   kind: AddonKind;
-  /** Null when nothing gates it (a process such as priority support). */
-  grant: AddonGrant | null;
+  /** What it switches on or raises; empty when nothing gates it (a process such as priority support). */
+  grants: readonly AddonGrant[];
+  /** The first plan whose preset includes what this grants; null for count add-ons (packs, managed IDs, domains, orgs). */
+  includedFrom: PlanId | null;
+  /** Entitlement keys that must already be on, from the plan or another add-on; a grant with unmet needs is off. */
+  requires: readonly string[];
   /** The discount class applies. */
   discountable: boolean;
   /** Sold now; an unsellable add-on is shown but not sold until its feature exists. */
@@ -118,7 +122,8 @@ export interface EventPassTerms {
 export type Cell =
   | { kind: 'no' }
   | { kind: 'yes' }
-  | { kind: 'addon'; addonId: string }
+  /** `base` is the level the plan already has, shown with the add-on ('Presets · add-on $19'). */
+  | { kind: 'addon'; addonId: string; base?: Cell }
   | { kind: 'count'; value: number }
   /** A retention or history length. */
   | { kind: 'period'; days: number; orAgreed?: true }

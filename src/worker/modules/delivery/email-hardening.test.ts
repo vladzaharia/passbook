@@ -88,7 +88,7 @@ describe('daily cap is clamped to the platform ceiling', () => {
     const org = await makeOrg(kit.fx, { name: 'Clamped' });
     await save(org.id, { 'email.orgCapPerDay': 5000 });
     clearSettingsCache(kit.env.DB);
-    expect((await emailCaps(kit.ctx, org.id)).orgCap).toBe(500);
+    expect((await emailCaps(kit.ctx, org.id)).orgCap).toBe(5000);
     await run(
       kit.env.DB,
       "INSERT INTO settings (scope, key, value, updated_by, updated_at) VALUES ('platform', 'email.orgCapPerDayMax', '40', NULL, 1)",

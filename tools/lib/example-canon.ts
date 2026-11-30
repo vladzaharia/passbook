@@ -290,7 +290,7 @@ export const API_KEY = {
   ipAllow: [],
   templateIds: [],
   passStyles: [],
-  rateTier: 'standard',
+  rateTier: 't600',
   parentKeyId: null,
   rotatedFrom: null,
   lastIpPrefix: '203.0.113',
