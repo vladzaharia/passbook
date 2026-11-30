@@ -58,15 +58,55 @@ export async function planReseal(
   return steps;
 }
 
-/** The envelope sealed again, or null when it does not open: the caller counts and logs the row. */
+/** A failed open: WebCrypto refused it (wrong AAD, damaged) or its KEK is not in the ring. */
+const unreadable = (error: unknown): boolean =>
+  error instanceof DOMException ||
+  (error instanceof Error && error.message.startsWith('KEK version '));
+
+/**
+ * The envelope sealed again, or null when it does not open; the caller counts the row and logs it as
+ * KEK_RESEAL_UNREADABLE. Any other error is rethrown and stops the run (KEK_RESEAL_FAILED).
+ */
 async function reseal(ring: KekRing, from: Envelope, aad: string): Promise<Envelope | null> {
   let plaintext: Uint8Array;
   try {
     plaintext = await decryptSecret(ring, from, aad);
-  } catch {
+  } catch (error) {
+    if (!unreadable(error)) throw error;
     return null;
   }
   return encryptSecret(ring, plaintext, aad);
+}
+
+/**
+ * Writes a page as one batch. When the batch fails, each row is written alone, so one row a trigger or a
+ * limit refuses does not hold back the rest. `broken` holds the rows whose own write failed. When every
+ * row fails alone, the error is rethrown unless `giveUp`: the cause is more likely the database than the
+ * rows, and the page is read again on the next run.
+ */
+export async function writePage<W extends { pk: string }>(
+  write: (rows: W[]) => Promise<Set<string>>,
+  rows: W[],
+  giveUp: boolean,
+): Promise<{ won: Set<string>; broken: Map<string, unknown> }> {
+  const broken = new Map<string, unknown>();
+  if (rows.length === 0) return { won: new Set(), broken };
+  let first: unknown;
+  try {
+    return { won: await write(rows), broken };
+  } catch (error) {
+    first = error;
+  }
+  const won = new Set<string>();
+  for (const row of rows) {
+    try {
+      for (const pk of await write([row])) won.add(pk);
+    } catch (error) {
+      broken.set(row.pk, error);
+    }
+  }
+  if (broken.size === rows.length && !giveUp) throw first;
+  return { won, broken };
 }
 
 const PREFIX = 'enc1:';

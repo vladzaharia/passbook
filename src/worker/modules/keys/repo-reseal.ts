@@ -165,3 +165,24 @@ export async function resealRows(
   for (const r of results) for (const row of r.results ?? []) won.add(String((row as Raw).pk));
   return won;
 }
+
+/**
+ * Starts a request: writes its cursor unless the stored cursor already belongs to it. True for the one
+ * run that won, so overlapping runs record one start.
+ */
+export async function claimResealCursor(
+  db: D1Database,
+  key: string,
+  cursor: { request: string },
+  now: number,
+): Promise<boolean> {
+  const won = await all<{ key: string }>(
+    db,
+    `INSERT INTO settings (scope, key, value, updated_at) VALUES ('system', ?, ?, ?)
+     ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+     WHERE json_extract(settings.value, '$.request') IS NOT json_extract(excluded.value, '$.request')
+     RETURNING key`,
+    [key, JSON.stringify(cursor), now],
+  );
+  return won.length > 0;
+}

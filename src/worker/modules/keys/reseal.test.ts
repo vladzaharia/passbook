@@ -19,14 +19,10 @@ import { createLogger } from '../../platform/log.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { readSystemValue } from '../settings/repo.ts';
 import { hasResealStatement, resealSelect } from './repo-reseal.ts';
-import {
-  MAX_RACES,
-  RESEAL_CURSOR,
-  RESEAL_DONE,
-  type ResealDone,
-  resealEnvelopes,
-} from './reseal.ts';
+import { MAX_RACES, resealEnvelopes } from './reseal.ts';
+import { RESEAL_CURSOR, RESEAL_DONE, type ResealDone } from './reseal-request.ts';
 import { resealStatus } from './reseal-status.ts';
+import { interceptBatch, refuseRow } from './reseal-test-fixtures.ts';
 import { CAPTURE_TABLE, ENVELOPE_TABLES, PLACES } from './rewrap-tables.ts';
 
 const kek = (byte: number) => btoa(String.fromCharCode(...new Uint8Array(32).fill(byte)));
@@ -97,25 +93,6 @@ const envelope = (r: Row | null) => ({
   ciphertext: new Uint8Array(r?.ciphertext ?? []),
 });
 
-/**
- * `db` whose first write batch (the first one after the start's count batch) first runs `before`: a
- * concurrent writer, or a throw for an interrupted run.
- */
-function interceptBatch(db: D1Database, before: () => Promise<void>): D1Database {
-  let seen = 0;
-  return new Proxy(db, {
-    get(target, prop) {
-      if (prop === 'batch')
-        return async (statements: D1PreparedStatement[]) => {
-          if (++seen === 2) await before();
-          return target.batch(statements);
-        };
-      const value = Reflect.get(target, prop);
-      return typeof value === 'function' ? value.bind(target) : value;
-    },
-  });
-}
-
 describe('keys.reseal', () => {
   it('waits for the KEK it is asked for, and refuses a value that is not a version', async () => {
     const kit = await setup();
@@ -147,7 +124,7 @@ describe('keys.reseal', () => {
     const hybrid = { ...envelope(after), kekVersion: 1, wrappedDek: envelope(before).wrappedDek };
     await expect(decryptSecretText(kit.ring1, hybrid, aadOf(kit, 'rs-a'))).rejects.toThrow();
     const done = (await readSystemValue(db, RESEAL_DONE)) as ResealDone;
-    expect(done).toMatchObject({ request: 2, kekVersion: 2, failed: 0, remaining: {} });
+    expect(done).toMatchObject({ request: '2', kekVersion: 2, failed: 0, remaining: {} });
     expect(done.resealed).toBeGreaterThan(1);
     const audit = await all<{ action: string }>(
       db,
@@ -165,6 +142,60 @@ describe('keys.reseal', () => {
     await resealEnvelopes(again.ctx);
     expect(again.lines).toEqual([]);
     expect(hex((await credential(db, 'rs-a'))?.ciphertext)).toBe(hex(after?.ciphertext));
+    // A tagged request sweeps again under the same KEK.
+    const tagged = { ...kit.v2, KEK_RESEAL: '2:b' } as AppEnv;
+    await untilDone(tagged, kit.f);
+    const swept = await credential(db, 'rs-a');
+    expect(swept?.kek_version).toBe(2);
+    expect(hex(swept?.ciphertext)).not.toBe(hex(after?.ciphertext));
+    expect(await decryptSecretText(v2only, envelope(swept), aadOf(kit, 'rs-a'))).toBe('alpha');
+    expect(await resealStatus(tagged, db, 2)).toMatchObject({
+      resealState: 'done',
+      resealRequest: '2:b',
+    });
+  });
+
+  it('fails closed on a request that is not <version> or <version>:<tag>', async () => {
+    const kit = await setup();
+    for (const value of ['2:', '2:B', '0', '2:b:c', ' 2', '2.0', 'v2', '2:toolongtagabcdefg']) {
+      const env = { ...kit.v2, KEK_RESEAL: value } as AppEnv;
+      const bad = jobOf(env, kit.f);
+      await resealEnvelopes(bad.ctx);
+      expect(codes(bad.lines), value).toEqual(['KEK_RESEAL_INVALID']);
+      expect(await resealStatus(env, kit.base.DB, 2), value).toMatchObject({
+        resealState: 'invalid',
+      });
+    }
+    expect(await readSystemValue(kit.base.DB, RESEAL_CURSOR)).toBeNull();
+  });
+
+  it('skips a row whose write keeps failing, counts it, and finishes', async () => {
+    const kit = await setup();
+    const db = kit.f.env.DB;
+    for (const id of ['rs-ok-1', 'rs-ok-2', 'rs-stuck']) await insertCredential(kit, id, id);
+    const env = { ...kit.v2, DB: refuseRow(kit.v2.DB, 'rs-stuck') } as AppEnv;
+    const lines = await untilDone(env, kit.f);
+    expect(lines.find((l) => l.code === 'KEK_RESEAL_WRITE_FAILED')).toMatchObject({
+      table: 'credentials',
+      id: 'rs-stuck',
+    });
+    expect((await credential(db, 'rs-stuck'))?.kek_version).toBe(1);
+    for (const id of ['rs-ok-1', 'rs-ok-2'])
+      expect((await credential(db, id))?.kek_version).toBe(2);
+    expect(await readSystemValue(db, RESEAL_DONE)).toMatchObject({ failed: 1 });
+    await run(db, "DELETE FROM credentials WHERE id = 'rs-stuck'");
+  });
+
+  it('writes reseal marks from the reseal repo only', () => {
+    const sources = import.meta.glob(['../../**/*.ts', '!../../**/*.test.ts'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>;
+    const naming = Object.entries(sources)
+      .filter(([, text]) => text.includes('key_reseal_marks'))
+      .map(([file]) => file);
+    expect(naming).toEqual(['./repo-reseal.ts']);
   });
 
   it('resumes after an interrupted run without losing or repeating a row', async () => {
@@ -179,6 +210,7 @@ describe('keys.reseal', () => {
     const first = jobOf(env, kit.f);
     await resealEnvelopes(first.ctx);
     expect(codes(first.lines)).toContain('KEK_RESEAL_FAILED');
+    expect(await resealStatus(kit.v2, kit.v2.DB, 2)).toMatchObject({ resealErrors: 1 });
     expect(JSON.stringify(first.lines)).not.toContain('v1');
     await untilDone(kit.v2, kit.f);
     const ring = await loadKekRing({ KEK_V2: kek(2) });
@@ -198,7 +230,8 @@ describe('keys.reseal', () => {
     await insertCredential(kit, '0-race', 'old secret');
     const env = {
       ...kit.v2,
-      DB: interceptBatch(kit.v2.DB, async () => {
+      DB: interceptBatch(kit.v2.DB, async (n) => {
+        if (n > 2) return;
         const fresh = await encryptSecret(
           await loadKekRing(kit.v2),
           'new secret',

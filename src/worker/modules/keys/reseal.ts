@@ -1,5 +1,5 @@
 /**
- * Cron keys.reseal: the compromise path of a KEK rotation (D19b-03, docs/runbooks/kek-rotation.md).
+ * Cron keys.reseal: the compromise path of a KEK rotation (D19b-03, docs/runbooks/kek-compromise.md).
  *
  * keys.rewrap keeps every data key and only wraps it again, so whoever held the old KEK and a copy of the
  * database can still open every value in that copy, and every value written since with the same data key.
@@ -17,22 +17,37 @@
  * - Copies outside the database (backups, exports, logs) are not touched.
  *
  * Started by the operator: `KEK_RESEAL=<n>` reseals every envelope once the ring's newest KEK is at least
- * `n`. A request is done once; setting a higher `n` starts a new one. Bounded work per minute, a cursor
+ * `n`. A request is done once; `KEK_RESEAL=<n>:<tag>` (say `2:b`) asks for another sweep under the same KEK. Bounded work per minute, a cursor
  * per table, a compare-and-set per row: a row written in between is read again, never overwritten.
  */
 import { loadKekRing } from '../../platform/crypto.ts';
-import { parseKekVersion } from '../../platform/mac-key-config.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { readSystemValue, writeSystemValue } from '../settings/repo.ts';
-import { countSealed, type Reseal, resealRows, selectReseal } from './repo-reseal.ts';
+import {
+  claimResealCursor,
+  countSealed,
+  type Reseal,
+  resealRows,
+  selectReseal,
+} from './repo-reseal.ts';
 import {
   type CaptureReseal,
   resealCaptures,
   selectResealCaptures,
 } from './repo-rewrap-captures.ts';
 import { countOlderEnvelopes } from './repo-rewrap-older.ts';
-import { planReseal, planResealCaptures, type Step } from './reseal-plan.ts';
+import { planReseal, planResealCaptures, type Step, writePage } from './reseal-plan.ts';
+import {
+  MAX_ERRORS,
+  parseCursor,
+  RESEAL_CURSOR,
+  RESEAL_DONE,
+  type ResealCursor,
+  type ResealDone,
+  resealRequest,
+} from './reseal-request.ts';
 import { ENVELOPE_TABLES, PLACES, type PlaceTable } from './rewrap-tables.ts';
 
 /** Per run: reads and write batches (the minute hooks share one invocation's queries). */
@@ -44,61 +59,6 @@ export const CAPTURE_PAGE = 10;
 /** A row that keeps changing under the sweep is counted failed after this many lost races. */
 export const MAX_RACES = 5;
 const ID_LOG_CAP = 20;
-export const RESEAL_CURSOR = 'keys.resealCursor';
-export const RESEAL_DONE = 'keys.resealDone';
-
-export interface ResealCursor {
-  request: number;
-  startedAt: number;
-  /** Index into ENVELOPE_TABLES. */
-  table: number;
-  after: string | null;
-  /** Sealed rows when the request started: the base of the remaining estimate. */
-  total: number;
-  resealed: number;
-  failed: number;
-  raced: number;
-  /** The row the last page stopped at after losing a race, and how often it has. */
-  retry: { pk: string; n: number } | null;
-}
-
-export interface ResealDone {
-  request: number;
-  startedAt: number;
-  at: number;
-  resealed: number;
-  failed: number;
-  raced: number;
-  /** The KEK every resealed envelope is under. */
-  kekVersion: number;
-  /** Rows still under each older KEK version when the sweep ended (failed rows, late writes). */
-  remaining: Record<string, number>;
-}
-
-/** The requested KEK version, or null when no reseal is asked for. */
-export function resealRequest(env: object): number | null {
-  const raw = (env as { KEK_RESEAL?: unknown }).KEK_RESEAL;
-  if (raw === undefined || raw === null || raw === '') return null;
-  return parseKekVersion(raw);
-}
-
-const num = (v: unknown, fallback = 0) => (typeof v === 'number' ? v : fallback);
-
-function parseCursor(value: unknown, request: number): ResealCursor | null {
-  const v = (value ?? {}) as Partial<ResealCursor>;
-  if (v.request !== request) return null;
-  return {
-    request,
-    startedAt: num(v.startedAt),
-    table: Math.min(num(v.table), ENVELOPE_TABLES.length),
-    after: typeof v.after === 'string' ? v.after : null,
-    total: num(v.total),
-    resealed: num(v.resealed),
-    failed: num(v.failed),
-    raced: num(v.raced),
-    retry: v.retry && typeof v.retry.pk === 'string' ? { pk: v.retry.pk, n: num(v.retry.n) } : null,
-  };
-}
 
 async function remainingByVersion(db: D1Database, current: number) {
   const total: Record<string, number> = {};
@@ -110,21 +70,25 @@ async function remainingByVersion(db: D1Database, current: number) {
 
 /** Minute: one bounded slice of the requested reseal. */
 export async function resealEnvelopes(ctx: ServiceContext): Promise<void> {
-  const request = resealRequest(ctx.env);
-  const raw = (ctx.env as { KEK_RESEAL?: unknown }).KEK_RESEAL;
-  if (request === null) {
-    if (raw !== undefined && raw !== null && raw !== '')
-      ctx.log.error('keys.reseal', { code: 'KEK_RESEAL_INVALID' });
+  const ask = resealRequest(ctx.env);
+  if (ask === null) return;
+  if (ask === 'invalid') {
+    ctx.log.error('keys.reseal', { code: 'KEK_RESEAL_INVALID' });
     return;
   }
+  const request = ask.id;
   const ring = await loadKekRing(ctx.env);
   // Waiting: the KEK the reseal is for is not deployed yet.
-  if (ring.current < request) return;
+  if (ring.current < ask.version) return;
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const done = (await readSystemValue(db, RESEAL_DONE)) as Partial<ResealDone> | null;
   if (done?.request === request) return;
-  let cursor = parseCursor(await readSystemValue(db, RESEAL_CURSOR), request);
+  let cursor = parseCursor(
+    await readSystemValue(db, RESEAL_CURSOR),
+    request,
+    ENVELOPE_TABLES.length,
+  );
   if (cursor === null) {
     cursor = {
       request,
@@ -135,9 +99,11 @@ export async function resealEnvelopes(ctx: ServiceContext): Promise<void> {
       resealed: 0,
       failed: 0,
       raced: 0,
+      errors: 0,
       retry: null,
     };
-    await writeSystemValue(db, RESEAL_CURSOR, cursor, now);
+    // An overlapping run that claimed it first records the start; this one leaves the minute to it.
+    if (!(await claimResealCursor(db, RESEAL_CURSOR, cursor, now))) return;
     await recordAudit(ctx, {
       actorType: 'system',
       action: 'keys.reseal_started',
@@ -202,16 +168,25 @@ export async function resealEnvelopes(ctx: ServiceContext): Promise<void> {
       }
       reads++;
       const sent = steps.flatMap((s) => (s.write ? [s.write] : []));
-      const won = sent.length > 0 ? await write(sent) : new Set<string>();
+      const { won, broken } = await writePage(write, sent, cursor.errors + 1 >= MAX_ERRORS);
       if (sent.length > 0) writes++;
       // Walk the page in key order; stop at the first row that lost its race, to read it again.
       let after = cursor.after;
       let stopped = false;
       const ids: string[] = [];
       for (const step of steps) {
+        const error = broken.get(step.pk);
         if (step.write === null) {
           run.failed++;
           ids.push(step.pk);
+        } else if (error !== undefined) {
+          run.failed++;
+          ctx.log.error('keys.reseal', {
+            code: 'KEK_RESEAL_WRITE_FAILED',
+            table: name,
+            id: step.pk,
+            kind: classifyD1Error(error, { triggers: true })?.kind ?? 'unknown',
+          });
         } else if (won.has(step.pk)) {
           run.resealed++;
         } else {
@@ -242,9 +217,12 @@ export async function resealEnvelopes(ctx: ServiceContext): Promise<void> {
       errorName: error instanceof Error ? error.name : 'unknown',
     });
     // The cursor still points at the page that failed: a batch is all-or-nothing, so it is read again.
+    // After MAX_ERRORS runs in a row its rows are written one by one and the ones that fail are skipped.
+    cursor.errors++;
     await saveCursor(ctx, cursor, run, now);
     return;
   }
+  cursor.errors = 0;
   await saveCursor(ctx, cursor, run, now);
   ctx.log.info('keys.reseal', {
     code: 'KEK_RESEAL_RUN',

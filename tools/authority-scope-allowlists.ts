@@ -302,7 +302,7 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
   },
   'src/worker/modules/keys/repo-reseal.ts': {
     reason:
-      'cron keys.reseal (D19b-03) replaces a whole envelope (kek_version, iv, wrapped_dek, ciphertext) with the same plaintext sealed under a fresh DEK and AAD, a compare-and-set on the envelope it read, and marks it in key_reseal_marks for the immutability triggers (0351); platform job with no tenant principal, and no authority column changes (docs/design/authority-epochs.md, 7.2)',
+      'cron keys.reseal (D19b-03) replaces a whole envelope (kek_version, iv, wrapped_dek, ciphertext) with the same plaintext sealed under a fresh DEK and AAD, a compare-and-set on the envelope it read, and marks it in key_reseal_marks for the immutability triggers (0351); it claims its own system settings cursor (keys.resealCursor) so overlapping runs record one start; platform job with no tenant principal, and no authority column changes (docs/design/authority-epochs.md, 7.2)',
     writes: [
       'connection_webhook_retention:9e64df609945',
       'connection_webhook_retention:9e64df609945@use',
@@ -319,6 +319,7 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
       'nfc_tag_sun:94c4f30ed42e',
       'nfc_tag_sun:94c4f30ed42e@use',
       'nfc_tag_sun:94c4f30ed42e@use',
+      'settings:de6a9a186a21',
       'wallet_credential_versions:2f7078d8e39f',
       'wallet_credential_versions:2f7078d8e39f@use',
       'wallet_credential_versions:2f7078d8e39f@use',
