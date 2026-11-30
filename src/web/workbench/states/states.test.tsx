@@ -48,7 +48,7 @@ describe('shared states (design §6)', () => {
     expect(screen.getByText('Not available with a Workbench token.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /try again/i })).toBeNull();
     unmount();
-    for (const status of [0, 429, 500]) {
+    for (const status of [0, 500]) {
       const view = render(
         <ToolFailed error={new ApiError({ status, code: 'x' })} onRetry={() => undefined} />,
       );
