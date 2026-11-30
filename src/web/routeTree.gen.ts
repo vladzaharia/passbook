@@ -67,6 +67,7 @@ import { Route as AdminPassesImportIndexRouteImport } from './routes/admin/passe
 import { Route as AdminPassesImportImportIdRouteImport } from './routes/admin/passes/import/$importId'
 import { Route as AdminPlatformApiKeysIndexRouteImport } from './routes/admin/platform/api-keys/index'
 import { Route as AdminPlatformApiKeysKeyIdRouteImport } from './routes/admin/platform/api-keys/$keyId'
+import { Route as AdminPlatformAssistantIndexRouteImport } from './routes/admin/platform/assistant/index'
 import { Route as AdminPlatformAuditIndexRouteImport } from './routes/admin/platform/audit/index'
 import { Route as AdminPlatformGroupsIndexRouteImport } from './routes/admin/platform/groups/index'
 import { Route as AdminPlatformGroupsKeyRouteImport } from './routes/admin/platform/groups/$key'
@@ -439,6 +440,12 @@ const AdminPlatformApiKeysKeyIdRoute =
   AdminPlatformApiKeysKeyIdRouteImport.update({
     id: '/api-keys/$keyId',
     path: '/api-keys/$keyId',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
+const AdminPlatformAssistantIndexRoute =
+  AdminPlatformAssistantIndexRouteImport.update({
+    id: '/assistant/',
+    path: '/assistant/',
     getParentRoute: () => AdminPlatformRouteRoute,
   } as any)
 const AdminPlatformAuditIndexRoute = AdminPlatformAuditIndexRouteImport.update({
@@ -924,6 +931,7 @@ export interface FileRoutesByFullPath {
   '/admin/passes/change/': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import/': typeof AdminPassesImportIndexRoute
   '/admin/platform/api-keys/': typeof AdminPlatformApiKeysIndexRoute
+  '/admin/platform/assistant/': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit/': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
@@ -1050,6 +1058,7 @@ export interface FileRoutesByTo {
   '/admin/passes/change': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import': typeof AdminPassesImportIndexRoute
   '/admin/platform/api-keys': typeof AdminPlatformApiKeysIndexRoute
+  '/admin/platform/assistant': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/groups': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs': typeof AdminPlatformOrgsIndexRoute
@@ -1183,6 +1192,7 @@ export interface FileRoutesById {
   '/admin/passes/change/': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import/': typeof AdminPassesImportIndexRoute
   '/admin/platform/api-keys/': typeof AdminPlatformApiKeysIndexRoute
+  '/admin/platform/assistant/': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit/': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
@@ -1317,6 +1327,7 @@ export interface FileRouteTypes {
     | '/admin/passes/change/'
     | '/admin/passes/import/'
     | '/admin/platform/api-keys/'
+    | '/admin/platform/assistant/'
     | '/admin/platform/audit/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
@@ -1443,6 +1454,7 @@ export interface FileRouteTypes {
     | '/admin/passes/change'
     | '/admin/passes/import'
     | '/admin/platform/api-keys'
+    | '/admin/platform/assistant'
     | '/admin/platform/audit'
     | '/admin/platform/groups'
     | '/admin/platform/orgs'
@@ -1575,6 +1587,7 @@ export interface FileRouteTypes {
     | '/admin/passes/change/'
     | '/admin/passes/import/'
     | '/admin/platform/api-keys/'
+    | '/admin/platform/assistant/'
     | '/admin/platform/audit/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
@@ -2048,6 +2061,13 @@ declare module '@tanstack/react-router' {
       path: '/api-keys/$keyId'
       fullPath: '/admin/platform/api-keys/$keyId'
       preLoaderRoute: typeof AdminPlatformApiKeysKeyIdRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/platform/assistant/': {
+      id: '/admin/platform/assistant/'
+      path: '/assistant'
+      fullPath: '/admin/platform/assistant/'
+      preLoaderRoute: typeof AdminPlatformAssistantIndexRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
     }
     '/admin/platform/audit/': {
@@ -2579,6 +2599,7 @@ interface AdminPlatformRouteRouteChildren {
   AdminPlatformUsersUserIdRoute: typeof AdminPlatformUsersUserIdRoute
   AdminPlatformWalletAccountsIdentityIdRoute: typeof AdminPlatformWalletAccountsIdentityIdRoute
   AdminPlatformApiKeysIndexRoute: typeof AdminPlatformApiKeysIndexRoute
+  AdminPlatformAssistantIndexRoute: typeof AdminPlatformAssistantIndexRoute
   AdminPlatformAuditIndexRoute: typeof AdminPlatformAuditIndexRoute
   AdminPlatformGroupsIndexRoute: typeof AdminPlatformGroupsIndexRoute
   AdminPlatformOrgsIndexRoute: typeof AdminPlatformOrgsIndexRoute
@@ -2598,6 +2619,7 @@ const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformWalletAccountsIdentityIdRoute:
     AdminPlatformWalletAccountsIdentityIdRoute,
   AdminPlatformApiKeysIndexRoute: AdminPlatformApiKeysIndexRoute,
+  AdminPlatformAssistantIndexRoute: AdminPlatformAssistantIndexRoute,
   AdminPlatformAuditIndexRoute: AdminPlatformAuditIndexRoute,
   AdminPlatformGroupsIndexRoute: AdminPlatformGroupsIndexRoute,
   AdminPlatformOrgsIndexRoute: AdminPlatformOrgsIndexRoute,
