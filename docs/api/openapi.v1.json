@@ -94128,6 +94128,44 @@
                           "orgName": {
                             "type": "string"
                           },
+                          "brand": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "logo": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "w": {
+                                    "type": "integer"
+                                  },
+                                  "h": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "w",
+                                  "h"
+                                ]
+                              }
+                            },
+                            "default": null,
+                            "required": [
+                              "name",
+                              "logo"
+                            ]
+                          },
                           "status": {
                             "type": "string",
                             "enum": [
@@ -95092,6 +95130,44 @@
                     },
                     "orgName": {
                       "type": "string"
+                    },
+                    "brand": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "logo": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "w": {
+                              "type": "integer"
+                            },
+                            "h": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "w",
+                            "h"
+                          ]
+                        }
+                      },
+                      "default": null,
+                      "required": [
+                        "name",
+                        "logo"
+                      ]
                     },
                     "status": {
                       "type": "string",
@@ -117933,7 +118009,9 @@
               "example": {
                 "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                 "fromIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
-                "toIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1"
+                "toIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+                "brandId": "0193a1b2-7c00-7000-8000-000000000044",
+                "templateId": "0193a1b2-7c00-7000-8000-0000000000b1"
               }
             }
           }
