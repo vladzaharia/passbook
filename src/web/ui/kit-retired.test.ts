@@ -234,7 +234,7 @@ const RETIRED: readonly Retired[] = [
   {
     path: 'scan/customer-tone',
     symbols: ['STAGE'],
-    replacement: 'SCREEN (scan/result/tone.ts) and scan/bridge-tone.ts',
+    replacement: 'SCREEN (scan/result/screen-look.ts) and scan/bridge-tone.ts',
     pending: [],
   },
 ];

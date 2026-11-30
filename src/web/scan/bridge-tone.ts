@@ -1,4 +1,4 @@
-import { SCREEN, type ScreenTone } from './result/tone.ts';
+import { SCREEN, type ScreenTone } from './result/screen-look.ts';
 
 const BRIDGE: readonly ScreenTone[] = [
   'ready',

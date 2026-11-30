@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toneOfStatus } from './bridge-tone.ts';
-import { SCREEN, type ScreenTone } from './result/tone.ts';
+import { SCREEN, type ScreenTone } from './result/screen-look.ts';
 
 const TONES = Object.keys(SCREEN) as ScreenTone[];
 

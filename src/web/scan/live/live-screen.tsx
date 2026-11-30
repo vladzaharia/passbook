@@ -6,7 +6,7 @@ import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
-import type { ScreenTone } from '../result/tone.ts';
+import type { ScreenTone } from '../result/screen-look.ts';
 import { VerdictCard } from '../result/verdict-card.tsx';
 import './live-screen.css';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';

@@ -1,7 +1,7 @@
 import { CustomerBuddy, type CustomerBuddyStatus } from '../live/customer-buddy.tsx';
 import { figureSlots } from '../live/customer-draft.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
-import { SCREEN, SCREEN_ANONYMOUS, type ScreenTone } from './tone.ts';
+import { SCREEN, SCREEN_ANONYMOUS, type ScreenTone } from './screen-look.ts';
 import '../customer-display.css';
 import '../customer-display-portrait.css';
 
