@@ -3315,12 +3315,36 @@
     "note": "wallet.messaged records what a wallet did with a change message: notified, updated only (the card changed, no alert) or not accepted."
   },
   {
+    "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:face added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrintPdf",
+    "op": "GET /api/v1/passes/{id}/print/pdf",
+    "change": "optional parameter query:face added",
+    "note": "Card sizes print one face per PDF: face=front, back or all (default). Other sizes ignore it."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:turn added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrintPdf",
+    "op": "GET /api/v1/passes/{id}/print/pdf",
+    "change": "optional parameter query:turn added",
+    "note": "turn=180 turns the back page half a turn for card printers that feed it upside down (default 0)."
+  },
+  {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].passVersion: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdPrints",
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.prints[].passVersion: field added",
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/prints 200.prints[].size: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.prints[].size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
   },
   {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].stale: field added",
@@ -5562,6 +5586,30 @@
     "op": "GET /d/{code}",
     "change": "new operation",
     "note": "The one-time download of a device pass, for the code a QR carries. A used or expired code answers 410."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintDrawn",
+    "op": "POST /api/v1/passes/{id}/print/drawn",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrints",
+    "op": "POST /api/v1/passes/{id}/prints",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
   },
   {
     "key": "Pass input: required issue path",

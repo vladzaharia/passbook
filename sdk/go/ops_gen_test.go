@@ -1703,7 +1703,7 @@ var generatedOps = []opCase{
 		"passes.prints.downloadPdf", "GET", "/api/v1/passes/id1/print/pdf", false,
 		"", "",
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return downloaded(c.Passes.Prints.DownloadPDF(ctx, "id1"))
+			return downloaded(c.Passes.Prints.DownloadPDF(ctx, "id1", nil))
 		},
 	},
 	{

@@ -15,7 +15,7 @@ func main() {
 		panic(err)
 	}
 
-	res, err := pb.Passes.Prints.DownloadPDF(ctx, "0193a1b2-7c00-7000-8000-0000000000c1")
+	res, err := pb.Passes.Prints.DownloadPDF(ctx, "0193a1b2-7c00-7000-8000-0000000000c1", nil)
 	if err != nil {
 		panic(err)
 	}

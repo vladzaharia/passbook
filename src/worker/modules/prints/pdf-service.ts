@@ -1,3 +1,4 @@
+import type { PrintFace, PrintTurn } from '../../../shared/contracts/prints.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
@@ -39,15 +40,18 @@ export async function ticketPdf(
   pass: Pass,
   audience: PrintAudience,
   writer: PrintWriter,
+  { face = 'all', turn = 0 }: { face?: PrintFace; turn?: PrintTurn } = {},
 ): Promise<Uint8Array | ReadableStream> {
   const model = await printPageModel(ctx, pass, audience);
   if (model.state !== 'ready') throw new NotFoundError('No active print.', 'PRINT_NOT_FOUND');
   await writeRefresh(ctx, writer, pass.id, model.printId, pass.version, model.paperHash);
-  const key = pdfKey(pass.orgId, pass.id, model.printId, audience);
+  const key = pdfKey(pass.orgId, pass.id, model.printId, audience, face, turn);
   const fingerprint = await pdfFingerprint({
     sheet: sheetOf(model),
     images: await imageIds(ctx, pass, model.files, audience),
     template: [pass.templateId, pass.templateVersion],
+    face,
+    turn,
   });
   const hit = await cachedPdf(ctx.env.BUCKET, key, pass.version, fingerprint);
   if (hit) return hit.body;
@@ -56,6 +60,8 @@ export async function ticketPdf(
     assets: ctx.env.ASSETS,
     onLossy: () => ctx.log.warn('prints.pdf_lossy_text', { code: 'PRINT_PDF_TEXT_LOSSY' }),
     onImageError: logImageProblem(ctx),
+    face,
+    turn,
   });
   await putPdf(ctx.env.BUCKET, key, bytes, { passVersion: pass.version, fingerprint });
   return bytes;

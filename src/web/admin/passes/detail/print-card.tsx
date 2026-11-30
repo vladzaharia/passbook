@@ -20,7 +20,14 @@ import {
   StatusPill,
   toast,
 } from '../../../ui/index.ts';
-import { printPageUrl, usePassPaper, usePassPrints, usePrintActions } from '../print-api.ts';
+import {
+  isCardSize,
+  printPageUrl,
+  printPdfUrl,
+  usePassPaper,
+  usePassPrints,
+  usePrintActions,
+} from '../print-api.ts';
 
 /**
  * The staff print page opens in its own tab. The tab opens first, in the click, so a browser does
@@ -130,6 +137,25 @@ export function PrintCard({
               >
                 {PRINT_COPY.print}
               </Button>
+              {isCardSize(active.size)
+                ? (['front', 'back'] as const).map((face) => (
+                    <Button
+                      key={face}
+                      variant="outline"
+                      iconStart={<Printer aria-hidden />}
+                      disabled={!canPrint}
+                      onClick={() =>
+                        window.open(
+                          printPdfUrl(pass.id, face, mode),
+                          '_blank',
+                          'noopener,noreferrer',
+                        )
+                      }
+                    >
+                      {face === 'front' ? PRINT_COPY.front : PRINT_COPY.backFace}
+                    </Button>
+                  ))
+                : null}
               <Button
                 variant="outline"
                 iconStart={<RotateCcw aria-hidden />}

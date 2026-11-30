@@ -83,7 +83,7 @@ export function drawBadgeBack(pen: Pen, s: Sheet): void {
       },
     ) + 1.4;
   const [, line] = PAPER_COPY.oneTicket(c.noun, c.once);
-  const p: TextStyle = { size: 2.1167, font: 'regular', color: COLORS.text, lh: 1.3 };
+  const p: TextStyle = { size: 2.1167, font: 'regular', color: COLORS.ink, lh: 1.3 };
   for (const t of [line, c.help.slice(0, 2).join(' · ')])
     if (t) y += pen.para(t, n.x, y, n.w, p, { maxLines: 4 }) + 1.4;
   // The issue line wraps as on the page, then the credit under it.
@@ -93,7 +93,7 @@ export function drawBadgeBack(pen: Pen, s: Sheet): void {
   pen.line(n.x, top, n.x + n.w, top, COLORS.hair, 0.2);
   for (const [i, l] of meta.entries()) pen.text(l, n.x, top + 1.2 + i * (lh + 0.4), META);
   const second = top + 1.2 + meta.length * (lh + 0.4);
-  passbookLine(pen, s.mark, n.x + n.w, pen.baselineOf(META, second), 1.905);
+  passbookLine(pen, s.mark, n.x + n.w, pen.baselineOf(META, second), 1.905, COLORS.ink);
   if (s.mode === 'test')
     watermark(
       pen,

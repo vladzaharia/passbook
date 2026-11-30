@@ -7,6 +7,9 @@ export const PRINT_COPY = {
   download: 'Download PDF',
   make: 'Make my ticket',
   reprint: 'Reprint',
+  /** Card stock prints one face per PDF. */
+  front: 'Front',
+  backFace: 'Back',
   void: 'Void print',
   code: 'Ticket code',
   codeNote: 'Type this code if the barcode will not scan.',

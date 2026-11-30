@@ -2819,10 +2819,13 @@ class PassesPrintsResource:
     def download_pdf(
         self,
         id: str,
+        *,
+        face: _Literal["front", "back", "all"] | None = None,
+        turn: _Literal["0", "180"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> httpx.Response:
         """The PDF of the active print, for staff `GET /api/v1/passes/{id}/print/pdf`"""
-        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/pdf", raw=True, **opts)
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/pdf", query={"face": face, "turn": turn}, raw=True, **opts)
 
     def list(
         self,
