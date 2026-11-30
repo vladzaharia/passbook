@@ -371,6 +371,10 @@
     "resource": "connections",
     "method": "retrieve"
   },
+  "connections.getConnectionsByIdConflicts": {
+    "resource": "connections.conflicts",
+    "method": "list"
+  },
   "connections.getConnectionsByIdFiles": {
     "resource": "connections.files",
     "method": "list"
@@ -428,6 +432,10 @@
   "connections.postConnections": {
     "resource": "connections",
     "method": "create"
+  },
+  "connections.postConnectionsByIdConflictsByCidResolve": {
+    "resource": "connections.conflicts",
+    "method": "resolve"
   },
   "connections.postConnectionsByIdFiles": {
     "resource": "connections.files",

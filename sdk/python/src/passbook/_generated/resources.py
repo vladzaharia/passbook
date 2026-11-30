@@ -1458,6 +1458,33 @@ class ConnectionsUploadsResource:
         return self._core.request("PATCH", f"/api/v1/connections/uploads/{_p(file_id)}", body=body, result=m.ConnectionsUploadsUpdateResult, **opts)
 
 
+class ConnectionsConflictsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        status: _Literal["open", "resolved"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ConnectionsConflictsListItem]:
+        """List the conflicts of a connection `GET /api/v1/connections/{id}/conflicts`"""
+        return self._core.paginate("GET", f"/api/v1/connections/{_p(id)}/conflicts", query={"cursor": cursor, "limit": limit, "status": status}, result=m.ConnectionsConflictsListResult, cursor_param="cursor", **opts)
+
+    def resolve(
+        self,
+        id: str,
+        cid: str,
+        body: m.ConnectionsConflictsResolveBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsConflictsResolveResult:
+        """Resolve a conflict by keeping one side `POST /api/v1/connections/{id}/conflicts/{cid}/resolve`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/conflicts/{_p(cid)}/resolve", body=body, result=m.ConnectionsConflictsResolveResult, **opts)
+
+
 class ConnectionsFilesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1675,6 +1702,7 @@ class ConnectionsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.uploads = ConnectionsUploadsResource(core)
+        self.conflicts = ConnectionsConflictsResource(core)
         self.files = ConnectionsFilesResource(core)
         self.links = ConnectionsLinksResource(core)
         self.ops = ConnectionsOpsResource(core)

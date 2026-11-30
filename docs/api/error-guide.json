@@ -4588,5 +4588,17 @@
     "when": "The thread does not exist, was deleted, or belongs to another member.",
     "fix": "Check the thread id, or start a new run.",
     "retryable": false
+  },
+  "CONNECTION_CONFLICT_NOT_FOUND": {
+    "title": "Conflict not found",
+    "when": "No conflict with that id exists on this connection.",
+    "fix": "List the conflicts with GET /api/v1/connections/{id}/conflicts and use an id from the list.",
+    "retryable": false
+  },
+  "CONNECTION_CONFLICT_RESOLVED": {
+    "title": "Conflict resolved",
+    "when": "The conflict was already resolved with the other side.",
+    "fix": "Read the conflict to see which side was kept; a resolved conflict does not reopen.",
+    "retryable": false
   }
 }
