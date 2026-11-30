@@ -28,6 +28,7 @@ const TAG_FAMILY: Record<string, Family> = {
   'roll-calls': 'scan',
   'nfc-tags': 'scan',
   'nfc-keysets': 'scan',
+  assistant: 'templates',
   passes: 'passes',
   holders: 'passes',
   delivery: 'passes',
@@ -108,6 +109,7 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
       'strip.png is not used by generic; left out of the pass.',
     ],
     note: ['Logo and colors match the brand guide.'],
+    text: ['Make a day pass with a stamp for each visit.', 'Added the stamp card.'],
     'rollback.reason': ['The new logo is cropped on older iPhones.'],
   },
   rollouts: {

@@ -339,6 +339,7 @@ describe('mintable scopes', () => {
       'logs:read',
       'members:read',
       'members:write',
+      'assistant:run',
       // A Platform key's scopes join as routes accept them (platform-keys L2); route-inventory.test.ts pins the list.
       ...MINTABLE_PLATFORM_SCOPES,
     ]);
@@ -363,8 +364,9 @@ describe('mintable scopes', () => {
       for (const op of Object.values(item))
         for (const entry of op.security ?? [])
           for (const scope of (entry as { apiKey?: string[] }).apiKey ?? []) named.add(scope);
-    // `scans:write` is the terminal scope: modules/scan/guard-api-key.ts checks it, not a route rule.
-    const unaccepted = MINTABLE_SCOPES.filter((s) => !named.has(s) && s !== 'scans:write');
+    // `scans:write` and `assistant:run` are terminal scopes: their own guards check them (scan guard-api-key.ts, the assistant's run authority), not a route rule.
+    const terminal = new Set<string>(['scans:write', 'assistant:run']);
+    const unaccepted = MINTABLE_SCOPES.filter((s) => !named.has(s) && !terminal.has(s));
     expect(unaccepted).toEqual([]);
   });
 });
