@@ -65,13 +65,16 @@ export async function setDevicePaused(
     );
   const action = paused ? 'kiosk_pause' : 'kiosk_resume';
   requireFreshReach(ctx, actor, action);
-  const current = await pausedAtOf(ctx.env.DB, target.id);
+  const current = await pausedAtOf(ctx.env.DB, actor.orgId, actor.mode, target.id);
   const now = ctx.clock.now();
   if ((current !== null) === paused) return { scannerId: target.id, paused, at: current ?? now };
-  const by = actor.staff?.name ?? 'An admin';
   const who = responderOf(actor);
   const status = paused ? 'paused' : 'resumed';
   const sessionId = scopeSessionId(actor) ?? '';
+  const checks = [
+    exactlyOne('scanners', { id: target.id, paused_at: current, revoked_at: null }),
+    exactlyOne('scanning_devices', { scanner_id: target.id, session_id: sessionId }),
+  ];
   const g =
     actor.principal === 'admin' && actor.tenantAuthority
       ? adminGrant(
@@ -80,7 +83,7 @@ export async function setDevicePaused(
           actor.actor.id,
           actor.tenantAuthority as TenantPassWrite,
           actor.orgId,
-          [exactlyOne('scanners', { id: target.id, paused_at: current })],
+          checks,
           CODES,
           target.id,
         )
@@ -91,14 +94,14 @@ export async function setDevicePaused(
             scannerId: device.id,
             credentialEpoch: scannerEpochsOf(device).credential,
           },
-          checks: [exactlyOne('scanners', { id: target.id, paused_at: current })],
+          checks,
           target: target.id,
           codes: CODES,
         });
   g.update('scanners', {
     set: {
       paused_at: paused ? now : null,
-      paused_by: paused ? firstName(by) : null,
+      paused_by: paused ? (actor.staff ? firstName(actor.staff.name) : 'An admin') : null,
       updated_at: maxNow(now),
     },
     where: { id: target.id, paused_at: current },
@@ -120,7 +123,15 @@ export async function setDevicePaused(
       },
     }),
   );
-  await g.commit();
+  try {
+    await g.commit();
+  } catch (error) {
+    // A second manager got there first: if the state is what was asked for, this is the no-op.
+    if (!(error instanceof AppError) || error.code !== CODES.config) throw error;
+    const now2 = await pausedAtOf(ctx.env.DB, actor.orgId, actor.mode, target.id);
+    if ((now2 !== null) !== paused) throw error;
+    return { scannerId: target.id, paused, at: now2 ?? now };
+  }
   emitStatusChanged(ctx, { orgId: actor.orgId, scannerId: target.id, sessionId, status });
   try {
     await scanHub(ctx, actor.orgId, actor.mode).toDevice(

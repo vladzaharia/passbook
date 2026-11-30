@@ -14,6 +14,21 @@ vi.mock('./live.ts', async (orig) => ({
   }),
 }));
 
+const afterRead = vi.hoisted(() => ({ run: null as null | (() => Promise<void>) }));
+vi.mock('./repo-device-pause.ts', async (orig) => {
+  const real = await orig<typeof import('./repo-device-pause.ts')>();
+  return {
+    ...real,
+    pausedAtOf: async (...args: Parameters<typeof real.pausedAtOf>) => {
+      const value = await real.pausedAtOf(...args);
+      const hook = afterRead.run;
+      afterRead.run = null;
+      await hook?.();
+      return value;
+    },
+  };
+});
+
 beforeAll(setupActionFixture);
 
 /** A session with a manager's device, a kiosk and a staffed handheld; and a stranger's session. */
@@ -152,5 +167,56 @@ describe('remote kiosk pause and resume (D26)', () => {
       await run(kit.env.DB, 'DROP TRIGGER fail_pause_audit');
     }
     expect(await pausedAt(w.kiosk.id)).toBeNull();
+  });
+});
+
+describe('pause commit races and scoping', () => {
+  it('a kiosk revoked between the read and the commit is refused and not paused', async () => {
+    const w = await world();
+    afterRead.run = async () => {
+      await run(kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+        kit.clock.now(),
+        w.kiosk.id,
+      ]);
+    };
+    const res = await w.post(w.s.first.headers, w.kiosk.id, 'pause');
+    expect(res.status).toBe(409);
+    expect(await code(res)).toBe('SCAN_DEVICE_CHANGED');
+    expect(await pausedAt(w.kiosk.id)).toBeNull();
+  });
+
+  it('a kiosk moved to another session between the read and the commit is not paused', async () => {
+    const w = await world();
+    afterRead.run = async () => {
+      await run(kit.env.DB, 'UPDATE scanning_devices SET session_id = ? WHERE scanner_id = ?', [
+        w.other.sessionId,
+        w.kiosk.id,
+      ]);
+    };
+    const res = await w.post(w.s.first.headers, w.kiosk.id, 'pause');
+    expect(res.status).toBe(409);
+    expect(await pausedAt(w.kiosk.id)).toBeNull();
+  });
+
+  it('a concurrent pause makes the second one a no-op, not a conflict', async () => {
+    const w = await world();
+    const at = kit.clock.now() - 5;
+    afterRead.run = async () => {
+      await run(kit.env.DB, 'UPDATE scanners SET paused_at = ? WHERE id = ?', [at, w.kiosk.id]);
+    };
+    const res = await w.post(w.s.first.headers, w.kiosk.id, 'pause');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ scannerId: w.kiosk.id, paused: true, at });
+    expect(await audit('scan.device.pause', w.kiosk.id)).toHaveLength(0);
+  });
+
+  it('pausedAtOf reads only inside its org and mode', async () => {
+    const w = await world();
+    await run(kit.env.DB, 'UPDATE scanners SET paused_at = 9 WHERE id = ?', [w.kiosk.id]);
+    const real =
+      await vi.importActual<typeof import('./repo-device-pause.ts')>('./repo-device-pause.ts');
+    expect(await real.pausedAtOf(kit.env.DB, kit.org.id, 'live', w.kiosk.id)).toBe(9);
+    expect(await real.pausedAtOf(kit.env.DB, 'other-org', 'live', w.kiosk.id)).toBeNull();
+    expect(await real.pausedAtOf(kit.env.DB, kit.org.id, 'test', w.kiosk.id)).toBeNull();
   });
 });

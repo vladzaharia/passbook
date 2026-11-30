@@ -70,7 +70,7 @@ async function end(
       staff_seen_at: null,
       staff_confirmed_at: null,
       staff_until: null,
-      staff_ended_by: firstName(by.name),
+      staff_ended_by: by.name,
       staff_ended_at: now,
       updated_at: maxNow(now),
     },
@@ -132,7 +132,7 @@ export async function signOutDevice(
     targetId: target.id,
     detail: detail(device.id, who.staffId, target),
   };
-  const name = actor.staff?.name ?? 'An admin';
+  const name = actor.staff ? firstName(actor.staff.name) : 'An admin';
   const g =
     actor.principal === 'admin' && actor.tenantAuthority
       ? adminGrant(
@@ -181,7 +181,7 @@ export async function signOutScanner(
     id,
   );
   return end(ctx, g, target, {
-    name,
+    name: firstName(name),
     audit: {
       orgId,
       ...adminActorOf(authority, userId),
