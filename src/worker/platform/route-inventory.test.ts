@@ -88,6 +88,8 @@ const PUBLIC = [
   'POST /auth/magic/request',
   'POST /auth/magic/resend',
   'POST /hooks/connections/:id',
+  // The vendor sends the browser back: the handler reads the session cookie, binds the one-time state to that session and re-checks integrations:manage.
+  'GET /hooks/oauth/:type/callback',
   // Polaris ID's SCIM push: a bearer token (a hashed idp_scim_tokens row, or SCIM_BEARER_TOKEN while none is active; constant-time compare) is the credential (modules/idp/scim-auth.ts).
   'DELETE /scim/v2/Groups/:id',
   'DELETE /scim/v2/Users/:id',

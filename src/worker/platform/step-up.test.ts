@@ -282,6 +282,8 @@ describe('step-up route inventory', () => {
         "POST /api/v1/cli/sessions/:id/approve",
         "POST /api/v1/cli/sessions/:id/deny",
         "POST /api/v1/connections",
+        "POST /api/v1/connections/:id/oauth/revoke",
+        "POST /api/v1/connections/:id/oauth/start",
         "POST /api/v1/connections/:id/probe",
         "POST /api/v1/connections/:id/webhook-secret",
         "POST /api/v1/developer/device-passes",
