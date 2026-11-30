@@ -4060,6 +4060,24 @@
       ]
     },
     {
+      "code": "OAUTH_HOST_REFUSED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "OAUTH_SECRETS_REFUSED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "OFFLINE_OFF",
       "statuses": [
         409

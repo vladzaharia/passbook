@@ -791,6 +791,18 @@
     "fix": "Send a new externalId, or PATCH the existing pass.",
     "retryable": false
   },
+  "OAUTH_HOST_REFUSED": {
+    "title": "OAuth host refused",
+    "when": "The connector's authorize, token or revoke URL points at a host the connector does not list.",
+    "fix": "Check the connection's domain setting, then start the connection again.",
+    "retryable": false
+  },
+  "OAUTH_SECRETS_REFUSED": {
+    "title": "Secrets not accepted",
+    "when": "The connection signs in with OAuth, so its secrets cannot be set directly.",
+    "fix": "Disconnect the connection, then connect it again.",
+    "retryable": false
+  },
   "OVERAGE_CAP_REACHED": {
     "title": "Issuing paused",
     "when": "The organization reached its overage cap for the month, so new Live passes are paused. Existing passes keep updating.",

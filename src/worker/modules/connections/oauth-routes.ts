@@ -10,10 +10,11 @@ import {
 import { connectors } from '../../connectors/registry.ts';
 import { modeOf, SESSION_COOKIE } from '../../platform/auth.ts';
 import type { SessionAuth } from '../../platform/auth-types.ts';
-import type { AppBindings } from '../../platform/context.ts';
+import { type AppBindings, actorOf } from '../../platform/context.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
+import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authorizeStoredConnection } from './access.ts';
@@ -39,6 +40,13 @@ async function manageable(c: Parameters<typeof serviceContext>[0], id: string) {
 /** POST /api/v1/connections/{id}/oauth/start and /revoke. */
 export function registerConnectionOAuthRoutes(router: OpenAPIHono<AppBindings>): void {
   // Connecting or disconnecting a vendor changes what the connection trusts: a recent sign-in, for a person.
+  router.use(
+    '/:id/oauth/start',
+    rateLimit(
+      'RL_API_KEY',
+      (c) => `connection-oauth-start:${actorOf(c.var.auth).id ?? clientIp(c)}`,
+    ),
+  );
   router.post('/:id/oauth/start', requireStepUp(STEP_UP_SECONDS));
   router.post('/:id/oauth/revoke', requireStepUp(STEP_UP_SECONDS));
   register(
@@ -102,12 +110,7 @@ export function registerOAuthCallbackRoute(router: OpenAPIHono<AppBindings>): vo
         : null;
       const def = connectors.get(c.req.valid('param').type);
       if (!session || !def?.oauth) throw refuse();
-      const done = await finishOAuth(
-        serviceContext(c),
-        def,
-        { userId: session.userId, sessionId: session.sessionId },
-        c.req.valid('query'),
-      );
+      const done = await finishOAuth(serviceContext(c), def, session, c.req.valid('query'));
       const back = `${baseUrl(c.env)}/admin/connections/${encodeURIComponent(done.connectionId)}`;
       return c.redirect(`${back}?oauth=${done.connected ? 'connected' : 'failed'}`, 302);
     },

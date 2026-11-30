@@ -17,6 +17,8 @@ export interface FlowInsert {
   sessionId: string;
   connectionId: string;
   connectorType: string;
+  tokenUrl: string;
+  revokeUrl: string | null;
   verifier: Envelope | null;
   now: number;
   expiresAt: number;
@@ -26,8 +28,8 @@ export async function insertFlow(db: D1Database, f: FlowInsert): Promise<void> {
   await run(
     db,
     `INSERT INTO oauth_flows (state_hash, org_id, user_id, session_id, connection_id, connector_type,
-       verifier_kek_version, verifier_iv, verifier_wrapped_dek, verifier_ciphertext, created_at, expires_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       token_url, revoke_url, verifier_kek_version, verifier_iv, verifier_wrapped_dek, verifier_ciphertext, created_at, expires_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       f.stateHash,
       f.orgId,
@@ -35,6 +37,8 @@ export async function insertFlow(db: D1Database, f: FlowInsert): Promise<void> {
       f.sessionId,
       f.connectionId,
       f.connectorType,
+      f.tokenUrl,
+      f.revokeUrl,
       f.verifier?.kekVersion ?? null,
       f.verifier?.iv ?? null,
       f.verifier?.wrappedDek ?? null,
@@ -48,6 +52,8 @@ export async function insertFlow(db: D1Database, f: FlowInsert): Promise<void> {
 export interface ConsumedFlow {
   orgId: string;
   connectionId: string;
+  tokenUrl: string;
+  revokeUrl: string | null;
   verifier: Envelope | null;
 }
 
@@ -62,6 +68,8 @@ export async function consumeFlow(
   const r = await first<{
     org_id: string;
     connection_id: string;
+    token_url: string;
+    revoke_url: string | null;
     verifier_kek_version: number | null;
     verifier_iv: unknown;
     verifier_wrapped_dek: unknown;
@@ -72,13 +80,15 @@ export async function consumeFlow(
      WHERE state_hash = ? AND user_id = ? AND session_id = ? AND connector_type = ?
        AND consumed_at IS NULL AND expires_at > ?
        AND EXISTS (SELECT 1 FROM connections WHERE id = oauth_flows.connection_id AND org_id = oauth_flows.org_id)
-     RETURNING org_id, connection_id, verifier_kek_version, verifier_iv, verifier_wrapped_dek, verifier_ciphertext`,
+     RETURNING org_id, connection_id, token_url, revoke_url, verifier_kek_version, verifier_iv, verifier_wrapped_dek, verifier_ciphertext`,
     [c.now, c.stateHash, c.userId, c.sessionId, c.connectorType, c.now],
   );
   if (!r) return null;
   return {
     orgId: r.org_id,
     connectionId: r.connection_id,
+    tokenUrl: r.token_url,
+    revokeUrl: r.revoke_url,
     verifier:
       r.verifier_kek_version === null
         ? null
@@ -107,22 +117,52 @@ export interface TokenState {
   version: number;
   leaseOwner: string | null;
   leaseUntil: number;
+  /** The vendor URLs pinned when the connection was connected. */
+  tokenUrl: string;
+  revokeUrl: string | null;
 }
 
-export function getTokenState(db: D1Database, connectionId: string): Promise<TokenState | null> {
-  return first<{ version: number; lease_owner: string | null; lease_until: number }>(
+export function getTokenState(
+  db: D1Database,
+  orgId: string,
+  connectionId: string,
+): Promise<TokenState | null> {
+  return first<{
+    version: number;
+    lease_owner: string | null;
+    lease_until: number;
+    token_url: string;
+    revoke_url: string | null;
+  }>(
     db,
-    'SELECT version, lease_owner, lease_until FROM connection_oauth WHERE connection_id = ?',
-    [connectionId],
+    `SELECT version, lease_owner, lease_until, token_url, revoke_url FROM connection_oauth
+     WHERE connection_id = ? AND org_id = ?`,
+    [connectionId, orgId],
   ).then((r) =>
-    r ? { version: r.version, leaseOwner: r.lease_owner, leaseUntil: r.lease_until } : null,
+    r
+      ? {
+          version: r.version,
+          leaseOwner: r.lease_owner,
+          leaseUntil: r.lease_until,
+          tokenUrl: r.token_url,
+          revokeUrl: r.revoke_url,
+        }
+      : null,
   );
 }
 
 /** First connect or reconnect: the envelope and the state row change together (the connection's pointer moves through the connection grant). */
 export async function storeConnectedTokens(
   db: D1Database,
-  c: { connectionId: string; orgId: string; envelope: Envelope; userId: string; now: number },
+  c: {
+    connectionId: string;
+    orgId: string;
+    envelope: Envelope;
+    tokenUrl: string;
+    revokeUrl: string | null;
+    userId: string;
+    now: number;
+  },
 ): Promise<void> {
   const e = c.envelope;
   const results = await batch(db, [
@@ -147,10 +187,11 @@ export async function storeConnectedTokens(
     ),
     stmt(
       db,
-      `INSERT INTO connection_oauth (connection_id, org_id, version, connected_at)
-       SELECT ?, ?, 1, ? WHERE EXISTS (SELECT 1 FROM credentials WHERE id = ? AND org_id = ?)
-       ON CONFLICT (connection_id) DO UPDATE SET version = version + 1, lease_owner = NULL, lease_until = 0, connected_at = excluded.connected_at`,
-      [c.connectionId, c.orgId, c.now, c.connectionId, c.orgId],
+      `INSERT INTO connection_oauth (connection_id, org_id, token_url, revoke_url, version, connected_at)
+       SELECT ?, ?, ?, ?, 1, ? WHERE EXISTS (SELECT 1 FROM credentials WHERE id = ? AND org_id = ?)
+       ON CONFLICT (connection_id) DO UPDATE SET version = version + 1, lease_owner = NULL, lease_until = 0,
+         connected_at = excluded.connected_at, token_url = excluded.token_url, revoke_url = excluded.revoke_url`,
+      [c.connectionId, c.orgId, c.tokenUrl, c.revokeUrl, c.now, c.connectionId, c.orgId],
     ),
   ]);
   if ((results[1]?.meta.changes ?? 0) !== 1) throw new Error('oauth connect lost its connection');
@@ -159,26 +200,25 @@ export async function storeConnectedTokens(
 /** Takes the refresh lease; true when this caller holds it. */
 export async function claimLease(
   db: D1Database,
-  c: { connectionId: string; owner: string; now: number; until: number },
+  c: { connectionId: string; orgId: string; owner: string; now: number; until: number },
 ): Promise<boolean> {
   const r = await run(
     db,
     `UPDATE connection_oauth SET lease_owner = ?, lease_until = ?
-     WHERE connection_id = ? AND lease_until <= ?`,
-    [c.owner, c.until, c.connectionId, c.now],
+     WHERE connection_id = ? AND org_id = ? AND lease_until <= ?`,
+    [c.owner, c.until, c.connectionId, c.orgId, c.now],
   );
   return r.changes === 1;
 }
 
 export async function releaseLease(
   db: D1Database,
-  connectionId: string,
-  owner: string,
+  c: { connectionId: string; orgId: string; owner: string },
 ): Promise<void> {
   await run(
     db,
-    'UPDATE connection_oauth SET lease_owner = NULL, lease_until = 0 WHERE connection_id = ? AND lease_owner = ?',
-    [connectionId, owner],
+    'UPDATE connection_oauth SET lease_owner = NULL, lease_until = 0 WHERE connection_id = ? AND org_id = ? AND lease_owner = ?',
+    [c.connectionId, c.orgId, c.owner],
   );
 }
 

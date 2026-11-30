@@ -7,6 +7,7 @@ export type PlaceTable =
   | 'credentials'
   | 'pass_personalizations'
   | 'apns_keys'
+  | 'connection_oauth_history'
   | 'connection_webhook_retention'
   | 'connection_webhook_legacy_sources'
   | 'wallet_provider_credentials'
@@ -70,6 +71,11 @@ export const PLACES: readonly Place[] = [
     aad: (r) => credentialAad(r.pk, text(r.x1), 'personalization'),
   },
   { table: 'apns_keys', aad: (r) => credentialAad(r.pk, null, `apns_key:${r.x1}`) },
+  {
+    // x1 the connection the tokens were sealed under (`pk` is the history row), x2 its org.
+    table: 'connection_oauth_history',
+    aad: (r) => credentialAad(text(r.x1) ?? '', text(r.x2), 'connector'),
+  },
   {
     table: 'connection_webhook_retention',
     aad: (r) => credentialAad(r.pk, text(r.x1), 'connection.webhook'),

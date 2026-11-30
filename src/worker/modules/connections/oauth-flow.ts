@@ -1,4 +1,5 @@
-import type { ConnectorDefinition } from '../../connectors/types.ts';
+import { type ConnectorDefinition, ConnectorError } from '../../connectors/types.ts';
+import type { SessionAuth } from '../../platform/auth-types.ts';
 import {
   credentialAad,
   decryptSecretText,
@@ -10,10 +11,16 @@ import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { randomBytes, sha256, sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import { assertSafeUrl, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { activeMembership } from '../orgs/repo-members.ts';
-import { exchangeCode, oauthClient, redirectUri, sealTokens } from './oauth-tokens.ts';
-import { type ConnectionRow, getConnection, patchConnection } from './repo.ts';
-import { consumeFlow, deleteTokens, insertFlow, storeConnectedTokens } from './repo-oauth.ts';
+import { authorizeConnection } from './access.ts';
+import {
+  exchangeCode,
+  oauthClient,
+  oauthHostAllowed,
+  redirectUri,
+  sealTokens,
+} from './oauth-tokens.ts';
+import { type ConnectionRow, getConnection } from './repo.ts';
+import { consumeFlow, insertFlow, storeConnectedTokens } from './repo-oauth.ts';
 
 /** A flow lives ten minutes. */
 export const OAUTH_FLOW_TTL_MS = 10 * 60_000;
@@ -42,7 +49,18 @@ export async function startOAuth(
   const client = oauthClient(ctx.env, def.type);
   if (!client) throw new ValidationError('OAuth is not set up for this connector.');
   const platformHosts = platformHostsOf(ctx.env);
-  const authorize = assertSafeUrl(oauth.authorizeUrl(conn.config), platformHosts);
+  const authorizeUrl = oauth.authorizeUrl(conn.config);
+  const tokenUrl = oauth.tokenUrl(conn.config);
+  const revokeUrl = oauth.revokeUrl?.(conn.config) ?? null;
+  for (const url of [authorizeUrl, tokenUrl, ...(revokeUrl ? [revokeUrl] : [])]) {
+    if (!oauthHostAllowed(def, url))
+      throw new ValidationError(
+        'This connection points OAuth at a host the connector does not allow.',
+        [],
+        'OAUTH_HOST_REFUSED',
+      );
+  }
+  const authorize = assertSafeUrl(authorizeUrl, platformHosts);
   const state = toBase64Url(randomBytes(32));
   const stateHash = await sha256Hex(state);
   const now = ctx.clock.now();
@@ -56,6 +74,8 @@ export async function startOAuth(
     sessionId: caller.sessionId,
     connectionId: conn.id,
     connectorType: def.type,
+    tokenUrl,
+    revokeUrl,
     verifier: verifier
       ? await encryptSecret(ring, verifier, verifierAad(stateHash, conn.orgId))
       : null,
@@ -85,20 +105,25 @@ export type CallbackResult = { connectionId: string; connected: boolean };
 export async function finishOAuth(
   ctx: ServiceContext,
   def: ConnectorDefinition,
-  caller: OAuthCaller,
+  auth: SessionAuth,
   query: { state: string; code?: string | undefined; error?: string | undefined },
 ): Promise<CallbackResult> {
   const now = ctx.clock.now();
   const stateHash = await sha256Hex(query.state);
   const flow = await consumeFlow(ctx.env.DB, {
     stateHash,
-    userId: caller.userId,
-    sessionId: caller.sessionId,
+    userId: auth.userId,
+    sessionId: auth.sessionId,
     connectorType: def.type,
     now,
   });
   if (!flow || !def.oauth) throw refused();
-  if (!(await activeMembership(ctx.env.DB, caller.userId, flow.orgId))) throw refused();
+  // The person must still be allowed to manage connections, not just belong to the org.
+  try {
+    await authorizeConnection(ctx, auth, flow.orgId, 'integrations:manage');
+  } catch {
+    throw refused();
+  }
   if (query.error || !query.code) return { connectionId: flow.connectionId, connected: false };
   const ring: KekRing = await loadKekRing(ctx.env);
   const verifier = flow.verifier
@@ -106,24 +131,27 @@ export async function finishOAuth(
     : null;
   const conn = await getConnection(ctx.env.DB, flow.connectionId);
   if (!conn || conn.orgId !== flow.orgId) throw refused();
-  const tokens = await exchangeCode(ctx, def, conn, query.code, verifier);
+  let tokens: Awaited<ReturnType<typeof exchangeCode>>;
+  try {
+    tokens = await exchangeCode(ctx, def, flow.tokenUrl, query.code, verifier);
+  } catch (error) {
+    if (!(error instanceof ConnectorError)) throw error;
+    ctx.log.warn('connection.oauth.exchange_failed', {
+      orgId: flow.orgId,
+      connectionId: flow.connectionId,
+      code: 'OAUTH_EXCHANGE_FAILED',
+    });
+    return { connectionId: flow.connectionId, connected: false };
+  }
   await storeConnectedTokens(ctx.env.DB, {
     connectionId: flow.connectionId,
     orgId: flow.orgId,
     envelope: await sealTokens(ring, flow.connectionId, flow.orgId, tokens),
-    userId: caller.userId,
+    tokenUrl: flow.tokenUrl,
+    revokeUrl: flow.revokeUrl,
+    userId: auth.userId,
     now: ctx.clock.now(),
   });
-  const pointed = await patchConnection(
-    ctx,
-    flow.connectionId,
-    { credentialId: flow.connectionId },
-    { actor: { orgId: flow.orgId } },
-  );
-  if (!pointed) {
-    await deleteTokens(ctx.env.DB, { connectionId: flow.connectionId, orgId: flow.orgId });
-    throw refused();
-  }
   ctx.log.info('connection.oauth.connected', {
     orgId: flow.orgId,
     connectionId: flow.connectionId,

@@ -20,6 +20,8 @@ const SELECT: Record<PlaceTable, string> = {
     FROM pass_personalizations t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
   apns_keys: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.team_identifier AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM apns_keys t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
+  connection_oauth_history: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.connection_id AS x1, t.org_id AS x2, NULL AS x3, NULL AS x4
+    FROM connection_oauth_history t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   connection_webhook_retention: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM connection_webhook_retention t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   connection_webhook_legacy_sources: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, NULL AS x2, NULL AS x3, NULL AS x4
@@ -115,6 +117,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
     stmt(
       db,
       `UPDATE apns_keys SET kek_version = ?, wrapped_dek = ?
+       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
+      params(m),
+    ),
+  connection_oauth_history: (db, m) =>
+    stmt(
+      db,
+      `UPDATE connection_oauth_history SET kek_version = ?, wrapped_dek = ?
        WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
       params(m),
     ),

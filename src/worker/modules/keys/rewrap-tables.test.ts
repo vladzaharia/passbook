@@ -109,6 +109,11 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 2 },
     tables: ['connection_webhook_retention', 'connection_webhook_legacy_sources'],
   },
+  'modules/connections/oauth-flow.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
+  'modules/connections/oauth-tokens.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['credentials', 'connection_oauth_history'],
+  },
   'modules/connections/secrets.ts': { calls: { encryptSecret: 1 }, tables: ['credentials'] },
   'modules/connections/webhook-stage-helpers.ts': {
     calls: { encryptSecret: 1 },

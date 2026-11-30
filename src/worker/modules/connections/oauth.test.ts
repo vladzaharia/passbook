@@ -1,21 +1,27 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { makeUser } from '../../../../test/helpers/index.ts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import demo from '../../connectors/demo/index.ts';
+import { connectors } from '../../connectors/registry.ts';
 import type { ConnectorDefinition } from '../../connectors/types.ts';
+import type { SessionAuth } from '../../platform/auth-types.ts';
 import { credentialAad, decryptSecretText, loadKekRing } from '../../platform/crypto.ts';
 import { all, first } from '../../platform/db.ts';
 import { NotFoundError } from '../../platform/errors.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { setDeps } from './deps.ts';
 import { finishOAuth, OAUTH_FLOW_TTL_MS, startOAuth } from './oauth-flow.ts';
 import { accessToken, revokeOAuth } from './oauth-tokens.ts';
 import { getConnection } from './repo.ts';
 import { getCredential } from './repo-credentials.ts';
+import { readConnectorSecrets } from './secrets.ts';
+import * as service from './service.ts';
 import { addMembership, createDemo, type Kit, makeKit, publicResolver } from './test-kit.ts';
 
 const def = {
   ...demo,
   type: 'acme',
   oauth: {
+    hosts: ['auth.acme.example'],
     authorizeUrl: () => 'https://auth.acme.example/authorize',
     tokenUrl: () => 'https://auth.acme.example/token',
     revokeUrl: () => 'https://auth.acme.example/revoke',
@@ -31,7 +37,7 @@ let kit: Kit;
 let calls: Call[];
 let reply: (call: Call) => Promise<Response> | Response;
 let connId: string;
-let caller: { userId: string; sessionId: string };
+let caller: SessionAuth;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -53,9 +59,22 @@ beforeEach(async () => {
   connId = (await createDemo(kit)).id;
   const user = await makeUser(kit);
   await addMembership(kit, user.id, ['org_admin']);
-  caller = { userId: user.id, sessionId: 'sess-1' };
+  caller = await sessionFor(user.id);
 });
 
+/** A real session row, so the callback's authority check (membership, role, live session) runs for real. */
+async function sessionFor(userId: string): Promise<SessionAuth> {
+  const made = await makeSession(kit, { userId, roles: ['admin'] });
+  return {
+    kind: 'session',
+    userId,
+    sessionId: await sha256Hex(made.cookieValue),
+    roles: ['admin'],
+    csrfSecret: made.csrf,
+    amr: 'oidc',
+    mode: 'live',
+  };
+}
 const conn = async () => (await getConnection(kit.env.DB, connId))!;
 const stateOf = (url: string) => new URL(url).searchParams.get('state') ?? '';
 async function connect(): Promise<void> {
@@ -137,7 +156,7 @@ describe('oauth callback', () => {
         credentialAad('other-connection', kit.org.id, 'connector'),
       ),
     ).rejects.toThrow();
-    expect((await conn()).credentialId).toBe(connId);
+    expect((await conn()).credentialId).toBeNull();
   });
 
   it('spends the state once', async () => {
@@ -159,7 +178,12 @@ describe('oauth callback', () => {
     const other = await makeUser(kit);
     await addMembership(kit, other.id, ['org_admin']);
     await refused(
-      finishOAuth(kit.sctx, def, { userId: other.id, sessionId: 'sess-1' }, { state, code: 'c' }),
+      finishOAuth(
+        kit.sctx,
+        def,
+        { ...(await sessionFor(other.id)), sessionId: caller.sessionId },
+        { state, code: 'c' },
+      ),
     );
     await refused(
       finishOAuth(kit.sctx, def, { ...caller, sessionId: 'sess-2' }, { state, code: 'c' }),
@@ -179,7 +203,7 @@ describe('oauth callback', () => {
   it('refuses a user who is not in the flow org', async () => {
     const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
     const stranger = await makeUser(kit);
-    const as = { userId: stranger.id, sessionId: 'sess-9' };
+    const as = await sessionFor(stranger.id);
     // A flow cannot be started for a connection the user cannot reach; a forged row still cannot finish.
     await kit.env.DB.prepare('UPDATE oauth_flows SET user_id = ?, session_id = ?')
       .bind(as.userId, as.sessionId)
@@ -197,21 +221,112 @@ describe('oauth callback', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('refuses a plain-http token URL through safe-fetch', async () => {
+  it('refuses a plain-http token URL at start', async () => {
     const bad = {
       ...def,
       oauth: { ...def.oauth, tokenUrl: () => 'http://auth.acme.example/token' },
     } as ConnectorDefinition;
-    const state = stateOf(await startOAuth(kit.sctx, bad, await conn(), caller));
-    await expect(finishOAuth(kit.sctx, bad, caller, { state, code: 'c' })).rejects.toThrow();
+    await expect(startOAuth(kit.sctx, bad, await conn(), caller)).rejects.toThrow();
     expect(calls).toHaveLength(0);
   });
 
-  it('keeps vendor secrets out of the error when the exchange fails', async () => {
+  it('sends a failed code exchange back as not connected, with nothing leaked', async () => {
     reply = () => json({ error: 'invalid_grant', detail: 'RT-LEAK' }, 400);
     const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
-    const error = await finishOAuth(kit.sctx, def, caller, { state, code: 'c' }).catch((e) => e);
-    expect(JSON.stringify([error.message, error.code])).not.toMatch(/RT-LEAK|csecret/);
+    const done = await finishOAuth(kit.sctx, def, caller, { state, code: 'c' });
+    expect(done).toEqual({ connectionId: connId, connected: false });
+    expect(JSON.stringify(done)).not.toMatch(/RT-LEAK|csecret/);
+    expect(await getCredential(kit.env.DB, kit.org.id, connId)).toBeNull();
+  });
+
+  it('refuses a person who no longer holds integrations:manage', async () => {
+    const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
+    // A role change is a revoked row plus a successor that keeps the invitation and joined_at.
+    const db = kit.env.DB;
+    const row = await first<{
+      id: string;
+      invitation_id: string;
+      joined_at: number | null;
+      created_at: number;
+    }>(
+      db,
+      'SELECT id, joined_at, created_at FROM org_memberships WHERE user_id = ? AND revoked_at IS NULL',
+      [caller.userId],
+    );
+    await db
+      .prepare('UPDATE org_memberships SET revoked_at = ? WHERE id = ?')
+      .bind(Date.now(), row?.id)
+      .run();
+    await db
+      .prepare(
+        `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+         VALUES ('inv-succ', ?, 'successor@example.test', '["template_author"]', 'th-succ', ?, ?, ?)`,
+      )
+      .bind(kit.org.id, Date.now(), Date.now() + 3600_000, Date.now())
+      .run();
+    await db
+      .prepare(
+        `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        'm-succ',
+        kit.org.id,
+        caller.userId,
+        'inv-succ',
+        JSON.stringify(['template_author']),
+        Date.now(),
+        row?.joined_at ?? row?.created_at,
+      )
+      .run();
+    await refused(finishOAuth(kit.sctx, def, caller, { state, code: 'c' }));
+    expect(calls).toHaveLength(0);
+  });
+});
+
+describe('oauth hosts', () => {
+  const tenant = {
+    ...def,
+    oauth: {
+      ...def.oauth,
+      tokenUrl: (c: { domain?: string }) => `https://${c.domain ?? 'auth.acme.example'}/token`,
+      revokeUrl: (c: { domain?: string }) => `https://${c.domain ?? 'auth.acme.example'}/revoke`,
+    },
+  } as unknown as ConnectorDefinition;
+  const setDomain = (domain: string) =>
+    kit.env.DB.prepare('UPDATE connections SET config = ? WHERE id = ?')
+      .bind(JSON.stringify({ domain }), connId)
+      .run();
+
+  it('refuses to start when the config moves the token URL to another host, and sends nothing', async () => {
+    await setDomain('attacker.example');
+    await expect(startOAuth(kit.sctx, tenant, await conn(), caller)).rejects.toMatchObject({
+      code: 'OAUTH_HOST_REFUSED',
+    });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('keeps refresh and revoke on the URLs pinned at connect when the config changes later', async () => {
+    const url = await startOAuth(kit.sctx, tenant, await conn(), caller);
+    await finishOAuth(kit.sctx, tenant, caller, { state: stateOf(url), code: 'c' });
+    await setDomain('attacker.example');
+    kit.clock.set(kit.clock.now() + 3600_000);
+    await accessToken(kit.sctx, tenant, await conn());
+    await revokeOAuth(kit.sctx, tenant, await conn());
+    expect(calls.map((c) => new URL(c.url).hostname)).toEqual(Array(3).fill('auth.acme.example'));
+  });
+
+  it('refuses a stored URL whose host is not declared, unsent', async () => {
+    await connect();
+    await kit.env.DB.prepare('UPDATE connection_oauth SET token_url = ?')
+      .bind('https://attacker.example/token')
+      .run();
+    kit.clock.set(kit.clock.now() + 3600_000);
+    calls.length = 0;
+    await expect(accessToken(kit.sctx, def, await conn())).rejects.toMatchObject({
+      code: 'CONFIG',
+    });
+    expect(calls).toHaveLength(0);
   });
 });
 
@@ -291,7 +406,6 @@ describe('oauth revoke', () => {
       expect(
         await first(kit.env.DB, `SELECT 1 FROM ${table} WHERE connection_id = ?`, [connId]),
       ).toBeNull();
-    expect((await conn()).credentialId).toBeNull();
   });
 
   it('still deletes when the vendor is down', async () => {
@@ -299,5 +413,25 @@ describe('oauth revoke', () => {
     reply = () => json({}, 500);
     await revokeOAuth(kit.sctx, def, await conn());
     expect(await getCredential(kit.env.DB, kit.org.id, connId)).toBeNull();
+  });
+});
+
+describe('oauth tokens stay out of the secrets path', () => {
+  it('leaves credentialId alone on connect, so connector secrets never read the tokens', async () => {
+    await connect();
+    const c = await conn();
+    expect(c.credentialId).toBeNull();
+    expect(await readConnectorSecrets(kit.sctx, c)).toBeUndefined();
+    expect(await getCredential(kit.env.DB, kit.org.id, connId)).not.toBeNull();
+  });
+
+  it('refuses a secrets PATCH on an OAuth connection and keeps the grant', async () => {
+    await connect();
+    vi.spyOn(connectors, 'get').mockImplementation(() => def as never);
+    await expect(
+      service.update(kit.sctx, kit.actor, connId, { secrets: { token: 'x' } }),
+    ).rejects.toMatchObject({ code: 'OAUTH_SECRETS_REFUSED' });
+    expect(await getCredential(kit.env.DB, kit.org.id, connId)).not.toBeNull();
+    vi.restoreAllMocks();
   });
 });
