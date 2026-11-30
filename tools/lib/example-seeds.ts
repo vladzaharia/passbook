@@ -989,6 +989,9 @@ export const SEEDS: Record<string, unknown> = {
     voidCause: null,
     code: 'P7QK2XJ4MZ3TBWHN5RVC6DLE4A',
   },
+  // The request's own id is not its requester's device id.
+  'scanners.getScanHelpById response': { id: uuid('help-request') },
+  'scanners.postScanHelpByIdResolve response': { id: uuid('help-request') },
   'scan.getScanStaff response': {
     items: [
       { id: IDS.staff, name: 'Sam Rivera', role: 'desk' },
