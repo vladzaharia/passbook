@@ -1130,6 +1130,49 @@ export type ConnectionsListResponse = {
   nextCursor: string | null;
 };
 
+export type ConnectionsOpsListResponse = {
+  items: Array<{
+    id: string;
+    connectionId: string;
+    passId: string | null;
+    object: string;
+    kind: "create" | "update" | "delete";
+    externalId: string | null;
+    state: "pending" | "done" | "dead";
+    attempts: number;
+    nextAt: number;
+    lastErrorCode: string | null;
+    createdAt: number;
+    updatedAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ConnectionsOpsRetryResponse = {
+  id: string;
+  connectionId: string;
+  passId: string | null;
+  object: string;
+  kind: "create" | "update" | "delete";
+  externalId: string | null;
+  state: "pending" | "done" | "dead";
+  attempts: number;
+  nextAt: number;
+  lastErrorCode: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type ConnectionsOutboundSetParams = {
+  enabled: boolean;
+};
+
+export type ConnectionsOutboundSetResponse = {
+  enabled: boolean;
+  pending: number;
+  dead: number;
+};
+
 export type ConnectionsPreviewParams = {
   arrivalId?: string;
 };

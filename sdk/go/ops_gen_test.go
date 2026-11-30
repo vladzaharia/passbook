@@ -474,6 +474,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.ops.list", "GET", "/api/v1/connections/id1/ops", false,
+		"", `{"items":[{"id":"x","connectionId":"x","passId":"x","object":"x","kind":"create","externalId":"x","state":"pending","attempts":0,"nextAt":0,"lastErrorCode":"x","createdAt":0,"updatedAt":0}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.Ops.List(ctx, "id1", nil).All(ctx)
+		},
+	},
+	{
+		"connections.ops.retry", "POST", "/api/v1/connections/id1/ops/id2/retry", false,
+		"", `{"id":"x","connectionId":"x","passId":"x","object":"x","kind":"create","externalId":"x","state":"pending","attempts":0,"nextAt":0,"lastErrorCode":"x","createdAt":0,"updatedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.Ops.Retry(ctx, "id1", "id2")
+		},
+	},
+	{
+		"connections.outbound.set", "PUT", "/api/v1/connections/id1/outbound", false,
+		`{"enabled":false}`, `{"enabled":false,"pending":0,"dead":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ConnectionsOutboundSetBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Connections.Outbound.Set(ctx, "id1", &b)
+		},
+	},
+	{
 		"connections.preview", "POST", "/api/v1/connections/id1/preview", false,
 		`{}`, `{"ok":false,"records":0,"counts":{"create":0,"update":0,"unchanged":0,"skipped":0,"errors":0,"waiting":0},"releaseBlocked":"x","window":{"days":0,"limit":0,"since":0,"excluded":0},"samples":[{"ref":"x","action":"create","fields":{}}],"columns":[{"pointer":"x","label":"x","samples":["x"],"values":[{"value":"x","count":0}]}],"durationMs":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

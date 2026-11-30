@@ -1632,6 +1632,78 @@ type ConnectionsListResponseItemsItemVoidWhenItem struct {
 	Values []any  `json:"values,omitempty"`
 }
 
+type ConnectionsOpsListItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        *string `json:"passId"`
+	Object        string  `json:"object"`
+	Kind          string  `json:"kind"`
+	ExternalID    *string `json:"externalId"`
+	State         string  `json:"state"`
+	Attempts      int64   `json:"attempts"`
+	NextAt        int64   `json:"nextAt"`
+	LastErrorCode *string `json:"lastErrorCode"`
+	CreatedAt     int64   `json:"createdAt"`
+	UpdatedAt     int64   `json:"updatedAt"`
+}
+
+type ConnectionsOpsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Status *string `json:"status,omitempty"`
+}
+
+type ConnectionsOpsListResponse struct {
+	Items      []ConnectionsOpsListResponseItemsItem `json:"items"`
+	NextCursor *string                               `json:"nextCursor"`
+}
+
+type ConnectionsOpsListResponseItemsItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        *string `json:"passId"`
+	Object        string  `json:"object"`
+	Kind          string  `json:"kind"`
+	ExternalID    *string `json:"externalId"`
+	State         string  `json:"state"`
+	Attempts      int64   `json:"attempts"`
+	NextAt        int64   `json:"nextAt"`
+	LastErrorCode *string `json:"lastErrorCode"`
+	CreatedAt     int64   `json:"createdAt"`
+	UpdatedAt     int64   `json:"updatedAt"`
+}
+
+type ConnectionsOpsRetryResponse struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        *string `json:"passId"`
+	Object        string  `json:"object"`
+	Kind          string  `json:"kind"`
+	ExternalID    *string `json:"externalId"`
+	State         string  `json:"state"`
+	Attempts      int64   `json:"attempts"`
+	NextAt        int64   `json:"nextAt"`
+	LastErrorCode *string `json:"lastErrorCode"`
+	CreatedAt     int64   `json:"createdAt"`
+	UpdatedAt     int64   `json:"updatedAt"`
+}
+
+type ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
+
+type ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
+
+type ConnectionsOutboundSetParams struct {
+	Enabled bool `json:"enabled"`
+}
+
+type ConnectionsOutboundSetResponse struct {
+	Enabled bool  `json:"enabled"`
+	Pending int64 `json:"pending"`
+	Dead    int64 `json:"dead"`
+}
+
+type ConnectionsOutboundSetResult = ConnectionsOutboundSetResponse
+
 type ConnectionsPreviewBody = ConnectionsPreviewParams
 
 type ConnectionsPreviewParams struct {

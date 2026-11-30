@@ -1447,6 +1447,46 @@ class ConnectionsLinksResource:
         return self._core.paginate("GET", "/api/v1/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id, "connectionId": connection_id}, result=m.ConnectionsLinksSearchResult, cursor_param="cursor", **opts)
 
 
+class ConnectionsOpsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        status: _Literal["pending", "done", "dead"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ConnectionsOpsListItem]:
+        """List the outbound operations of a connection `GET /api/v1/connections/{id}/ops`"""
+        return self._core.paginate("GET", f"/api/v1/connections/{_p(id)}/ops", query={"cursor": cursor, "limit": limit, "status": status}, result=m.ConnectionsOpsListResult, cursor_param="cursor", **opts)
+
+    def retry(
+        self,
+        id: str,
+        op_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsOpsRetryResult:
+        """Retry a dead outbound operation `POST /api/v1/connections/{id}/ops/{opId}/retry`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/ops/{_p(op_id)}/retry", result=m.ConnectionsOpsRetryResult, **opts)
+
+
+class ConnectionsOutboundResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def set(
+        self,
+        id: str,
+        body: m.ConnectionsOutboundSetBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsOutboundSetResult:
+        """Turn outbound sync on or off `PUT /api/v1/connections/{id}/outbound`"""
+        return self._core.request("PUT", f"/api/v1/connections/{_p(id)}/outbound", body=body, result=m.ConnectionsOutboundSetResult, **opts)
+
+
 class ConnectionsRunsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1532,6 +1572,8 @@ class ConnectionsResource:
         self.uploads = ConnectionsUploadsResource(core)
         self.files = ConnectionsFilesResource(core)
         self.links = ConnectionsLinksResource(core)
+        self.ops = ConnectionsOpsResource(core)
+        self.outbound = ConnectionsOutboundResource(core)
         self.runs = ConnectionsRunsResource(core)
         self.setup = ConnectionsSetupResource(core)
         self.webhook_arrivals = ConnectionsWebhookArrivalsResource(core)

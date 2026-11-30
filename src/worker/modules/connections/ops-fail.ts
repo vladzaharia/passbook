@@ -69,7 +69,8 @@ export async function failOp(
     op.last_error_code === failure.code;
   const stops = permanent && failure.code !== 'INVALID_PAYLOAD' && !repeat;
   const delay = permanent ? null : retryDelay(attempt, randomUnit(), failure.retryAfterMs);
-  const dead = !stops && (delay === null || attempt >= MAX_ATTEMPTS);
+  // The one dead-letter rule: a record-level repeat, an error that never retries, or the ninth attempt.
+  const dead = !stops && (repeat || delay === null || attempt >= MAX_ATTEMPTS);
   if (stops) {
     const released = await releaseOp(
       db,
