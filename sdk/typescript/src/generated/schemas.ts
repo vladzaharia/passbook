@@ -10130,6 +10130,7 @@ export type PrintDesignsRetrieveResponse = {
     type: string;
     face: "front" | "back" | "solo";
     bind: Record<string, unknown> | null;
+    editable: boolean;
   }>;
 };
 

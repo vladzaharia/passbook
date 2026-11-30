@@ -4917,6 +4917,7 @@
         409
       ],
       "modules": [
+        "print-designs",
         "prints"
       ]
     },
@@ -5008,6 +5009,15 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PRINT_QUERY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "print-designs"
       ]
     },
     {
@@ -7368,6 +7378,7 @@
         "connections",
         "join",
         "passes",
+        "print-designs",
         "scan",
         "templates"
       ]

@@ -6689,18 +6689,7 @@
     "integer": false
    }
   ],
-  "query": [
-   {
-    "name": "kind",
-    "py": "kind",
-    "value": "admission"
-   },
-   {
-    "name": "size",
-    "py": "size",
-    "value": "a4"
-   }
-  ],
+  "query": [],
   "binary": false,
   "idempotent": false,
   "raw": false,
@@ -6862,7 +6851,8 @@
      "id": "x",
      "type": "x",
      "face": "front",
-     "bind": {}
+     "bind": {},
+     "editable": false
     }
    ]
   }

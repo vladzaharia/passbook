@@ -19,7 +19,7 @@ export class PrintDesignsResource {
   }
 
   /** List the print designs that fit a template, best first `GET /api/v1/orgs/{orgId}/print-designs` */
-  list(orgId: string, query: PrintDesignsListQuery, options?: RequestOptions): Promise<PrintDesignsListResult> {
+  list(orgId: string, query?: PrintDesignsListQuery, options?: RequestOptions): Promise<PrintDesignsListResult> {
     return this.core.request({ method: 'GET', path: `/api/v1/orgs/${encodeURIComponent(orgId)}/print-designs`, query }, options);
   }
 

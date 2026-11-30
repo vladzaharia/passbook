@@ -2470,14 +2470,15 @@ class PrintDesignsResource:
         self,
         org_id: str,
         *,
-        kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"],
-        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"],
+        template_id: str | None = None,
+        kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | None = None,
+        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
         blueprint: str | None = None,
         has: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintDesignsListResult:
         """List the print designs that fit a template, best first `GET /api/v1/orgs/{orgId}/print-designs`"""
-        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs", query={"kind": kind, "size": size, "blueprint": blueprint, "has": has}, result=m.PrintDesignsListResult, **opts)
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs", query={"templateId": template_id, "kind": kind, "size": size, "blueprint": blueprint, "has": has}, result=m.PrintDesignsListResult, **opts)
 
     def retrieve(
         self,

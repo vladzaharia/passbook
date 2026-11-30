@@ -12,7 +12,7 @@
           "name": "Day pass, bold",
           "signature": false,
           "kinds": ["admission"],
-          "blueprints": ["day-pass"],
+          "blueprints": ["starter-day-pass"],
           "only": false,
           "needs": ["photo"],
           "sizes": ["a4"],
@@ -51,7 +51,7 @@
       "name": "Day pass, bold",
       "signature": false,
       "kinds": ["admission"],
-      "blueprints": ["day-pass"],
+      "blueprints": ["starter-day-pass"],
       "only": false,
       "needs": ["photo"],
       "sizes": ["a4"],
@@ -78,7 +78,8 @@
           "face": "front",
           "bind": {
             "role": "title"
-          }
+          },
+          "editable": true
         }
       ]
     }

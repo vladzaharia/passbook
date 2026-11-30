@@ -24421,8 +24421,10 @@
           "options": {
             "type": "object",
             "additionalProperties": {
-              "type": "string"
-            }
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "description": "Design options by id."
           },
           "palette": {
             "type": "object",
@@ -24643,13 +24645,17 @@
                     "null"
                   ],
                   "additionalProperties": {}
+                },
+                "editable": {
+                  "type": "boolean"
                 }
               },
               "required": [
                 "id",
                 "type",
                 "face",
-                "bind"
+                "bind",
+                "editable"
               ]
             }
           }
@@ -104875,6 +104881,16 @@
         "security": [
           {
             "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "apiKey": [
               "passes:write"
             ]
           },
@@ -104900,6 +104916,18 @@
           {
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "One of the org's templates. The blueprint, kind, size and what it has come from it; `kind` and `size` override."
+            },
+            "required": false,
+            "description": "One of the org's templates. The blueprint, kind, size and what it has come from it; `kind` and `size` override.",
+            "name": "templateId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "enum": [
                 "admission",
                 "membership",
@@ -104912,10 +104940,10 @@
                 "badge",
                 "credential"
               ],
-              "description": "The ticket class the template prints as."
+              "description": "The ticket class the template prints as. Required without `templateId`."
             },
-            "required": true,
-            "description": "The ticket class the template prints as.",
+            "required": false,
+            "description": "The ticket class the template prints as. Required without `templateId`.",
             "name": "kind",
             "in": "query"
           },
@@ -104934,10 +104962,10 @@
                 "dl",
                 "half-letter"
               ],
-              "description": "The paper or card size."
+              "description": "The paper or card size. Required without `templateId`."
             },
-            "required": true,
-            "description": "The paper or card size.",
+            "required": false,
+            "description": "The paper or card size. Required without `templateId`.",
             "name": "size",
             "in": "query"
           },
@@ -104945,10 +104973,10 @@
             "schema": {
               "type": "string",
               "pattern": "^[a-z][a-z0-9-]{0,63}$",
-              "description": "The blueprint slug, without `starter-`. Its signature design comes first."
+              "description": "The full blueprint slug, `starter-` included, such as `starter-event-ticket`. Its signature design comes first."
             },
             "required": false,
-            "description": "The blueprint slug, without `starter-`. Its signature design comes first.",
+            "description": "The full blueprint slug, `starter-` included, such as `starter-event-ticket`. Its signature design comes first.",
             "name": "blueprint",
             "in": "query"
           },
@@ -104985,7 +105013,7 @@
                         "admission"
                       ],
                       "blueprints": [
-                        "day-pass"
+                        "starter-day-pass"
                       ],
                       "only": false,
                       "needs": [
@@ -105041,8 +105069,10 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PRINT_QUERY",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -105054,6 +105084,11 @@
         "security": [
           {
             "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "apiKey": [
               "passes:write"
             ]
           },
@@ -105061,6 +105096,10 @@
             "session": []
           }
         ],
+        "x-feature": {
+          "key": "print",
+          "testWaived": true
+        },
         "summary": "A sample print of a design as a PDF",
         "tags": [
           "print-designs"
@@ -105098,7 +105137,15 @@
         },
         "responses": {
           "200": {
-            "description": "Success"
+            "description": "Success",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           },
           "default": {
             "description": "Error",
@@ -105126,6 +105173,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PRINTING_OFF",
           "PRINT_DESIGN_FACE",
           "PRINT_DESIGN_NOT_FOUND",
           "PRINT_DESIGN_SIZE",
@@ -105140,6 +105188,16 @@
     "/api/v1/orgs/{orgId}/print-designs/{id}": {
       "get": {
         "security": [
+          {
+            "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
           {
             "apiKey": [
               "passes:write"
@@ -105218,7 +105276,7 @@
                     "admission"
                   ],
                   "blueprints": [
-                    "day-pass"
+                    "starter-day-pass"
                   ],
                   "only": false,
                   "needs": [
@@ -105254,7 +105312,8 @@
                       "face": "front",
                       "bind": {
                         "role": "title"
-                      }
+                      },
+                      "editable": true
                     }
                   ]
                 }

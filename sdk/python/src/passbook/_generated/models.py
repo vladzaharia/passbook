@@ -12419,6 +12419,7 @@ class PrintDesignsRetrieveResponseSlotsItem(_Model):
     type: str
     face: _Literal["front", "back", "solo"] | str
     bind: _Dict[str, _Any] | None
+    editable: bool
 
 class PrintJobsCreateParams(_Model):
     ids: _List[str]

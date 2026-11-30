@@ -12239,10 +12239,11 @@ type PrintDesignsDownloadPreviewPdfParamsPalette struct {
 }
 
 type PrintDesignsListQuery struct {
-	Kind      string  `json:"kind"`
-	Size      string  `json:"size"`
-	Blueprint *string `json:"blueprint,omitempty"`
-	Has       *string `json:"has,omitempty"`
+	TemplateID *string `json:"templateId,omitempty"`
+	Kind       *string `json:"kind,omitempty"`
+	Size       *string `json:"size,omitempty"`
+	Blueprint  *string `json:"blueprint,omitempty"`
+	Has        *string `json:"has,omitempty"`
 }
 
 type PrintDesignsListResponse struct {
@@ -12308,10 +12309,11 @@ type PrintDesignsRetrieveResponseOptionsItem struct {
 }
 
 type PrintDesignsRetrieveResponseSlotsItem struct {
-	ID   string         `json:"id"`
-	Type string         `json:"type"`
-	Face string         `json:"face"`
-	Bind map[string]any `json:"bind"`
+	ID       string         `json:"id"`
+	Type     string         `json:"type"`
+	Face     string         `json:"face"`
+	Bind     map[string]any `json:"bind"`
+	Editable bool           `json:"editable"`
 }
 
 type PrintDesignsRetrieveResult = PrintDesignsRetrieveResponse

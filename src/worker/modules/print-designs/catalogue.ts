@@ -10,6 +10,10 @@ import type {
 } from '../../../shared/contracts/print-designs.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 
+/** The list query once `templateId` is resolved: a class and a size, always. */
+export type ResolvedListQuery = Omit<PrintDesignListQuery, 'kind' | 'size' | 'templateId'> &
+  Required<Pick<PrintDesignListQuery, 'kind' | 'size'>>;
+
 export const FACES = ['front', 'back', 'solo'] as const;
 
 export function summaryOf(d: PrintDesign): PrintDesignSummary {
@@ -32,7 +36,7 @@ export function summaryOf(d: PrintDesign): PrintDesignSummary {
 
 /** The designs a template can pick, in picker order. */
 export function listDesigns(
-  q: PrintDesignListQuery,
+  q: ResolvedListQuery,
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
 ): { designs: PrintDesignSummary[]; total: number } {
   const found = designsFor(
@@ -72,6 +76,7 @@ export function getDesign(
           type: slot.type,
           face,
           bind: 'bind' in slot && slot.bind ? { ...slot.bind } : null,
+          editable: slot.type !== 'code' && slot.type !== 'typed',
         });
     }
   return {

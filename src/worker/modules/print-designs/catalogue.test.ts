@@ -66,7 +66,7 @@ describe('print design catalogue access', () => {
 });
 
 describe('print design list', () => {
-  it('puts the blueprint signature first, then what it offers', async () => {
+  it('returns the signature design of the blueprint', async () => {
     const { kit } = await pdfKit();
     const res = await kit.api(`${base(kit.org.id)}${list}`, { headers: kit.auth.admin() });
     const body = (await res.json()) as {
@@ -152,7 +152,7 @@ describe('print design preview', () => {
     expect(doc.getPageCount()).toBe(1);
   });
 
-  it('is a 404 for an unknown design and a 422 for a size or face it lacks', async () => {
+  it('is a 404 for an unknown design and a 422 for a size, face or key it lacks', async () => {
     expect((await post({ design: 'no-such-design', size: 'cr80' })).status).toBe(404);
     expect((await post({ design: SIGNATURE.id, size: 'cr80p' })).status).toBe(422);
     expect(

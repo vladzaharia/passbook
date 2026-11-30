@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import { PRINT_NEEDS } from '../../passkit/print/roles.ts';
+import { Id } from '../../passkit/print/schema-base.ts';
 import { PAPER_KINDS } from '../../passkit/template/paper-schema.ts';
 import { PAPER_SIZES } from '../../passkit/template/paper-sizes.ts';
 import { IdSchema } from './common.ts';
+
+const MAX_OPTIONS = 16;
 
 export const CALIBRATION_SIZES = ['cr80', 'cr80p'] as const;
 
@@ -23,13 +26,24 @@ const NeedsQuery = z
 
 /** The designs that fit a template, in picker order: its signature first, then what it offers, then the rest. */
 export const PrintDesignListQuerySchema = z.object({
-  kind: z.enum(PAPER_KINDS).describe('The ticket class the template prints as.'),
-  size: z.enum(PAPER_SIZES).describe('The paper or card size.'),
+  templateId: IdSchema.optional().describe(
+    "One of the org's templates. The blueprint, kind, size and what it has come from it; `kind` and `size` override.",
+  ),
+  kind: z
+    .enum(PAPER_KINDS)
+    .optional()
+    .describe('The ticket class the template prints as. Required without `templateId`.'),
+  size: z
+    .enum(PAPER_SIZES)
+    .optional()
+    .describe('The paper or card size. Required without `templateId`.'),
   blueprint: z
     .string()
     .regex(ID_PATTERN)
     .optional()
-    .describe('The blueprint slug, without `starter-`. Its signature design comes first.'),
+    .describe(
+      'The full blueprint slug, `starter-` included, such as `starter-event-ticket`. Its signature design comes first.',
+    ),
   has: NeedsQuery.optional().describe(
     'Comma list of what the template provides (photo, logo, seat, ...). A design that needs more is left out.',
   ),
@@ -82,6 +96,8 @@ export const PrintDesignSlotSchema = z.object({
   face: z.enum(['front', 'back', 'solo']),
   /** The role or field the design binds it to; absent for a slot that draws no content. */
   bind: z.record(z.string(), z.unknown()).nullable(),
+  /** False for the door code and its typed copy: `paper-slot` refuses an edit of them. */
+  editable: z.boolean(),
 });
 
 export const PrintDesignDetailSchema = PrintDesignSummarySchema.extend({
@@ -99,7 +115,11 @@ export const PrintDesignPreviewSchema = z.strictObject({
     .enum(['all', 'front', 'back'])
     .optional()
     .describe('The face to draw. Default all, which is front then back on a card.'),
-  options: z.record(z.string(), z.string()).optional(),
+  options: z
+    .record(Id, Id)
+    .refine((o) => Object.keys(o).length <= MAX_OPTIONS, 'Too many options.')
+    .optional()
+    .describe('Design options by id.'),
   palette: z
     .strictObject({
       bg: z.string().regex(HEX),

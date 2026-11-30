@@ -2555,6 +2555,12 @@
     "fix": "Read the design's sizes from GET /api/v1/orgs/{orgId}/print-designs/{id}, then pick one of them.",
     "retryable": false
   },
+  "PRINT_QUERY": {
+    "title": "Kind and size missing",
+    "when": "The list names no template, and leaves out the kind or the size.",
+    "fix": "Pass templateId, or pass both kind and size.",
+    "retryable": false
+  },
   "PRINT_JOB_NOT_FOUND": {
     "title": "Print job not found",
     "when": "No print job has this id in your organization.",

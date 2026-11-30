@@ -913,8 +913,9 @@ export type OrgsUpdatePassSetupResult = PassSetupResult;
 
 /** Query of `printDesigns.list`. */
 export type PrintDesignsListQuery = {
-  kind: "admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential";
-  size: "a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter";
+  templateId?: string;
+  kind?: "admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential";
+  size?: "a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter";
   blueprint?: string;
   has?: string;
 };
