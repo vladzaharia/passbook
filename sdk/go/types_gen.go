@@ -1633,6 +1633,18 @@ type ConnectionsListResponseItemsItemVoidWhenItem struct {
 	Values []any  `json:"values,omitempty"`
 }
 
+type ConnectionsOauthRevokeResponse struct {
+	Revoked bool `json:"revoked"`
+}
+
+type ConnectionsOauthRevokeResult = ConnectionsOauthRevokeResponse
+
+type ConnectionsOauthStartResponse struct {
+	URL string `json:"url"`
+}
+
+type ConnectionsOauthStartResult = ConnectionsOauthStartResponse
+
 type ConnectionsPreviewBody = ConnectionsPreviewParams
 
 type ConnectionsPreviewParams struct {

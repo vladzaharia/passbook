@@ -933,6 +933,10 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections get /oauth/{type}/callback": [
+    "NOT_FOUND",
+    "UNSAFE_URL"
+  ],
   "connections get /summary": [
     "FORBIDDEN",
     "MISSING_SCOPE",
@@ -1309,6 +1313,30 @@
     "STALE",
     "TEMPLATE_RELEASE_CHANGED",
     "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connections post /{id}/oauth/revoke": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "UNSAFE_URL",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connections post /{id}/oauth/start": [
+    "CONNECTION_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "UNSAFE_URL",
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],

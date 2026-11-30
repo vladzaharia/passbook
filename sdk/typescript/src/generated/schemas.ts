@@ -1131,6 +1131,14 @@ export type ConnectionsListResponse = {
   nextCursor: string | null;
 };
 
+export type ConnectionsOauthRevokeResponse = {
+  revoked: true;
+};
+
+export type ConnectionsOauthStartResponse = {
+  url: string;
+};
+
 export type ConnectionsPreviewParams = {
   arrivalId?: string;
 };

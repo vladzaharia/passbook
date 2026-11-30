@@ -230,6 +230,10 @@ __all__ = [
     "ConnectionsListResponseItemsItemMappingValueTransform",
     "ConnectionsListResponseItemsItemVoidWhenItem",
     "ConnectionsListResult",
+    "ConnectionsOauthRevokeResponse",
+    "ConnectionsOauthRevokeResult",
+    "ConnectionsOauthStartResponse",
+    "ConnectionsOauthStartResult",
     "ConnectionsPreviewBody",
     "ConnectionsPreviewParams",
     "ConnectionsPreviewResult",
@@ -3729,6 +3733,12 @@ class ConnectionsListResponseItemsItemVoidWhenItem(_Model):
     from_: str = _Field(alias="from")
     op: _Literal["in", "present"] | str
     values: _List[str | float | bool] | None = None
+
+class ConnectionsOauthRevokeResponse(_Model):
+    revoked: _Literal[True]
+
+class ConnectionsOauthStartResponse(_Model):
+    url: str
 
 class ConnectionsPreviewParams(_Model):
     arrivalId: str | None = None
@@ -17108,6 +17118,10 @@ ConnectionsLinksListResult = ConnectionsLinksListResponse
 ConnectionsLinksSearchResult = ConnectionsLinksSearchResponse
 
 ConnectionsListResult = ConnectionsListResponse
+
+ConnectionsOauthRevokeResult = ConnectionsOauthRevokeResponse
+
+ConnectionsOauthStartResult = ConnectionsOauthStartResponse
 
 ConnectionsPreviewBody = ConnectionsPreviewParams
 

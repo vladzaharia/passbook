@@ -321,6 +321,14 @@
     "resource": "connections",
     "method": "probe"
   },
+  "connections.postConnectionsByIdOauthStart": {
+    "resource": "connections",
+    "method": "oauthStart"
+  },
+  "connections.postConnectionsByIdOauthRevoke": {
+    "resource": "connections",
+    "method": "oauthRevoke"
+  },
   "connections.postConnectionsByIdSync": {
     "resource": "connections",
     "method": "sync"
@@ -352,6 +360,12 @@
   "connections.postConnectionsUploads": {
     "resource": "connections.uploads",
     "method": "create"
+  },
+  "connections.getHooksOauthByTypeCallback": {
+    "resource": "connections",
+    "method": "oauthCallback",
+    "sdk": false,
+    "reason": "Browser redirect target for a vendor sign-in, authenticated by the session cookie and a single-use state, not an API key."
   },
   "connections.postHooksConnectionsById": {
     "resource": "connections",

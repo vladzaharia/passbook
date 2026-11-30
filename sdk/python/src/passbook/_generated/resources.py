@@ -1565,6 +1565,22 @@ class ConnectionsResource:
         """List connections `GET /api/v1/connections`"""
         return self._core.paginate("GET", "/api/v1/connections", query={"health": health, "q": q, "cursor": cursor, "limit": limit}, result=m.ConnectionsListResult, cursor_param="cursor", **opts)
 
+    def oauth_revoke(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsOauthRevokeResult:
+        """Disconnect: revoke at the vendor and delete the connection's tokens `POST /api/v1/connections/{id}/oauth/revoke`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/oauth/revoke", result=m.ConnectionsOauthRevokeResult, **opts)
+
+    def oauth_start(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsOauthStartResult:
+        """Start a connection's OAuth sign-in; the redirect URI is fixed by the server `POST /api/v1/connections/{id}/oauth/start`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/oauth/start", result=m.ConnectionsOauthStartResult, **opts)
+
     def preview(
         self,
         id: str,

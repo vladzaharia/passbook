@@ -6109,6 +6109,14 @@
     "note": "The one-time download of a device pass, for the code a QR carries. A used or expired code answers 410."
   },
   {
+    "key": "GET /hooks/oauth/{type}/callback new operation",
+    "class": "additive",
+    "operationId": "connections.getHooksOauthByTypeCallback",
+    "op": "GET /hooks/oauth/{type}/callback",
+    "change": "new operation",
+    "note": "The vendor redirects the browser here after sign-in. A state that is unknown, used, expired or from another user, session or org answers 404."
+  },
+  {
     "key": "Pass input: required issue path",
     "class": "notable",
     "operationId": "",
@@ -8885,6 +8893,22 @@
     "op": "POST /api/v1/connections/{id}/links",
     "change": "new operation",
     "note": "Link a pass to an upstream object of a connection."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/oauth/revoke new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOauthRevoke",
+    "op": "POST /api/v1/connections/{id}/oauth/revoke",
+    "change": "new operation",
+    "note": "Disconnect an OAuth connection: revokes at the vendor and deletes the stored tokens."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/oauth/start new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOauthStart",
+    "op": "POST /api/v1/connections/{id}/oauth/start",
+    "change": "new operation",
+    "note": "Returns the vendor sign-in URL for an OAuth connection. The redirect URI is fixed by the server. Needs a signed-in person, not a key."
   },
   {
     "key": "POST /api/v1/connections/{id}/preview new operation",

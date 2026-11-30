@@ -3999,6 +3999,7 @@
         404
       ],
       "modules": [
+        "connections",
         "platform"
       ]
     },

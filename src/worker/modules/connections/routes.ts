@@ -98,9 +98,6 @@ registerWebhookRetentionRoutes(connectionsRoutes);
 registerWebhookArrivalRoutes(connectionsRoutes);
 registerConnectionListRoutes(connectionsRoutes);
 registerConnectionSetupRoute(connectionsRoutes);
-// A new sign-in to a vendor changes what the connection trusts: a recent sign-in, for a person.
-connectionsRoutes.post('/:id/oauth/start', requireStepUp(STEP_UP_SECONDS));
-connectionsRoutes.post('/:id/oauth/revoke', requireStepUp(STEP_UP_SECONDS));
 registerConnectionOAuthRoutes(connectionsRoutes);
 registerConnectionFileRoutes(connectionsRoutes);
 registerConnectionLinkRoutes(connectionsRoutes);

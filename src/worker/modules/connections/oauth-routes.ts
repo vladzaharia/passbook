@@ -15,6 +15,7 @@ import { baseUrl } from '../../platform/env.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authorizeStoredConnection } from './access.ts';
 import { finishOAuth, startOAuth } from './oauth-flow.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
@@ -37,6 +38,9 @@ async function manageable(c: Parameters<typeof serviceContext>[0], id: string) {
 
 /** POST /api/v1/connections/{id}/oauth/start and /revoke. */
 export function registerConnectionOAuthRoutes(router: OpenAPIHono<AppBindings>): void {
+  // Connecting or disconnecting a vendor changes what the connection trusts: a recent sign-in, for a person.
+  router.post('/:id/oauth/start', requireStepUp(STEP_UP_SECONDS));
+  router.post('/:id/oauth/revoke', requireStepUp(STEP_UP_SECONDS));
   register(
     router,
     'connections',

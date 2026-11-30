@@ -2243,6 +2243,50 @@
   }
  },
  {
+  "id": "connections.postConnectionsByIdOauthRevoke",
+  "call": "connections.oauth_revoke",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/oauth/revoke",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "revoked": true
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdOauthStart",
+  "call": "connections.oauth_start",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/oauth/start",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "url": "x"
+  }
+ },
+ {
   "id": "connections.postConnectionsByIdPreview",
   "call": "connections.preview",
   "published": true,
