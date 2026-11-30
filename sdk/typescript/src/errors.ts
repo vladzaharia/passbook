@@ -108,7 +108,12 @@ export async function apiErrorFrom(res: Response): Promise<ApiError> {
 }
 
 export class WebhookSignatureError extends PassBookError {
-  readonly reason: 'missing_header' | 'malformed' | 'timestamp_out_of_range' | 'mismatch';
+  readonly reason:
+    | 'missing_header'
+    | 'malformed'
+    | 'timestamp_out_of_range'
+    | 'mismatch'
+    | 'no_secret';
   constructor(reason: WebhookSignatureError['reason'], message: string) {
     super(message);
     this.reason = reason;

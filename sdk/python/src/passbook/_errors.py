@@ -77,7 +77,7 @@ class ResponseError(PassBookError):
 
 
 class WebhookSignatureError(PassBookError):
-    """`reason` is one of missing_header, malformed, timestamp_out_of_range, mismatch."""
+    """`reason` is one of missing_header, malformed, timestamp_out_of_range, mismatch, no_secret."""
 
     def __init__(self, reason: str, message: str) -> None:
         super().__init__(message)

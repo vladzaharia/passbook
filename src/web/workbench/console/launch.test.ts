@@ -85,12 +85,28 @@ describe('a logged call', () => {
     { id: 'void', method: 'post', path: '/api/v1/passes/{id}/void' },
   ];
   it('names its operation by method and path, with the ids it carried', () => {
-    expect(matchOp(ops, 'POST', '/api/v1/passes/p%201/void')).toEqual({
+    expect(matchOp(ops, 'POST', '/api/v1/passes/p%5F1/void')).toEqual({
       id: 'void',
-      ids: { id: 'p 1' },
+      ids: { id: 'p_1' },
     });
     expect(matchOp(ops, 'GET', '/api/v1/passes/')).toEqual({ id: 'list', ids: {} });
     expect(matchOp(ops, 'DELETE', '/api/v1/passes')).toBeNull();
+  });
+
+  it('drops a path value that is not an id, or whose escape is malformed', () => {
+    for (const bad of [
+      '%24%28id%29',
+      '%60x%60',
+      '%27x',
+      'a%3Bb',
+      'a%0Ab',
+      'a%20b',
+      '..',
+      '%2E%2E',
+      '%2F',
+      '%E0%A4%A',
+    ])
+      expect(matchOp(ops, 'GET', `/api/v1/passes/${bad}`), bad).toBeNull();
   });
 
   it('reads its body when it is JSON, else nothing', () => {
