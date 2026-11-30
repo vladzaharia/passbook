@@ -71,11 +71,13 @@ export function canonicalTargets(text: string): string[] {
   };
   take(SCHEME_URL, (m) => canonicalUrl(clean(m)));
   take(OPAQUE_URL, (m) => {
-    const c = clean(m);
+    // A path stands for a character here too, and a mailto query stays: `?cc=` adds a recipient.
+    const c = m.replace(/\{\{[^}]*\}\}/g, 'x').replace(TRAILING, '');
     const scheme = c.slice(0, c.indexOf(':')).toLowerCase();
-    const body = c.slice(scheme.length + 1).split('?')[0] as string;
-    if (body === '') return null;
-    return scheme === 'mailto' ? `mailto:${body.toLowerCase()}` : `${scheme}:${phoneDigits(body)}`;
+    const [body = '', ...q] = c.slice(scheme.length + 1).split('?');
+    if (body === '') return `${UNSAFE}${c}`;
+    if (scheme !== 'mailto') return `${scheme}:${phoneDigits(body)}`;
+    return `mailto:${body.toLowerCase()}${q.length > 0 ? `?${q.join('?').toLowerCase()}` : ''}`;
   });
   // A template path stands for at least one character: `{{a}}.evil.com` renders as a domain.
   rest = rest.replace(/\{\{[^}]*\}\}/g, 'x');
