@@ -6354,6 +6354,15 @@
       ]
     },
     {
+      "code": "SCAN_UNDO_SPENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_WINDOW_INVALID",
       "statuses": [
         422

@@ -166,6 +166,13 @@ describe('access in the loop', () => {
     expect(screen.queryByRole('button', { name: /Who's in/ })).toBeNull();
     expect(screen.getByTestId('scan-count')).toHaveTextContent('Today 42');
   });
+  it("a Desk with lookup off has no Who's in, since a picked pass is refused", () => {
+    const session = withSession({
+      settings: { roleWithoutSignIn: 'desk', lookup: false } as never,
+    });
+    render(<Probe session={session} counts={counts} />);
+    expect(screen.queryByRole('button', { name: /Who's in/ })).toBeNull();
+  });
   it("a customer screen or a monitor never gets Who's in", () => {
     const session = withSession({
       deviceRole: 'monitor',
