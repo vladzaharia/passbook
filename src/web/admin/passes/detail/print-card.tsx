@@ -62,6 +62,7 @@ export function PrintCard({
   const [ask, setAsk] = useState<'reprint' | 'void' | null>(null);
   const paper = channels.data?.effective.paper;
   const active = prints.data?.prints.find((p) => p.status === 'active');
+  const size = prints.data?.size ?? active?.size;
   const voided = pass.status === 'voided' || pass.removedAt != null;
   if (channels.isPending || prints.isPending) return null;
   if (paper && !paper.on && !active && prints.data?.prints.length === 0) return null;
@@ -100,7 +101,7 @@ export function PrintCard({
           ) : null}
           {active?.stale ? <Callout tone="warning">{PRINT_COPY.stale}</Callout> : null}
           {active ? (
-            <ListRows label={PRINT_COPY.card()}>
+            <ListRows label={PRINT_COPY.card(size)}>
               <ListRow
                 leading={<Printer aria-hidden />}
                 title={PRINT_COPY.printed(active.generation)}
@@ -137,7 +138,7 @@ export function PrintCard({
               >
                 {PRINT_COPY.print}
               </Button>
-              {isCardSize(active.size)
+              {isCardSize(size)
                 ? (['front', 'back'] as const).map((face) => (
                     <Button
                       key={face}
@@ -207,7 +208,7 @@ export function PrintCard({
     );
   return (
     <Card>
-      <CardHeader title={PRINT_COPY.card()} />
+      <CardHeader title={PRINT_COPY.card(size)} />
       <CardBody>{body}</CardBody>
       {dialogs}
     </Card>

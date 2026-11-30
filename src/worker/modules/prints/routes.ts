@@ -67,7 +67,7 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
     async (c) => {
       const { id } = c.req.valid('param');
       const { pass } = await tenantPassForRead(svc(c), authOf(c), id, passScopeOf(c));
-      return c.json({ prints: await listPassPrints(svc(c), pass) });
+      return c.json(await listPassPrints(svc(c), pass));
     },
   );
 

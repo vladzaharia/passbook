@@ -3595,6 +3595,14 @@
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
   },
   {
+    "key": "GET /api/v1/passes/{id}/prints 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.size: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.orgName: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdVersionsByVersion",

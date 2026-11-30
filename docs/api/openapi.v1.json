@@ -46463,6 +46463,9 @@
                 "voidCause"
               ]
             }
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -132275,7 +132278,7 @@
                       "createdAt": 1794362400000,
                       "voidedAt": null,
                       "voidCause": "refund",
-                      "size": "size"
+                      "size": "a4"
                     }
                   ]
                 }
@@ -133421,6 +133424,7 @@
           }
         ],
         "x-human-only": true,
+        "x-platform-scope": "platform:status",
         "summary": "The card printer calibration card as a PDF",
         "tags": [
           "print-designs"

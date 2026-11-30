@@ -7612,6 +7612,7 @@ export type PassesPrintsListResponse = {
     voidCause: string | null;
     size?: string;
   }>;
+  size?: string;
 };
 
 export type PassesPrintsMarkDrawnResponse = {

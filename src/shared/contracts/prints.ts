@@ -43,7 +43,11 @@ export type PassPrint = z.infer<typeof PassPrintSchema>;
 export const MintedPrintSchema = PassPrintSchema.extend({ code: z.string() });
 export type MintedPrint = z.infer<typeof MintedPrintSchema>;
 
-export const PassPrintsResponseSchema = z.object({ prints: z.array(PassPrintSchema) });
+export const PassPrintsResponseSchema = z.object({
+  prints: z.array(PassPrintSchema),
+  /** The paper size of the pass's design, with or without a print; absent when it cannot be drawn. */
+  size: z.string().optional(),
+});
 
 export const PrintParamSchema = z.object({ id: IdSchema, printId: IdSchema });
 

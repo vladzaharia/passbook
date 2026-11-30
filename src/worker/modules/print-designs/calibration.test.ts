@@ -25,7 +25,7 @@ describe('calibration card', () => {
     const { kit } = await pdfKit();
     expect((await kit.api(`${URL_}?size=cr80`)).status).toBe(401);
     expect((await kit.api(`${URL_}?size=cr80`, { headers: kit.auth.user() })).status).toBe(403);
-    const key = kit.auth.apiKey({ scopes: ['passes:read'] });
+    const key = await kit.auth.apiKey({ scopes: ['passes:read'] });
     expect((await kit.api(`${URL_}?size=cr80`, { headers: key })).status).toBe(401);
   });
 

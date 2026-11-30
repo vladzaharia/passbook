@@ -137,10 +137,12 @@ export async function voidPrint(
 }
 
 /** The pass's prints, newest first; the active one is stale when the pass now draws something else. */
-export async function listPassPrints(ctx: ServiceContext, pass: Pass): Promise<PassPrint[]> {
+export async function listPassPrints(
+  ctx: ServiceContext,
+  pass: Pass,
+): Promise<{ prints: PassPrint[]; size?: string }> {
   const prints = await repo.listPrints(ctx.env.DB, pass.id);
   const active = prints.find((p) => p.status === 'active');
-  if (!active) return prints;
   // A ticket that cannot be drawn (the template version is gone) is not stale: the list never fails for it.
   const ticket = await paperTicket(ctx, pass, 'staff').catch((error: unknown) => {
     ctx.log.error('prints.stale_unresolved', {
@@ -149,9 +151,11 @@ export async function listPassPrints(ctx: ServiceContext, pass: Pass): Promise<P
     });
     return null;
   });
-  if (!ticket) return prints;
+  if (!ticket) return { prints };
+  const size = ticket.design.size;
+  if (!active) return { prints, size };
   const listed = await repo.listPrints(ctx.env.DB, pass.id, await paperHash(ticket));
-  return listed.map((p) => (p.status === 'active' ? { ...p, size: ticket.design.size } : p));
+  return { prints: listed.map((p) => (p.status === 'active' ? { ...p, size } : p)), size };
 }
 
 /**

@@ -8914,6 +8914,7 @@ type PassesPrintsDownloadPdfQuery struct {
 
 type PassesPrintsListResponse struct {
 	Prints []PassesPrintsListResponsePrintsItem `json:"prints"`
+	Size   *string                              `json:"size,omitempty"`
 }
 
 type PassesPrintsListResponsePrintsItem struct {

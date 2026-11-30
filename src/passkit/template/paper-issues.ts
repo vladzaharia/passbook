@@ -89,11 +89,11 @@ export function paperManifestIssues(
       return;
     }
     if (typeof value === 'string' && /\bpass\.scanCode\b/.test(value))
-      error('PAPER_SCAN_CODE', 'Paper never prints the scan code.', path);
+      error('PAPER_SCAN_CODE', 'The scan code is never printed.', path);
     const refs = exprReferences(value);
     for (const name of refs.inputs) {
       if (name === lookupInput && !publicLookup)
-        error('PAPER_LOOKUP_FIELD', 'Paper never prints the scan lookup value.', path);
+        error('PAPER_LOOKUP_FIELD', 'The scan lookup value is never printed.', path);
       else if (!Object.hasOwn(properties, name))
         warn('PAPER_INPUT', `Unknown input "${name}".`, path, { name });
     }
@@ -145,7 +145,7 @@ export function paperManifestIssues(
   if (paper.ink !== 'mono' && options.passJson && !paperInk(options.passJson as PassJson).colour)
     warn(
       'PAPER_INK',
-      'The pass colours are too light for black and white. Paper prints mono.',
+      'The pass colours are too light for black and white. It prints in black and white.',
       'paper.ink',
     );
   return issues;

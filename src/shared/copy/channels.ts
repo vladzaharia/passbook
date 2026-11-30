@@ -1,4 +1,3 @@
-import type { PaperSize } from '../../passkit/template/paper-sizes.ts';
 import type { Channel, ChannelReason, ChannelSource, OfferHold } from '../contracts/channels.ts';
 import { FEATURE_ASK, NOT_INCLUDED } from './entitlements.ts';
 import { PRINT_ANY, printLabel } from './print-stock.ts';
@@ -14,7 +13,7 @@ export const CHANNEL_LABEL: Record<Channel, string> = {
 };
 
 /** The label, with the paper channel named by the size in context: Card, Paper, or both. */
-export const channelLabelFor = (channel: Channel, size?: PaperSize): string =>
+export const channelLabelFor = (channel: Channel, size?: string): string =>
   channel === 'paper' ? printLabel(size) : CHANNEL_LABEL[channel];
 
 export const CHANNEL_STATE_LABEL = { on: 'On', off: 'Off', never: 'Never' } as const;

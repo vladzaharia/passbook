@@ -9751,6 +9751,7 @@ class PassesPrintsCreateResponse(_Model):
 
 class PassesPrintsListResponse(_Model):
     prints: _List[PassesPrintsListResponsePrintsItem]
+    size: str | None = None
 
 class PassesPrintsListResponsePrintsItem(_Model):
     id: str

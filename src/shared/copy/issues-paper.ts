@@ -3,16 +3,16 @@ import { named, type Words } from './issues-named.ts';
 
 export const PAPER_WORDS = {
   PAPER_FIELD: named(
-    'A paper field is not on the pass.',
+    'A printed field is not on the pass.',
     ['name'],
-    (p) => `Paper lists ${p.name}, which is not on the pass.`,
+    (p) => `${p.name} is not on the pass.`,
   ),
   PAPER_FIELD_UNDRAWN: 'A card, strip, permit or coupon prints no extra fields.',
-  PAPER_INK: 'The pass colours are too light for black and white. Paper prints mono.',
+  PAPER_INK: 'The pass colours are too light for black and white. It prints in black and white.',
   PAPER_SHEET: 'A home sheet applies to card and strip sizes only.',
   PAPER_INPUT: named(
-    'A paper field names an input the template does not have.',
+    'A printed field names an input the template does not have.',
     ['name'],
-    (p) => `Paper uses ${p.name}, which is not an input of this template.`,
+    (p) => `${p.name} is not an input of this template.`,
   ),
 } satisfies Partial<Record<WarningCode, Words>>;
