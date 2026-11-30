@@ -2,7 +2,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { formatCell } from './format.ts';
-import { addonAnnualMinor, addonSaving, addonsFor, includedOnPlan, nextPlan } from './offers.ts';
+import {
+  addonAnnualMinor,
+  addonSaving,
+  addonsFor,
+  effectiveValue,
+  includedOnPlan,
+  nextPlan,
+} from './offers.ts';
 import { LADDER } from './types.ts';
 import { CATALOG_V1 as c } from './v1.ts';
 
@@ -11,6 +18,8 @@ const addon = (id: string) => {
   if (!a) throw new Error(id);
   return a;
 };
+
+const held = (...ids: string[]) => ids.map((id) => ({ id, quantity: 1 }));
 
 describe('door add-ons', () => {
   it('lists their grants, inclusion and needs', () => {
@@ -90,40 +99,67 @@ describe('addonsFor', () => {
 
 describe('includedOnPlan', () => {
   it('ends an add-on at the plan that includes it', () => {
-    expect(includedOnPlan(c, 'starter', addon('desk-approvals'))).toBe(false);
-    expect(includedOnPlan(c, 'standard', addon('desk-approvals'))).toBe(true);
-    expect(includedOnPlan(c, 'premium', addon('desk-approvals'))).toBe(true);
-    expect(includedOnPlan(c, 'standard', addon('kiosk-walk-ins'))).toBe(false);
-    expect(includedOnPlan(c, 'business', addon('kiosk-walk-ins'))).toBe(true);
+    expect(includedOnPlan(c, 'starter', 'starter', addon('desk-approvals'))).toBe(false);
+    expect(includedOnPlan(c, 'starter', 'standard', addon('desk-approvals'))).toBe(true);
+    expect(includedOnPlan(c, 'starter', 'premium', addon('desk-approvals'))).toBe(true);
+    expect(includedOnPlan(c, 'standard', 'standard', addon('kiosk-walk-ins'))).toBe(false);
+    expect(includedOnPlan(c, 'standard', 'business', addon('kiosk-walk-ins'))).toBe(true);
   });
 
-  it('counts a pack the next plan covers with its own allowance', () => {
-    expect(includedOnPlan(c, 'standard', addon('nfc-tags-50'))).toBe(true);
-    expect(includedOnPlan(c, 'standard', addon('scanners-5'))).toBe(false);
+  it('counts a pack when the next preset meets the effective value (D4)', () => {
+    // Admit One 5 scanners + one pack = 10; Season Pass preset is 10.
+    expect(
+      effectiveValue(c, 'starter', 'scanning.devices', [{ id: 'scanners-5', quantity: 1 }]),
+    ).toBe(10);
+    expect(includedOnPlan(c, 'starter', 'standard', addon('scanners-5'))).toBe(true);
+    // Three packs make 20, more than Season Pass's 10.
+    const three = [{ id: 'scanners-5', quantity: 3 }];
+    expect(includedOnPlan(c, 'starter', 'standard', addon('scanners-5'), three)).toBe(false);
+    expect(includedOnPlan(c, 'starter', 'business', addon('scanners-5'), three)).toBe(true);
+  });
+
+  it('counts NFC tags only against the plan allowance, not a pricing row', () => {
+    expect(includedOnPlan(c, 'starter', 'standard', addon('nfc-tags-50'))).toBe(true);
+    const many = [{ id: 'nfc-tags-50', quantity: 30 }];
+    expect(includedOnPlan(c, 'starter', 'standard', addon('nfc-tags-50'), many)).toBe(false);
+    expect(addonSaving(c, 'starter', many)).toBe(30 * 500 - 500 * 10);
   });
 });
 
 describe('addonSaving', () => {
-  it('is $68 for the three Season Pass door add-ons less walk-ins priced alone ($87 with the screen)', () => {
-    expect(addonSaving(c, 'starter', ['desk-approvals', 'self-check-in'])).toBe(6800);
-    expect(addonSaving(c, 'starter', ['desk-approvals', 'self-check-in', 'customer-screen'])).toBe(
-      8700,
-    );
+  it('case G: $68 for the Season Pass door add-ons ($87 with the screen)', () => {
+    expect(addonSaving(c, 'starter', held('desk-approvals', 'self-check-in'))).toBe(6800);
+    expect(
+      addonSaving(c, 'starter', held('desk-approvals', 'self-check-in', 'customer-screen')),
+    ).toBe(8700);
+  });
+
+  it('case H: $29 for walk-ins that Backstage includes', () => {
+    expect(addonSaving(c, 'standard', held('kiosk-walk-ins'))).toBe(2900);
+  });
+
+  it('case I: $112 with 5 more scanners, which Season Pass covers (5 + 5 = 10)', () => {
+    const all = held('desk-approvals', 'customer-screen', 'self-check-in', 'scanners-5');
+    expect(addonSaving(c, 'starter', all)).toBe(11200);
+  });
+
+  it('three 5-scanner packs keep two on Season Pass: the saving is $25', () => {
+    expect(addonSaving(c, 'starter', [{ id: 'scanners-5', quantity: 3 }])).toBe(2500);
   });
 
   it('is never negative for any v1 add-on held alone, or all of them, on a plan with a next plan', () => {
     for (const p of c.plans) {
       if (!nextPlan(c, p.id)) continue;
       const offered = c.addons.filter((a) => a.plans[p.id]).map((a) => a.id);
-      for (const id of offered) expect(addonSaving(c, p.id, [id])).toBeGreaterThanOrEqual(0);
-      expect(addonSaving(c, p.id, offered)).toBeGreaterThanOrEqual(0);
+      for (const id of offered) expect(addonSaving(c, p.id, held(id))).toBeGreaterThanOrEqual(0);
+      expect(addonSaving(c, p.id, held(...offered))).toBeGreaterThanOrEqual(0);
     }
     expect(LADDER).toContain('starter');
   });
 
   it('is zero at the top and for an add-on the plan does not sell', () => {
-    expect(addonSaving(c, 'premium', ['audit-7y'])).toBe(0);
-    expect(addonSaving(c, 'starter', ['audit-7y'])).toBe(0);
+    expect(addonSaving(c, 'premium', held('audit-7y'))).toBe(0);
+    expect(addonSaving(c, 'starter', held('audit-7y'))).toBe(0);
   });
 });
 

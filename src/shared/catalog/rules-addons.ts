@@ -70,7 +70,7 @@ export const addonsMapUp: Rule = (c) =>
     offeredPlans(c, a).flatMap((id) => {
       const next = nextPlan(c, id);
       if (!next) return [];
-      return includedOnPlan(c, next.id, a) || addonCostOn(c, next.id, a) !== null
+      return includedOnPlan(c, id, next.id, a) || addonCostOn(c, id, next.id, a) !== null
         ? []
         : [`${a.id} on ${id} has no match on ${next.id}`];
     }),
