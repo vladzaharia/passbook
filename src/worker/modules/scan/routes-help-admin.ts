@@ -17,6 +17,7 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { findHelpForAdmin, listHelpForAdmin, resolveHelpForAdmin } from './help-admin.ts';
 import { orgOf } from './key-credentials.ts';
+import { sessionOfScanner } from './repo-help-admin.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import { sessionAuthority } from './target-authority.ts';
 
@@ -49,18 +50,25 @@ register(
     const mode: Mode = modeOf(auth);
     const query = c.req.valid('query');
     let orgId: string;
+    let sessionId = query.sessionId;
     if (auth.kind === 'api_key') {
       orgId = orgOf(auth, undefined);
       await tenantAuthorityOf(ctx, auth, orgId, 'scanning:read');
     } else {
-      if (!query.sessionId)
+      if (!query.sessionId && !query.scannerId)
         throw new ValidationError('Invalid request.', [
           { path: 'sessionId', message: 'Required', code: 'invalid_type' },
         ]);
-      orgId = (await loadScanningSession(ctx, query.sessionId, mode)).org_id;
+      // A scanner alone names its session: the list stays inside it, and the same authority applies.
+      const home = query.sessionId
+        ? null
+        : await sessionOfScanner(ctx.env.DB, mode, query.scannerId ?? '');
+      if (!query.sessionId && !home) throw notFound();
+      sessionId = query.sessionId ?? home?.sessionId;
+      orgId = (await loadScanningSession(ctx, sessionId ?? '', mode)).org_id;
       await sessionAuthority(ctx, auth, orgId, 'scanning:read');
     }
-    return c.json(await listHelpForAdmin(ctx, orgId, mode, query));
+    return c.json(await listHelpForAdmin(ctx, orgId, mode, { ...query, sessionId }));
   },
 );
 
@@ -85,7 +93,7 @@ register(
       else await sessionAuthority(ctx, auth, found.orgId, 'scanning:read');
     } catch (error) {
       // An outsider reads the same as a missing id.
-      throw error instanceof NotFoundError ? notFound() : error;
+      throw error instanceof NotFoundError || error instanceof ForbiddenError ? notFound() : error;
     }
     return c.json(await found.read());
   },

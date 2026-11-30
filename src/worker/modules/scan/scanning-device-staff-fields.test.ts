@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { run } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 
 const fixture = scanningSessionsFixture();
@@ -39,6 +39,30 @@ describe('device staff fields', () => {
     });
     const back = await patch(session.id, made.id, { ownership: 'shared' });
     expect(await back.json()).toMatchObject({ ownership: 'shared', personalStaffId: null });
+  });
+
+  it('records the changed staff fields in the audit row, ids only', async () => {
+    const { kit, parent, device } = fixture;
+    const session = await parent('Audit');
+    const made = await device(session.id, 'Door 5', 'phone');
+    const person = await kit.staff('door', 'Cy');
+    await patch(session.id, made.id, {
+      ownership: 'personal',
+      personalStaffId: person.id,
+      signInCeiling: 'desk',
+      alerts: 'off',
+    });
+    const rows = await all<{ detail: string }>(
+      kit.env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'scanning.device_update' AND target_id = ?",
+      [made.id],
+    );
+    expect(JSON.parse(rows.at(-1)?.detail ?? '{}')).toMatchObject({
+      ownership: 'personal',
+      personalStaffId: person.id,
+      signInCeiling: 'desk',
+      alerts: 'off',
+    });
   });
 
   it('validates Personal and coverage', async () => {

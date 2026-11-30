@@ -227,7 +227,14 @@ export async function updateScanningDevice(
       action: 'scanning.device_update',
       targetType: 'scanner',
       targetId: id,
-      detail: { surface },
+      detail: {
+        surface,
+        ownership: input.ownership,
+        personalStaffId: input.personalStaffId,
+        signInCeiling: input.signInCeiling,
+        alerts: input.alerts,
+        coverage: input.coverage?.length,
+      },
     }),
   );
   try {

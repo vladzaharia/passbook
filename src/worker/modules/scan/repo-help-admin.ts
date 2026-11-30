@@ -45,9 +45,9 @@ export function listHelpAdmin(
   }
   if (f.cursor) {
     where.push(
-      '(h.raised_at, h.id) < (SELECT c.raised_at, c.id FROM scan_help_requests c WHERE c.id=? AND c.org_id=?)',
+      '(h.raised_at, h.id) < (SELECT c.raised_at, c.id FROM scan_help_requests c WHERE c.id=? AND c.org_id=? AND c.mode=?)',
     );
-    params.push(f.cursor, orgId);
+    params.push(f.cursor, orgId, mode);
   }
   params.push(f.limit);
   return all<HelpRow>(
@@ -60,3 +60,17 @@ export function listHelpAdmin(
 /** By id alone: the route proves the row's org before it answers. */
 export const helpByIdAny = (db: D1Database, mode: Mode, id: string): Promise<HelpRow | null> =>
   first<HelpRow>(db, `${HELP_SELECT} WHERE h.id=? AND h.mode=?`, [id, mode]);
+
+/** The session a scanner belongs to in this mode, for a list that names only the scanner. */
+export async function sessionOfScanner(
+  db: D1Database,
+  mode: Mode,
+  scannerId: string,
+): Promise<{ sessionId: string; orgId: string } | null> {
+  const row = await first<{ session_id: string; org_id: string }>(
+    db,
+    'SELECT session_id, org_id FROM scanning_devices WHERE scanner_id=? AND mode=?',
+    [scannerId, mode],
+  );
+  return row ? { sessionId: row.session_id, orgId: row.org_id } : null;
+}

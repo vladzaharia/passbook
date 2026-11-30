@@ -5,6 +5,7 @@ import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
 import { createScannerStore } from './auth-store.ts';
 import { kit, makeHelpSession, raised, setupActionFixture } from './help-raise-test-fixtures.ts';
+import { grantScanMembership } from './test-kit.ts';
 
 const fake = fakeAuth('https://wallet.test');
 let app: ReturnType<typeof createApp>;
@@ -113,7 +114,36 @@ describe('GET /scan-help', () => {
   });
 });
 
+describe('GET /scan-help by scanner and cursor', () => {
+  it('lists one scanner’s requests with no sessionId, inside its session', async () => {
+    const res = await call(`?scannerId=${session.first.id}`);
+    expect(res.status, await res.clone().text()).toBe(200);
+    const listed = ids((await res.json()) as { items: { id: string }[] });
+    expect(listed).toContain(mine.id);
+    expect(listed).not.toContain(theirs.id);
+    await expectProblem(
+      await call(`?scannerId=${other.first.id}`),
+      404,
+      'SCANNING_SESSION_NOT_FOUND',
+    );
+    await expectProblem(await call('?scannerId=missing'), 404, 'HELP_NOT_FOUND');
+    expect((await call(`?scannerId=${session.first.id}`, outsider)).status).toBe(404);
+  });
+
+  it('a cursor from the other mode positions nothing', async () => {
+    const res = await call(`?sessionId=${session.sessionId}&cursor=${testRow.id}`);
+    expect(ids((await res.json()) as { items: { id: string }[] })).toEqual([]);
+  });
+});
+
 describe('GET /scan-help/{id}', () => {
+  it('reads as not found for a member without scanning:read', async () => {
+    const user = await makeUser(kit.fx);
+    await grantScanMembership(kit.fx, kit.org.id, user.id, ['template_author']);
+    const headers = fake.session({ userId: user.id, roles: ['user'] });
+    await expectProblem(await call(`/${mine.id}`, headers), 404, 'HELP_NOT_FOUND');
+  });
+
   it('reads one request for an admin and a key', async () => {
     expect(await (await call(`/${mine.id}`)).json()).toMatchObject({ id: mine.id, state: 'open' });
     const key = fake.apiKey({ orgId: kit.org.id, scopes: ['scan-setup:read'] });
