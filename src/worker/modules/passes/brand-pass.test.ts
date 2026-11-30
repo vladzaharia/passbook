@@ -199,4 +199,45 @@ describe('pass brand', () => {
     const opts = { now: new Date(h.kit.clock.now()), omit: [] };
     expect(JSON.stringify(await googleCompiler.compile(view, opts))).toContain('Kids Club');
   });
+
+  it('carries the brand logo and icon into the pass package, read from under the brand', async () => {
+    const pass = await issue();
+    const hashOf = async (): Promise<string> => {
+      const org = await getOrg(h.env.DB, h.org.id);
+      if (!org) throw new Error('missing org');
+      const issuer = await brandedOrg(h.env.DB, org, pass.brandId);
+      return (
+        await buildArtifact(h.kit.ctx, {
+          orgId: h.org.id,
+          orgName: issuer.name,
+          personal: issuer.personal,
+          branding: issuer.branding,
+          passId: pass.id,
+          serial: pass.serial,
+          authToken: pass.authToken,
+          webServiceUrl: pass.webServiceUrl,
+          identityId: pass.identityId,
+          templateId,
+          personalization: { memberName: 'Alex Morgan' },
+          status: 'active',
+        })
+      ).contentHash;
+    };
+    const before = await hashOf();
+    const v = 'v1abc';
+    const sha = await sha1Hex(ICON_PNG);
+    for (const slot of ['logo', 'icon'] as const)
+      for (const scale of [2, 3]) {
+        await h.env.BUCKET.put(
+          `orgs/${h.org.id}/brands/${brandId}/branding/versions/${v}/${slot}@${scale}x.png`,
+          ICON_PNG,
+        );
+      }
+    const image = { sha: sha.padEnd(64, '0'), w: 114, h: 114, storageVersion: v };
+    await run(h.env.DB, 'UPDATE brands SET branding = ? WHERE id = ?', [
+      JSON.stringify({ logo: image, icon: image }),
+      brandId,
+    ]);
+    expect(await hashOf()).not.toBe(before);
+  });
 });

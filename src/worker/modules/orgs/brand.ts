@@ -13,6 +13,29 @@ import { requireOrg } from './service.ts';
 /** Content-addressed, same-origin path of a web logo. */
 export const brandLogoPath = (orgId: string, sha: string) => `/brand/${orgId}/${sha}.png`;
 
+/** Content-addressed, same-origin path of a brand's own logo. */
+export const brandOwnLogoPath = (orgId: string, brandId: string, sha: string) =>
+  `/brand/${orgId}/${brandId}/${sha}.png`;
+
+interface StoredImage {
+  sha: string;
+  w: number;
+  h: number;
+  storageVersion?: string;
+}
+
+/** The logo a brand uploaded itself, as stored (with its storage version), or null. */
+export function brandOwnLogo(branding: string): StoredImage | null {
+  try {
+    const logo = (JSON.parse(branding) as { logo?: Partial<StoredImage> } | null)?.logo;
+    return logo && typeof logo.sha === 'string' && /^[0-9a-f]{64}$/.test(logo.sha)
+      ? (logo as StoredImage)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Holder pages use the pass logo as the web logo: as chosen, else while no web logo is uploaded. */
 export const webSameAsLogo = (chosen: boolean | undefined, stored: { web?: unknown }) =>
   chosen ?? !stored.web;
@@ -43,7 +66,7 @@ export function storedBrandingOf(
 
 /**
  * Org settings win over the legacy branding fields; unsafe values are dropped. With a `brandId` the
- * brand's name and its own accent and support lines lead; its logo is the org's until brands carry one.
+ * brand's name and its own accent and support lines lead; its logo is its own when it has one, else the org's.
  */
 export async function orgBrandOf(
   ctx: ServiceContext,
@@ -55,9 +78,13 @@ export async function orgBrandOf(
   const brand = await getBrand(ctx.env.DB, orgId, brandId);
   if (!brand) return org;
   const own = brandBrandingOf(ctx, brand);
+  const logo = brandOwnLogo(brand.branding);
   return {
     ...org,
     name: brand.name,
+    logo: logo
+      ? { path: brandOwnLogoPath(orgId, brand.id, logo.sha), w: logo.w, h: logo.h }
+      : org.logo,
     accent: own.accent ?? org.accent,
     supportEmail: safeMail(own.supportEmail) ?? org.supportEmail,
     supportUrl: safeUrl(own.supportUrl) ?? org.supportUrl,
