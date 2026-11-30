@@ -205,7 +205,7 @@ export async function readSamsungPromotedRefreshCredentials(
   if (
     row &&
     (!walletEnrolmentIssues(
-      await findEnrolmentGateRow(ctx.env.DB, 'samsung', pinned.orgId, pinned.mode),
+      await findEnrolmentGateRow(ctx.env.DB, 'samsung', pinned.orgId, pinned.mode, null),
     ) ||
       !(await walletEntitled(ctx.env.DB, 'samsung', pinned.orgId)))
   ) {

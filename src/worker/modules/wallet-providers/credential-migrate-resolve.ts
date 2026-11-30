@@ -42,7 +42,7 @@ interface Target {
 
 async function targetOf(ctx: ServiceContext, scope: WalletProviderScope): Promise<Target> {
   const legacyRow = await findLegacy(ctx.env.DB, scope.orgId, scope.mode, scope.provider);
-  const row = await findEnrolment(ctx.env.DB, scope.orgId, scope.mode, scope.provider);
+  const row = await findEnrolment(ctx.env.DB, scope.orgId, scope.mode, scope.provider, null);
   if (!legacyRow || !row || row.credential_id === null) throw new NotFoundError();
   if (row.revoked_at !== null) throw changed();
   return { legacyRow, row };
@@ -152,7 +152,7 @@ async function pointAtPlatform(
 }
 
 async function assignPlatform(ctx: ServiceContext, auth: SessionAuth, t: Target): Promise<number> {
-  const platform = await findActiveCredential(ctx.env.DB, null, t.row.mode, t.row.provider);
+  const platform = await findActiveCredential(ctx.env.DB, null, t.row.mode, t.row.provider, null);
   if (!platform?.current_version_id) throw prerequisite(['source']);
   if (t.row.credential_source_id === platform.id) throw changed();
   const id = await identityOf(ctx, t);
@@ -170,7 +170,7 @@ async function assignPlatform(ctx: ServiceContext, auth: SessionAuth, t: Target)
 async function merge(ctx: ServiceContext, auth: SessionAuth, t: Target): Promise<number> {
   const { mode, provider } = t.row;
   const id = await identityOf(ctx, t);
-  let platform = await findActiveCredential(ctx.env.DB, null, mode, provider);
+  let platform = await findActiveCredential(ctx.env.DB, null, mode, provider, null);
   if (platform && platform.identity_hash !== id.hash)
     throw changed('A platform credential with another identity exists. Assign or retire instead.');
   if (!platform) {
@@ -180,7 +180,7 @@ async function merge(ctx: ServiceContext, auth: SessionAuth, t: Target): Promise
       expectedRevision: 0,
       credentials: id.secret.credentials,
     } as Parameters<typeof savePlatformCredential>[2]);
-    platform = await findActiveCredential(ctx.env.DB, null, mode, provider);
+    platform = await findActiveCredential(ctx.env.DB, null, mode, provider, null);
   }
   if (!platform?.current_version_id) throw changed();
   const accounts = new Map<string, Target>([[t.row.id, t]]);

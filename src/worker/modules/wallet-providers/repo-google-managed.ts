@@ -24,12 +24,13 @@ export function activeOrgGoogle(
   db: D1Database,
   orgId: string,
   mode: 'live' | 'test',
+  brandId: string | null = null,
 ): Promise<CredentialRow | null> {
   return first<CredentialRow>(
     db,
     `SELECT ${COLUMNS} FROM wallet_credentials
-     WHERE scope = 'org' AND org_id = ? AND provider = 'google' AND mode = ? AND revoked_at IS NULL`,
-    [orgId, mode],
+     WHERE scope = 'org' AND org_id = ? AND provider = 'google' AND mode = ? AND brand_id IS ? AND revoked_at IS NULL`,
+    [orgId, mode, brandId],
   );
 }
 

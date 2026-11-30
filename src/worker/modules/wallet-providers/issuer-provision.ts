@@ -38,7 +38,8 @@ import {
 const MODE = 'live' as const;
 const TARGET = 'wallet_credential' as const;
 /** One open run per org: the id keys the unique index of `identity_runs`. */
-export const managedTargetId = (orgId: string) => `google:${MODE}:${orgId}`;
+export const managedTargetId = (orgId: string, brandId: string | null = null) =>
+  brandId === null ? `google:${MODE}:${orgId}` : `google:${MODE}:${orgId}:${brandId}`;
 export const issuerName = (orgName: string) => `${orgName} via PassBook`;
 const GOOGLE = 'google' as const;
 
@@ -65,13 +66,13 @@ export function runDto(run: RunRow): GoogleIssuerRun {
 /** Starts the run that gives the org a child issuer, or returns the open one. */
 export async function startManagedIssuer(
   ctx: ServiceContext,
-  input: { orgId: string; createdBy: string | null; keyId?: string },
+  input: { orgId: string; brandId?: string | null; createdBy: string | null; keyId?: string },
 ): Promise<{ run: GoogleIssuerRun; created: boolean }> {
   const db = ctx.env.DB;
   const org = await getOrgRow(db, input.orgId);
   if (!org || org.status === 'deleted')
     throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  if (await activeOrgGoogle(db, input.orgId, MODE))
+  if (await activeOrgGoogle(db, input.orgId, MODE, input.brandId ?? null))
     throw new ConflictError(
       'This organization already has a Google issuer.',
       'WALLET_ISSUER_EXISTS',
@@ -81,7 +82,7 @@ export async function startManagedIssuer(
       "PassBook's Google credential is not set up.",
       'WALLET_PLATFORM_CREDENTIAL_MISSING',
     );
-  const targetId = managedTargetId(input.orgId);
+  const targetId = managedTargetId(input.orgId, input.brandId ?? null);
   const id = ctx.ids.id();
   const inserted = await insertRun(db, {
     id,
@@ -128,18 +129,30 @@ async function enqueue(ctx: ServiceContext, runId: string): Promise<void> {
 export async function latestManagedRun(
   ctx: ServiceContext,
   orgId: string,
+  brandId: string | null = null,
 ): Promise<GoogleIssuerRun | null> {
-  const run = await latestRun(ctx.env.DB, TARGET, managedTargetId(orgId), 'provision');
+  const run = await latestRun(ctx.env.DB, TARGET, managedTargetId(orgId, brandId), 'provision');
   return run && run.org_id === orgId ? runDto(run) : null;
 }
 
 /** A platform admin finishes a parked run with an issuer made in the Console and shared with PassBook. */
 export async function completeManualIssuer(
   ctx: ServiceContext,
-  input: { orgId: string; issuerId: string; adminId: string | null; keyId?: string },
+  input: {
+    orgId: string;
+    brandId?: string | null;
+    issuerId: string;
+    adminId: string | null;
+    keyId?: string;
+  },
 ): Promise<GoogleIssuerRun> {
   const db = ctx.env.DB;
-  const open = await findOpenRun(db, TARGET, managedTargetId(input.orgId), 'provision');
+  const open = await findOpenRun(
+    db,
+    TARGET,
+    managedTargetId(input.orgId, input.brandId ?? null),
+    'provision',
+  );
   if (
     !open ||
     open.org_id !== input.orgId ||
@@ -274,7 +287,7 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
   await patchRunRef(db, runId, { name, issuerId, how: ref.how }, now());
 
   await enterStep(db, runId, 'record', now());
-  const existing = await activeOrgGoogle(db, orgId, MODE);
+  const existing = await activeOrgGoogle(db, orgId, MODE, null);
   if (existing && existing.identity_hash !== (await issuerHash(issuerId)))
     return void (await fail(ctx, runId, 'WALLET_ISSUER_EXISTS'));
   if (!existing) {

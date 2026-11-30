@@ -1,17 +1,15 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { WalletCredentialLastCheckSchema } from './wallet-credential-check.ts';
+import { ScopeNoBrand, WalletProviderSchema } from './wallet-provider-scope.ts';
 
-export const WalletProviderSchema = z.enum(['google', 'samsung']);
-export type WalletProvider = z.infer<typeof WalletProviderSchema>;
-
-/** Every account and every approval is isolated by organization, mode and provider. */
-export const WalletProviderScopeSchema = z.strictObject({
-  orgId: IdSchema,
-  mode: ModeSchema,
-  provider: WalletProviderSchema,
-});
-export type WalletProviderScope = z.infer<typeof WalletProviderScopeSchema>;
+export {
+  ScopeNoBrand,
+  type WalletProvider,
+  WalletProviderSchema,
+  type WalletProviderScope,
+  WalletProviderScopeSchema,
+} from './wallet-provider-scope.ts';
 
 const pem = z.string().min(1).max(32768);
 const providerId = z.string().min(1).max(255);
@@ -68,7 +66,7 @@ export const ConfigureWalletProviderAccountSchema = z.discriminatedUnion('provid
 ]);
 export type ConfigureWalletProviderAccount = z.infer<typeof ConfigureWalletProviderAccountSchema>;
 
-export const RevokeWalletProviderAccountSchema = WalletProviderScopeSchema.extend({
+export const RevokeWalletProviderAccountSchema = ScopeNoBrand.extend({
   expectedRevision: revision,
 });
 export type RevokeWalletProviderAccount = z.infer<typeof RevokeWalletProviderAccountSchema>;
@@ -228,7 +226,7 @@ export const WalletMigrationItemSchema = z.strictObject({
   reason: z
     .enum(['identity_shared', 'org_credential_exists', 'unreadable', 'unproven_claim'])
     .nullable(),
-  identityShared: z.array(WalletProviderScopeSchema),
+  identityShared: z.array(ScopeNoBrand),
 });
 
 export const WalletMigrationReportSchema = z.strictObject({
@@ -252,7 +250,7 @@ export const WalletMigrationQueuedSchema = z.strictObject({
   queued: z.number().int().nonnegative(),
 });
 
-export const ResolveWalletMigrationSchema = WalletProviderScopeSchema.extend({
+export const ResolveWalletMigrationSchema = ScopeNoBrand.extend({
   action: z.enum(['assign_platform', 'merge', 'retire']),
 });
 export type ResolveWalletMigration = z.infer<typeof ResolveWalletMigrationSchema>;
