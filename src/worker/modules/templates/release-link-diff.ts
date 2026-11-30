@@ -42,14 +42,21 @@ function bindingsOf(side: Side | null): Map<string, string> {
   for (const b of list) {
     if (!rec(b) || !rec(b.to)) continue;
     const to = b.to;
-    const where =
+    const [head, used]: [string, string[]] =
       'barcode' in to
-        ? `Barcode ${String(to.barcode)}`
+        ? [`Barcode ${String(to.barcode)}`, ['barcode']]
         : 'action' in to
-          ? `Action ${String(to.action)} ${String(to.prop ?? '')}`.trim()
+          ? [`Action ${String(to.action)} ${String(to.prop ?? '')}`.trim(), ['action', 'prop']]
           : 'field' in to
-            ? `${[to.field].flat().join('.')} ${String(to.prop ?? 'value')}`
-            : `Pointer ${String(to.pointer ?? '')}`;
+            ? [`${[to.field].flat().join('.')} ${String(to.prop ?? 'value')}`, ['field', 'prop']]
+            : 'pointer' in to
+              ? [`Pointer ${String(to.pointer)}`, ['pointer']]
+              : 'image' in to
+                ? [`Image ${String(to.image)}`, ['image']]
+                : ['Target', []];
+    // Every other property of `to` is part of the key, so retargeting shows as removed + added.
+    const extra = Object.fromEntries(Object.entries(to).filter(([k]) => !used.includes(k)));
+    const where = Object.keys(extra).length ? `${head} ${canon(extra)}` : head;
     let label = `${where} reads`;
     for (let n = 2; out.has(label); n++) label = `${where} reads (${n})`;
     // The whole binding but `to`: a `when`, `remove` or `omitIfEmpty` change shows, not only its value.

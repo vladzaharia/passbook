@@ -147,4 +147,18 @@ describe('linkChanges', () => {
     expect(f).not.toBe(t);
     expect(f?.length).toBeLessThanOrEqual(2001);
   });
+
+  it('shows a binding that moves to another barcode prop or image slot', () => {
+    const m = (to: Record<string, unknown>) => ({ bindings: [{ to, value: '{{a}}' }] });
+    for (const [a, b] of [
+      [
+        { barcode: 0, prop: 'altText' },
+        { barcode: 0, prop: 'message' },
+      ],
+      [{ image: 'thumbnail' }, { image: 'strip' }],
+    ] as const) {
+      const r = linkChanges(side({}, m({ ...a })), side({}, m({ ...b })));
+      expect(r.map((c) => c.kind).sort()).toEqual(['added', 'removed']);
+    }
+  });
 });
