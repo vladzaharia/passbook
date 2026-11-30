@@ -14,7 +14,7 @@ import {
   type Outcome,
   settleLogged,
 } from './ops-fail.ts';
-import { recordOpRuns, tallyOf } from './ops-run.ts';
+import { OP_RUN_QUERIES, recordOpRuns, tallyOf } from './ops-run.ts';
 import { type ConnectionRow, getConnection } from './repo.ts';
 import { insertLink } from './repo-links.ts';
 import { linkForObject, type OpRow } from './repo-ops.ts';
@@ -271,7 +271,7 @@ const LANES_PER_CONNECTION = 20;
  * invocation, so ops get 250 and the feed step 100; the rest is left to the other hooks.
  */
 export const OPS_QUERY_SHARE = 250;
-/** One dispatch, measured worst case 13: a first dispatch that reads three credentials, then a settle that fails twice, with the mark. The tests hold it. */
+/** One dispatch, measured worst case 13: three credential reads, a settle that fails twice, the mark. Held by tests; each connection adds OP_RUN_QUERIES. */
 export const OP_QUERY_RESERVE = 13;
 
 /**
@@ -282,12 +282,12 @@ export async function runOps(ctx: ServiceContext): Promise<void> {
   const counter = countQueries(ctx.env);
   const tickCtx: ServiceContext = { ...ctx, env: counter.env };
   const tick: Tick = { budget: new Map(), conns: new Map(), prepared: new Map(), tally: new Map() };
-  const share = (): boolean => {
-    if (counter.count() + OP_QUERY_RESERVE <= OPS_QUERY_SHARE) return true;
+  const share = (connectionId?: string): boolean => {
+    const runs = tick.tally.size + (connectionId && !tick.tally.has(connectionId) ? 1 : 0);
+    if (counter.count() + OP_QUERY_RESERVE + runs * OP_RUN_QUERIES <= OPS_QUERY_SHARE) return true;
     ctx.log.info('connection.ops_query_share', { queries: counter.count() });
     return false;
   };
-  // The head read counts too: it must fit before it runs, so the share holds for the whole tick.
   if (!share()) return;
   try {
     await tickRounds(ctx, tickCtx, tick, share);
@@ -300,7 +300,7 @@ async function tickRounds(
   ctx: ServiceContext,
   tickCtx: ServiceContext,
   tick: Tick,
-  share: () => boolean,
+  share: (connectionId?: string) => boolean,
 ) {
   const stuck = new Set<string>();
   let heads = await laneHeads(tickCtx.env.DB, ctx.clock.now(), OPS_PER_ROUND, LANES_PER_CONNECTION);
@@ -308,7 +308,7 @@ async function tickRounds(
     const following: OpRow[] = [];
     for (const op of heads) {
       if (stuck.has(op.connection_id)) continue;
-      if (!share()) return;
+      if (!share(op.connection_id)) return;
       try {
         const outcome = await dispatch(tickCtx, op, tick);
         if (outcome === 'stuck') stuck.add(op.connection_id);
