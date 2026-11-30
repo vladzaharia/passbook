@@ -128,9 +128,36 @@
       ]
     },
     {
-      "code": "AI_KEY_RUN_UNSUPPORTED",
+      "code": "AI_IMAGE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_KEY_SCOPE_MISSING",
       "statuses": [
         403
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_NO_PROPOSAL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_OP_REFUSED",
+      "statuses": [
+        409
       ],
       "modules": [
         "assistant"
@@ -167,6 +194,33 @@
       "code": "AI_RUN_ACTIVE",
       "statuses": [
         409
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "AI_RUN_FAILED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_RUN_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
+      "code": "AI_SHARE_PAUSED",
+      "statuses": [
+        503
       ],
       "modules": [
         "platform"
@@ -3708,6 +3762,7 @@
         403
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -3717,6 +3772,7 @@
         403
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -8391,6 +8447,7 @@
         503
       ],
       "modules": [
+        "assistant",
         "passes",
         "templates"
       ]

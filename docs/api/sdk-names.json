@@ -71,9 +71,41 @@
     "sdk": false,
     "reason": "Apple Wallet web service: called by iOS with the pass auth token, not by integrations."
   },
+  "assistant.deleteAssistantThreadsById": {
+    "resource": "assistantThreads",
+    "method": "delete"
+  },
+  "assistant.getAssistantRunsById": {
+    "resource": "assistantRuns",
+    "method": "retrieve"
+  },
   "assistant.getAssistantStatus": {
     "resource": "assistant",
     "method": "retrieveStatus"
+  },
+  "assistant.getAssistantThreadsById": {
+    "resource": "assistantThreads",
+    "method": "retrieve"
+  },
+  "assistant.getPlatformAssistantBudget": {
+    "resource": "platform.assistantBudget",
+    "method": "retrieve"
+  },
+  "assistant.postAssistantImages": {
+    "resource": "assistantRuns",
+    "method": "uploadImage"
+  },
+  "assistant.postAssistantRuns": {
+    "resource": "assistantRuns",
+    "method": "start"
+  },
+  "assistant.postAssistantRunsByIdApply": {
+    "resource": "assistantRuns",
+    "method": "apply"
+  },
+  "assistant.postAssistantRunsByIdCancel": {
+    "resource": "assistantRuns",
+    "method": "cancel"
   },
   "audit.getAudit": {
     "resource": "auditEntries",
@@ -241,14 +273,6 @@
     "resource": "bundles",
     "method": "sendEmail"
   },
-  "billing.getOrgsByIdBilling": {
-    "resource": "billing",
-    "method": "retrieve"
-  },
-  "billing.postPlatformOrgsByIdBillingPlan": {
-    "resource": "platform.orgs.billing",
-    "method": "setPlan"
-  },
   "catalog.getCatalog": {
     "resource": "catalog",
     "method": "retrieve"
@@ -261,21 +285,39 @@
     "resource": "platform.catalog",
     "method": "retrieveVersion"
   },
-  "catalog.getPlatformCatalogVersionsByIdDiff": {
-    "resource": "platform.catalog",
-    "method": "diffVersion"
+  "cli.deleteTokensById": {
+    "resource": "apiKeys.cliTokens",
+    "method": "revoke"
   },
-  "catalog.patchPlatformCatalogVersionsById": {
-    "resource": "platform.catalog",
-    "method": "updateVersion"
+  "cli.postSessions": {
+    "resource": "cli.sessions",
+    "method": "create",
+    "sdk": false,
+    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
   },
-  "catalog.postPlatformCatalogVersions": {
-    "resource": "platform.catalog",
-    "method": "createVersion"
+  "cli.postSessionsByIdApprove": {
+    "resource": "cli.sessions",
+    "method": "approve",
+    "sdk": false,
+    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
   },
-  "catalog.postPlatformCatalogVersionsByIdValidate": {
-    "resource": "platform.catalog",
-    "method": "checkVersion"
+  "cli.postSessionsByIdDeny": {
+    "resource": "cli.sessions",
+    "method": "decline",
+    "sdk": false,
+    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
+  },
+  "cli.postSessionsLookup": {
+    "resource": "cli.sessions",
+    "method": "lookup",
+    "sdk": false,
+    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
+  },
+  "cli.postSessionsToken": {
+    "resource": "cli.sessions",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
   },
   "connections.deleteConnectionsById": {
     "resource": "connections",
@@ -283,6 +325,10 @@
   },
   "connections.deleteConnectionsByIdFilesByFileId": {
     "resource": "connections.files",
+    "method": "delete"
+  },
+  "connections.deleteConnectionsByIdLinksByLinkId": {
+    "resource": "connections.links",
     "method": "delete"
   },
   "connections.deleteConnectionsByIdWebhookSecretPrevious": {
@@ -303,6 +349,14 @@
   },
   "connections.getConnectionsByIdFiles": {
     "resource": "connections.files",
+    "method": "list"
+  },
+  "connections.getConnectionsByIdLinks": {
+    "resource": "connections.links",
+    "method": "list"
+  },
+  "connections.getConnectionsByIdOps": {
+    "resource": "connections.ops",
     "method": "list"
   },
   "connections.getConnectionsByIdRuns": {
@@ -329,6 +383,16 @@
     "resource": "connections.uploads",
     "method": "retrieve"
   },
+  "connections.getHooksOauthByTypeCallback": {
+    "resource": "connections",
+    "method": "receiveOauthCallback",
+    "sdk": false,
+    "reason": "Browser redirect target for a vendor sign-in, authenticated by the session cookie and a single-use state, not an API key."
+  },
+  "connections.getLinks": {
+    "resource": "connections.links",
+    "method": "search"
+  },
   "connections.patchConnectionsById": {
     "resource": "connections",
     "method": "update"
@@ -349,6 +413,22 @@
     "resource": "connections.files",
     "method": "apply"
   },
+  "connections.postConnectionsByIdLinks": {
+    "resource": "connections.links",
+    "method": "create"
+  },
+  "connections.postConnectionsByIdOauthRevoke": {
+    "resource": "connections",
+    "method": "revokeOauth"
+  },
+  "connections.postConnectionsByIdOauthStart": {
+    "resource": "connections",
+    "method": "startOauth"
+  },
+  "connections.postConnectionsByIdOpsByOpIdRetry": {
+    "resource": "connections.ops",
+    "method": "retry"
+  },
   "connections.postConnectionsByIdPreview": {
     "resource": "connections",
     "method": "preview"
@@ -356,14 +436,6 @@
   "connections.postConnectionsByIdProbe": {
     "resource": "connections",
     "method": "probe"
-  },
-  "connections.postConnectionsByIdOauthStart": {
-    "resource": "connections",
-    "method": "startOauth"
-  },
-  "connections.postConnectionsByIdOauthRevoke": {
-    "resource": "connections",
-    "method": "revokeOauth"
   },
   "connections.postConnectionsByIdSync": {
     "resource": "connections",
@@ -397,17 +469,15 @@
     "resource": "connections.uploads",
     "method": "create"
   },
-  "connections.getHooksOauthByTypeCallback": {
-    "resource": "connections",
-    "method": "receiveOauthCallback",
-    "sdk": false,
-    "reason": "Browser redirect target for a vendor sign-in, authenticated by the session cookie and a single-use state, not an API key."
-  },
   "connections.postHooksConnectionsById": {
     "resource": "connections",
     "method": "receiveWebhook",
     "sdk": false,
     "reason": "Inbound connection webhook, authenticated by its HMAC signature, not an API key."
+  },
+  "connections.putConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "set"
   },
   "connectors.getConnectors": {
     "resource": "connectors",
@@ -602,6 +672,10 @@
   "events.getEventsById": {
     "resource": "events",
     "method": "retrieve"
+  },
+  "events.getEventsByIdDeliveries": {
+    "resource": "events",
+    "method": "listDeliveries"
   },
   "google-wallet.postWalletV1GoogleByAccountId": {
     "resource": "googleWallet",
@@ -1441,6 +1515,10 @@
     "resource": "passes",
     "method": "rotateLink"
   },
+  "passes.postPassesByIdSimulate": {
+    "resource": "passes",
+    "method": "simulate"
+  },
   "passes.postPassesByIdStamps": {
     "resource": "passes.stamps",
     "method": "apply"
@@ -1496,6 +1574,24 @@
   "platform-invitations.postPlatformInvitationsByIdResend": {
     "resource": "platform.invitations",
     "method": "resend"
+  },
+  "platform.postCliTokensRevoke": {
+    "resource": "platform.cliTokens",
+    "method": "revokeAll",
+    "sdk": false,
+    "reason": "Platform administration by a person; no key calls it."
+  },
+  "platform.postDevicePassesUnblock": {
+    "resource": "platform.devicePasses",
+    "method": "clearBlock",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "platform.postDevicePassesVoid": {
+    "resource": "platform.devicePasses",
+    "method": "voidAll",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
   },
   "polaris-access.getUsersByIdAccess": {
     "resource": "platform.users.access",
@@ -1987,6 +2083,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.getScanHelp": {
+    "resource": "terminal.help",
+    "method": "listHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanHelpById": {
+    "resource": "terminal.help",
+    "method": "retrieveHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.getScanLive": {
     "resource": "terminal",
     "method": "connectLive",
@@ -2096,6 +2204,36 @@
   "scan.postScanDevice": {
     "resource": "terminal",
     "method": "reportDevice",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelp": {
+    "resource": "terminal.help",
+    "method": "requestHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdCancel": {
+    "resource": "terminal.help",
+    "method": "cancelHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdClaim": {
+    "resource": "terminal.help",
+    "method": "acceptHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdRelease": {
+    "resource": "terminal.help",
+    "method": "releaseHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdResolve": {
+    "resource": "terminal.help",
+    "method": "resolveHelp",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2545,6 +2683,10 @@
     "resource": "templates",
     "method": "clone"
   },
+  "templates.postTemplatesByIdOps": {
+    "resource": "templates",
+    "method": "applyOps"
+  },
   "templates.postTemplatesByIdPreview": {
     "resource": "templates",
     "method": "preview"
@@ -2721,8 +2863,24 @@
     "resource": "walletHealth",
     "method": "retry"
   },
+  "wallet-identities.getPlatformAppleCalls": {
+    "resource": "platform.appleCalls",
+    "method": "list"
+  },
   "wallet-identities.getPlatformAppleIdentities": {
     "resource": "platform.appleIdentities",
+    "method": "list"
+  },
+  "wallet-identities.getPlatformAppleIdentityMoves": {
+    "resource": "platform.appleIdentityMoves",
+    "method": "list"
+  },
+  "wallet-identities.getPlatformAppleIdentityMovesPreview": {
+    "resource": "platform.appleIdentityMoves",
+    "method": "preview"
+  },
+  "wallet-identities.getWalletIdentities": {
+    "resource": "walletIdentities",
     "method": "list"
   },
   "wallet-identities.postPlatformAppleIdentities": {
@@ -2733,14 +2891,6 @@
     "resource": "platform.appleIdentities",
     "method": "makeDefault"
   },
-  "wallet-identities.getPlatformAppleIdentityMoves": {
-    "resource": "platform.appleIdentityMoves",
-    "method": "list"
-  },
-  "wallet-identities.getPlatformAppleIdentityMovesPreview": {
-    "resource": "platform.appleIdentityMoves",
-    "method": "preview"
-  },
   "wallet-identities.postPlatformAppleIdentityMoves": {
     "resource": "platform.appleIdentityMoves",
     "method": "start"
@@ -2748,14 +2898,6 @@
   "wallet-identities.postPlatformAppleIdentityMovesByMoveIdArm": {
     "resource": "platform.appleIdentityMoves",
     "method": "startTimer"
-  },
-  "wallet-identities.getPlatformAppleCalls": {
-    "resource": "platform.appleCalls",
-    "method": "list"
-  },
-  "wallet-identities.getWalletIdentities": {
-    "resource": "walletIdentities",
-    "method": "list"
   },
   "wallet-platform.getPlatformWalletCredentials": {
     "resource": "platform.walletCredentials",
@@ -2921,31 +3063,21 @@
     "resource": "webhookEndpoints",
     "method": "ensureCapture"
   },
-  "passes.postPassesByIdSimulate": {
-    "resource": "passes",
-    "method": "simulate"
-  },
   "workbench.deleteToken": {
     "resource": "workbench.tokens",
     "method": "revokeAll",
     "sdk": false,
     "reason": "Workbench: a signed-in person in a browser, not an integration."
   },
-  "workbench.postToken": {
-    "resource": "workbench.tokens",
-    "method": "create",
-    "sdk": false,
-    "reason": "Workbench: a signed-in person in a browser, not an integration."
-  },
-  "events.getEventsByIdDeliveries": {
-    "resource": "events",
-    "method": "listDeliveries"
-  },
   "workbench.getContexts": {
     "resource": "workbench",
     "method": "listContexts",
     "sdk": false,
     "reason": "Workbench context switcher: a signed-in person in a browser, not an integration."
+  },
+  "workbench.getRequestLog": {
+    "resource": "requestLogs",
+    "method": "retrieve"
   },
   "workbench.getResolve": {
     "resource": "workbench",
@@ -2959,138 +3091,14 @@
     "sdk": false,
     "reason": "Workbench navigation counts: a signed-in person in a browser, not an integration."
   },
-  "workbench.getRequestLog": {
-    "resource": "requestLogs",
-    "method": "retrieve"
-  },
   "workbench.listRequestLogs": {
     "resource": "requestLogs",
     "method": "list"
   },
-  "platform.postDevicePassesUnblock": {
-    "resource": "platform.devicePasses",
-    "method": "clearBlock",
-    "sdk": false,
-    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
-  },
-  "platform.postDevicePassesVoid": {
-    "resource": "platform.devicePasses",
-    "method": "voidAll",
-    "sdk": false,
-    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
-  },
-  "cli.postSessions": {
-    "resource": "cli.sessions",
+  "workbench.postToken": {
+    "resource": "workbench.tokens",
     "method": "create",
     "sdk": false,
-    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
-  },
-  "cli.postSessionsLookup": {
-    "resource": "cli.sessions",
-    "method": "lookup",
-    "sdk": false,
-    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
-  },
-  "cli.postSessionsByIdApprove": {
-    "resource": "cli.sessions",
-    "method": "approve",
-    "sdk": false,
-    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
-  },
-  "cli.postSessionsByIdDeny": {
-    "resource": "cli.sessions",
-    "method": "decline",
-    "sdk": false,
-    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
-  },
-  "cli.postSessionsToken": {
-    "resource": "cli.sessions",
-    "method": "retrieve",
-    "sdk": false,
-    "reason": "CLI sign-in: the command line's device flow and its kill switch, not an integration."
-  },
-  "cli.deleteTokensById": {
-    "resource": "apiKeys.cliTokens",
-    "method": "revoke"
-  },
-  "platform.postCliTokensRevoke": {
-    "resource": "platform.cliTokens",
-    "method": "revokeAll",
-    "sdk": false,
-    "reason": "Platform administration by a person; no key calls it."
-  },
-  "connections.getConnectionsByIdLinks": {
-    "resource": "connections.links",
-    "method": "list"
-  },
-  "connections.postConnectionsByIdLinks": {
-    "resource": "connections.links",
-    "method": "create"
-  },
-  "connections.deleteConnectionsByIdLinksByLinkId": {
-    "resource": "connections.links",
-    "method": "delete"
-  },
-  "connections.getConnectionsByIdOps": {
-    "resource": "connections.ops",
-    "method": "list"
-  },
-  "connections.postConnectionsByIdOpsByOpIdRetry": {
-    "resource": "connections.ops",
-    "method": "retry"
-  },
-  "connections.putConnectionsByIdOutbound": {
-    "resource": "connections.outbound",
-    "method": "set"
-  },
-  "connections.getLinks": {
-    "resource": "connections.links",
-    "method": "search"
-  },
-  "scan.getScanHelp": {
-    "resource": "terminal.help",
-    "method": "listHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.getScanHelpById": {
-    "resource": "terminal.help",
-    "method": "retrieveHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanHelp": {
-    "resource": "terminal.help",
-    "method": "requestHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanHelpByIdCancel": {
-    "resource": "terminal.help",
-    "method": "cancelHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanHelpByIdClaim": {
-    "resource": "terminal.help",
-    "method": "acceptHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanHelpByIdRelease": {
-    "resource": "terminal.help",
-    "method": "releaseHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanHelpByIdResolve": {
-    "resource": "terminal.help",
-    "method": "resolveHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "templates.postTemplatesByIdOps": {
-    "resource": "templates",
-    "method": "applyOps"
+    "reason": "Workbench: a signed-in person in a browser, not an integration."
   }
 }

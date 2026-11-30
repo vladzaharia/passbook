@@ -4522,5 +4522,71 @@
     "when": "The request tried to disable the break-glass account.",
     "fix": "Leave this account enabled. To stop break-glass sign-in, turn the feature off.",
     "retryable": false
+  },
+  "AI_CREDITS_EXHAUSTED": {
+    "title": "Assistant credits used up",
+    "when": "The organization has no credits left this month for another run.",
+    "fix": "Wait for the period to reset or change the plan.",
+    "retryable": false
+  },
+  "AI_DAILY_LIMIT": {
+    "title": "Assistant daily limit reached",
+    "when": "The organization reached its daily assistant ceiling.",
+    "fix": "Try again tomorrow.",
+    "retryable": true
+  },
+  "AI_IMAGE_NOT_FOUND": {
+    "title": "Image not found",
+    "when": "An imageAssetIds entry is not an image you added, or it was already used.",
+    "fix": "Upload the image again with POST /assistant/images and send the new id.",
+    "retryable": false
+  },
+  "AI_KEY_SCOPE_MISSING": {
+    "title": "Key cannot run the assistant",
+    "when": "The key lacks assistant:run or templates:write, or is not a Test key.",
+    "fix": "Create a Test key with both scopes.",
+    "retryable": false
+  },
+  "AI_NO_PROPOSAL": {
+    "title": "No proposal to apply",
+    "when": "The run has no saved proposal: it is still running or ended without one.",
+    "fix": "Apply a run whose status is proposal.",
+    "retryable": false
+  },
+  "AI_PRINCIPAL_REVOKED": {
+    "title": "Starter no longer allowed",
+    "when": "The member or key that started the run lost access to it.",
+    "fix": "Start a new run with a current session or key.",
+    "retryable": false
+  },
+  "AI_PRINCIPAL_UNSUPPORTED": {
+    "title": "Signed-in member required",
+    "when": "The route reads or changes a run, which belongs to a signed-in member; a key can only start one.",
+    "fix": "Use a signed-in session.",
+    "retryable": false
+  },
+  "AI_PROPOSAL_STALE": {
+    "title": "Proposal out of date",
+    "when": "The template changed after the run made its proposal.",
+    "fix": "Start a new run on the current version.",
+    "retryable": false
+  },
+  "AI_RUN_ACTIVE": {
+    "title": "A run is already open",
+    "when": "The organization already has an open assistant run.",
+    "fix": "Wait for it to finish or cancel it, then start again.",
+    "retryable": true
+  },
+  "AI_RUN_NOT_FOUND": {
+    "title": "Run not found",
+    "when": "The run does not exist or belongs to another member.",
+    "fix": "Check the run id.",
+    "retryable": false
+  },
+  "AI_THREAD_NOT_FOUND": {
+    "title": "Thread not found",
+    "when": "The thread does not exist, was deleted, or belongs to another member.",
+    "fix": "Check the thread id, or start a new run.",
+    "retryable": false
   }
 }

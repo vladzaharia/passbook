@@ -1,4 +1,6 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
+import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
+import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
@@ -125,9 +127,11 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'idp.drain', run: drainIdp },
     { name: 'auth.breakglass_epoch', run: sweepBreakglassEpoch },
     { name: 'usage.periods', run: usagePeriods },
+    { name: 'ai.budget', run: sweepAssistantBudget },
     { name: 'usage.tick', run: usageTick },
   ],
   [DAILY_CRON]: [
+    { name: 'ai.retention', run: dailyAssistantRetention },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },
     { name: 'authority.retired_ids', run: async (ctx) => void (await purgeRetiredIds(ctx)) },

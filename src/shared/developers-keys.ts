@@ -137,6 +137,7 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'members:write': 'members:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
+  'assistant:run': 'templates:author',
 };
 
 /**

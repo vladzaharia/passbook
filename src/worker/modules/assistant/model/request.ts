@@ -11,6 +11,8 @@ export interface RunRequestInput {
   orgContext: string;
   /** The member's description or follow-up. */
   description: string;
+  /** The run's own images (D13), PNG base64, sent with the first message only. */
+  images?: string[];
   /** Everything after the first user message: assistant turns and tool results, in order. */
   turns: Message[];
   maxTokens: number;
@@ -38,6 +40,12 @@ export function buildRequest(input: RunRequestInput): Params {
     content: [
       { type: 'text', text: input.orgContext },
       { type: 'text', text: input.description },
+      ...(input.images ?? []).map(
+        (data): Block => ({
+          type: 'image',
+          source: { type: 'base64', media_type: 'image/png', data },
+        }),
+      ),
     ],
   };
   return {

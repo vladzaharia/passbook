@@ -104,6 +104,8 @@ export const ApiScopeSchema = z.enum([
   'billing:read',
   /** Changes what the org pays or gets. In no role: named on a key at mint. */
   'billing:write',
+  /** Runs the pass assistant as the key's creator (with `templates:write`). Test keys only, named on a key, never by a role or preset. */
+  'assistant:run',
   /** Platform scopes: only a platform admin acts on them, never an org member or an org key. `platform:read` covers every GET of a key-callable platform route. */
   'platform:read',
   'platform:orgs',

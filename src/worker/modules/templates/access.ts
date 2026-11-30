@@ -6,6 +6,7 @@ import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { loadUserAccessRevision } from '../passes/repo-access-revision.ts';
 import { hasTemplateAuthority } from './repo-authority.ts';
 import { creatorMembership, keyActor } from './repo-key-creator.ts';
+import type { DeferredKeyRef } from './repo-key-run.ts';
 
 export type PlatformSessionAuthority = {
   kind: 'platform';
@@ -28,6 +29,10 @@ export type TemplateCapability = 'templates:author' | 'templates:review' | 'temp
  * A member acting for work that outlives their session (the pass assistant's run): only the membership
  * and the revisions captured at the start. It is never a session; every grant re-proves it as a deferred
  * member principal, and it holds only the one `capability`. Test mode only.
+ *
+ * With `key`, the run was started by a Test key acting as its creator (`membershipId`, `userId`): every grant
+ * re-proves the key (live, Test, both run scopes, the org revision) and the creator's roles instead of a
+ * membership revision, and `userAccessRevision` is unused. A key never starts any other deferred work.
  */
 export type DeferredMemberAuthority = {
   kind: 'deferred';
@@ -38,6 +43,7 @@ export type DeferredMemberAuthority = {
   orgAccessRevision: number;
   capability: TemplateCapability;
   mode: 'test';
+  key?: DeferredKeyRef;
 };
 export type TemplateAuthority =
   | Extract<TenantPassWrite, { kind: 'session' }>

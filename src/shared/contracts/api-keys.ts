@@ -87,6 +87,7 @@ export const MINTABLE_SCOPES = [
   'members:write',
   'billing:read',
   'billing:write',
+  'assistant:run',
   ...MINTABLE_PLATFORM_SCOPES,
 ] as const satisfies readonly z.infer<typeof ApiScopeSchema>[];
 /** Scopes that mint or reset device credentials, or invite people into developer access: named in `scopes` only, never through a role or a parent key, live and one org. */
@@ -100,6 +101,7 @@ export const TEST_ONLY_SCOPES = [
   'templates:review',
   'templates:publish',
   'logs:read',
+  'assistant:run',
 ] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
 /** Billing has no mode, so a Test key never holds `billing:write`; only a Live key does. */
 export const LIVE_ONLY_SCOPES = ['billing:write'] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
@@ -108,6 +110,7 @@ export const TEMPLATE_ACT_AS_SCOPES = [
   'templates:write',
   'templates:review',
   'templates:publish',
+  'assistant:run',
 ] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
 /**
  * Whether a key of this mode may hold `audit:read`: the log has no mode, so only a Live key, or a key of a developer
