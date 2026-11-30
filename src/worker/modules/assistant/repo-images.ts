@@ -1,4 +1,4 @@
-import { all, first, run } from '../../platform/db.ts';
+import { all, first, placeholders, run } from '../../platform/db.ts';
 
 export interface ImageRow {
   id: string;
@@ -67,4 +67,29 @@ export function runImageRows(db: D1Database, orgId: string, runId: string): Prom
     'SELECT * FROM ai_images WHERE org_id = ? AND run_id = ? ORDER BY created_at, id',
     [orgId, runId],
   );
+}
+
+/**
+ * Images past their run: the run ended or is gone, or nobody claimed the image within `unclaimedBefore`.
+ * One page, oldest first.
+ */
+export function expiredImages(
+  db: D1Database,
+  unclaimedBefore: number,
+  limit: number,
+): Promise<{ id: string; r2_key: string }[]> {
+  return all<{ id: string; r2_key: string }>(
+    db,
+    `SELECT id, r2_key FROM ai_images
+     WHERE (run_id IS NULL AND created_at < ?1)
+        OR (run_id IS NOT NULL AND NOT EXISTS (
+              SELECT 1 FROM ai_runs r WHERE r.id = ai_images.run_id AND r.ended_at IS NULL))
+     ORDER BY created_at, id LIMIT ?2`,
+    [unclaimedBefore, limit],
+  );
+}
+
+export async function deleteImageRows(db: D1Database, ids: readonly string[]): Promise<void> {
+  if (ids.length === 0) return;
+  await run(db, `DELETE FROM ai_images WHERE id IN (${placeholders(ids.length)})`, ids);
 }
