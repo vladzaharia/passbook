@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ASSISTANT_OP_NAMES } from '../../../../shared/designer-ops/index.ts';
 import { run } from '../../../platform/db.ts';
 import { SAMPLE, STORE, type ToolKit, toolKit } from './tools-test-fixtures.ts';
 
@@ -7,7 +8,7 @@ beforeAll(async () => {
   t = await toolKit();
 });
 
-const sample = { op: 'sample-set', sample: SAMPLE };
+const sample = { op: 'meta', name: 'Gym' };
 const parsed = (content: string) =>
   JSON.parse(content) as { source?: string; data?: unknown; ok?: boolean };
 
@@ -73,6 +74,27 @@ describe('check_draft', () => {
     const r = await s.use('check_draft', { base: { blueprintId: STORE }, ops: [{ op: 'nope' }] });
     expect(r.isError).toBe(true);
     expect(await t.draftOf(s.scope)).toBeNull();
+  });
+
+  it('refuses ops outside the assistant allowlist', async () => {
+    const outside = [
+      { op: 'pass-prop', key: 'description', value: 'x' },
+      { op: 'dict-prop', key: 'nfc', value: {} },
+      { op: 'poster-repair' },
+      { op: 'sample-set', sample: SAMPLE },
+      { op: 'scan-display', display: {} },
+      { op: 'access-enable' },
+      { op: 'access-plan-add' },
+      { op: 'wallets-class-key', expr: null },
+    ];
+    for (const op of outside) {
+      expect(ASSISTANT_OP_NAMES as readonly string[], op.op).not.toContain(op.op);
+      const s = await t.start();
+      const r = await s.use('check_draft', { base: { blueprintId: STORE }, ops: [sample, op] });
+      expect(r.isError, op.op).toBe(true);
+      expect(r.content, op.op).toContain('not available to the assistant');
+      expect(await t.draftOf(s.scope), op.op).toBeNull();
+    }
   });
 
   it('rejects an image name that is not on the run or the template', async () => {

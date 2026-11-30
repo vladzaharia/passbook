@@ -24,7 +24,7 @@ const ALL = [
 ] as const;
 const draft = {
   base: { blueprintId: STORE },
-  ops: [{ op: 'sample-set', sample: SAMPLE }],
+  ops: [{ op: 'meta', name: 'Gym' }],
   testInput: SAMPLE,
 };
 const BOTH = ['assistant:run', 'templates:write'];

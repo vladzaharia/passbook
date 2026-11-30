@@ -10,7 +10,7 @@ beforeAll(async () => {
   t = await toolKit();
 });
 
-const sample = { op: 'sample-set', sample: { holder: 'Ada', cardNumber: '0001' } };
+const sample = { op: 'meta', name: 'Gym' };
 
 describe('a template author who is not an org admin', () => {
   it('reads a blueprint and an own template, and checks a draft', async () => {

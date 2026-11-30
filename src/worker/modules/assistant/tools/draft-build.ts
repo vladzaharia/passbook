@@ -1,6 +1,7 @@
 import type { Json } from '../../../../shared/contracts/index.ts';
 import { type DesignDoc, styleOf } from '../../../../shared/designer-ops/doc.ts';
 import { assetsPayload } from '../../../../shared/designer-ops/images.ts';
+import { AssistantOpSchema } from '../../../../shared/designer-ops/index.ts';
 import { docOfVersion, versionBody } from '../../../../shared/designer-ops/version-doc.ts';
 import { requireEntitled } from '../../../platform/entitlements.ts';
 import { ConflictError } from '../../../platform/errors.ts';
@@ -34,7 +35,7 @@ export interface BuiltDraft {
 type Source = Pick<StoredDraft, 'base' | 'ops' | 'assets'>;
 
 /**
- * Applies the stored ops to their base with the shared appliers. The full op schema validates every op,
+ * Applies the stored ops to their base with the shared appliers. Every op must pass `AssistantOpSchema` as written, then the full op schema,
  * `{name}` images resolve to the base's or the run's file, and a style the plan blocks is refused.
  */
 export async function buildDraft(
@@ -53,7 +54,10 @@ export async function buildDraft(
   );
   const doc = docOfVersion(v);
   const files = await withBytes(ctx, row.id, v.version, doc.assets, draft.ops);
-  const next = applyAll(doc, parseOps(draft.ops, [...files, ...(draft.assets ?? [])]));
+  const next = applyAll(
+    doc,
+    parseOps(draft.ops, [...files, ...(draft.assets ?? [])], AssistantOpSchema),
+  );
   const style = styleOf(next.passJson, next.target);
   if (blueprint || style !== styleOf(doc.passJson, doc.target))
     await requireEntitled(ctx, scope.orgId, 'templates.stylesBlocked', style);
