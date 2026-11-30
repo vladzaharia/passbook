@@ -462,6 +462,33 @@ func newPlatformCatalogResource(c *core) *PlatformCatalogResource {
 	}
 }
 
+// CheckVersion Check a version against the catalog rules; only errors block a publish `POST /api/v1/platform/catalog/versions/{id}/validate`
+func (r *PlatformCatalogResource) CheckVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogCheckVersionResult, error) {
+	var out PlatformCatalogCheckVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/validate"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateVersion Start a draft: a copy of the current published version `POST /api/v1/platform/catalog/versions`
+func (r *PlatformCatalogResource) CreateVersion(ctx context.Context, opts ...RequestOption) (*PlatformCatalogCreateVersionResult, error) {
+	var out PlatformCatalogCreateVersionResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DiffVersion The cells that differ from the current published version `GET /api/v1/platform/catalog/versions/{id}/diff`
+func (r *PlatformCatalogResource) DiffVersion(ctx context.Context, id int64, query *PlatformCatalogDiffVersionQuery, opts ...RequestOption) (*PlatformCatalogDiffVersionResult, error) {
+	var out PlatformCatalogDiffVersionResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/diff", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListVersions Catalog versions, newest first `GET /api/v1/platform/catalog/versions`
 func (r *PlatformCatalogResource) ListVersions(ctx context.Context, query *PlatformCatalogListVersionsQuery, opts ...RequestOption) *Pager[PlatformCatalogListVersionsItem] {
 	return newPager[PlatformCatalogListVersionsItem](r.c, call{method: "GET", path: "/api/v1/platform/catalog/versions", query: queryValues(query)}, "cursor", opts)
@@ -471,6 +498,15 @@ func (r *PlatformCatalogResource) ListVersions(ctx context.Context, query *Platf
 func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetrieveVersionResult, error) {
 	var out PlatformCatalogRetrieveVersionResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/catalog/versions/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateVersion Edit a draft; send its etag in If-Match `PATCH /api/v1/platform/catalog/versions/{id}`
+func (r *PlatformCatalogResource) UpdateVersion(ctx context.Context, id int64, body *PlatformCatalogUpdateVersionBody, opts ...RequestOption) (*PlatformCatalogUpdateVersionResult, error) {
+	var out PlatformCatalogUpdateVersionResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/platform/catalog/versions/" + pathEscape(id), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

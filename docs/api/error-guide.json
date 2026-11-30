@@ -557,11 +557,35 @@
     "fix": "Leave the url out, or create a URL endpoint instead.",
     "retryable": false
   },
+  "CATALOG_DRAFT_EXISTS": {
+    "title": "Draft already open",
+    "when": "A catalog draft is open; only one at a time.",
+    "fix": "Edit or publish the open draft, shown in the message.",
+    "retryable": false
+  },
+  "CATALOG_NOT_DRAFT": {
+    "title": "Version is published",
+    "when": "Published catalog versions are immutable.",
+    "fix": "Start a draft with POST /api/v1/platform/catalog/versions and edit that.",
+    "retryable": false
+  },
   "CATALOG_NOT_FOUND": {
     "title": "Catalog version not found",
     "when": "No catalog version has that number, or none is published yet.",
     "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
     "retryable": false
+  },
+  "CATALOG_PATCH_UNKNOWN": {
+    "title": "Unknown plan, add-on, meter or row",
+    "when": "The edit names a plan, add-on, meter or row the draft does not have.",
+    "fix": "Read the draft, then name only what it holds.",
+    "retryable": false
+  },
+  "CATALOG_VERSION_CONFLICT": {
+    "title": "Draft changed",
+    "when": "The If-Match etag is not the draft's current one.",
+    "fix": "Read the draft again, merge your edit onto it and retry with the new etag.",
+    "retryable": true
   },
   "CERT_NOT_PENDING": {
     "title": "Certificate not pending",
@@ -795,6 +819,12 @@
     "title": "externalId in use",
     "when": "Another pass of this template has that externalId.",
     "fix": "Send a new externalId, or PATCH the existing pass.",
+    "retryable": false
+  },
+  "IF_MATCH_REQUIRED": {
+    "title": "If-Match required",
+    "when": "A draft edit carries no If-Match header.",
+    "fix": "Send the etag from the draft or its last edit in If-Match.",
     "retryable": false
   },
   "OVERAGE_CAP_REACHED": {

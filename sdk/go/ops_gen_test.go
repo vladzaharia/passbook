@@ -1913,10 +1913,42 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.catalog.createVersion", "POST", "/api/v1/platform/catalog/versions", false,
+		"", `{"version":0,"status":"draft","createdAt":0,"publishedAt":0,"plans":[{"id":"x","name":"x","rank":0,"monthlyMinor":0,"annualMinor":0,"sellable":false,"quoted":false,"billable":false,"iconKey":"x","meters":{},"quoteFloorMinor":0}],"planValues":{},"addons":[{"id":"x","name":"x","kind":"pack","grants":[{"key":"x","add":0}],"includedFrom":"x","requires":["x"],"discountable":false,"sellable":false,"listed":false,"perUnit":false,"iconKey":"x","plans":{}}],"eventPass":{"sizes":[{"id":"x","priceMinor":0,"attendees":0,"scanners":0,"staff":0,"emails":0,"extraPer100Minor":0}],"doorDays":0,"plans":["x"],"doorFeaturesOf":"x","discountable":false,"annual":false,"iconKey":"x"},"groups":[{"id":"x","label":"x","iconKey":"x"}],"rows":[{"group":"x","label":"x","iconKey":"x","cells":{},"listed":false}],"switches":{},"terms":{"overageCap":{"default":"next_plan_price","alertsPct":[0]},"discountClass":{"pct":0,"onPlan":true,"onAddons":true,"onExtras":false,"withAnnual":false},"hold":{"months":0,"undoDays":0}},"etag":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.CreateVersion(ctx)
+		},
+	},
+	{
 		"platform.catalog.retrieveVersion", "GET", "/api/v1/platform/catalog/versions/1", false,
 		"", `{"version":0,"status":"draft","createdAt":0,"publishedAt":0,"plans":[{"id":"x","name":"x","rank":0,"monthlyMinor":0,"annualMinor":0,"sellable":false,"quoted":false,"billable":false,"iconKey":"x","meters":{},"quoteFloorMinor":0}],"planValues":{},"addons":[{"id":"x","name":"x","kind":"pack","grants":[{"key":"x","add":0}],"includedFrom":"x","requires":["x"],"discountable":false,"sellable":false,"listed":false,"perUnit":false,"iconKey":"x","plans":{}}],"eventPass":{"sizes":[{"id":"x","priceMinor":0,"attendees":0,"scanners":0,"staff":0,"emails":0,"extraPer100Minor":0}],"doorDays":0,"plans":["x"],"doorFeaturesOf":"x","discountable":false,"annual":false,"iconKey":"x"},"groups":[{"id":"x","label":"x","iconKey":"x"}],"rows":[{"group":"x","label":"x","iconKey":"x","cells":{},"listed":false}],"switches":{},"terms":{"overageCap":{"default":"next_plan_price","alertsPct":[0]},"discountClass":{"pct":0,"onPlan":true,"onAddons":true,"onExtras":false,"withAnnual":false},"hold":{"months":0,"undoDays":0}}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Catalog.RetrieveVersion(ctx, int64(1))
+		},
+	},
+	{
+		"platform.catalog.updateVersion", "PATCH", "/api/v1/platform/catalog/versions/1", false,
+		`{}`, `{"version":0,"status":"draft","createdAt":0,"publishedAt":0,"plans":[{"id":"x","name":"x","rank":0,"monthlyMinor":0,"annualMinor":0,"sellable":false,"quoted":false,"billable":false,"iconKey":"x","meters":{},"quoteFloorMinor":0}],"planValues":{},"addons":[{"id":"x","name":"x","kind":"pack","grants":[{"key":"x","add":0}],"includedFrom":"x","requires":["x"],"discountable":false,"sellable":false,"listed":false,"perUnit":false,"iconKey":"x","plans":{}}],"eventPass":{"sizes":[{"id":"x","priceMinor":0,"attendees":0,"scanners":0,"staff":0,"emails":0,"extraPer100Minor":0}],"doorDays":0,"plans":["x"],"doorFeaturesOf":"x","discountable":false,"annual":false,"iconKey":"x"},"groups":[{"id":"x","label":"x","iconKey":"x"}],"rows":[{"group":"x","label":"x","iconKey":"x","cells":{},"listed":false}],"switches":{},"terms":{"overageCap":{"default":"next_plan_price","alertsPct":[0]},"discountClass":{"pct":0,"onPlan":true,"onAddons":true,"onExtras":false,"withAnnual":false},"hold":{"months":0,"undoDays":0}},"etag":"x"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformCatalogUpdateVersionBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Catalog.UpdateVersion(ctx, int64(1), &b)
+		},
+	},
+	{
+		"platform.catalog.diffVersion", "GET", "/api/v1/platform/catalog/versions/1/diff", false,
+		"", `{"version":0,"against":0,"changes":[{"path":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.DiffVersion(ctx, int64(1), nil)
+		},
+	},
+	{
+		"platform.catalog.checkVersion", "POST", "/api/v1/platform/catalog/versions/1/validate", false,
+		"", `{"version":0,"valid":false,"violations":[{"rule":"x","severity":"error","message":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Catalog.CheckVersion(ctx, int64(1))
 		},
 	},
 	{

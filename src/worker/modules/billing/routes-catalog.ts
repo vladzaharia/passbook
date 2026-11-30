@@ -9,6 +9,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { clientRatePrefix, enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getCatalogVersion, getPublicCatalog, listCatalogVersions } from './service-catalog.ts';
+import { catalogEtag } from './service-catalog-draft.ts';
 
 /** Mount at /api/v1/catalog. */
 export const catalogPublicRoutes = createRouter();
@@ -60,5 +61,9 @@ register(
     response: CatalogVersionDetailSchema,
     codes: ['CATALOG_NOT_FOUND'],
   },
-  async (c) => c.json(await getCatalogVersion(serviceContext(c), c.req.valid('param').id)),
+  async (c) => {
+    const detail = await getCatalogVersion(serviceContext(c), c.req.valid('param').id);
+    c.header('etag', await catalogEtag(detail));
+    return c.json(detail);
+  },
 );

@@ -253,6 +253,22 @@
     "resource": "platform.catalog",
     "method": "retrieveVersion"
   },
+  "catalog.getPlatformCatalogVersionsByIdDiff": {
+    "resource": "platform.catalog",
+    "method": "diffVersion"
+  },
+  "catalog.patchPlatformCatalogVersionsById": {
+    "resource": "platform.catalog",
+    "method": "updateVersion"
+  },
+  "catalog.postPlatformCatalogVersions": {
+    "resource": "platform.catalog",
+    "method": "createVersion"
+  },
+  "catalog.postPlatformCatalogVersionsByIdValidate": {
+    "resource": "platform.catalog",
+    "method": "checkVersion"
+  },
   "connections.deleteConnectionsById": {
     "resource": "connections",
     "method": "delete"

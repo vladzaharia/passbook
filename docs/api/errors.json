@@ -1110,9 +1110,45 @@
       ]
     },
     {
+      "code": "CATALOG_DRAFT_EXISTS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_NOT_DRAFT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PATCH_UNKNOWN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_VERSION_CONFLICT",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -3110,6 +3146,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "IF_MATCH_REQUIRED",
+      "statuses": [
+        428
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {

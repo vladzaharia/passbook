@@ -457,6 +457,31 @@ class PlatformCatalogResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def check_version(
+        self,
+        id: int,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformCatalogCheckVersionResult:
+        """Check a version against the catalog rules; only errors block a publish `POST /api/v1/platform/catalog/versions/{id}/validate`"""
+        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/validate", result=m.PlatformCatalogCheckVersionResult, **opts)
+
+    def create_version(
+        self,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformCatalogCreateVersionResult:
+        """Start a draft: a copy of the current published version `POST /api/v1/platform/catalog/versions`"""
+        return self._core.request("POST", "/api/v1/platform/catalog/versions", result=m.PlatformCatalogCreateVersionResult, **opts)
+
+    def diff_version(
+        self,
+        id: int,
+        *,
+        against: _Literal["current"],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformCatalogDiffVersionResult:
+        """The cells that differ from the current published version `GET /api/v1/platform/catalog/versions/{id}/diff`"""
+        return self._core.request("GET", f"/api/v1/platform/catalog/versions/{_p(id)}/diff", query={"against": against}, result=m.PlatformCatalogDiffVersionResult, **opts)
+
     def list_versions(
         self,
         *,
@@ -473,6 +498,15 @@ class PlatformCatalogResource:
     ) -> m.PlatformCatalogRetrieveVersionResult:
         """One catalog version with every row and the per-plan entitlement values `GET /api/v1/platform/catalog/versions/{id}`"""
         return self._core.request("GET", f"/api/v1/platform/catalog/versions/{_p(id)}", result=m.PlatformCatalogRetrieveVersionResult, **opts)
+
+    def update_version(
+        self,
+        id: int,
+        body: m.PlatformCatalogUpdateVersionBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformCatalogUpdateVersionResult:
+        """Edit a draft; send its etag in If-Match `PATCH /api/v1/platform/catalog/versions/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/platform/catalog/versions/{_p(id)}", body=body, result=m.PlatformCatalogUpdateVersionResult, **opts)
 
 
 class PlatformEntitlementPresetsResource:

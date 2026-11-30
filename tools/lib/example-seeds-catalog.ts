@@ -68,12 +68,38 @@ const CATALOG = {
   rows: ROWS,
 };
 
+const DETAIL = {
+  ...CATALOG,
+  status: 'published',
+  planValues: { starter: { 'passes.live': '500' } },
+  switches: { autoUp: { on: true, listed: false, plans: ['starter'] } },
+};
+const DRAFT = {
+  ...DETAIL,
+  version: 2,
+  status: 'draft',
+  publishedAt: null,
+  etag: '"9f3c1a7e52b84d60a1c3e7f0"',
+};
+
 export const CATALOG_SEEDS: Record<string, unknown> = {
   'catalog.getCatalog response': CATALOG,
-  'catalog.getPlatformCatalogVersionsById response': {
-    ...CATALOG,
-    status: 'published',
-    planValues: { starter: { 'passes.live': '500' } },
-    switches: { autoUp: { on: true, listed: false, plans: ['starter'] } },
+  'catalog.getPlatformCatalogVersionsById response': DETAIL,
+  'catalog.postPlatformCatalogVersions response': DRAFT,
+  'catalog.patchPlatformCatalogVersionsById response': DRAFT,
+  'catalog.patchPlatformCatalogVersionsById request': {
+    plans: { starter: { monthlyMinor: 4900 } },
+    rows: [{ ord: 0, cells: { starter: { kind: 'count', value: 750 } } }],
+  },
+  'catalog.postPlatformCatalogVersionsByIdValidate response': {
+    version: 2,
+    valid: false,
+    violations: [
+      {
+        rule: 'annual-ten-times',
+        severity: 'warning',
+        message: 'Annual price is not ten times the monthly price.',
+      },
+    ],
   },
 };

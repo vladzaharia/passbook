@@ -4020,6 +4020,14 @@
     "note": "Reads the billing catalog versions; needs platform:catalog or platform:read."
   },
   {
+    "key": "GET /api/v1/platform/catalog/versions/{id}/diff new operation",
+    "class": "additive",
+    "operationId": "catalog.getPlatformCatalogVersionsByIdDiff",
+    "op": "GET /api/v1/platform/catalog/versions/{id}/diff",
+    "change": "new operation",
+    "note": "The cells of a catalog version that differ from the current published one. Needs platform:catalog."
+  },
+  {
     "key": "GET /api/v1/platform/entitlement-presets new operation",
     "class": "additive",
     "operationId": "entitlements.getPlatformEntitlementPresets",
@@ -6626,6 +6634,14 @@
     "op": "PATCH /api/v1/passes/{id}",
     "change": "200.versions[].source: enum value \"move\" added",
     "note": "A version written by an identity move has source move."
+  },
+  {
+    "key": "PATCH /api/v1/platform/catalog/versions/{id} new operation",
+    "class": "additive",
+    "operationId": "catalog.patchPlatformCatalogVersionsById",
+    "op": "PATCH /api/v1/platform/catalog/versions/{id}",
+    "change": "new operation",
+    "note": "Edits a catalog draft. Send its etag in If-Match; a stale one answers 409 CATALOG_VERSION_CONFLICT. Needs platform:catalog."
   },
   {
     "key": "PATCH /api/v1/platform/idp/groups/{key} new operation",
@@ -10496,6 +10512,22 @@
     "op": "POST /api/v1/platform/apple/identity-moves/{moveId}/arm",
     "change": "new operation",
     "note": "Starts one move row's 24 hours now. Session only, with a recent sign-in, CSRF and an Idempotency-Key."
+  },
+  {
+    "key": "POST /api/v1/platform/catalog/versions new operation",
+    "class": "additive",
+    "operationId": "catalog.postPlatformCatalogVersions",
+    "op": "POST /api/v1/platform/catalog/versions",
+    "change": "new operation",
+    "note": "Starts a catalog draft as a copy of the current published version. Needs platform:catalog."
+  },
+  {
+    "key": "POST /api/v1/platform/catalog/versions/{id}/validate new operation",
+    "class": "additive",
+    "operationId": "catalog.postPlatformCatalogVersionsByIdValidate",
+    "op": "POST /api/v1/platform/catalog/versions/{id}/validate",
+    "change": "new operation",
+    "note": "Checks a catalog version against the catalog rules and returns each violation. Needs platform:catalog."
   },
   {
     "key": "POST /api/v1/platform/cli-tokens/revoke new operation",
