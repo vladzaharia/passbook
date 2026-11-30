@@ -61,3 +61,35 @@ describe('paperHash', () => {
     expect(await paperHash(ticket({ facts: [{ label: 'Place', text: '12' }] }))).toBe(base);
   });
 });
+
+describe('paperHash with a design', () => {
+  const GOLDEN = '087c61b4e92bf42a5c85c6880309675696def1c1ec616aab191bc39d3875133f';
+
+  it("today's ticket keeps its hash", async () => {
+    expect(await paperHash(ticket())).toBe(GOLDEN);
+    expect(await paperHash(ticket({ bound: {}, back: [] }))).toBe(GOLDEN);
+  });
+
+  it('follows bound values, keyed by binding and not by slot', async () => {
+    const base = await paperHash(ticket());
+    const a = await paperHash(ticket({ bound: { 'role:venue': 'Hall' } }));
+    expect(a).not.toBe(base);
+    expect(await paperHash(ticket({ bound: { 'role:venue': 'Hall' } }))).toBe(a);
+    expect(await paperHash(ticket({ bound: { 'role:venue': 'Arena' } }))).not.toBe(a);
+  });
+
+  it("leaves the org's own words (text bindings) out", async () => {
+    const base = await paperHash(ticket());
+    expect(await paperHash(ticket({ bound: { 'text:Hello': 'Hello' } }))).toBe(base);
+    const a = await paperHash(ticket({ bound: { 'role:venue': 'Hall', 'text:Hello': 'Hello' } }));
+    expect(await paperHash(ticket({ bound: { 'role:venue': 'Hall', 'text:Bye': 'Bye' } }))).toBe(a);
+  });
+
+  it('follows a derived back block and ignores a fixed one', async () => {
+    const base = await paperHash(ticket());
+    const fixed = [{ title: 'Note', lines: ['Hi'], derived: false }];
+    expect(await paperHash(ticket({ back: fixed }))).toBe(base);
+    const derived = [{ title: 'Note', lines: ['Seat 12'], derived: true }];
+    expect(await paperHash(ticket({ back: derived }))).not.toBe(base);
+  });
+});
