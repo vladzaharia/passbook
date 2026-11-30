@@ -83,7 +83,11 @@ export function BadgeBack({ p }: { p: TicketProps }) {
       <div className="pp-bd-note" style={at(L.note, { height: `calc(var(--mm) * ${L.note.h})` })}>
         <Typed p={p} />
         <p>{line}</p>
-        {c.help.length ? <p>{c.help.slice(0, 2).join(' · ')}</p> : null}
+        {c.help.length ? (
+          <p className="pp-bd-help" style={clamp(L.helpLines)}>
+            {c.help.slice(0, 2).join(' · ')}
+          </p>
+        ) : null}
         <div className="pp-bd-meta">
           <span>{footMeta(c, p.issued)}</span>
           <Credit mark={p.mark} />
