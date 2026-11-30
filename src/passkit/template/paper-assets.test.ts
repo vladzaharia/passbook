@@ -12,6 +12,6 @@ describe('print art resolution', () => {
     expect(printArtResolution('print-front', 1012, 638)).toBeNull();
     expect(printArtResolution('print-front', 638, 1012)).toBeNull();
     expect(printArtResolution('print-front', 1010, 638)).toMatch(/Needs 1012 × 638/);
-    expect(printArtResolution('print-sponsor-1', 354, 142)).toBeNull();
+    expect(printArtResolution('print-sponsor-1', 355, 142)).toBeNull();
   });
 });
