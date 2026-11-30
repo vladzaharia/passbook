@@ -3817,6 +3817,30 @@ class TemplatesReviewsResource:
         return self._core.request("POST", f"/api/v1/templates/{_p(id)}/review-requests", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.TemplatesReviewsRequestResult, **opts)
 
 
+class TemplatesBrandResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def preview(
+        self,
+        id: str,
+        *,
+        brand_id: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.TemplatesBrandPreviewResult:
+        """Count the Live passes that stay on their brand if the draft brand changes `GET /api/v1/templates/{id}/brand/preview`"""
+        return self._core.request("GET", f"/api/v1/templates/{_p(id)}/brand/preview", query={"brandId": brand_id}, result=m.TemplatesBrandPreviewResult, **opts)
+
+    def set(
+        self,
+        id: str,
+        body: m.TemplatesBrandSetBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.TemplatesBrandSetResult:
+        """Set the draft brand of a template; Live passes keep theirs until a Live release `PUT /api/v1/templates/{id}/brand`"""
+        return self._core.request("PUT", f"/api/v1/templates/{_p(id)}/brand", body=body, result=m.TemplatesBrandSetResult, **opts)
+
+
 class TemplatesCandidatesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -3962,6 +3986,7 @@ class TemplatesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.reviews = TemplatesReviewsResource(core)
+        self.brand = TemplatesBrandResource(core)
         self.candidates = TemplatesCandidatesResource(core)
         self.channels = TemplatesChannelsResource(core)
         self.releases = TemplatesReleasesResource(core)

@@ -4108,6 +4108,34 @@ func (r *TemplatesReviewsResource) Request(ctx context.Context, id string, body 
 	return out, err
 }
 
+type TemplatesBrandResource struct {
+	c *core
+}
+
+func newTemplatesBrandResource(c *core) *TemplatesBrandResource {
+	return &TemplatesBrandResource{
+		c: c,
+	}
+}
+
+// Preview Count the Live passes that stay on their brand if the draft brand changes `GET /api/v1/templates/{id}/brand/preview`
+func (r *TemplatesBrandResource) Preview(ctx context.Context, id string, query *TemplatesBrandPreviewQuery, opts ...RequestOption) (*TemplatesBrandPreviewResult, error) {
+	var out TemplatesBrandPreviewResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/templates/" + pathEscape(id) + "/brand/preview", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Set Set the draft brand of a template; Live passes keep theirs until a Live release `PUT /api/v1/templates/{id}/brand`
+func (r *TemplatesBrandResource) Set(ctx context.Context, id string, body *TemplatesBrandSetBody, opts ...RequestOption) (*TemplatesBrandSetResult, error) {
+	var out TemplatesBrandSetResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/templates/" + pathEscape(id) + "/brand", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type TemplatesCandidatesResource struct {
 	c *core
 }
@@ -4243,6 +4271,7 @@ func (r *TemplatesVersionsResource) RetrieveWalletReports(ctx context.Context, i
 type TemplatesResource struct {
 	c          *core
 	Reviews    *TemplatesReviewsResource
+	Brand      *TemplatesBrandResource
 	Candidates *TemplatesCandidatesResource
 	Channels   *TemplatesChannelsResource
 	Releases   *TemplatesReleasesResource
@@ -4253,6 +4282,7 @@ func newTemplatesResource(c *core) *TemplatesResource {
 	return &TemplatesResource{
 		c:          c,
 		Reviews:    newTemplatesReviewsResource(c),
+		Brand:      newTemplatesBrandResource(c),
 		Candidates: newTemplatesCandidatesResource(c),
 		Channels:   newTemplatesChannelsResource(c),
 		Releases:   newTemplatesReleasesResource(c),

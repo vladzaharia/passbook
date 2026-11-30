@@ -31,8 +31,8 @@ import { removeTemplate, replaceManifest } from './mutations.ts';
 import { assignOrg } from './org-assignment.ts';
 import { registerTemplateReleaseFlow } from './release-flow-route.ts';
 import { TemplateScopeQuerySchema } from './route-scope.ts';
-import { registerTemplateBrand } from './routes-brand.ts';
 import { registerBlueprints } from './routes-blueprints.ts';
+import { registerTemplateBrand } from './routes-brand.ts';
 import { templatesGuard } from './routes-guard.ts';
 import {
   registerInputSchema,

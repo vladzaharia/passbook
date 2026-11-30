@@ -36606,6 +36606,45 @@
           "shared"
         ]
       },
+      "TemplatesBrandSetParams": {
+        "type": "object",
+        "properties": {
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "brandId"
+        ]
+      },
+      "TemplatesBrandSetResponse": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/TemplateDetail"
+          }
+        },
+        "required": [
+          "template"
+        ]
+      },
+      "TemplatesBrandPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "livePassesStay": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "livePassesStay"
+        ]
+      },
       "TemplatesListPreviewsResponse": {
         "type": "object",
         "properties": {
@@ -119944,20 +119983,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "brandId": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "minLength": 1,
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "brandId"
-                ]
+                "$ref": "#/components/schemas/TemplatesBrandSetParams"
               }
             }
           }
@@ -119968,15 +119994,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "template": {
-                      "$ref": "#/components/schemas/TemplateDetail"
-                    }
-                  },
-                  "required": [
-                    "template"
-                  ]
+                  "$ref": "#/components/schemas/TemplatesBrandSetResponse"
                 }
               }
             }
@@ -119993,6 +120011,10 @@
           }
         },
         "operationId": "templates.putTemplatesByIdBrand",
+        "x-sdk": {
+          "resource": "templates.brand",
+          "method": "set"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -120062,16 +120084,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "livePassesStay": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "livePassesStay"
-                  ]
+                  "$ref": "#/components/schemas/TemplatesBrandPreviewResponse"
                 }
               }
             }
@@ -120088,6 +120101,10 @@
           }
         },
         "operationId": "templates.getTemplatesByIdBrandPreview",
+        "x-sdk": {
+          "resource": "templates.brand",
+          "method": "preview"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

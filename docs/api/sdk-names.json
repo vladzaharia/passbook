@@ -3034,5 +3034,13 @@
   "templates.postTemplatesByIdOps": {
     "resource": "templates",
     "method": "applyOps"
+  },
+  "templates.getTemplatesByIdBrandPreview": {
+    "resource": "templates.brand",
+    "method": "preview"
+  },
+  "templates.putTemplatesByIdBrand": {
+    "resource": "templates.brand",
+    "method": "set"
   }
 }

@@ -4,9 +4,9 @@ import type {
   ReleaseDiffValue,
 } from '../../../shared/contracts/template-releases.ts';
 import { getBrand } from '../brands/repo.ts';
-import { getOrgName } from './repo.ts';
 import { versionDiff } from './release-impact-diff.ts';
 import type { VersionRow } from './repo.ts';
+import { getOrgName } from './repo.ts';
 
 type Side = Pick<VersionRow, 'passJson' | 'assets' | 'version'>;
 type Rows = ReleaseDiffGroup['rows'];
