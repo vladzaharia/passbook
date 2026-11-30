@@ -18,6 +18,7 @@ import {
 import { useUpdateSessionDevice } from './api.ts';
 import { DeviceFollows, followable } from './device-follows.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
+import { DeviceRequests } from './device-requests.tsx';
 import { HardwareBadges } from './hardware-badges.tsx';
 import type { SessionDetailData } from './session-live.ts';
 import { SurfacePicker } from './surface-picker.tsx';
@@ -227,6 +228,13 @@ export function DeviceSheet({
                   onChange={setSurface}
                   capabilities={device.capabilities}
                   staffOnly
+                />
+              ) : null}
+              {device.deviceRole === 'scan' && device.paired ? (
+                <DeviceRequests
+                  scannerId={device.id}
+                  timeZone={session.timeZone}
+                  canManage={canManage}
                 />
               ) : null}
               {layout !== 'customer' ? (
