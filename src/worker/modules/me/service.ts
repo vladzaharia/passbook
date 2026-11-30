@@ -7,6 +7,7 @@ import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type HolderChannels, holderChannels, holderChannelsMany } from '../channels/gate.ts';
 import { voidedAt } from '../events/repo-voided.ts';
+import { orgBrandOf } from '../orgs/brand.ts';
 import { assetNamesOf } from '../passes/detail.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
@@ -83,6 +84,7 @@ async function toPass(
     throw error;
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
+  const brand = row.brand_id ? await orgBrandOf(ctx, row.org_id, row.brand_id) : null;
   const passJson = parsePassJson(ctx, row);
   const readOnly = row.read_only === 1;
   const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
@@ -124,7 +126,13 @@ async function toPass(
     title: row.display_title,
     subtitle: row.display_subtitle,
     templateName: row.template_name,
-    orgName: row.org_name,
+    orgName: brand?.name ?? row.org_name,
+    brand: brand
+      ? {
+          name: brand.name,
+          logo: brand.logo && { url: brand.logo.path, w: brand.logo.w, h: brand.logo.h },
+        }
+      : null,
     status: row.status,
     mode: row.mode,
     modifiedAt: row.modified_at,
@@ -213,7 +221,7 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
     const tags = await tagsByPass(ctx.env.DB, userId, [row], ctx.clock.now());
     const [pass, support] = await Promise.all([
       toPass(ctx, row, tags.get(row.id) ?? []),
-      supportContacts(ctx, row.org_id),
+      supportContacts(ctx, row.org_id, row.brand_id),
     ]);
     const current = await repo.getMyPassListed(ctx.env.DB, userId, passId);
     if (!current) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');

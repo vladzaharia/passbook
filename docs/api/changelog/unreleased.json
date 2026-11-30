@@ -18001,5 +18001,21 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
+  },
+  {
+    "key": "GET /api/v1/me/passes 200.items[].brand: field added",
+    "class": "additive",
+    "operationId": "me.getMePasses",
+    "op": "GET /api/v1/me/passes",
+    "change": "200.items[].brand: field added",
+    "note": "brand is the brand the pass was issued under ({name, logo}); null shows the organization. orgName is the brand's name on a branded pass."
+  },
+  {
+    "key": "GET /api/v1/me/passes/{id} 200.brand: field added",
+    "class": "additive",
+    "operationId": "me.getMePassesById",
+    "op": "GET /api/v1/me/passes/{id}",
+    "change": "200.brand: field added",
+    "note": "brand is the brand the pass was issued under ({name, logo}); null shows the organization. orgName is the brand's name on a branded pass."
   }
 ]

@@ -94521,6 +94521,44 @@
                           "orgName": {
                             "type": "string"
                           },
+                          "brand": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "logo": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "w": {
+                                    "type": "integer"
+                                  },
+                                  "h": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "w",
+                                  "h"
+                                ]
+                              }
+                            },
+                            "default": null,
+                            "required": [
+                              "name",
+                              "logo"
+                            ]
+                          },
                           "status": {
                             "type": "string",
                             "enum": [
@@ -95350,6 +95388,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
@@ -95485,6 +95524,44 @@
                     },
                     "orgName": {
                       "type": "string"
+                    },
+                    "brand": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "logo": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "w": {
+                              "type": "integer"
+                            },
+                            "h": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "url",
+                            "w",
+                            "h"
+                          ]
+                        }
+                      },
+                      "default": null,
+                      "required": [
+                        "name",
+                        "logo"
+                      ]
                     },
                     "status": {
                       "type": "string",
@@ -96181,6 +96258,7 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
+          "ORG_NOT_FOUND",
           "PASS_CHANGING",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -140755,6 +140833,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "BUNDLE_BRAND_MIXED",
           "BUNDLE_DUPLICATE_PASS",
           "BUNDLE_MODE_MISMATCH",
           "BUNDLE_NOT_FOUND",

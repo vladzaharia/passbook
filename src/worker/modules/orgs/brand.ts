@@ -4,6 +4,7 @@ import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import { safeMail, safeUrl } from '../../email/safe.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getBrand } from '../brands/repo.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { allowedMarks, effectiveMark } from './brand-mark.ts';
 import { brandingKey, webLogoKey } from './branding-files.ts';
@@ -40,8 +41,48 @@ export function storedBrandingOf(
     : { stored: {}, raw: {} };
 }
 
-/** Org settings win over the legacy branding fields; unsafe values are dropped. */
-export async function orgBrandOf(ctx: ServiceContext, orgId: string): Promise<OrgBrand> {
+/**
+ * Org settings win over the legacy branding fields; unsafe values are dropped. With a `brandId` the
+ * brand's name and its own accent and support lines lead; its logo is the org's until brands carry one.
+ */
+export async function orgBrandOf(
+  ctx: ServiceContext,
+  orgId: string,
+  brandId?: string | null,
+): Promise<OrgBrand> {
+  const org = await orgOnlyBrandOf(ctx, orgId);
+  if (!brandId) return org;
+  const brand = await getBrand(ctx.env.DB, orgId, brandId);
+  if (!brand) return org;
+  const own = brandBrandingOf(ctx, brand);
+  return {
+    ...org,
+    name: brand.name,
+    accent: own.accent ?? org.accent,
+    supportEmail: safeMail(own.supportEmail) ?? org.supportEmail,
+    supportUrl: safeUrl(own.supportUrl) ?? org.supportUrl,
+  };
+}
+
+function brandBrandingOf(
+  ctx: ServiceContext,
+  brand: { id: string; org_id: string; branding: string },
+): z.infer<typeof OrgBrandingSchema> {
+  try {
+    const parsed = OrgBrandingSchema.safeParse(JSON.parse(brand.branding));
+    return parsed.success ? parsed.data : {};
+  } catch (error) {
+    ctx.log.warn('brand.branding_unreadable', {
+      orgId: brand.org_id,
+      brandId: brand.id,
+      code: 'BRANDING_UNREADABLE',
+      error,
+    });
+    return {};
+  }
+}
+
+async function orgOnlyBrandOf(ctx: ServiceContext, orgId: string): Promise<OrgBrand> {
   const [row, settings, allowed] = await Promise.all([
     requireOrg(ctx, orgId),
     getOrgSettings(ctx, orgId),

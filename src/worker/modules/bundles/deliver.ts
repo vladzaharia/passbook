@@ -21,6 +21,7 @@ import { ATTEMPT_CANCEL_CODE, beginProviderAttempt } from '../delivery/repo-prov
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { holderOrgName } from '../passes/brand-layer.ts';
 import { depsOf } from '../passes/deps.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { passImages, supportContacts } from '../public/service.ts';
@@ -106,7 +107,7 @@ export async function deliverBundleEmail(
     getOrg(db, bundle.org_id),
     getPlatformSettings(ctx),
     getOrgSettings(ctx, bundle.org_id),
-    supportContacts(ctx, bundle.org_id),
+    supportContacts(ctx, bundle.org_id, first.brandId),
     passImages(ctx, first).catch((error: unknown) => {
       ctx.log.warn('email.images_failed', { outboxId: row.id, code: 'EMAIL_IMAGES', error });
       return [];
@@ -123,7 +124,7 @@ export async function deliverBundleEmail(
   const details = await passDetails(ctx, passes);
   const wallets = await Promise.all(passes.map((pass) => bundleWalletProviders(ctx, pass)));
   const email = renderBundleEmail({
-    orgName: org?.name ?? 'PassBook',
+    orgName: await holderOrgName(db, bundle.org_id, org?.name ?? 'PassBook', first.brandId),
     bundleName: bundle.name,
     supportEmail: support.email,
     supportUrl: support.url,
@@ -153,10 +154,12 @@ export async function deliverBundleEmail(
     })),
     iconUrl,
     senderName: platform['email.senderName'],
-    fromName: orgFromName(ctx, settings['email.fromName'], platform['email.senderName']),
+    fromName: first.brandId
+      ? null
+      : orgFromName(ctx, settings['email.fromName'], platform['email.senderName']),
     mode: bundle.mode,
     buddyBase: settings['email.buddy'] ? base : null,
-    brand: emailBrandOf(ctx.env, await orgBrandOf(ctx, bundle.org_id)),
+    brand: emailBrandOf(ctx.env, await orgBrandOf(ctx, bundle.org_id, first.brandId)),
   });
   if (bundle.mode === 'test') {
     if (!(await stillCurrent())) return;

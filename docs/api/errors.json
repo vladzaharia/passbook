@@ -1102,6 +1102,15 @@
       ]
     },
     {
+      "code": "BUNDLE_BRAND_MIXED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "bundles"
+      ]
+    },
+    {
       "code": "BUNDLE_DUPLICATE_PASS",
       "statuses": [
         422

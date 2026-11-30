@@ -16,6 +16,7 @@ import { assertSignedObject, isPreviewOnlyOrg, testPreviewUrl } from '../develop
 import { isJoinCard } from '../join/repo-issues.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { holderOrgName } from '../passes/brand-layer.ts';
 import { depsOf } from '../passes/deps.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
@@ -144,10 +145,18 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   }
   const attachApple = attach && channels.effective.apple.on;
   const { iconUrl, logo } = passEmailImages(images, base);
-  const support = emailSupport(ctx.env, orgSettings, branding);
-  const fromName = orgFromName(ctx, orgSettings['email.fromName'], platform['email.senderName']);
+  const brand = await orgBrandOf(ctx, pass.orgId, pass.brandId);
+  // A brand pass writes under the brand: its name and support, not the org's From name.
+  const support = pass.brandId
+    ? emailSupport(ctx.env, {}, brand)
+    : emailSupport(ctx.env, orgSettings, branding);
+  const fromName = pass.brandId
+    ? null
+    : orgFromName(ctx, orgSettings['email.fromName'], platform['email.senderName']);
   const replyTo = await replyToFor(ctx, pass.orgId, orgSettings['support.email']);
-  const orgName = passEmailOrgName(org);
+  const orgName = pass.brandId
+    ? await holderOrgName(db, pass.orgId, undefined, pass.brandId)
+    : passEmailOrgName(org);
   const templateKey = {
     orgId: pass.orgId,
     templateId: pass.templateId,
@@ -189,7 +198,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     joined: intent.joined === true || (await isJoinCard(db, pass.id)),
     ...(intent.notice ? { notice: holderNoticeCopy(intent.notice) } : {}),
     buddyBase: orgSettings['email.buddy'] ? base : null,
-    brand: emailBrandOf(ctx.env, await orgBrandOf(ctx, pass.orgId)),
+    brand: emailBrandOf(ctx.env, brand),
   });
   if (pass.mode === 'test') {
     if (!(await stillCurrent())) return;
