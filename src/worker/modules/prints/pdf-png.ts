@@ -20,7 +20,16 @@ export interface PdfPicture {
 export const MAX_IMAGE_PIXELS = 2_000_000;
 /** A larger file than this is refused unread. */
 export const MAX_IMAGE_BYTES = 2_000_000;
+/** Print art (a design's own picture) may be larger: 4 MP and 4 MB, the decoder's own ceiling. */
+export const PRINT_ART_MAX_PIXELS = 4_000_000;
+export const PRINT_ART_MAX_BYTES = 4_000_000;
 const DPI = 300;
+
+/** What a file may weigh and measure before it is read. */
+export interface PngLimits {
+  maxPixels: number;
+  maxBytes: number;
+}
 
 /** How a picture is drawn, for the resolution it needs: the box it fills and whether it covers it. */
 export interface PictureFit {
@@ -30,7 +39,7 @@ export interface PictureFit {
   mode: 'cover' | 'contain';
 }
 
-interface Pixels {
+export interface Pixels {
   width: number;
   height: number;
   rgb: Uint8Array;
@@ -87,12 +96,17 @@ function shrink(src: Pixels, tw: number, th: number): Pixels {
 }
 
 /** The decoded pixels of a PNG, shrunk to what `fit` needs; null when the file is refused. */
-export function readPng(bytes: Uint8Array, fit: PictureFit): Pixels | null {
-  if (bytes.length > MAX_IMAGE_BYTES || bytes.length < 45) return null;
+export function readPng(
+  bytes: Uint8Array,
+  fit: PictureFit,
+  limits: PngLimits = { maxPixels: MAX_IMAGE_PIXELS, maxBytes: MAX_IMAGE_BYTES },
+  dpi = DPI,
+): Pixels | null {
+  if (bytes.length > limits.maxBytes || bytes.length < 45) return null;
   if (SIGNATURE.some((v, i) => bytes[i] !== v)) return null;
   const head = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   // The header's size is checked before anything is allocated for it.
-  if (head.getUint32(16) * head.getUint32(20) > MAX_IMAGE_PIXELS) return null;
+  if (head.getUint32(16) * head.getUint32(20) > limits.maxPixels) return null;
   if (animated(bytes)) return null;
   const pixels = decodePixels(bytes);
   if (!pixels) return null;
@@ -100,7 +114,7 @@ export function readPng(bytes: Uint8Array, fit: PictureFit): Pixels | null {
     fit.mode === 'cover'
       ? Math.max(fit.wMm / pixels.width, fit.hMm / pixels.height)
       : Math.min(fit.wMm / pixels.width, fit.hMm / pixels.height);
-  const scale = Math.min(1, (mmPerPx * DPI) / 25.4);
+  const scale = Math.min(1, (mmPerPx * dpi) / 25.4);
   if (scale >= 1) return pixels;
   return shrink(
     pixels,
