@@ -49,14 +49,16 @@ export async function failDirty(
   subject: string,
   version: number,
   now: number,
+  slow = false,
 ): Promise<boolean> {
   const [a, b, c, d] = BACKOFF_MS;
+  const step = slow ? 2 : 0;
   return (
     (
       await run(
         db,
-        `UPDATE idp_dirty SET next_at = ? + CASE attempts WHEN 0 THEN ${a} WHEN 1 THEN ${b} WHEN 2 THEN ${c} ELSE ${d} END,
-           attempts = attempts + 1
+        `UPDATE idp_dirty SET next_at = ? + CASE max(attempts, ${step}) WHEN 0 THEN ${a} WHEN 1 THEN ${b} WHEN 2 THEN ${c} ELSE ${d} END,
+           attempts = max(attempts, ${step}) + 1
          WHERE subject = ? AND version = ?`,
         [now, subject, version],
       )

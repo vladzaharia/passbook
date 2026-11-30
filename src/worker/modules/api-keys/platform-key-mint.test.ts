@@ -12,6 +12,7 @@ import { refusal } from '../../platform/authority-ext-fixtures.ts';
 import { setupGrant } from '../../platform/authority-test-fixtures.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
+import { breakglassFingerprint, startBreakglassEpoch } from '../auth/breakglass-live.ts';
 import { endAdminAccess } from '../auth/repo-sessions.ts';
 import { assertPlatformKey } from './platform-key.ts';
 import { auditPlatformKeyRefusal } from './refusal-audit.ts';
@@ -136,6 +137,10 @@ describe('a Platform key is rotated by a Polaris ID session only', () => {
       ipAllow: ['198.51.100.0/24'],
     });
     const user = await makeUser(f());
+    // A break-glass session lives only while break-glass is on.
+    (h.env as { BREAKGLASS_TOKEN_SHA256?: string }).BREAKGLASS_TOKEN_SHA256 = 'a'.repeat(64);
+    const fp = await breakglassFingerprint(h.env);
+    if (fp) await startBreakglassEpoch(h.env, fp, 0);
     const bg = await makeSession(f(), {
       userId: user.id,
       roles: ['admin', 'user'],
@@ -414,13 +419,36 @@ describe('a Platform key lives only while its creator is the admin who made it',
       [key.id, null, 'creator'],
       [key.id, null, 'revoked'],
     ]);
-    // A wrong secret is no matching secret: nothing is written for it, and none for an org key.
+    // A wrong secret is no matching secret: nothing is written for it. A revoked org key's use is written.
     expect(await resolve('pbo_nope_nope')).toBeNull();
     const orgKey = await makeApiKey(f(), { orgId: org.id });
     await run(h.env.DB, 'UPDATE api_keys SET revoked_at = 1 WHERE id = ?', [orgKey.id]);
     expect(await resolve(orgKey.secret)).toBeNull();
-    expect((await refusals()).filter((r) => r.actor_id === orgKey.id)).toHaveLength(0);
+    expect((await refusals()).filter((r) => r.actor_id === orgKey.id)).toHaveLength(1);
+    expect((await refusals()).filter((r) => r.actor_id === 'pbo_nope_nope')).toHaveLength(0);
     expect((await refusals()).filter((r) => r.actor_id === key.id)).toHaveLength(3);
+  });
+
+  it('audits an expired org key with its org, and caps each key apart', async () => {
+    const orgKey = await makeApiKey(f(), { orgId: org.id });
+    await run(h.env.DB, 'UPDATE api_keys SET retire_at = 1 WHERE id = ?', [orgKey.id]);
+    expect(await resolve(orgKey.secret)).toBeNull();
+    const row = (await refusals()).find((r) => r.actor_id === orgKey.id);
+    expect(row?.org_id).toBe(org.id);
+    expect(JSON.parse(row?.detail ?? '{}')).toEqual({ reason: 'expired' });
+    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'api_key.refused'");
+    const note = (keyId: string) =>
+      auditPlatformKeyRefusal(h.env, h.clock, {
+        keyId,
+        orgId: org.id,
+        ipPrefix: null,
+        detail: { reason: 'revoked' },
+      });
+    for (let i = 0; i < 205; i++) await note('noisy');
+    await note('quiet');
+    const rows = await refusals();
+    expect(rows.filter((r) => r.actor_id === 'noisy')).toHaveLength(200);
+    expect(rows.filter((r) => r.actor_id === 'quiet')).toHaveLength(1);
   });
 
   it('caps the rows an hour, apart from auth.denied', async () => {

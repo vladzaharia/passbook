@@ -109867,6 +109867,12 @@
     },
     "/api/v1/orgs/{orgId}/wallet-enrolments/{provider}/revoke": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Revoke a wallet provider enrollment",
         "tags": [
           "wallet-enrolments"
@@ -109953,12 +109959,11 @@
           "resource": "walletEnrollments",
           "method": "revoke"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "FORBIDDEN",
           "GOOGLE_CALLBACK_INVALID",
@@ -109977,6 +109982,7 @@
           "SAMSUNG_FIELDS_INVALID",
           "SAMSUNG_UNAUTHENTICATED",
           "SAMSUNG_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_MODE_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -113081,14 +113087,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "Add an org rule: members of the org join the group",
         "tags": [
@@ -113162,7 +113164,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "GROUP_NOT_FOUND",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -113173,7 +113174,6 @@
           "IDP_RULE_LIMIT",
           "IDP_RULE_ORG_REFUSED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
@@ -113188,14 +113188,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "End an org rule",
         "tags": [
@@ -113258,13 +113254,11 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
@@ -113373,14 +113367,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "Add a manual member, by user or Polaris ID subject",
         "tags": [
@@ -113450,7 +113440,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "GROUP_NOT_FOUND",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -113468,7 +113457,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MEMBER_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
@@ -113484,14 +113472,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "platform:groups"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:groups",
         "summary": "Remove a manual member",
         "tags": [
@@ -113554,13 +113538,11 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MEMBER_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
@@ -113575,14 +113557,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:users"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:users",
         "summary": "Invite a person to Polaris ID groups",
         "tags": [
@@ -113657,7 +113635,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -113672,7 +113649,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "PLATFORM_INVITE_PENDING",
@@ -113781,14 +113757,10 @@
       "delete": {
         "security": [
           {
-            "apiKey": [
-              "platform:users"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:users",
         "summary": "Revoke a platform invitation",
         "tags": [
@@ -113842,7 +113814,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -113853,7 +113824,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "PLATFORM_INVITE_CONFLICT",
@@ -113868,14 +113838,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:users"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:users",
         "summary": "Send a platform invitation again with a new link",
         "tags": [
@@ -113945,7 +113911,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -113960,7 +113925,6 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "PLATFORM_INVITE_CONFLICT",
@@ -115679,6 +115643,10 @@
           "method": "upsert"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
@@ -115687,6 +115655,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WALLET_ACCOUNT_CONFLICT",
@@ -149922,6 +149891,10 @@
           "method": "delete"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
@@ -149932,6 +149905,7 @@
           "NOT_FOUND",
           "PUSH_KEY_NONE",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -152327,6 +152301,7 @@
           "API_KEY_CHANGED",
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
+          "BREAK_GLASS_USER",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
@@ -152705,6 +152680,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BREAK_GLASS_USER",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -153126,6 +153102,10 @@
           "method": "delete"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "EMAIL_INVALID",
           "EMAIL_NOT_FOUND",
@@ -153134,6 +153114,7 @@
           "NOT_FOUND",
           "PRIMARY_EMAIL",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -153268,6 +153249,10 @@
           "method": "makePrimary"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "EMAIL_INVALID",
           "EMAIL_NOT_FOUND",
@@ -153275,6 +153260,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -153341,6 +153327,10 @@
           "method": "revokeAll"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
@@ -153358,6 +153348,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -153434,6 +153425,10 @@
           "method": "revoke"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
@@ -153452,6 +153447,7 @@
           "NOT_FOUND",
           "RATE_LIMITED",
           "SESSION_NOT_FOUND",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -189366,6 +189362,10 @@
         },
         "description": "Revokes a key version. Tags on it must be written again.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
@@ -189378,8 +189378,10 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PERSON_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -189479,6 +189481,10 @@
         },
         "description": "Moves the tags of a keyset to another keyset.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
@@ -189490,8 +189496,10 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PERSON_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -189686,6 +189694,10 @@
         },
         "description": "Disables a keyset.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
@@ -189697,8 +189709,10 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PERSON_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"

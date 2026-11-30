@@ -1,7 +1,9 @@
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { createUser } from './account-claims.ts';
+import { breakglassFingerprint, startBreakglassEpoch } from './breakglass-live.ts';
 import * as repo from './repo.ts';
 import { bumpCounter } from './repo-magic.ts';
 import { type SignInContext, type SignInResult, startSession } from './service.ts';
@@ -38,6 +40,8 @@ export async function signInBreakglass(
   if (user?.status !== 'active') {
     throw new ForbiddenError('Break-glass sign-in is disabled.', 'BREAKGLASS_DISABLED');
   }
+  const fp = await breakglassFingerprint(ctx.env);
+  if (fp) await startBreakglassEpoch(ctx.env, fp, ctx.clock.now());
   const result = await startSession(ctx, user.id, ['admin', 'user'], 'breakglass', user.name, sign);
   await recordAudit(ctx, {
     actorType: 'user',
@@ -47,6 +51,14 @@ export async function signInBreakglass(
     targetId: user.id,
     ipPrefix: sign.ipPrefix,
   });
+  // The mail carries the network prefix and time only (the text goes into HTML unescaped): no token, no address, no user agent.
+  ctx.waitUntil(
+    emailPlatformAdmins(
+      ctx,
+      'Break-glass sign-in',
+      `Break-glass sign-in at ${new Date(ctx.clock.now()).toISOString()} from ${sign.ipPrefix ?? 'an unknown network'}. If this was not you, turn break-glass off and rotate its token.`,
+    ),
+  );
   return result;
 }
 

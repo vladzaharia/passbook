@@ -37,6 +37,9 @@ def verify_webhook(
     match passes. An event newer than this SDK (an unknown type or apiVersion) comes back as
     `UnknownWebhookEvent`. Raises `WebhookSignatureError` on a missing, malformed, stale or wrong signature.
     """
+    secrets = [s for s in ([secret] if isinstance(secret, str) else secret) if s]
+    if not secrets:
+        raise WebhookSignatureError("no_secret", "A non-empty webhook secret is required.")
     signature = _header(headers, "x-passbook-signature")
     timestamp = _header(headers, "x-passbook-timestamp")
     if not signature or not timestamp:
@@ -53,7 +56,7 @@ def verify_webhook(
     body = payload.encode() if isinstance(payload, str) else bytes(payload)
     message = timestamp.encode() + b"." + body
     matched = False
-    for s in [secret] if isinstance(secret, str) else secret:
+    for s in secrets:
         expected = hmac.new(s.encode(), message, hashlib.sha256).hexdigest()
         for hex_ in candidates:
             matched = hmac.compare_digest(expected, hex_) or matched
