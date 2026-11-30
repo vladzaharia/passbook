@@ -413,6 +413,7 @@ POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
+POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*

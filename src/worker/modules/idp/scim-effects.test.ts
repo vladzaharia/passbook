@@ -143,6 +143,20 @@ describe('SCIM effects: a revocation owed is not lost', () => {
     expect(await mirror(b.scimId)).toMatchObject({ revoke_pending: 0 });
   });
 
+  it('confirms through the SCIM lookup budget, not the drain lookup budget', async () => {
+    const s = await scimRig();
+    const { p, scimId } = await pushed(s);
+    ownerOff(s, p);
+    const sources: unknown[] = [];
+    const real = s.r.fake.lookup;
+    s.r.fake.lookup = async (subject, opts) => {
+      sources.push(opts?.source);
+      return real(subject, opts);
+    };
+    await off(s, scimId, p);
+    expect(sources).toEqual(['scim']);
+  });
+
   it('keeps it pending when Polaris ID cannot answer the confirming lookup', async () => {
     const s = await scimRig();
     const { p, scimId } = await pushed(s);

@@ -9824,8 +9824,6 @@ type PlatformGroupsListResponseItemsItem struct {
 	Manual       int64    `json:"manual"`
 }
 
-type PlatformGroupsMembersCreateBody = PlatformGroupsMembersCreateParams
-
 type PlatformGroupsMembersCreateParams = any
 
 type PlatformGroupsMembersCreateParams1 struct {
@@ -9844,13 +9842,9 @@ type PlatformGroupsMembersCreateResponse struct {
 	CreatedAt int64   `json:"createdAt"`
 }
 
-type PlatformGroupsMembersCreateResult = PlatformGroupsMembersCreateResponse
-
 type PlatformGroupsMembersDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformGroupsMembersDeleteResult = PlatformGroupsMembersDeleteResponse
 
 type PlatformGroupsMembersListItem struct {
 	ID        string  `json:"id"`
@@ -9877,8 +9871,6 @@ type PlatformGroupsMembersListResponseItemsItem struct {
 	CreatedAt int64   `json:"createdAt"`
 }
 
-type PlatformGroupsRulesCreateBody = PlatformGroupsRulesCreateParams
-
 type PlatformGroupsRulesCreateParams struct {
 	OrgID    string   `json:"orgId"`
 	OrgRoles []string `json:"orgRoles,omitempty"`
@@ -9891,13 +9883,9 @@ type PlatformGroupsRulesCreateResponse struct {
 	CreatedAt int64    `json:"createdAt"`
 }
 
-type PlatformGroupsRulesCreateResult = PlatformGroupsRulesCreateResponse
-
 type PlatformGroupsRulesDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformGroupsRulesDeleteResult = PlatformGroupsRulesDeleteResponse
 
 type PlatformGroupsRulesListItem struct {
 	ID        string   `json:"id"`
@@ -10248,8 +10236,6 @@ type PlatformIdpSetupStartResponseOperationStepsItem struct {
 
 type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
-type PlatformInvitationsCreateBody = PlatformInvitationsCreateParams
-
 type PlatformInvitationsCreateParams struct {
 	Email     string   `json:"email"`
 	Groups    []string `json:"groups,omitempty"`
@@ -10275,8 +10261,6 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 	ID   string  `json:"id"`
 	Name *string `json:"name"`
 }
-
-type PlatformInvitationsCreateResult = PlatformInvitationsCreateResponse
 
 type PlatformInvitationsListItem struct {
 	ID         string                               `json:"id"`
@@ -10345,13 +10329,9 @@ type PlatformInvitationsResendResponseCreatedBy struct {
 	Name *string `json:"name"`
 }
 
-type PlatformInvitationsResendResult = PlatformInvitationsResendResponse
-
 type PlatformInvitationsRevokeResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformInvitationsRevokeResult = PlatformInvitationsRevokeResponse
 
 type PlatformMetricsRetrieveDeveloperResponse struct {
 	WindowDays  int64    `json:"windowDays"`

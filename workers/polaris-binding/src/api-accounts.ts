@@ -27,12 +27,13 @@ export function accountsApi(s: Shared): AccountsApi {
   const { db, deps, r, call, gate } = s;
 
   return {
-    async lookup(subject) {
+    async lookup(subject, opts) {
+      const bucket = opts?.source === 'scim' ? 'lookup_scim' : 'lookup';
       const m0 = meta('lookup');
       const sub = await call.guard(m0, () => assertSubject(subject));
       const { registry } = await gate.readable();
       const m = meta('lookup', { target: sub });
-      return call.ledgered('lookup', m, async (req) => {
+      return call.ledgered(bucket, m, async (req) => {
         const account = await readAccount(req, r, sub);
         const roles = [
           ...registry.entries.filter((e) => account.groups.includes(e.id)).map((e) => e.role),

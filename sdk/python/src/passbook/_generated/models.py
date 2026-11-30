@@ -1322,24 +1322,18 @@ __all__ = [
     "PlatformGroupsListResponse",
     "PlatformGroupsListResponseItemsItem",
     "PlatformGroupsListResult",
-    "PlatformGroupsMembersCreateBody",
     "PlatformGroupsMembersCreateParams",
     "PlatformGroupsMembersCreateParams1",
     "PlatformGroupsMembersCreateParams2",
     "PlatformGroupsMembersCreateResponse",
-    "PlatformGroupsMembersCreateResult",
     "PlatformGroupsMembersDeleteResponse",
-    "PlatformGroupsMembersDeleteResult",
     "PlatformGroupsMembersListItem",
     "PlatformGroupsMembersListResponse",
     "PlatformGroupsMembersListResponseItemsItem",
     "PlatformGroupsMembersListResult",
-    "PlatformGroupsRulesCreateBody",
     "PlatformGroupsRulesCreateParams",
     "PlatformGroupsRulesCreateResponse",
-    "PlatformGroupsRulesCreateResult",
     "PlatformGroupsRulesDeleteResponse",
-    "PlatformGroupsRulesDeleteResult",
     "PlatformGroupsRulesListItem",
     "PlatformGroupsRulesListResponse",
     "PlatformGroupsRulesListResponseItemsItem",
@@ -1389,11 +1383,9 @@ __all__ = [
     "PlatformIdpSetupStartResponseOperationStartedBy",
     "PlatformIdpSetupStartResponseOperationStepsItem",
     "PlatformIdpSetupStartResult",
-    "PlatformInvitationsCreateBody",
     "PlatformInvitationsCreateParams",
     "PlatformInvitationsCreateResponse",
     "PlatformInvitationsCreateResponseCreatedBy",
-    "PlatformInvitationsCreateResult",
     "PlatformInvitationsListItem",
     "PlatformInvitationsListItemCreatedBy",
     "PlatformInvitationsListResponse",
@@ -1402,9 +1394,7 @@ __all__ = [
     "PlatformInvitationsListResult",
     "PlatformInvitationsResendResponse",
     "PlatformInvitationsResendResponseCreatedBy",
-    "PlatformInvitationsResendResult",
     "PlatformInvitationsRevokeResponse",
-    "PlatformInvitationsRevokeResult",
     "PlatformMetricsRetrieveDeveloperResponse",
     "PlatformMetricsRetrieveDeveloperResult",
     "PlatformMetricsRetrieveOverviewResponse",
@@ -17846,19 +17836,7 @@ PlatformGroupsListResult = PlatformGroupsListResponse
 
 PlatformGroupsMembersCreateParams = PlatformGroupsMembersCreateParams1 | PlatformGroupsMembersCreateParams2
 
-PlatformGroupsMembersCreateBody = PlatformGroupsMembersCreateParams
-
-PlatformGroupsMembersCreateResult = PlatformGroupsMembersCreateResponse
-
-PlatformGroupsMembersDeleteResult = PlatformGroupsMembersDeleteResponse
-
 PlatformGroupsMembersListResult = PlatformGroupsMembersListResponse
-
-PlatformGroupsRulesCreateBody = PlatformGroupsRulesCreateParams
-
-PlatformGroupsRulesCreateResult = PlatformGroupsRulesCreateResponse
-
-PlatformGroupsRulesDeleteResult = PlatformGroupsRulesDeleteResponse
 
 PlatformGroupsRulesListResult = PlatformGroupsRulesListResponse
 
@@ -17886,15 +17864,7 @@ PlatformIdpSetupStartBody = PlatformIdpSetupStartParams
 
 PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
-PlatformInvitationsCreateBody = PlatformInvitationsCreateParams
-
-PlatformInvitationsCreateResult = PlatformInvitationsCreateResponse
-
 PlatformInvitationsListResult = PlatformInvitationsListResponse
-
-PlatformInvitationsResendResult = PlatformInvitationsResendResponse
-
-PlatformInvitationsRevokeResult = PlatformInvitationsRevokeResponse
 
 PlatformMetricsRetrieveDeveloperResult = PlatformMetricsRetrieveDeveloperResponse
 

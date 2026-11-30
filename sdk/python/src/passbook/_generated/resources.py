@@ -556,24 +556,6 @@ class PlatformGroupsMembersResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
-    def create(
-        self,
-        key: str,
-        body: m.PlatformGroupsMembersCreateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformGroupsMembersCreateResult:
-        """Add a manual member, by user or Polaris ID subject `POST /api/v1/platform/idp/groups/{key}/members`"""
-        return self._core.request("POST", f"/api/v1/platform/idp/groups/{_p(key)}/members", body=body, result=m.PlatformGroupsMembersCreateResult, **opts)
-
-    def delete(
-        self,
-        key: str,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformGroupsMembersDeleteResult:
-        """Remove a manual member `DELETE /api/v1/platform/idp/groups/{key}/members/{id}`"""
-        return self._core.request("DELETE", f"/api/v1/platform/idp/groups/{_p(key)}/members/{_p(id)}", result=m.PlatformGroupsMembersDeleteResult, **opts)
-
     def list(
         self,
         key: str,
@@ -588,24 +570,6 @@ class PlatformGroupsMembersResource:
 class PlatformGroupsRulesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
-
-    def create(
-        self,
-        key: str,
-        body: m.PlatformGroupsRulesCreateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformGroupsRulesCreateResult:
-        """Add an org rule: members of the org join the group `POST /api/v1/platform/idp/groups/{key}/rules`"""
-        return self._core.request("POST", f"/api/v1/platform/idp/groups/{_p(key)}/rules", body=body, result=m.PlatformGroupsRulesCreateResult, **opts)
-
-    def delete(
-        self,
-        key: str,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformGroupsRulesDeleteResult:
-        """End an org rule `DELETE /api/v1/platform/idp/groups/{key}/rules/{id}`"""
-        return self._core.request("DELETE", f"/api/v1/platform/idp/groups/{_p(key)}/rules/{_p(id)}", result=m.PlatformGroupsRulesDeleteResult, **opts)
 
     def list(
         self,
@@ -672,14 +636,6 @@ class PlatformInvitationsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
-    def create(
-        self,
-        body: m.PlatformInvitationsCreateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformInvitationsCreateResult:
-        """Invite a person to Polaris ID groups `POST /api/v1/platform/invitations`"""
-        return self._core.request("POST", "/api/v1/platform/invitations", body=body, result=m.PlatformInvitationsCreateResult, **opts)
-
     def list(
         self,
         *,
@@ -688,22 +644,6 @@ class PlatformInvitationsResource:
     ) -> Page[m.PlatformInvitationsListItem]:
         """List platform invitations `GET /api/v1/platform/invitations`"""
         return self._core.paginate("GET", "/api/v1/platform/invitations", query={"cursor": cursor}, result=m.PlatformInvitationsListResult, cursor_param="cursor", **opts)
-
-    def resend(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformInvitationsResendResult:
-        """Send a platform invitation again with a new link `POST /api/v1/platform/invitations/{id}/resend`"""
-        return self._core.request("POST", f"/api/v1/platform/invitations/{_p(id)}/resend", result=m.PlatformInvitationsResendResult, **opts)
-
-    def revoke(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformInvitationsRevokeResult:
-        """Revoke a platform invitation `DELETE /api/v1/platform/invitations/{id}`"""
-        return self._core.request("DELETE", f"/api/v1/platform/invitations/{_p(id)}", result=m.PlatformInvitationsRevokeResult, **opts)
 
 
 class PlatformWalletAccountsGoogleManagedResource:

@@ -183,6 +183,16 @@ export async function setStatusAsAdmin(
   return (result?.results.length ?? 0) > 0;
 }
 
+export async function hasBreakglassIdentity(db: Db, userId: string): Promise<boolean> {
+  return (
+    (await first(
+      db,
+      "SELECT 1 FROM auth_identities WHERE user_id = ? AND provider = 'breakglass'",
+      [userId],
+    )) !== null
+  );
+}
+
 export async function removeEmail(db: Db, userId: string, email: string): Promise<boolean> {
   const { changes } = await run(db, 'DELETE FROM user_emails WHERE user_id = ? AND email = ?', [
     userId,
