@@ -364,3 +364,26 @@ function pngOf(width: number, height: number): Uint8Array {
   view.setUint32(20, height);
   return bytes;
 }
+
+describe('print art', () => {
+  it('never ships print-* files in the pkpass', async () => {
+    const names = ['print-front.png', 'print-back.png', 'print-logo.png', 'print-sponsor-1.png'];
+    const reg = new InMemoryTemplateRegistry();
+    const t = reg.add({
+      id: 't-print',
+      manifest,
+      passJson,
+      assets: { 'icon.png': PNG, ...Object.fromEntries(names.map((n) => [n, PNG])) },
+    });
+    const built = await buildPass({
+      template: t,
+      registry: reg,
+      input: { name: 'Alex', club: 'a' },
+      server: server(material),
+      signing: material,
+    });
+    const files = Object.keys(unzipSync(packagePassBytes(built.signed)));
+    expect(files).toContain('icon.png');
+    expect(files.filter((f) => f.startsWith('print-'))).toEqual([]);
+  });
+});

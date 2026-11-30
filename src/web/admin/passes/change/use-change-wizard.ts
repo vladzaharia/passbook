@@ -4,9 +4,8 @@ import { useMemo, useRef, useState } from 'react';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { useSeededZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { useDebounced } from '../../../lib/debounce.ts';
-import type { ApiError } from '../../../lib/errors.ts';
 import { orgPath } from '../../../lib/scope.ts';
-import type { DateTimeValue } from '../../../ui/index.ts';
+import { type DateTimeValue, toast } from '../../../ui/index.ts';
 import { commonFields } from '../../messages/common-fields.ts';
 import { templateDetailQuery } from '../../templates/api.ts';
 import { fingerprint, newKey } from '../format.ts';
@@ -52,7 +51,6 @@ export function useChangeWizard(
   );
   const [refusal, setRefusal] = useState<string | null>(null);
   /** The create answered 429: the page says so with a Retry, and the selection and step stay. */
-  const [limited, setLimited] = useState<ApiError | null>(null);
   const [drift, setDrift] = useState<number | null>(null);
   const key = useRef<{ fp: string; key: string }>({ fp: '', key: newKey() });
   const actions = useChangeActions();
@@ -97,7 +95,6 @@ export function useChangeWizard(
     const fp = fingerprint([body, expectCount, start === 'later' ? atMs : null]);
     if (key.current.fp !== fp) key.current = { fp, key: newKey() };
     setRefusal(null);
-    setLimited(null);
     try {
       const run = await actions.create.mutateAsync({
         body: { ...body, expectCount },
@@ -112,8 +109,9 @@ export function useChangeWizard(
         setDrift(again.data?.targeted ?? 0);
         return;
       }
-      if (isRateLimited(error)) setLimited(error);
-      setRefusal(refusalText(error));
+      // A throttled create is an action failure: a toast, and the wizard stays as it was.
+      if (isRateLimited(error)) toast.error(error, 'Could not start the change');
+      else setRefusal(refusalText(error));
     }
   }
 
@@ -141,8 +139,6 @@ export function useChangeWizard(
     startMs: Number.isFinite(atMs) ? atMs : null,
     refusal,
     setRefusal,
-    limited,
-    setLimited,
     drift,
     setDrift,
     submit,

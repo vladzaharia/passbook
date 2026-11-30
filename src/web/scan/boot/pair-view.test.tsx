@@ -24,4 +24,12 @@ describe('PairView', () => {
     expect(screen.getByText('Signed in as Ana')).toBeInTheDocument();
     expect(screen.queryByText(/Admins make codes/)).toBeNull();
   });
+
+  it('is a grouped one-time-code field', () => {
+    render(<PairView onPair={vi.fn()} initialCode="ABCDE12345" />);
+    const field = screen.getByTestId('pair-code');
+    const input = field.matches('input') ? field : field.querySelector('input');
+    expect(input).toHaveAttribute('autocomplete', 'one-time-code');
+    expect((input as HTMLInputElement).value).toBe('ABCDE12345');
+  });
 });

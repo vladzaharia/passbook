@@ -23,33 +23,16 @@ import {
 import { ACTED_STATES, type ActedState } from './art/state-acts.ts';
 import { UnpluggedArt } from './art/unplugged.tsx';
 import { Button } from './button.tsx';
+import { type StateKind, type StateTone, SURFACE, TONE } from './state-tone.ts';
 import './state-view.css';
 
 /** Where it sits: a card or feed row, a page panel, a centred stage, a hosted card. */
 export type StateSize = 'inline' | 'panel' | 'stage' | 'hosted';
-/** What it says. Failed is `system` (slate, the only tone that offers Try again); forbidden is slate. */
-export type StateKind = 'empty' | 'filtered' | 'failed' | 'not-found' | 'no-access' | 'loading';
-export type StateTone = 'neutral' | 'system' | 'slate';
-
-const TONE: Record<StateKind, StateTone> = {
-  empty: 'neutral',
-  filtered: 'neutral',
-  'not-found': 'neutral',
-  loading: 'neutral',
-  failed: 'system',
-  'no-access': 'slate',
-};
+export type { StateKind, StateTone } from './state-tone.ts';
 
 /** The Workbench's dot-grid canvas (kept for the Workbench until its states move). */
 export const STAGE_SURFACE =
   'rounded-lg border border-border bg-surface-sunken bg-[radial-gradient(color-mix(in_oklab,var(--pk-border-strong)_38%,transparent)_1px,transparent_1.2px)] bg-size-[16px_16px]';
-
-const SURFACE: Record<StateTone, string> = {
-  neutral: 'rounded-lg border border-border',
-  system:
-    'rounded-lg border border-(--pk-slate-line) bg-(--pk-slate-bg) text-(--pk-slate-fg) shadow-[var(--wl-edge)]',
-  slate: 'rounded-lg border border-(--pk-slate-line) bg-(--pk-slate-bg)',
-};
 
 /** The buddy's step per size; inline shows the entity art alone at `xs`. */
 const BUDDY_SIZE = { panel: 'lg', stage: 'xl', hosted: 'xl-scan' } as const;
@@ -86,6 +69,8 @@ function sceneFor(art: ArtName, filtered: boolean): BuddyScene {
 export interface StateViewProps {
   size?: StateSize;
   state?: StateKind;
+  /** Overrides the tone the state implies. */
+  tone?: StateTone;
   /** The entity's art; there is no generic picture. */
   art?: ArtName;
   /** A drawn prop in place of the entity art (the pulled plug), with the scene it acts out. */
@@ -139,6 +124,7 @@ export interface StateViewProps {
 export function StateView({
   size = 'panel',
   state = 'empty',
+  tone: toneProp,
   art = 'passes',
   picture,
   scene: sceneProp,
@@ -163,7 +149,7 @@ export function StateView({
   titleClassName,
   className,
 }: StateViewProps) {
-  const tone = TONE[state];
+  const tone = toneProp ?? TONE[state] ?? 'neutral';
   const [retrying, setRetrying] = useState(false);
   const [tries, setTries] = useState(0);
   const filtered = state === 'filtered';

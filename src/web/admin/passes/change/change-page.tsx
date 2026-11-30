@@ -9,14 +9,14 @@ import {
   Button,
   Callout,
   ConfirmDialog,
-  EmptyState,
-  ErrorState,
   Form,
   PageHeader,
   Skeleton,
+  StateView,
   Wizard,
 } from '../../../ui/index.ts';
 import { ForbiddenPage } from '../../../ui/layout/error-pages.tsx';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useImport } from '../import/api.ts';
 import { BeforeAfter } from './before-after.tsx';
 import { ChangeStep } from './change-step.tsx';
@@ -78,26 +78,8 @@ function Wiz({
   const at = wiz.id;
 
   if (failed?.error)
-    return (
-      <ErrorState subject="the template" error={failed.error} onRetry={() => failed.refetch()} />
-    );
+    return <QueryFailed subject="template" error={failed.error} onRetry={() => failed.refetch()} />;
   if (loading) return <Skeleton className="h-64" />;
-  // The create was rate limited. This is the kit's error card, in the viewport, with the wait; the
-  // wizard (its step, fields and selection) is only hidden, and Retry sends the same call again.
-  if (w.limited && w.refusal)
-    return (
-      <ErrorState
-        title={w.refusal}
-        error={w.limited}
-        onRetry={() => (p ? w.submit(p.targeted) : undefined)}
-        action={
-          <Button variant="outline" onClick={() => w.setLimited(null)}>
-            Back to review
-          </Button>
-        }
-      />
-    );
-
   return (
     <>
       <Wizard
@@ -219,17 +201,19 @@ export function ChangePage({ search }: { search: ChangeSearch }) {
   let body: React.ReactNode;
   if (scope.isLoading) body = <Skeleton className="h-64" />;
   else if (scope.isError)
-    body = <ErrorState subject="organization access" error={scope.error} onRetry={scope.refetch} />;
+    body = (
+      <QueryFailed subject="organization access" error={scope.error} onRetry={scope.refetch} />
+    );
   else if (!orgId) return <OrgChooser />;
   else if (!allowed) return <ForbiddenPage />;
   else if (search.importId && imported.isError)
     body = (
-      <ErrorState subject="the import" error={imported.error} onRetry={() => imported.refetch()} />
+      <QueryFailed subject="import" error={imported.error} onRetry={() => imported.refetch()} />
     );
   else if (search.importId && !selection) body = <Skeleton className="h-64" />;
   else if (!selection)
     body = (
-      <EmptyState
+      <StateView
         art="people"
         title={C.noSelection}
         action={

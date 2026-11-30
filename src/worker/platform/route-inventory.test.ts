@@ -177,6 +177,8 @@ const SCANNER = [
   'POST /api/v1/scan/unpair',
   'PUT /api/v1/scan/draft',
   'POST /api/v1/scan/devices/:id/sign-out',
+  'POST /api/v1/scan/devices/:id/pause',
+  'POST /api/v1/scan/devices/:id/resume',
 ];
 
 /** Guarded inside the handler or by a dispatching guard this test cannot see; migrate each to `auth`. */

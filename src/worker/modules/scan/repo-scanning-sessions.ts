@@ -23,6 +23,7 @@ export interface ScanningSessionRow {
   hours: string | null;
   /** Manual hold JSON. */
   hold: string | null;
+  remote_approvals: number;
   /** The cron's bookmark: the next instant the open state may change. Moves no epoch. */
   hours_next_at: number | null;
   created_at: number;
@@ -76,7 +77,10 @@ export const listScanningSessionRows = (
 /** org_id and mode come from the grant row. */
 export const addScanningSessionInsert = (
   g: Grant,
-  row: Omit<ScanningSessionRow, 'org_name' | 'org_id' | 'mode' | 'config_epoch' | 'hold'>,
+  row: Omit<
+    ScanningSessionRow,
+    'org_name' | 'org_id' | 'mode' | 'config_epoch' | 'hold' | 'remote_approvals'
+  >,
   createdBy: string | null,
 ): GrantedStatement =>
   g.insertSelect(
@@ -125,6 +129,7 @@ export function addScanningSessionUpdate(
       | 'time_zone'
       | 'hours'
       | 'hold'
+      | 'remote_approvals'
       | 'hours_next_at'
       | 'setup_template_id'
     >

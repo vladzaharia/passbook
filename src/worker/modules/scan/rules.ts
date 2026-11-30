@@ -61,6 +61,7 @@ export type PolicyRequest =
   | { kind: 'undo'; scan: UndoTarget; now: number; undoWindowMinutes: number }
   | { kind: 'remote_undo'; scan: UndoTarget; now: number; undoWindowMinutes: number }
   | { kind: 'remote_sign_out'; sameSession: boolean }
+  | { kind: 'kiosk_pause'; sameSession: boolean; targetKiosk: boolean }
   | { kind: 'bundle' }
   | { kind: 'card' }
   | { kind: 'tag_confirm' };
@@ -173,6 +174,11 @@ export function scanPolicy(
     // D28: end a binding elsewhere in the session. Manager on a Staff device (or an admin joined to one).
     case 'remote_sign_out':
       return manager && !actor.terminal && request.sameSession ? ALLOW : FORBIDDEN;
+    // D26: pause or resume a kiosk of the session. Manager on a Staff device only; a staffed scanner is never paused remotely.
+    case 'kiosk_pause':
+      return manager && !actor.terminal && request.sameSession && request.targetKiosk
+        ? ALLOW
+        : FORBIDDEN;
     case 'undo': {
       const { scan, now } = request;
       const own =

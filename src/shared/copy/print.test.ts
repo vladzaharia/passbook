@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { PRINT_COPY } from './print.ts';
+import { groupPrintCode, PRINT_COPY } from './print.ts';
+
+describe('groupPrintCode', () => {
+  it('groups the print code by 4 with a final group of 3', () => {
+    expect(groupPrintCode('PABCDEFGHIJKLMNOPQRSTUVWXYZ')).toBe('PABC DEFG HIJK LMNO PQRS TUVW XYZ');
+  });
+});
 
 describe('bulk ready line', () => {
   it('counts every skipped pass and says when names were replaced', () => {

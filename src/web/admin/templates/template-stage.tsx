@@ -5,7 +5,8 @@ import { ChannelStage } from '../../channel-previews/channel-stage.tsx';
 import { previewSource } from '../../channel-previews/source.ts';
 import { useMintedOnArrival } from '../../lib/motion.ts';
 import type { useOrgScope } from '../../lib/org-filter.tsx';
-import { Buddy, EmptyState, ErrorState, Skeleton } from '../../ui/index.ts';
+import { Buddy, Skeleton, StateView } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { PassPreview, PassPreviewPanel } from '../passes/pass-preview.tsx';
 import { useTemplatePreview } from './api.ts';
 import { useTemplateChannels } from './channels/api.ts';
@@ -47,7 +48,7 @@ export function useTemplateStage(t: Template, scope: ReturnType<typeof useOrgSco
 
   const panel = (size: 'column' | 'card' | 'sheet') =>
     !t.activeVersion && !candidate ? (
-      <EmptyState inline art="template" title="No preview available" />
+      <StateView size="inline" art="template" title="No preview available" />
     ) : preview.data ? (
       <ChannelStage
         size={size}
@@ -75,7 +76,12 @@ export function useTemplateStage(t: Template, scope: ReturnType<typeof useOrgSco
         }
       />
     ) : preview.isError ? (
-      <ErrorState inline error={preview.error} onRetry={() => void preview.refetch()} />
+      <QueryFailed
+        subject="preview"
+        compact
+        error={preview.error}
+        onRetry={() => preview.refetch()}
+      />
     ) : (
       <Skeleton className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl" />
     );

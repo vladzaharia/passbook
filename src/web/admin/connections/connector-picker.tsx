@@ -1,6 +1,6 @@
 import { type CSSProperties, type KeyboardEvent, useId, useRef, useState } from 'react';
 import { ENTITY } from '../../lib/entities.ts';
-import { EmptyState, FormField, Input, OptionTile, Select, SkeletonRows } from '../../ui/index.ts';
+import { FormField, Input, OptionTile, Select, SkeletonRows, StateView } from '../../ui/index.ts';
 import {
   type ConnectorTile,
   GROUPS,
@@ -156,10 +156,10 @@ export function ConnectorPicker({
           );
         })}
         {shown.length === 0 ? (
-          <EmptyState
-            inline
+          <StateView
+            size="inline"
             art={ENTITY.search.art}
-            variant="filtered"
+            state="filtered"
             title="No connector matches"
           />
         ) : null}

@@ -5,13 +5,13 @@ import {
   Card,
   CardBody,
   CardHeader,
-  EmptyState,
-  ErrorState,
   RelTime,
   RowLink,
   Skeleton,
+  StateView,
   useNow,
 } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useRecentImports } from './api.ts';
 import { stateBadge } from './state-tone.ts';
 
@@ -27,14 +27,14 @@ export function RecentImports({ orgId }: { orgId: string }) {
         {recent.isPending ? (
           <Skeleton className="h-16" />
         ) : recent.isError ? (
-          <ErrorState
-            inline
+          <QueryFailed
+            compact
             subject="imports"
             error={recent.error}
             onRetry={() => recent.refetch()}
           />
         ) : items.length === 0 ? (
-          <EmptyState inline art="passes" title={C.noRecent} />
+          <StateView size="inline" art="passes" title={C.noRecent} />
         ) : (
           <ul className="divide-y divide-border">
             {items.map((imp) => (

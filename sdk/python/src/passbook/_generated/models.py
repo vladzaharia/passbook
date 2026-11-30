@@ -1831,6 +1831,12 @@ __all__ = [
     "ScanEventsUpdateParams",
     "ScanEventsUpdateResult",
     "ScanFeedRow",
+    "ScanHelpListItem",
+    "ScanHelpListResponse",
+    "ScanHelpListResponseItemsItem",
+    "ScanHelpListResult",
+    "ScanHelpRetrieveResponse",
+    "ScanHelpRetrieveResult",
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
@@ -2255,6 +2261,9 @@ __all__ = [
     "TemplatesReleasesRetrieveImpactResponseDiffColorsItem",
     "TemplatesReleasesRetrieveImpactResponseDiffFieldsItem",
     "TemplatesReleasesRetrieveImpactResponseDiffImagesItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffLinksItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffOtherItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffStringsItem",
     "TemplatesReleasesRetrieveImpactResponseMore",
     "TemplatesReleasesRetrieveImpactResponsePasses",
     "TemplatesReleasesRetrieveImpactResult",
@@ -12444,7 +12453,7 @@ class ReleaseResponse2(_Model):
     state: ReleaseResponse2State
 
 class ReleaseResponse2DiffItem(_Model):
-    group: _Literal["colors", "front", "back", "images", "barcode"] | str
+    group: _Literal["colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
     rows: _List[ReleaseResponse2DiffItemRowsItem]
     more: int
 
@@ -13150,6 +13159,112 @@ class ScanFeedRow(_Model):
     scannerId: str | None
     scannerName: str | None
     undoneAt: int | None
+
+class ScanHelpListItem(_Model):
+    id: str
+    sessionId: str
+    zoneId: str | None
+    requesterScannerId: str
+    requesterStaffId: str | None
+    requesterRole: _Literal["door", "desk", "manager", None] | str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    needs: _Literal["manager", "desk"] | str
+    requestHash: str | None
+    passId: str | None
+    scanId: str | None
+    reasonCode: str | None
+    actionId: str | None
+    amount: float | None
+    max: float | None
+    state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    expiresAt: int
+    claimedByStaffId: str | None
+    claimedByScannerId: str | None
+    claimedAt: int | None
+    decidedByStaffId: str | None
+    decidedByScannerId: str | None
+    decidedAt: int | None
+    denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    grantExpiresAt: int | None
+    usedScanId: str | None
+    version: int
+
+class ScanHelpListResponse(_Model):
+    items: _List[ScanHelpListResponseItemsItem]
+    nextCursor: str | None
+
+class ScanHelpListResponseItemsItem(_Model):
+    id: str
+    sessionId: str
+    zoneId: str | None
+    requesterScannerId: str
+    requesterStaffId: str | None
+    requesterRole: _Literal["door", "desk", "manager", None] | str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    needs: _Literal["manager", "desk"] | str
+    requestHash: str | None
+    passId: str | None
+    scanId: str | None
+    reasonCode: str | None
+    actionId: str | None
+    amount: float | None
+    max: float | None
+    state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    expiresAt: int
+    claimedByStaffId: str | None
+    claimedByScannerId: str | None
+    claimedAt: int | None
+    decidedByStaffId: str | None
+    decidedByScannerId: str | None
+    decidedAt: int | None
+    denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    grantExpiresAt: int | None
+    usedScanId: str | None
+    version: int
+
+class ScanHelpRetrieveResponse(_Model):
+    id: str
+    sessionId: str
+    zoneId: str | None
+    requesterScannerId: str
+    requesterStaffId: str | None
+    requesterRole: _Literal["door", "desk", "manager", None] | str
+    requesterClass: _Literal["scan", "kiosk"] | str
+    kind: _Literal["approval", "help"] | str
+    topic: _Literal["act", "let_in_again", "cooldown", "capacity", "access", "tag_confirm", "undo", "kiosk_admit", "kiosk_help", "scanner_help", "approve_as_review"] | str
+    needs: _Literal["manager", "desk"] | str
+    requestHash: str | None
+    passId: str | None
+    scanId: str | None
+    reasonCode: str | None
+    actionId: str | None
+    amount: float | None
+    max: float | None
+    state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
+    level: _Literal["normal", "escalated"] | str
+    raisedAt: int
+    expiresAt: int
+    claimedByStaffId: str | None
+    claimedByScannerId: str | None
+    claimedAt: int | None
+    decidedByStaffId: str | None
+    decidedByScannerId: str | None
+    decidedAt: int | None
+    denyReason: _Literal["not_eligible", "see_desk", "already_used", "other", None] | str
+    resolvedBy: _Literal["responder", "pin", "auto", "admin", "requester", None] | str
+    grantExpiresAt: int | None
+    usedScanId: str | None
+    version: int
 
 class ScanLookupRow(_Model):
     passId: str
@@ -14431,6 +14546,7 @@ class ScanningSession(_Model):
     hoursInvalid: _Literal[True] | None = None
     hold: _Dict[str, _Any] | None = None
     window: ScanningSessionWindow | None = None
+    remoteApprovals: bool
     createdAt: int
     updatedAt: int
     deviceCount: int
@@ -14462,6 +14578,7 @@ class ScanningSessionDetail(_Model):
     hoursInvalid: _Literal[True] | None = None
     hold: _Dict[str, _Any] | None = None
     window: ScanningSessionDetailWindow | None = None
+    remoteApprovals: bool
     createdAt: int
     updatedAt: int
     deviceCount: int
@@ -14857,6 +14974,7 @@ class ScanningSessionsUpdateParams(_Model):
     zoneIds: _List[str] | None = None
     hours: _Dict[str, _Any] | None = None
     status: _Literal["active", "paused", "ended"] | str | None = None
+    remoteApprovals: bool | None = None
     removeDevices: bool | None = None
     revision: int | None = None
 
@@ -15196,7 +15314,7 @@ class TemplateRollout(_Model):
     tell: _Dict[str, _Any] | None
 
 class TemplateRolloutChangesItem(_Model):
-    group: _Literal["colors", "front", "back", "images", "barcode"] | str
+    group: _Literal["colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
     rows: _List[TemplateRolloutChangesItemRowsItem]
     more: int
 
@@ -16015,6 +16133,9 @@ class TemplatesReleasesRetrieveImpactResponseDiff(_Model):
     images: _List[TemplatesReleasesRetrieveImpactResponseDiffImagesItem]
     barcode: _List[TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem]
     colors: _List[TemplatesReleasesRetrieveImpactResponseDiffColorsItem]
+    links: _List[TemplatesReleasesRetrieveImpactResponseDiffLinksItem]
+    strings: _List[TemplatesReleasesRetrieveImpactResponseDiffStringsItem]
+    other: _List[TemplatesReleasesRetrieveImpactResponseDiffOtherItem]
 
 class TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem(_Model):
     label: str
@@ -16040,11 +16161,32 @@ class TemplatesReleasesRetrieveImpactResponseDiffImagesItem(_Model):
     from_: str | None = _Field(alias="from")
     to: str | None
 
+class TemplatesReleasesRetrieveImpactResponseDiffLinksItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
+class TemplatesReleasesRetrieveImpactResponseDiffOtherItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
+class TemplatesReleasesRetrieveImpactResponseDiffStringsItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
 class TemplatesReleasesRetrieveImpactResponseMore(_Model):
     fields: int
     images: int
     barcode: int
     colors: int
+    links: int
+    strings: int
+    other: int
 
 class TemplatesReleasesRetrieveImpactResponsePasses(_Model):
     count: int
@@ -17988,6 +18130,10 @@ ScanEventsRetrieveResult = ScanEvent
 ScanEventsUpdateBody = ScanEventsUpdateParams
 
 ScanEventsUpdateResult = ScanEvent
+
+ScanHelpListResult = ScanHelpListResponse
+
+ScanHelpRetrieveResult = ScanHelpRetrieveResponse
 
 ScanPrevious = _Dict[str, _Any] | None
 
