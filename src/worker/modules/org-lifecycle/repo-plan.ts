@@ -191,6 +191,15 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 /** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   apns_keys: 'platform push key',
+  catalog_versions: 'platform billing catalog, no org',
+  catalog_plans: 'platform billing catalog, no org',
+  catalog_plan_values: 'platform billing catalog, no org',
+  catalog_meters: 'platform billing catalog, no org',
+  catalog_addons: 'platform billing catalog, no org',
+  catalog_addon_plans: 'platform billing catalog, no org',
+  catalog_event_passes: 'platform billing catalog, no org',
+  catalog_rows: 'platform billing catalog, no org',
+  catalog_switches: 'platform billing catalog, no org',
   device_pass_blocks: 'a platform control on one developer, removed with the user',
   wallet_sa_keys: 'platform service-account key inventory',
   ai_budget_alerts: 'platform assistant budget alerts, no org',
