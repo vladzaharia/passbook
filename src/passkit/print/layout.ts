@@ -5,8 +5,11 @@
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
+import { drawBack } from './layout-back.ts';
+import { drawBuddy } from './layout-buddy.ts';
 import { drawCode, drawTyped } from './layout-code.ts';
 import { drawCredit, drawMeta } from './layout-foot.ts';
+import { testWatermark } from './layout-mark.ts';
 import { drawArt, drawFill, drawLogo, drawPhoto } from './layout-media.ts';
 import { stackDraw } from './layout-stack.ts';
 import { drawLines, drawText } from './layout-text.ts';
@@ -50,11 +53,11 @@ const DRAW: Record<SlotType, Draw> = {
   list: later,
   grid: later,
   chips: later,
-  back: later,
+  back: drawBack,
   rule: later,
   perf: later,
   fold: later,
-  buddy: later,
+  buddy: drawBuddy,
   motif: later,
   gauge: later,
   barcode: later,
@@ -161,7 +164,12 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     }
     faces.push({
       face,
-      page: { wMm: page.w, hMm: page.h, face, items: [...items, ...top] as SceneItem<D>[] },
+      page: {
+        wMm: page.w,
+        hMm: page.h,
+        face,
+        items: [...items, ...(input.test ? testWatermark(page) : []), ...top] as SceneItem<D>[],
+      },
       slots,
     });
   }

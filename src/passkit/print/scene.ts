@@ -75,6 +75,8 @@ export interface SceneText {
   color: string;
   /** Extra space after each character, in mm. */
   letterSpacing: number;
+  /** Outline-only glyphs (the Test watermark): a stroke instead of a fill. */
+  outline?: { width: number; color: string };
   runs: SceneRun[];
 }
 

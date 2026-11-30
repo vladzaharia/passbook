@@ -33,6 +33,8 @@ export interface LayoutInput<D = unknown> {
   options?: Readonly<Record<string, string>>;
   colours: PaletteSource;
   mode?: 'colour' | 'mono';
+  /** A Test-mode print: the watermark goes on every face. */
+  test?: boolean;
   /** Image refs the pens resolve: the logo, the holder photo, art by slot name. */
   images?: { logo?: string; photo?: string; art?: Readonly<Record<string, string>> };
   /** The print code and its drawing per symbology. */
