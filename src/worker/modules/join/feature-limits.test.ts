@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { limitSuite, refusedWhen, setLimit } from '../../../../test/helpers/index.ts';
 import { makeJoinLink } from '../../../../test/helpers/join.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { createPassRow } from '../passes/create.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { withinCaps } from './caps.ts';
@@ -79,6 +79,27 @@ limitSuite(
   }),
   { code: 'JOIN_LIMIT', plain: true },
 );
+
+describe('join features', () => {
+  it('a blocked style closes the link for a visitor, with no plan detail', async () => {
+    await run(
+      kit.env.DB,
+      `INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'templates.stylesBlocked', ?, 1)`,
+      [
+        kit.org.id,
+        JSON.stringify(['generic', 'storeCard', 'coupon', 'eventTicket', 'boardingPass']),
+      ],
+    );
+    const refused = await join();
+    expect(refused?.code).toBe('JOIN_NOT_READY');
+    expect(refused?.feature).toBeUndefined();
+    await run(
+      kit.env.DB,
+      "DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = 'templates.stylesBlocked'",
+      [kit.org.id],
+    );
+  });
+});
 
 describe('join limits', () => {
   it('the refusal a visitor can reach carries no limit, count or feature', async () => {

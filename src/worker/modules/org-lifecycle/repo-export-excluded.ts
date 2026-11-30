@@ -95,6 +95,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_versions: DERIVED,
   push_results: BOOKKEEPING,
   registrations: 'Apple device registrations: push tokens',
+  retention_epochs: 'days a key kept its rows, from the plan: derived from plan history',
   retention_floors: 'compliance records the platform keeps',
   retention_holds: 'compliance records the platform keeps',
   retention_receipt_anchors: 'compliance records the platform keeps',

@@ -117,6 +117,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('org_reply_to'),
   inOrg('data_requests'),
   inOrg('retention_floors'),
+  // After the overrides: removing one writes an epoch.
+  inOrg('retention_epochs'),
   inOrg('org_exports'),
   { table: 'settings', where: "scope = 'org:' || ?1" },
   { table: PASSES_AT, where: 'org_id = ?1' },

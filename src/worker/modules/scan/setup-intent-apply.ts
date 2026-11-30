@@ -19,6 +19,8 @@ import { scanningDeviceStatements } from './device-statements.ts';
 import { eventStatements } from './events-statements.ts';
 import { chargeSecrets, SETUP_CALLS } from './key-credentials.ts';
 import { adminActorOf, adminGrant, audited, SETUP_APPLY, setupTables } from './repo-admin-grant.ts';
+import { staffSlot } from './repo-staff.ts';
+import { zoneSlot } from './repo-zones.ts';
 import { sessionStatements } from './scanning-session-insert.ts';
 import { newCapture } from './setup-capture.ts';
 import type { SetupFacts } from './setup-intent-load.ts';
@@ -233,12 +235,17 @@ export async function applySetupPlan(
         undefined,
         setupTables(authority, sandbox),
       );
-    const grants: Grant[] = [grant(prepared.checks)];
+    const grants: Grant[] = [
+      grant([
+        ...prepared.checks,
+        ...(prepared.zones.length > 0 ? [zoneSlot(prepared.zones.length)] : []),
+      ]),
+    ];
     const [shared] = grants;
     if (!shared) throw new Error('No grant.');
     for (const z of prepared.zones) zoneStatements(shared, ctx, z, capture);
     for (const e of prepared.events) eventStatements(shared, ctx, e, capture);
-    const people = grant();
+    const people = grant(prepared.staff.length > 0 ? [staffSlot(prepared.staff.length)] : []);
     grants.push(people);
     const staff = new Map<string, string>();
     for (const s of prepared.staff) {

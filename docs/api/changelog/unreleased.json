@@ -278,7 +278,7 @@
     "operationId": "scan.deleteScanPush",
     "op": "DELETE /api/v1/scan/push",
     "change": "new operation",
-    "note": "Remove this device's Web Push subscription."
+    "note": ""
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.scanner.deviceRole: enum value \"kiosk\" added",
@@ -2746,52 +2746,52 @@
     "note": "The members.developers limit caps developers and pending developer invitations per organization."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"messages.rules\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"messages.rules\" added",
+    "note": "New entitlement messages.rules: active automatic messages per org and mode."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"messages.scheduled\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"messages.scheduled\" added",
+    "note": "New entitlement messages.scheduled: scheduled broadcasts need it in Live."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.lending\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.lending\" added",
+    "note": "Plan feature: NFC lending."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.tags\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.tags\" added",
+    "note": "Plan feature: NFC tags."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.wallet\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.wallet\" added",
+    "note": "Plan feature: NFC wallet passes."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.beacons\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"passes.beacons\" added",
+    "note": "Plan feature: beacons on passes."
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
@@ -2802,76 +2802,76 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.locations\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"passes.locations\" added",
+    "note": "Plan feature: locations on passes."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.approvals\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.approvals\" added",
+    "note": "Scan approvals: a plan feature."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.desk\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.desk\" added",
+    "note": "Plan feature: the desk scanner."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.display\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.display\" added",
+    "note": "Scan screens for customer devices: a plan feature."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.displayCustom\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.displayCustom\" added",
+    "note": "Custom scan screens: a plan feature."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.rules\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.rules\" added",
+    "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.staff\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.staff\" added",
+    "note": "Plan feature: staff PINs and roles."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.zones\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.zones\" added",
+    "note": "Plan feature: scan zones."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scans.retentionDays\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scans.retentionDays\" added",
+    "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.usage: field added",
@@ -2931,124 +2931,124 @@
     "note": "The plan lists a members.developers limit: how many developers an org can invite."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"messages.rules\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"messages.rules\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"messages.rules\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"messages.rules\" added",
+    "note": "New entitlement messages.rules: active automatic messages per org and mode."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"messages.scheduled\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"messages.scheduled\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"messages.scheduled\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"messages.scheduled\" added",
+    "note": "New entitlement messages.scheduled: scheduled broadcasts need it in Live."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.lending\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.lending\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"nfc.lending\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"nfc.lending\" added",
+    "note": "Plan feature: NFC lending."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.tags\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.tags\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"nfc.tags\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"nfc.tags\" added",
+    "note": "Plan feature: NFC tags."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.wallet\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"nfc.wallet\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"nfc.wallet\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"nfc.wallet\" added",
+    "note": "Plan feature: NFC wallet passes."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.beacons\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.beacons\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"passes.beacons\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"passes.beacons\" added",
+    "note": "Plan feature: beacons on passes."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.locations\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.locations\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"passes.locations\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"passes.locations\" added",
+    "note": "Plan feature: locations on passes."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.approvals\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.approvals\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"scanning.approvals\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"scanning.approvals\" added",
+    "note": "Scan approvals: a plan feature."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.desk\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.desk\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"scanning.desk\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"scanning.desk\" added",
+    "note": "Plan feature: the desk scanner."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.display\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.display\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"scanning.display\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"scanning.display\" added",
+    "note": "Scan screens for customer devices: a plan feature."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.displayCustom\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.displayCustom\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"scanning.displayCustom\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"scanning.displayCustom\" added",
+    "note": "Custom scan screens: a plan feature."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.rules\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.rules\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"scanning.rules\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"scanning.rules\" added",
+    "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.staff\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.staff\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"scanning.staff\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"scanning.staff\" added",
+    "note": "Plan feature: staff PINs and roles."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.zones\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.zones\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"scanning.zones\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"scanning.zones\" added",
+    "note": "Plan feature: scan zones."
   },
   {
-    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scans.retentionDays\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scans.retentionDays\" added",
+    "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
-    "change": "200.limits[].key: enum value \"scans.retentionDays\" removed",
-    "note": ""
+    "change": "200.limits[].key: enum value \"scans.retentionDays\" added",
+    "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
@@ -3556,52 +3556,52 @@
     "note": "The members.developers limit caps developers and pending developer invitations per organization."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"messages.rules\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"messages.rules\" added",
+    "note": "New entitlement messages.rules: active automatic messages per org and mode."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"messages.scheduled\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"messages.scheduled\" added",
+    "note": "New entitlement messages.scheduled: scheduled broadcasts need it in Live."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.lending\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.lending\" added",
+    "note": "Plan feature: NFC lending."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.tags\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.tags\" added",
+    "note": "Plan feature: NFC tags."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.wallet\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.wallet\" added",
+    "note": "Plan feature: NFC wallet passes."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.beacons\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"passes.beacons\" added",
+    "note": "Plan feature: beacons on passes."
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
@@ -3612,76 +3612,76 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.locations\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"passes.locations\" added",
+    "note": "Plan feature: locations on passes."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.approvals\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.approvals\" added",
+    "note": "Scan approvals: a plan feature."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.desk\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.desk\" added",
+    "note": "Plan feature: the desk scanner."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.display\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.display\" added",
+    "note": "Scan screens for customer devices: a plan feature."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.displayCustom\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.displayCustom\" added",
+    "note": "Custom scan screens: a plan feature."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.rules\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.rules\" added",
+    "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.staff\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.staff\" added",
+    "note": "Plan feature: staff PINs and roles."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.zones\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.zones\" added",
+    "note": "Plan feature: scan zones."
   },
   {
-    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" removed",
-    "class": "breaking",
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" added",
+    "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scans.retentionDays\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scans.retentionDays\" added",
+    "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
     "key": "GET /api/v1/platform/personal-org-labels new operation",
@@ -3761,7 +3761,7 @@
     "operationId": "scan-agreements.getScanAgreements",
     "op": "GET /api/v1/scan-agreements",
     "change": "new operation",
-    "note": "List waivers and agreements for an organization, newest first."
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan-agreements/{id} new operation",
@@ -3769,7 +3769,7 @@
     "operationId": "scan-agreements.getScanAgreementsById",
     "op": "GET /api/v1/scan-agreements/{id}",
     "change": "new operation",
-    "note": "Read an agreement with its current published version."
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan-agreements/{id}/versions new operation",
@@ -3777,7 +3777,7 @@
     "operationId": "scan-agreements.getScanAgreementsByIdVersions",
     "op": "GET /api/v1/scan-agreements/{id}/versions",
     "change": "new operation",
-    "note": "List an agreement's versions, newest first."
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan-setups 200.items[].deviceRole: enum value \"kiosk\" added",
@@ -3921,7 +3921,7 @@
     "operationId": "scan.getScanHelp",
     "op": "GET /api/v1/scan/help",
     "change": "new operation",
-    "note": "Scanner devices list open help requests."
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/help/{id} new operation",
@@ -3929,7 +3929,7 @@
     "operationId": "scan.getScanHelpById",
     "op": "GET /api/v1/scan/help/{id}",
     "change": "new operation",
-    "note": "Scanner devices read one help request."
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/live 200.rows[].customer.figure: field added",
@@ -3969,7 +3969,7 @@
     "operationId": "scan.getScanPush",
     "op": "GET /api/v1/scan/push",
     "change": "new operation",
-    "note": "Read whether this device has a Web Push subscription and the VAPID public key (null: push is off)."
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/roster 200.entries[].g: field added",
@@ -5944,7 +5944,7 @@
     "operationId": "scan-agreements.patchScanAgreementsById",
     "op": "PATCH /api/v1/scan-agreements/{id}",
     "change": "new operation",
-    "note": "Rename an agreement, set minors handling, archive or restore it."
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scan-agreements/{id}/versions/{v} new operation",
@@ -5952,7 +5952,7 @@
     "operationId": "scan-agreements.patchScanAgreementsByIdVersionsByV",
     "op": "PATCH /api/v1/scan-agreements/{id}/versions/{v}",
     "change": "new operation",
-    "note": "Edit a draft version; a published version cannot change."
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/scan-setups/{id} 200.deviceRole: enum value \"kiosk\" added",
@@ -9329,7 +9329,7 @@
     "operationId": "scan-agreements.postScanAgreements",
     "op": "POST /api/v1/scan-agreements",
     "change": "new operation",
-    "note": "Create a waiver or agreement; versions are added separately."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan-agreements/{id}/versions new operation",
@@ -9337,7 +9337,7 @@
     "operationId": "scan-agreements.postScanAgreementsByIdVersions",
     "op": "POST /api/v1/scan-agreements/{id}/versions",
     "change": "new operation",
-    "note": "Add a draft version."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan-agreements/{id}/versions/{v}/publish new operation",
@@ -9345,7 +9345,7 @@
     "operationId": "scan-agreements.postScanAgreementsByIdVersionsByVPublish",
     "op": "POST /api/v1/scan-agreements/{id}/versions/{v}/publish",
     "change": "new operation",
-    "note": "Publish a draft version, which makes it current and immutable."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan-setups 200.staff.name, adminUser.name: now nullable",
@@ -9873,7 +9873,7 @@
     "operationId": "scan.postScanHelp",
     "op": "POST /api/v1/scan/help",
     "change": "new operation",
-    "note": "Scanner devices raise a help request."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/help/{id}/cancel new operation",
@@ -9881,7 +9881,7 @@
     "operationId": "scan.postScanHelpByIdCancel",
     "op": "POST /api/v1/scan/help/{id}/cancel",
     "change": "new operation",
-    "note": "Scanner devices cancel their help request."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/help/{id}/claim new operation",
@@ -9889,7 +9889,7 @@
     "operationId": "scan.postScanHelpByIdClaim",
     "op": "POST /api/v1/scan/help/{id}/claim",
     "change": "new operation",
-    "note": "Scanner devices accept a help request."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/help/{id}/release new operation",
@@ -9897,7 +9897,7 @@
     "operationId": "scan.postScanHelpByIdRelease",
     "op": "POST /api/v1/scan/help/{id}/release",
     "change": "new operation",
-    "note": "Scanner devices release an accepted help request."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/help/{id}/resolve new operation",
@@ -9905,7 +9905,7 @@
     "operationId": "scan.postScanHelpByIdResolve",
     "op": "POST /api/v1/scan/help/{id}/resolve",
     "change": "new operation",
-    "note": "Scanner devices resolve a help request."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
@@ -10937,7 +10937,7 @@
     "operationId": "scan.postScanStaffExtend",
     "op": "POST /api/v1/scan/staff/extend",
     "change": "new operation",
-    "note": "Scanner devices extend a staff sign-in."
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.deviceRole: enum value \"kiosk\" added",
@@ -13413,52 +13413,52 @@
     "note": "The members.developers limit caps developers and pending developer invitations per organization."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.rules\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"messages.rules\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"messages.rules\" added",
+    "note": "New entitlement messages.rules: active automatic messages per org and mode."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"messages.scheduled\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"messages.scheduled\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"messages.scheduled\" added",
+    "note": "New entitlement messages.scheduled: scheduled broadcasts need it in Live."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.lending\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.lending\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.lending\" added",
+    "note": "Plan feature: NFC lending."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.tags\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.tags\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.tags\" added",
+    "note": "Plan feature: NFC tags."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"nfc.wallet\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"nfc.wallet\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"nfc.wallet\" added",
+    "note": "Plan feature: NFC wallet passes."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.beacons\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.beacons\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"passes.beacons\" added",
+    "note": "Plan feature: beacons on passes."
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.changesPerDay\" added",
@@ -13469,76 +13469,76 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"passes.locations\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"passes.locations\" added",
+    "note": "Plan feature: locations on passes."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.approvals\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.approvals\" added",
+    "note": "Scan approvals: a plan feature."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.desk\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.desk\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.desk\" added",
+    "note": "Plan feature: the desk scanner."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.display\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.display\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.display\" added",
+    "note": "Scan screens for customer devices: a plan feature."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.displayCustom\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.displayCustom\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.displayCustom\" added",
+    "note": "Custom scan screens: a plan feature."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.rules\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.rules\" added",
+    "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.staff\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.staff\" added",
+    "note": "Plan feature: staff PINs and roles."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.zones\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scanning.zones\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scanning.zones\" added",
+    "note": "Plan feature: scan zones."
   },
   {
-    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" removed",
-    "class": "breaking",
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scans.retentionDays\" added",
+    "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
-    "change": "200.items[].key: enum value \"scans.retentionDays\" removed",
-    "note": ""
+    "change": "200.items[].key: enum value \"scans.retentionDays\" added",
+    "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
     "key": "PUT /api/v1/platform/settings new operation",
@@ -13602,7 +13602,7 @@
     "operationId": "scan.putScanPush",
     "op": "PUT /api/v1/scan/push",
     "change": "new operation",
-    "note": "Save the signed-in person's Web Push subscription on this device."
+    "note": ""
   },
   {
     "key": "PUT /api/v1/settings 200.oidc.consoleGroupRequired: field added",

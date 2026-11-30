@@ -110,6 +110,25 @@ describe('import', () => {
     expect(await count(t.org.id)).toBe(4);
   });
 
+  it('refuses an import that would pass the nfc.tags cap, and adds none', async () => {
+    const { t, authority, made } = await perTag();
+    await run(
+      db(),
+      `INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at)
+       VALUES (?, 'nfc.tags', '2', 1)`,
+      [t.org.id],
+    );
+    const csv = `04aa0000000001,${K1}\n04aa0000000002,${K2}\n04aa0000000003,${K3}`;
+    await expect(
+      importTags(ctx(), authority, made.id, { csv, dryRun: false }),
+    ).rejects.toMatchObject({ status: 403, code: 'FEATURE_LIMIT_REACHED', feature: 'nfc.tags' });
+    expect(await count(t.org.id)).toBe(0);
+    const two = `04aa0000000001,${K1}\n04aa0000000002,${K2}`;
+    expect(await importTags(ctx(), authority, made.id, { csv: two, dryRun: false })).toMatchObject({
+      added: 2,
+    });
+  });
+
   it('seals each tag key for that tag, keyset, mode and org, and writes it nowhere else', async () => {
     const { t, authority, made } = await perTag();
     await importTags(ctx(), authority, made.id, {

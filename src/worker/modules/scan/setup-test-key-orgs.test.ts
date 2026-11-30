@@ -28,6 +28,12 @@ beforeAll(async () => {
     "INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'scanning.devices', '1', 1)",
     [sandboxId],
   );
+  // The developer preset has no zones; the sandbox under test is given the one its place needs.
+  await run(
+    kit.env.DB,
+    "INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'scanning.zones', '1', 1)",
+    [sandboxId],
+  );
 });
 
 const scanTpl = (orgId: string) =>

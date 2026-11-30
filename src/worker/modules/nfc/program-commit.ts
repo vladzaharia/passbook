@@ -36,7 +36,7 @@ import {
 } from './repo-programs.ts';
 import { moveProgram } from './repo-programs-write.ts';
 import { orgTagCount, tagView } from './repo-tags.ts';
-import { addBind } from './repo-tags-write.ts';
+import { addBind, tagSlot } from './repo-tags-write.ts';
 import { verifySun } from './sun.ts';
 import { parseSunUrl } from './sun-url.ts';
 import { tagRef } from './tag-ref.ts';
@@ -189,6 +189,7 @@ async function commit(
         'stale',
       ),
       ...(bind?.checks ?? []),
+      tagSlot(),
     ],
     TABLES,
   );
