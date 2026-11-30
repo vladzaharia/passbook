@@ -9,6 +9,7 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { svc } from '../passes/http.ts';
 import { passForToken } from '../public/service.ts';
 import { printPageModel } from './page.ts';
+import { printPageScene } from './page-scene.ts';
 import { assertHolderMayPrint } from './paper.ts';
 import { PDF_HEADERS, ticketPdf } from './pdf-service.ts';
 import { linkWriter } from './repo-write.ts';
@@ -50,6 +51,7 @@ holderPrintRoutes.get('/:token/print', async (c) => {
     const model = await printPageModel(ctx, pass, 'holder', brand, true);
     const html = renderPrintPage({
       model,
+      scene: await printPageScene(ctx, pass, model),
       audience: 'holder',
       backHref: `/p/${token}`,
       pdfHref: `/p/${token}/print/pdf`,

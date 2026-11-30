@@ -13,6 +13,7 @@ export const PRINT_COPY = {
   front: 'Front',
   backFace: 'Back',
   void: 'Void print',
+  codeReading: 'Typed code, in groups of four:',
   code: 'Ticket code',
   codeNote: 'Type this code if the barcode will not scan.',
   /** Page for a holder whose ticket cannot be printed. */
@@ -127,3 +128,6 @@ export const PRINT_LABELS: Readonly<Record<string, string>> = {
 export function groupPrintCode(code: string): string {
   return code.match(/.{1,4}/g)?.join(' ') ?? code;
 }
+
+/** The code as a screen reader should say it: groups of 4, each its own phrase. */
+export const spellPrintCode = (code: string): string => groupPrintCode(code).replaceAll(' ', ', ');

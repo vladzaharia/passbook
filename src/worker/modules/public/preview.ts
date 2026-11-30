@@ -7,7 +7,8 @@ import { drawPaperCode } from '../../../web/paper/drawing.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { PreviewPageProps } from '../../ssr/preview-page.tsx';
+import { PREVIEW_SAMPLE_CODE, type PreviewPageProps } from '../../ssr/preview-page.tsx';
+import { sceneImages } from '../../ssr/scene-sheet.tsx';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { checkPreviewLink, type PreviewTarget } from '../developer/preview-link.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
@@ -15,14 +16,12 @@ import { resolveTemplate } from '../passes/builder.ts';
 import { depsOf } from '../passes/deps.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { pageScene } from '../prints/page-scene.ts';
 import { paperTicket } from '../prints/paper.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { currentPublicGeneration } from './repo.ts';
 import { openPublicAsset, type PublicAsset, pageModel } from './service.ts';
-
-/** A code of the print code's shape, so the sheet draws a real QR; never a real ticket's. */
-const SAMPLE_CODE = 'PSAMPLEABCDEFGHIJKLMNOPQRST';
 
 export type PreviewResult =
   | { state: 'ok'; page: Omit<PreviewPageProps, 'nonce' | 'theme'> }
@@ -108,6 +107,16 @@ export async function previewFor(
   }
   const file = (name: string | undefined) =>
     name ? (assets[name] ?? `${assetBase}${name}`) : undefined;
+  const scene = ticket
+    ? await pageScene(ctx, pass, {
+        design: ticket.design,
+        content: ticket.content,
+        code: PREVIEW_SAMPLE_CODE,
+        mode: 'test',
+        mark,
+        files: ticket.files,
+      })
+    : undefined;
   return {
     state: 'ok',
     page: {
@@ -117,9 +126,15 @@ export async function previewFor(
         ? {
             content: ticket.content,
             design: ticket.design,
-            drawing: drawPaperCode(toSvg, ticket.design.barcode, SAMPLE_CODE),
+            drawing: drawPaperCode(toSvg, ticket.design.barcode, PREVIEW_SAMPLE_CODE),
             mark,
             assets: { logo: file(ticket.files.logo), art: file(ticket.files.art) },
+            ...(scene
+              ? {
+                  scene,
+                  images: sceneImages({ ...ticket.files, photo: undefined }, (name) => file(name)),
+                }
+              : {}),
           }
         : null,
       passTitle: pass.displayTitle ?? view.description ?? model.orgName,

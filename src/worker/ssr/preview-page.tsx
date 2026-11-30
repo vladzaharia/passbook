@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import '../../web/pass-card/sync-barcode.ts';
 import holderCss from '../../generated/ssr-holder.css?raw';
+import type { Scene } from '../../passkit/print/scene.ts';
 import { type PaperDesign, pageSizeOf } from '../../passkit/template/paper.ts';
 import type { PaperContent } from '../../passkit/template/paper-content.ts';
 import { PREVIEW_PAGE_COPY } from '../../shared/copy/developer.ts';
@@ -27,9 +28,11 @@ import samsungCss from '../../web/wallet-previews/samsung/samsung.css?raw';
 import { SamsungCard } from '../../web/wallet-previews/samsung/samsung-card.tsx';
 import walletsCss from '../../web/wallet-previews/wallet-previews.css?raw';
 import { WalletReport } from '../../web/wallet-report/wallet-report.tsx';
+import type { SceneDrawing } from '../modules/prints/pdf-scene-code.ts';
 import { documentStart, type PageTheme } from './head.ts';
 import { actionHtml, hostedPage } from './hosted.ts';
 import pageCss from './preview-page.css?raw';
+import { SceneSheet } from './scene-sheet.tsx';
 import { THEME_CSS, WORDMARK_CSS, wordmarkHtml } from './theme.ts';
 
 /** The page holds the pass's content: private, never cached or sent on in a referrer, never indexed. */
@@ -58,6 +61,9 @@ const PAGE_CSS = [
   pageCss,
 ].join('\n');
 
+/** A code of the print code's shape, so the sheet draws a real QR; never a real ticket's. */
+export const PREVIEW_SAMPLE_CODE = 'PSAMPLEABCDEFGHIJKLMNOPQRST';
+
 /** The ticket as it prints, drawn from the pass's own content with a sample code. */
 export interface PreviewPaper {
   content: PaperContent;
@@ -66,6 +72,10 @@ export interface PreviewPaper {
   /** The org's footer choice. */
   mark: BrandMark;
   assets: { logo?: string | undefined; art?: string | undefined };
+  /** The sample laid out by the print engine (`pageScene`); without it the existing ticket is drawn. */
+  scene?: Scene<SceneDrawing> | undefined;
+  /** Scene image refs to the URLs the page loads them from (`sceneImages`). */
+  images?: Record<string, string> | undefined;
 }
 
 export interface PreviewPageProps {
@@ -180,11 +190,18 @@ function PreviewBody({ view, wallets, paper, passTitle }: PreviewPageProps) {
             data-size={paper ? pageSizeOf(paper.design) : undefined}
             aria-label={paperLabel}
           >
-            {paper ? (
+            {paper?.scene ? (
+              <SceneSheet
+                scene={paper.scene}
+                images={paper.images ?? {}}
+                label={printLabel(paper.design.size)}
+                code={PREVIEW_SAMPLE_CODE}
+              />
+            ) : paper ? (
               <PaperTicket
                 content={paper.content}
                 design={paper.design}
-                code="PSAMPLEABCDEFGHIJKLMNOPQRST"
+                code={PREVIEW_SAMPLE_CODE}
                 mark={paper.mark}
                 drawing={paper.drawing}
                 assets={paper.assets}

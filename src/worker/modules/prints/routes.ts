@@ -17,6 +17,7 @@ import { actorFor, authOf, passScopeOf, svc } from '../passes/http.ts';
 import { tenantPassForRead, tenantPassForWrite } from '../passes/pass-access.ts';
 import { openPublicAsset } from '../public/service.ts';
 import { printPageModel } from './page.ts';
+import { printPageScene } from './page-scene.ts';
 import { PDF_HEADERS, ticketPdf } from './pdf-service.ts';
 import { adminWriter } from './repo-write.ts';
 import { registerBulkPrintRoutes } from './routes-bulk.ts';
@@ -109,6 +110,7 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
         const modeQuery = pass.mode === 'test' ? '?mode=test' : '';
         const html = renderPrintPage({
           model,
+          scene: await printPageScene(ctx, pass, model),
           audience: 'staff',
           nonce: c.var.nonce,
           brand,

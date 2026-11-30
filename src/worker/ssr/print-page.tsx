@@ -1,6 +1,8 @@
 import { Ban, Download, Printer, RotateCcw, TriangleAlert } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import holderCss from '../../generated/ssr-holder.css?raw';
+import type { Scene } from '../../passkit/print/scene.ts';
+import { stockOf } from '../../passkit/template/paper-sizes.ts';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
 import { PRINT_COPY } from '../../shared/copy/print.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
@@ -12,11 +14,13 @@ import { ART_CSS, STATE_SCENE_CSS } from '../../web/ui/art/css.ts';
 import inspectCss from '../../web/ui/art/scenes/inspect.css?raw';
 import type { PrintAudience, PrintPageModel } from '../modules/prints/page.ts';
 import { hasUndrawable } from '../modules/prints/pdf-coverage.ts';
+import type { SceneDrawing } from '../modules/prints/pdf-scene-code.ts';
 import { documentStart, type PageTheme } from './head.ts';
 import { actionHtml, hostedPage } from './hosted.ts';
 import { iconHtml } from './icon.ts';
 import { OrgBar, OrgMark } from './org-bar.tsx';
 import { brandCss, ORG_SHELL_CSS } from './org-brand-css.ts';
+import { SceneSheet, sceneImages } from './scene-sheet.tsx';
 import { renderStatePage } from './state-view.tsx';
 import { RIBBON_CSS, TestRibbon } from './test-ribbon.tsx';
 import { escapeHtml, THEME_CSS } from './theme.ts';
@@ -44,6 +48,9 @@ const PAGE_CSS = `${RIBBON_CSS}
 .callout.pp-lossy{margin:0;border-color:var(--pk-warning-border);background:var(--pk-warning-subtle)}
 .callout.pp-lossy>svg{color:var(--pk-warning)}
 .pp-empty p{margin:0}
+.pp-scene-sheet{display:flex;flex-direction:column;gap:.75rem}
+.pp-face svg{display:block;max-width:100%;height:auto;border-radius:1.5mm;box-shadow:0 0 0 1px rgb(0 0 0/.14),0 8px 24px rgb(0 0 0/.18)}
+.pp-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 ${PAPER_CSS}`;
 
 /** The org's page: its bar, then the ticket. No PassBook band; the footer line on the sheet is the only mention. */
@@ -65,6 +72,8 @@ body{padding:0}
 
 const PRINT_ONLY_CSS = `@media print{
 html,body{background:#fff}
+.pp-face{break-after:page}.pp-face:last-of-type{break-after:auto}
+.pp-face svg{border-radius:0;box-shadow:none}
 body{min-height:0;padding:0}
 .band,.body>div:first-child,.body>a.btn,.pp-noprint,.pp-head,.pp-actions,.pp-confirm,.pp-error,.pp-empty,.pp-ribbon,.pp-scene,.pp-back,.card::before{display:none!important}
 .hosted,.hosted.wide{display:block;max-width:none;min-height:0;padding:0}
@@ -81,7 +90,7 @@ const post=async(path)=>{if(err)err.hidden=true;try{const r=await fetch(location
 const drawn=async(staff)=>{try{const h={};if(staff){const s=await (await fetch('/api/v1/session',{credentials:'same-origin'})).json();h['x-csrf-token']=s.csrfToken}await fetch(location.pathname+'/drawn'+location.search,{method:'POST',credentials:'same-origin',headers:h,keepalive:true})}catch{}};
 const ask=(which)=>{for(const c of document.querySelectorAll('[data-confirm]'))c.hidden=c.dataset.confirm!==which};
 document.addEventListener('click',(e)=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-if(a==='print'){window.print();if(b.dataset.drawn)drawn(b.dataset.drawn==='staff')}
+if(a==='print'){const go=()=>window.print();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go,go);else go();if(b.dataset.drawn)drawn(b.dataset.drawn==='staff')}
 else if(a==='make')post('');
 else if(a==='reprint'||a==='void')ask(a);
 else if(a==='cancel')ask('');
@@ -107,6 +116,8 @@ export interface PrintPageProps {
   backHref?: string;
   /** The PDF of the active print. */
   pdfHref?: string;
+  /** The print laid out by the engine (`pageScene`); without it the page draws the existing ticket. */
+  scene?: Scene<SceneDrawing>;
   /** Where the template's images are served (ends in `/`): `/p/{token}/assets/` for a holder. */
   assetBase?: string;
   /** Appended to staff URLs that a browser opens, so a Test pass is read in Test mode: `?mode=test`. */
@@ -129,6 +140,24 @@ function sheetHtml(props: PrintPageProps, model: Ready) {
     assetBase && name
       ? `${assetBase}${encodeURIComponent(name)}${props.modeQuery ?? ''}`
       : undefined;
+  if (props.scene) {
+    return renderToStaticMarkup(
+      <SceneSheet
+        scene={props.scene}
+        images={sceneImages(
+          {
+            logo: model.files.logo,
+            art: model.files.art,
+            print: model.files.print,
+            photo: model.photo,
+          },
+          url,
+        )}
+        label={PRINT_COPY.title}
+        code={model.code}
+      />,
+    );
+  }
   return renderToStaticMarkup(
     <PaperTicket
       content={model.content}
@@ -143,18 +172,40 @@ function sheetHtml(props: PrintPageProps, model: Ready) {
   );
 }
 
+/** Card stock goes to a card printer, not the page: it opens the PDF of each face. */
+function faceLinks(props: PrintPageProps, model: Ready): string[] {
+  const { pdfHref, scene } = props;
+  if (!pdfHref || stockOf(model.design.size) !== 'card' || model.design.sheet) return [];
+  const faces = [
+    ['front', PRINT_COPY.front],
+    ...(!scene || scene.pages.some((p) => p.face === 'back')
+      ? [['back', PRINT_COPY.backFace]]
+      : []),
+  ] as const;
+  const join = pdfHref.includes('?') ? '&' : '?';
+  return faces.map(
+    ([face, label], i) =>
+      `<a class="btn${i ? ' outline' : ''}" href="${escapeHtml(`${pdfHref}${join}face=${face}`)}" target="_blank" rel="noopener" data-face="${face}">${iconHtml(Printer)}${escapeHtml(label)}</a>`,
+  );
+}
+
 /** Print first, then the PDF; a holder can also reprint or void. All before the sheet in reading order. */
 function actionsHtml(props: PrintPageProps) {
   const holder = props.audience === 'holder';
+  const cards = props.model.state === 'ready' ? faceLinks(props, props.model) : [];
   const actions = [
-    button(
-      'print',
-      PRINT_COPY.print,
-      Printer,
-      true,
-      ` data-drawn="${holder ? 'holder' : 'staff'}"`,
-    ),
-    ...(props.pdfHref
+    ...(cards.length > 0
+      ? cards
+      : [
+          button(
+            'print',
+            PRINT_COPY.print,
+            Printer,
+            true,
+            ` data-drawn="${holder ? 'holder' : 'staff'}"`,
+          ),
+        ]),
+    ...(props.pdfHref && cards.length === 0
       ? [
           `<a class="btn outline" href="${escapeHtml(props.pdfHref)}" download>${iconHtml(Download)}${escapeHtml(PRINT_COPY.download)}</a>`,
         ]
