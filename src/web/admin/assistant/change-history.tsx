@@ -41,7 +41,9 @@ export function ChangeHistory({
               <div className="font-mono text-sm font-medium text-fg-strong">v{n ?? '?'}</div>
               <div className="text-xs text-fg-muted">
                 {formatDateTimeIn(ai?.appliedAt ?? v.createdAt, timeZone)}
-                {ai?.credits != null ? ` · ${AI_CHANGE.credits(ai.credits)}` : ''}
+                {ai?.credits != null ? (
+                  <span className="whitespace-nowrap"> · {AI_CHANGE.credits(ai.credits)}</span>
+                ) : null}
               </div>
               {ai?.prompt ? (
                 <p className="m-0 mt-1 break-words text-sm text-fg-strong">{ai.prompt}</p>
