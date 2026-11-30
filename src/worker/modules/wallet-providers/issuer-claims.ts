@@ -33,13 +33,24 @@ const taken = () =>
  */
 export async function claimIssuer(
   ctx: ServiceContext,
-  input: { issuerId: string; orgId: string; origin: ClaimRow['origin']; owned: boolean },
+  input: {
+    issuerId: string;
+    orgId: string;
+    brandId?: string | null;
+    origin: ClaimRow['origin'];
+    owned: boolean;
+  },
 ): Promise<void> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const hash = await issuerHash(input.issuerId);
   if (await platformHoldsIssuer(db, hash)) throw taken();
-  const row = { issuer_id: input.issuerId, org_id: input.orgId, origin: input.origin };
+  const row = {
+    issuer_id: input.issuerId,
+    org_id: input.orgId,
+    origin: input.origin,
+    brand_id: input.brandId ?? null,
+  };
   if (await insertClaim(db, { ...row, now })) return;
   const held = await getClaim(db, input.issuerId);
   if (!held) return claimIssuer(ctx, input);

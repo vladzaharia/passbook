@@ -38,6 +38,8 @@ export interface SystemSave {
   /** Null creates the credential; a row rotates it as a new version. */
   current: CredentialRow | null;
   secret: GoogleWalletCredentials;
+  /** The brand of a new brand issuer. */
+  brandId?: string | null;
   origin?: { provenance: 'managed' | 'own'; signerRef: string | null };
   nextRotationAt?: number | null;
 }
@@ -88,6 +90,7 @@ export async function saveSystemCredential(
       eventId: ctx.ids.id(),
       cardMap: {},
       envelope,
+      ...(s.brandId ? { brandId: s.brandId } : {}),
       ...(s.origin ? { origin: s.origin } : {}),
       ...(s.nextRotationAt === undefined ? {} : { nextRotationAt: s.nextRotationAt }),
     },

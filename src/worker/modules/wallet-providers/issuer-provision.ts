@@ -7,6 +7,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { getBrand } from '../brands/repo.ts';
 import {
   enterStep,
   findOpenRun,
@@ -20,6 +21,7 @@ import {
 } from '../identities/repo-runs.ts';
 import { getOrgRow } from '../orgs/repo.ts';
 import { enqueueVersionCheck } from './account-check.ts';
+import { createBrandEnrolment } from './brand-enrolment.ts';
 import { saveSystemCredential } from './credential-system-save.ts';
 import { GoogleWalletError } from './google-errors.ts';
 import { getGoogleIssuer, insertGoogleIssuer, listGoogleIssuers } from './google-issuer-rest.ts';
@@ -31,6 +33,7 @@ import {
   activePlatformGoogle,
   claimedIssuersOf,
   claimRun,
+  googleIssuerRetired,
   releaseRun,
   resumeRun,
 } from './repo-google-managed.ts';
@@ -40,7 +43,9 @@ const TARGET = 'wallet_credential' as const;
 /** One open run per org: the id keys the unique index of `identity_runs`. */
 export const managedTargetId = (orgId: string, brandId: string | null = null) =>
   brandId === null ? `google:${MODE}:${orgId}` : `google:${MODE}:${orgId}:${brandId}`;
-export const issuerName = (orgName: string) => `${orgName} via PassBook`;
+/** The issuer's display name: the brand's own name for a brand issuer, else the organization's. */
+export const issuerName = (orgName: string, brandName?: string | null) =>
+  `${brandName ?? orgName} via PassBook`;
 const GOOGLE = 'google' as const;
 
 interface Ref {
@@ -72,7 +77,17 @@ export async function startManagedIssuer(
   const org = await getOrgRow(db, input.orgId);
   if (!org || org.status === 'deleted')
     throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  if (await activeOrgGoogle(db, input.orgId, MODE, input.brandId ?? null))
+  const brandId = input.brandId ?? null;
+  const brand = brandId ? await getBrand(db, input.orgId, brandId) : null;
+  if (brandId && brand?.status !== 'active')
+    throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
+  // Retirement is final for the brand: it gets no replacement, the org makes a new brand.
+  if (await googleIssuerRetired(db, input.orgId, brandId))
+    throw new ConflictError(
+      'This brand’s Google issuer was retired and cannot be replaced. Create a new brand.',
+      'BRAND_ID_RETIRED',
+    );
+  if (await activeOrgGoogle(db, input.orgId, MODE, brandId))
     throw new ConflictError(
       'This organization already has a Google issuer.',
       'WALLET_ISSUER_EXISTS',
@@ -88,11 +103,12 @@ export async function startManagedIssuer(
     id,
     provider: GOOGLE,
     orgId: input.orgId,
+    brandId,
     kind: 'provision',
     targetType: TARGET,
     targetId,
     createdBy: input.createdBy,
-    ref: { name: issuerName(org.name) },
+    ref: { name: issuerName(org.name, brand?.name) },
     now: ctx.clock.now(),
   });
   if (!inserted) {
@@ -108,7 +124,7 @@ export async function startManagedIssuer(
     action: 'wallet.google_issuer_requested',
     targetType: 'org',
     targetId: input.orgId,
-    detail: { runId: id, ...(input.keyId ? { via: 'api' } : {}) },
+    detail: { runId: id, brandId, ...(input.keyId ? { via: 'api' } : {}) },
   });
   const run = await getRun(db, id, GOOGLE);
   if (!run) throw new NotFoundError();
@@ -168,6 +184,7 @@ export async function completeManualIssuer(
   await claimIssuer(ctx, {
     issuerId: input.issuerId,
     orgId: input.orgId,
+    brandId: input.brandId ?? null,
     origin: 'manual',
     owned: false,
   });
@@ -257,19 +274,27 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
   const access = await platformAccess(ctx, MODE);
   const call = { accessToken: access.accessToken, fetcher: managedDeps().fetcher() };
   let ref = refOf(run);
-  const name = ref.name ?? issuerName(org.name);
+  const brandId = run.brand_id;
+  const brand = brandId ? await getBrand(db, orgId, brandId) : null;
+  const name = ref.name ?? issuerName(org.name, brand?.name);
 
   if (!ref.issuerId) {
     await enterStep(db, runId, 'find', now());
     const listed = new Set((await listGoogleIssuers(call)).map((i) => i.issuerId));
-    const mine = (await claimedIssuersOf(db, orgId)).find((c) => listed.has(c.issuer_id));
+    const mine = (await claimedIssuersOf(db, orgId, brandId)).find((c) => listed.has(c.issuer_id));
     if (mine) ref = { ...ref, issuerId: mine.issuer_id, how: 'adopted' };
   }
   if (!ref.issuerId) {
     await enterStep(db, runId, 'insert', now());
     try {
       const made = await insertGoogleIssuer(call, name);
-      await claimIssuer(ctx, { issuerId: made.issuerId, orgId, origin: 'created', owned: false });
+      await claimIssuer(ctx, {
+        issuerId: made.issuerId,
+        orgId,
+        brandId,
+        origin: 'created',
+        owned: false,
+      });
       ref = { ...ref, issuerId: made.issuerId, how: 'inserted' };
     } catch (error) {
       if (!(error instanceof GoogleWalletError) || error.code !== 'forbidden') throw error;
@@ -287,7 +312,7 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
   await patchRunRef(db, runId, { name, issuerId, how: ref.how }, now());
 
   await enterStep(db, runId, 'record', now());
-  const existing = await activeOrgGoogle(db, orgId, MODE, null);
+  const existing = await activeOrgGoogle(db, orgId, MODE, brandId);
   if (existing && existing.identity_hash !== (await issuerHash(issuerId)))
     return void (await fail(ctx, runId, 'WALLET_ISSUER_EXISTS'));
   if (!existing) {
@@ -298,12 +323,14 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
         mode: MODE,
         current: null,
         secret: { ...access.credentials, issuerId },
+        brandId,
         origin: { provenance: 'managed', signerRef: access.credential.id },
       },
       'issuer_provision',
     );
     if (created.current_version_id)
       await enqueueVersionCheck(ctx, created.id, created.current_version_id);
+    if (brandId) await createBrandEnrolment(ctx, { orgId, brandId, credential: created });
   }
   await enterStep(db, runId, 'finish', now());
   await finishRun(db, runId, 'succeeded', null, now());
@@ -313,7 +340,7 @@ async function work(ctx: ServiceContext, runId: string): Promise<void> {
     action: 'wallet.google_issuer_created',
     targetType: 'org',
     targetId: orgId,
-    detail: { runId, issuerId, how: ref.how ?? null },
+    detail: { runId, issuerId, brandId, how: ref.how ?? null },
   });
   ctx.log.info('wallet.google_issuer_created', { runId, orgId, how: ref.how });
 }

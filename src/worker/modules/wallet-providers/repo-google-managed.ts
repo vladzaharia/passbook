@@ -3,7 +3,7 @@ import type { SourceVersionRow } from './repo-account-source.ts';
 import type { CredentialRow } from './repo-credentials.ts';
 
 const COLUMNS =
-  'id, scope, org_id, mode, provider, identity_hash, identity_hint, provenance, signer_ref, next_rotation_at, revision, current_version_id, verified_at, revoked_at, created_at, updated_at';
+  'id, scope, org_id, mode, provider, identity_hash, identity_hint, provenance, signer_ref, next_rotation_at, revision, current_version_id, verified_at, revoked_at, created_at, updated_at, brand_id, retired_at';
 
 /** The platform's active Google credential of a mode: PassBook's service account and parent issuer. */
 export function activePlatformGoogle(
@@ -242,6 +242,7 @@ export interface ClaimRow {
   issuer_id: string;
   org_id: string;
   origin: 'created' | 'shared' | 'manual';
+  brand_id?: string | null;
 }
 
 export function getClaim(db: D1Database, issuerId: string): Promise<ClaimRow | null> {
@@ -256,8 +257,8 @@ export function getClaim(db: D1Database, issuerId: string): Promise<ClaimRow | n
 export async function insertClaim(db: D1Database, c: ClaimRow & { now: number }): Promise<boolean> {
   const { changes } = await run(
     db,
-    'INSERT OR IGNORE INTO wallet_google_issuers (issuer_id, org_id, origin, claimed_at) VALUES (?, ?, ?, ?)',
-    [c.issuer_id, c.org_id, c.origin, c.now],
+    'INSERT OR IGNORE INTO wallet_google_issuers (issuer_id, org_id, origin, claimed_at, brand_id) VALUES (?, ?, ?, ?, ?)',
+    [c.issuer_id, c.org_id, c.origin, c.now, c.brand_id ?? null],
   );
   return changes === 1;
 }
@@ -275,11 +276,15 @@ export async function moveClaim(
   return changes === 1;
 }
 
-export async function claimedIssuersOf(db: D1Database, orgId: string): Promise<ClaimRow[]> {
+export async function claimedIssuersOf(
+  db: D1Database,
+  orgId: string,
+  brandId: string | null = null,
+): Promise<ClaimRow[]> {
   return all<ClaimRow>(
     db,
-    "SELECT issuer_id, org_id, origin FROM wallet_google_issuers WHERE org_id = ? AND origin = 'created' ORDER BY claimed_at",
-    [orgId],
+    "SELECT issuer_id, org_id, origin FROM wallet_google_issuers WHERE org_id = ? AND brand_id IS ? AND origin = 'created' ORDER BY claimed_at",
+    [orgId, brandId],
   );
 }
 
@@ -320,4 +325,36 @@ export async function orgAdminEmails(db: D1Database, orgId: string): Promise<str
     [orgId],
   );
   return rows.map((r) => r.email);
+}
+
+/** Was any managed Google issuer of this (org, brand) ever retired? Retirement is final for the brand. */
+export async function googleIssuerRetired(
+  db: D1Database,
+  orgId: string,
+  brandId: string | null,
+): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    `SELECT id FROM wallet_credentials WHERE scope = 'org' AND org_id = ? AND provider = 'google'
+       AND provenance = 'managed' AND brand_id IS ? AND retired_at IS NOT NULL LIMIT 1`,
+    [orgId, brandId],
+  );
+  return row !== null;
+}
+
+/** Sets `retired_at` once on a managed Google issuer. False when it is not one, or already retired. */
+export async function retireGoogleIssuer(
+  db: D1Database,
+  orgId: string,
+  credentialId: string,
+  at: number,
+): Promise<boolean> {
+  const { changes } = await run(
+    db,
+    `UPDATE wallet_credentials SET retired_at = ?
+     WHERE id = ? AND scope = 'org' AND org_id = ? AND provider = 'google' AND provenance = 'managed'
+       AND revoked_at IS NULL AND retired_at IS NULL`,
+    [at, credentialId, orgId],
+  );
+  return changes === 1;
 }

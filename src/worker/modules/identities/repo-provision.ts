@@ -3,6 +3,7 @@ import { maxNow } from '../../platform/authority-expr.ts';
 import { all, batch, first, run, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type PendingCertificate, pendingCertificateStmts } from './repo-certificates.ts';
+import { OPEN_STATES } from './repo-runs.ts';
 
 export interface ProvisioningIdentity {
   id: string;
@@ -258,11 +259,16 @@ export async function reissueDrained(
   );
 }
 
-/** Managed identities of one provider the org holds: issued Apple Pass Type IDs or active Google issuers made for it. */
+/**
+ * Managed identities of one provider the org holds: issued Apple Pass Type IDs, or Google issuers that are neither
+ * retired nor revoked plus open issuer runs that have not produced one yet. `exceptBrandId` leaves out the open run
+ * of that brand (null: the organization), so a start can retry its own failed run.
+ */
 export async function managedIdentityCount(
   db: D1Database,
   orgId: string,
   provider: 'apple' | 'google',
+  exceptBrandId?: string | null,
 ): Promise<number> {
   const row =
     provider === 'apple'
@@ -274,10 +280,17 @@ export async function managedIdentityCount(
         )
       : await first<{ n: number }>(
           db,
-          `SELECT COUNT(*) AS n FROM wallet_credentials
-           WHERE scope = 'org' AND org_id = ? AND provider = 'google' AND provenance = 'managed'
-             AND revoked_at IS NULL`,
-          [orgId],
+          `SELECT (SELECT COUNT(*) FROM wallet_credentials
+             WHERE scope = 'org' AND org_id = ? AND provider = 'google' AND provenance = 'managed'
+               AND revoked_at IS NULL AND retired_at IS NULL)
+           + (SELECT COUNT(*) FROM identity_runs r
+             WHERE r.org_id = ? AND r.provider = 'google' AND r.kind = 'provision'
+               AND r.state IN ${OPEN_STATES} AND (? = 0 OR r.brand_id IS NOT ?)
+               AND NOT EXISTS (SELECT 1 FROM wallet_credentials c
+                 WHERE c.scope = 'org' AND c.org_id = r.org_id AND c.provider = 'google'
+                   AND c.provenance = 'managed' AND c.brand_id IS r.brand_id
+                   AND c.revoked_at IS NULL AND c.retired_at IS NULL)) AS n`,
+          [orgId, orgId, exceptBrandId === undefined ? 0 : 1, exceptBrandId ?? null],
         );
   return row?.n ?? 0;
 }

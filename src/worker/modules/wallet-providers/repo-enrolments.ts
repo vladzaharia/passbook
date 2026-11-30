@@ -140,6 +140,8 @@ export interface EnrolmentStep {
   accountId: string;
   /** Creates the row first (an absent enrolment). */
   isNew: boolean;
+  /** The brand a new row belongs to (null: the organization). */
+  brandId?: string | null;
   provider: Provider;
   /** The account's `enrolment_revision` the caller read; the update holds only at that value. */
   expectedRevision: number;
@@ -169,9 +171,9 @@ export function addEnrolmentStep(ctx: ServiceContext, g: Grant, step: EnrolmentS
   if (step.isNew)
     g.include(
       writePart(
-        `INSERT INTO wallet_provider_accounts (id, org_id, mode, provider, created_at, updated_at)
-         SELECT ?, {org}, {mode}, ?, ?, ? WHERE {grant} ON CONFLICT DO NOTHING`,
-        [step.accountId, step.provider, now, now],
+        `INSERT INTO wallet_provider_accounts (id, org_id, mode, provider, brand_id, created_at, updated_at)
+         SELECT ?, {org}, {mode}, ?, ?, ?, ? WHERE {grant} ON CONFLICT DO NOTHING`,
+        [step.accountId, step.provider, step.brandId ?? null, now, now],
       ),
     );
   g.insertSelect(

@@ -21,7 +21,7 @@ export async function requireManagedSlot(
   const used =
     provider === 'apple'
       ? await appleSlotsUsed(ctx.env.DB, orgId, brandId)
-      : await managedIdentityCount(ctx.env.DB, orgId, provider);
+      : await managedIdentityCount(ctx.env.DB, orgId, provider, brandId);
   if (used >= limit) throw new FeatureLimitError({ key: 'identity.managed', limit, used });
 }
 
