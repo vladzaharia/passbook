@@ -212,6 +212,9 @@ describe('approve as (D29)', () => {
   });
 
   describe('the commit fence', () => {
+    const doneCount = async () =>
+      (await all<{ n: number }>(kit.env.DB, "SELECT COUNT(*) n FROM scans WHERE state='done'"))[0]
+        ?.n ?? 0;
     const fillCap = async (w: Awaited<ReturnType<typeof world>>) => {
       const first = await out(await w.go());
       const cols = (await all<{ name: string }>(kit.env.DB, 'PRAGMA table_info(scans)')).map(
@@ -230,18 +233,12 @@ describe('approve as (D29)', () => {
     it('a cap filled between the check and the commit is refused as the cap, audited, not as a staff change', async () => {
       const w = await world();
       await fillCap(w);
-      const [{ n: before }] = await all<{ n: number }>(
-        kit.env.DB,
-        "SELECT COUNT(*) n FROM scans WHERE state='done'",
-      );
+      const before = await doneCount();
       // The pre-check reads an empty hour for both people; the commit's fence sees the full one.
       vi.mocked(approvalsSince).mockResolvedValueOnce(0).mockResolvedValueOnce(0);
       const res = await w.go();
       expect(await code(res)).toBe('HELP_APPROVER_LIMIT');
-      const [{ n: after }] = await all<{ n: number }>(
-        kit.env.DB,
-        "SELECT COUNT(*) n FROM scans WHERE state='done'",
-      );
+      const after = await doneCount();
       expect(after).toBe(before);
       const rows = await all(
         kit.env.DB,
@@ -252,20 +249,14 @@ describe('approve as (D29)', () => {
 
     it('a mode that moved off never between the read and the commit refuses the commit', async () => {
       const w = await world();
-      const [{ n: before }] = await all<{ n: number }>(
-        kit.env.DB,
-        "SELECT COUNT(*) n FROM scans WHERE state='done'",
-      );
+      const before = await doneCount();
       vi.mocked(approvalsSince).mockImplementationOnce(async () => {
         await setMode('always');
         return 0;
       });
       const res = await w.go();
       expect(await code(res)).toBe('SCAN_CONFIG_CHANGED');
-      const [{ n: after }] = await all<{ n: number }>(
-        kit.env.DB,
-        "SELECT COUNT(*) n FROM scans WHERE state='done'",
-      );
+      const after = await doneCount();
       expect(after).toBe(before);
     });
   });
