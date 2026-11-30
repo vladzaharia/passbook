@@ -10,6 +10,18 @@
         "resetsAt": 1795570500000,
         "timeZone": "America/Los_Angeles"
       },
+      "paused": false,
+      "banner": "budget_low"
+    }
+  },
+  "assistant.getPlatformAssistantBudget": {
+    "description": "Assistant spend against the monthly budget, the thresholds hit this month and the kill switch.",
+    "response": {
+      "month": "2026-11",
+      "spentUsd": 152.4,
+      "budgetUsd": 190,
+      "thresholds": [50, 80],
+      "killed": false,
       "paused": false
     }
   },

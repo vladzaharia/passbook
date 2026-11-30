@@ -476,7 +476,8 @@
     "resetsAt": 0,
     "timeZone": "x"
    },
-   "paused": false
+   "paused": false,
+   "banner": "budget_low"
   }
  },
  {
@@ -9606,6 +9607,29 @@
    "registered": 0,
    "holders": 0,
    "kept": {}
+  }
+ },
+ {
+  "id": "assistant.getPlatformAssistantBudget",
+  "call": "platform.assistant_budget.retrieve",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/assistant/budget",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "month": "x",
+   "spentUsd": 0,
+   "budgetUsd": 0,
+   "thresholds": [
+    50
+   ],
+   "killed": false,
+   "paused": false
   }
  },
  {

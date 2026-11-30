@@ -1,4 +1,6 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
+import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
+import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
 import { dailyAudit } from '../modules/audit/jobs.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
 import { failStuckBroadcasts, startDueBroadcasts } from '../modules/broadcasts/start.ts';
@@ -117,8 +119,10 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'nfc.binding_expiry', run: async (ctx) => void (await expireBindings(ctx)) },
     { name: 'idp.drain', run: drainIdp },
     { name: 'usage.periods', run: usagePeriods },
+    { name: 'ai.budget', run: sweepAssistantBudget },
   ],
   [DAILY_CRON]: [
+    { name: 'ai.retention', run: dailyAssistantRetention },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },
     { name: 'authority.retired_ids', run: async (ctx) => void (await purgeRetiredIds(ctx)) },
