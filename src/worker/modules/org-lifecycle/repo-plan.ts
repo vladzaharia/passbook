@@ -96,6 +96,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('usage_periods'),
   inOrg('usage_day_bounds'),
   inOrg('usage_daily'),
+  inOrg('usage_gauge_daily'),
+  inOrg('usage_gauge_state'),
   inOrg('ai_run_messages'),
   // The ledger is the platform's record of real spend; only what identifies the org's work goes.
   {

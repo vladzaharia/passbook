@@ -8,4 +8,7 @@ export const LABEL_PASSES = {
   'passes.changesPerDay': 'Change runs per day',
   'passes.live': 'Live passes',
   'passes.test': 'Test passes',
+  'passes.issuedPerMonth': 'Passes issued per month',
+  'email.perMonth': 'Emails per month',
+  'passes.issuePaused': 'Issuing paused at the overage cap',
 } as const;

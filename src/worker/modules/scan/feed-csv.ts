@@ -1,5 +1,6 @@
 import type { ScanRecordDto } from '../../../shared/contracts/scanners.ts';
 import { reasonHeadline } from '../../../shared/copy/scan-headline.ts';
+import { csvLine } from '../../../shared/csv/write.ts';
 
 export const EXPORT_COLUMNS = [
   'Time (UTC)',
@@ -48,16 +49,8 @@ function localTime(at: number, timeZone: string): string {
 
 const RESULT = { ok: 'OK', heads_up: 'Heads up', refused: 'Refused' } as const;
 
-/** A cell a spreadsheet would run as a formula starts with a quote, which it shows as nothing. */
-function cell(value: string | number | null): string {
-  if (value === null) return '';
-  const text = String(value);
-  const safe = typeof value === 'string' && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-}
-
 export const csvRow = (cells: readonly (string | number | null)[]): string =>
-  `${cells.map(cell).join(',')}\r\n`;
+  `${csvLine(cells)}\r\n`;
 
 /** Export only an already-authorized console projection, never the raw scan row. */
 export function exportCells(row: ScanRecordDto, timeZone?: string): (string | number | null)[] {

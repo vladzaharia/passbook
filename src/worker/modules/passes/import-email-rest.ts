@@ -23,8 +23,7 @@ const ENDED = ['done', 'failed', 'stale', 'expired'];
  * Sends now the mail of the passes an import created that went out without it (past the day's cap at
  * commit, or mail off). During a hold it sends the held mail ahead of the wait.
  * Rows are claimed (`emailed = 1`) in a guarded write before any mail is queued, and given back if the mail
- * is refused, so a repeat or a double click mails nobody twice. The caps are the normal ones: the org's 500 a
- * day and 3 an hour per holder are enforced when each mail is queued, and a refused row is counted as skipped.
+ * is refused, so a repeat or a double click mails nobody twice. The caps are the normal ones: the org's daily cap and 3 an hour per holder are enforced when each mail is queued, and a refused row is counted as skipped.
  */
 export async function emailRest(
   ctx: ServiceContext,

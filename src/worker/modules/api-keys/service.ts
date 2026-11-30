@@ -21,6 +21,7 @@ import { revokePlatformOfKey } from '../idp/invitations/repo-platform.ts';
 import { seesAccountEmails } from '../passes/account-email.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId } from './access.ts';
 import { admitCliToken } from './cli-gate.ts';
+import { planRateOf } from './plan-rate.ts';
 import { auditPlatformKeyRefusal } from './refusal-audit.ts';
 import * as repo from './repo.ts';
 import { selfSuccessors } from './repo-family.ts';
@@ -189,15 +190,14 @@ export async function keyAuthOf(
   options: { limited?: 'ok' } | undefined,
 ): Promise<ApiKeyAuth | null> {
   const now = clock.now();
-  // Past the matching secret a Platform key's refusal is audited as the key; the caller sees the same 401.
+  // Past the matching secret a key's refusal is audited as the key; the caller sees the same 401.
   const refused = async (reason: string): Promise<null> => {
-    if (row.kind === 'platform')
-      await auditPlatformKeyRefusal(env, clock, {
-        keyId: row.id,
-        orgId: null,
-        ipPrefix: ipPrefix(caller?.ip),
-        detail: { reason },
-      });
+    await auditPlatformKeyRefusal(env, clock, {
+      keyId: row.id,
+      orgId: row.kind === 'platform' ? null : row.org_id,
+      ipPrefix: ipPrefix(caller?.ip),
+      detail: { reason },
+    });
     return null;
   };
   if (row.revoked_at !== null) return refused('revoked');
@@ -206,19 +206,20 @@ export async function keyAuthOf(
     (row.retire_at !== null && row.retire_at <= now)
   )
     return refused('expired');
-  if (row.org_id !== null && row.org_status !== 'active') return null;
+  if (row.org_id !== null && row.org_status !== 'active') return refused('org_inactive');
   // A child ends with its parent: revoked, expired or retired, or gone.
   if (row.parent_key_id !== null) {
     const parent = row.parent
       ? (JSON.parse(row.parent) as Record<'revoked_at' | 'expires_at' | 'retire_at', number | null>)
       : null;
     const ends = parent ? [parent.expires_at, parent.retire_at].filter((t) => t !== null) : [];
-    if (!parent || parent.revoked_at !== null || ends.some((t) => t <= now)) return null;
+    if (!parent || parent.revoked_at !== null || ends.some((t) => t <= now))
+      return refused('parent');
   }
   // A platform key dies with its creator: disabled, deleted or never recorded.
   if (row.kind === 'platform' && row.creator_active !== 1) return refused('creator');
   // A personal key dies with its membership or user; its reach is capped by the member's roles now.
-  if (row.kind === 'personal' && row.member_roles === null) return null;
+  if (row.kind === 'personal' && row.member_roles === null) return refused('member');
   // A CLI token's own rules: ended, idle, its person's groups gone, then its route allowlist and Test only.
   if (row.origin === 'cli' && !(await admitCliToken(env, row, caller, now))) return null;
   // The caller's address is not an oracle: a wrong address looks like a wrong key. No address means no match.
@@ -243,10 +244,18 @@ export async function keyAuthOf(
     );
   }
   // A platform scope never raises the tier: the control plane stays on the standard budget, whatever the default.
+  const platformScoped = parseScopes(row.scopes).some((s) => s.startsWith('platform:'));
   const tier = await enforceApiKeyRate(
     env,
     { keyId: row.id, orgId: row.org_id },
-    parseScopes(row.scopes).some((s) => s.startsWith('platform:')) ? 'standard' : row.rate_tier,
+    platformScoped ? 't600' : row.rate_tier,
+    row.org_id && !platformScoped
+      ? planRateOf(
+          { log: createLogger() },
+          row.org_id,
+          JSON.parse(row.plan_rows) as { key: string; value: string }[],
+        )
+      : undefined,
   );
   // A key limited to templates or styles is for routes that enforce the limit (`templateScoped`); anywhere else
   // it is refused, so a route that reads or writes outside the grant builder never sees another template's data.

@@ -161,6 +161,21 @@ describe('reconcile: putting the drain to work', () => {
     expect(await driftKinds(p.subject)).toEqual([]);
   });
 
+  it('logs a failed snapshot as an error with a stable code', async () => {
+    const r = await rig();
+    r.fake.failNext('IDP_UPSTREAM', 'snapshot');
+    await reconcileIdp(r.ctx);
+    expect(
+      r.logs.some(
+        (l) =>
+          l.event === 'idp.reconcile.snapshot_failed' &&
+          l.level === 'error' &&
+          l.code === 'IDP_SNAPSHOT_FAILED' &&
+          l.cause === 'IDP_UPSTREAM',
+      ),
+    ).toBe(true);
+  });
+
   it('does nothing while Polaris ID is frozen', async () => {
     const r = await rig();
     r.fake.frozen = true;

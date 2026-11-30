@@ -352,8 +352,10 @@ describe('the platform emergency stop', () => {
     ).toBe(200);
   });
 
-  it("suspends a user's personal org when the user is disabled", async () => {
+  it("suspends a former admin's personal org when the user is disabled", async () => {
     const o = await ownerWithOrg('Disabled Owner');
+    // A live admin cannot be disabled here; this owner has left the admin group.
+    await run(env.DB, 'UPDATE users SET last_roles = ? WHERE id = ?', ['["user"]', o.user.id]);
     const res = await call(other, 'PATCH', `/api/v1/users/${o.user.id}`, { status: 'disabled' });
     expect(res.status).toBe(200);
     expect(await first(env.DB, 'SELECT status FROM orgs WHERE id = ?', [o.orgId])).toMatchObject({

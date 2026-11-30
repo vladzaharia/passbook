@@ -605,24 +605,6 @@ func newPlatformGroupsMembersResource(c *core) *PlatformGroupsMembersResource {
 	}
 }
 
-// Create Add a manual member, by user or Polaris ID subject `POST /api/v1/platform/idp/groups/{key}/members`
-func (r *PlatformGroupsMembersResource) Create(ctx context.Context, key string, body *PlatformGroupsMembersCreateBody, opts ...RequestOption) (*PlatformGroupsMembersCreateResult, error) {
-	var out PlatformGroupsMembersCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Delete Remove a manual member `DELETE /api/v1/platform/idp/groups/{key}/members/{id}`
-func (r *PlatformGroupsMembersResource) Delete(ctx context.Context, key string, id string, opts ...RequestOption) (*PlatformGroupsMembersDeleteResult, error) {
-	var out PlatformGroupsMembersDeleteResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // List List a group's manual members `GET /api/v1/platform/idp/groups/{key}/members`
 func (r *PlatformGroupsMembersResource) List(ctx context.Context, key string, query *PlatformGroupsMembersListQuery, opts ...RequestOption) *Pager[PlatformGroupsMembersListItem] {
 	return newPager[PlatformGroupsMembersListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members", query: queryValues(query)}, "cursor", opts)
@@ -636,24 +618,6 @@ func newPlatformGroupsRulesResource(c *core) *PlatformGroupsRulesResource {
 	return &PlatformGroupsRulesResource{
 		c: c,
 	}
-}
-
-// Create Add an org rule: members of the org join the group `POST /api/v1/platform/idp/groups/{key}/rules`
-func (r *PlatformGroupsRulesResource) Create(ctx context.Context, key string, body *PlatformGroupsRulesCreateBody, opts ...RequestOption) (*PlatformGroupsRulesCreateResult, error) {
-	var out PlatformGroupsRulesCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/rules", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Delete End an org rule `DELETE /api/v1/platform/idp/groups/{key}/rules/{id}`
-func (r *PlatformGroupsRulesResource) Delete(ctx context.Context, key string, id string, opts ...RequestOption) (*PlatformGroupsRulesDeleteResult, error) {
-	var out PlatformGroupsRulesDeleteResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/rules/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 // List List a group's org rules `GET /api/v1/platform/idp/groups/{key}/rules`
@@ -728,36 +692,9 @@ func newPlatformInvitationsResource(c *core) *PlatformInvitationsResource {
 	}
 }
 
-// Create Invite a person to Polaris ID groups `POST /api/v1/platform/invitations`
-func (r *PlatformInvitationsResource) Create(ctx context.Context, body *PlatformInvitationsCreateBody, opts ...RequestOption) (*PlatformInvitationsCreateResult, error) {
-	var out PlatformInvitationsCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/invitations", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // List List platform invitations `GET /api/v1/platform/invitations`
 func (r *PlatformInvitationsResource) List(ctx context.Context, query *PlatformInvitationsListQuery, opts ...RequestOption) *Pager[PlatformInvitationsListItem] {
 	return newPager[PlatformInvitationsListItem](r.c, call{method: "GET", path: "/api/v1/platform/invitations", query: queryValues(query)}, "cursor", opts)
-}
-
-// Resend Send a platform invitation again with a new link `POST /api/v1/platform/invitations/{id}/resend`
-func (r *PlatformInvitationsResource) Resend(ctx context.Context, id string, opts ...RequestOption) (*PlatformInvitationsResendResult, error) {
-	var out PlatformInvitationsResendResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/invitations/" + pathEscape(id) + "/resend"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Revoke Revoke a platform invitation `DELETE /api/v1/platform/invitations/{id}`
-func (r *PlatformInvitationsResource) Revoke(ctx context.Context, id string, opts ...RequestOption) (*PlatformInvitationsRevokeResult, error) {
-	var out PlatformInvitationsRevokeResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/platform/invitations/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 type PlatformWalletAccountsGoogleManagedResource struct {

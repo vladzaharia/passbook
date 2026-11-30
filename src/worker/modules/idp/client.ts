@@ -33,7 +33,7 @@ export function idpClient(env: object, log?: Logger): IdpRpc {
     deleteSignup: (tokenId, ctx) => call((r) => r.deleteSignup(tokenId, ctx)),
     proveSignup: (tokenIds, opts) => call((r) => r.proveSignup(tokenIds, opts)),
     findByVerifiedEmail: (email, ctx) => call((r) => r.findByVerifiedEmail(email, ctx)),
-    lookup: (subject) => call((r) => r.lookup(subject)),
+    lookup: (subject, opts) => call((r) => r.lookup(subject, opts)),
     apply: (subject, delta, ctx) => call((r) => r.apply(subject, delta, ctx)),
     setDisabled: (subject, disabled, ctx) => call((r) => r.setDisabled(subject, disabled, ctx)),
     snapshot: (ctx) => call((r) => r.snapshot(ctx)),
