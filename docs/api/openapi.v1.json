@@ -109020,6 +109020,16 @@
                       "used": null
                     }
                   ],
+                  "meters": [
+                    {
+                      "key": "templates",
+                      "meter": "passes_issued",
+                      "limit": 25,
+                      "used": 128,
+                      "period": "2026-11",
+                      "resetsAt": 1795570500000
+                    }
+                  ],
                   "features": [
                     {
                       "key": "apple",
@@ -153692,6 +153702,9 @@
                       "passesCreated": 1,
                       "passesVoided": 0,
                       "recordsFailed": 0,
+                      "opsSent": 16,
+                      "opsFailed": 21,
+                      "opsDead": 16,
                       "errorCode": null,
                       "errorDetail": null,
                       "httpStatus": 200,
@@ -154444,6 +154457,9 @@
                       "passesCreated": 1,
                       "passesVoided": 0,
                       "recordsFailed": 0,
+                      "opsSent": 16,
+                      "opsFailed": 21,
+                      "opsDead": 16,
                       "errorCode": null,
                       "errorDetail": null,
                       "httpStatus": 200,
