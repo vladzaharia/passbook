@@ -78,6 +78,16 @@ export async function projectOrg(
     wasBase: resolve(wasBase, all),
     afterBase: resolve(afterBase, all),
     holdBase: resolve(afterBase, standing),
+    forbid: (r) => {
+      if (r.key !== 'brand.mark') return false;
+      try {
+        assertFooterAllowed(target?.preset ?? row.preset, JSON.parse(r.value));
+        return false;
+      } catch (error) {
+        if (error instanceof ValidationError) return true;
+        throw error;
+      }
+    },
     now,
     ranks,
   });

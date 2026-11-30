@@ -290,6 +290,43 @@ describe('journaling writers share the grant resolver', () => {
   });
 });
 
+describe('a footer grant on a plan that keeps the footer', () => {
+  it('moves the preset, holds the grant and projects the other packs', async () => {
+    const orgId = await orgOn('standard');
+    await buy(orgId, 'remove-footer');
+    await projectOrg(ctx(), orgId);
+    const mark = () =>
+      first<{ value: string }>(
+        db(),
+        "SELECT value FROM org_entitlement_values WHERE org_id = ? AND key = 'brand.mark'",
+        [orgId],
+      );
+    expect(JSON.parse((await mark())?.value ?? '')).toBe('none');
+    await run(db(), "UPDATE billing_subscriptions SET plan_id = 'starter' WHERE org_id = ?", [
+      orgId,
+    ]);
+    await buy(orgId, 'scanners-5');
+    const c = ctx();
+    const error = vi.spyOn(c.log, 'error');
+    expect(await projectOrg(c, orgId)).toBe(true);
+    expect(error).not.toHaveBeenCalled();
+    const e = await first<{ preset: string }>(
+      db(),
+      'SELECT preset FROM org_entitlements WHERE org_id = ?',
+      [orgId],
+    );
+    expect(e?.preset).toBe('starter');
+    const held = await all<{ key: string; held: number }>(
+      db(),
+      'SELECT key, held FROM org_entitlement_grants WHERE org_id = ?',
+      [orgId],
+    );
+    expect(held.find((g) => g.key === 'brand.mark')?.held).toBe(1);
+    expect(held.some((g) => g.key !== 'brand.mark' && g.held === 0)).toBe(true);
+    expect(JSON.parse((await mark())?.value ?? '')).not.toBe('none');
+  });
+});
+
 describe('isOn', () => {
   it('uses the off value of the key kind', () => {
     for (const key of ENTITLEMENT_KEYS) {

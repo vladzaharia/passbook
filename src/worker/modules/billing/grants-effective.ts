@@ -147,6 +147,8 @@ export async function grantedValues(
     afterBase: EntitlementValues;
     /** Values the grants were held against (the standing overrides over the preset); defaults to `afterBase`. */
     holdBase?: EntitlementValues;
+    /** Rows the target plan forbids (a footer a starter plan keeps): stored held, so the rest still projects. */
+    forbid?: (row: GrantRow) => boolean;
     now: number;
     ranks?: ReadonlyMap<string, number>;
   },
@@ -156,7 +158,9 @@ export async function grantedValues(
     storedGrants(ctx.env.DB, orgId),
   ]);
   const wanted = (await Promise.all(SOURCES.map((s) => s(ctx, orgId, p.now, ranks)))).flat();
-  const desired = holdUnmet(p.holdBase ?? p.afterBase, wanted, ranks, p.now);
+  const desired = holdUnmet(p.holdBase ?? p.afterBase, wanted, ranks, p.now).map((r) =>
+    p.forbid?.(r) ? { ...r, held: 1 } : r,
+  );
   const kept = stored.filter((r) => r.source !== 'pack');
   const same = sameRows(
     stored.filter((r) => r.source === 'pack'),
