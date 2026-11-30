@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { UpdateScannerSetupSchema } from '../../../shared/contracts/scan-setups.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { roleOfStoredSurface } from '../../../shared/scan-surfaces.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -153,7 +154,7 @@ export async function updateSetup(
   if (input.deviceRole !== undefined) addDeviceRole(g, id, row.deviceRole, role, now);
   if (input.accepts === null) addSetupAcceptsClear(g, id, now);
   if (input.accepts !== undefined) replaceScannerTemplates(g, id, accepts?.templateIds ?? []);
-  if (changingWatch) addSetupWatch(g, id, role === 'scan' ? null : watch);
+  if (changingWatch) addSetupWatch(g, id, isStaffDeviceRole(role) ? null : watch);
   if (parent)
     addScannerPatchSessionSync(
       g,

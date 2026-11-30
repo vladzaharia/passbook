@@ -3,6 +3,7 @@ import {
   type ScanHelpRaise,
   type ScanHelpRequest,
 } from '../../../shared/contracts/scan-help.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -37,9 +38,9 @@ export async function raiseHelp(
 ): Promise<{ request: ScanHelpRequest; responders: number }> {
   const scanner = actor.scanner;
   const role = scanner?.deviceRole;
-  if (actor.principal !== 'scanner' || !scanner || (role !== 'scan' && role !== 'kiosk'))
+  if (actor.principal !== 'scanner' || !scanner || (!isStaffDeviceRole(role) && !isKioskRole(role)))
     throw helpError('HELP_FORBIDDEN', 'Only a scan device or a kiosk can ask for help.');
-  const kiosk = role === 'kiosk';
+  const kiosk = isKioskRole(role);
   if (kiosk ? !KIOSK_TOPICS.has(req.topic) : req.topic.startsWith('kiosk_'))
     throw new ValidationError('This device cannot ask that.', []);
   if ((req.kind === 'help') !== HELP_TOPICS.has(req.topic))

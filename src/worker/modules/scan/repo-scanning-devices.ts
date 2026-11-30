@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { StoredEffectiveSurface, StoredSurface } from '../../../shared/scan-surfaces.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
@@ -138,7 +139,7 @@ export const addLinkedDeviceRole = (
   g.update('scanners', {
     set: {
       device_role: role,
-      kind: kind === 'display' && role === 'scan' ? 'device' : kind,
+      kind: kind === 'display' && isStaffDeviceRole(role) ? 'device' : kind,
       updated_at: maxNow(now),
     },
     where: { id: scannerId },

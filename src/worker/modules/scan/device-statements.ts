@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import { SESSION_DEVICE_CAP } from '../../../shared/contracts/scan-access.ts';
 import type { CreateScanningDeviceSchema } from '../../../shared/contracts/scanning-sessions.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { storedSurfaceFor, storedSurfaceOf } from '../../../shared/scan-surfaces.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -92,7 +93,7 @@ export async function planScanningDevice(
       accepts: parent.accepts ? JSON.parse(parent.accepts) : null,
       settings,
       timeZone: parent.time_zone,
-      watch: role === 'scan' ? null : { scannerIds: [], allOrg: false },
+      watch: isStaffDeviceRole(role) ? null : { scannerIds: [], allOrg: false },
       ...(admin ? { adminUserId: admin.userId } : {}),
     },
     capture,
