@@ -51,6 +51,27 @@ describe('tiers', () => {
     expect(apiRateTier('t6000', env)).toBe('t6000');
   });
 
+  it('runs a key with no stored tier at the plan tier', async () => {
+    const env = await makeEnv();
+    expect(apiRateTier(null, env, { rateTier: 't3000' })).toBe('t3000');
+    expect(apiRateTier(null, env, { rateTier: 't60' })).toBe('t60');
+  });
+
+  it('runs a null-tier key at its plan over HTTP: Stub 60, Backstage 3000', async () => {
+    for (const [preset, limit] of [
+      ['trial', '60'],
+      ['business', '3000'],
+    ] as const) {
+      const env = await makeEnv();
+      const f = fixtures(env);
+      const org = await makeOrg(f, { preset });
+      const key = await makeApiKey(f, { orgId: org.id });
+      const res = await keyApp(env).request('/x', { headers: key.headers }, env);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('ratelimit-limit'), preset).toBe(limit);
+    }
+  });
+
   it('charges each tier its own binding with its own limit', async () => {
     const bindings = {
       t60: 'RL_API_KEY_T60',
@@ -170,6 +191,18 @@ describe('org cap', () => {
       status: 429,
     });
     expect(org.counts.size).toBe(0);
+  });
+
+  it('falls back to the lowest org rate when the plan has no valid one', async () => {
+    for (const plan of [{}, { orgRate: 'nope' }, { orgRate: undefined }]) {
+      const lowest = fakeRateLimiter({ limit: 100 });
+      const top = fakeRateLimiter({ limit: 100 });
+      const env = await makeEnv({ RL_API_ORG_T120: lowest, RL_API_ORG: top });
+      await enforceApiKeyRate(env, { keyId: 'k', orgId: 'o' }, null, plan);
+      expect(lowest.counts.get('org:o')).toBe(1);
+      expect(top.counts.size).toBe(0);
+    }
+    expect(API_ORG_LIMIT).toBe(120);
   });
 
   it('exempts platform keys from the org cap', async () => {

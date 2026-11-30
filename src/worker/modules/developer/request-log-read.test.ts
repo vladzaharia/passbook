@@ -226,6 +226,14 @@ describe('GET /developer/rail', () => {
       key: { id: d.key.id },
     });
     expect((rail as { scopes: string[] }).scopes).toContain('passes:write');
+    // The org's aggregate budget is a ceiling on what the key can really make.
+    await run(
+      t.kit.env.DB,
+      "INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'api.orgRate', '\"t120\"', 1)",
+      [d.made.orgId],
+    );
+    const capped = await (await t.call('/developer/rail', { headers: d.browser })).json();
+    expect(capped).toMatchObject({ tier: 't600', limitPerMinute: 120 });
     const { token } = await t.mint(d.browser);
     const viaToken = await (
       await t.call('/developer/rail', { headers: fromPage(d.browser, token) })

@@ -180,7 +180,7 @@ export const CreateApiKeySchema = z.object({
   terminalIds: z.array(IdSchema).max(20).optional(),
   mode: ModeSchema.default('live'),
   expiresAt: TimestampSchema.nullable().optional(),
-  /** Calls a minute for this key, up to the plan's `api.rateTier`; omitted follows the default (t600). */
+  /** Calls a minute for this key, up to the plan's `api.rateTier`; omitted follows the plan's `api.rateTier`. */
   rateTier: z.enum(API_KEY_RATE_TIERS).optional(),
 });
 /** `secret` (`pb_live_<prefix>_<secret>`, `pbp_` personal, `pbo_` platform) is returned once. */

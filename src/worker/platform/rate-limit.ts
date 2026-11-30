@@ -84,7 +84,7 @@ export type ApiRateTier = (typeof API_KEY_RATE_TIERS)[number];
 export type ApiOrgRate = 't120' | 't240' | 't1200' | 't6000' | 't12000';
 
 /** Per-key budget per tier, lowest first; keep equal to the wrangler.jsonc bindings. */
-const TIERS: Record<ApiRateTier, { name: RateLimitName; limit: number }> = {
+export const TIERS: Record<ApiRateTier, { name: RateLimitName; limit: number }> = {
   t60: { name: 'RL_API_KEY_T60', limit: 60 },
   t120: { name: 'RL_API_KEY_T120', limit: 120 },
   t600: { name: 'RL_API_KEY', limit: API_KEY_LIMIT },
@@ -93,7 +93,7 @@ const TIERS: Record<ApiRateTier, { name: RateLimitName; limit: number }> = {
   t12000: { name: 'RL_API_KEY_BULK', limit: 12000 },
 };
 /** The RL_API_ORG budget across all of one org's keys, per `api.orgRate`; keep equal to wrangler.jsonc. */
-const ORG_RATES: Record<ApiOrgRate, { name: RateLimitName; limit: number }> = {
+export const ORG_RATES: Record<ApiOrgRate, { name: RateLimitName; limit: number }> = {
   t120: { name: 'RL_API_ORG_T120', limit: 120 },
   t240: { name: 'RL_API_ORG_T240', limit: 240 },
   t1200: { name: 'RL_API_ORG_T1200', limit: 1200 },
@@ -102,8 +102,11 @@ const ORG_RATES: Record<ApiOrgRate, { name: RateLimitName; limit: number }> = {
 };
 /** Calls a minute a key of `tier` may make. */
 export const tierLimit = (tier: ApiRateTier): number => TIERS[tier].limit;
-/** The org budget of a caller whose plan is unknown. */
-export const API_ORG_LIMIT = ORG_RATES.t6000.limit;
+/** Calls a minute an org's keys may make together, per its `api.orgRate`; the lowest when missing or invalid. */
+export const orgRateLimit = (orgRate: unknown): number =>
+  ORG_RATES[isOrgRate(orgRate) ? orgRate : 't120'].limit;
+/** The org budget of a caller whose plan is unknown or invalid: the lowest. */
+export const API_ORG_LIMIT = ORG_RATES.t120.limit;
 
 const isTier = (v: unknown): v is ApiRateTier => typeof v === 'string' && v in TIERS;
 const isOrgRate = (v: unknown): v is ApiOrgRate => typeof v === 'string' && v in ORG_RATES;
@@ -116,17 +119,19 @@ export interface ApiPlanRate {
 }
 
 /**
- * The key's stored tier, else `API_RATE_TIER_DEFAULT`, else t600; never above the plan's `api.rateTier`.
- * No plan is no cap; a plan whose value is missing or invalid caps at t600.
+ * The key's stored tier, else the plan's `api.rateTier`, else `API_RATE_TIER_DEFAULT`, else t600; never above
+ * the plan's `api.rateTier`. No plan is no cap; a plan whose value is missing or invalid caps at t600.
  */
 export const apiRateTier = (stored: unknown, env: AppEnv, plan?: ApiPlanRate): ApiRateTier => {
   // No plan to ask (a platform key) is no cap; a plan that is missing or invalid caps at t600.
   const cap: ApiRateTier = !plan ? 't12000' : isTier(plan.rateTier) ? plan.rateTier : 't600';
   const own: ApiRateTier = isTier(stored)
     ? stored
-    : isTier(env.API_RATE_TIER_DEFAULT)
-      ? env.API_RATE_TIER_DEFAULT
-      : 't600';
+    : isTier(plan?.rateTier)
+      ? plan.rateTier
+      : isTier(env.API_RATE_TIER_DEFAULT)
+        ? env.API_RATE_TIER_DEFAULT
+        : 't600';
   return rank(own) > rank(cap) ? cap : own;
 };
 
@@ -147,7 +152,10 @@ export async function enforceApiKeyRate(
   plan?: ApiPlanRate,
 ): Promise<ApiRateTier> {
   const tier = apiRateTier(stored, env, plan);
-  const org = ORG_RATES[isOrgRate(plan?.orgRate) ? plan.orgRate : 't6000'];
+  // A key with no org has no org budget; an org whose plan has no valid `api.orgRate` gets the lowest.
+  if (key.orgId && plan && !isOrgRate(plan.orgRate))
+    createLogger().error('api.org_rate_invalid', { code: 'ENTITLEMENT_INVALID', orgId: key.orgId });
+  const org = ORG_RATES[isOrgRate(plan?.orgRate) ? plan.orgRate : 't120'];
   const budgets = [
     { name: TIERS[tier].name, id: `key:${key.keyId}`, limit: TIERS[tier].limit, who: 'key' },
     ...(key.orgId

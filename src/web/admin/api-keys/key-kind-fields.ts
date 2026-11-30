@@ -13,9 +13,17 @@ export const SHORT_EXPIRY = [
 ];
 /** Calls a minute a key may make; the plan's `api.rateTier` is the most it allows. */
 export const RATE_TIERS = [
-  { value: 'default', label: 'Default (600 a minute)' },
+  { value: 'default', label: 'Plan default' },
   ...API_KEY_RATE_TIERS.map((t) => ({ value: t, label: LEVEL_LABEL_API['api.rateTier'][t] })),
 ] as const;
+
+/** The tiers a plan allows: up to its `api.rateTier`, or t600 when it names none. */
+export const rateOptions = (max: (typeof API_KEY_RATE_TIERS)[number] | null | undefined) => {
+  const last = API_KEY_RATE_TIERS.indexOf(max ?? 't600');
+  return RATE_TIERS.filter(
+    (o) => o.value === 'default' || API_KEY_RATE_TIERS.indexOf(o.value) <= last,
+  );
+};
 
 export const EXPIRY = [
   ...SHORT_EXPIRY,

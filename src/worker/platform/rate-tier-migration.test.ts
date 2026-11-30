@@ -1,5 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
+import migration from '../../../migrations/0261_entitlements_api_rate.sql?raw';
+import { fixtures, makeApiKey, makeOrg } from '../../../test/helpers/index.ts';
 import { all, run } from './db.ts';
 
 const queries =
@@ -8,21 +10,37 @@ const queries =
   ).TEST_MIGRATIONS.find((m) => m.name === '0261_entitlements_api_rate.sql')?.queries ?? [];
 
 describe('0261 api rate', () => {
-  it('maps the old key tiers to the nearest new one', async () => {
-    const caseOf = queries.find((q) => /CASE rate_tier/.test(q));
-    const expr = /(CASE rate_tier .* END)/.exec(caseOf ?? '')?.[1] ?? '';
-    expect(expr).not.toBe('');
-    for (const [old, next] of [
-      ['standard', 't600'],
-      ['high', 't3000'],
-      ['bulk', 't12000'],
-    ] as const) {
-      const rows = await all<{ v: string }>(
-        env.DB,
-        `SELECT ${expr.replace(/rate_tier/, `'${old}'`)} AS v`,
-      );
-      expect(rows[0]?.v, old).toBe(next);
-    }
+  it('maps the old key tiers of a seeded pre-0261 table to the nearest new one', async () => {
+    const f = fixtures(env as never);
+    const org = await makeOrg(f);
+    const keys = await Promise.all(
+      [null, 'standard', 'high', 'bulk'].map(() => makeApiKey(f, { orgId: org.id })),
+    );
+    // Put api_keys back as 0142 left it: a rate_tier column that names the old levels.
+    await run(env.DB, 'ALTER TABLE api_keys DROP COLUMN rate_tier');
+    await run(
+      env.DB,
+      "ALTER TABLE api_keys ADD COLUMN rate_tier TEXT CHECK (rate_tier IS NULL OR rate_tier IN ('standard', 'high', 'bulk'))",
+    );
+    for (const [i, old] of [null, 'standard', 'high', 'bulk'].entries())
+      await run(env.DB, 'UPDATE api_keys SET rate_tier = ? WHERE id = ?', [old, keys[i]?.id]);
+    // The key statements of the real file, in order.
+    const steps = migration
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n')
+      .split(/;\s*\n/)
+      .map((q) => q.trim())
+      .filter((q) => /api_keys/.test(q));
+    expect(steps).toHaveLength(4);
+    for (const q of steps) await run(env.DB, q);
+    const rows = await all<{ id: string; rate_tier: string | null }>(
+      env.DB,
+      'SELECT id, rate_tier FROM api_keys WHERE org_id = ?',
+      [org.id],
+    );
+    const by = new Map(rows.map((r) => [r.id, r.rate_tier]));
+    expect(keys.map((k) => by.get(k.id))).toEqual([null, 't600', 't3000', 't12000']);
   });
 
   it('moves an override of an old level to the nearest tier', async () => {

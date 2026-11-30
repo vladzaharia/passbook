@@ -132,8 +132,8 @@
     "retryable": false
   },
   "API_KEY_RATE_PLATFORM": {
-    "title": "Platform key has no rate tier",
-    "when": "A rateTier was set on a platform-scoped key, which has a fixed rate.",
+    "title": "A key with no org has no rate tier",
+    "when": "A rateTier was set on a key with no org, which has a fixed rate.",
     "fix": "Send the request without rateTier.",
     "retryable": false
   },

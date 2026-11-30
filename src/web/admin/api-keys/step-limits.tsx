@@ -1,6 +1,7 @@
 import { FormField, SegmentedControl, Select } from '@/web/ui/index.ts';
+import { useOrgPlan } from '../plan/queries.ts';
 import { IpChips } from './ip-chips.tsx';
-import { RATE_TIERS } from './key-kind-fields.ts';
+import { rateOptions } from './key-kind-fields.ts';
 import type { KeyForm } from './use-key-form.ts';
 
 const MODES = [
@@ -18,6 +19,7 @@ export function StepLimits({
   orgId: string | null;
   errors: Record<string, string | undefined>;
 }) {
+  const plan = useOrgPlan(orgId ?? undefined, orgId !== null);
   return (
     <>
       <IpChips
@@ -31,7 +33,12 @@ export function StepLimits({
       {orgId !== null ? (
         <FormField label="Rate" error={errors.rateTier}>
           {(p) => (
-            <Select {...p} value={form.rate} onValueChange={form.setRate} options={RATE_TIERS} />
+            <Select
+              {...p}
+              value={form.rate}
+              onValueChange={form.setRate}
+              options={rateOptions(plan.data?.rateTier)}
+            />
           )}
         </FormField>
       ) : null}

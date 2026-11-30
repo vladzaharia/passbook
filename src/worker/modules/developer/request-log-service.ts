@@ -8,7 +8,7 @@ import type {
 import type { AuthContext } from '../../platform/auth.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
-import { apiRateTier, tierLimit } from '../../platform/rate-limit.ts';
+import { apiRateTier, orgRateLimit, tierLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getKey } from '../api-keys/repo.ts';
 import { parseScopes } from '../api-keys/service-dto.ts';
@@ -162,12 +162,18 @@ export async function apiRail(ctx: ServiceContext, auth: AuthContext | undefined
         : null;
   const row = keyId ? await getKey(ctx.env.DB, keyId, orgId) : null;
   const plan = await entitlementsOf(ctx, orgId);
-  const tier = apiRateTier(row?.rate_tier, ctx.env, { rateTier: plan['api.rateTier'] });
+  // A key with a platform scope stays on t600, as `keyAuthOf` charges it.
+  const platformScoped = row
+    ? parseScopes(row.scopes).some((s) => s.startsWith('platform:'))
+    : false;
+  const tier = platformScoped
+    ? 't600'
+    : apiRateTier(row?.rate_tier, ctx.env, { rateTier: plan['api.rateTier'] });
   return {
     mode: row?.mode ?? 'test',
     scopes: row ? parseScopes(row.scopes) : [],
     tier,
-    limitPerMinute: tierLimit(tier),
+    limitPerMinute: Math.min(tierLimit(tier), orgRateLimit(plan['api.orgRate'])),
     callsLastHour: series.reduce((sum, n) => sum + n, 0),
     series,
     key: row ? { id: row.id, name: row.name, prefix: row.prefix } : null,

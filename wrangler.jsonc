@@ -209,11 +209,13 @@
     // Join link submits per link and IP.
     { "name": "RL_JOIN", "namespace_id": "1019", "simple": { "limit": 10, "period": 60 } },
     // API key tiers: RL_API_KEY is t600. Limits here must equal TIERS in rate-limit.ts.
+    // RL_API_KEY_HIGH is tier t3000 (3000 a minute); the name predates the other tiers.
     {
       "name": "RL_API_KEY_HIGH",
       "namespace_id": "1020",
       "simple": { "limit": 3000, "period": 60 }
     },
+    // RL_API_KEY_BULK is tier t12000 (12000 a minute).
     {
       "name": "RL_API_KEY_BULK",
       "namespace_id": "1021",

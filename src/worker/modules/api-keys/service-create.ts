@@ -9,6 +9,7 @@ import type { ApiKeyKind } from '../../platform/api-key-token.ts';
 import { CREDENTIAL_SCOPES, effectiveScopes } from '../../platform/api-scopes.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
+import { apiRateTier } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { orgIsActive } from '../orgs/repo.ts';
@@ -16,7 +17,7 @@ import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId, delegableScopes } from './access.ts';
 import { attenuate } from './attenuate.ts';
 import { assertIpAllowEntitled } from './ip-allow-gate.ts';
-import { mintRateTier } from './plan-rate.ts';
+import { mintRateTier, planRate } from './plan-rate.ts';
 import { assertPlatformKey } from './platform-key.ts';
 import { countOpenChildren, getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';
@@ -191,7 +192,12 @@ async function childInput(
       .filter((r) => r.kind === 'pass_style')
       .map((r) => r.value) as Resources['passStyles'],
   };
-  const child = attenuate(parent, held, input);
+  const parentTier = apiRateTier(
+    parent.rate_tier,
+    ctx.env,
+    parent.org_id ? await planRate(ctx, parent.org_id) : undefined,
+  );
+  const child = attenuate(parent, held, input, parentTier);
   return {
     input: { ...input, ...child, mode: parent.mode } as z.infer<typeof CreateApiKeySchema>,
     parentHasIps: Boolean(parent.ip_allow && JSON.parse(parent.ip_allow).length > 0),
