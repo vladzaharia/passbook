@@ -7133,6 +7133,14 @@
     "note": "Opens one Google save link for every eligible pass of a bundle."
   },
   {
+    "key": "GET /brand/{orgId}/{brandId}/{file} new operation",
+    "class": "additive",
+    "operationId": "public.getBrandByOrgIdByBrandIdByFile",
+    "op": "GET /brand/{orgId}/{brandId}/{file}",
+    "change": "new operation",
+    "note": "Serves a brand's logo to holder pages and emails without a session; the path names the PNG's digest."
+  },
+  {
     "key": "GET /d/{code} new operation",
     "class": "additive",
     "operationId": "public.getDevicePassByCode",

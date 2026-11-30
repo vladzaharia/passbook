@@ -23,6 +23,8 @@ const Image = z.object({
     .string()
     .regex(/^[A-Za-z0-9_-]+$/)
     .optional(),
+  // Set by `brandedOrg` on an image the brand uploaded itself.
+  brandId: z.string().min(1).optional(),
 });
 const BrandingSchema = z.object({
   logoHasName: z.boolean().optional().catch(undefined),

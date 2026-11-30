@@ -26,11 +26,17 @@ export async function brandedOrg(
   } catch {
     own = {};
   }
+  const branding = objectOf(own);
+  // Tell a build where the brand's own images live: under the brand, not the org.
+  for (const slot of ['logo', 'icon'] as const) {
+    const image = branding[slot];
+    if (image && typeof image === 'object') branding[slot] = { ...image, brandId: brand.id };
+  }
   return {
     ...org,
     name: brand.name,
     personal: false,
-    branding: { ...objectOf(org.branding), ...objectOf(own) },
+    branding: { ...objectOf(org.branding), ...branding },
   };
 }
 

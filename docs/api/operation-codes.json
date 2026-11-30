@@ -6446,6 +6446,10 @@
   "public get /{file}": [
     "WALLET_IMAGE_NOT_FOUND"
   ],
+  "public get /{orgId}/{brandId}/{file}": [
+    "BRAND_IMAGE_NOT_FOUND",
+    "ORG_NOT_FOUND"
+  ],
   "public get /{orgId}/{file}": [
     "BRAND_IMAGE_NOT_FOUND",
     "ORG_NOT_FOUND"
