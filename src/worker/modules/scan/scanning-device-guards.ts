@@ -16,7 +16,7 @@ export function refuseStaffFields(input: Record<string, unknown>): void {
 
 /** The kind never changes: a layout is for a Staff device. */
 export function refuseScreenLayout(
-  role: 'scan' | 'monitor' | 'customer',
+  role: 'scan' | 'monitor' | 'customer' | 'kiosk',
   input: { surface?: unknown },
 ): void {
   if (!isStaffDeviceRole(role) && input.surface !== undefined)
