@@ -1,7 +1,7 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
 import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
-import { dailyAudit } from '../modules/audit/jobs.ts';
+import { minuteAudit } from '../modules/audit/jobs.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
 import { failStuckBroadcasts, startDueBroadcasts } from '../modules/broadcasts/start.ts';
 import { dailyChannels, sweepChannelApply } from '../modules/channels/apply-start.ts';
@@ -101,6 +101,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },
     { name: 'scan.retention', run: minuteScanRetention },
+    { name: 'audit.retention', run: minuteAudit },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'wallet.sync', run: drainWalletProviderSync },
@@ -137,7 +138,6 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'connections.retention', run: dailyConnections },
     { name: 'delivery.retention', run: dailyDelivery },
     { name: 'auth.retention', run: dailyAuth },
-    { name: 'audit.retention', run: dailyAudit },
     { name: 'events.retention', run: dailyEvents },
     { name: 'dlq.retention', run: async (ctx) => pruneDlqOutcomes(ctx.env.DB, ctx.clock.now()) },
     { name: 'apple.retention', run: dailyApple },

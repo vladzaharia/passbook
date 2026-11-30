@@ -9,7 +9,7 @@ export interface IncludedFromProps {
   plan: { id: string; name: string };
   /** One line on what the feature does. */
   line: string;
-  /** `billing:manage`. Without it the only action is Compare plans. */
+  /** `org:manage`. Without it the only action is Compare plans. */
   canManage: boolean;
   /** The Plan page, where Compare plans and (until the preset wizard) Upgrade lead. */
   planHref: string;

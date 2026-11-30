@@ -21,6 +21,7 @@ import {
 import { replaceInvitation, replaceMembership } from './repo-member-replace.ts';
 import { membersLimit, notLastOrgAdmin } from './repo-member-writes.ts';
 import * as repo from './repo-members.ts';
+import { assertRolesEntitled } from './role-gate.ts';
 
 /**
  * A fresh link and a new seven days for a pending invitation, mailed again. The old row is revoked
@@ -42,6 +43,7 @@ export async function resendOrgInvitation(
   keyRoleGuard(actor, storedRoles(old.roles));
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: old.email }, true);
   const roles = parseRoles(old.roles);
+  await assertRolesEntitled(ctx, orgId, roles);
   const token = ctx.ids.token(32);
   const row = {
     id: ctx.ids.id(),
@@ -98,6 +100,7 @@ export async function changeOrgMemberRoles(
   };
   const before = parseRoles(current.roles);
   keyRoleGuard(actor, before);
+  await assertRolesEntitled(ctx, orgId, roles, before);
   if (before.length === roles.length && before.every((role) => roles.includes(role)))
     return answer(current.id);
   const now = ctx.clock.now();

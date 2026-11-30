@@ -1,14 +1,6 @@
 import { OrgRoleSchema } from '../../../shared/contracts/org-membership.ts';
 import { hiddenOrgLabel, personalOrgLabel } from '../../../shared/copy/personal-org.ts';
-import {
-  all,
-  chunk,
-  placeholders,
-  prefixMatch,
-  run,
-  type SqlValue,
-  stmt,
-} from '../../platform/db.ts';
+import { all, chunk, placeholders, prefixMatch, type SqlValue, stmt } from '../../platform/db.ts';
 import { PUBLIC_AUDIT_SQL } from '../../platform/repo-audit-public.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -87,20 +79,6 @@ export async function listAuditRows(
   const sql = `SELECT id, at, org_id, actor_type, actor_id, action, target_type, target_id, request_id, detail
      FROM audit_log ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY id DESC LIMIT ?`;
   return all<AuditRow>(db, sql, [...params, limit]);
-}
-
-/** Deletes up to `limit` rows older than the cutoff; returns how many went. */
-export async function deleteAuditBefore(
-  db: D1Database,
-  cutoff: number,
-  limit: number,
-): Promise<number> {
-  const { changes } = await run(
-    db,
-    'DELETE FROM audit_log WHERE id IN (SELECT id FROM audit_log WHERE at < ? ORDER BY at LIMIT ?)',
-    [cutoff, limit],
-  );
-  return changes;
 }
 
 interface LabelSource {
