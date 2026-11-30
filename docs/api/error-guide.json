@@ -4600,5 +4600,35 @@
     "when": "The conflict was already resolved with the other side.",
     "fix": "Read the conflict to see which side was kept; a resolved conflict does not reopen.",
     "retryable": false
+  },
+  "BACKFILL_UNSUPPORTED": {
+    "title": "Backfill not supported",
+    "when": "The connector cannot list records, so there is nothing to backfill.",
+    "fix": "Use a connector that reads records, or sync normally.",
+    "retryable": false
+  },
+  "BACKFILL_WINDOW": {
+    "title": "Backfill window not allowed",
+    "when": "The window is longer than a year or ends in the future.",
+    "fix": "Send a from and to that span at most a year and have begun.",
+    "retryable": false
+  },
+  "HOOKS_NEEDS_WEBHOOK_MODE": {
+    "title": "Webhook mode required",
+    "when": "The connection is not in webhook mode, so it has no callback URL to register.",
+    "fix": "Set the connection to webhook mode, then register the hooks again.",
+    "retryable": false
+  },
+  "HOOKS_UNSUPPORTED": {
+    "title": "Hooks not supported",
+    "when": "The connector does not manage vendor webhooks.",
+    "fix": "Register the webhook in the vendor's own settings instead.",
+    "retryable": false
+  },
+  "PLAN_ORG_KIND_MISMATCH": {
+    "title": "Plan does not fit organization",
+    "when": "The developer plan is for developer organizations only, and they take no other plan.",
+    "fix": "Choose a plan for this organization type.",
+    "retryable": false
   }
 }
