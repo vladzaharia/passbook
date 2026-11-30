@@ -198,6 +198,54 @@ describe('tenant audit access', () => {
     expect(await listAuditRows(appEnv.DB, filter, 10)).toEqual([]);
   });
 
+  it('never returns a NULL-org row that targets the tenant org, whatever the filter names', async () => {
+    const { north, reader, membershipId, headers } = await setup();
+    // A request first: the fake session row exists once it is used.
+    expect((await get(`?orgId=${north.id}`, headers)).status).toBe(200);
+    const ctx = createServiceContext(appEnv);
+    await recordAudit(ctx, {
+      actorType: 'system',
+      action: 'null.org',
+      targetType: 'org',
+      targetId: north.id,
+    });
+    await recordAudit(ctx, {
+      orgId: north.id,
+      actorType: 'system',
+      action: 'north.row',
+      targetType: 'org',
+      targetId: north.id,
+    });
+    const revision = await firstRow<{ access_revision: number }>(
+      appEnv.DB,
+      'SELECT access_revision FROM orgs WHERE id = ?',
+      [north.id],
+    );
+    const session = await firstRow<{ id_hash: string }>(
+      appEnv.DB,
+      'SELECT id_hash FROM sessions WHERE user_id = ?',
+      [reader.id],
+    );
+    const authority: TenantPassWrite = {
+      kind: 'session',
+      orgId: north.id,
+      orgAccessRevision: revision?.access_revision ?? 0,
+      userId: reader.id,
+      sessionId: session?.id_hash as string,
+      sessionRoles: ['user'],
+      amr: 'oidc',
+      membershipId,
+      roles: ['read_only'],
+      capability: 'audit:read',
+      mode: 'live',
+    };
+    const tenant = { authority, now: systemClock.now() };
+    const rows = await listAuditRows(appEnv.DB, { tenant }, 10);
+    expect(rows.map((r) => r.action)).toEqual(['north.row']);
+    const targeted = await listAuditRows(appEnv.DB, { tenant, targetId: north.id }, 10);
+    expect(targeted.map((r) => r.action)).not.toContain('null.org');
+  });
+
   it('refuses a sandbox member in Live (409) and reads in Test, and refuses a revoked session row', async () => {
     const f = fixtures(appEnv);
     const sandbox = await makeOrg(f, { kind: 'developer' });

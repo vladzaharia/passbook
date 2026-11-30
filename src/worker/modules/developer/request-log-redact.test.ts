@@ -254,3 +254,19 @@ describe('redactBody blanks caller-shaped maps, nested and in arrays', () => {
     expect(JSON.stringify(out)).not.toContain(S);
   });
 });
+
+describe('redactBody blanks opaque keys by name, whatever their case', () => {
+  it('blanks a Scope or MANIFEST key under a safe-looking parent, even when its value is a scalar', () => {
+    const out = JSON.parse(
+      redacted({
+        id: 'p1',
+        key: { Scope: `${S}-a`, OVERRIDES: { b: `${S}-b` }, Manifest: `${S}-c` },
+      }),
+    );
+    expect(out.key).toEqual({
+      Scope: '[redacted]',
+      OVERRIDES: '[redacted]',
+      Manifest: '[redacted]',
+    });
+  });
+});
