@@ -7,6 +7,7 @@ import { dailyAuth } from '../modules/auth/jobs.ts';
 import { failStuckBroadcasts, startDueBroadcasts } from '../modules/broadcasts/start.ts';
 import { dailyChannels, sweepChannelApply } from '../modules/channels/apply-start.ts';
 import { sweepEntitlementJournal } from '../modules/channels/entitlement-sweep.ts';
+import { renewDueHooks } from '../modules/connections/hooks.ts';
 import { dailyConnections, reconcileConnections } from '../modules/connections/jobs.ts';
 import { refreshOAuthTokens } from '../modules/connections/oauth-refresh-job.ts';
 import { dailyDelivery, sweepDelivery } from '../modules/delivery/jobs.ts';
@@ -89,6 +90,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'device_passes.sweep', run: cronDevicePasses },
     { name: 'connections.schedule', run: reconcileConnections },
     { name: 'connections.oauth_refresh', run: refreshOAuthTokens },
+    { name: 'connections.hooks_renew', run: renewDueHooks },
     { name: 'templates.sync', run: syncBakedOnDeploy },
     { name: 'templates.fork_updates', run: (ctx) => planForkUpdates(ctx) },
     { name: 'passes.stale_reissue', run: reissueStalePasses },

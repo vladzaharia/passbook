@@ -1876,6 +1876,15 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 	}
 }
 
+// Backfill Replay a window of the source through a run of its own `POST /api/v1/connections/{id}/backfill`
+func (r *ConnectionsResource) Backfill(ctx context.Context, id string, body *ConnectionsBackfillBody, opts ...RequestOption) (*ConnectionsBackfillResult, error) {
+	var out ConnectionsBackfillResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/backfill", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Create Create a connection `POST /api/v1/connections`
 func (r *ConnectionsResource) Create(ctx context.Context, body *ConnectionsCreateBody, opts ...RequestOption) (*ConnectionsCreateResult, error) {
 	var out ConnectionsCreateResult
@@ -1966,6 +1975,15 @@ func (r *ConnectionsResource) RevokePreviousWebhookSecret(ctx context.Context, i
 func (r *ConnectionsResource) RotateWebhookSecret(ctx context.Context, id string, query *ConnectionsRotateWebhookSecretQuery, opts ...RequestOption) (*ConnectionsRotateWebhookSecretResult, error) {
 	var out ConnectionsRotateWebhookSecretResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/webhook-secret", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetHooks Register or unregister the vendor's webhooks `POST /api/v1/connections/{id}/hooks/{action}`
+func (r *ConnectionsResource) SetHooks(ctx context.Context, id string, action string, opts ...RequestOption) (*ConnectionsSetHooksResult, error) {
+	var out ConnectionsSetHooksResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/hooks/" + pathEscape(action)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

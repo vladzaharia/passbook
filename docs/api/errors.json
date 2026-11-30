@@ -757,6 +757,24 @@
       ]
     },
     {
+      "code": "BACKFILL_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "BACKFILL_WINDOW",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "BAD_REQUEST",
       "statuses": [
         400
@@ -2366,6 +2384,24 @@
       ],
       "modules": [
         "retention"
+      ]
+    },
+    {
+      "code": "HOOKS_NEEDS_WEBHOOK_MODE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "HOOKS_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
       ]
     },
     {

@@ -429,6 +429,10 @@
     "resource": "connections",
     "method": "create"
   },
+  "connections.postConnectionsByIdBackfill": {
+    "resource": "connections",
+    "method": "backfill"
+  },
   "connections.postConnectionsByIdFiles": {
     "resource": "connections.files",
     "method": "upload"
@@ -436,6 +440,10 @@
   "connections.postConnectionsByIdFilesByFileIdApply": {
     "resource": "connections.files",
     "method": "apply"
+  },
+  "connections.postConnectionsByIdHooksByAction": {
+    "resource": "connections",
+    "method": "setHooks"
   },
   "connections.postConnectionsByIdLinks": {
     "resource": "connections.links",

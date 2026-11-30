@@ -1196,6 +1196,16 @@ export type ConnectionRunFailedEvent = {
   simulated?: true;
 };
 
+export type ConnectionsBackfillParams = {
+  from: number;
+  to: number;
+};
+
+export type ConnectionsBackfillResponse = {
+  runId: string;
+  operationId: string | null;
+};
+
 export type ConnectionsCreateParams = {
   orgId: string;
   connectorType: string;
@@ -1998,6 +2008,11 @@ export type ConnectionsRunsListResponse = {
     durationMs: number | null;
   }>;
   nextCursor: string | null;
+};
+
+export type ConnectionsSetHooksResponse = {
+  registered: number;
+  expiresAt: number | null;
 };
 
 export type ConnectionsSetupRetrieveResponse = {
