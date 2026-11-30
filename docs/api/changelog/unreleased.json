@@ -3980,6 +3980,30 @@
     "note": "A version written by an identity move has source move."
   },
   {
+    "key": "GET /api/v1/passes/bulk-print/{jobId} 200.parts: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesBulkPrintByJobId",
+    "op": "GET /api/v1/passes/bulk-print/{jobId}",
+    "change": "200.parts: field added",
+    "note": "parts lists the PDFs of a ready job: part, label, size, face, count and pages."
+  },
+  {
+    "key": "GET /api/v1/passes/bulk-print/{jobId}/pdf optional parameter query:order added",
+    "class": "additive",
+    "operationId": "passes.getPassesBulkPrintByJobIdPdf",
+    "op": "GET /api/v1/passes/bulk-print/{jobId}/pdf",
+    "change": "optional parameter query:order added",
+    "note": "order=reverse returns the tickets last to first."
+  },
+  {
+    "key": "GET /api/v1/passes/bulk-print/{jobId}/pdf optional parameter query:part added",
+    "class": "additive",
+    "operationId": "passes.getPassesBulkPrintByJobIdPdf",
+    "op": "GET /api/v1/passes/bulk-print/{jobId}/pdf",
+    "change": "optional parameter query:part added",
+    "note": "part picks a PDF from the job's parts; the default is 1."
+  },
+  {
     "key": "GET /api/v1/passes/bulk-runs/{id} new operation",
     "class": "additive",
     "operationId": "passes.getPassesBulkRunsById",
@@ -10664,6 +10688,14 @@
     "op": "POST /api/v1/passes/bulk-print",
     "change": "202.operationId: field added",
     "note": "operationId names the operation that shows the print job; null when nothing was printed. The PDF stays at GET /api/v1/passes/bulk-print/{jobId}/pdf."
+  },
+  {
+    "key": "POST /api/v1/passes/bulk-print body.face: optional input field added",
+    "class": "additive",
+    "operationId": "passes.postPassesBulkPrint",
+    "op": "POST /api/v1/passes/bulk-print",
+    "change": "body.face: optional input field added",
+    "note": "face is front, back or all (default). Card sizes split fronts and backs into parts; other sizes ignore it."
   },
   {
     "key": "POST /api/v1/passes/bulk-reissue 202.operationId: field added",

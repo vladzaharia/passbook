@@ -7915,7 +7915,17 @@
    "state": "pending",
    "count": 0,
    "skipped": 0,
-   "lossy": false
+   "lossy": false,
+   "parts": [
+    {
+     "part": 0,
+     "label": "x",
+     "size": "x",
+     "face": "front",
+     "count": 0,
+     "pages": 0
+    }
+   ]
   }
  },
  {

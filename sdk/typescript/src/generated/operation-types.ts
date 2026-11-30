@@ -1065,6 +1065,12 @@ export type PrintJobsCreateResult = PrintJobsCreateResponse;
 /** Response of `printJobs.retrieve`. */
 export type PrintJobsRetrieveResult = PrintJobsRetrieveResponse;
 
+/** Query of `printJobs.downloadPdf`. */
+export type PrintJobsDownloadPdfQuery = {
+  part?: number;
+  order?: "same" | "reverse";
+};
+
 /** Request body of `passes.bulkReissue`. */
 export type PassesBulkReissueBody = PassesBulkReissueParams;
 

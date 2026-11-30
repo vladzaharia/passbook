@@ -1,6 +1,10 @@
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { BulkPrintStarted, BulkPrintStatus } from '../../../shared/contracts/prints.ts';
+import type {
+  BulkPrintStarted,
+  BulkPrintStatus,
+  PrintFace,
+} from '../../../shared/contracts/prints.ts';
 import { printLabel } from '../../../shared/copy/print-stock.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -13,8 +17,9 @@ import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import { getTemplate } from '../templates/repo.ts';
-import { readBulkStatus, writeBulkStatus } from './bulk-status.ts';
-import { bulkKey, bulkMarkerKey } from './pdf-store.ts';
+import { reverseTickets } from './bulk-render.ts';
+import { readBulkStatus, readOwnBulk, writeBulkStatus } from './bulk-status.ts';
+import { bulkMarkerKey, bulkPartKey } from './pdf-store.ts';
 import { manifestOf } from './repo.ts';
 import { adminWriter } from './repo-write.ts';
 import { ADMIN_PRINTS_PER_HOUR, mintPrint } from './service.ts';
@@ -37,6 +42,7 @@ export async function startBulkPrint(
   caller: BulkCaller,
   scope: ScopeArg,
   ids: string[],
+  face: PrintFace = 'all',
 ): Promise<BulkPrintStarted> {
   const { authority } = caller;
   const unique = [...new Set(ids)];
@@ -74,6 +80,8 @@ export async function startBulkPrint(
     count: printed.length,
     skipped: 0,
     lossy: false,
+    parts: [],
+    face,
     at: ctx.clock.now(),
     userId: caller.userId,
     mode: caller.mode,
@@ -101,6 +109,7 @@ export async function startBulkPrint(
       orgId,
       jobId,
       passIds: printed,
+      face,
       ...(op ? { operationId: op.id, attempt: op.attempt } : {}),
     });
   } catch (error) {
@@ -132,17 +141,19 @@ export async function bulkPrintStatus(
   return status;
 }
 
-/** The finished PDF, under the same rule as the status. */
+/** One part of the finished job, under the same rule as the status; `reverse` turns the tickets last to first. */
 export async function bulkPrintPdf(
   ctx: ServiceContext,
   who: Who,
   jobId: string,
-): Promise<R2ObjectBody> {
-  const status = await readBulkStatus(ctx.env.BUCKET, who, jobId, ctx.clock.now());
-  const object =
-    status?.state === 'ready' ? await ctx.env.BUCKET.get(bulkKey(who.orgId, jobId, 'pdf')) : null;
-  if (!object) throw new NotFoundError('Print job not found.', 'PRINT_JOB_NOT_FOUND');
-  return object;
+  pick: { part: number; order: 'same' | 'reverse' },
+): Promise<Uint8Array | ReadableStream> {
+  const stored = await readOwnBulk(ctx.env.BUCKET, who, jobId, ctx.clock.now());
+  const part = stored?.state === 'ready' ? stored.parts?.find((p) => p.part === pick.part) : null;
+  const object = part ? await ctx.env.BUCKET.get(bulkPartKey(who.orgId, jobId, pick.part)) : null;
+  if (!part || !object) throw new NotFoundError('Print job not found.', 'PRINT_JOB_NOT_FOUND');
+  if (pick.order === 'same') return object.body;
+  return reverseTickets(new Uint8Array(await object.arrayBuffer()), part.perTicket);
 }
 
 /** Card or Paper, by the size the pass's template prints at. */

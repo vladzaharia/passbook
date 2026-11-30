@@ -1780,7 +1780,8 @@
     "description": "Prints up to 50 passes of one org into one PDF. A job renders it; poll the job.",
     "request": {
       "ids": ["0193a1b2-7c00-7000-8000-7df1a6663d89"],
-      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "face": "front"
     },
     "response": {
       "jobId": "0193a1b2-7c00-7000-8000-000000000063",
@@ -1802,7 +1803,17 @@
       "count": 12,
       "skipped": 7,
       "engine": "pdf-lib",
-      "lossy": false
+      "lossy": false,
+      "parts": [
+        {
+          "part": 38,
+          "label": "Day pass",
+          "size": "cr80",
+          "face": "front",
+          "count": 12,
+          "pages": 16
+        }
+      ]
     }
   },
   "passes.getPassesBulkPrintByJobIdPdf": {

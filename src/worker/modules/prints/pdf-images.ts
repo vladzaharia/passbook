@@ -43,6 +43,7 @@ async function load(
   name: string,
   cache: ImageCache,
   maxBytes = MAX_IMAGE_BYTES,
+  cap = MAX_DISTINCT_IMAGES,
 ): Promise<ImageSource | undefined> {
   try {
     const asset = await openPublicAsset(ctx, pass, name);
@@ -53,7 +54,7 @@ async function load(
       return known ?? undefined;
     }
     // Past the cap no further image is read: the PDF would leave it out anyway.
-    if (cache.size >= MAX_DISTINCT_IMAGES) {
+    if (cache.size >= cap) {
       await asset.body.cancel();
       cache.set(asset.etag, null);
       ctx.log.warn('prints.pdf_image_refused', { code: 'PRINT_PDF_IMAGE_LIMIT', passId: pass.id });
@@ -117,10 +118,11 @@ async function loadPrint(
   pass: Pass,
   files: PaperFiles,
   cache: ImageCache,
+  cap: number,
 ): Promise<Record<string, ImageSource>> {
   const out: Record<string, ImageSource> = {};
   for (const [slot, name] of Object.entries(files.print ?? {})) {
-    const source = await load(ctx, pass, name, cache, PRINT_ART_MAX_BYTES);
+    const source = await load(ctx, pass, name, cache, PRINT_ART_MAX_BYTES, cap);
     if (source) out[slot] = source;
   }
   return out;
@@ -134,6 +136,8 @@ export async function loadImages(
   cache: ImageCache = new Map(),
   audience: 'holder' | 'staff' = 'staff',
   withPrint = false,
+  /** Distinct images the cache may hold; a bulk job lifts it and splits its parts by the budget instead. */
+  cap = MAX_DISTINCT_IMAGES,
 ): Promise<{
   logo?: ImageSource;
   art?: ImageSource;
@@ -141,10 +145,10 @@ export async function loadImages(
   print?: Record<string, ImageSource>;
 }> {
   const [logo, art, photo, print] = await Promise.all([
-    files.logo ? load(ctx, pass, files.logo, cache) : undefined,
-    files.art ? load(ctx, pass, files.art, cache, PRINT_ART_MAX_BYTES) : undefined,
+    files.logo ? load(ctx, pass, files.logo, cache, MAX_IMAGE_BYTES, cap) : undefined,
+    files.art ? load(ctx, pass, files.art, cache, PRINT_ART_MAX_BYTES, cap) : undefined,
     files.photo ? loadPhoto(ctx, pass, audience) : undefined,
-    withPrint ? loadPrint(ctx, pass, files, cache) : undefined,
+    withPrint ? loadPrint(ctx, pass, files, cache, cap) : undefined,
   ]);
   return {
     ...(logo ? { logo } : {}),

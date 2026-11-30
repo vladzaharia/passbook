@@ -1705,6 +1705,7 @@ __all__ = [
     "PrintJobsCreateResponseSkippedItem",
     "PrintJobsCreateResult",
     "PrintJobsRetrieveResponse",
+    "PrintJobsRetrieveResponsePartsItem",
     "PrintJobsRetrieveResult",
     "Problem",
     "ProblemIssuesItem",
@@ -12430,6 +12431,7 @@ class PrintDesignsRetrieveResponseSlotsItem(_Model):
 class PrintJobsCreateParams(_Model):
     ids: _List[str]
     orgId: str
+    face: _Literal["front", "back", "all"] | str | None = None
 
 class PrintJobsCreateResponse(_Model):
     jobId: str
@@ -12448,6 +12450,15 @@ class PrintJobsRetrieveResponse(_Model):
     skipped: int
     engine: _Literal["pdf-lib"] | str | None = None
     lossy: bool
+    parts: _List[PrintJobsRetrieveResponsePartsItem]
+
+class PrintJobsRetrieveResponsePartsItem(_Model):
+    part: int
+    label: str
+    size: str
+    face: _Literal["front", "back", "all"] | str
+    count: int
+    pages: int
 
 class Problem(_Model):
     type: str

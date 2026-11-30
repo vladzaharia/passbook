@@ -3142,16 +3142,19 @@ class PrintJobsResource:
         body: m.PrintJobsCreateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintJobsCreateResult:
-        """Print up to 50 passes of one org into one PDF; a job renders it `POST /api/v1/passes/bulk-print`"""
+        """Print up to 50 passes of one org into PDFs by size and face; a job renders them `POST /api/v1/passes/bulk-print`"""
         return self._core.request("POST", "/api/v1/passes/bulk-print", body=body, result=m.PrintJobsCreateResult, **opts)
 
     def download_pdf(
         self,
         job_id: str,
+        *,
+        part: int | None = None,
+        order: _Literal["same", "reverse"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> httpx.Response:
-        """The combined PDF of a finished bulk Print job `GET /api/v1/passes/bulk-print/{jobId}/pdf`"""
-        return self._core.request("GET", f"/api/v1/passes/bulk-print/{_p(job_id)}/pdf", raw=True, **opts)
+        """One part of a finished bulk Print job, as a PDF `GET /api/v1/passes/bulk-print/{jobId}/pdf`"""
+        return self._core.request("GET", f"/api/v1/passes/bulk-print/{_p(job_id)}/pdf", query={"part": part, "order": order}, raw=True, **opts)
 
     def retrieve(
         self,

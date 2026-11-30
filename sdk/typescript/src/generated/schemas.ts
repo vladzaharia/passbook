@@ -10137,6 +10137,7 @@ export type PrintDesignsRetrieveResponse = {
 export type PrintJobsCreateParams = {
   ids: Array<string>;
   orgId: string;
+  face?: "front" | "back" | "all";
 };
 
 export type PrintJobsCreateResponse = {
@@ -10156,6 +10157,14 @@ export type PrintJobsRetrieveResponse = {
   skipped: number;
   engine?: "pdf-lib";
   lossy: boolean;
+  parts: Array<{
+    part: number;
+    label: string;
+    size: string;
+    face: "front" | "back" | "all";
+    count: number;
+    pages: number;
+  }>;
 };
 
 export type Problem = {
