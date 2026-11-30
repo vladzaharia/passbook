@@ -3,7 +3,7 @@ import { Button } from '../../ui/button.tsx';
 import { AskHelp } from '../help/ask-help.tsx';
 import type { RequesterHelp } from '../help/requester.ts';
 import type { PinNote } from '../machine/types.ts';
-import { ApprovalSheet } from './approval-sheet.tsx';
+import { PinSheet } from '../ui/pin-sheet.tsx';
 
 /** The console's approval region: Manager PIN, Ask a manager, and the PIN sheet. */
 export function DeskApproval({
@@ -26,7 +26,7 @@ export function DeskApproval({
 }) {
   if (pin)
     return (
-      <ApprovalSheet
+      <PinSheet
         managers={desk.managers}
         code={desk.code ?? false}
         desk={desk.approvals === 'desk'}

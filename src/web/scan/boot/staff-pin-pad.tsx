@@ -4,7 +4,7 @@ import { Callout } from '../../ui/callout.tsx';
 import { PinDots } from '../result/approval-parts.tsx';
 import { usePinDraft } from '../result/use-pin-draft.ts';
 import { Keypad } from '../ui/keypad.tsx';
-import '../result/approval-tray.css';
+import '../ui/pin-sheet.css';
 
 const LENGTH = 6;
 /** A keyed PIN is dropped after this long with no key. */

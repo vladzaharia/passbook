@@ -141,7 +141,7 @@ describe('the desk panel of the result card', () => {
     );
     fireEvent.click(screen.getByTestId('scan-manager-pin'));
     expect(screen.getByTestId('scan-approval')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('dialog', { name: /Manager/ })).toBeVisible();
   });
 });
 

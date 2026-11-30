@@ -44,12 +44,9 @@ describe('who may approve in the scanner', () => {
     expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Needs a manager or desk lead');
     fireEvent.click(screen.getByTestId('scan-manager-pin'));
     // Two may approve: nobody is chosen for the person.
-    expect(screen.getByLabelText('Approver')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('PIN'), { target: { value: '123456' } });
-    // A PIN with no one chosen is never sent.
-    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
-    fireEvent.submit(screen.getByTestId('scan-approval'));
+    expect(screen.getByRole('group', { name: 'Choose who approves' })).toBeVisible();
+    // No keypad until someone is chosen: a PIN with no one chosen is never sent.
+    expect(screen.queryByTestId('scan-keypad')).toBeNull();
     expect(onApprove).not.toHaveBeenCalled();
   });
 

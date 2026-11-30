@@ -101,9 +101,7 @@ describe('a Desk moves a lost tag', () => {
     const sent: unknown[] = [];
     render(<Harness start={r4.state} sent={sent} />);
     fireEvent.click(screen.getByRole('button', { name: 'Ask a manager' }));
-    const field = screen.getByTestId('scan-approval').querySelector('input') as HTMLInputElement;
-    fireEvent.change(field, { target: { value: '123456' } });
-    fireEvent.submit(screen.getByTestId('scan-approval'));
+    for (const d of '123456') fireEvent.click(screen.getByRole('button', { name: d }));
     const bind = sent.find(
       (c) => (c as { c: string; body?: { preview?: boolean } }).c === 'assign.bind' && true,
     ) as { body: { preview: boolean; move?: boolean; approval?: { pin: string } } } | undefined;

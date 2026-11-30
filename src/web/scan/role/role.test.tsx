@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../lib/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { FlipSheet } from './flip-sheet.tsx';
-import { RoleUnlock } from './unlock-sheet.tsx';
+import { RoleUnlock } from './role-unlock.tsx';
 
 const apiWith = (setRole: ReturnType<typeof vi.fn>) => ({ setRole }) as unknown as ScanApi;
 
@@ -39,7 +39,33 @@ describe('device flip client', () => {
       await vi.advanceTimersByTimeAsync(2100);
     });
     expect(setRole).toHaveBeenCalledWith({ role: 'scan' });
+    expect(screen.getByRole('dialog', { name: 'Manager PIN' })).toBeTruthy();
     expect(screen.getByText('Back to scanning?')).toBeTruthy();
+  });
+
+  it('sends the PIN with the unlock, and says how many tries are left when it is wrong', async () => {
+    const setRole = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError({ status: 403, code: 'UNLOCK_REQUIRED' }))
+      .mockRejectedValueOnce(
+        new ApiError({ status: 400, code: 'PIN_INVALID', fields: { triesLeft: '2' } }),
+      )
+      .mockResolvedValue({});
+    const refetch = vi.fn().mockResolvedValue(undefined);
+    render(<RoleUnlock api={apiWith(setRole)} refetch={refetch} />);
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Hold to switch back' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2100);
+    });
+    const type = async (digits: string) => {
+      for (const d of digits) fireEvent.click(screen.getByRole('button', { name: d }));
+      await act(async () => {});
+    };
+    await type('111111');
+    expect(setRole).toHaveBeenLastCalledWith({ role: 'scan', unlock: { pin: '111111' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('Wrong PIN. 2 tries left.');
+    await type('222222');
+    expect(refetch).toHaveBeenCalled();
   });
 });
 

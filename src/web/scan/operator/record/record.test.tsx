@@ -113,7 +113,7 @@ describe('the operator record for a scan', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Ask a manager/ }));
     expect(screen.getByTestId('op-pin')).toBeInTheDocument();
-    expect(screen.getByText('Approves this entry only.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Manager PIN' })).toBeInTheDocument();
   });
 
   it('offers a hold its override, and nothing on a plain refusal', () => {

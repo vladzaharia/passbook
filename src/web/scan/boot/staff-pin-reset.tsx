@@ -10,7 +10,7 @@ import { usePinDraft } from '../result/use-pin-draft.ts';
 import { Keypad } from '../ui/keypad.tsx';
 import { StageCard } from '../ui/stage-card.tsx';
 import { issuedPins } from './pin-reset-state.ts';
-import '../result/approval-tray.css';
+import '../ui/pin-sheet.css';
 
 const LENGTH = 6;
 const IDLE_MS = 30_000;

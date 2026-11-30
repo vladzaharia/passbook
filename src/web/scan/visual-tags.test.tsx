@@ -27,7 +27,7 @@ describe('tag scenarios', () => {
       (s) => s.startsWith('assign-') || s.startsWith('request-card'),
     )) {
       const { unmount } = render(<TagVisual scenario={scenario} />);
-      expect(screen.getAllByRole('heading', { level: 1 }).length, scenario).toBe(1);
+      expect(screen.getAllByRole('heading', { level: 1, hidden: true }).length, scenario).toBe(1);
       unmount();
     }
   });

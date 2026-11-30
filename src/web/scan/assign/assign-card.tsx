@@ -2,9 +2,9 @@ import { CircleAlert, Loader2, Search } from 'lucide-react';
 import { type CSSProperties, useEffect, useRef } from 'react';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import type { AssignState } from '../machine/assign-state.ts';
-import { ApprovalSheet } from '../result/approval-sheet.tsx';
 import { VerdictGlyph } from '../result/verdict-glyph.tsx';
 import { fill } from '../ui/copy.ts';
+import { PinSheet } from '../ui/pin-sheet.tsx';
 import { useVisibleViewport } from '../ui/tray.tsx';
 import { useScrollTabStop } from '../ui/use-scroll-tab-stop.ts';
 import { ConfirmBody } from './assign-confirm.tsx';
@@ -180,7 +180,7 @@ function Body({ a, ctx, on }: { a: AssignState; ctx: AssignCardContext; on: Assi
         </div>
       ) : null}
       {a.pin?.open && a.step === 'pass' && !ctx.manager ? (
-        <ApprovalSheet
+        <PinSheet
           managers={ctx.managers}
           code={ctx.code}
           action={TAG_EXTRA_COPY.pinFor}

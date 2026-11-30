@@ -1,9 +1,6 @@
-import { ShieldCheck } from 'lucide-react';
-import { SCAN_COPY, scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
-import { Dialog, DialogContent } from '../../../ui/dialog.tsx';
 import type { PinNote } from '../../machine/types.ts';
-import { ApprovalSheet } from '../../result/approval-sheet.tsx';
+import { PinSheet } from '../../ui/pin-sheet.tsx';
 
 const R = OPERATOR_COPY.record.pin;
 
@@ -16,8 +13,8 @@ export interface PinDesk {
 }
 
 /**
- * A Manager's PIN, in place over the record: who is asking, what was held, and that it approves
- * this entry only. The PIN form itself is the scanner's, so the tries and lockout read the same.
+ * A Manager's PIN over the record: who is asking and what was held. The sheet is the scanner's
+ * `PinSheet`, so the tries and lockout read the same everywhere.
  */
 export function PinDialog({
   open,
@@ -32,29 +29,18 @@ export function PinDialog({
   name: string;
   held: string | null;
 }) {
+  if (!open) return null;
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        size="sm"
-        title={SCAN_COPY.actions.managerPin}
-        description={scanLine(R.question, { name })}
-        data-testid="op-pin"
-      >
-        {held ? (
-          <p className="op-pin-held">
-            <ShieldCheck aria-hidden /> {held}
-          </p>
-        ) : null}
-        <ApprovalSheet
-          managers={desk.managers}
-          code={desk.code}
-          desk={desk.approvals === 'desk'}
-          note={desk.note}
-          onApprove={desk.onApprove}
-          onCancel={() => onOpenChange(false)}
-        />
-        <p className="op-pin-foot">{R.approves}</p>
-      </DialogContent>
-    </Dialog>
+    <PinSheet
+      testId="op-pin"
+      managers={desk.managers}
+      code={desk.code}
+      desk={desk.approvals === 'desk'}
+      who={R.question.replace('{name}', name)}
+      action={held ?? undefined}
+      note={desk.note}
+      onApprove={desk.onApprove}
+      onCancel={() => onOpenChange(false)}
+    />
   );
 }
