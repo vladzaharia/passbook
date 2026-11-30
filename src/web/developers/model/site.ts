@@ -1,3 +1,4 @@
+import { CREDENTIAL_SCOPES } from '../../../shared/contracts/api-keys.ts';
 import { runOp } from '../../workbench/console/run-spec.ts';
 import { buildChangelog } from './changelog.ts';
 import { errorStatuses, errorStatusLabels } from './error-status.ts';
@@ -146,8 +147,12 @@ function view(
   const returnsExample = ok
     ? (exampleOf(asDict(ok[1]).content as Dict) ?? testMode(ref?.response))
     : undefined;
-  const requestExample = testMode((asDict(body).example as Json | undefined) ?? ref?.request);
   const scopes = [...new Set((op.security ?? []).flatMap((s) => s.apiKey ?? []))];
+  // A credential scope never works in Test, so its example keeps mode "live".
+  const rawRequest = (asDict(body).example as Json | undefined) ?? ref?.request;
+  const requestExample = scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s))
+    ? rawRequest
+    : testMode(rawRequest);
   const idempotent = /Idempotency-Key/.test(summary);
   const base: Omit<OpView, 'run'> = {
     anchor: sub ? `${sub}-${sdk.method}` : sdk.method,

@@ -18,7 +18,7 @@ func main() {
 
 	var body passbook.WalletAccountsGoogleManagedCreateBody
 	if err := json.Unmarshal([]byte(`{
-  "mode": "test"
+  "mode": "live"
 }`), &body); err != nil {
 		panic(err)
 	}
