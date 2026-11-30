@@ -41,7 +41,7 @@ describe('guard', () => {
     ['the lookup value', 'Member M-48213'],
     ['the lookup value spaced', 'm 48213'],
     ['a capability URL given', 'Manage: https://wallet.example/p/tok_abcdef123456'],
-    ['a token', 'tok_join_9988776655'],
+    ['a tok_ value', 'tok_join_9988776655'],
     ['a holder link path', 'wallet.example/p/AbCdEf1234AbCdEf1234AbCd'],
     ['a bundle link', 'https://x.example/b/zzzzzzzzzzzzzzzzzzzzzz'],
     ['a join link', 'https://x.example/j/abcdefghabcdefghabcdef'],
@@ -129,7 +129,7 @@ describe('guard', () => {
     ['a ?code= token', 'x.example/x?code=abc'],
     ['a scanner token', 'use wls_abcDEF123'],
     ['a try token', 'pbtry_abcDEF123.xyz'],
-    ['a live API key', 'pb_live_abcDEF123'],
+    ['a live pb_ value', 'pb_live_abcDEF123'],
   ])('drops %s', (_, text) => {
     expect(guard(text, {}), text).toBeUndefined();
   });
