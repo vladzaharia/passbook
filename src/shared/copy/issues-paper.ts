@@ -8,7 +8,18 @@ export const PAPER_WORDS = {
     (p) => `${p.name} is not on the pass.`,
   ),
   PAPER_FIELD_UNDRAWN: 'A card, strip, permit or coupon prints no extra fields.',
-  PAPER_INK: 'The pass colours are too light for black and white. It prints in black and white.',
+  PAPER_CONTRAST:
+    'The pass colours are too light for black and white. It prints in black and white.',
+  PAPER_ART: named(
+    'A print image is not on the template.',
+    ['name'],
+    (p) => `The template has no ${p.name} image.`,
+  ),
+  PAPER_DESIGN_NEEDS: named(
+    'The print design needs something this template lacks.',
+    ['name'],
+    (p) => `The design needs ${p.name}. It draws without it.`,
+  ),
   PAPER_SHEET: 'A home sheet applies to card and strip sizes only.',
   PAPER_INPUT: named(
     'A printed field names an input the template does not have.',

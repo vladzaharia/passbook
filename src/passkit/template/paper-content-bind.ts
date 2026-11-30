@@ -1,0 +1,266 @@
+/**
+ * Slot bindings for print designs (01 2.6, 3.1): a slot reads a content role, a template field, an
+ * expression or fixed text. Values come out keyed by the binding, not the slot, so a design switch
+ * with the same bindings leaves the paper hash alone. Every value passes the credential guard: a
+ * scan code, serial, barcode message, non-public lookup value or capability link never reaches a
+ * print. Snapshot roles (a count taken at print time) are never bound here.
+ */
+
+import { roleKind } from '../print/roles.ts';
+import type { Binding } from '../print/schema-base.ts';
+import type { Expr } from '../types.ts';
+import { ExprError } from './expr.ts';
+import { arrayRoles, type PaperArrays, type PaperDay } from './paper-content-arrays.ts';
+import type { PaperExtras, SlotEdit } from './paper-extras.ts';
+
+export type { PaperArrays, PaperDay };
+export type PaperBound = string | readonly string[] | readonly PaperDay[];
+export type SlotBinding =
+  | { role: string }
+  | { field: string }
+  | { expr: string }
+  | { text: string };
+
+/** The part of `PaperContent` a role reads. */
+export interface RoleSource extends PaperArrays {
+  brand: string;
+  title: string;
+  kicker: string;
+  noun: string;
+  start?: string;
+  end?: string;
+  doors?: string;
+  validFrom?: string;
+  validUntil?: string;
+  zone?: string;
+  venue?: string;
+  address?: string;
+  room?: string;
+  directions?: string;
+  holder?: string;
+  type?: string;
+  seat?: { section?: string; row?: string; seat?: string };
+  facts: { text: string }[];
+  items?: string[];
+  hero?: { zone?: string; plate?: string; offer?: string; offerNote?: string; name?: string };
+  info: Readonly<Record<string, string | undefined>>;
+  bring: string[];
+  help: string[];
+  terms?: string;
+  extras: { text: string }[];
+}
+
+const MAX_LIST = 40;
+/** A holder link, bundle, join or print claim link: a capability, never printed. */
+const CAPABILITY_URL = /\/(?:p|b|j)\/[A-Za-z0-9_-]{12,}|\/a#P[A-Z2-7]{8,}/;
+const MIN_CONTAINED = 8;
+
+export const bindingKey = (b: SlotBinding): string => {
+  const [kind, value] = Object.entries(b)[0] as [string, string];
+  return `${kind}:${value}`;
+};
+
+/** The binding an org's slot edit sets, if any. */
+export function editBinding(edit: SlotEdit): SlotBinding[] {
+  if (edit.hide) return [];
+  if (edit.role !== undefined) return [{ role: edit.role }];
+  if (edit.field !== undefined) return [{ field: edit.field }];
+  if (edit.expr !== undefined) return [{ expr: edit.expr }];
+  if (edit.text !== undefined) return [{ text: edit.text }];
+  return [];
+}
+
+/** A slot's binding after the org's edits: an edit's binding wins, `hide` removes it. */
+export function effectiveBindings(
+  slots: Iterable<{ id: string; bind?: Binding }>,
+  edits: ReadonlyMap<string, SlotEdit>,
+): Map<string, SlotBinding> {
+  const out = new Map<string, SlotBinding>();
+  for (const { id, bind } of slots) {
+    const edit = edits.get(id);
+    if (edit?.hide) continue;
+    const bound = (edit ? editBinding(edit)[0] : undefined) ?? bind;
+    if (bound) out.set(id, bound);
+  }
+  return out;
+}
+
+export const credentialGuard =
+  (credentials: ReadonlySet<string>) =>
+  (value: string): boolean => {
+    const v = value.trim();
+    if (credentials.has(v) || CAPABILITY_URL.test(v)) return true;
+    for (const c of credentials) if (c.length >= MIN_CONTAINED && v.includes(c)) return true;
+    return false;
+  };
+
+const one = (v: string | undefined): PaperBound | undefined => (v ? v : undefined);
+
+/** A content role's value; a snapshot or schedule role has none (the engine reads those at print). */
+export function roleValue(role: string, c: RoleSource): PaperBound | undefined {
+  const kind = roleKind(role);
+  if (kind === undefined || kind === 'snapshot' || kind === 'schedule') return undefined;
+  if (role.startsWith('info.')) return one(c.info[role.slice(5)]);
+  switch (role) {
+    case 'brand':
+    case 'title':
+    case 'kicker':
+    case 'noun':
+    case 'start':
+    case 'end':
+    case 'doors':
+    case 'validFrom':
+    case 'validUntil':
+    case 'zone':
+    case 'venue':
+    case 'address':
+    case 'room':
+    case 'directions':
+    case 'holder':
+    case 'type':
+    case 'terms':
+      return one(c[role]);
+    case 'section':
+    case 'row':
+    case 'seat':
+      return one(c.seat?.[role]);
+    case 'plate':
+    case 'offer':
+    case 'offerNote':
+      return one(c.hero?.[role]);
+    case 'permitZone':
+      return one(c.hero?.zone);
+    case 'heroName':
+      return one(c.hero?.name);
+    case 'facts':
+      return c.facts.length ? c.facts.map((f) => f.text) : undefined;
+    case 'extras':
+      return c.extras.length ? c.extras.map((f) => f.text) : undefined;
+    case 'items':
+      return c.items?.length ? c.items : undefined;
+    case 'bring':
+      return c.bring.length ? c.bring : undefined;
+    case 'help':
+      return c.help.length ? c.help : undefined;
+    case 'sessions':
+      return c.sessions;
+    case 'stops':
+      return c.stops;
+    case 'days':
+      return c.days;
+    case 'mrz':
+      return c.mrz;
+    default:
+      return undefined;
+  }
+}
+
+export interface BindContext {
+  source: RoleSource;
+  /** A template field's text, already past the credential guard. */
+  field: (key: string) => string | undefined;
+  /** An expression's value, evaluated without the `pass` scope. */
+  evaluate: (expr: Expr) => unknown;
+  isCredential: (value: string) => boolean;
+}
+
+const str = (v: unknown): string | undefined =>
+  typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
+
+function bindingValue(b: SlotBinding, cx: BindContext): PaperBound | undefined {
+  if ('role' in b) return roleValue(b.role, cx.source);
+  if ('field' in b) return cx.field(b.field);
+  if ('text' in b) return b.text;
+  const v = cx.evaluate(b.expr);
+  if (Array.isArray(v)) {
+    const items = v.flatMap((x) => str(x) ?? []).slice(0, MAX_LIST);
+    return items.length ? items : undefined;
+  }
+  return str(v);
+}
+
+const isDays = (v: PaperBound): v is readonly PaperDay[] =>
+  typeof v !== 'string' && typeof v[0] === 'object';
+
+/** Every binding's value for this pass, by binding key. A literal `text` is kept: it is the org's word. */
+export function bindValues(
+  bindings: Iterable<SlotBinding>,
+  cx: BindContext,
+): Record<string, PaperBound> {
+  const out: Record<string, PaperBound> = {};
+  for (const b of bindings) {
+    const key = bindingKey(b);
+    if (key in out) continue;
+    const value = bindingValue(b, cx);
+    if (value === undefined) continue;
+    if (typeof value === 'string') {
+      if (!cx.isCredential(value)) out[key] = value;
+    } else if (isDays(value)) out[key] = value;
+    else {
+      const items = (value as readonly string[]).filter((s) => !cx.isCredential(s));
+      if (items.length) out[key] = items;
+    }
+  }
+  return out;
+}
+
+export interface PaperBackBlock {
+  title?: string;
+  lines: string[];
+  /** Has pass values in it (a field or an expression); only these are hashed. */
+  derived: boolean;
+}
+
+/** The org's back-of-card blocks for this pass. */
+export function resolveBack(
+  blocks: readonly ({ title?: string; text: string } | { title?: string; fields: string[] })[],
+  cx: Pick<BindContext, 'field' | 'evaluate' | 'isCredential'>,
+): PaperBackBlock[] {
+  return blocks.flatMap((block) => {
+    const derived = 'fields' in block || block.text.includes('{{');
+    const raw =
+      'fields' in block
+        ? block.fields.flatMap((ref) => cx.field(ref.split('.').at(-1) ?? ref) ?? [])
+        : (str(cx.evaluate(block.text)) ?? '').split('\n');
+    const lines = raw.map((s) => s.trim()).filter((s) => s && !cx.isCredential(s));
+    return lines.length ? [{ ...(block.title ? { title: block.title } : {}), lines, derived }] : [];
+  });
+}
+
+/** Adds the array roles, the bound values and the back blocks to a built content. */
+export function withBindings<T extends RoleSource>(
+  content: T,
+  o: {
+    field: (...keys: string[]) => string | undefined;
+    evalExpr: (e: Expr) => unknown;
+    credentials: ReadonlySet<string>;
+    bindings?: Iterable<SlotBinding>;
+    design: Pick<PaperExtras, 'custom' | 'back'>;
+  },
+): T & PaperArrays & { bound?: Record<string, PaperBound>; back?: PaperBackBlock[] } {
+  const arrays = arrayRoles(content, o.field);
+  const cx: BindContext = {
+    source: { ...content, ...arrays },
+    field: (key) => o.field(key),
+    evaluate: (e) => {
+      try {
+        return o.evalExpr(e);
+      } catch (error) {
+        if (!(error instanceof ExprError)) throw error;
+        return undefined;
+      }
+    },
+    isCredential: credentialGuard(o.credentials),
+  };
+  const bound = bindValues(
+    [...(o.bindings ?? []), ...[...(o.design.custom?.slots.values() ?? [])].flatMap(editBinding)],
+    cx,
+  );
+  const back = resolveBack(o.design.back ?? [], cx);
+  return {
+    ...content,
+    ...arrays,
+    ...(Object.keys(bound).length ? { bound } : {}),
+    ...(back.length ? { back } : {}),
+  };
+}

@@ -1,6 +1,7 @@
 /** The `paper` block's schema and design defaults (see paper.ts). */
 import { z } from 'zod';
 import type { Expr } from '../types.ts';
+import { type PaperExtras, parseExtras } from './paper-extras.ts';
 import {
   PAPER_SHEETS,
   PAPER_SIZES,
@@ -64,11 +65,21 @@ export const PaperManifestSchema = z.strictObject({
   bring: expr.optional(),
   /** The PassBook buddy as a small cameo beside "Issued with PassBook". Default off. */
   buddy: z.boolean().optional(),
+  // The additive keys: typed `unknown` here and parsed one by one in paper-extras.ts.
+  design: z.unknown().optional(),
+  faces: z.unknown().optional(),
+  punch: z.unknown().optional(),
+  palette: z.unknown().optional(),
+  art: z.unknown().optional(),
+  logo: z.unknown().optional(),
+  add: z.unknown().optional(),
+  custom: z.unknown().optional(),
+  back: z.unknown().optional(),
 });
 export type PaperManifest = z.infer<typeof PaperManifestSchema>;
 
 /** What the print page draws: the block with its defaults filled in. */
-export interface PaperDesign {
+export interface PaperDesign extends PaperExtras {
   size: PaperSize;
   /** Card or strip on a home sheet; absent prints at its own size. */
   sheet?: PaperSheet;
@@ -118,6 +129,7 @@ export function resolvePaper(raw: unknown): PaperDesign {
   const { size, sheet, barcode, fields, terms, holder, kind, ink, fold, bring, buddy } =
     parsed.data;
   return {
+    ...parseExtras(parsed.data).value,
     size,
     ...(sheet && sheetApplies(size) ? { sheet } : {}),
     // A card or a small strip has no room for Code 128 (a validation error); it draws QR.

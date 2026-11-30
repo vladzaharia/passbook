@@ -14,6 +14,13 @@ import { relevanceOf } from '../wallets/view-parts.ts';
 import { ExprError, evaluate } from './expr.ts';
 import { applyDefaults } from './manifest.ts';
 import { lookupIsPublic, type PaperDesign, type PaperInk, type PaperKind } from './paper.ts';
+import {
+  type PaperBackBlock,
+  type PaperBound,
+  type PaperDay,
+  type SlotBinding,
+  withBindings,
+} from './paper-content-bind.ts';
 import { ART_ORDER, wantsPhoto } from './paper-content-util.ts';
 import { checkInOnce, declaredTimes, printZone } from './paper-declared.ts';
 import { type PaperColors, paperInk } from './paper-ink.ts';
@@ -74,6 +81,14 @@ export interface PaperContent {
   terms?: string;
   /** Fields the design names, after the credential guards. */
   extras: { label?: string; text: string }[];
+  sessions?: string[];
+  stops?: string[];
+  days?: PaperDay[];
+  mrz?: [string, string];
+  /** Values by binding key (`role:start`, `field:seat`); no snapshot roles, no credentials. */
+  bound?: Record<string, PaperBound>;
+  /** The org's back-of-card blocks, resolved. */
+  back?: PaperBackBlock[];
 }
 
 export interface PaperContentInput {
@@ -93,6 +108,8 @@ export interface PaperContentInput {
   orgTimeZone?: string | null;
   /** Image slots the template ships (`logo`, `artwork`, ...). Absent: the logo is assumed, no art. */
   images?: readonly string[];
+  /** The design's own slot bindings (from the registry); the org's edits are added to them. */
+  bindings?: Iterable<SlotBinding>;
 }
 
 const text = (v: RoleValue | undefined): string | undefined => {
@@ -253,7 +270,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
   );
   const room = parts.room && parts.room !== venue ? parts.room : undefined;
   const address = dedupeAddress(room, dedupeAddress(venue, parts.address));
-  return {
+  const content: PaperContent = {
     brand: passJson.organizationName,
     kind,
     ink: mono || !colour ? 'mono' : 'colour',
@@ -288,4 +305,11 @@ export function paperContent(input: PaperContentInput): PaperContent {
     ...(terms ? { terms } : {}),
     extras,
   };
+  return withBindings(content, {
+    field,
+    evalExpr,
+    credentials,
+    bindings: input.bindings,
+    design,
+  });
 }

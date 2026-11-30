@@ -110,7 +110,7 @@ describe('paper block validation', () => {
     };
     const base = withPaper({ schema: 1, size: 'a4', barcode: 'qr' });
     expect(paperManifestIssues(base, { passJson: pastel }).map((i) => i.code)).toEqual([
-      'PAPER_INK',
+      'PAPER_CONTRAST',
     ]);
     const mono = withPaper({ schema: 1, size: 'a4', barcode: 'qr', ink: 'mono' });
     expect(paperManifestIssues(mono, { passJson: pastel })).toEqual([]);
