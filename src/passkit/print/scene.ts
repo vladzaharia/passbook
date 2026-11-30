@@ -30,10 +30,25 @@ export interface SceneGradient {
   angle: number;
 }
 
+/** An outline. `role` is the palette role, already resolved to a colour by the engine. */
+export interface SceneStroke {
+  width: number;
+  role: string;
+}
+
 export interface SceneRect extends SceneBox {
   type: 'rect';
   fill: string | SceneGradient;
   radius?: number;
+  stroke?: SceneStroke;
+}
+
+/** SVG path data in the box's frame (mm from its top-left corner), for motifs and gauges. */
+export interface ScenePath extends SceneBox {
+  type: 'path';
+  d: string;
+  fill?: string;
+  stroke?: SceneStroke;
 }
 
 export interface SceneImage extends SceneBox {
@@ -61,24 +76,14 @@ export interface SceneText {
   runs: SceneRun[];
 }
 
-/** SVG path data in the box's frame (mm from the box's top-left), for motifs and gauges. */
-export interface ScenePath extends SceneBox {
-  type: 'path';
-  d: string;
-  fill?: string;
-  stroke?: string;
-  /** Stroke width in mm. */
-  strokeWidth?: number;
-}
-
 /** A print code (QR or Code 128). `drawing` is the caller's drawing type; the engine only places it. */
 export interface SceneCode<D = unknown> extends SceneBox {
   type: 'code';
   drawing: D;
-  /** The door code or the second code. */
-  role: 'door' | 'second';
   /** One module in mm. */
   module: number;
+  /** The door code or the second code. */
+  role: 'door' | 'second';
 }
 
 export interface SceneLine {
@@ -112,9 +117,9 @@ export interface SceneGroup {
 
 export type SceneItem<D = unknown> =
   | SceneRect
+  | ScenePath
   | SceneImage
   | SceneText
-  | ScenePath
   | SceneCode<D>
   | SceneLine
   | SceneClip

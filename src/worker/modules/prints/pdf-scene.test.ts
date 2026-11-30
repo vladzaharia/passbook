@@ -206,8 +206,7 @@ describe('renderScene', () => {
         h: 10,
         d: 'M0 0 L10 0 L5 10 Z',
         fill: '#000000',
-        stroke: '#FFFFFF',
-        strokeWidth: 0.3,
+        stroke: { role: '#FFFFFF', width: 0.3 },
       },
       { type: 'line', x1: 0, y1: 30, x2: 80, y2: 30, color: '#9CA3B1', width: 0.2, dash: [1, 1] },
       {
