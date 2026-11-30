@@ -16,6 +16,14 @@
     "note": "A key removed or moved while the request ran now answers 409 API_KEY_CHANGED, not API_KEY_NOT_FOUND."
   },
   {
+    "key": "DELETE /api/v1/assistant/threads/{id} operation removed",
+    "class": "breaking",
+    "operationId": "assistant.deleteAssistantThreadsById",
+    "op": "DELETE /api/v1/assistant/threads/{id}",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/brand/web-logo 200.kind: field added",
     "class": "additive",
     "operationId": "brand.deleteBrandWebLogo",
@@ -700,6 +708,14 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeys",
@@ -855,6 +871,14 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysById",
@@ -925,6 +949,14 @@
     "op": "GET /api/v1/api-keys/{id}",
     "change": "200.scopes[]: enum value \"platform:read\" added",
     "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:read\" added",
@@ -1031,12 +1063,52 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
+    "key": "GET /api/v1/assistant/runs/{id} operation removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/assistant/status 200.banner: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantStatus",
+    "op": "GET /api/v1/assistant/status",
+    "change": "200.banner: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/assistant/status 200.nextPlan: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantStatus",
+    "op": "GET /api/v1/assistant/status",
+    "change": "200.nextPlan: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/assistant/status 200.reason: enum value \"budget_paused\" removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantStatus",
+    "op": "GET /api/v1/assistant/status",
+    "change": "200.reason: enum value \"budget_paused\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/assistant/status new operation",
     "class": "additive",
     "operationId": "assistant.getAssistantStatus",
     "op": "GET /api/v1/assistant/status",
     "change": "new operation",
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
+  },
+  {
+    "key": "GET /api/v1/assistant/threads/{id} operation removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantThreadsById",
+    "op": "GET /api/v1/assistant/threads/{id}",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
@@ -1719,6 +1791,14 @@
     "note": "resourceId is the pass, template or key the call touched."
   },
   {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "developer.getHome",
@@ -1917,6 +1997,14 @@
     "op": "GET /api/v1/developer/logs/{id}",
     "change": "200.resourceId: field added",
     "note": "resourceId is the pass, template or key the call touched."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"billing:read\" added",
@@ -4314,6 +4402,14 @@
     "op": "GET /api/v1/platform/apple/identity-moves/preview",
     "change": "new operation",
     "note": "Dry run of an identity move: pass, device and holder counts, kept passes by reason. 409 IDENTITY_CHAIN_INVALID if the target cannot sign. Session only."
+  },
+  {
+    "key": "GET /api/v1/platform/assistant/budget operation removed",
+    "class": "breaking",
+    "operationId": "assistant.getPlatformAssistantBudget",
+    "op": "GET /api/v1/platform/assistant/budget",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/catalog/versions new operation",
@@ -8319,6 +8415,14 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeys",
@@ -8421,6 +8525,14 @@
     "op": "POST /api/v1/api-keys",
     "change": "body.rateTier: optional input field added",
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"billing:read\" added",
@@ -8714,6 +8826,14 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -8867,6 +8987,14 @@
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.rateTier: enum value \"t6000\" added",
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
@@ -9024,6 +9152,14 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -9177,6 +9313,14 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|0.rateTier: enum value \"t6000\" added",
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
@@ -9334,6 +9478,14 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
@@ -9489,6 +9641,14 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"assistant:run\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"assistant:run\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
@@ -9559,6 +9719,38 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.scopes[]: enum value \"platform:read\" added",
     "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
+  },
+  {
+    "key": "POST /api/v1/assistant/images operation removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantImages",
+    "op": "POST /api/v1/assistant/images",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/assistant/runs operation removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRuns",
+    "op": "POST /api/v1/assistant/runs",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply operation removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel operation removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/broadcasts 201.message: field added",
