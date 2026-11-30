@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPlayer, sound } from './player.ts';
-import { GARNISH, TONES } from './tones.ts';
+import { GARNISH, HAPTIC, TONES } from './tones.ts';
 
 interface Param {
   value: number;
@@ -145,13 +145,64 @@ describe('sound', () => {
       ok: 110,
       reward: 300,
       heads_up: 240,
-      refused: 370,
-      system: 240,
+      refused: 160,
       undo: 60,
       read: 25,
     };
     for (const [name, total] of Object.entries(totals))
       expect(Math.max(...TONES[name as keyof typeof TONES].map((n) => n[3] + n[4]))).toBe(total);
+  });
+
+  it('maps each verdict to its tone and tap', () => {
+    expect(TONES.ok).toHaveLength(1);
+    expect(TONES.heads_up).toHaveLength(2);
+    expect(TONES.refused).toHaveLength(1);
+    expect(TONES.system).toHaveLength(0);
+    const hz = (t: keyof typeof TONES) => TONES[t][0]?.[1] ?? 0;
+    expect(hz('ok')).toBeGreaterThan(hz('heads_up'));
+    expect(hz('heads_up')).toBeGreaterThan(hz('refused'));
+    expect(HAPTIC.ok).toHaveLength(1);
+    expect(HAPTIC.heads_up).toHaveLength(3);
+    expect(HAPTIC.refused).toHaveLength(1);
+    expect((HAPTIC.refused?.[0] ?? 0) > (HAPTIC.ok?.[0] ?? 0)).toBe(true);
+    expect(HAPTIC.system).toBeUndefined();
+  });
+
+  it('system plays no note', () => {
+    const s = createPlayer();
+    s.unlock();
+    s.play('system');
+    expect(FakeContext.all[0]?.oscs).toHaveLength(0);
+  });
+
+  it('a screen plays only ok, and only with sound on', () => {
+    const s = createPlayer();
+    s.unlock();
+    for (const t of ['heads_up', 'refused', 'system', 'reward'] as const)
+      s.play(t, { screen: true });
+    const ctx = FakeContext.all[0] as FakeContext;
+    expect(ctx.oscs).toHaveLength(0);
+    s.play('ok', { screen: true });
+    expect(ctx.oscs).toHaveLength(1);
+    s.setEnabled(false);
+    s.play('ok', { screen: true });
+    expect(ctx.oscs).toHaveLength(1);
+  });
+
+  it('taps through navigator.vibrate where present, and never throws where absent', () => {
+    const vibrate = vi.fn(() => true);
+    vi.stubGlobal('navigator', { vibrate });
+    const s = createPlayer();
+    expect(s.tap('refused')).toBe(true);
+    expect(vibrate).toHaveBeenLastCalledWith([...(HAPTIC.refused ?? [])]);
+    expect(s.tap('system')).toBe(false);
+    expect(s.tap('heads_up', true)).toBe(false);
+    expect(s.tap('ok', true)).toBe(true);
+    expect(vibrate).toHaveBeenCalledTimes(2);
+    vi.stubGlobal('navigator', {});
+    expect(s.tap('ok')).toBe(false);
+    vi.stubGlobal('navigator', undefined);
+    expect(() => s.tap('ok')).not.toThrow();
   });
 
   it('garnishes land at the impact time minus the output latency, else the base latency', () => {
@@ -234,11 +285,11 @@ describe('sound', () => {
       expect(typeof sound[k]).toBe('function');
   });
 
-  it('fits 1.75 kB of source', () => {
+  it('fits 2.1 kB of source', () => {
     const dir = join(process.cwd(), 'src/web/scan/sound');
     const source = ['tones.ts', 'player.ts', 'audio-unlock.ts']
       .map((f) => readFileSync(join(dir, f), 'utf8'))
       .join('\n');
-    expect(gzipSync(source, { level: 9 }).length).toBeLessThanOrEqual(1.75 * 1024);
+    expect(gzipSync(source, { level: 9 }).length).toBeLessThanOrEqual(2.1 * 1024);
   });
 });
