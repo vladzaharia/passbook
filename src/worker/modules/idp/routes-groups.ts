@@ -41,6 +41,13 @@ const WRITE = {
   stepUp: { maxAgeSec: STEP_UP_SECONDS },
 } as const;
 
+/** Member and org-rule writes put people in groups other apps trust: a person only, never a key (D11b-03). */
+const MEMBER_WRITE = {
+  platform: 'platform:groups',
+  signIn: 'oidc',
+  stepUp: { maxAgeSec: STEP_UP_SECONDS },
+} as const;
+
 /** Mount at /api/v1/platform. */
 export const idpGroupsRoutes = createRouter();
 
@@ -167,7 +174,7 @@ register(
     body: GroupRuleInputSchema,
     response: GroupRuleSchema,
     status: 201,
-    auth: WRITE,
+    auth: MEMBER_WRITE,
   },
   (c) => {
     const body = c.req.valid('json');
@@ -185,7 +192,7 @@ register(
     summary: 'End an org rule',
     params: GroupRuleParamSchema,
     response: OkSchema,
-    auth: WRITE,
+    auth: MEMBER_WRITE,
   },
   (c) => {
     const { key, id } = c.req.valid('param');
@@ -228,7 +235,7 @@ register(
     body: CreateGroupMemberSchema,
     response: GroupMemberSchema,
     status: 201,
-    auth: WRITE,
+    auth: MEMBER_WRITE,
   },
   (c) => {
     const body = c.req.valid('json');
@@ -246,7 +253,7 @@ register(
     summary: 'Remove a manual member',
     params: GroupRuleParamSchema,
     response: OkSchema,
-    auth: WRITE,
+    auth: MEMBER_WRITE,
   },
   (c) => {
     const { key, id } = c.req.valid('param');

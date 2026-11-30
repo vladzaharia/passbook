@@ -1,3 +1,4 @@
+import { alert } from './ledger.ts';
 import { failure, ok, type Req } from './pocket-http.ts';
 import { HEALTH_TTL } from './policy.ts';
 import { ID, type Registry, type Settings } from './registry.ts';
@@ -87,6 +88,14 @@ async function nameFromList(req: Req, r: Routes, id: string): Promise<string | n
   return null;
 }
 
+/** The name of a group by id, or null when it does not exist. */
+async function nameById(req: Req, r: Routes, id: string): Promise<string | null> {
+  const res = await req('GET', r.group(id));
+  if (res.status === 404) return null;
+  if (!ok(res)) throw failure(res);
+  return str((res.body as { name?: unknown } | null)?.name);
+}
+
 /**
  * First sight of an adopted group: its name is recorded, and later writes need the live name to match. A name
  * inside the namespace, one that reads as an admin group, or one a registry or protected group has is refused:
@@ -112,8 +121,12 @@ export async function recordAdoptedNames(
   ];
   const refused: string[] = [];
   for (const a of settings.adopt.filter((x) => !known.has(x.key))) {
-    const name = await nameFromList(req, r, a.id);
-    if (name === null) continue;
+    const name = (await nameFromList(req, r, a.id)) ?? (await nameById(req, r, a.id));
+    if (name === null) {
+      refused.push(`g:${a.key}`);
+      alert('error', 'binding.adopted_group_unfound', { key: a.key });
+      continue;
+    }
     if (name.startsWith(groupPrefix) || /admin/i.test(name) || taken.includes(name))
       refused.push(`g:${a.key}`);
     else await recordAdopted(db, a.key, a.id, name, at);
