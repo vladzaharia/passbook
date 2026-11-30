@@ -33,7 +33,8 @@ export function refusedKeyIn(ops: unknown): string | null {
  * so a lookalike host differs). Empty means the draft adds nothing the member did not ask for. Pass the
  * manifests so bindings, input defaults and lookups count. A barcode or action target is known only if
  * the base had it in the same slot; text moves freely. A URL with userinfo or one that does not parse
- * is always introduced.
+ * is always introduced. An interpolated barcode or action binding is introduced unless the base has
+ * the same binding in that slot or the member typed it.
  */
 export function introducedTargets(
   base: unknown,
@@ -42,12 +43,15 @@ export function introducedTargets(
   manifests: { base?: unknown; draft?: unknown } = {},
 ): string[] {
   const baseSlots = slotTargets(base, manifests.base);
-  const inBase = new Set(baseSlots.map((s) => s.target));
-  const inBaseSlot = new Set(baseSlots.map((s) => `${s.slot}|${s.target}`));
+  const inBase = new Set(baseSlots.flatMap((s) => (s.id ? [] : [s.target])));
+  const inBaseSlot = new Set(baseSlots.flatMap((s) => (s.id ? [] : [`${s.slot}|${s.target}`])));
+  const baseBindings = new Set(baseSlots.flatMap((s) => (s.id ? [s.id] : [])));
   const typed = new Set(canonicalTargets(memberText));
   const out = new Set<string>();
-  for (const { target, slot } of slotTargets(draft, manifests.draft)) {
-    if (target.startsWith(UNSAFE)) out.add(target.slice(UNSAFE.length));
+  for (const { target, slot, id } of slotTargets(draft, manifests.draft)) {
+    if (id) {
+      if (!baseBindings.has(id) && !memberText.includes(target)) out.add(target);
+    } else if (target.startsWith(UNSAFE)) out.add(target.slice(UNSAFE.length));
     else if (typed.has(target)) continue;
     else if (!(slot === 'text' ? inBase.has(target) : inBaseSlot.has(`${slot}|${target}`)))
       out.add(target);
