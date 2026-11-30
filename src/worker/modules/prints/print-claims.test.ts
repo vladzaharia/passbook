@@ -176,7 +176,7 @@ describe('the grant', () => {
   it('stores only a hash', async () => {
     const { print } = await printed();
     const { href } = await grantOf(print.code);
-    const token = href.split('/')[4] ?? '';
+    const token = href.split('/')[5] ?? '';
     const rows = await all<{ grant_hash: string }>(
       kit.env.DB,
       'SELECT grant_hash FROM print_claim_grants WHERE print_id = ?',
