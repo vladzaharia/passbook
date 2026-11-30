@@ -3837,6 +3837,13 @@
                     "maxLength": 64,
                     "default": null
                   },
+                  "brandName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  },
                   "label": {
                     "type": "string"
                   },
@@ -33427,7 +33434,10 @@
             "maxLength": 64
           },
           "brandId": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "minLength": 1,
             "maxLength": 64
           },
@@ -37287,10 +37297,24 @@
           "livePassesStay": {
             "type": "integer",
             "minimum": 0
+          },
+          "stayBrandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "livePasses": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
-          "livePassesStay"
+          "livePassesStay",
+          "stayBrandId",
+          "livePasses"
         ]
       },
       "TemplatesListPreviewsResponse": {
@@ -71588,6 +71612,13 @@
                   ],
                   "minLength": 1,
                   "maxLength": 64,
+                  "default": null
+                },
+                "brandName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "default": null
                 },
                 "label": {
@@ -118555,9 +118586,19 @@
           },
           {
             "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "org"
+                  ]
+                }
+              ]
             },
             "required": false,
             "name": "brandId",
