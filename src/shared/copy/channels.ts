@@ -1,5 +1,7 @@
+import type { PaperSize } from '../../passkit/template/paper-sizes.ts';
 import type { Channel, ChannelReason, ChannelSource, OfferHold } from '../contracts/channels.ts';
 import { FEATURE_ASK, NOT_INCLUDED } from './entitlements.ts';
+import { PRINT_ANY, printLabel } from './print-stock.ts';
 import { WALLET_SETUP_LABEL } from './wallet-setup.ts';
 
 export const CHANNEL_LABEL: Record<Channel, string> = {
@@ -7,9 +9,13 @@ export const CHANNEL_LABEL: Record<Channel, string> = {
   apple: 'Apple Wallet',
   google: 'Google Wallet',
   samsung: 'Samsung Wallet',
-  paper: 'Paper',
+  paper: PRINT_ANY,
   nfc: 'Linked NFC',
 };
+
+/** The label, with the paper channel named by the size in context: Card, Paper, or both. */
+export const channelLabelFor = (channel: Channel, size?: PaperSize): string =>
+  channel === 'paper' ? printLabel(size) : CHANNEL_LABEL[channel];
 
 export const CHANNEL_STATE_LABEL = { on: 'On', off: 'Off', never: 'Never' } as const;
 
@@ -122,7 +128,7 @@ export const CHANNEL_COPY = {
   platformCard: 'Channels',
   appleTap: 'Apple phone tap',
   appleTapWaiting: 'Waiting for Apple approval',
-  paperPlatform: 'Paper tickets for all organizations',
+  paperPlatform: `${PRINT_ANY} for all organizations`,
   tagsPlatform: 'NFC tags for all organizations',
   orgCard: 'Channels',
   orgNote: 'A blocked channel stops offering new copies. Copies stay as they are.',

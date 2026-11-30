@@ -46,7 +46,7 @@ describe('designer Paper tab', () => {
     const { container } = renderTags(stage({ schema: 1, size: 'a4', barcode: 'qr' }), {
       '/api/v1/templates/t1/channels': channels(on),
     });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'Paper and card' }));
     await waitFor(() => expect(container.querySelector('.pp-sheet')).not.toBeNull());
     const wrap = () => container.querySelector('.pp-fit')?.parentElement as HTMLElement;
     expect(wrap().style.filter).toBe('');
@@ -64,14 +64,14 @@ describe('designer Paper tab', () => {
       }),
     });
     expect(await screen.findByTestId('wallet-card')).toBeInTheDocument();
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'Paper and card' }));
     await waitFor(() => expect(container.querySelector('.pp-sheet')).not.toBeNull());
     expect(container.querySelector('.pp-letter')).not.toBeNull();
-    expect(screen.getByText('Paper: off for this template')).toBeInTheDocument();
+    expect(screen.getByText('Paper and card: off for this template')).toBeInTheDocument();
     expect(container.textContent).toContain('Spring Concert');
     expect(container.textContent).not.toContain('SECRET-SCAN-CODE');
 
-    await user.click(screen.getByRole('combobox', { name: /Paper size/ }));
+    await user.click(screen.getByRole('combobox', { name: /Size/ }));
     await user.click(await screen.findByRole('option', { name: /^Card, landscape/ }));
     await waitFor(() => expect(container.querySelector('.pp-cr80')).not.toBeNull());
   });
@@ -86,7 +86,7 @@ describe('designer Paper tab', () => {
     });
     expect(await screen.findByTestId('wallet-card')).toBeInTheDocument();
     // PassBook stops it, so it is not the author's to turn on: no tab, no pane, no sheet.
-    await waitFor(() => expect(screen.queryByRole('radio', { name: 'Paper' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('radio', { name: 'Paper and card' })).toBeNull());
     expect(screen.getByRole('radio', { name: 'Apple' })).toBeChecked();
     expect(container.querySelector('[data-locked]')).toBeNull();
     expect(container.querySelector('.pp-sheet')).toBeNull();
@@ -121,7 +121,7 @@ describe('designer Paper tab', () => {
     renderTags(stage({ schema: 1, size: 'a4', barcode: 'qr', holder: false }), {
       '/api/v1/templates/t1/channels': channels(on),
     });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'Paper and card' }));
     expect(await screen.findByText('Staff print only.')).toBeInTheDocument();
     expect(screen.queryByText('Layout from the ticket fields.')).toBeNull();
   });
@@ -132,13 +132,13 @@ describe('designer Paper tab', () => {
     renderTags(stage({ schema: 1, size: 'cr80p', barcode: 'qr' }, onPaper), {
       '/api/v1/templates/t1/channels': channels(on),
     });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'Paper and card' }));
     expect(screen.queryByRole('radio', { name: 'Code 128' })).toBeNull();
     expect(screen.getByText('Code 128 does not fit this size.')).toBeInTheDocument();
     await user.click(await screen.findByRole('combobox', { name: /Holder sheet/ }));
     await user.click(await screen.findByRole('option', { name: /^A4/ }));
     expect(onPaper).toHaveBeenLastCalledWith({ sheet: 'a4' });
-    await user.click(screen.getByRole('combobox', { name: /Paper size/ }));
+    await user.click(screen.getByRole('combobox', { name: /Size/ }));
     await user.click(await screen.findByRole('option', { name: /^Boarding pass/ }));
     expect(onPaper).toHaveBeenLastCalledWith({ size: 'atb' });
   });
@@ -165,7 +165,7 @@ describe('designer Paper tab', () => {
       />,
       { '/api/v1/templates/t1/channels': channels(on) },
     );
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'Paper and card' }));
     expect(await screen.findByRole('checkbox', { name: 'Holders can print' })).not.toBeChecked();
     expect(screen.getByText('Staff print only.')).toBeInTheDocument();
   });
@@ -176,7 +176,7 @@ describe('designer Paper tab', () => {
     renderTags(stage({ schema: 1, size: 'cr80', barcode: 'qr', kind: 'badge' }, onPaper), {
       '/api/v1/templates/t1/channels': channels(on),
     });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'Paper and card' }));
     const box = await screen.findByRole('checkbox', { name: 'Holders can print' });
     expect(box).not.toBeChecked();
     await user.click(box);
@@ -189,7 +189,7 @@ describe('designer Paper tab', () => {
     const first = renderTags(stage(undefined, onPaper), {
       '/api/v1/templates/t1/channels': channels(on),
     });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'Paper and card' }));
     await user.click(await screen.findByRole('button', { name: 'Edit layout' }));
     // No org zone set: the default (Los Angeles) is a US zone, so a derived layout starts on Letter.
     expect(onPaper).toHaveBeenLastCalledWith({ size: 'letter' });
@@ -199,7 +199,7 @@ describe('designer Paper tab', () => {
       stage({ schema: 1, size: 'a4', barcode: 'qr', fields: ['order'] }, onPaper),
       { '/api/v1/templates/t1/channels': channels(on) },
     );
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'Paper and card' }));
     expect(
       await screen.findByText('This field carries the scan lookup value.'),
     ).toBeInTheDocument();
@@ -207,7 +207,7 @@ describe('designer Paper tab', () => {
     expect(onPaper).toHaveBeenLastCalledWith({ barcode: 'code128' });
     await user.click(screen.getByRole('checkbox', { name: 'Holders can print' }));
     expect(onPaper).toHaveBeenLastCalledWith({ holder: false, effectiveKind: 'admission' });
-    await user.click(screen.getByRole('combobox', { name: /Paper size/ }));
+    await user.click(screen.getByRole('combobox', { name: /Size/ }));
     await user.click(await screen.findByRole('option', { name: /^Letter/ }));
     expect(onPaper).toHaveBeenLastCalledWith({ size: 'letter' });
     await user.click(screen.getByRole('radio', { name: 'Mono' }));

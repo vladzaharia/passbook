@@ -42,9 +42,9 @@ export function subDate(at: number | null | undefined, now: number): string {
     : formatDay(at);
 }
 
-/** The channel as staff say it: a paper copy is a printed ticket. */
+/** The channel as staff say it: a paper or card copy is a printed copy, until the entry carries its stock. */
 const channelName = (channel: ScanOutcome['channel']): string =>
-  !channel ? 'This copy' : channel === 'paper' ? 'Printed ticket' : CHANNEL_LABEL[channel];
+  !channel ? 'This copy' : channel === 'paper' ? 'Printed copy' : CHANNEL_LABEL[channel];
 
 /** Every marker the copy names, from `value`, `access`, `previous`, `event` and the counts. */
 export function lineValues(o: ScanOutcome, now: number): Values {

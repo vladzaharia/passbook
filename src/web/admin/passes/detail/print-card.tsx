@@ -93,7 +93,7 @@ export function PrintCard({
           ) : null}
           {active?.stale ? <Callout tone="warning">{PRINT_COPY.stale}</Callout> : null}
           {active ? (
-            <ListRows label={PRINT_COPY.card}>
+            <ListRows label={PRINT_COPY.card()}>
               <ListRow
                 leading={<Printer aria-hidden />}
                 title={PRINT_COPY.printed(active.generation)}
@@ -181,7 +181,7 @@ export function PrintCard({
     );
   return (
     <Card>
-      <CardHeader title={PRINT_COPY.card} />
+      <CardHeader title={PRINT_COPY.card()} />
       <CardBody>{body}</CardBody>
       {dialogs}
     </Card>

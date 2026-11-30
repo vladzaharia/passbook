@@ -37,6 +37,10 @@ describe('audit action vocabulary', () => {
     expect(missing, 'Add these to ACTIONS (lib/actions.ts)').toEqual([]);
   });
 
+  it('names a voided print without saying ticket, since it may be a card', () => {
+    expect(actionOf('pass.print_void').label).toBe('Print voided');
+  });
+
   it('does not show a humanized code for the break-glass, bundle and push key actions', () => {
     for (const code of [
       'auth.breakglass_used',

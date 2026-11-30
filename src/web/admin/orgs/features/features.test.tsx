@@ -178,13 +178,15 @@ describe('Features tab', () => {
     const user = userEvent.setup();
     const server: Server = { current: state('trial'), puts: [] };
     await open(server);
-    await user.click(await screen.findByRole('button', { name: 'Override Print at home' }));
-    const form = await screen.findByRole('dialog', { name: 'Override Print at home' });
+    await user.click(await screen.findByRole('button', { name: 'Override Paper and card' }));
+    const form = await screen.findByRole('dialog', { name: 'Override Paper and card' });
     await user.click(within(form).getByRole('radio', { name: 'On' }));
     await user.type(within(form).getByLabelText('Note'), 'Pilot with Northwind');
     await user.click(within(form).getByRole('button', { name: 'Continue' }));
     const confirm = await screen.findByRole('alertdialog');
-    expect(within(confirm).getByRole('heading', { name: 'Override Print at home?' })).toBeVisible();
+    expect(
+      within(confirm).getByRole('heading', { name: 'Override Paper and card?' }),
+    ).toBeVisible();
     expect(within(confirm).getByText('Changes 1 feature: 1 turns on.')).toBeVisible();
     expect(server.puts).toHaveLength(0);
     await user.click(within(confirm).getByRole('button', { name: 'Override' }));
@@ -226,10 +228,10 @@ describe('Features tab', () => {
       puts: [],
     };
     await open(server);
-    await user.click(await screen.findByRole('button', { name: 'Reset Print at home to Stub' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset Paper and card to Stub' }));
     const confirm = await screen.findByRole('alertdialog');
     expect(
-      within(confirm).getByRole('heading', { name: 'Reset Print at home to Stub?' }),
+      within(confirm).getByRole('heading', { name: 'Reset Paper and card to Stub?' }),
     ).toBeVisible();
     expect(within(confirm).getByText(/1 turns off/)).toBeVisible();
     await user.click(within(confirm).getByRole('button', { name: 'Reset' }));
