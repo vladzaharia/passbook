@@ -158,7 +158,7 @@ describe('customer live screen Buddy', () => {
     act(() => LiveSocket.instances.at(-1)?.publish(refused));
     const hero = container.querySelector('[data-testid="duo-customer-display"]');
     expect(hero).toHaveAttribute('data-status', 'rejected');
-    expect(container.querySelector('h1')).toHaveTextContent('Please see staff');
+    expect(container.querySelector('h1')).toHaveTextContent('Please see the desk');
     expect(container.textContent).not.toMatch(/Sam Rivera|expired/i);
     expect(container.querySelector('img')).toBeNull();
     expect(hero?.querySelector('[aria-live="polite"]')).not.toBeNull();

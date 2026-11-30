@@ -10,7 +10,9 @@ import {
   Undo2,
   WifiOff,
 } from 'lucide-react';
+import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
+import { STATE_COPY } from '../../../shared/copy/states.ts';
 
 /** Every state a Screen shows. Each has its own colour, icon and words. */
 export type ScreenTone =
@@ -25,7 +27,7 @@ export type ScreenTone =
   | 'undone'
   | 'offline';
 
-export type ScreenSignal = 'brand' | 'success' | 'info' | 'danger' | 'warning';
+export type ScreenSignal = 'brand' | 'success' | 'info' | 'slate';
 
 export interface ScreenLook {
   signal: ScreenSignal;
@@ -54,44 +56,44 @@ export const SCREEN: Record<ScreenTone, ScreenLook> = {
     signal: 'success',
     icon: Check,
     eyebrow: 'Welcome',
-    title: "You're checked in",
+    title: CUSTOMER_COPY.checkedIn,
     hint: '',
   },
   checkedOut: {
     signal: 'info',
     icon: DoorOpen,
     eyebrow: 'See you soon',
-    title: "You're checked out",
+    title: CUSTOMER_COPY.checkedOut,
     hint: '',
   },
   rejected: {
-    signal: 'danger',
+    signal: 'slate',
     icon: CircleX,
-    eyebrow: 'Pass not accepted',
-    title: 'Please see staff',
+    eyebrow: '',
+    title: CUSTOMER_COPY.refusedLine,
     hint: '',
   },
   failed: {
-    signal: 'warning',
+    signal: 'slate',
     icon: TriangleAlert,
-    eyebrow: "Couldn't check",
-    title: 'Try again or see staff',
+    eyebrow: '',
+    title: STATE_COPY.errorTitle,
     hint: '',
   },
   attention: {
-    signal: 'warning',
+    signal: 'slate',
     icon: TriangleAlert,
-    eyebrow: 'One more check',
-    title: 'Please see staff',
+    eyebrow: '',
+    title: CUSTOMER_COPY.refusedLine,
     hint: '',
   },
   review: { signal: 'brand', icon: Info, eyebrow: 'One moment', title: 'Checking pass', hint: '' },
   undone: { signal: 'info', icon: Undo2, eyebrow: 'Updated', title: 'Entry undone', hint: '' },
   offline: {
-    signal: 'warning',
+    signal: 'slate',
     icon: WifiOff,
-    eyebrow: 'Offline',
-    title: 'Offline',
+    eyebrow: '',
+    title: SCAN_REASON_COPY.network.headline,
     hint: CUSTOMER_COPY.reconnecting,
   },
 };

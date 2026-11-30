@@ -42,7 +42,7 @@ describe('Duo customer display', () => {
     await waitFor(() => {
       expect(screenPage).toHaveAttribute('data-status', 'checkedOut');
       expect(buddy).toHaveAttribute('data-scene', 'wave');
-      expect(screen.getByRole('heading', { name: "You're checked out" })).toBeVisible();
+      expect(screen.getByRole('heading', { name: 'Checked out' })).toBeVisible();
     });
 
     await act(async () => {
@@ -51,7 +51,7 @@ describe('Duo customer display', () => {
     await waitFor(() => {
       expect(screenPage).toHaveAttribute('data-status', 'rejected');
       expect(buddy).toHaveAttribute('data-scene', 'sorry');
-      expect(screen.getByRole('heading', { name: 'Please see staff' })).toBeVisible();
+      expect(screen.getByRole('heading', { name: 'Please see the desk' })).toBeVisible();
     });
   });
 
@@ -100,6 +100,6 @@ describe('Duo customer display', () => {
     const { container } = render(<CustomerDisplayPage />);
     expect(container.querySelector('button, a, img')).toBeNull();
     expect(container.querySelector('[aria-live="polite"]')).not.toBeNull();
-    expect(screen.getByRole('heading', { name: 'Please see staff' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Please see the desk' })).toBeVisible();
   });
 });

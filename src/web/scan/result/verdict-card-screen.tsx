@@ -1,3 +1,4 @@
+import { CUSTOMER_REASON_SUB, type CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { CustomerBuddy, type CustomerBuddyStatus } from '../live/customer-buddy.tsx';
 import { figureSlots } from '../live/customer-draft.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
@@ -35,6 +36,8 @@ export interface VerdictScreenProps {
   eyebrow?: string | undefined;
   /** The note line under the title. */
   note?: string | undefined;
+  /** A public card's only reason line: one of the allowed customer subs, never free text. */
+  sub?: CustomerSub | undefined;
   style?: React.CSSProperties | undefined;
 }
 
@@ -53,13 +56,16 @@ export function VerdictScreen({
   leaving,
   eyebrow,
   note,
+  sub,
   style,
 }: VerdictScreenProps) {
   const look = SCREEN[tone];
   const Icon = look.icon;
   const anonymous = SCREEN_ANONYMOUS.includes(tone);
   const words = anonymous ? undefined : title;
-  const line = anonymous ? look.hint : note || look.hint;
+  const allowed = sub && (Object.values(CUSTOMER_REASON_SUB) as unknown[]).includes(sub) ? sub : '';
+  const line = anonymous ? allowed || look.hint : note || look.hint;
+  const eyebrowText = (anonymous ? undefined : eyebrow) || look.eyebrow;
   return (
     <main
       className="cstage"
@@ -83,7 +89,7 @@ export function VerdictScreen({
         <span className="cstage-badge" aria-hidden>
           <Icon strokeWidth={2.5} />
         </span>
-        <p className="cstage-eyebrow">{(anonymous ? undefined : eyebrow) || look.eyebrow}</p>
+        {eyebrowText ? <p className="cstage-eyebrow">{eyebrowText}</p> : null}
         {draft && !anonymous ? (
           <h1
             className="cstage-draft"

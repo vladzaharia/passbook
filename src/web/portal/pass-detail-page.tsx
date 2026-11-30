@@ -115,13 +115,15 @@ export function Detail({
 export function PassDetailPage({ passId }: { passId: string }) {
   const client = useQueryClient();
   const [seed] = useState(() => fromList(client, passId));
+  // A detail already in the cache is complete, with or without support: never read it again for that.
+  const [loaded] = useState(() => !!client.getQueryData(myPassQuery(passId).queryKey));
   const query = useQuery({
     ...myPassQuery(passId),
-    ...(seed
+    ...(seed && !loaded
       ? {
           initialData: seed,
-          // A list row carries no support contacts: read the detail again for them.
-          initialDataUpdatedAt: seed.support ? client.getQueryState(myPassesKey)?.dataUpdatedAt : 0,
+          // A list row carries no support contacts: read the detail for them, once.
+          initialDataUpdatedAt: 0,
         }
       : {}),
   });

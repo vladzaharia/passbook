@@ -41,4 +41,21 @@ describe('VerdictCard.Screen', () => {
     render(<VerdictCard.Screen {...base} tone="accepted" eyebrow="Welcome back" />);
     expect(screen.getByText('Welcome back')).toBeTruthy();
   });
+  it('shows an allowed sub on a public card and never a free-form note', () => {
+    const { container, rerender } = render(
+      <VerdictCard.Screen {...base} tone="rejected" sub="Your guest pass has ended." />,
+    );
+    expect(screen.getByText('Your guest pass has ended.')).toBeTruthy();
+    // @ts-expect-error only CUSTOMER_REASON_SUB values type-check
+    const bad = <VerdictCard.Screen {...base} tone="rejected" sub="Membership expired" />;
+    rerender(bad);
+    expect(container.textContent).not.toMatch(/expired/i);
+  });
+  it.each(['rejected', 'attention', 'failed', 'offline'] as const)(
+    '%s is slate, never red',
+    (tone) => {
+      const { container } = render(<VerdictCard.Screen {...base} tone={tone} />);
+      expect(container.querySelector('[data-signal="slate"]')).not.toBeNull();
+    },
+  );
 });

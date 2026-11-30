@@ -32,7 +32,7 @@ export const CUSTOMER_COPY = {
  * The sub under the refusal line, per wire reason. `null`: the line stands alone.
  * Never the zone, the plan's other hours or a suspension.
  */
-export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = {
+const REASON_SUB = {
   not_found: null,
   code_replaced: null,
   channel_off: null,
@@ -71,4 +71,9 @@ export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = {
   still_inside: "Your last exit wasn't recorded.",
   not_inside: null,
   choose: null,
-};
+} as const satisfies Record<ScanReason, string | null>;
+
+export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = REASON_SUB;
+
+/** The only sub lines a public card may show. */
+export type CustomerSub = Exclude<(typeof REASON_SUB)[ScanReason], null>;
