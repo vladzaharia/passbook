@@ -43,7 +43,9 @@ async function active() {
     { accountId: google.id, revision: google.revision },
     null,
   );
-  for (const { sql } of dropped) await run(env.DB, sql);
+  // Only the replace guard comes back: the other insert guards judge issuance, not the account.
+  for (const { name, sql } of dropped)
+    if (name === 'wallet_provider_instances_account_replace') await run(env.DB, sql);
   // A real second account of the org, so a missing row is not what refuses.
   const other = (await accountOf(f.pass.orgId, 'samsung')).id;
   return { f, google, seeded, other };
@@ -102,6 +104,23 @@ describe('instance account_id', () => {
       [w.other, w.seeded.instanceId],
     );
     expect(result.changes).toBe(0);
+    expect(await accountIdOf(w.seeded.instanceId)).toBe(w.google.id);
+  });
+
+  it('refuses a replace that would put the row on another account', async () => {
+    const w = await active();
+    await expect(
+      run(
+        env.DB,
+        `INSERT OR REPLACE INTO wallet_provider_instances (id, pass_id, org_id, mode, provider, account_id,
+          identity_projection_release_id, credential_generation, lifecycle, desired_version,
+          desired_operation_id, created_at, updated_at, credential_keyset_commitment)
+         SELECT id, pass_id, org_id, mode, provider, ?, identity_projection_release_id, credential_generation,
+          lifecycle, desired_version, desired_operation_id, created_at, updated_at, credential_keyset_commitment
+         FROM wallet_provider_instances WHERE id = ?`,
+        [w.other, w.seeded.instanceId],
+      ),
+    ).rejects.toThrow(/immutable/);
     expect(await accountIdOf(w.seeded.instanceId)).toBe(w.google.id);
   });
 });

@@ -16,3 +16,9 @@ WHEN NEW.kind IN ('source', 'enable', 'revoke') AND NOT EXISTS (
       OR (NEW.kind = 'revoke' AND g.purpose IN ('org_mode.wallet.enrolment_revoke',
         'org_mode.wallet.migration_resolve'))))
 BEGIN SELECT RAISE(ABORT, 'wallet enrolment event does not match its grant'); END;
+
+-- MI1-8c: INSERT OR REPLACE deletes then inserts, which skips the UPDATE-only binding trigger. The old row is
+-- still visible here, so a replace cannot move an instance to another account.
+CREATE TRIGGER wallet_provider_instances_account_replace BEFORE INSERT ON wallet_provider_instances
+WHEN EXISTS (SELECT 1 FROM wallet_provider_instances o WHERE o.id = NEW.id AND o.account_id IS NOT NEW.account_id)
+BEGIN SELECT RAISE(ABORT, 'provider instance binding is immutable'); END;
