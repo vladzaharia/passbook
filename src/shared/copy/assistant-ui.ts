@@ -35,6 +35,7 @@ export const AI_UI = {
   ready: 'Pass is ready',
   madeInTest: 'Made in Test',
   openTestPass: 'Open Test pass',
+  summary: 'Summary',
   release: 'Release',
   startOver: 'Start over',
   startOverTitle: 'Start over?',
@@ -51,6 +52,13 @@ export const AI_UI = {
   capped: { title: 'Stopped at its limit' },
   stopped: { title: 'Stopped' },
   question: { title: 'Asks a question' },
+  links: {
+    title: 'Add these links?',
+    line: 'Not in your description.',
+    add: 'Add these links',
+    label: 'Links to add',
+  },
+  linksMessage: 'Add these links:',
   nothingSaved: 'Nothing was saved.',
   loadFailed: 'Could not load the assistant',
 } as const;
@@ -65,3 +73,6 @@ export const aiCapped = (n: number) => `It used ${n} credits and didn't finish. 
 export const aiStoppedBody = (n: number) => `${n} credits used. Nothing was saved.`;
 /** Credits a create run is expected to cost (design 03, charging). */
 export const AI_ABOUT_CREATE = 15;
+/** The follow-up that confirms held links: they become the member's own words. */
+export const aiLinksReply = (links: readonly string[]) =>
+  `${AI_UI.linksMessage}\n${links.join('\n')}`;

@@ -46,14 +46,33 @@ export function ResultStep({
   left: number | null;
   limit: number | null;
 }) {
-  const templateId = run.resultTemplateId;
+  const templateId = run.result?.templateId ?? run.resultTemplateId;
+  const testPassId = run.result?.testPassId ?? null;
+  const rows = run.summary ?? [];
   return (
     <div className="flex flex-col gap-5">
       <div data-art-host="" className="wl-buddy-room relative w-fit pt-1 [--wl-buddy-room:3.5rem]">
         <Buddy size="sm" at="start" mood="happy" scene="cheer" />
         <CreditChip used={run.credits.charged} left={left} limit={limit} />
       </div>
-      {templateId ? <PassPreviewPair templateId={templateId} orgId={orgId} /> : null}
+      {templateId ? (
+        <div className={run.preview ? 'min-[1024px]:hidden' : undefined}>
+          <PassPreviewPair templateId={templateId} orgId={orgId} />
+        </div>
+      ) : null}
+      {rows.length > 0 ? (
+        <dl
+          aria-label={AI_UI.summary}
+          className="m-0 grid grid-cols-[minmax(6rem,max-content)_1fr] gap-x-4 gap-y-2 rounded-lg border border-border bg-surface-raised p-4 text-sm"
+        >
+          {rows.map((row) => (
+            <div key={row.label} className="contents">
+              <dt className="text-fg-muted">{row.label}</dt>
+              <dd className="m-0 min-w-0 break-words text-fg-strong">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-subtle p-3">
         <Badge tone="warning">
           <FlaskConical aria-hidden />
@@ -62,11 +81,13 @@ export function ResultStep({
         <span className="me-auto text-sm text-fg-strong">{AI_UI.madeInTest}</span>
         {templateId ? (
           <>
-            <Button asChild variant="outline" iconStart={<Smartphone aria-hidden />}>
-              <Link to="/admin/o/$orgId/templates/$templateId" params={{ orgId, templateId }}>
-                {AI_UI.openTestPass}
-              </Link>
-            </Button>
+            {testPassId ? (
+              <Button asChild variant="outline" iconStart={<Smartphone aria-hidden />}>
+                <Link to="/admin/o/$orgId/passes/$passId" params={{ orgId, passId: testPassId }}>
+                  {AI_UI.openTestPass}
+                </Link>
+              </Button>
+            ) : null}
             <Button asChild variant="outline" iconStart={<Rocket aria-hidden />}>
               <Link to="/admin/o/$orgId/templates/$templateId" params={{ orgId, templateId }}>
                 {AI_UI.release}

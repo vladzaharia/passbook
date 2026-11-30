@@ -43,11 +43,11 @@ export function useDescribeEntry(): { visible: boolean; orgId: string | undefine
 
 export function useStartRun(orgId: string | undefined) {
   return useMutation({
-    mutationFn: (message: string) =>
+    mutationFn: ({ message, threadId }: { message: string; threadId?: string }) =>
       api.post(
         '/api/v1/assistant/runs',
         StartRunResponseSchema,
-        { orgId, target: { kind: 'new' }, message },
+        { orgId, target: { kind: 'new' }, message, ...(threadId ? { threadId } : {}) },
         { headers: { 'Idempotency-Key': crypto.randomUUID() } },
       ),
   });

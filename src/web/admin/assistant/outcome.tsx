@@ -37,13 +37,18 @@ export function Outcome({
   onRetry,
   onEdit,
   onBlueprint,
+  onConfirmLinks,
+  confirming = false,
 }: {
   run: AssistantRun;
   onRetry: () => void;
   onEdit: () => void;
   onBlueprint: () => void;
+  onConfirmLinks?: () => void;
+  confirming?: boolean;
 }) {
-  const c = copyOf(run);
+  const held = run.status === 'question' && run.links.length > 0 && onConfirmLinks !== undefined;
+  const c = held ? { title: AI_UI.links.title, body: AI_UI.links.line, edit: true } : copyOf(run);
   const failed =
     run.status === 'failed' || run.status === 'upstream_error' || run.status === 'crashed';
   return (
@@ -57,14 +62,36 @@ export function Outcome({
       line={c.body || undefined}
       alert={failed}
       action={
-        <div className="flex flex-wrap justify-center gap-2">
-          {c.retry ? <Button onClick={onRetry}>{AI_UI.tryAgain}</Button> : null}
-          {c.edit ? (
-            <Button variant={c.retry ? 'outline' : 'primary'} onClick={onEdit}>
-              {AI_UI.editDescription}
-            </Button>
+        <div className="flex flex-col items-center gap-4">
+          {held ? (
+            <ul
+              aria-label={AI_UI.links.label}
+              className="m-0 flex w-full max-w-md list-none flex-col gap-1.5 p-0"
+            >
+              {run.links.map((link) => (
+                <li
+                  key={link}
+                  className="break-all rounded-md border border-border bg-surface-sunken px-3 py-2 text-start font-mono text-xs text-fg-strong"
+                >
+                  {link}
+                </li>
+              ))}
+            </ul>
           ) : null}
-          {c.blueprint ? <Button onClick={onBlueprint}>{AI_UI.blueprint}</Button> : null}
+          <div className="flex flex-wrap justify-center gap-2">
+            {held ? (
+              <Button loading={confirming} onClick={onConfirmLinks}>
+                {AI_UI.links.add}
+              </Button>
+            ) : null}
+            {c.retry ? <Button onClick={onRetry}>{AI_UI.tryAgain}</Button> : null}
+            {c.edit ? (
+              <Button variant={c.retry || held ? 'outline' : 'primary'} onClick={onEdit}>
+                {AI_UI.editDescription}
+              </Button>
+            ) : null}
+            {c.blueprint ? <Button onClick={onBlueprint}>{AI_UI.blueprint}</Button> : null}
+          </div>
         </div>
       }
     >

@@ -1,6 +1,8 @@
 import { mkdirSync } from 'node:fs';
 import { expect, type Page, type Route, test } from '@playwright/test';
+import type { PassJson } from '../src/passkit/types.ts';
 import type { AssistantRun, AssistantStatus } from '../src/shared/contracts/assistant.ts';
+import { normalize } from '../src/shared/pass-view/index.ts';
 import { readSeed } from './helpers/seed.ts';
 import { capture } from './helpers/shots.ts';
 
@@ -10,8 +12,8 @@ test.setTimeout(240_000);
 /** The create flow's screens against mocked assistant answers. SHOTS_DIR names the folder; unset, only the assertions run. */
 const DIR = process.env.SHOTS_DIR;
 const VIEWS = [
-  [1280, 900],
-  [834, 1112],
+  [1440, 900],
+  [820, 1112],
   [390, 844],
 ] as const;
 
@@ -21,6 +23,7 @@ const status = (over: Partial<AssistantStatus> & { used?: number; limit?: number
     available: true,
     reason: null,
     paused: false,
+    nextPlan: null,
     banner: null,
     credits: { used, limit, resetsAt: Date.UTC(2026, 11, 1, 12), timeZone: 'America/Los_Angeles' },
     ...rest,
@@ -37,11 +40,27 @@ const run = (over: Partial<AssistantRun> = {}): AssistantRun => ({
   interim: 'Laying out the front of the card',
   credits: { reserved: 15, charged: 0 },
   proposal: null,
+  links: [],
   resultTemplateId: null,
+  result: null,
+  preview: null,
+  summary: null,
   startedAt: Date.now() - 42_000,
   endedAt: null,
   ...over,
 });
+
+const card = normalize(
+  {
+    formatVersion: 1,
+    organizationName: 'Northside Climbing',
+    description: 'Punch card',
+    backgroundColor: 'rgb(20, 70, 50)',
+    foregroundColor: 'rgb(255, 255, 255)',
+    generic: { primaryFields: [{ key: 'p', label: 'Punch card', value: '3 / 10' }] },
+  } as unknown as PassJson,
+  { assets: {} },
+) as unknown as Record<string, unknown>;
 
 const reply = (route: Route, body: unknown) => route.fulfill({ json: body });
 
@@ -135,7 +154,7 @@ for (const [name, reason] of [
 
 test('c1 running, c2 stop confirm', async ({ page }) => {
   const { org } = readSeed();
-  await mock(page, { status: status(), run: run() });
+  await mock(page, { status: status(), run: run({ preview: card }) });
   await begin(page, org.id);
   await expect(page.getByRole('list', { name: 'Building your pass' })).toBeVisible();
   await shoot(page, 'c1-running');
@@ -155,6 +174,15 @@ const OUTCOMES: [string, Partial<AssistantRun>, string][] = [
   ['c4-refused', { status: 'refused' }, "Can't make that pass"],
   ['c4-killed', { status: 'killed' }, 'Run stopped'],
   ['c4-question', { status: 'question', interim: 'Which gym is this for?' }, 'Asks a question'],
+  [
+    'c4-links',
+    {
+      status: 'question',
+      links: ['https://northside.example/join', 'tel:+12065550100'],
+      credits: { reserved: 15, charged: 6 },
+    },
+    'Add these links?',
+  ],
 ];
 for (const [name, over, title] of OUTCOMES) {
   test(name, async ({ page }) => {
@@ -174,6 +202,14 @@ test('d1 result, d3 start over', async ({ page }) => {
       status: 'done',
       phase: 'ready',
       resultTemplateId: template.id,
+      result: { templateId: template.id, testReleaseId: null, testPassId: null },
+      preview: card,
+      summary: [
+        { label: 'Blueprint', value: 'Stamp card' },
+        { label: 'Colours', value: 'Forest and lime' },
+        { label: 'Stamps', value: '10' },
+        { label: 'Fields', value: 'Name, Member since' },
+      ],
       credits: { reserved: 15, charged: 14 },
       endedAt: Date.now(),
     }),

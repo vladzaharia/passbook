@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { Check, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { AI_ABOUT_CREATE, AI_UI } from '../../../shared/copy/assistant-ui.ts';
+import { AI_ABOUT_CREATE, AI_UI, aiLinksReply } from '../../../shared/copy/assistant-ui.ts';
 import { api } from '../../lib/api.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { orgPath } from '../../lib/scope.ts';
@@ -106,10 +106,21 @@ export function DescribePage() {
   };
   const toTemplates = () => void navigate({ to: orgPath(orgId, '/templates') });
   const create = () =>
-    start.mutate(text.trim(), {
-      onSuccess: (r) => setRunId(r.runId),
-      onError: (e) => toast.error(e, 'Could not start'),
-    });
+    start.mutate(
+      { message: text.trim() },
+      {
+        onSuccess: (r) => setRunId(r.runId),
+        onError: (e) => toast.error(e, 'Could not start'),
+      },
+    );
+  const confirmLinks = (links: readonly string[], threadId: string) =>
+    start.mutate(
+      { message: aiLinksReply(links), threadId },
+      {
+        onSuccess: (r) => setRunId(r.runId),
+        onError: (e) => toast.error(e, 'Could not add the links'),
+      },
+    );
 
   const chip = <CreditChip about={AI_ABOUT_CREATE} limit={st.credits.limit} left={null} />;
   const bar =
@@ -175,7 +186,9 @@ export function DescribePage() {
         onStep={() => undefined}
         onCancel={toTemplates}
         barContent={bar}
-        {...(index === 1 && live ? { aside: <BuildAside />, asideLabel: AI_UI.preview } : {})}
+        {...(data && (index === 2 || (index === 1 && live))
+          ? { aside: <BuildAside run={data} />, asideLabel: AI_UI.preview }
+          : {})}
       >
         {index === 0 ? (
           <DescribeStep
@@ -204,6 +217,8 @@ export function DescribePage() {
               create();
             }}
             onEdit={reset}
+            onConfirmLinks={() => confirmLinks(data.links, data.threadId)}
+            confirming={start.isPending}
             onBlueprint={() => void navigate({ to: orgPath(orgId, '/blueprints') })}
           />
         )}

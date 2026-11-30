@@ -3,6 +3,7 @@ import { AI_UI } from '../../../shared/copy/assistant-ui.ts';
 import { formatClock } from '../../lib/format.ts';
 import { StepList, type StepListItem, useNow } from '../../ui/index.ts';
 import { RunBar } from '../../ui/operation/run-bar.tsx';
+import { RunPreview } from './run-preview.tsx';
 
 export const PHASES = ['reading', 'choosing', 'drafting', 'checking', 'making', 'ready'] as const;
 
@@ -47,16 +48,16 @@ export function BuildStep({ run }: { run: AssistantRun }) {
           {run.interim}
         </p>
       ) : null}
+      {run.preview ? (
+        <div className="min-[1024px]:hidden">
+          <RunPreview preview={run.preview} />
+        </div>
+      ) : null}
     </section>
   );
 }
 
-/** The live preview: a card-shaped slot that fills when the pass exists. */
-export function BuildAside() {
-  return (
-    <div
-      aria-hidden
-      className="mx-auto aspect-[320/420] w-full max-w-xs rounded-xl border border-dashed border-border-strong bg-surface-raised motion-safe:animate-pulse"
-    />
-  );
+/** The live preview: the draft's card, filling in as the run drafts. */
+export function BuildAside({ run }: { run: AssistantRun }) {
+  return <RunPreview preview={run.preview} />;
 }

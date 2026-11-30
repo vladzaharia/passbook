@@ -135,6 +135,7 @@ describe('result', () => {
       status: 'done',
       phase: 'ready',
       resultTemplateId: 'tpl1',
+      result: { templateId: 'tpl1', testReleaseId: 'rel1', testPassId: 'pass1' },
       credits: { reserved: 15, charged: 14 },
       endedAt: Date.now(),
     });
@@ -147,12 +148,14 @@ describe('result', () => {
     expect(screen.getByText('Front')).toBeInTheDocument();
     expect(screen.getByText('Back')).toBeInTheDocument();
     expect(screen.getByText('Made in Test')).toBeInTheDocument();
-    for (const name of ['Open Test pass', 'Release']) {
-      expect(screen.getByRole('link', { name })).toHaveAttribute(
-        'href',
-        expect.stringContaining('/templates/tpl1'),
-      );
-    }
+    expect(screen.getByRole('link', { name: 'Open Test pass' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/passes/pass1'),
+    );
+    expect(screen.getByRole('link', { name: 'Release' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/templates/tpl1'),
+    );
     expect(screen.getByRole('button', { name: 'Use this' })).toBeInTheDocument();
   });
 
