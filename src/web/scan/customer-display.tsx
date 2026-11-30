@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { toneOfStatus } from './bridge-tone.ts';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
-import { VerdictCard } from './result/verdict-card.tsx';
+import { VerdictScreen } from './result/verdict-card-screen.tsx';
 
 const DisplayStatus = z.enum(['ready', 'checking', 'accepted', 'checkedOut', 'rejected', 'failed']);
 const DisplayBranding = z.strictObject({
@@ -78,7 +78,7 @@ export function CustomerDisplayPage() {
     ? `/api/v1/scan/branding/logo?v=${display.branding.logoSha}`
     : null;
   return (
-    <VerdictCard.Screen
+    <VerdictScreen
       tone={toneOfStatus(display.status)}
       replay={display.revision}
       brandName={brandName}

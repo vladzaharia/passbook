@@ -7,7 +7,7 @@ import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
 import type { ScreenTone } from '../result/screen-look.ts';
-import { VerdictCard } from '../result/verdict-card.tsx';
+import { VerdictScreen } from '../result/verdict-card-screen.tsx';
 import './live-screen.css';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import {
@@ -116,7 +116,7 @@ export function LiveScreen({
 
   if (customer)
     return (
-      <VerdictCard.Screen
+      <VerdictScreen
         tone={
           !connected && wasUp.current
             ? 'offline'
