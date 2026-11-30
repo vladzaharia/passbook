@@ -5,7 +5,7 @@ const WWW_URL =
 const EMAIL = /[\p{L}\p{N}_.+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
 /** A schemeless domain with an alphabetic TLD: Wallet's data detectors link these in text. */
 const DOMAIN =
-  /(?<![\p{L}\p{N}.@{-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:xn--[a-z0-9-]+|\p{L}{2,})(?![\p{L}\p{N}_}-])(?::\d+)?(?:[/?#][^\s<>"'`]*)?/giu;
+  /(?<![\p{L}\p{N}.-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:xn--[a-z0-9-]+|\p{L}{2,})(?![\p{L}\p{N}-])(?::\d+)?(?:[/?#][^\s<>"'`]*)?/giu;
 const PHONE = /(?<![\w@./-])\+?\d(?:[\d\s().-]{5,}\d)/g;
 const TRAILING = /[.,;:!?)\]}]+$/;
 const BARE_DOMAIN = /^[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?(?:[/?#]\S*)?$/iu;
@@ -62,7 +62,8 @@ export function canonicalTargets(text: string): string[] {
     if (v) out.add(v);
   };
   const clean = (s: string) => literalPart(s).replace(TRAILING, '');
-  let rest = fold(text);
+  // A template path (`{{input.name}}`) is not a domain; the literal around it still is.
+  let rest = fold(text).replace(/\{\{[^}]*\}\}/g, ' ');
   const take = (re: RegExp, to: (m: string) => string | null) => {
     rest = rest.replace(re, (m) => {
       add(to(m));
