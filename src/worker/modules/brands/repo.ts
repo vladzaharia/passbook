@@ -88,13 +88,15 @@ export async function updateBrand(
     revision: number;
     now: number;
     audit: AuditEntry;
+    /** Lets a takedown change an archived brand (an image delete); other edits need an active one. */
+    archivedOk?: boolean;
   },
 ): Promise<boolean> {
   const [update] = await batch(db, [
     stmt(
       db,
       `UPDATE brands SET name = ?, branding = ?, revision = revision + 1, updated_at = ?
-       WHERE id = ? AND org_id = ? AND revision = ? AND status = 'active'`,
+       WHERE id = ? AND org_id = ? AND revision = ?${b.archivedOk ? '' : " AND status = 'active'"}`,
       [b.name, b.branding, b.now, b.id, b.orgId, b.revision],
     ),
     auditStmtWhere(

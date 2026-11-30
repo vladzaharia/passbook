@@ -18,6 +18,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { orgBrandOf } from '../orgs/brand.ts';
 import { brandingFiles } from '../orgs/branding-files.ts';
 import { BRANDING_GC_GRACE_MS, sweepBrandingGc } from '../orgs/branding-gc.ts';
 import { brandedOrg } from '../passes/brand-layer.ts';
@@ -152,6 +153,28 @@ describe('brand logo and icon', () => {
       'brand.updated',
       'brand.updated',
     ]);
+  });
+
+  it('lets an archived brand lose its logo, but not gain one; a replaced logo has a new public path', async () => {
+    const path = await brandPath();
+    const id = path.split('/').at(-1) as string;
+    const ctx = createServiceContext(appEnv);
+    const publicPath = async () => (await orgBrandOf(ctx, orgId, id)).logo?.path;
+    await call(`${path}/branding/logo`, owner, 'PUT', logo);
+    const first = await publicPath();
+    await call(`${path}/branding/logo`, owner, 'PUT', { x3: b64(makePng(240, 75)) });
+    const second = await publicPath();
+    expect(first).toBeTruthy();
+    expect(second).not.toBe(first);
+    await run(appEnv.DB, "UPDATE brands SET status = 'archived' WHERE id = ?", [id]);
+    await expectProblem(
+      await call(`${path}/branding/logo`, owner, 'PUT', logo),
+      409,
+      'BRAND_CHANGED',
+    );
+    const gone = await call(`${path}/branding/logo`, owner, 'DELETE');
+    expect(gone.status).toBe(200);
+    expect(((await gone.json()) as { logoUrl: unknown }).logoUrl).toBeNull();
   });
 
   it('keeps replaced and cleared objects until the grace period ends', async () => {

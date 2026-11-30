@@ -57,7 +57,7 @@ export async function joinPreview(
 ): Promise<PassView> {
   const { template, readiness } = open;
   const base = await getOrg(ctx.env.DB, link.orgId);
-  const org = base ? await brandedOrg(ctx.env.DB, base, open.brandId) : null;
+  const org = base ? await brandedOrg(ctx.env.DB, base, open.brandId, ctx.log) : null;
   const branding = appliedBranding(readBranding(org?.branding), template.manifest);
   const input: Personalization = applyDefaults(template.manifest, {});
   for (const g of readiness.generated) input[g.key] = GENERATED;
@@ -108,7 +108,7 @@ export async function previewImage(
   if (!IMAGE.test(name) || printArtSlot(name))
     throw new NotFoundError('Image not found.', 'ASSET_NOT_FOUND');
   const base = await getOrg(ctx.env.DB, link.orgId);
-  const org = base ? await brandedOrg(ctx.env.DB, base, open.brandId) : null;
+  const org = base ? await brandedOrg(ctx.env.DB, base, open.brandId, ctx.log) : null;
   const own = (
     await brandingFiles(
       ctx.env.BUCKET,

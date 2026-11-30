@@ -46,6 +46,10 @@ function seed(db: DatabaseSync) {
       `INSERT INTO wallet_provider_accounts (id, org_id, mode, provider, created_at, updated_at) VALUES ('${id}', 'o1', '${mode}', '${provider}', 1, 1)`,
     );
   }
+  db.exec(
+    `INSERT INTO wallet_provider_credentials (id, account_id, org_id, mode, provider, kek_version, iv, wrapped_dek, ciphertext, created_at)
+     VALUES ('c1', 'a1', 'o1', 'live', 'google', 1, x'00', x'00', x'00', 1)`,
+  );
 }
 
 describe('0317 rebuild of wallet_provider_accounts', () => {
@@ -88,6 +92,9 @@ describe('0317 rebuild of wallet_provider_accounts', () => {
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
     db.exec('COMMIT');
     expect(rows()).toEqual(before.map((row) => ({ ...row, brand_id: null })));
+    expect(db.prepare('SELECT id, account_id FROM wallet_provider_credentials').all()).toEqual([
+      { id: 'c1', account_id: 'a1' },
+    ]);
     db.exec(
       `INSERT INTO brands (id, org_id, name, created_at, updated_at) VALUES ('b1', 'o1', 'B', 1, 1), ('b2', 'o2', 'B', 1, 1)`,
     );

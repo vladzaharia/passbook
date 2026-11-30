@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fixtures,
   makeOrg,
@@ -92,5 +92,41 @@ describe('holder pass DTO brand', () => {
         "orgName": "Acme Kids",
       }
     `);
+  });
+
+  it('reads each brand once per page, not once per pass', async () => {
+    const f = fixtures(h.env, h.clock);
+    const user = await makeUser(f);
+    const org = await makeOrg(f, { name: 'Acme' });
+    const brandId = f.ids.id();
+    await run(
+      h.env.DB,
+      `INSERT INTO brands (id, org_id, name, branding, status, revision, created_at, updated_at)
+       VALUES (?, ?, 'Acme Kids', '{}', 'active', 1, 1, 1)`,
+      [brandId, org.id],
+    );
+    const template = makeTemplate();
+    for (let i = 0; i < 3; i++) {
+      const pass = await makePass(f, {
+        orgId: org.id,
+        template: template.resolved,
+        ownerUserId: user.id,
+      });
+      await withoutTrigger(h.env.DB, 'passes_brand_immutable', () =>
+        run(h.env.DB, 'UPDATE passes SET brand_id = ? WHERE id = ?', [brandId, pass.id]),
+      );
+    }
+    const reads: string[] = [];
+    const prepare = h.env.DB.prepare.bind(h.env.DB);
+    const spy = vi.spyOn(h.env.DB, 'prepare').mockImplementation((sql: string) => {
+      if (/FROM brands\b/.test(sql)) reads.push(sql);
+      return prepare(sql);
+    });
+    const page = await listMyPasses(createServiceContext(h.env, { clock: h.clock }), user.id, {
+      limit: 10,
+    });
+    spy.mockRestore();
+    expect(page.items.map((i) => i.brand?.name)).toEqual(Array(3).fill('Acme Kids'));
+    expect(reads.length).toBe(1);
   });
 });

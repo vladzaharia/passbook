@@ -32,6 +32,7 @@ import { holderZone } from '../public/holder-zone.ts';
 import { presentationForPass } from '../public/presentation.ts';
 import { EMAILED, langOf, PAGE_HEADERS } from '../public/routes.ts';
 import { isTokenShape, openPublicAsset, supportContacts } from '../public/service.ts';
+import { bundleBrandId } from './brand.ts';
 import { bundleItems } from './public-items.ts';
 import { registerMemberPage } from './public-member.ts';
 import {
@@ -95,13 +96,14 @@ register(
         members.map(({ pass }) => bundleWalletProviders(ctx, pass)),
       );
       const items = bundleItems(token, members, wallets, { lang, now, zone });
+      const brandId = bundleBrandId(members.map((m) => m.pass));
       const org = members[0]?.model.orgName ?? '';
       const html = renderBundlePage({
         nonce,
         theme,
         orgName: items[0]?.view.organizationName || org,
         orgLabel: org,
-        brand: await orgBrandOf(ctx, bundle.org_id, members[0]?.pass.brandId),
+        brand: await orgBrandOf(ctx, bundle.org_id, brandId),
         name: bundle.name,
         mode: bundle.mode,
         items,
@@ -118,7 +120,7 @@ register(
         ),
         publicUrl: `${baseUrl(c.env)}/b/${token}`,
         device: passDevice(c.req.header('user-agent')),
-        support: await supportContacts(ctx, bundle.org_id, members[0]?.pass.brandId),
+        support: await supportContacts(ctx, bundle.org_id, brandId),
       });
       await assertBundleMembers(
         ctx,

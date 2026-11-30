@@ -7,6 +7,7 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { enqueuePassEmail } from '../delivery/issuance-intent.ts';
 import { handleEmailSend } from '../delivery/jobs.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
+import { bundleBrandId } from './brand.ts';
 import { seedBundlePrincipal } from './test-auth-fixtures.ts';
 
 const ORIGIN = 'https://wallet.test';
@@ -77,6 +78,49 @@ describe('the pass email', () => {
     expect(org?.html).not.toContain(BRAND);
     expect(brand?.subject).toBe(`Your ${BRAND} pass`);
     expect(brand?.html).toContain(BRAND);
+  });
+});
+
+describe('the pass email sender', () => {
+  it('replies only to a confirmed address and never writes under a platform name', async () => {
+    const lookalike = '01940000-0000-7000-8000-00000000b003';
+    const now = kit.clock.now();
+    await run(
+      kit.env.DB,
+      `INSERT INTO brands (id, org_id, name, branding, created_at, updated_at) VALUES (?, ?, 'PassBook Support', '{"supportEmail":"kids@example.com"}', ?, ?)`,
+      [lookalike, kit.org.id, now, now],
+    );
+    await run(
+      kit.env.DB,
+      `INSERT INTO org_reply_to (org_id, address, confirmed_at) VALUES (?, 'org-help@example.com', ?)`,
+      [kit.org.id, now],
+    );
+    const send = async (brand: string) => {
+      const pass = await kit.pass({ holderEmail: 'h@example.com', brandId: brand });
+      const queued = await enqueuePassEmail(jobCtxOf(kit), {
+        passId: pass.id,
+        to: 'h@example.com',
+        attach: false,
+        expected: pass,
+      });
+      await handleEmailSend({ kind: 'email.send', outboxId: queued.outboxId }, jobCtxOf(kit));
+      return kit.mailer.sent.at(-1);
+    };
+    const plain = await send(brandId);
+    expect(plain?.replyTo).toBeUndefined();
+    expect(plain?.fromName).toBe(`${BRAND} via PassBook`);
+    const refused = await send(lookalike);
+    expect(refused?.replyTo).toBeUndefined();
+    expect(refused?.fromName).toBe('PassBook');
+  });
+});
+
+describe('bundleBrandId', () => {
+  it('is the shared brand, or the org when members disagree', () => {
+    expect(bundleBrandId([{ brandId: 'a' }, { brandId: 'a' }])).toBe('a');
+    expect(bundleBrandId([{ brandId: 'a' }, { brandId: null }])).toBeNull();
+    expect(bundleBrandId([{ brandId: 'a' }, { brandId: 'b' }])).toBeNull();
+    expect(bundleBrandId([])).toBeNull();
   });
 });
 

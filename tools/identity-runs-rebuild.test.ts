@@ -87,6 +87,21 @@ describe('0314 dedupe', () => {
     expect(JSON.stringify(rows(db))).toBe(first);
   });
 
+  it('keeps the org default over an older issued row', () => {
+    const db = migrated();
+    db.exec('PRAGMA foreign_keys = ON');
+    org(db, 'o1');
+    managed(db, 'a-old', 'o1', 1, true);
+    managed(db, 'z-default', 'o1', 9, false);
+    db.exec("UPDATE orgs SET default_identity_id = 'z-default' WHERE id = 'o1'");
+    db.exec(sql0314);
+    expect(
+      rows(db)
+        .filter((r) => r.retired_at === null)
+        .map((r) => r.id),
+    ).toEqual(['z-default']);
+  });
+
   it('refuses reopening, changing the brand and a brand of another org', () => {
     const db = migrated();
     db.exec(sql0314);
@@ -101,6 +116,13 @@ describe('0314 dedupe', () => {
       db.exec(
         `INSERT INTO brands (id, org_id, name, created_at, updated_at) VALUES ('${id}', '${o}', 'B', 1, 1)`,
       );
+    const runBrand = (brand: string) =>
+      db.exec(
+        `INSERT INTO identity_runs (id, org_id, brand_id, provider, kind, target_type, target_id, state, created_at, updated_at)
+         VALUES ('r-${brand}', 'o1', '${brand}', 'apple', 'provision', 'brand', '${brand}', 'queued', 1, 1)`,
+      );
+    runBrand('b1');
+    expect(() => runBrand('bx')).toThrow(/BRAND_ORG_MISMATCH/);
     managed(db, 'i1', 'o1', 1, true);
     db.exec("UPDATE signing_identities SET brand_id = 'b1' WHERE id = 'i1'");
     expect(() => db.exec("UPDATE signing_identities SET brand_id = 'b2' WHERE id = 'i1'")).toThrow(

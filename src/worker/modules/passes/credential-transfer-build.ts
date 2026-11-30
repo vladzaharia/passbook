@@ -188,7 +188,7 @@ export async function buildTransfer(
   const content: ConnectionTransferContent = { ...captured, ...moved };
   const base = await getOrg(ctx.env.DB, p.orgId);
   if (base?.status !== 'active') throw conflict();
-  const org = await brandedOrg(ctx.env.DB, base, p.brandId);
+  const org = await brandedOrg(ctx.env.DB, base, p.brandId, ctx.log);
   const credentials = {
     serial: ctx.ids.id(),
     authToken: ctx.ids.token(),
