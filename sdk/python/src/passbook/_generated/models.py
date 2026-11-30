@@ -236,6 +236,14 @@ __all__ = [
     "ConnectionRunFailedEventConnection",
     "ConnectionRunFailedEventData",
     "ConnectionRunFailedEventLinksItem",
+    "ConnectionsConflictsListItem",
+    "ConnectionsConflictsListResponse",
+    "ConnectionsConflictsListResponseItemsItem",
+    "ConnectionsConflictsListResult",
+    "ConnectionsConflictsResolveBody",
+    "ConnectionsConflictsResolveParams",
+    "ConnectionsConflictsResolveResponse",
+    "ConnectionsConflictsResolveResult",
     "ConnectionsCreateBody",
     "ConnectionsCreateParams",
     "ConnectionsCreateParamsMappingValue",
@@ -3908,6 +3916,58 @@ class ConnectionRunFailedEventLinksItem(_Model):
     externalId: str
     role: _Literal["primary", "secondary"] | str
 
+class ConnectionsConflictsListItem(_Model):
+    id: str
+    connectionId: str
+    passId: str
+    objectType: str
+    field: str
+    platformValue: _Any | None = None
+    externalValue: _Any | None = None
+    winner: _Literal["platform", "external"] | str
+    rule: _Literal["master", "lock"] | str
+    state: _Literal["open", "resolved"] | str
+    kept: _Literal["platform", "external", None] | str
+    createdAt: int
+    resolvedAt: int | None
+
+class ConnectionsConflictsListResponse(_Model):
+    items: _List[ConnectionsConflictsListResponseItemsItem]
+    nextCursor: str | None
+
+class ConnectionsConflictsListResponseItemsItem(_Model):
+    id: str
+    connectionId: str
+    passId: str
+    objectType: str
+    field: str
+    platformValue: _Any | None = None
+    externalValue: _Any | None = None
+    winner: _Literal["platform", "external"] | str
+    rule: _Literal["master", "lock"] | str
+    state: _Literal["open", "resolved"] | str
+    kept: _Literal["platform", "external", None] | str
+    createdAt: int
+    resolvedAt: int | None
+
+class ConnectionsConflictsResolveParams(_Model):
+    keep: _Literal["platform", "external"] | str
+
+class ConnectionsConflictsResolveResponse(_Model):
+    id: str
+    connectionId: str
+    passId: str
+    objectType: str
+    field: str
+    platformValue: _Any | None = None
+    externalValue: _Any | None = None
+    winner: _Literal["platform", "external"] | str
+    rule: _Literal["master", "lock"] | str
+    state: _Literal["open", "resolved"] | str
+    kept: _Literal["platform", "external", None] | str
+    createdAt: int
+    resolvedAt: int | None
+
 class ConnectionsCreateParams(_Model):
     orgId: str
     connectorType: str
@@ -3931,6 +3991,8 @@ class ConnectionsCreateParams(_Model):
 class ConnectionsCreateParamsMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsCreateParamsMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsCreateParamsMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -3981,6 +4043,8 @@ class ConnectionsCreateResponse(_Model):
 class ConnectionsCreateResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsCreateResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsCreateResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4221,6 +4285,8 @@ class ConnectionsListItem(_Model):
 class ConnectionsListItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsListItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsListItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4275,6 +4341,8 @@ class ConnectionsListResponseItemsItem(_Model):
 class ConnectionsListResponseItemsItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsListResponseItemsItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsListResponseItemsItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4423,6 +4491,8 @@ class ConnectionsRetrieveResponse(_Model):
 class ConnectionsRetrieveResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsRetrieveResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsRetrieveResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4513,6 +4583,8 @@ class ConnectionsRevokePreviousWebhookSecretResponse(_Model):
 class ConnectionsRevokePreviousWebhookSecretResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4563,6 +4635,8 @@ class ConnectionsRotateWebhookSecretResponse(_Model):
 class ConnectionsRotateWebhookSecretResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsRotateWebhookSecretResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsRotateWebhookSecretResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4726,6 +4800,8 @@ class ConnectionsTestConfigParams(_Model):
 class ConnectionsTestConfigParamsMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsTestConfigParamsMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsTestConfigParamsMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4816,6 +4892,8 @@ class ConnectionsUpdateParams(_Model):
 class ConnectionsUpdateParamsMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsUpdateParamsMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsUpdateParamsMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -4866,6 +4944,8 @@ class ConnectionsUpdateResponse(_Model):
 class ConnectionsUpdateResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectionsUpdateResponseMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectionsUpdateResponseMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -5112,6 +5192,8 @@ class ConnectorsListItemRecipesItem(_Model):
 class ConnectorsListItemRecipesItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectorsListItemRecipesItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectorsListItemRecipesItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -5201,6 +5283,8 @@ class ConnectorsListResponseItemsItemRecipesItem(_Model):
 class ConnectorsListResponseItemsItemRecipesItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectorsListResponseItemsItemRecipesItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectorsListResponseItemsItemRecipesItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -5368,6 +5452,8 @@ class ConnectorsRetrieveResponseRecipesItem(_Model):
 class ConnectorsRetrieveResponseRecipesItemMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: ConnectorsRetrieveResponseRecipesItemMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class ConnectorsRetrieveResponseRecipesItemMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -8373,6 +8459,8 @@ class PassImportMappingsSavedItemPlan(_Model):
 class PassImportMappingsSavedItemPlanMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: PassImportMappingsSavedItemPlanMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class PassImportMappingsSavedItemPlanMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -8406,6 +8494,8 @@ class PassImportsCheckParamsPlan(_Model):
 class PassImportsCheckParamsPlanMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: PassImportsCheckParamsPlanMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class PassImportsCheckParamsPlanMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -8610,6 +8700,8 @@ class PassImportsCreateParamsPlan(_Model):
 class PassImportsCreateParamsPlanMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: PassImportsCreateParamsPlanMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class PassImportsCreateParamsPlanMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -8904,6 +8996,8 @@ class PassImportsMappingsSaveParamsPlan(_Model):
 class PassImportsMappingsSaveParamsPlanMappingValue(_Model):
     from_: str = _Field(alias="from")
     transform: PassImportsMappingsSaveParamsPlanMappingValueTransform | None = None
+    direction: _Literal["in", "out", "both"] | str | None = None
+    master: _Literal["platform", "external"] | str | None = None
 
 class PassImportsMappingsSaveParamsPlanMappingValueTransform(_Model):
     kind: _Literal["enum", "bool-status", "date", "constant", "trim", "upper", "lower", "join"] | str
@@ -18456,6 +18550,12 @@ BundlesRotateLinkResult = BundlesRotateLinkResponse
 BundlesSendEmailBody = BundlesSendEmailParams
 
 BundlesSendEmailResult = BundlesSendEmailResponse
+
+ConnectionsConflictsListResult = ConnectionsConflictsListResponse
+
+ConnectionsConflictsResolveBody = ConnectionsConflictsResolveParams
+
+ConnectionsConflictsResolveResult = ConnectionsConflictsResolveResponse
 
 ConnectionsCreateBody = ConnectionsCreateParams
 

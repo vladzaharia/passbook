@@ -10512,6 +10512,21 @@
                             "required": [
                               "kind"
                             ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "in",
+                              "out",
+                              "both"
+                            ]
+                          },
+                          "master": {
+                            "type": "string",
+                            "enum": [
+                              "platform",
+                              "external"
+                            ]
                           }
                         },
                         "required": [
@@ -10553,6 +10568,21 @@
                           "required": [
                             "kind"
                           ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
+                          ]
                         }
                       },
                       "required": [
@@ -10592,6 +10622,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -51477,6 +51522,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -51518,6 +51578,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -51557,6 +51632,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -51713,6 +51803,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -51754,6 +51859,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -51793,6 +51913,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -51976,6 +52111,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -52017,6 +52167,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -52056,6 +52221,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -52447,6 +52627,21 @@
                           "required": [
                             "kind"
                           ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
+                          ]
                         }
                       },
                       "required": [
@@ -52763,6 +52958,21 @@
                             "required": [
                               "kind"
                             ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "in",
+                              "out",
+                              "both"
+                            ]
+                          },
+                          "master": {
+                            "type": "string",
+                            "enum": [
+                              "platform",
+                              "external"
+                            ]
                           }
                         },
                         "required": [
@@ -52804,6 +53014,21 @@
                           "required": [
                             "kind"
                           ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
+                          ]
                         }
                       },
                       "required": [
@@ -52843,6 +53068,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -53234,6 +53474,21 @@
                                 "required": [
                                   "kind"
                                 ]
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": [
+                                  "in",
+                                  "out",
+                                  "both"
+                                ]
+                              },
+                              "master": {
+                                "type": "string",
+                                "enum": [
+                                  "platform",
+                                  "external"
+                                ]
                               }
                             },
                             "required": [
@@ -53558,6 +53813,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -53599,6 +53869,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -53638,6 +53923,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -54028,6 +54328,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -54265,6 +54580,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -54306,6 +54636,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -54345,6 +54690,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -54521,6 +54881,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -54562,6 +54937,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -54601,6 +54991,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -54991,6 +55396,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -55357,6 +55777,21 @@
                       "required": [
                         "kind"
                       ]
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "master": {
+                      "type": "string",
+                      "enum": [
+                        "platform",
+                        "external"
+                      ]
                     }
                   },
                   "required": [
@@ -55398,6 +55833,21 @@
                     "required": [
                       "kind"
                     ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
+                    ]
                   }
                 },
                 "required": [
@@ -55437,6 +55887,21 @@
                     },
                     "required": [
                       "kind"
+                    ]
+                  },
+                  "direction": {
+                    "type": "string",
+                    "enum": [
+                      "in",
+                      "out",
+                      "both"
+                    ]
+                  },
+                  "master": {
+                    "type": "string",
+                    "enum": [
+                      "platform",
+                      "external"
                     ]
                   }
                 },
@@ -55827,6 +56292,21 @@
                           },
                           "required": [
                             "kind"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out",
+                            "both"
+                          ]
+                        },
+                        "master": {
+                          "type": "string",
+                          "enum": [
+                            "platform",
+                            "external"
                           ]
                         }
                       },
@@ -62341,6 +62821,21 @@
                         "required": [
                           "kind"
                         ]
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "in",
+                          "out",
+                          "both"
+                        ]
+                      },
+                      "master": {
+                        "type": "string",
+                        "enum": [
+                          "platform",
+                          "external"
+                        ]
                       }
                     },
                     "required": [
@@ -62677,6 +63172,21 @@
                   "required": [
                     "kind"
                   ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
                 }
               },
               "required": [
@@ -62855,6 +63365,21 @@
                   },
                   "required": [
                     "kind"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
                   ]
                 }
               },
@@ -65384,6 +65909,207 @@
           "dead"
         ]
       },
+      "ConnectionsConflictsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "passId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string"
+                },
+                "platformValue": {},
+                "externalValue": {},
+                "winner": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
+                },
+                "rule": {
+                  "type": "string",
+                  "enum": [
+                    "master",
+                    "lock"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved"
+                  ]
+                },
+                "kept": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "platform",
+                    "external",
+                    null
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "resolvedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "connectionId",
+                "passId",
+                "objectType",
+                "field",
+                "winner",
+                "rule",
+                "state",
+                "kept",
+                "createdAt",
+                "resolvedAt"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ConnectionsConflictsResolveParams": {
+        "type": "object",
+        "properties": {
+          "keep": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "external"
+            ]
+          }
+        },
+        "required": [
+          "keep"
+        ]
+      },
+      "ConnectionsConflictsResolveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "objectType": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "platformValue": {},
+          "externalValue": {},
+          "winner": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "external"
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "master",
+              "lock"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved"
+            ]
+          },
+          "kept": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "platform",
+              "external",
+              null
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "resolvedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "connectionId",
+          "passId",
+          "objectType",
+          "field",
+          "winner",
+          "rule",
+          "state",
+          "kept",
+          "createdAt",
+          "resolvedAt"
+        ]
+      },
       "ConnectionsProbeConfigParams": {
         "type": "object",
         "properties": {
@@ -66786,6 +67512,21 @@
                   "required": [
                     "kind"
                   ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
                 }
               },
               "required": [
@@ -67265,6 +68006,21 @@
                   "required": [
                     "kind"
                   ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
                 }
               },
               "required": [
@@ -67469,6 +68225,21 @@
                   },
                   "required": [
                     "kind"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
                   ]
                 }
               },
@@ -67795,6 +68566,21 @@
                   },
                   "required": [
                     "kind"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
                   ]
                 }
               },
@@ -68340,6 +69126,21 @@
                   "required": [
                     "kind"
                   ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
+                  ]
                 }
               },
               "required": [
@@ -68663,6 +69464,21 @@
                   },
                   "required": [
                     "kind"
+                  ]
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "in",
+                    "out",
+                    "both"
+                  ]
+                },
+                "master": {
+                  "type": "string",
+                  "enum": [
+                    "platform",
+                    "external"
                   ]
                 }
               },
@@ -69337,6 +70153,21 @@
                               "required": [
                                 "kind"
                               ]
+                            },
+                            "direction": {
+                              "type": "string",
+                              "enum": [
+                                "in",
+                                "out",
+                                "both"
+                              ]
+                            },
+                            "master": {
+                              "type": "string",
+                              "enum": [
+                                "platform",
+                                "external"
+                              ]
                             }
                           },
                           "required": [
@@ -69769,6 +70600,21 @@
                         },
                         "required": [
                           "kind"
+                        ]
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "in",
+                          "out",
+                          "both"
+                        ]
+                      },
+                      "master": {
+                        "type": "string",
+                        "enum": [
+                          "platform",
+                          "external"
                         ]
                       }
                     },
@@ -152938,6 +153784,206 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/conflicts": {
+      "get": {
+        "summary": "List the conflicts of a connection",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "resolved"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsConflictsListResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.getConnectionsByIdConflicts",
+        "x-sdk": {
+          "resource": "connections.conflicts",
+          "method": "list"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/conflicts/{cid}/resolve": {
+      "post": {
+        "summary": "Resolve a conflict by keeping one side",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "cid",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionsConflictsResolveParams"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsConflictsResolveResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdConflictsByCidResolve",
+        "x-sdk": {
+          "resource": "connections.conflicts",
+          "method": "resolve"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_CONFLICT_NOT_FOUND",
+          "CONNECTION_CONFLICT_RESOLVED",
           "CONNECTION_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",

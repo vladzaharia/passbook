@@ -1600,6 +1600,73 @@ type ConnectionRunFailedEventLinksItem struct {
 	Role         string `json:"role"`
 }
 
+type ConnectionsConflictsListItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Status *string `json:"status,omitempty"`
+}
+
+type ConnectionsConflictsListResponse struct {
+	Items      []ConnectionsConflictsListResponseItemsItem `json:"items"`
+	NextCursor *string                                     `json:"nextCursor"`
+}
+
+type ConnectionsConflictsListResponseItemsItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsResolveBody = ConnectionsConflictsResolveParams
+
+type ConnectionsConflictsResolveParams struct {
+	Keep string `json:"keep"`
+}
+
+type ConnectionsConflictsResolveResponse struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsResolveResult = ConnectionsConflictsResolveResponse
+
 type ConnectionsCreateBody = ConnectionsCreateParams
 
 type ConnectionsCreateParams struct {
@@ -1626,6 +1693,8 @@ type ConnectionsCreateParams struct {
 type ConnectionsCreateParamsMappingValue struct {
 	From      string                                        `json:"from"`
 	Transform *ConnectionsCreateParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                       `json:"direction,omitempty"`
+	Master    *string                                       `json:"master,omitempty"`
 }
 
 type ConnectionsCreateParamsMappingValueTransform struct {
@@ -1680,6 +1749,8 @@ type ConnectionsCreateResponse struct {
 type ConnectionsCreateResponseMappingValue struct {
 	From      string                                          `json:"from"`
 	Transform *ConnectionsCreateResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                         `json:"direction,omitempty"`
+	Master    *string                                         `json:"master,omitempty"`
 }
 
 type ConnectionsCreateResponseMappingValueTransform struct {
@@ -1991,6 +2062,8 @@ type ConnectionsListItem struct {
 type ConnectionsListItemMappingValue struct {
 	From      string                                    `json:"from"`
 	Transform *ConnectionsListItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                   `json:"direction,omitempty"`
+	Master    *string                                   `json:"master,omitempty"`
 }
 
 type ConnectionsListItemMappingValueTransform struct {
@@ -2057,6 +2130,8 @@ type ConnectionsListResponseItemsItem struct {
 type ConnectionsListResponseItemsItemMappingValue struct {
 	From      string                                                 `json:"from"`
 	Transform *ConnectionsListResponseItemsItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                `json:"direction,omitempty"`
+	Master    *string                                                `json:"master,omitempty"`
 }
 
 type ConnectionsListResponseItemsItemMappingValueTransform struct {
@@ -2244,6 +2319,8 @@ type ConnectionsRetrieveResponse struct {
 type ConnectionsRetrieveResponseMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *ConnectionsRetrieveResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type ConnectionsRetrieveResponseMappingValueTransform struct {
@@ -2349,6 +2426,8 @@ type ConnectionsRevokePreviousWebhookSecretResponse struct {
 type ConnectionsRevokePreviousWebhookSecretResponseMappingValue struct {
 	From      string                                                               `json:"from"`
 	Transform *ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                              `json:"direction,omitempty"`
+	Master    *string                                                              `json:"master,omitempty"`
 }
 
 type ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform struct {
@@ -2409,6 +2488,8 @@ type ConnectionsRotateWebhookSecretResponse struct {
 type ConnectionsRotateWebhookSecretResponseMappingValue struct {
 	From      string                                                       `json:"from"`
 	Transform *ConnectionsRotateWebhookSecretResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                      `json:"direction,omitempty"`
+	Master    *string                                                      `json:"master,omitempty"`
 }
 
 type ConnectionsRotateWebhookSecretResponseMappingValueTransform struct {
@@ -2612,6 +2693,8 @@ type ConnectionsTestConfigParams struct {
 type ConnectionsTestConfigParamsMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *ConnectionsTestConfigParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type ConnectionsTestConfigParamsMappingValueTransform struct {
@@ -2725,6 +2808,8 @@ type ConnectionsUpdateParams struct {
 type ConnectionsUpdateParamsMappingValue struct {
 	From      string                                        `json:"from"`
 	Transform *ConnectionsUpdateParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                       `json:"direction,omitempty"`
+	Master    *string                                       `json:"master,omitempty"`
 }
 
 type ConnectionsUpdateParamsMappingValueTransform struct {
@@ -2779,6 +2864,8 @@ type ConnectionsUpdateResponse struct {
 type ConnectionsUpdateResponseMappingValue struct {
 	From      string                                          `json:"from"`
 	Transform *ConnectionsUpdateResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                         `json:"direction,omitempty"`
+	Master    *string                                         `json:"master,omitempty"`
 }
 
 type ConnectionsUpdateResponseMappingValueTransform struct {
@@ -3085,6 +3172,8 @@ type ConnectorsListItemRecipesItem struct {
 type ConnectorsListItemRecipesItemMappingValue struct {
 	From      string                                              `json:"from"`
 	Transform *ConnectorsListItemRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                             `json:"direction,omitempty"`
+	Master    *string                                             `json:"master,omitempty"`
 }
 
 type ConnectorsListItemRecipesItemMappingValueTransform struct {
@@ -3192,6 +3281,8 @@ type ConnectorsListResponseItemsItemRecipesItem struct {
 type ConnectorsListResponseItemsItemRecipesItemMappingValue struct {
 	From      string                                                           `json:"from"`
 	Transform *ConnectorsListResponseItemsItemRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                          `json:"direction,omitempty"`
+	Master    *string                                                          `json:"master,omitempty"`
 }
 
 type ConnectorsListResponseItemsItemRecipesItemMappingValueTransform struct {
@@ -3389,6 +3480,8 @@ type ConnectorsRetrieveResponseRecipesItem struct {
 type ConnectorsRetrieveResponseRecipesItemMappingValue struct {
 	From      string                                                      `json:"from"`
 	Transform *ConnectorsRetrieveResponseRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                     `json:"direction,omitempty"`
+	Master    *string                                                     `json:"master,omitempty"`
 }
 
 type ConnectorsRetrieveResponseRecipesItemMappingValueTransform struct {
@@ -7013,6 +7106,8 @@ type PassImportMappingsSavedItemPlan struct {
 type PassImportMappingsSavedItemPlanMappingValue struct {
 	From      string                                                `json:"from"`
 	Transform *PassImportMappingsSavedItemPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                               `json:"direction,omitempty"`
+	Master    *string                                               `json:"master,omitempty"`
 }
 
 type PassImportMappingsSavedItemPlanMappingValueTransform struct {
@@ -7054,6 +7149,8 @@ type PassImportsCheckParamsPlan struct {
 type PassImportsCheckParamsPlanMappingValue struct {
 	From      string                                           `json:"from"`
 	Transform *PassImportsCheckParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                          `json:"direction,omitempty"`
+	Master    *string                                          `json:"master,omitempty"`
 }
 
 type PassImportsCheckParamsPlanMappingValueTransform struct {
@@ -7293,6 +7390,8 @@ type PassImportsCreateParamsPlan struct {
 type PassImportsCreateParamsPlanMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *PassImportsCreateParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type PassImportsCreateParamsPlanMappingValueTransform struct {
@@ -7649,6 +7748,8 @@ type PassImportsMappingsSaveParamsPlan struct {
 type PassImportsMappingsSaveParamsPlanMappingValue struct {
 	From      string                                                  `json:"from"`
 	Transform *PassImportsMappingsSaveParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                 `json:"direction,omitempty"`
+	Master    *string                                                 `json:"master,omitempty"`
 }
 
 type PassImportsMappingsSaveParamsPlanMappingValueTransform struct {

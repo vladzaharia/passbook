@@ -1196,6 +1196,45 @@ export type ConnectionRunFailedEvent = {
   simulated?: true;
 };
 
+export type ConnectionsConflictsListResponse = {
+  items: Array<{
+    id: string;
+    connectionId: string;
+    passId: string;
+    objectType: string;
+    field: string;
+    platformValue?: unknown;
+    externalValue?: unknown;
+    winner: "platform" | "external";
+    rule: "master" | "lock";
+    state: "open" | "resolved";
+    kept: "platform" | "external" | null;
+    createdAt: number;
+    resolvedAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ConnectionsConflictsResolveParams = {
+  keep: "platform" | "external";
+};
+
+export type ConnectionsConflictsResolveResponse = {
+  id: string;
+  connectionId: string;
+  passId: string;
+  objectType: string;
+  field: string;
+  platformValue?: unknown;
+  externalValue?: unknown;
+  winner: "platform" | "external";
+  rule: "master" | "lock";
+  state: "open" | "resolved";
+  kept: "platform" | "external" | null;
+  createdAt: number;
+  resolvedAt: number | null;
+};
+
 export type ConnectionsCreateParams = {
   orgId: string;
   connectorType: string;
@@ -1209,6 +1248,8 @@ export type ConnectionsCreateParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   defaultTemplateId?: string;
   holderEmailField?: string;
@@ -1242,6 +1283,8 @@ export type ConnectionsCreateResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -1469,6 +1512,8 @@ export type ConnectionsListResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }> | null;
     defaultTemplateId: string | null;
     holderEmailField: string | null;
@@ -1799,6 +1844,8 @@ export type ConnectionsRetrieveResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -1891,6 +1938,8 @@ export type ConnectionsRevokePreviousWebhookSecretResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -1941,6 +1990,8 @@ export type ConnectionsRotateWebhookSecretResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2096,6 +2147,8 @@ export type ConnectionsTestConfigParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   voidWhen?: Array<{
     from: string;
@@ -2171,6 +2224,8 @@ export type ConnectionsUpdateParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   defaultTemplateId?: string;
   holderEmailField?: string;
@@ -2205,6 +2260,8 @@ export type ConnectionsUpdateResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2448,6 +2505,8 @@ export type ConnectorsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmailField: string;
       voidWhen: Array<{
@@ -2593,6 +2652,8 @@ export type ConnectorsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmailField: string;
     voidWhen: Array<{
@@ -5866,6 +5927,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmail: {
         from: string;
@@ -5873,6 +5936,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       externalId: {
         from: string;
@@ -5880,6 +5945,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       match: "externalId" | "email" | "none";
       keepManual?: boolean;
@@ -5911,6 +5978,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -5918,6 +5987,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -5925,6 +5996,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -5955,6 +6028,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -5962,6 +6037,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -5969,6 +6046,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6040,6 +6119,8 @@ export type PassImportsCheckResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6098,6 +6179,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6105,6 +6188,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6112,6 +6197,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6183,6 +6270,8 @@ export type PassImportsCommitResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6226,6 +6315,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6233,6 +6324,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6240,6 +6333,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6271,6 +6366,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6278,6 +6375,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6285,6 +6384,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6356,6 +6457,8 @@ export type PassImportsCreateResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6409,6 +6512,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmail: {
         from: string;
@@ -6416,6 +6521,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       externalId: {
         from: string;
@@ -6423,6 +6530,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       match: "externalId" | "email" | "none";
       keepManual?: boolean;
@@ -6494,6 +6603,8 @@ export type PassImportsListResponse = {
             kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
             options?: Record<string, unknown>;
           };
+          direction?: "in" | "out" | "both";
+          master?: "platform" | "external";
         } | null;
         values: Array<{
           value: string;
@@ -6532,6 +6643,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6539,6 +6652,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6546,6 +6661,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6590,6 +6707,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6597,6 +6716,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6604,6 +6725,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6675,6 +6798,8 @@ export type PassImportsRetrieveResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;

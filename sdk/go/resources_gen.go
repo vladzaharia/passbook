@@ -1645,6 +1645,30 @@ func (r *ConnectionsUploadsResource) Update(ctx context.Context, fileId string, 
 	return &out, nil
 }
 
+type ConnectionsConflictsResource struct {
+	c *core
+}
+
+func newConnectionsConflictsResource(c *core) *ConnectionsConflictsResource {
+	return &ConnectionsConflictsResource{
+		c: c,
+	}
+}
+
+// List List the conflicts of a connection `GET /api/v1/connections/{id}/conflicts`
+func (r *ConnectionsConflictsResource) List(ctx context.Context, id string, query *ConnectionsConflictsListQuery, opts ...RequestOption) *Pager[ConnectionsConflictsListItem] {
+	return newPager[ConnectionsConflictsListItem](r.c, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/conflicts", query: queryValues(query)}, "cursor", opts)
+}
+
+// Resolve Resolve a conflict by keeping one side `POST /api/v1/connections/{id}/conflicts/{cid}/resolve`
+func (r *ConnectionsConflictsResource) Resolve(ctx context.Context, id string, cid string, body *ConnectionsConflictsResolveBody, opts ...RequestOption) (*ConnectionsConflictsResolveResult, error) {
+	var out ConnectionsConflictsResolveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/conflicts/" + pathEscape(cid) + "/resolve", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ConnectionsFilesResource struct {
 	c *core
 }
@@ -1851,6 +1875,7 @@ func (r *ConnectionsWebhookFailuresResource) Resolve(ctx context.Context, id str
 type ConnectionsResource struct {
 	c               *core
 	Uploads         *ConnectionsUploadsResource
+	Conflicts       *ConnectionsConflictsResource
 	Files           *ConnectionsFilesResource
 	Links           *ConnectionsLinksResource
 	Ops             *ConnectionsOpsResource
@@ -1865,6 +1890,7 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 	return &ConnectionsResource{
 		c:               c,
 		Uploads:         newConnectionsUploadsResource(c),
+		Conflicts:       newConnectionsConflictsResource(c),
 		Files:           newConnectionsFilesResource(c),
 		Links:           newConnectionsLinksResource(c),
 		Ops:             newConnectionsOpsResource(c),

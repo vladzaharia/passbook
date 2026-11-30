@@ -2186,6 +2186,83 @@
   }
  },
  {
+  "id": "connections.getConnectionsByIdConflicts",
+  "call": "connections.conflicts.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connections/{id}/conflicts",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "connectionId": "x",
+     "passId": "x",
+     "objectType": "x",
+     "field": "x",
+     "winner": "platform",
+     "rule": "master",
+     "state": "open",
+     "kept": "platform",
+     "createdAt": 0,
+     "resolvedAt": 0
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdConflictsByCidResolve",
+  "call": "connections.conflicts.resolve",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/conflicts/{cid}/resolve",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "cid",
+    "py": "cid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "keep": "platform"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "connectionId": "x",
+   "passId": "x",
+   "objectType": "x",
+   "field": "x",
+   "winner": "platform",
+   "rule": "master",
+   "state": "open",
+   "kept": "platform",
+   "createdAt": 0,
+   "resolvedAt": 0
+  }
+ },
+ {
   "id": "connections.getConnectionsByIdFiles",
   "call": "connections.files.list",
   "published": true,

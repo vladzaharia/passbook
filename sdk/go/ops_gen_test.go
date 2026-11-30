@@ -474,6 +474,24 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.conflicts.list", "GET", "/api/v1/connections/id1/conflicts", false,
+		"", `{"items":[{"id":"x","connectionId":"x","passId":"x","objectType":"x","field":"x","winner":"platform","rule":"master","state":"open","kept":"platform","createdAt":0,"resolvedAt":0}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.Conflicts.List(ctx, "id1", nil).All(ctx)
+		},
+	},
+	{
+		"connections.conflicts.resolve", "POST", "/api/v1/connections/id1/conflicts/id2/resolve", false,
+		`{"keep":"platform"}`, `{"id":"x","connectionId":"x","passId":"x","objectType":"x","field":"x","winner":"platform","rule":"master","state":"open","kept":"platform","createdAt":0,"resolvedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ConnectionsConflictsResolveBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Connections.Conflicts.Resolve(ctx, "id1", "id2", &b)
+		},
+	},
+	{
 		"connections.files.list", "GET", "/api/v1/connections/id1/files", false,
 		"", `{"items":[{"id":"x","connectionId":"x","revision":0,"state":"draft","name":"x","format":"csv","sheet":"x","bytes":0,"rows":0,"skipped":{"noId":0,"duplicate":0},"diff":{"added":0,"changed":0,"removed":0,"examples":{"added":["x"],"changed":["x"],"removed":["x"]}},"applied":false,"createdBy":"x","createdByName":"x","createdAt":0,"expiresAt":0,"supersededAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

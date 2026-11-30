@@ -1,6 +1,6 @@
 import type { Json } from '../../../shared/contracts/common.ts';
 import type { ConflictDto } from '../../../shared/contracts/connections-conflicts.ts';
-import { all, batch, first, run, type SqlValue, stmt } from '../../platform/db.ts';
+import { all, batch, first, type SqlValue, stmt } from '../../platform/db.ts';
 import type { PlannedConflict } from './conflicts-rules.ts';
 
 export interface ConflictRow {
@@ -38,27 +38,36 @@ export const conflictDto = (r: ConflictRow): ConflictDto => ({
   resolvedAt: r.resolved_at,
 });
 
-/** The active primary link behind an upstream ref: its object and the digest of our last push. */
-export const inboundLink = (db: D1Database, orgId: string, connectionId: string, ref: string) =>
-  first<{ object_type: string; last_pushed_hash: string | null }>(
-    db,
-    `SELECT object_type, last_pushed_hash FROM connection_links
-     WHERE org_id = ? AND connection_id = ? AND external_id = ? AND role = 'primary' AND state = 'active'`,
-    [orgId, connectionId, ref],
-  );
-
-export async function lockedFields(
+/** One trip: the active primary link behind an upstream ref (its object, the digest of our last push) and the pass's locked fields. */
+export async function inboundState(
   db: D1Database,
   orgId: string,
   connectionId: string,
+  ref: string,
   passId: string,
-): Promise<Set<string>> {
-  const rows = await all<{ field: string }>(
-    db,
-    'SELECT field FROM connection_field_locks WHERE org_id = ? AND connection_id = ? AND pass_id = ?',
-    [orgId, connectionId, passId],
-  );
-  return new Set(rows.map((r) => r.field));
+): Promise<{
+  link: { object_type: string; last_pushed_hash: string | null } | null;
+  locked: Set<string>;
+}> {
+  const [links, locks] = await batch(db, [
+    stmt(
+      db,
+      `SELECT object_type, last_pushed_hash FROM connection_links
+       WHERE org_id = ? AND connection_id = ? AND external_id = ? AND role = 'primary' AND state = 'active'`,
+      [orgId, connectionId, ref],
+    ),
+    stmt(
+      db,
+      'SELECT field FROM connection_field_locks WHERE org_id = ? AND connection_id = ? AND pass_id = ?',
+      [orgId, connectionId, passId],
+    ),
+  ]);
+  const link = (links?.results[0] ?? null) as {
+    object_type: string;
+    last_pushed_hash: string | null;
+  } | null;
+  const fields = (locks?.results ?? []) as { field: string }[];
+  return { link, locked: new Set(fields.map((r) => r.field)) };
 }
 
 /** One open row per field: a later detection refreshes the values and raises no second event. */
@@ -144,7 +153,7 @@ export async function resolveConflict(
   const results = await batch(db, [
     stmt(
       db,
-      `UPDATE connection_conflicts SET state = 'resolved', kept = ?, resolved_at = ?, updated_at = ?
+      `UPDATE connection_conflicts SET state = 'resolved', (kept, resolved_at, updated_at) = (?, ?, ?)
        WHERE id = ? AND org_id = ? AND connection_id = ? AND state = 'open'`,
       [keep, now, now, row.id, row.org_id, row.connection_id],
     ),
@@ -166,15 +175,3 @@ export async function resolveConflict(
   ]);
   return (results[0]?.meta.changes ?? 0) === 1;
 }
-
-export const addLock = (
-  db: D1Database,
-  l: { orgId: string; connectionId: string; passId: string; field: string },
-  now: number,
-) =>
-  run(
-    db,
-    `INSERT OR IGNORE INTO connection_field_locks (org_id, connection_id, pass_id, field, created_at)
-     SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM connections WHERE id = ? AND org_id = ?)`,
-    [l.orgId, l.connectionId, l.passId, l.field, now, l.connectionId, l.orgId],
-  );

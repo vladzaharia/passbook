@@ -15,9 +15,8 @@ import type { ConnectionRow } from './repo.ts';
 import {
   conflictDto,
   getConflict,
-  inboundLink,
+  inboundState,
   listConflicts,
-  lockedFields,
   recordConflicts,
   resolveConflict,
 } from './repo-conflicts.ts';
@@ -39,13 +38,13 @@ export async function guardInbound(
   const fields = applyMapping(conn.mapping, record);
   if (!pass) return fields;
   const db = ctx.env.DB;
-  const link = await inboundLink(db, conn.orgId, conn.id, ref);
+  const { link, locked } = await inboundState(db, conn.orgId, conn.id, ref, pass.id);
   const plan = await planInbound({
     mapping: conn.mapping,
     fields,
     personalization: pass.personalization as Record<string, Json>,
     lastPushedHash: link?.last_pushed_hash ?? null,
-    locked: await lockedFields(db, conn.orgId, conn.id, pass.id),
+    locked,
   });
   if (plan.echoed.length > 0) {
     ctx.log.info('connection.echo_skipped', {
