@@ -12363,7 +12363,7 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemTemplates(_Model):
 
 class PrintDesignsDownloadPreviewPdfParams(_Model):
     design: str
-    size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str
+    size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str
     faces: _Literal["both", "front"] | str | None = None
     face: _Literal["all", "front", "back"] | str | None = None
     options: _Dict[str, str] | None = None
@@ -12388,7 +12388,7 @@ class PrintDesignsListResponseDesignsItem(_Model):
     blueprints: _List[str]
     only: bool
     needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
-    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    sizes: _List[_Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str]
     offers: _List[str]
     options: _List[PrintDesignsListResponseDesignsItemOptionsItem]
     mono: _Literal["native", "derived", None] | str
@@ -12408,7 +12408,7 @@ class PrintDesignsRetrieveResponse(_Model):
     blueprints: _List[str]
     only: bool
     needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
-    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    sizes: _List[_Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str]
     offers: _List[str]
     options: _List[PrintDesignsRetrieveResponseOptionsItem]
     mono: _Literal["native", "derived", None] | str

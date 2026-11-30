@@ -39,7 +39,7 @@ const plain = (v: unknown): string | readonly string[] | undefined =>
  * literal or an expression an org bound to a slot is a field under its whole key (`text:Hello`), and
  * the org's back blocks are the `back` role, one block each.
  */
-function layoutContent(c: PaperContent): LayoutInput['content'] {
+function layoutContent(c: PaperContent, zone: string): LayoutInput['content'] {
   const roles: Record<string, string | readonly string[]> = {};
   const fields: Record<string, string | readonly string[]> = {};
   for (const [key, value] of Object.entries(c.bound ?? {})) {
@@ -53,7 +53,12 @@ function layoutContent(c: PaperContent): LayoutInput['content'] {
     b.title ? `${b.title}: ${b.lines.join(' ')}` : b.lines.join(' '),
   );
   if (blocks.length > 0) roles.back = blocks;
-  return { roles, fields, brand: c.brand };
+  const times: Record<string, number> = {};
+  for (const role of ['start', 'end', 'doors', 'validFrom', 'validUntil'] as const) {
+    const at = Date.parse(c[role] ?? '');
+    if (Number.isFinite(at)) times[role] = at;
+  }
+  return { roles, fields, brand: c.brand, times, zone };
 }
 
 /** The org's slot edits as the engine takes them: a literal or an expression binds as a field key. */
@@ -149,7 +154,7 @@ export function specInput(
     design: spec,
     size: paper.size,
     ...(paper.faces ? { faces: paper.faces } : {}),
-    content: layoutContent(c),
+    content: layoutContent(c, zone),
     options: Object.fromEntries(paper.custom?.options ?? []),
     colours: {
       pass: brand ?? c.colors,

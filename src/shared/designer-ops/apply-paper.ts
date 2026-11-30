@@ -1,4 +1,5 @@
 import {
+  PAPER_SHEETS,
   type PaperBarcode,
   type PaperInk,
   type PaperKind,
@@ -6,6 +7,7 @@ import {
   type PaperSize,
   STAFF_ONLY_KINDS,
   sheetApplies,
+  sheetFits,
 } from '@/passkit/template/paper.ts';
 import { carriedExtras } from '@/shared/designer-ops/apply-paper-extras.ts';
 import { copy } from '@/shared/designer-ops/apply-pass.ts';
@@ -59,12 +61,17 @@ export function setPaper(doc: DesignDoc, patch: PaperPatch): DesignDoc {
       : {};
   const block: Record<string, unknown> = {
     schema: 1,
-    size: patch.size ?? old.size ?? 'a4',
+    size: patch.size ?? old.size ?? 'letter',
     barcode: patch.barcode ?? old.barcode ?? 'qr',
   };
   // Only a card or strip takes a sheet; a size change never carries one the schema would warn on.
   const sheet = 'sheet' in patch ? patch.sheet : old.sheet;
-  if ((sheet === 'a4' || sheet === 'letter') && sheetApplies(block.size as PaperSize))
+  if (
+    typeof sheet === 'string' &&
+    (PAPER_SHEETS as readonly string[]).includes(sheet) &&
+    sheetFits(block.size as PaperSize, sheet as PaperSheet) &&
+    sheetApplies(block.size as PaperSize)
+  )
     block.sheet = sheet;
   const fields = patch.fields ?? old.fields;
   if (Array.isArray(fields) && fields.length > 0) block.fields = fields;

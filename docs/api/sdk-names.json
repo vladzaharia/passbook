@@ -1381,6 +1381,12 @@
     "resource": "passes.prints",
     "method": "retrievePage"
   },
+  "passes.getPassesByIdPrintArtByName": {
+    "resource": "passes.prints",
+    "method": "downloadArt",
+    "sdk": false,
+    "reason": "Image bytes for the staff print page; the page fetches them, integrations do not."
+  },
   "passes.getPassesByIdPrintAssetsByName": {
     "resource": "passes.prints",
     "method": "downloadAsset"
@@ -1788,6 +1794,12 @@
     "method": "retrievePage",
     "sdk": false,
     "reason": "Public page of a sandbox pass; the signed link in the URL is the credential."
+  },
+  "public.getPreviewByTokenArtByName": {
+    "resource": "public.testPreviews",
+    "method": "downloadArt",
+    "sdk": false,
+    "reason": "Public page or capability link; the signed link in the URL is the credential."
   },
   "public.getPreviewByTokenAssetsByName": {
     "resource": "public.testPreviews",

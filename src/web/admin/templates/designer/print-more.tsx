@@ -1,8 +1,10 @@
 import {
   PAPER_KINDS,
+  PAPER_SPECS,
   type PaperBarcode,
   type PaperDesign,
   type PaperKind,
+  type PaperSheet,
   sheetApplies,
   supportsCode128,
   withKind,
@@ -27,8 +29,8 @@ const OWN = 'own';
 const AUTO = 'auto';
 const SHEETS = [
   { value: OWN, label: PRINT_SIZE_COPY.sheetOwn },
+  { value: 'legal', label: PRINT_SIZE_COPY.sheetLegal },
   { value: 'a4', label: PRINT_SIZE_COPY.sheetA4 },
-  { value: 'letter', label: PRINT_SIZE_COPY.sheetLetter },
 ];
 const KINDS = [
   { value: AUTO, label: PRINT_COPY.kindAuto },
@@ -44,7 +46,7 @@ interface Props {
 
 /** Ticket class, barcode, holder sheet, the buddy, fold marks and who may print. */
 export function PrintBasics({ saved, kind, onEdit }: Props) {
-  const full = saved.size === 'a4' || saved.size === 'letter';
+  const full = PAPER_SPECS[saved.size].layout === 'page';
   return (
     <div className="flex flex-col gap-3">
       <FormField label={PRINT_COPY.kindLabel}>
@@ -73,7 +75,7 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
               {...c}
               options={SHEETS}
               value={saved.sheet ?? OWN}
-              onValueChange={(v) => onEdit({ sheet: v === OWN ? null : (v as 'a4' | 'letter') })}
+              onValueChange={(v) => onEdit({ sheet: v === OWN ? null : (v as PaperSheet) })}
               className="w-full sm:w-64"
             />
           )}

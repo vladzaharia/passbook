@@ -51,6 +51,11 @@ const SIZE_OPTIONS = PAPER_SIZES.map((size) => ({ value: size, label: paperSizeL
 const WIDTH: Record<PaperSize, string> = {
   a4: 'max-w-sm',
   letter: 'max-w-sm',
+  legal: 'max-w-sm',
+  tabloid: 'max-w-sm',
+  ledger: 'max-w-2xl',
+  'third-letter': 'max-w-2xl',
+  postcard: 'max-w-lg',
   half: 'max-w-lg',
   'half-letter': 'max-w-lg',
   cr80: 'max-w-md',

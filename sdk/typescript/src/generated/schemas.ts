@@ -10072,7 +10072,7 @@ export type PlatformWalletReleaseRetrieveResponse = {
 
 export type PrintDesignsDownloadPreviewPdfParams = {
   design: string;
-  size: "a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter";
+  size: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
   faces?: "both" | "front";
   face?: "all" | "front" | "back";
   options?: Record<string, string>;
@@ -10094,7 +10094,7 @@ export type PrintDesignsListResponse = {
     blueprints: Array<string>;
     only: boolean;
     needs: Array<"photo" | "art" | "logo" | "seat" | "schedule" | "sessions" | "days" | "stops" | "mrz" | "stamps" | "balance" | "add">;
-    sizes: Array<"a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter">;
+    sizes: Array<"letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl">;
     offers: Array<string>;
     options: Array<{
       id: string;
@@ -10116,7 +10116,7 @@ export type PrintDesignsRetrieveResponse = {
   blueprints: Array<string>;
   only: boolean;
   needs: Array<"photo" | "art" | "logo" | "seat" | "schedule" | "sessions" | "days" | "stops" | "mrz" | "stamps" | "balance" | "add">;
-  sizes: Array<"a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter">;
+  sizes: Array<"letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl">;
   offers: Array<string>;
   options: Array<{
     id: string;

@@ -15729,5 +15729,13 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
+  },
+  {
+    "key": "Print designs: US paper sizes",
+    "class": "notable",
+    "operationId": "",
+    "op": "Print designs",
+    "change": "size: legal, tabloid, ledger, third-letter, postcard added",
+    "note": "Print designs accept US paper sizes (letter, legal, tabloid, ledger, third-letter, postcard). Letter replaces A4 as the default size and home sheet; a4 stays selectable. A gauge slot now needs scale clock or month and reads its from and to times, never the issue time."
   }
 ]

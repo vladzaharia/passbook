@@ -6714,7 +6714,7 @@
       "photo"
      ],
      "sizes": [
-      "a4"
+      "letter"
      ],
      "offers": [
       "x"
@@ -6776,7 +6776,7 @@
   "query": [],
   "body": {
    "design": "x",
-   "size": "a4"
+   "size": "letter"
   },
   "binary": false,
   "idempotent": false,
@@ -6824,7 +6824,7 @@
     "photo"
    ],
    "sizes": [
-    "a4"
+    "letter"
    ],
    "offers": [
     "x"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layoutScene } from './layout.ts';
-import { cardWith, drawnInput, TIMES } from './layout-drawn-fixtures.ts';
-import { gaugeFraction } from './layout-gauge.ts';
+import { cardWith, drawnInput } from './layout-drawn-fixtures.ts';
+import { gaugeSpans } from './layout-gauge-scale.ts';
 import type { SceneItem } from './scene.ts';
 
 const gauge = (extra: object = {}) =>
@@ -10,6 +10,7 @@ const gauge = (extra: object = {}) =>
       id: 'g',
       type: 'gauge',
       shape: 'bar',
+      scale: 'month',
       from: 'start',
       to: 'end',
       role: 'accent',
@@ -17,67 +18,91 @@ const gauge = (extra: object = {}) =>
       ...extra,
     },
   ]);
-const items = (design: ReturnType<typeof gauge>, at: string) =>
-  layoutScene(drawnInput(design, { issued: { n: 1, at, zone: 'UTC' } })).pages[0]?.items.slice(1) ??
-  [];
+const ZONE = 'America/Los_Angeles';
+const at = (iso: string) => Date.parse(iso);
+const draw = (design: ReturnType<typeof gauge>, times: Record<string, number>, over = {}) => {
+  const input = drawnInput(design, over);
+  return (
+    layoutScene({
+      ...input,
+      content: { ...input.content, times, zone: ZONE },
+    }).pages[0]?.items.slice(1) ?? []
+  );
+};
+const rects = (items: SceneItem[]) =>
+  items.filter((i): i is Extract<SceneItem, { type: 'rect' }> => i.type === 'rect');
 
-describe('gaugeFraction', () => {
-  it('is the share of the span, held between 0 and 1', () => {
-    expect(gaugeFraction(0, 100, 25)).toBe(0.25);
-    expect(gaugeFraction(0, 100, -5)).toBe(0);
-    expect(gaugeFraction(0, 100, 500)).toBe(1);
+describe('gaugeSpans', () => {
+  it('clock: the arc runs from the start to the end time of day, in the org zone', () => {
+    // 09:00 to 15:00 Pacific on a winter day, written in UTC: 9 to 3 on the dial, so the arc wraps twelve.
+    const g = gaugeSpans('clock', at('2026-11-19T17:00:00Z'), at('2026-11-19T23:00:00Z'), ZONE);
+    expect(g?.spans).toEqual([
+      [9 / 12, 1],
+      [0, 3 / 12],
+    ]);
   });
-  it('is undefined for an empty span or a missing time', () => {
-    expect(gaugeFraction(5, 5, 5)).toBeUndefined();
-    expect(gaugeFraction(undefined, 5, 1)).toBeUndefined();
-    expect(gaugeFraction(0, 5, undefined)).toBeUndefined();
+  it('clock: a span of 12 hours or more is a full turn; an empty one is nothing', () => {
+    expect(gaugeSpans('clock', 0, 13 * 3_600_000, ZONE)?.spans).toEqual([[0, 1]]);
+    expect(gaugeSpans('clock', 5, 5, ZONE)).toBeUndefined();
+  });
+  it('month: the covered days of the start month, through month end when the end is later', () => {
+    const same = gaugeSpans('month', at('2026-11-05T20:00:00Z'), at('2026-11-10T20:00:00Z'), ZONE);
+    expect(same?.cells).toBe(30);
+    expect(same?.spans[0]?.[0]).toBeCloseTo(4 / 30);
+    expect(same?.spans[0]?.[1]).toBeCloseTo(10 / 30);
+    const spill = gaugeSpans('month', at('2026-11-25T20:00:00Z'), at('2026-12-03T20:00:00Z'), ZONE);
+    expect(spill?.spans).toEqual([[24 / 30, 1]]);
+  });
+  it('reads the org zone, not UTC: 23:00 Pacific on the 4th is the 5th in UTC', () => {
+    const g = gaugeSpans('month', at('2026-11-05T07:00:00Z'), at('2026-11-06T07:00:00Z'), ZONE);
+    expect(g?.spans[0]?.[0]).toBeCloseTo(3 / 30);
+  });
+  it('is undefined for a missing time or a reversed span', () => {
+    expect(gaugeSpans('month', undefined, 5, ZONE)).toBeUndefined();
+    expect(gaugeSpans('month', 10, 5, ZONE)).toBeUndefined();
   });
 });
 
 describe('gauge', () => {
-  it('fills a bar by the issue time, not the clock', () => {
-    const fill = (at: string) =>
-      (
-        items(gauge(), at).find(
-          (i): i is Extract<SceneItem, { type: 'rect' }> =>
-            i.type === 'rect' && i.w > 0 && i.fill !== undefined && i.h === 3 && i !== undefined,
-        ) as { w: number } | undefined
-      )?.w;
-    const half = items(gauge(), new Date((TIMES.start + TIMES.end) / 2).toISOString());
-    const rects = half.filter((i) => i.type === 'rect');
-    expect(rects).toHaveLength(2);
-    expect((rects[1] as { w: number }).w).toBeCloseTo(20);
-    expect(fill).toBeDefined();
+  const times = { start: at('2026-11-05T20:00:00Z'), end: at('2026-11-10T20:00:00Z') };
+
+  it('fills the covered days of a month bar', () => {
+    const r = rects(draw(gauge(), times));
+    expect(r).toHaveLength(2);
+    expect((r[1] as { w: number }).w).toBeCloseTo((6 / 30) * 40);
+    expect((r[1] as { x: number }).x).toBeCloseTo(4 + (4 / 30) * 40);
   });
 
-  it('draws only the track before the span starts', () => {
-    expect(items(gauge(), '2026-11-01T00:00:00Z').filter((i) => i.type === 'rect')).toHaveLength(1);
+  it('draws a clock ring as track, arc and no ticks by default', () => {
+    const ring = draw(gauge({ shape: 'ring', scale: 'clock', box: { l: 4, t: 4, w: 20, h: 20 } }), {
+      start: at('2026-11-19T17:00:00Z'),
+      end: at('2026-11-19T19:00:00Z'),
+    });
+    expect(ring.filter((i) => i.type === 'path')).toHaveLength(2);
   });
 
-  it('draws a ring as track, arc and ticks', () => {
-    const ring = items(
-      gauge({ shape: 'ring', ticks: 12, box: { l: 4, t: 4, w: 20, h: 20 } }),
-      '2026-11-19T00:00:00Z',
-    );
+  it('marks a month ring with its day ticks', () => {
+    const ring = draw(gauge({ shape: 'ring', box: { l: 4, t: 4, w: 20, h: 20 } }), times);
     expect(ring.filter((i) => i.type === 'path')).toHaveLength(3);
   });
 
-  it('draws nothing without the roles or the issue time', () => {
-    const none = layoutScene(
-      drawnInput(gauge(), { content: { ...drawnInput(gauge()).content, times: undefined } }),
-    );
+  it('never reads the issue time', () => {
+    const a = draw(gauge(), times, { issued: { n: 1, at: '2026-11-06T00:00:00Z', zone: 'UTC' } });
+    const b = draw(gauge(), times, { issued: { n: 9, at: '2030-01-01T00:00:00Z' } });
+    const none = draw(gauge(), times, { issued: undefined });
+    expect(b).toEqual(a);
+    expect(none).toEqual(a);
+  });
+
+  it('draws nothing without the roles', () => {
+    const input = drawnInput(gauge());
+    const none = layoutScene({ ...input, content: { ...input.content, times: undefined } });
     expect(none.pages[0]?.items).toHaveLength(1);
-    const noIssue = layoutScene(drawnInput(gauge(), { issued: undefined }));
-    expect(noIssue.pages[0]?.items).toHaveLength(1);
   });
 
   it('draws in ink in mono', () => {
-    const mono = layoutScene(
-      drawnInput(gauge({ shape: 'ring' }), {
-        ink: 'mono',
-        issued: { n: 1, at: '2026-11-19T00:00:00Z', zone: 'UTC' },
-      }),
-    );
+    const input = drawnInput(gauge({ shape: 'ring' }), { ink: 'mono' });
+    const mono = layoutScene({ ...input, content: { ...input.content, times, zone: ZONE } });
     const strokes = (mono.pages[0]?.items ?? []).flatMap((i) =>
       i.type === 'path' && i.stroke ? [i.stroke.role] : [],
     );

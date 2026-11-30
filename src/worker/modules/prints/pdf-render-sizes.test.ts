@@ -16,6 +16,11 @@ const NEW: [PaperSize, number][] = [
   ['a6', 1],
   ['dl', 1],
   ['half-letter', 1],
+  ['legal', 1],
+  ['tabloid', 1],
+  ['ledger', 1],
+  ['third-letter', 1],
+  ['postcard', 1],
 ];
 
 describe('new sizes render', () => {

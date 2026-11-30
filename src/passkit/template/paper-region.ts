@@ -85,13 +85,12 @@ export function usesLetter(timeZone: string | undefined): boolean {
   return [...names].some((n) => LETTER_LOWER.has(n) || PREFIXES_LOWER.some((p) => n.startsWith(p)));
 }
 
-/** The home sheet for an org's zone: Letter in the US and Canada, A4 elsewhere. */
-export const regionSheet = (timeZone: string | undefined): PaperSheet =>
-  usesLetter(timeZone) ? 'letter' : 'a4';
+/** The home sheet for an org's zone: Letter everywhere. A sizes stay selectable and are never a default. */
+export const regionSheet = (_timeZone: string | undefined): PaperSheet => 'letter';
 
-/** A design with no `paper` block prints on Letter for a US or Canadian org, A4 elsewhere. A block's size stands. */
-export function withRegionSize(design: PaperDesign, timeZone: string | undefined): PaperDesign {
-  return design.derived && usesLetter(timeZone) ? { ...design, size: 'letter' } : design;
+/** A design with no `paper` block prints on Letter. A block's size stands. */
+export function withRegionSize(design: PaperDesign, _timeZone: string | undefined): PaperDesign {
+  return design.derived ? { ...design, size: 'letter' } : design;
 }
 
 /**

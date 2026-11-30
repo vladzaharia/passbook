@@ -1,7 +1,13 @@
 /** The home sheet composer places faces exactly where `sheetLayout` says (02 1.3, 1.10). */
 import { describe, expect, it } from 'vitest';
 import { sheetLayout } from '../template/paper-geometry.ts';
-import { PAPER_SHEETS, PAPER_SIZES, PAPER_SPECS, sheetApplies } from '../template/paper-sizes.ts';
+import {
+  PAPER_SHEETS,
+  PAPER_SIZES,
+  PAPER_SPECS,
+  sheetApplies,
+  sheetFits,
+} from '../template/paper-sizes.ts';
 import { ComposeError, composeSheet } from './compose.ts';
 import { CAP_URL, CODE, LOOKUP, SCAN, SERIAL } from './layout-fixtures.ts';
 import type { SceneItem, ScenePage } from './scene.ts';
@@ -78,25 +84,28 @@ describe.each(PAPER_SIZES.filter(sheetApplies))('%s', (size) => {
 });
 
 describe.each(PAPER_SIZES.filter(sheetApplies))('%s scissors', (size) => {
-  it.each(PAPER_SHEETS)('on %s touch no face or bleed and stay on the sheet', (sheet) => {
-    const layout = sheetLayout(size, sheet);
-    const page = compose(size, sheet);
-    const glyph = page.items.find((i) => i.type === 'path');
-    if (glyph?.type !== 'path') throw new Error('no scissors');
-    expect(glyph.x).toBeGreaterThanOrEqual(0);
-    expect(glyph.y).toBeGreaterThanOrEqual(0);
-    expect(glyph.x + glyph.w).toBeLessThanOrEqual(page.wMm + 1e-9);
-    expect(glyph.y + glyph.h).toBeLessThanOrEqual(page.hMm + 1e-9);
-    for (const f of layout.faces) {
-      const { box, bleed } = f;
-      const hit =
-        glyph.x < box.x + box.w + bleed.right &&
-        glyph.x + glyph.w > box.x - bleed.left &&
-        glyph.y < box.y + box.h + bleed.bottom &&
-        glyph.y + glyph.h > box.y - bleed.top;
-      expect(hit).toBe(false);
-    }
-  });
+  it.each(PAPER_SHEETS.filter((s) => sheetFits(size, s)))(
+    'on %s touch no face or bleed and stay on the sheet',
+    (sheet) => {
+      const layout = sheetLayout(size, sheet);
+      const page = compose(size, sheet);
+      const glyph = page.items.find((i) => i.type === 'path');
+      if (glyph?.type !== 'path') throw new Error('no scissors');
+      expect(glyph.x).toBeGreaterThanOrEqual(0);
+      expect(glyph.y).toBeGreaterThanOrEqual(0);
+      expect(glyph.x + glyph.w).toBeLessThanOrEqual(page.wMm + 1e-9);
+      expect(glyph.y + glyph.h).toBeLessThanOrEqual(page.hMm + 1e-9);
+      for (const f of layout.faces) {
+        const { box, bleed } = f;
+        const hit =
+          glyph.x < box.x + box.w + bleed.right &&
+          glyph.x + glyph.w > box.x - bleed.left &&
+          glyph.y < box.y + box.h + bleed.bottom &&
+          glyph.y + glyph.h > box.y - bleed.top;
+        expect(hit).toBe(false);
+      }
+    },
+  );
 });
 
 describe('composer', () => {
@@ -120,7 +129,7 @@ describe('composer', () => {
 
   it('keeps every text line out of the 12 mm edge margin', () => {
     for (const size of PAPER_SIZES.filter(sheetApplies)) {
-      const page = compose(size, 'a4');
+      const page = compose(size, 'letter');
       for (const t of page.items) {
         if (t.type !== 'text') continue;
         expect(t.x).toBeGreaterThanOrEqual(12 - 1e-6);

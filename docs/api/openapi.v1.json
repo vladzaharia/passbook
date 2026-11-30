@@ -24300,16 +24300,21 @@
                   "items": {
                     "type": "string",
                     "enum": [
-                      "a4",
                       "letter",
-                      "half",
+                      "legal",
+                      "tabloid",
+                      "ledger",
+                      "half-letter",
+                      "third-letter",
+                      "postcard",
                       "cr80",
                       "cr80p",
                       "stub",
                       "atb",
+                      "a4",
+                      "half",
                       "a6",
-                      "dl",
-                      "half-letter"
+                      "dl"
                     ]
                   },
                   "description": "Sizes it has a frame for."
@@ -24397,16 +24402,21 @@
           "size": {
             "type": "string",
             "enum": [
-              "a4",
               "letter",
-              "half",
+              "legal",
+              "tabloid",
+              "ledger",
+              "half-letter",
+              "third-letter",
+              "postcard",
               "cr80",
               "cr80p",
               "stub",
               "atb",
+              "a4",
+              "half",
               "a6",
-              "dl",
-              "half-letter"
+              "dl"
             ]
           },
           "faces": {
@@ -24539,16 +24549,21 @@
             "items": {
               "type": "string",
               "enum": [
-                "a4",
                 "letter",
-                "half",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
                 "cr80",
                 "cr80p",
                 "stub",
                 "atb",
+                "a4",
+                "half",
                 "a6",
-                "dl",
-                "half-letter"
+                "dl"
               ]
             },
             "description": "Sizes it has a frame for."
@@ -105633,16 +105648,21 @@
             "schema": {
               "type": "string",
               "enum": [
-                "a4",
                 "letter",
-                "half",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
                 "cr80",
                 "cr80p",
                 "stub",
                 "atb",
+                "a4",
+                "half",
                 "a6",
-                "dl",
-                "half-letter"
+                "dl"
               ],
               "description": "The paper or card size. Required without `templateId`."
             },
@@ -105702,7 +105722,7 @@
                         "photo"
                       ],
                       "sizes": [
-                        "a4"
+                        "letter"
                       ],
                       "offers": [
                         "daypass-photo"
@@ -105807,7 +105827,7 @@
               },
               "example": {
                 "design": "daypass-bold",
-                "size": "a4",
+                "size": "letter",
                 "faces": "both",
                 "face": "all",
                 "options": {
@@ -105920,16 +105940,21 @@
             "schema": {
               "type": "string",
               "enum": [
-                "a4",
                 "letter",
-                "half",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
                 "cr80",
                 "cr80p",
                 "stub",
                 "atb",
+                "a4",
+                "half",
                 "a6",
-                "dl",
-                "half-letter"
+                "dl"
               ],
               "description": "Adds the slots of each face at this size."
             },
@@ -105965,7 +105990,7 @@
                     "photo"
                   ],
                   "sizes": [
-                    "a4"
+                    "letter"
                   ],
                   "offers": [
                     "daypass-photo"
@@ -135220,10 +135245,11 @@
                       "createdAt": 1794362400000,
                       "voidedAt": null,
                       "voidCause": "refund",
-                      "size": "a4"
+                      "size": "letter",
+                      "claimedAt": 1795570500000
                     }
                   ],
-                  "size": "a4"
+                  "size": "letter"
                 }
               }
             }
@@ -135692,6 +135718,90 @@
           "method": "downloadAsset"
         },
         "description": "A template image used by the print page, for staff.",
+        "security": [
+          {
+            "apiKey": [
+              "passes:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "FORBIDDEN",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MODE_MISMATCH",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/passes/{id}/print/art/{name}": {
+      "get": {
+        "summary": "A print-art image of the print page, for staff",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.getPassesByIdPrintArtByName",
+        "x-sdk": {
+          "resource": "passes.prints",
+          "method": "downloadArt",
+          "sdk": false,
+          "reason": "Image bytes for the staff print page; the page fetches them, integrations do not."
+        },
         "security": [
           {
             "apiKey": [
@@ -196753,6 +196863,70 @@
           "LINK_NOT_FOUND",
           "NOT_FOUND",
           "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/preview/{token}/art/{name}": {
+      "get": {
+        "summary": "Print art for the TEST preview page",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPreviewByTokenArtByName",
+        "x-sdk": {
+          "resource": "public.testPreviews",
+          "method": "downloadArt",
+          "sdk": false,
+          "reason": "Public page or capability link; the signed link in the URL is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "ASSET_NOT_FOUND",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "NOT_FOUND",
           "RATE_LIMITED",
           "TEMPLATE_NOT_FOUND",
           "VALIDATION"

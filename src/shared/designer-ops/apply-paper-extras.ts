@@ -29,7 +29,8 @@ export function carriedExtras(old: Dict, patch: Dict): Dict {
 function edit(doc: DesignDoc, change: (block: Dict) => void): DesignDoc {
   const next = copy(doc);
   const old = dictOf(next.manifest.paper);
-  const block: Dict = Object.keys(old).length > 0 ? old : { schema: 1, size: 'a4', barcode: 'qr' };
+  const block: Dict =
+    Object.keys(old).length > 0 ? old : { schema: 1, size: 'letter', barcode: 'qr' };
   change(block);
   next.manifest.paper = block;
   return next;
