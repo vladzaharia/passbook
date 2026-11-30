@@ -9345,13 +9345,20 @@ type PassesPrintsCreateResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 	Code        string  `json:"code"`
 }
 
 type PassesPrintsCreateResult = PassesPrintsCreateResponse
 
+type PassesPrintsDownloadPdfQuery struct {
+	Face *string `json:"face,omitempty"`
+	Turn *string `json:"turn,omitempty"`
+}
+
 type PassesPrintsListResponse struct {
 	Prints []PassesPrintsListResponsePrintsItem `json:"prints"`
+	Size   *string                              `json:"size,omitempty"`
 }
 
 type PassesPrintsListResponsePrintsItem struct {
@@ -9364,6 +9371,7 @@ type PassesPrintsListResponsePrintsItem struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsListResult = PassesPrintsListResponse
@@ -9378,6 +9386,7 @@ type PassesPrintsMarkDrawnResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsMarkDrawnResult = PassesPrintsMarkDrawnResponse
@@ -9392,6 +9401,7 @@ type PassesPrintsVoidResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	Size        *string `json:"size,omitempty"`
 }
 
 type PassesPrintsVoidResult = PassesPrintsVoidResponse
@@ -12509,6 +12519,10 @@ type PlatformWalletReleaseRetrieveResponseReleasesItemTemplates struct {
 }
 
 type PlatformWalletReleaseRetrieveResult = PlatformWalletReleaseRetrieveResponse
+
+type PrintDesignsDownloadCalibrationPdfQuery struct {
+	Size string `json:"size"`
+}
 
 type PrintJobsCreateBody = PrintJobsCreateParams
 
@@ -16134,7 +16148,9 @@ type TemplatesBrandPreviewQuery struct {
 }
 
 type TemplatesBrandPreviewResponse struct {
-	LivePassesStay int64 `json:"livePassesStay"`
+	LivePassesStay int64   `json:"livePassesStay"`
+	StayBrandID    *string `json:"stayBrandId"`
+	LivePasses     int64   `json:"livePasses"`
 }
 
 type TemplatesBrandPreviewResult = TemplatesBrandPreviewResponse
@@ -17014,6 +17030,9 @@ type TemplatesReleasesRetrieveImpactResponseDiff struct {
 	Images  []TemplatesReleasesRetrieveImpactResponseDiffImagesItem  `json:"images"`
 	Barcode []TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem `json:"barcode"`
 	Colors  []TemplatesReleasesRetrieveImpactResponseDiffColorsItem  `json:"colors"`
+	Links   []TemplatesReleasesRetrieveImpactResponseDiffLinksItem   `json:"links"`
+	Strings []TemplatesReleasesRetrieveImpactResponseDiffStringsItem `json:"strings"`
+	Other   []TemplatesReleasesRetrieveImpactResponseDiffOtherItem   `json:"other"`
 }
 
 type TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem struct {
@@ -17044,11 +17063,35 @@ type TemplatesReleasesRetrieveImpactResponseDiffImagesItem struct {
 	To    *string `json:"to"`
 }
 
+type TemplatesReleasesRetrieveImpactResponseDiffLinksItem struct {
+	Label string  `json:"label"`
+	Kind  string  `json:"kind"`
+	From  *string `json:"from"`
+	To    *string `json:"to"`
+}
+
+type TemplatesReleasesRetrieveImpactResponseDiffOtherItem struct {
+	Label string  `json:"label"`
+	Kind  string  `json:"kind"`
+	From  *string `json:"from"`
+	To    *string `json:"to"`
+}
+
+type TemplatesReleasesRetrieveImpactResponseDiffStringsItem struct {
+	Label string  `json:"label"`
+	Kind  string  `json:"kind"`
+	From  *string `json:"from"`
+	To    *string `json:"to"`
+}
+
 type TemplatesReleasesRetrieveImpactResponseMore struct {
 	Fields  int64 `json:"fields"`
 	Images  int64 `json:"images"`
 	Barcode int64 `json:"barcode"`
 	Colors  int64 `json:"colors"`
+	Links   int64 `json:"links"`
+	Strings int64 `json:"strings"`
+	Other   int64 `json:"other"`
 }
 
 type TemplatesReleasesRetrieveImpactResponsePasses struct {
@@ -17958,6 +18001,7 @@ type WalletIdentitiesListResponseItemsItem struct {
 	Provider       string  `json:"provider"`
 	OrgID          *string `json:"orgId"`
 	BrandID        *string `json:"brandId,omitempty"`
+	BrandName      *string `json:"brandName,omitempty"`
 	Label          string  `json:"label"`
 	Identifier     string  `json:"identifier"`
 	Kind           string  `json:"kind"`

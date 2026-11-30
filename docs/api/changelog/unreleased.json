@@ -3884,6 +3884,14 @@
     "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.identity.brandName: field added",
+    "class": "additive",
+    "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+    "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+    "change": "200.apple.identity.brandName: field added",
+    "note": "The brand's own name when the identity is set for a brand; null otherwise."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.brandId: field added",
     "class": "additive",
     "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
@@ -4042,14 +4050,6 @@
     "op": "GET /api/v1/orgs/{orgId}/pass-setup",
     "change": "optional parameter query:brandId added",
     "note": "brandId reads or changes one brand’s setup."
-  },
-  {
-    "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf operation removed",
-    "class": "breaking",
-    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
-    "op": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf",
-    "change": "operation removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
@@ -4348,28 +4348,12 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
-    "key": "GET /api/v1/passes/{id}/prints 200.prints[].size: field removed",
-    "class": "breaking",
-    "operationId": "passes.getPassesByIdPrints",
-    "op": "GET /api/v1/passes/{id}/prints",
-    "change": "200.prints[].size: field removed",
-    "note": ""
-  },
-  {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].stale: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdPrints",
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.prints[].stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
-  },
-  {
-    "key": "GET /api/v1/passes/{id}/prints 200.size: field removed",
-    "class": "breaking",
-    "operationId": "passes.getPassesByIdPrints",
-    "op": "GET /api/v1/passes/{id}/prints",
-    "change": "200.size: field removed",
-    "note": ""
   },
   {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.email.outcome: enum value \"limited_month\" added",
@@ -6605,6 +6589,14 @@
     "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
+    "key": "GET /api/v1/wallet-identities 200.items[].brandName: field added",
+    "class": "additive",
+    "operationId": "wallet-identities.getWalletIdentities",
+    "op": "GET /api/v1/wallet-identities",
+    "change": "200.items[].brandName: field added",
+    "note": "The brand's own name when the identity is set for a brand; null otherwise."
+  },
+  {
     "key": "GET /api/v1/wallet-identities new operation",
     "class": "additive",
     "operationId": "wallet-identities.getWalletIdentities",
@@ -7474,6 +7466,14 @@
     "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
     "change": "200.view.apple.identity.brandId: field added",
     "note": "The brand the identity or run belongs to; null for the organization itself."
+  },
+  {
+    "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.identity.brandName: field added",
+    "class": "additive",
+    "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+    "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+    "change": "200.view.apple.identity.brandName: field added",
+    "note": "The brand's own name when the identity is set for a brand; null otherwise."
   },
   {
     "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.brandId: field added",
@@ -11650,14 +11650,6 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
-    "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field removed",
-    "class": "breaking",
-    "operationId": "passes.postPassesByIdPrintDrawn",
-    "op": "POST /api/v1/passes/{id}/print/drawn",
-    "change": "200.size: field removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/passes/{id}/print/drawn new operation",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -11674,14 +11666,6 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
-    "key": "POST /api/v1/passes/{id}/prints 200.size: field removed",
-    "class": "breaking",
-    "operationId": "passes.postPassesByIdPrints",
-    "op": "POST /api/v1/passes/{id}/prints",
-    "change": "200.size: field removed",
-    "note": ""
-  },
-  {
     "key": "POST /api/v1/passes/{id}/prints 200.stale: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrints",
@@ -11696,14 +11680,6 @@
     "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
     "change": "200.passVersion: field added",
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
-  },
-  {
-    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.size: field removed",
-    "class": "breaking",
-    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
-    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
-    "change": "200.size: field removed",
-    "note": ""
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.stale: field added",

@@ -1,12 +1,16 @@
 import type { z } from 'zod';
 import { isDigital } from '@/shared/channels.ts';
 import type { ChannelImpactSchema } from '@/shared/contracts/channels.ts';
-import { CHANNEL_COPY, CHANNEL_LABEL } from '@/shared/copy/channels.ts';
+import { CHANNEL_COPY, channelLabelFor } from '@/shared/copy/channels.ts';
 
 type Impact = z.infer<typeof ChannelImpactSchema>;
 
 /** What a save does, one sentence per effect: "Turns off Apple Wallet for 412 passes." */
-export function impactLines(impact: readonly Impact[], replace = false): string[] {
+export function impactLines(
+  impact: readonly Impact[],
+  replace = false,
+  paperSize?: string,
+): string[] {
   const lines: string[] = [];
   let digital = false;
   for (const i of impact) {
@@ -19,7 +23,9 @@ export function impactLines(impact: readonly Impact[], replace = false): string[
               rotated,
             ]
           : [i.passes === 1 ? CHANNEL_COPY.turnsOffOne : CHANNEL_COPY.turnsOff, i.passes];
-      lines.push(text.replace('{channel}', CHANNEL_LABEL[i.channel]).replace('{n}', String(n)));
+      lines.push(
+        text.replace('{channel}', channelLabelFor(i.channel, paperSize)).replace('{n}', String(n)),
+      );
       if (isDigital(i.channel)) digital = true;
     }
     if (i.clearedOverrides > 0)

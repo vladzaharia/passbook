@@ -8,6 +8,7 @@ import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { brandDiffGroup, groupedDiff } from './release-flow-diff.ts';
+import { loadStrings } from './release-strings.ts';
 import { activeRelease } from './releases.ts';
 import { scopedTemplate } from './releases-domain.ts';
 import { getVersion } from './repo.ts';
@@ -86,7 +87,12 @@ async function releaseChanges(
             release.brandId ?? null,
           )
         : []),
-      ...(from && to ? groupedDiff(from, to) : []),
+      ...(from && to
+        ? groupedDiff(
+            { ...from, strings: await loadStrings(ctx, from) },
+            { ...to, strings: await loadStrings(ctx, to) },
+          )
+        : []),
     ],
   };
   if (CHANGES.size >= CHANGES_MAX) CHANGES.delete(CHANGES.keys().next().value ?? '');

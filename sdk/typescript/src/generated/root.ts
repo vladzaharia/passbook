@@ -25,6 +25,7 @@ import { InvitationsResource } from './resources/invitations.ts';
 import { MembershipsResource } from './resources/memberships.ts';
 import { BrandsResource } from './resources/brands.ts';
 import { IdentityRunsResource } from './resources/identity-runs.ts';
+import { PrintDesignsResource } from './resources/print-designs.ts';
 import { WalletAccountsResource } from './resources/wallet-accounts.ts';
 import { WalletHealthResource } from './resources/wallet-health.ts';
 import { PassImportsResource } from './resources/pass-imports.ts';
@@ -76,6 +77,7 @@ export class Resources {
   readonly memberships: MembershipsResource;
   readonly brands: BrandsResource;
   readonly identityRuns: IdentityRunsResource;
+  readonly printDesigns: PrintDesignsResource;
   readonly walletAccounts: WalletAccountsResource;
   readonly walletHealth: WalletHealthResource;
   readonly passImports: PassImportsResource;
@@ -125,6 +127,7 @@ export class Resources {
     this.memberships = new MembershipsResource(core);
     this.brands = new BrandsResource(core);
     this.identityRuns = new IdentityRunsResource(core);
+    this.printDesigns = new PrintDesignsResource(core);
     this.walletAccounts = new WalletAccountsResource(core);
     this.walletHealth = new WalletHealthResource(core);
     this.passImports = new PassImportsResource(core);

@@ -1,0 +1,141 @@
+{
+  "id": "fixture-signature",
+  "name": "Fixture",
+  "fits": { "kinds": ["admission"], "blueprints": ["fixture-blueprint"] },
+  "offers": ["fixture-alternate"],
+  "defaultFor": [{ "kind": "admission", "format": "card-landscape" }],
+  "rank": 10,
+  "options": [{ "id": "band", "values": ["wide", "thin"], "default": "wide" }],
+  "formats": {
+    "card-landscape": {
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "bg",
+            "bleed": true,
+            "box": { "l": 0, "t": 0, "r": 0, "b": 0 }
+          },
+          {
+            "id": "tile",
+            "type": "motif",
+            "motif": "rosette",
+            "z": -1,
+            "repeat": { "gap": 2, "angle": 15, "opacity": 0.15 },
+            "box": { "l": 0, "t": 0, "r": 0, "b": 0 }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": { "role": "title" },
+            "font": "bold",
+            "size": [13, 8],
+            "colour": "fg",
+            "lines": 2,
+            "box": { "l": 4, "t": 4, "w": 40, "h": 10 }
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "accent",
+            "when": { "option": "band", "in": ["wide"] },
+            "box": { "l": 0, "w": 12, "t": 0, "b": 0 }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": { "r": 4, "w": 34, "b": 4, "h": 34 }
+          }
+        ]
+      },
+      "back": {
+        "slots": [
+          {
+            "id": "terms",
+            "type": "text",
+            "bind": { "role": "terms" },
+            "font": "regular",
+            "size": [8, 7],
+            "colour": "ink",
+            "lines": 6,
+            "box": { "l": 4, "t": 4, "r": 4, "h": 30 }
+          },
+          {
+            "id": "site",
+            "type": "barcode",
+            "symbology": "qr",
+            "link": "org-site",
+            "box": { "r": 4, "w": 14, "b": 4, "h": 14 }
+          }
+        ]
+      },
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "box": { "l": 0, "t": 0, "r": 0, "b": 0 }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": { "role": "title" },
+            "font": "bold",
+            "size": [13, 8],
+            "colour": "ink",
+            "box": { "l": 4, "t": 4, "w": 40, "h": 10 }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": { "r": 4, "w": 30, "t": 4, "h": 30 }
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 7,
+            "box": { "r": 4, "w": 30, "b": 4, "h": 10 }
+          }
+        ]
+      }
+    },
+    "half": {
+      "front": {
+        "slots": [
+          {
+            "id": "title",
+            "type": "text",
+            "bind": { "role": "title" },
+            "font": "bold",
+            "size": [30, 13],
+            "colour": "ink",
+            "box": { "l": 10, "t": 10, "w": 120, "h": 20 }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": { "r": 10, "w": 44, "b": 10, "h": 44 }
+          },
+          {
+            "id": "uses",
+            "type": "grid",
+            "cols": 5,
+            "rows": 2,
+            "state": {
+              "from": "uses",
+              "styles": { "filled": { "fill": "accent" }, "off": { "stroke": "ink" } }
+            },
+            "label": "at-print",
+            "box": { "l": 10, "t": 40, "w": 60, "h": 24 }
+          }
+        ]
+      }
+    }
+  }
+}

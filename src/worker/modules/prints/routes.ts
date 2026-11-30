@@ -5,6 +5,7 @@ import {
   PassPrintSchema,
   PassPrintsResponseSchema,
   PrintParamSchema,
+  PrintPdfQuerySchema,
 } from '../../../shared/contracts/index.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
@@ -66,7 +67,7 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
     async (c) => {
       const { id } = c.req.valid('param');
       const { pass } = await tenantPassForRead(svc(c), authOf(c), id, passScopeOf(c));
-      return c.json({ prints: await listPassPrints(svc(c), pass) });
+      return c.json(await listPassPrints(svc(c), pass));
     },
   );
 
@@ -139,13 +140,19 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
       path: '/{id}/print/pdf',
       summary: 'The PDF of the active print, for staff',
       params: IdParamSchema,
+      query: PrintPdfQuerySchema,
     },
     async (c) => {
       const ctx = svc(c);
       const { id } = c.req.valid('param');
       const { pass, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
       const writer = adminWriter(authority, actorFor(c));
-      return new Response(await ticketPdf(ctx, pass, 'staff', writer), { headers: PDF_HEADERS });
+      const { face, turn } = c.req.valid('query');
+      const pdf = await ticketPdf(ctx, pass, 'staff', writer, {
+        face,
+        turn: turn === '180' ? 180 : 0,
+      });
+      return new Response(pdf, { headers: PDF_HEADERS });
     },
   );
 

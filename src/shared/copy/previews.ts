@@ -1,4 +1,5 @@
 import type { Channel } from '../contracts/channels.ts';
+import { PRINT_ANY } from './print-stock.ts';
 
 export type PreviewChannel = Exclude<Channel, 'nfc'>;
 
@@ -8,7 +9,7 @@ export const PREVIEW_LABEL: Record<PreviewChannel, string> = {
   google: 'Google',
   samsung: 'Samsung',
   mobile: 'Mobile',
-  paper: 'Paper',
+  paper: PRINT_ANY,
 };
 
 /** `{wallet}` is "Google Wallet" or "Samsung Wallet". */

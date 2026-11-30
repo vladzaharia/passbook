@@ -2295,6 +2295,9 @@ __all__ = [
     "TemplatesReleasesRetrieveImpactResponseDiffColorsItem",
     "TemplatesReleasesRetrieveImpactResponseDiffFieldsItem",
     "TemplatesReleasesRetrieveImpactResponseDiffImagesItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffLinksItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffOtherItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffStringsItem",
     "TemplatesReleasesRetrieveImpactResponseMore",
     "TemplatesReleasesRetrieveImpactResponsePasses",
     "TemplatesReleasesRetrieveImpactResult",
@@ -10162,10 +10165,12 @@ class PassesPrintsCreateResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    size: str | None = None
     code: str
 
 class PassesPrintsListResponse(_Model):
     prints: _List[PassesPrintsListResponsePrintsItem]
+    size: str | None = None
 
 class PassesPrintsListResponsePrintsItem(_Model):
     id: str
@@ -10177,6 +10182,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    size: str | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
     id: str
@@ -10188,6 +10194,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    size: str | None = None
 
 class PassesPrintsVoidResponse(_Model):
     id: str
@@ -10199,6 +10206,7 @@ class PassesPrintsVoidResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    size: str | None = None
 
 class PassesRefreshResponse(_Model):
     accepted: _Literal[True]
@@ -12726,7 +12734,7 @@ class ReleaseResponse2(_Model):
     state: ReleaseResponse2State
 
 class ReleaseResponse2DiffItem(_Model):
-    group: _Literal["brand", "colors", "front", "back", "images", "barcode"] | str
+    group: _Literal["brand", "colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
     rows: _List[ReleaseResponse2DiffItemRowsItem]
     more: int
 
@@ -15479,7 +15487,7 @@ class TemplateRollout(_Model):
     tell: _Dict[str, _Any] | None
 
 class TemplateRolloutChangesItem(_Model):
-    group: _Literal["brand", "colors", "front", "back", "images", "barcode"] | str
+    group: _Literal["brand", "colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
     rows: _List[TemplateRolloutChangesItemRowsItem]
     more: int
 
@@ -15598,6 +15606,8 @@ class TemplatesApplyOpsResponseReportIssuesItemFix(_Model):
 
 class TemplatesBrandPreviewResponse(_Model):
     livePassesStay: int
+    stayBrandId: str | None
+    livePasses: int
 
 class TemplatesBrandSetParams(_Model):
     brandId: str | None
@@ -16315,6 +16325,9 @@ class TemplatesReleasesRetrieveImpactResponseDiff(_Model):
     images: _List[TemplatesReleasesRetrieveImpactResponseDiffImagesItem]
     barcode: _List[TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem]
     colors: _List[TemplatesReleasesRetrieveImpactResponseDiffColorsItem]
+    links: _List[TemplatesReleasesRetrieveImpactResponseDiffLinksItem]
+    strings: _List[TemplatesReleasesRetrieveImpactResponseDiffStringsItem]
+    other: _List[TemplatesReleasesRetrieveImpactResponseDiffOtherItem]
 
 class TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem(_Model):
     label: str
@@ -16340,11 +16353,32 @@ class TemplatesReleasesRetrieveImpactResponseDiffImagesItem(_Model):
     from_: str | None = _Field(alias="from")
     to: str | None
 
+class TemplatesReleasesRetrieveImpactResponseDiffLinksItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
+class TemplatesReleasesRetrieveImpactResponseDiffOtherItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
+class TemplatesReleasesRetrieveImpactResponseDiffStringsItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
 class TemplatesReleasesRetrieveImpactResponseMore(_Model):
     fields: int
     images: int
     barcode: int
     colors: int
+    links: int
+    strings: int
+    other: int
 
 class TemplatesReleasesRetrieveImpactResponsePasses(_Model):
     count: int
@@ -17051,6 +17085,7 @@ class WalletIdentitiesListResponseItemsItem(_Model):
     provider: _Literal["apple"] | str
     orgId: str | None
     brandId: str | None = None
+    brandName: str | None = None
     label: str
     identifier: str
     kind: _Literal["platform", "managed", "own"] | str

@@ -88,7 +88,7 @@ describe('Edit presets', () => {
     await user.click(await screen.findByRole('button', { name: 'Edit presets' }));
     const dialog = await screen.findByRole('dialog', { name: 'Edit presets' });
     await user.click(await within(dialog).findByRole('combobox', { name: /Feature/ }));
-    await user.click(await screen.findByRole('option', { name: /Print at home: Off/ }));
+    await user.click(await screen.findByRole('option', { name: /Paper and card: Off/ }));
     await user.click(within(dialog).getByRole('radio', { name: 'On' }));
     await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
     const confirm = await screen.findByRole('alertdialog');
@@ -109,7 +109,7 @@ describe('Edit presets', () => {
     expect(await within(dialog).findByRole('button', { name: 'Continue' })).toBeVisible();
     expect(within(dialog).queryByRole('button', { name: 'Cancel' })).toBeNull();
     await user.click(within(dialog).getByRole('combobox', { name: /Feature/ }));
-    await user.click(await screen.findByRole('option', { name: /Print at home: Off/ }));
+    await user.click(await screen.findByRole('option', { name: /Paper and card: Off/ }));
     await user.click(within(dialog).getByRole('radio', { name: 'On' }));
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeVisible();
   });

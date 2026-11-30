@@ -1389,6 +1389,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"printDesigns.downloadCalibrationPdf", "GET", "/api/v1/orgs/id1/print-designs/calibration.pdf", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return downloaded(c.PrintDesigns.DownloadCalibrationPDF(ctx, "id1", nil))
+		},
+	},
+	{
 		"walletAccounts.googleManaged.create", "POST", "/api/v1/orgs/id1/wallet-accounts/google/managed", false,
 		`{"mode":"live"}`, `{"runId":"x","state":"queued","step":"x","waitingFor":"x","errorCode":"x","issuerId":"x","updatedAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1861,7 +1868,7 @@ var generatedOps = []opCase{
 		"passes.prints.downloadPdf", "GET", "/api/v1/passes/id1/print/pdf", false,
 		"", "",
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return downloaded(c.Passes.Prints.DownloadPDF(ctx, "id1"))
+			return downloaded(c.Passes.Prints.DownloadPDF(ctx, "id1", nil))
 		},
 	},
 	{
@@ -2943,7 +2950,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"templates.brand.preview", "GET", "/api/v1/templates/id1/brand/preview", false,
-		"", `{"livePassesStay":0}`,
+		"", `{"livePassesStay":0,"stayBrandId":"x","livePasses":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Templates.Brand.Preview(ctx, "id1", nil)
 		},
@@ -3047,7 +3054,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"templates.releases.retrieveImpact", "GET", "/api/v1/templates/id1/releases/impact", false,
-		"", `{"fromVersion":"x","toVersion":"x","passes":{"count":0,"capped":false},"diff":{"fields":[{"label":"x","kind":"added","from":"x","to":"x"}],"images":[{"label":"x","kind":"added","from":"x","to":"x"}],"barcode":[{"label":"x","kind":"added","from":"x","to":"x"}],"colors":[{"label":"x","kind":"added","from":"x","to":"x"}]},"more":{"fields":0,"images":0,"barcode":0,"colors":0}}`,
+		"", `{"fromVersion":"x","toVersion":"x","passes":{"count":0,"capped":false},"diff":{"fields":[{"label":"x","kind":"added","from":"x","to":"x"}],"images":[{"label":"x","kind":"added","from":"x","to":"x"}],"barcode":[{"label":"x","kind":"added","from":"x","to":"x"}],"colors":[{"label":"x","kind":"added","from":"x","to":"x"}],"links":[{"label":"x","kind":"added","from":"x","to":"x"}],"strings":[{"label":"x","kind":"added","from":"x","to":"x"}],"other":[{"label":"x","kind":"added","from":"x","to":"x"}]},"more":{"fields":0,"images":0,"barcode":0,"colors":0,"links":0,"strings":0,"other":0}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Templates.Releases.RetrieveImpact(ctx, "id1", nil)
 		},

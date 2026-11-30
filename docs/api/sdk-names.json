@@ -1707,6 +1707,10 @@
     "resource": "platform.idp.setup",
     "method": "start"
   },
+  "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
+    "resource": "printDesigns",
+    "method": "downloadCalibrationPdf"
+  },
   "public.getBByToken": {
     "resource": "public.bundles",
     "method": "retrievePage",

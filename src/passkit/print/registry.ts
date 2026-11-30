@@ -1,0 +1,84 @@
+/** The design picker's queries over the generated registry (01 2.4). */
+import { PRINT_DESIGNS, PRINT_MOTIFS, PRINT_PARTS } from '../../generated/print-designs.ts';
+import type { PaperKind } from '../template/paper-schema.ts';
+import type { PaperSize } from '../template/paper-sizes.ts';
+import type { DesignContext } from './check.ts';
+import { hasFrame } from './frames.ts';
+import type { PrintNeed } from './roles.ts';
+import type { PrintDesign } from './schema.ts';
+import { formatOf } from './schema-base.ts';
+
+export interface DesignQuery {
+  kind: PaperKind;
+  size: PaperSize;
+  blueprint?: string;
+  /** What the template provides; a design whose `needs` are not all here is left out. */
+  has?: readonly PrintNeed[];
+}
+
+const byRank = (a: PrintDesign, b: PrintDesign) =>
+  a.rank - b.rank || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+const isSignature = (d: PrintDesign) => d.offers !== undefined;
+
+/**
+ * The designs the picker shows, in order: the blueprint's signature, the alternates it `offers`,
+ * sibling signatures, then the rest by `rank` and id.
+ */
+export function designsFor(
+  q: DesignQuery,
+  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+): PrintDesign[] {
+  const has = new Set(q.has ?? []);
+  const fits = designs.filter(
+    (d) =>
+      hasFrame(d, q.size) &&
+      d.fits.kinds.includes(q.kind) &&
+      d.fits.needs.every((n) => has.has(n)) &&
+      (!d.fits.only || (q.blueprint !== undefined && d.fits.blueprints.includes(q.blueprint))),
+  );
+  const out: PrintDesign[] = [];
+  const take = (d: PrintDesign | undefined) => {
+    if (d && !out.includes(d)) out.push(d);
+  };
+  const own = q.blueprint
+    ? fits
+        .filter((d) => isSignature(d) && d.fits.blueprints.includes(q.blueprint as string))
+        .sort(byRank)
+    : [];
+  for (const sig of own) {
+    take(sig);
+    for (const id of sig.offers ?? []) take(fits.find((d) => d.id === id));
+  }
+  for (const d of fits.filter(isSignature).sort(byRank)) take(d);
+  for (const d of [...fits].sort(byRank)) take(d);
+  return out;
+}
+
+/** The design a template without a `design` key prints with. */
+export function defaultDesign(
+  kind: PaperKind,
+  size: PaperSize,
+  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+): PrintDesign | undefined {
+  const format = formatOf(size);
+  return designs.find(
+    (d) => hasFrame(d, size) && d.defaultFor.some((f) => f.kind === kind && f.format === format),
+  );
+}
+
+/** The registry's motif names and parts by id or alias, for `checkDesign` and the renderers. */
+export function printContext(): DesignContext {
+  return {
+    motifs: new Set(PRINT_MOTIFS.flatMap((m) => [m.id, ...m.aliases])),
+    parts: new Map(PRINT_PARTS.flatMap((p) => [p.id, ...p.aliases].map((n) => [n, p] as const))),
+  };
+}
+
+/** The canonical id for an id or a retired alias. */
+export function resolveId(
+  id: string,
+  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+): string | undefined {
+  return (designs.find((d) => d.id === id) ?? designs.find((d) => d.aliases.includes(id)))?.id;
+}

@@ -1,7 +1,7 @@
 import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { chainLevelOf } from '@/shared/channels.ts';
 import type { ChannelStatus, EffectiveChannels } from '@/shared/contracts/channels.ts';
-import { CHANNEL_LABEL, channelReasonText } from '@/shared/copy/channels.ts';
+import { CHANNEL_LABEL, channelLabelFor, channelReasonText } from '@/shared/copy/channels.ts';
 import { PREVIEW_COPY, PREVIEW_LABEL } from '@/shared/copy/previews.ts';
 import { cn } from '../lib/cn.ts';
 import { useContainerWidth } from '../lib/container-width.ts';
@@ -18,6 +18,8 @@ export interface ChannelPreviewsProps {
   source: PreviewSource | null;
   /** The Apple pane: each page draws its own card, with its own motion and toggles. */
   apple: ReactNode;
+  /** The template's paper size: names the paper tab Card or Paper. Without it the tab says both. */
+  paperSize?: string | undefined;
   /** The Paper pane: pluggable, so the paper design can change without touching the switcher. */
   paper: ReactNode;
   /**
@@ -78,6 +80,7 @@ export function ChannelPreviews({
   source,
   apple,
   paper,
+  paperSize,
   channels,
   emptyAction,
   lockedAction,
@@ -102,9 +105,10 @@ export function ChannelPreviews({
   const compact = width > 0 && width < tabs.length * (tight ? TAB_MIN.tight : TAB_MIN.kit);
   const options = tabs.map((value) => {
     const status = channels?.[value];
-    if (status?.on !== false) return { value, label: PREVIEW_LABEL[value] };
+    const label = value === 'paper' ? channelLabelFor('paper', paperSize) : PREVIEW_LABEL[value];
+    if (status?.on !== false) return { value, label };
     const hint = status.reason ? channelReasonText(status.reason) : PREVIEW_COPY.off;
-    return { value, label: PREVIEW_LABEL[value], hint };
+    return { value, label, hint };
   });
   const menu = options.map((o) => ('hint' in o ? { ...o, title: o.hint } : o));
   const stopped = current ? channels?.[current] : undefined;
@@ -148,7 +152,9 @@ export function ChannelPreviews({
         ) : null}
         {level && stopped ? (
           <LockedPreview
-            channel={CHANNEL_LABEL[current]}
+            channel={
+              current === 'paper' ? channelLabelFor('paper', paperSize) : CHANNEL_LABEL[current]
+            }
             reason={stopped.reason ? channelReasonText(stopped.reason) : PREVIEW_COPY.off}
             level={level}
             card={apple}

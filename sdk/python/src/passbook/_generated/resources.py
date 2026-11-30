@@ -486,7 +486,7 @@ class PlatformAppleIdentityMovesResource:
         *,
         from_identity_id: str,
         to_identity_id: str | None = None,
-        brand_id: str | None = None,
+        brand_id: str | _Literal["org"] | None = None,
         template_id: str | None = None,
         to_brand_id: str | _Literal["org"] | None = None,
         **opts: _Unpack[RequestOptions],
@@ -2563,6 +2563,21 @@ class IdentityRunsResource:
         return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/identities/apple", body=body, idempotent=True, result=m.IdentityRunsStartManagedResult, **opts)
 
 
+class PrintDesignsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def download_calibration_pdf(
+        self,
+        org_id: str,
+        *,
+        size: _Literal["cr80", "cr80p"],
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/calibration.pdf", query={"size": size}, raw=True, **opts)
+
+
 class WalletAccountsGoogleManagedResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -2965,10 +2980,13 @@ class PassesPrintsResource:
     def download_pdf(
         self,
         id: str,
+        *,
+        face: _Literal["front", "back", "all"] | None = None,
+        turn: _Literal["0", "180"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> httpx.Response:
         """The PDF of the active print, for staff `GET /api/v1/passes/{id}/print/pdf`"""
-        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/pdf", raw=True, **opts)
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/pdf", query={"face": face, "turn": turn}, raw=True, **opts)
 
     def list(
         self,
@@ -4483,6 +4501,7 @@ class Resources:
         self.memberships = MembershipsResource(core)
         self.brands = BrandsResource(core)
         self.identity_runs = IdentityRunsResource(core)
+        self.print_designs = PrintDesignsResource(core)
         self.wallet_accounts = WalletAccountsResource(core)
         self.wallet_health = WalletHealthResource(core)
         self.pass_imports = PassImportsResource(core)

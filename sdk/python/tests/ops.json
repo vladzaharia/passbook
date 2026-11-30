@@ -7137,6 +7137,31 @@
   }
  },
  {
+  "id": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
+  "call": "print_designs.download_calibration_pdf",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/print-designs/calibration.pdf",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [
+   {
+    "name": "size",
+    "py": "size",
+    "value": "cr80"
+   }
+  ],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
+ },
+ {
   "id": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
   "call": "wallet_accounts.google_managed.create",
   "published": true,
@@ -15340,7 +15365,9 @@
   "raw": false,
   "cursor": null,
   "result": {
-   "livePassesStay": 0
+   "livePassesStay": 0,
+   "stayBrandId": "x",
+   "livePasses": 0
   }
  },
  {
@@ -15863,13 +15890,40 @@
       "from": "x",
       "to": "x"
      }
+    ],
+    "links": [
+     {
+      "label": "x",
+      "kind": "added",
+      "from": "x",
+      "to": "x"
+     }
+    ],
+    "strings": [
+     {
+      "label": "x",
+      "kind": "added",
+      "from": "x",
+      "to": "x"
+     }
+    ],
+    "other": [
+     {
+      "label": "x",
+      "kind": "added",
+      "from": "x",
+      "to": "x"
+     }
     ]
    },
    "more": {
     "fields": 0,
     "images": 0,
     "barcode": 0,
-    "colors": 0
+    "colors": 0,
+    "links": 0,
+    "strings": 0,
+    "other": 0
    }
   }
  },

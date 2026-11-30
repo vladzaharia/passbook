@@ -5809,7 +5809,10 @@
                     "front",
                     "back",
                     "images",
-                    "barcode"
+                    "barcode",
+                    "links",
+                    "strings",
+                    "other"
                   ]
                 },
                 "rows": {
@@ -6003,7 +6006,8 @@
                       "from",
                       "to"
                     ]
-                  }
+                  },
+                  "maxItems": 500
                 },
                 "more": {
                   "type": "integer"
@@ -6592,7 +6596,10 @@
                         "front",
                         "back",
                         "images",
-                        "barcode"
+                        "barcode",
+                        "links",
+                        "strings",
+                        "other"
                       ]
                     },
                     "rows": {
@@ -6786,7 +6793,8 @@
                           "from",
                           "to"
                         ]
-                      }
+                      },
+                      "maxItems": 500
                     },
                     "more": {
                       "type": "integer"
@@ -42973,13 +42981,139 @@
                     "to"
                   ]
                 }
+              },
+              "links": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "added",
+                        "removed",
+                        "changed"
+                      ]
+                    },
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2000
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "kind",
+                    "from",
+                    "to"
+                  ]
+                },
+                "maxItems": 500
+              },
+              "strings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "added",
+                        "removed",
+                        "changed"
+                      ]
+                    },
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2000
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "kind",
+                    "from",
+                    "to"
+                  ]
+                },
+                "maxItems": 500
+              },
+              "other": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "added",
+                        "removed",
+                        "changed"
+                      ]
+                    },
+                    "from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2000
+                    },
+                    "to": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "kind",
+                    "from",
+                    "to"
+                  ]
+                },
+                "maxItems": 500
               }
             },
             "required": [
               "fields",
               "images",
               "barcode",
-              "colors"
+              "colors",
+              "links",
+              "strings",
+              "other"
             ]
           },
           "more": {
@@ -42996,13 +43130,25 @@
               },
               "colors": {
                 "type": "integer"
+              },
+              "links": {
+                "type": "integer"
+              },
+              "strings": {
+                "type": "integer"
+              },
+              "other": {
+                "type": "integer"
               }
             },
             "required": [
               "fields",
               "images",
               "barcode",
-              "colors"
+              "colors",
+              "links",
+              "strings",
+              "other"
             ]
           }
         },
@@ -47899,6 +48045,9 @@
               "null"
             ]
           },
+          "size": {
+            "type": "string"
+          },
           "code": {
             "type": "string"
           }
@@ -47972,6 +48121,9 @@
                     "string",
                     "null"
                   ]
+                },
+                "size": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -47986,6 +48138,9 @@
                 "voidCause"
               ]
             }
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -48043,6 +48198,9 @@
               "string",
               "null"
             ]
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -48108,6 +48266,9 @@
               "string",
               "null"
             ]
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -106057,6 +106218,86 @@
         ]
       }
     },
+    "/api/v1/orgs/{orgId}/print-designs/calibration.pdf": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "The card printer calibration card as a PDF",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cr80",
+                "cr80p"
+              ],
+              "description": "cr80 is landscape, cr80p portrait."
+            },
+            "required": true,
+            "description": "cr80 is landscape, cr80p portrait.",
+            "name": "size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "downloadCalibrationPdf"
+        },
+        "description": "The card printer calibration card as a PDF, cr80 landscape or cr80p portrait. The same for every organization.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/orgs/{id}/developer-invitations": {
       "post": {
         "security": [
@@ -128935,13 +129176,26 @@
                         "from": "#0b2545",
                         "to": "#112a4a"
                       }
-                    ]
+                    ],
+                    "links": [
+                      {
+                        "label": "Website",
+                        "kind": "changed",
+                        "from": "https://example.com/members",
+                        "to": "https://example.com/account"
+                      }
+                    ],
+                    "strings": [],
+                    "other": []
                   },
                   "more": {
                     "fields": 0,
                     "images": 0,
                     "barcode": 0,
-                    "colors": 0
+                    "colors": 0,
+                    "links": 0,
+                    "strings": 0,
+                    "other": 0
                   }
                 }
               }
@@ -136795,9 +137049,11 @@
                       "stale": false,
                       "createdAt": 1794362400000,
                       "voidedAt": null,
-                      "voidCause": "refund"
+                      "voidCause": "refund",
+                      "size": "a4"
                     }
-                  ]
+                  ],
+                  "size": "a4"
                 }
               }
             }
@@ -137041,6 +137297,33 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "front",
+                "back",
+                "all"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "face",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "180"
+              ],
+              "default": "0"
+            },
+            "required": false,
+            "name": "turn",
+            "in": "query"
           }
         ],
         "responses": {
@@ -196737,14 +197020,18 @@
           }
         },
         "operationId": "public.getBrandByOrgIdByBrandIdByFile",
+        "x-sdk": {
+          "resource": "public.brand",
+          "method": "downloadBrandLogo",
+          "sdk": false,
+          "reason": "Public page or capability link; the token in the URL is the credential."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
-          "ASSET_NOT_FOUND",
-          "LINK_NOT_FOUND",
+          "BRAND_IMAGE_NOT_FOUND",
           "NOT_FOUND",
-          "PASS_NOT_FOUND",
-          "PASS_VERSION_MISSING",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "VALIDATION"
         ]

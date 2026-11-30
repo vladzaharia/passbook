@@ -7205,6 +7205,7 @@ export type PassSetup = {
       provider: "apple";
       orgId: string | null;
       brandId?: string | null;
+      brandName?: string | null;
       label: string;
       identifier: string;
       kind: "platform" | "managed" | "own";
@@ -8014,6 +8015,7 @@ export type PassesPrintsCreateResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  size?: string;
   code: string;
 };
 
@@ -8028,7 +8030,9 @@ export type PassesPrintsListResponse = {
     createdAt: number;
     voidedAt: number | null;
     voidCause: string | null;
+    size?: string;
   }>;
+  size?: string;
 };
 
 export type PassesPrintsMarkDrawnResponse = {
@@ -8041,6 +8045,7 @@ export type PassesPrintsMarkDrawnResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  size?: string;
 };
 
 export type PassesPrintsVoidResponse = {
@@ -8053,6 +8058,7 @@ export type PassesPrintsVoidResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  size?: string;
 };
 
 export type PassesRefreshResponse = {
@@ -8320,7 +8326,7 @@ export type PlatformAppleIdentityMovesStartParams = {
   orgId: string;
   fromIdentityId: string;
   toIdentityId?: string | null;
-  brandId?: string;
+  brandId?: string | null;
   templateId?: string;
   toBrandId?: string | null;
 };
@@ -10510,7 +10516,7 @@ export type ReleaseResponse = {
     };
   };
   diff: Array<{
-    group: "brand" | "colors" | "front" | "back" | "images" | "barcode";
+    group: "brand" | "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -14002,7 +14008,7 @@ export type TemplateRollout = {
   running: boolean;
   stalled: boolean;
   changes: Array<{
-    group: "brand" | "colors" | "front" | "back" | "images" | "barcode";
+    group: "brand" | "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -14112,6 +14118,8 @@ export type TemplatesApplyOpsResponse = {
 
 export type TemplatesBrandPreviewResponse = {
   livePassesStay: number;
+  stayBrandId: string | null;
+  livePasses: number;
 };
 
 export type TemplatesBrandSetParams = {
@@ -14797,12 +14805,33 @@ export type TemplatesReleasesRetrieveImpactResponse = {
       from: string | null;
       to: string | null;
     }>;
+    links: Array<{
+      label: string;
+      kind: "added" | "removed" | "changed";
+      from: string | null;
+      to: string | null;
+    }>;
+    strings: Array<{
+      label: string;
+      kind: "added" | "removed" | "changed";
+      from: string | null;
+      to: string | null;
+    }>;
+    other: Array<{
+      label: string;
+      kind: "added" | "removed" | "changed";
+      from: string | null;
+      to: string | null;
+    }>;
   };
   more: {
     fields: number;
     images: number;
     barcode: number;
     colors: number;
+    links: number;
+    strings: number;
+    other: number;
   };
 };
 
@@ -15483,6 +15512,7 @@ export type WalletIdentitiesListResponse = {
     provider: "apple";
     orgId: string | null;
     brandId?: string | null;
+    brandName?: string | null;
     label: string;
     identifier: string;
     kind: "platform" | "managed" | "own";
