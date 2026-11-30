@@ -8,6 +8,7 @@ import { SessionAccessFields } from './session-access-fields.tsx';
 import { SessionCustomerFields } from './session-customer-fields.tsx';
 import { SessionHoursFields } from './session-hours-fields.tsx';
 import { SessionOfflineFields } from './session-offline-fields.tsx';
+import { SessionRequestsFields } from './session-requests-fields.tsx';
 import type { SessionBodyId } from './session-steps.ts';
 
 function SessionScope({
@@ -102,11 +103,6 @@ function SessionDefaults({
         checked={draft.lookup}
         onCheckedChange={(lookup) => set({ lookup })}
       />
-      <SwitchRow
-        label="Show member photos"
-        checked={draft.showPhoto}
-        onCheckedChange={(showPhoto) => set({ showPhoto })}
-      />
     </div>
   );
 }
@@ -167,22 +163,6 @@ function SessionStaff({
         checked={draft.hardLimit}
         onCheckedChange={(hardLimit) => set({ hardLimit })}
       />
-      <FormField
-        label="Approvals"
-        help="Whose PIN approves a risky action. Setting a value, an amount over its max, undo and hard refusals always need a Manager."
-      >
-        {(p) => (
-          <Select
-            {...p}
-            value={draft.approvals}
-            onValueChange={(v) => set({ approvals: v as ScannerDraft['approvals'] })}
-            options={[
-              { value: 'managers', label: 'Managers' },
-              { value: 'desk', label: 'Desk staff too' },
-            ]}
-          />
-        )}
-      </FormField>
     </section>
   );
 }
@@ -219,5 +199,6 @@ export function SessionFields({
     return (
       <SessionCustomerFields value={draft.customer} onChange={(customer) => set({ customer })} />
     );
+  if (step === 'requests') return <SessionRequestsFields draft={draft} set={set} />;
   return <SessionDefaults draft={draft} set={set} />;
 }
