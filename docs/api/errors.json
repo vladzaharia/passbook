@@ -816,7 +816,8 @@
         409
       ],
       "modules": [
-        "identities"
+        "identities",
+        "wallet-providers"
       ]
     },
     {
@@ -855,7 +856,8 @@
         "brands",
         "identities",
         "orgs",
-        "templates"
+        "templates",
+        "wallet-providers"
       ]
     },
     {

@@ -1407,6 +1407,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"walletAccounts.googleIssuers.retire", "POST", "/api/v1/orgs/id1/wallet-accounts/google/id2/retire", false,
+		"", `{"credentialId":"x","brandId":"x","retiredAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.WalletAccounts.GoogleIssuers.Retire(ctx, "id1", "id2")
+		},
+	},
+	{
 		"walletHealth.list", "GET", "/api/v1/orgs/id1/wallet-health", false,
 		"", `{"items":[{"provider":"google","mode":"live","tone":"ok","lastSuccessAt":0,"queued":0,"failed24h":0,"uncertain":0,"uncertainWaiting":0,"callbackAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

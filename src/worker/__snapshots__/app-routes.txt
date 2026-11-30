@@ -404,6 +404,7 @@ ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*
 GET /api/v1/orgs/:orgId/wallet-accounts/google/managed
 GET /api/v1/orgs/:orgId/wallet-accounts/google/managed
+GET /api/v1/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/orgs/:orgId/wallet-accounts/google/shared
 POST /api/v1/orgs/:orgId/wallet-accounts/google/shared
 POST /api/v1/orgs/:orgId/wallet-accounts/google/shared
@@ -431,6 +432,9 @@ POST /api/v1/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/orgs/:orgId/wallet-accounts/google/managed
+POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire
+POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire
+POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*

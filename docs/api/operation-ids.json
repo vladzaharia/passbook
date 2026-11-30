@@ -627,6 +627,7 @@
   "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleShared",
   "wallet-credentials.getOrgsByOrgIdWalletCredentials",
   "wallet-credentials.getOrgsByOrgIdWalletCredentialsByIdChecksByCheckId",
+  "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire",
   "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
   "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleShared",
   "wallet-credentials.postOrgsByOrgIdWalletCredentialsByIdCheck",

@@ -270,6 +270,7 @@ export async function managedIdentityCount(
   provider: 'apple' | 'google',
   exceptBrandId?: string | null,
 ): Promise<number> {
+  const except = exceptBrandId === undefined ? '' : ' AND r.brand_id IS NOT ?';
   const row =
     provider === 'apple'
       ? await first<{ n: number }>(
@@ -285,12 +286,12 @@ export async function managedIdentityCount(
                AND revoked_at IS NULL AND retired_at IS NULL)
            + (SELECT COUNT(*) FROM identity_runs r
              WHERE r.org_id = ? AND r.provider = 'google' AND r.kind = 'provision'
-               AND r.state IN ${OPEN_STATES} AND (? = 0 OR r.brand_id IS NOT ?)
+               AND r.state IN ${OPEN_STATES}${except}
                AND NOT EXISTS (SELECT 1 FROM wallet_credentials c
                  WHERE c.scope = 'org' AND c.org_id = r.org_id AND c.provider = 'google'
                    AND c.provenance = 'managed' AND c.brand_id IS r.brand_id
                    AND c.revoked_at IS NULL AND c.retired_at IS NULL)) AS n`,
-          [orgId, orgId, exceptBrandId === undefined ? 0 : 1, exceptBrandId ?? null],
+          [orgId, orgId, ...(exceptBrandId === undefined ? [] : [exceptBrandId])],
         );
   return row?.n ?? 0;
 }

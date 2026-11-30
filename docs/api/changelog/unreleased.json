@@ -4060,6 +4060,14 @@
     "note": "Lists the org's managed Google issuers."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed optional parameter query:brandId added",
+    "class": "additive",
+    "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleManaged",
+    "op": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+    "change": "optional parameter query:brandId added",
+    "note": "Reads the latest issuer run of one brand; without it, the organization's."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/shared new operation",
     "class": "additive",
     "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleShared",
@@ -11458,6 +11466,22 @@
     "note": "Starts provisioning a managed Apple identity."
   },
   {
+    "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire new operation",
+    "class": "additive",
+    "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire",
+    "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire",
+    "change": "new operation",
+    "note": "Retires a managed Google issuer for good; its passes keep updating and the brand's new start gets 409 BRAND_ID_RETIRED."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed body.brandId: optional input field added",
+    "class": "additive",
+    "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
+    "op": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed",
+    "change": "body.brandId: optional input field added",
+    "note": "Starts the issuer for a brand, named after it, with its own enrolment. Counts against identity.managed."
+  },
+  {
     "key": "POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
     "class": "additive",
     "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged",
@@ -12154,12 +12178,28 @@
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
   },
   {
+    "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed body.brandId: optional input field added",
+    "class": "additive",
+    "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManaged",
+    "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed",
+    "change": "body.brandId: optional input field added",
+    "note": "Starts the issuer for one brand of the org."
+  },
+  {
     "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed new operation",
     "class": "additive",
     "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManaged",
     "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed",
     "change": "new operation",
     "note": "Starts a managed Google issuer for an org."
+  },
+  {
+    "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete body.brandId: optional input field added",
+    "class": "additive",
+    "operationId": "wallet-platform.postPlatformOrgsByOrgIdWalletAccountsGoogleManagedComplete",
+    "op": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete",
+    "change": "body.brandId: optional input field added",
+    "note": "Finishes the parked issuer of one brand of the org."
   },
   {
     "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed/complete new operation",

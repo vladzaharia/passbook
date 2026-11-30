@@ -10496,6 +10496,8 @@
   "wallet credentials post /{orgId}/wallet-accounts/google/managed": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "BRAND_ID_RETIRED",
+    "BRAND_NOT_FOUND",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -10533,6 +10535,19 @@
     "WALLET_ISSUER_CLAIMED",
     "WALLET_ISSUER_EXISTS",
     "WALLET_PLATFORM_CREDENTIAL_MISSING",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "wallet credentials post /{orgId}/wallet-accounts/google/{credentialId}/retire": [
+    "BRAND_ID_RETIRED",
+    "CONFLICT",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WALLET_ACCOUNT_CONFLICT",
+    "WALLET_ENROLMENT_PREREQUISITE",
+    "WALLET_MODE_MISMATCH",
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet credentials post /{orgId}/wallet-credentials/{id}/check": [
@@ -10705,6 +10720,8 @@
     "WALLET_ENROLMENT_PREREQUISITE"
   ],
   "wallet platform post /orgs/{orgId}/wallet-accounts/google/managed": [
+    "BRAND_ID_RETIRED",
+    "BRAND_NOT_FOUND",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",

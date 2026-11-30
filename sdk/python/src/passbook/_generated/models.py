@@ -2386,6 +2386,8 @@ __all__ = [
     "TestEmailsListResult",
     "TestEmailsRetrieveResult",
     "UnknownWebhookEvent",
+    "WalletAccountsGoogleIssuersRetireResponse",
+    "WalletAccountsGoogleIssuersRetireResult",
     "WalletAccountsGoogleManagedCreateBody",
     "WalletAccountsGoogleManagedCreateParams",
     "WalletAccountsGoogleManagedCreateResponse",
@@ -12243,6 +12245,7 @@ class PlatformUsersUpdateResponse(_Model):
 
 class PlatformWalletAccountsGoogleManagedCompleteParams(_Model):
     issuerId: str
+    brandId: str | None = None
 
 class PlatformWalletAccountsGoogleManagedCompleteResponse(_Model):
     runId: str
@@ -12255,6 +12258,7 @@ class PlatformWalletAccountsGoogleManagedCompleteResponse(_Model):
 
 class PlatformWalletAccountsGoogleManagedCreateParams(_Model):
     mode: _Literal["live"] | str
+    brandId: str | None = None
 
 class PlatformWalletAccountsGoogleManagedCreateResponse(_Model):
     runId: str
@@ -16755,8 +16759,14 @@ class TerminalSignOutEverywhereResponse(_Model):
     stillInside: int
     tag: _Literal["returned", "not_returned", "none"] | str
 
+class WalletAccountsGoogleIssuersRetireResponse(_Model):
+    credentialId: str
+    brandId: str | None
+    retiredAt: int
+
 class WalletAccountsGoogleManagedCreateParams(_Model):
     mode: _Literal["live"] | str
+    brandId: str | None = None
 
 class WalletAccountsGoogleManagedCreateResponse(_Model):
     runId: str
@@ -18539,6 +18549,8 @@ TerminalSignOutEverywhereResult = TerminalSignOutEverywhereResponse
 TestEmailsListResult = CapturedEmailPage
 
 TestEmailsRetrieveResult = CapturedEmailDetail
+
+WalletAccountsGoogleIssuersRetireResult = WalletAccountsGoogleIssuersRetireResponse
 
 WalletAccountsGoogleManagedCreateBody = WalletAccountsGoogleManagedCreateParams
 

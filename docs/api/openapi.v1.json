@@ -27127,6 +27127,11 @@
             "enum": [
               "live"
             ]
+          },
+          "brandId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -28075,6 +28080,34 @@
           "status",
           "code",
           "checkedAt"
+        ],
+        "additionalProperties": false
+      },
+      "WalletAccountsGoogleIssuersRetireResponse": {
+        "type": "object",
+        "properties": {
+          "credentialId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "retiredAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "credentialId",
+          "brandId",
+          "retiredAt"
         ],
         "additionalProperties": false
       },
@@ -34160,6 +34193,11 @@
             "enum": [
               "live"
             ]
+          },
+          "brandId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -34232,6 +34270,11 @@
           "issuerId": {
             "type": "string",
             "pattern": "^[0-9]{1,32}$"
+          },
+          "brandId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -112759,6 +112802,16 @@
             "required": true,
             "name": "orgId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "brandId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -112853,7 +112906,8 @@
                 "$ref": "#/components/schemas/WalletAccountsGoogleManagedCreateParams"
               },
               "example": {
-                "mode": "live"
+                "mode": "live",
+                "brandId": "0193a1b2-7c00-7000-8000-000000000044"
               }
             }
           }
@@ -112903,6 +112957,8 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "BRAND_ID_RETIRED",
+          "BRAND_NOT_FOUND",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -113613,6 +113669,104 @@
         ]
       }
     },
+    "/api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "identities:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Retire a managed Google issuer for good",
+        "tags": [
+          "wallet-credentials"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "credentialId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletAccountsGoogleIssuersRetireResponse"
+                },
+                "example": {
+                  "credentialId": "0193a1b2-7c00-7000-8000-5004657e68e4",
+                  "brandId": "0193a1b2-7c00-7000-8000-000000000044",
+                  "retiredAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire",
+        "x-sdk": {
+          "resource": "walletAccounts.googleIssuers",
+          "method": "retire"
+        },
+        "description": "Retires a managed Google issuer for good. Its brand gets no replacement and a new start returns BRAND_ID_RETIRED. Passes already issued keep updating.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BRAND_ID_RETIRED",
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WALLET_ACCOUNT_CONFLICT",
+          "WALLET_ENROLMENT_PREREQUISITE",
+          "WALLET_MODE_MISMATCH",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/orgs/{orgId}/wallet-enrolments": {
       "get": {
         "summary": "List the wallet provider enrollments of the session mode",
@@ -113916,6 +114070,8 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "BRAND_ID_RETIRED",
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "GOOGLE_CALLBACK_INVALID",
           "GOOGLE_CALLBACK_UNAVAILABLE",
@@ -114062,6 +114218,8 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "BRAND_ID_RETIRED",
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "GOOGLE_CALLBACK_INVALID",
           "GOOGLE_CALLBACK_UNAVAILABLE",
@@ -114213,6 +114371,8 @@
           "conditional": false
         },
         "x-codes": [
+          "BRAND_ID_RETIRED",
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "GOOGLE_CALLBACK_INVALID",
           "GOOGLE_CALLBACK_UNAVAILABLE",
@@ -119585,7 +119745,8 @@
                 "$ref": "#/components/schemas/PlatformWalletAccountsGoogleManagedCreateParams"
               },
               "example": {
-                "mode": "live"
+                "mode": "live",
+                "brandId": "0193a1b2-7c00-7000-8000-000000000044"
               }
             }
           }
@@ -119629,6 +119790,8 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_ID_RETIRED",
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -119680,7 +119843,8 @@
                 "$ref": "#/components/schemas/PlatformWalletAccountsGoogleManagedCompleteParams"
               },
               "example": {
-                "issuerId": "3388000000022843210"
+                "issuerId": "3388000000022843210",
+                "brandId": "0193a1b2-7c00-7000-8000-000000000044"
               }
             }
           }

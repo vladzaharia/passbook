@@ -1,16 +1,15 @@
-import type {
-  GoogleIssuerRetired,
-  GoogleIssuerRun,
-} from '../../../shared/contracts/wallet-providers.ts';
+import type { GoogleIssuerRetired } from '../../../shared/contracts/wallet-google-issuers.ts';
+import type { GoogleIssuerRun } from '../../../shared/contracts/wallet-providers.ts';
 import type { AuthContext, SessionAuth } from '../../platform/auth.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { requireManagedSlot } from '../identities/identity-gates.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
+import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { latestManagedRun, startManagedIssuer } from './issuer-provision.ts';
 import { credentialById } from './repo-credentials.ts';
-import { retireGoogleIssuer } from './repo-google-managed.ts';
+import { retireGoogleIssuer } from './repo-google-retire.ts';
 
 function sessionOf(auth: SessionAuth): SessionAuth {
   if (auth?.kind !== 'session') throw new ForbiddenError();
@@ -60,7 +59,7 @@ export async function retireManagedIssuer(
       'The requested mode does not match the session.',
       'WALLET_MODE_MISMATCH',
     );
-  await tenantAuthorityOf(ctx, auth, orgId, 'org:manage');
+  const authority = await tenantAuthorityOf(ctx, auth, orgId, 'org:manage');
   const row = await credentialById(ctx.env.DB, credentialId);
   if (
     !row ||
@@ -71,9 +70,14 @@ export async function retireManagedIssuer(
     row.revoked_at !== null
   )
     throw new NotFoundError();
-  const at = ctx.clock.now();
-  if (!(await retireGoogleIssuer(ctx.env.DB, orgId, credentialId, at)))
+  if (row.retired_at !== null && row.retired_at !== undefined)
     throw new ConflictError('This issuer is already retired.', 'BRAND_ID_RETIRED');
+  await retireGoogleIssuer(
+    ctx,
+    { principal: tenantPrincipal(authority), checks: capabilityChecks(authority) },
+    credentialId,
+  );
+  const at = ctx.clock.now();
   await recordAudit(ctx, {
     actorType: auth.kind === 'session' ? 'user' : 'api_key',
     actorId: auth.kind === 'session' ? auth.userId : auth.keyId,

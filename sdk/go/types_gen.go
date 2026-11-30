@@ -12030,7 +12030,8 @@ type PlatformUsersUpdateResult = PlatformUsersUpdateResponse
 type PlatformWalletAccountsGoogleManagedCompleteBody = PlatformWalletAccountsGoogleManagedCompleteParams
 
 type PlatformWalletAccountsGoogleManagedCompleteParams struct {
-	IssuerID string `json:"issuerId"`
+	IssuerID string  `json:"issuerId"`
+	BrandID  *string `json:"brandId,omitempty"`
 }
 
 type PlatformWalletAccountsGoogleManagedCompleteResponse struct {
@@ -12048,7 +12049,8 @@ type PlatformWalletAccountsGoogleManagedCompleteResult = PlatformWalletAccountsG
 type PlatformWalletAccountsGoogleManagedCreateBody = PlatformWalletAccountsGoogleManagedCreateParams
 
 type PlatformWalletAccountsGoogleManagedCreateParams struct {
-	Mode string `json:"mode"`
+	Mode    string  `json:"mode"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type PlatformWalletAccountsGoogleManagedCreateResponse struct {
@@ -17606,10 +17608,19 @@ type TestEmailsRetrieveQuery struct {
 
 type TestEmailsRetrieveResult = CapturedEmailDetail
 
+type WalletAccountsGoogleIssuersRetireResponse struct {
+	CredentialID string  `json:"credentialId"`
+	BrandID      *string `json:"brandId"`
+	RetiredAt    int64   `json:"retiredAt"`
+}
+
+type WalletAccountsGoogleIssuersRetireResult = WalletAccountsGoogleIssuersRetireResponse
+
 type WalletAccountsGoogleManagedCreateBody = WalletAccountsGoogleManagedCreateParams
 
 type WalletAccountsGoogleManagedCreateParams struct {
-	Mode string `json:"mode"`
+	Mode    string  `json:"mode"`
+	BrandID *string `json:"brandId,omitempty"`
 }
 
 type WalletAccountsGoogleManagedCreateResponse struct {

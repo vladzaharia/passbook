@@ -2592,10 +2592,25 @@ class WalletAccountsGoogleManagedResource:
         return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/wallet-accounts/google/managed", body=body, result=m.WalletAccountsGoogleManagedCreateResult, **opts)
 
 
+class WalletAccountsGoogleIssuersResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retire(
+        self,
+        org_id: str,
+        credential_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.WalletAccountsGoogleIssuersRetireResult:
+        """Retire a managed Google issuer for good `POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/wallet-accounts/google/{_p(credential_id)}/retire", result=m.WalletAccountsGoogleIssuersRetireResult, **opts)
+
+
 class WalletAccountsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.google_managed = WalletAccountsGoogleManagedResource(core)
+        self.google_issuers = WalletAccountsGoogleIssuersResource(core)
 
 
 class WalletHealthResource:

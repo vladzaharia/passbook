@@ -326,35 +326,3 @@ export async function orgAdminEmails(db: D1Database, orgId: string): Promise<str
   );
   return rows.map((r) => r.email);
 }
-
-/** Was any managed Google issuer of this (org, brand) ever retired? Retirement is final for the brand. */
-export async function googleIssuerRetired(
-  db: D1Database,
-  orgId: string,
-  brandId: string | null,
-): Promise<boolean> {
-  const row = await first<{ id: string }>(
-    db,
-    `SELECT id FROM wallet_credentials WHERE scope = 'org' AND org_id = ? AND provider = 'google'
-       AND provenance = 'managed' AND brand_id IS ? AND retired_at IS NOT NULL LIMIT 1`,
-    [orgId, brandId],
-  );
-  return row !== null;
-}
-
-/** Sets `retired_at` once on a managed Google issuer. False when it is not one, or already retired. */
-export async function retireGoogleIssuer(
-  db: D1Database,
-  orgId: string,
-  credentialId: string,
-  at: number,
-): Promise<boolean> {
-  const { changes } = await run(
-    db,
-    `UPDATE wallet_credentials SET retired_at = ?
-     WHERE id = ? AND scope = 'org' AND org_id = ? AND provider = 'google' AND provenance = 'managed'
-       AND revoked_at IS NULL AND retired_at IS NULL`,
-    [at, credentialId, orgId],
-  );
-  return changes === 1;
-}

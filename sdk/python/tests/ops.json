@@ -7193,6 +7193,35 @@
   }
  },
  {
+  "id": "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire",
+  "call": "wallet_accounts.google_issuers.retire",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "credentialId",
+    "py": "credential_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "credentialId": "x",
+   "brandId": "x",
+   "retiredAt": 0
+  }
+ },
+ {
   "id": "wallet-health.getOrgsByOrgIdWalletHealth",
   "call": "wallet_health.list",
   "published": true,

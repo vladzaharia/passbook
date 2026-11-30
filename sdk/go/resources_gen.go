@@ -2819,15 +2819,36 @@ func (r *WalletAccountsGoogleManagedResource) Create(ctx context.Context, orgId 
 	return &out, nil
 }
 
+type WalletAccountsGoogleIssuersResource struct {
+	c *core
+}
+
+func newWalletAccountsGoogleIssuersResource(c *core) *WalletAccountsGoogleIssuersResource {
+	return &WalletAccountsGoogleIssuersResource{
+		c: c,
+	}
+}
+
+// Retire Retire a managed Google issuer for good `POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire`
+func (r *WalletAccountsGoogleIssuersResource) Retire(ctx context.Context, orgId string, credentialId string, opts ...RequestOption) (*WalletAccountsGoogleIssuersRetireResult, error) {
+	var out WalletAccountsGoogleIssuersRetireResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/wallet-accounts/google/" + pathEscape(credentialId) + "/retire"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type WalletAccountsResource struct {
 	c             *core
 	GoogleManaged *WalletAccountsGoogleManagedResource
+	GoogleIssuers *WalletAccountsGoogleIssuersResource
 }
 
 func newWalletAccountsResource(c *core) *WalletAccountsResource {
 	return &WalletAccountsResource{
 		c:             c,
 		GoogleManaged: newWalletAccountsGoogleManagedResource(c),
+		GoogleIssuers: newWalletAccountsGoogleIssuersResource(c),
 	}
 }
 

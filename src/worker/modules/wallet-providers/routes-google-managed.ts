@@ -2,10 +2,12 @@ import {
   CompleteGoogleManagedIssuerSchema,
   GoogleIssuerRetiredSchema,
   GoogleIssuerRetireParamsSchema,
-  GoogleIssuerRunSchema,
   GoogleManagedIssuerRequestSchema,
-  GoogleManagedOrgParamsSchema,
   GoogleManagedStatusQuerySchema,
+} from '../../../shared/contracts/wallet-google-issuers.ts';
+import {
+  GoogleIssuerRunSchema,
+  GoogleManagedOrgParamsSchema,
   GoogleManagedStatusSchema,
   GoogleSharedIssuerInfoSchema,
   GoogleSharedIssuerSchema,
@@ -25,7 +27,8 @@ import {
   requestManagedIssuer,
   retireManagedIssuer,
 } from './google-managed-service.ts';
-import { completeManualIssuer, startManagedIssuer } from './issuer-provision.ts';
+import { completeManualIssuer } from './issuer-complete.ts';
+import { startManagedIssuer } from './issuer-provision.ts';
 import { startKeyRotation } from './sa-key-rotation.ts';
 import { sharedIssuerInfo, shareGoogleIssuer } from './shared-issuer.ts';
 

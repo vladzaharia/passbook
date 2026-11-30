@@ -10035,6 +10035,7 @@ export type PlatformUsersUpdateResponse = {
 
 export type PlatformWalletAccountsGoogleManagedCompleteParams = {
   issuerId: string;
+  brandId?: string;
 };
 
 export type PlatformWalletAccountsGoogleManagedCompleteResponse = {
@@ -10049,6 +10050,7 @@ export type PlatformWalletAccountsGoogleManagedCompleteResponse = {
 
 export type PlatformWalletAccountsGoogleManagedCreateParams = {
   mode: "live";
+  brandId?: string;
 };
 
 export type PlatformWalletAccountsGoogleManagedCreateResponse = {
@@ -15168,8 +15170,15 @@ export type TerminalSignOutEverywhereResponse = {
   tag: "returned" | "not_returned" | "none";
 };
 
+export type WalletAccountsGoogleIssuersRetireResponse = {
+  credentialId: string;
+  brandId: string | null;
+  retiredAt: number;
+};
+
 export type WalletAccountsGoogleManagedCreateParams = {
   mode: "live";
+  brandId?: string;
 };
 
 export type WalletAccountsGoogleManagedCreateResponse = {

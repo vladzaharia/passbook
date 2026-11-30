@@ -18,7 +18,8 @@ func main() {
 
 	var body passbook.WalletAccountsGoogleManagedCreateBody
 	if err := json.Unmarshal([]byte(`{
-  "mode": "live"
+  "mode": "live",
+  "brandId": "0193a1b2-7c00-7000-8000-000000000044"
 }`), &body); err != nil {
 		panic(err)
 	}

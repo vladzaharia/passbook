@@ -283,28 +283,7 @@ export const PlatformWalletCredentialCheckParamsSchema = z.strictObject({
   checkId: IdSchema,
 });
 
-/** Google managed issuer: a child issuer PassBook makes for the org ("<Org> via PassBook"). */
-export const GoogleManagedIssuerRequestSchema = z.strictObject({
-  mode: z.literal('live'),
-  /** A brand of the org; absent is the organization's own issuer. */
-  brandId: IdSchema.optional(),
-});
-
 export const GoogleManagedOrgParamsSchema = z.strictObject({ orgId: IdSchema });
-
-export const GoogleManagedStatusQuerySchema = z.strictObject({ brandId: IdSchema.optional() });
-
-export const GoogleIssuerRetireParamsSchema = z.strictObject({
-  orgId: IdSchema,
-  credentialId: IdSchema,
-});
-
-/** A managed Google issuer retired for good: its brand gets no replacement, existing objects keep updating. */
-export const GoogleIssuerRetiredSchema = z.strictObject({
-  credentialId: IdSchema,
-  brandId: IdSchema.nullable(),
-  retiredAt: TimestampSchema,
-});
 
 /** The run that makes the issuer. `waiting: google_manual_issuer` until a platform admin enters an issuer id. */
 export const GoogleIssuerRunSchema = z.strictObject({
@@ -320,12 +299,6 @@ export type GoogleIssuerRun = z.infer<typeof GoogleIssuerRunSchema>;
 
 /** The org's latest managed-issuer run, or null before the first. */
 export const GoogleManagedStatusSchema = z.strictObject({ run: GoogleIssuerRunSchema.nullable() });
-
-/** A platform admin finishes a parked run with an issuer made in the Google Pay & Wallet Console. */
-export const CompleteGoogleManagedIssuerSchema = z.strictObject({
-  issuerId: z.string().regex(/^[0-9]{1,32}$/),
-  brandId: IdSchema.optional(),
-});
 
 /** Own issuer shared with PassBook's service account: no key changes hands. */
 export const ShareGoogleIssuerSchema = z.strictObject({
@@ -345,5 +318,3 @@ export const GoogleSharedIssuerSchema = z.strictObject({
 /** Starts a service-account key rotation of a platform credential now. */
 export const WalletCredentialKeyRotationSchema = z.strictObject({ runId: IdSchema });
 export const WalletCredentialIdParamsSchema = z.strictObject({ id: IdSchema });
-
-export type GoogleIssuerRetired = z.infer<typeof GoogleIssuerRetiredSchema>;

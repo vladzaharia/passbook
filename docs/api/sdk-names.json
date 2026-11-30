@@ -2843,6 +2843,10 @@
     "resource": "walletCredentials.checks",
     "method": "retrieve"
   },
+  "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire": {
+    "resource": "walletAccounts.googleIssuers",
+    "method": "retire"
+  },
   "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged": {
     "resource": "walletAccounts.googleManaged",
     "method": "create"
