@@ -1,3 +1,4 @@
+import { PassBuildError } from '../../../../passkit/build.ts';
 import { checkInput } from '../../../../passkit/template/manifest.ts';
 import type { Personalization, TemplateManifest } from '../../../../passkit/types.ts';
 import { ForbiddenError, NotFoundError } from '../../../platform/errors.ts';
@@ -5,6 +6,7 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import type { ReissuePrincipal } from '../../passes/repo-bulk-principal.ts';
 import type { Pass } from '../../passes/repo-map.ts';
 import { getPass } from '../../passes/repo-read-pass.ts';
+import { resolveTemplate } from '../../passes/template-resolve.ts';
 import { getVersion } from '../../templates/repo.ts';
 import { holdsCapability, requireCapability, runAuthorityOf } from './authority.ts';
 import type { CheckPassChangeInput } from './inputs.ts';
@@ -111,17 +113,29 @@ export async function checkPassChange(
     code: 'INPUT_INVALID',
     message: `${i.path ? `${i.path}: ` : ''}${i.message}`,
   }));
-  const links = passLinks(
-    changes,
-    await memberTextOf(ctx.env.DB, scope.orgId, scope.runId),
-    manifest,
-  );
+  let links: string[] = [];
+  let unrenderable = false;
+  if (issues.length === 0)
+    try {
+      links = passLinks(
+        ctx,
+        await resolveTemplate(ctx, scope.orgId, pass.templateId, pass.templateVersion),
+        pass.personalization,
+        merged as Personalization,
+        changes,
+        await memberTextOf(ctx.env.DB, scope.orgId, scope.runId),
+      );
+    } catch (error) {
+      if (!(error instanceof PassBuildError)) throw error;
+      unrenderable = true;
+      errors.push({ code: 'INPUT_INVALID', message: error.message });
+    }
   if (links.length > 0)
     errors.push({
       code: LINK_UNCONFIRMED,
       message: `The change adds links the member did not write: ${links.join(', ')}. Remove them, or finish with outcome question to ask the member.`,
     });
-  if (issues.length === 0 && changes.length > 0) {
+  if (issues.length === 0 && !unrenderable && changes.length > 0) {
     await saveDraft(
       ctx.env.DB,
       scope.orgId,

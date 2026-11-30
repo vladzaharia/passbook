@@ -1,14 +1,11 @@
+import { PassBuildError } from '../../../../passkit/build.ts';
+import { isRec, strings } from '../../../../passkit/template/actionable-canon.ts';
+import type { ResolvedTemplate } from '../../../../passkit/template/registry.ts';
+import type { Personalization } from '../../../../passkit/types.ts';
+import type { ServiceContext } from '../../../platform/service-context.ts';
+import { previewPass } from '../../templates/build-check.ts';
 import { introducedTargets } from './link-gate.ts';
 import type { PassChange } from './repo-draft.ts';
-
-const isRec = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
-
-function strings(v: unknown, out: string[]): void {
-  if (typeof v === 'string') out.push(v);
-  else if (Array.isArray(v)) for (const x of v) strings(x, out);
-  else if (isRec(v)) for (const x of Object.values(v)) strings(x, out);
-}
 
 /** Names a binding expression reads: the head of every `{{ name ... }}`. */
 const refsOf = (expr: string) =>
@@ -29,12 +26,11 @@ function strictInputs(manifest: unknown): Set<string> {
 }
 
 /**
- * Tappable targets a pass input change adds that the member did not write. The gate is the template
- * one: each field's old and new strings become a text (or, for an input a barcode or action binding
- * reads, a barcode) slot of a synthetic doc, so a lookalike host, userinfo or an opaque payload all
- * count as introduced. A value the pass already had is not new.
+ * The raw check: each field's old and new strings (object keys included) become a text (or, for an input a
+ * barcode or action binding reads, a barcode) slot of a synthetic doc, so a lookalike host, userinfo or an
+ * opaque payload all count as introduced. A value the pass already had is not new.
  */
-export function passLinks(changes: PassChange[], memberText: string, manifest: unknown): string[] {
+function rawLinks(changes: PassChange[], memberText: string, manifest: unknown): string[] {
   const strict = strictInputs(manifest);
   const doc = (pick: (c: PassChange) => unknown) => {
     const fields: Array<{ value: string }> = [];
@@ -54,4 +50,44 @@ export function passLinks(changes: PassChange[], memberText: string, manifest: u
     doc((c) => c.after),
     memberText,
   );
+}
+
+/** The template renders the input without signing (the pass build's own plan); a failed base is no base. */
+function render(
+  ctx: ServiceContext,
+  template: ResolvedTemplate,
+  input: Personalization,
+  lenient: boolean,
+): unknown {
+  try {
+    return previewPass(ctx.env, template, input, 'Organization', new Date(ctx.clock.now()))
+      .passJson;
+  } catch (error) {
+    if (lenient && error instanceof PassBuildError) return {};
+    throw error;
+  }
+}
+
+/**
+ * Tappable targets a pass input change adds that the member did not write. The gate runs on the rendered
+ * pass.json, before and after (a path appended to a template's host, or a URL in an object key, only
+ * shows up there), with the raw field strings as a second net. A render the template refuses throws
+ * `PassBuildError`.
+ */
+export function passLinks(
+  ctx: ServiceContext,
+  template: ResolvedTemplate,
+  base: Personalization,
+  merged: Personalization,
+  changes: PassChange[],
+  memberText: string,
+): string[] {
+  const manifest = template.manifest;
+  const after = render(ctx, template, merged, false);
+  const before = render(ctx, template, base, true);
+  const rendered = introducedTargets(before, after, memberText, {
+    base: manifest,
+    draft: manifest,
+  });
+  return [...new Set([...rendered, ...rawLinks(changes, memberText, manifest)])];
 }
