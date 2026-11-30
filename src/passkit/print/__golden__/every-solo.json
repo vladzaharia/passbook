@@ -1,0 +1,98 @@
+{
+  "pages": [
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "solo",
+      "items": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 85.6,
+          "h": 54,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.258,
+          "width": 36.912,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights: Night Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 59.805,
+          "baseline": 41.995,
+          "width": 13.589,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0.169,
+          "runs": [
+            {
+              "text": "PASS CODE",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 51.586,
+          "baseline": 44.994,
+          "width": 30.028,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0.099,
+          "runs": [
+            {
+              "text": "PK7Q M3XR TWA2 D5HJ",
+              "face": "JetBrainsMono-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 56.327,
+          "baseline": 48.204,
+          "width": 20.546,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0.099,
+          "runs": [
+            {
+              "text": "N6BV 4CEY LZG",
+              "face": "JetBrainsMono-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 52.663,
+          "y": 4.995,
+          "w": 27.94,
+          "h": 27.94,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 56.049,
+          "y": 8.382,
+          "w": 21.167,
+          "h": 21.167,
+          "drawing": "qr",
+          "module": 0.847,
+          "role": "door"
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}

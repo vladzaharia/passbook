@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import type { PaperSize } from '../template/paper-sizes.ts';
+import { layoutFaces } from './layout.ts';
+import { CODE, inputFor } from './layout-fixtures.ts';
+import { INK } from './palette.ts';
+import type { SceneItem } from './scene.ts';
+import { PrintDesignSchema } from './schema.ts';
+import type { PrintFormat } from './schema-base.ts';
+
+const PT = 25.4 / 72;
+
+/** A design holding one typed slot, so the row split is tested per stock. */
+function typedOn(format: PrintFormat, w: number, lines: 1 | 2, size = 10, h = 14) {
+  const face = { slots: [{ id: 'typed', type: 'typed', lines, size, box: { l: 2, t: 2, w, h } }] };
+  return PrintDesignSchema.parse({
+    id: 'fixture-typed',
+    name: 'Typed',
+    fits: { kinds: ['admission'] },
+    formats: {
+      [format]: format.startsWith('card')
+        ? { front: face, back: face, solo: face }
+        : { front: face },
+    },
+  });
+}
+
+function typed(
+  format: PrintFormat,
+  size: PaperSize,
+  w: number,
+  lines: 1 | 2,
+  pt?: number,
+  h?: number,
+) {
+  const input = inputFor(typedOn(format, w, lines, pt, h), size, { faces: 'front' });
+  const slot = layoutFaces(input).faces[0]?.slots.find((s) => s.placed.slot.id === 'typed');
+  const texts = (slot?.drawn.items ?? []).filter(
+    (i): i is Extract<SceneItem, { type: 'text' }> => i.type === 'text',
+  );
+  const words = texts.map((t) => t.runs.map((r) => r.text).join(''));
+  return { label: words[0], rows: words.slice(1), texts };
+}
+
+describe('typed print code', () => {
+  it('sits under the label Pass code, in caps', () => {
+    expect(typed('card-landscape', 'cr80', 40, 2).label).toBe('PASS CODE');
+  });
+
+  it('prints in groups of 4 in two rows on card', () => {
+    expect(typed('card-landscape', 'cr80', 40, 2).rows).toEqual([
+      'PK7Q M3XR TWA2 D5HJ',
+      'N6BV 4CEY LZG',
+    ]);
+  });
+
+  it('keeps two rows on a strip, even when one would fit', () => {
+    expect(typed('strip', 'atb', 120, 1).rows).toEqual(['PK7Q M3XR TWA2 D5HJ', 'N6BV 4CEY LZG']);
+  });
+
+  it('prints one row on half and page when the column is 72 mm or wider', () => {
+    const one = ['PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG'];
+    expect(typed('half', 'half', 80, 1).rows).toEqual(one);
+    expect(typed('page', 'a4', 72, 1).rows).toEqual(one);
+  });
+
+  it('breaks after four groups on paper below 72 mm or when the slot asks for two lines', () => {
+    const two = ['PK7Q M3XR TWA2 D5HJ', 'N6BV 4CEY LZG'];
+    expect(typed('half', 'half', 70, 1).rows).toEqual(two);
+    expect(typed('page', 'a4', 100, 2).rows).toEqual(two);
+  });
+
+  it('steps down to the stock floor, then breaks between groups, never mid-group or with an ellipsis', () => {
+    const { rows, texts } = typed('card-landscape', 'cr80', 16, 2, 10, 30);
+    expect(rows.join(' ')).toBe('PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG');
+    expect(rows.length).toBeGreaterThan(2);
+    for (const r of rows) expect(r).not.toContain('…');
+    for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(6 * PT, 6);
+  });
+
+  it('is set in exact ink and centred in the slot', () => {
+    const { texts } = typed('card-landscape', 'cr80', 40, 2);
+    for (const t of texts) {
+      expect(t.color).toBe(INK);
+      expect(t.x - 2).toBeCloseTo(2 + 40 - (t.x + t.width), 6);
+    }
+  });
+
+  it('prints the whole code, whatever its length', () => {
+    const input = inputFor(typedOn('card-landscape', 40, 2), 'cr80', {
+      faces: 'front',
+      code: { value: 'AB12CD', draw: () => ({ drawing: 'qr', modules: 25 }) },
+      credentials: { printCode: 'AB12CD' },
+    });
+    const items = layoutFaces(input).faces[0]?.slots[0]?.drawn.items ?? [];
+    const rows = items.flatMap((i) =>
+      i.type === 'text' ? [i.runs.map((r) => r.text).join('')] : [],
+    );
+    expect(rows.slice(1)).toEqual(['AB12 CD']);
+    expect(CODE).toHaveLength(27);
+  });
+});
