@@ -1281,6 +1281,8 @@ __all__ = [
     "PlatformAppleIdentityMovesStartResponseStepsItem",
     "PlatformAppleIdentityMovesStartTimerResponse",
     "PlatformAssistantBudgetRetrieveResponse",
+    "PlatformAssistantBudgetRetrieveResponseDailyItem",
+    "PlatformAssistantBudgetRetrieveResponseTopOrgsItem",
     "PlatformAssistantBudgetRetrieveResult",
     "PlatformAuditEntriesListItem",
     "PlatformAuditEntriesListResponse",
@@ -2754,6 +2756,7 @@ class AssistantRetrieveStatusResponse(_Model):
     available: bool
     reason: _Literal["no_key", "platform_off", "budget_paused", "org_off", None] | str
     credits: AssistantRetrieveStatusResponseCredits
+    nextPlan: _Dict[str, _Any] | None
     paused: bool
     banner: _Literal["budget_low", "credits_out", None] | str
 
@@ -10203,6 +10206,22 @@ class PlatformAssistantBudgetRetrieveResponse(_Model):
     thresholds: _List[_Literal[50] | _Literal[80] | _Literal[95] | _Literal[100]]
     killed: bool
     paused: bool
+    topOrgs: _List[PlatformAssistantBudgetRetrieveResponseTopOrgsItem]
+    daily: _List[PlatformAssistantBudgetRetrieveResponseDailyItem]
+    forecastUsd: float
+    runs: int
+    credits: int
+    turnedOff: _Dict[str, _Any] | None
+
+class PlatformAssistantBudgetRetrieveResponseDailyItem(_Model):
+    day: str
+    usd: float
+
+class PlatformAssistantBudgetRetrieveResponseTopOrgsItem(_Model):
+    orgId: str
+    name: str
+    credits: int
+    usd: float
 
 class PlatformAuditEntriesListItem(_Model):
     id: int

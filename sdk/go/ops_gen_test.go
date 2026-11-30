@@ -121,7 +121,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistant.retrieveStatus", "GET", "/api/v1/assistant/status", false,
-		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"paused":false,"banner":"budget_low"}`,
+		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"nextPlan":{"id":"x","name":"x"},"paused":false,"banner":"budget_low"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Assistant.RetrieveStatus(ctx)
 		},
@@ -1900,7 +1900,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.assistantBudget.retrieve", "GET", "/api/v1/platform/assistant/budget", false,
-		"", `{"month":"x","spentUsd":0,"budgetUsd":0,"thresholds":[50],"killed":false,"paused":false}`,
+		"", `{"month":"x","spentUsd":0,"budgetUsd":0,"thresholds":[50],"killed":false,"paused":false,"topOrgs":[{"orgId":"x","name":"x","credits":0,"usd":0}],"daily":[{"day":"x","usd":0}],"forecastUsd":0,"runs":0,"credits":0,"turnedOff":{"by":"x","at":0}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.AssistantBudget.Retrieve(ctx)
 		},

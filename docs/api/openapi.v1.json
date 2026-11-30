@@ -28717,6 +28717,87 @@
           },
           "paused": {
             "type": "boolean"
+          },
+          "topOrgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "orgId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "credits": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "orgId",
+                "name",
+                "credits",
+                "usd"
+              ]
+            }
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "usd"
+              ]
+            }
+          },
+          "forecastUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "runs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "turnedOff": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "by",
+              "at"
+            ]
           }
         },
         "required": [
@@ -28725,7 +28806,13 @@
           "budgetUsd",
           "thresholds",
           "killed",
-          "paused"
+          "paused",
+          "topOrgs",
+          "daily",
+          "forecastUsd",
+          "runs",
+          "credits",
+          "turnedOff"
         ]
       },
       "PlatformOrgsLegalHoldsReleaseResponse": {
@@ -56867,6 +56954,24 @@
               "timeZone"
             ]
           },
+          "nextPlan": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
           "paused": {
             "type": "boolean"
           },
@@ -56886,6 +56991,7 @@
           "available",
           "reason",
           "credits",
+          "nextPlan",
           "paused",
           "banner"
         ]

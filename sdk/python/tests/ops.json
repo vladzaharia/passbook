@@ -476,6 +476,10 @@
     "resetsAt": 0,
     "timeZone": "x"
    },
+   "nextPlan": {
+    "id": "x",
+    "name": "x"
+   },
    "paused": false,
    "banner": "budget_low"
   }
@@ -9629,7 +9633,28 @@
     50
    ],
    "killed": false,
-   "paused": false
+   "paused": false,
+   "topOrgs": [
+    {
+     "orgId": "x",
+     "name": "x",
+     "credits": 0,
+     "usd": 0
+    }
+   ],
+   "daily": [
+    {
+     "day": "x",
+     "usd": 0
+    }
+   ],
+   "forecastUsd": 0,
+   "runs": 0,
+   "credits": 0,
+   "turnedOff": {
+    "by": "x",
+    "at": 0
+   }
   }
  },
  {

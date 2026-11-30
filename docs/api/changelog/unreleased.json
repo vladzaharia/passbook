@@ -809,6 +809,14 @@
     "note": "The assistant status carries an optional banner for the console."
   },
   {
+    "key": "GET /api/v1/assistant/status 200.nextPlan: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantStatus",
+    "op": "GET /api/v1/assistant/status",
+    "change": "200.nextPlan: field added",
+    "note": "nextPlan {id, name} names the next self-serve plan up when it grants more assistant credits, or null. The console uses it for Upgrade to a plan."
+  },
+  {
     "key": "GET /api/v1/assistant/status 200.reason: enum value \"budget_paused\" added",
     "class": "notable",
     "operationId": "assistant.getAssistantStatus",
