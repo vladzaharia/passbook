@@ -19,8 +19,7 @@ type Preview = z.infer<typeof TemplateBrandPreviewSchema>;
 async function assertBrand(ctx: ServiceContext, row: TemplateRow, brandId: string | null) {
   if (brandId === null) return;
   const brand = row.orgId ? await getBrand(ctx.env.DB, row.orgId, brandId) : null;
-  if (brand?.status !== 'active')
-    throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
+  if (brand?.status !== 'active') throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
 }
 
 /** Sets the template's draft brand. Live passes keep the brand of their release until a Live release. */
