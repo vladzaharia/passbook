@@ -120,6 +120,11 @@ export interface TokenState {
   /** The vendor URLs pinned when the connection was connected. */
   tokenUrl: string;
   revokeUrl: string | null;
+  connectedAt: number;
+  /** When the current token was minted by a refresh; null until the first one. */
+  refreshedAt: number | null;
+  /** Set when the vendor refused the refresh token; only a new sign-in clears it. */
+  reconnectAt: number | null;
 }
 
 export function getTokenState(
@@ -133,9 +138,13 @@ export function getTokenState(
     lease_until: number;
     token_url: string;
     revoke_url: string | null;
+    connected_at: number;
+    refreshed_at: number | null;
+    reconnect_at: number | null;
   }>(
     db,
-    `SELECT version, lease_owner, lease_until, token_url, revoke_url FROM connection_oauth
+    `SELECT version, lease_owner, lease_until, token_url, revoke_url, connected_at, refreshed_at, reconnect_at
+     FROM connection_oauth
      WHERE connection_id = ? AND org_id = ?`,
     [connectionId, orgId],
   ).then((r) =>
@@ -146,6 +155,9 @@ export function getTokenState(
           leaseUntil: r.lease_until,
           tokenUrl: r.token_url,
           revokeUrl: r.revoke_url,
+          connectedAt: r.connected_at,
+          refreshedAt: r.refreshed_at,
+          reconnectAt: r.reconnect_at,
         }
       : null,
   );
@@ -190,7 +202,7 @@ export async function storeConnectedTokens(
       `INSERT INTO connection_oauth (connection_id, org_id, token_url, revoke_url, version, connected_at)
        SELECT ?, ?, ?, ?, 1, ? WHERE EXISTS (SELECT 1 FROM credentials WHERE id = ? AND org_id = ?)
        ON CONFLICT (connection_id) DO UPDATE SET version = version + 1, lease_owner = NULL, lease_until = 0,
-         connected_at = excluded.connected_at, token_url = excluded.token_url, revoke_url = excluded.revoke_url`,
+         connected_at = excluded.connected_at, refreshed_at = NULL, reconnect_at = NULL, token_url = excluded.token_url, revoke_url = excluded.revoke_url`,
       [c.connectionId, c.orgId, c.tokenUrl, c.revokeUrl, c.now, c.connectionId, c.orgId],
     ),
   ]);

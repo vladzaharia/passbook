@@ -12,13 +12,9 @@ import { randomBytes, sha256, sha256Hex, toBase64Url } from '../../platform/ids.
 import { assertSafeUrl, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { authorizeConnection } from './access.ts';
-import {
-  exchangeCode,
-  oauthClient,
-  oauthHostAllowed,
-  redirectUri,
-  sealTokens,
-} from './oauth-tokens.ts';
+import { clearReconnect } from './oauth-reconnect.ts';
+import { exchangeCode, oauthHostAllowed, redirectUri } from './oauth-token-call.ts';
+import { oauthClient, sealTokens } from './oauth-tokens.ts';
 import { type ConnectionRow, getConnection } from './repo.ts';
 import { consumeFlow, insertFlow, storeConnectedTokens } from './repo-oauth.ts';
 
@@ -133,7 +129,14 @@ export async function finishOAuth(
   if (!conn || conn.orgId !== flow.orgId) throw refused();
   let tokens: Awaited<ReturnType<typeof exchangeCode>>;
   try {
-    tokens = await exchangeCode(ctx, def, flow.tokenUrl, query.code, verifier);
+    tokens = await exchangeCode(
+      ctx,
+      def,
+      oauthClient(ctx.env, def.type),
+      flow.tokenUrl,
+      query.code,
+      verifier,
+    );
   } catch (error) {
     if (!(error instanceof ConnectorError)) throw error;
     ctx.log.warn('connection.oauth.exchange_failed', {
@@ -152,6 +155,7 @@ export async function finishOAuth(
     userId: auth.userId,
     now: ctx.clock.now(),
   });
+  await clearReconnect(ctx, { id: flow.connectionId, orgId: flow.orgId });
   ctx.log.info('connection.oauth.connected', {
     orgId: flow.orgId,
     connectionId: flow.connectionId,

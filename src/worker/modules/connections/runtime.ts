@@ -11,6 +11,7 @@ import { createSafeFetch, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
 import { filesPort } from './files-port.ts';
+import { accessToken } from './oauth-tokens.ts';
 import type { ConnectionRow } from './repo.ts';
 import { readConnectorSecrets, readPreviousWebhookSecret, readWebhookSecret } from './secrets.ts';
 
@@ -95,6 +96,12 @@ export async function prepare(
         }
       : {}),
     now: () => sctx.clock.now(),
+    ...(def.oauth
+      ? {
+          accessToken: (rejected?: string) =>
+            accessToken(sctx, def, conn, rejected ? { rejected } : {}),
+        }
+      : {}),
     fetch: egressFetch(def, config.data, safeFetch),
     ...(def.capabilities.upload
       ? { files: filesPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }

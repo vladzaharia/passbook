@@ -23,7 +23,8 @@ CREATE INDEX oauth_flows_connection ON oauth_flows (connection_id);
 CREATE INDEX oauth_flows_org ON oauth_flows (org_id);
 
 -- One row per connected connection. The tokens are the `credentials` row whose id is the connection id.
--- `version` moves with every rotation; `lease_*` makes a refresh single-flight.
+-- `version` moves with every rotation; `lease_*` makes a refresh single-flight; `reconnect_at` is set when the vendor
+-- refused the refresh token and only a new sign-in clears it.
 CREATE TABLE connection_oauth (
   connection_id TEXT PRIMARY KEY REFERENCES connections (id) ON DELETE CASCADE,
   org_id TEXT NOT NULL REFERENCES orgs (id) ON DELETE CASCADE,
@@ -33,7 +34,8 @@ CREATE TABLE connection_oauth (
   lease_owner TEXT,
   lease_until INTEGER NOT NULL DEFAULT 0,
   connected_at INTEGER NOT NULL,
-  refreshed_at INTEGER
+  refreshed_at INTEGER,
+  reconnect_at INTEGER
 ) WITHOUT ROWID;
 CREATE INDEX connection_oauth_org ON connection_oauth (org_id);
 

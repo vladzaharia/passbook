@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import {
+  json,
+  type MockOAuth,
+  mockOAuth,
+  type OAuthCall,
+} from '../../../../test/helpers/mock-oauth.ts';
 import demo from '../../connectors/demo/index.ts';
 import { connectors } from '../../connectors/registry.ts';
 import type { ConnectorDefinition } from '../../connectors/types.ts';
@@ -29,32 +35,21 @@ const def = {
   },
 } as unknown as ConnectorDefinition;
 
-interface Call {
-  url: string;
-  form: URLSearchParams;
-}
 let kit: Kit;
-let calls: Call[];
-let reply: (call: Call) => Promise<Response> | Response;
+let mock: MockOAuth;
+let calls: OAuthCall[];
 let connId: string;
 let caller: SessionAuth;
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 beforeEach(async () => {
   kit = await makeKit();
   Object.assign(kit.env, { OAUTH_ACME_CLIENT_ID: 'cid', OAUTH_ACME_CLIENT_SECRET: 'csecret' });
-  calls = [];
-  reply = () => json({ access_token: 'AT-1', refresh_token: 'RT-1', expires_in: 3600 });
+  mock = mockOAuth();
+  calls = mock.calls;
   setDeps({
     resolver: publicResolver,
     sleep: async () => {},
-    fetchImpl: (async (url: string, init: RequestInit) => {
-      const call = { url: String(url), form: new URLSearchParams(String(init.body)) };
-      calls.push(call);
-      return reply(call);
-    }) as unknown as typeof fetch,
+    fetchImpl: mock.fetchImpl,
   });
   connId = (await createDemo(kit)).id;
   const user = await makeUser(kit);
@@ -231,7 +226,7 @@ describe('oauth callback', () => {
   });
 
   it('sends a failed code exchange back as not connected, with nothing leaked', async () => {
-    reply = () => json({ error: 'invalid_grant', detail: 'RT-LEAK' }, 400);
+    mock.reply = () => json({ error: 'invalid_grant', detail: 'RT-LEAK' }, 400);
     const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
     const done = await finishOAuth(kit.sctx, def, caller, { state, code: 'c' });
     expect(done).toEqual({ connectionId: connId, connected: false });
@@ -349,7 +344,7 @@ describe('oauth refresh', () => {
         await new Promise((r) => setTimeout(r, 10));
       },
     });
-    reply = async () => {
+    mock.reply = async () => {
       await gate;
       return json({ access_token: 'AT-2', refresh_token: 'RT-2', expires_in: 3600 });
     };
@@ -379,7 +374,7 @@ describe('oauth refresh', () => {
   it('releases the lease when the vendor refuses, and marks it permanent', async () => {
     await connect();
     kit.clock.set(kit.clock.now() + 3600_000);
-    reply = () => json({ error: 'invalid_grant' }, 400);
+    mock.reply = () => json({ error: 'invalid_grant' }, 400);
     await expect(accessToken(kit.sctx, def, await conn())).rejects.toMatchObject({
       code: 'AUTH',
       permanent: true,
@@ -410,7 +405,7 @@ describe('oauth revoke', () => {
 
   it('still deletes when the vendor is down', async () => {
     await connect();
-    reply = () => json({}, 500);
+    mock.reply = () => json({}, 500);
     await revokeOAuth(kit.sctx, def, await conn());
     expect(await getCredential(kit.env.DB, kit.org.id, connId)).toBeNull();
   });
@@ -450,7 +445,7 @@ describe('deleting an OAuth connection', () => {
   it('still drops the tokens when the vendor is down', async () => {
     await connect();
     vi.spyOn(connectors, 'get').mockImplementation(() => def as never);
-    reply = () => json({}, 500);
+    mock.reply = () => json({}, 500);
     await service.remove(kit.sctx, kit.actor, connId);
     expect(await getCredential(kit.env.DB, kit.org.id, connId)).toBeNull();
     vi.restoreAllMocks();
