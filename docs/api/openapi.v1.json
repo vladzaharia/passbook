@@ -160637,6 +160637,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -160694,7 +160695,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -160800,6 +160802,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -160838,7 +160841,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -161100,6 +161104,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -161157,7 +161162,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -161263,6 +161269,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -161301,7 +161308,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -161647,6 +161655,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -161704,7 +161713,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -161810,6 +161820,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -161848,7 +161859,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -162047,6 +162059,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -162104,7 +162117,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -162210,6 +162224,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -162248,7 +162263,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -162459,6 +162475,7 @@
                           },
                           "appearance": "system",
                           "monitorAudience": "public",
+                          "sound": false,
                           "customer": {
                             "welcome": "Welcome to Northwind",
                             "refusedLine": "Please see the front desk",
@@ -162516,7 +162533,8 @@
                             "confirmBasic": "staff"
                           },
                           "appearance": "system",
-                          "monitorAudience": "public"
+                          "monitorAudience": "public",
+                          "sound": false
                         },
                         "capabilities": {
                           "width": 320,
@@ -162622,6 +162640,7 @@
                         "h": 150
                       }
                     },
+                    "pausedBy": "door",
                     "scanner": {
                       "id": "0193a1b2-7c00-7000-8000-000000000031",
                       "name": "Front desk",
@@ -162660,7 +162679,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       }
                     },
                     "admin": {
@@ -162884,6 +162904,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -162941,7 +162962,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -163047,6 +163069,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -163085,7 +163108,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -166336,6 +166360,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -166393,7 +166418,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -166499,6 +166525,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -166537,7 +166564,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -175090,6 +175118,7 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
+                      "sound": false,
                       "customer": {
                         "welcome": "Welcome to Northwind",
                         "refusedLine": "Please see the front desk",
@@ -175147,7 +175176,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     },
                     "capabilities": {
                       "width": 320,
@@ -177165,7 +177195,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -177307,7 +177338,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -177444,7 +177476,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -177592,7 +177625,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -177743,7 +177777,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -177944,7 +177979,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -178363,7 +178399,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -178752,7 +178789,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -178921,7 +178959,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -179221,7 +179260,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -179394,7 +179434,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -179793,6 +179834,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -179950,6 +179992,7 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
+                    "sound": false,
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -180007,7 +180050,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -180250,6 +180294,7 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
+                    "sound": false,
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -180307,7 +180352,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -180539,6 +180585,7 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
+                    "sound": false,
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -180596,7 +180643,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -180850,6 +180898,7 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
+                    "sound": false,
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -180910,7 +180959,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -181152,7 +181202,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -181388,7 +181439,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "capabilities": {
                     "width": 320,
