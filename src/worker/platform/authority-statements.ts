@@ -103,6 +103,7 @@ export function rejectOwned(
   keys: string[],
   what: string,
   checkEpochs = true,
+  insert = false,
 ): void {
   const t = tableScope(table);
   const owned = ownedColumns(t, scope);
@@ -113,7 +114,12 @@ export function rejectOwned(
     if (owned.has(key)) throw override(`${what} cannot name ${key}: the grant supplies it.`);
     if (epochs.has(key)) throw override(`${what} cannot name ${key}: it is owned by triggers.`);
     if (edges.has(key)) throw override(`${what} cannot name ${key}: it is a parent key.`);
-    if (t.platform && checkEpochs && !t.platform.columns.includes(key))
+    if (
+      t.platform &&
+      checkEpochs &&
+      !(insert && t.platform.rows) &&
+      !t.platform.columns.includes(key)
+    )
       throw override(
         `${what} cannot name ${key}: ${table} allows ${t.platform.columns.join(', ')}.`,
       );
@@ -222,7 +228,8 @@ export function buildDelete(
   keyed = false,
 ): BuiltStatement {
   const t = tableScope(table);
-  if (t.platform) throw override(`${table} rows are not deleted through a grant.`);
+  if (t.platform && !t.platform.rows)
+    throw override(`${table} rows are not deleted through a grant.`);
   const params: SqlValue[] = [];
   const where = whereSql(t, table, scope, o.where, params, pin);
   const sql = `DELETE FROM ${table} WHERE ${where}${scopePredicate(grantId, scope, table, table, params, o.when, table, pin, keyed)}${returningSql(o.returning)}`;

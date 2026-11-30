@@ -168,3 +168,22 @@ export async function sumDaily(
   );
   return row?.total ?? 0;
 }
+
+/** Several meters' totals over one period in one read; a meter with no rows is 0. */
+export async function sumDailyMeters(
+  db: D1Database,
+  orgId: string,
+  meters: readonly string[],
+  month: string,
+): Promise<Record<string, number>> {
+  const rows = await all<{ meter: string; total: number }>(
+    db,
+    `SELECT d.meter, COALESCE(SUM(d.quantity), 0) AS total FROM usage_daily d
+     WHERE d.org_id = ? AND d.meter IN (${meters.map(() => '?').join(',')})
+       AND d.local_day >= ? AND d.local_day < ? GROUP BY d.meter`,
+    [orgId, ...meters, `${month}-01`, `${month}-32`],
+  );
+  const out: Record<string, number> = Object.fromEntries(meters.map((m) => [m, 0]));
+  for (const r of rows) out[r.meter] = r.total;
+  return out;
+}

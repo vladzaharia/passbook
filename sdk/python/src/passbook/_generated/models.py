@@ -80,6 +80,9 @@ __all__ = [
     "AuditEntriesListResponse",
     "AuditEntriesListResponseItemsItem",
     "AuditEntriesListResult",
+    "BillingRetrieveResponse",
+    "BillingRetrieveResponsePurchasesItem",
+    "BillingRetrieveResult",
     "BlueprintsCheckUseParams",
     "BlueprintsCheckUseParamsVersion",
     "BlueprintsCheckUseParamsVersionAssetsItem1",
@@ -198,13 +201,45 @@ __all__ = [
     "CapturedEmail",
     "CapturedEmailDetail",
     "CapturedEmailPage",
+    "CatalogRetrieveResponse",
+    "CatalogRetrieveResponseAddonsItem",
+    "CatalogRetrieveResponseAddonsItemGrantsItem1",
+    "CatalogRetrieveResponseAddonsItemGrantsItem2",
+    "CatalogRetrieveResponseAddonsItemPlansValue",
+    "CatalogRetrieveResponseEventPass",
+    "CatalogRetrieveResponseEventPassSizesItem",
+    "CatalogRetrieveResponseGroupsItem",
+    "CatalogRetrieveResponsePlansItem",
+    "CatalogRetrieveResponsePlansItemMetersValue",
+    "CatalogRetrieveResponseRowsItem",
+    "CatalogRetrieveResponseRowsItemCellsValue",
+    "CatalogRetrieveResponseTerms",
+    "CatalogRetrieveResponseTermsDiscountClass",
+    "CatalogRetrieveResponseTermsHold",
+    "CatalogRetrieveResponseTermsOverageCap",
     "CliTokenEnded",
+    "ConnectionConflictEvent",
+    "ConnectionConflictEventConnection",
+    "ConnectionConflictEventData",
+    "ConnectionConflictEventLinksItem",
+    "ConnectionHealthChangedEvent",
+    "ConnectionHealthChangedEventConnection",
+    "ConnectionHealthChangedEventData",
+    "ConnectionHealthChangedEventLinksItem",
+    "ConnectionOpFailedEvent",
+    "ConnectionOpFailedEventConnection",
+    "ConnectionOpFailedEventData",
+    "ConnectionOpFailedEventLinksItem",
     "ConnectionPreview",
     "ConnectionPreviewColumnsItem",
     "ConnectionPreviewColumnsItemValuesItem",
     "ConnectionPreviewCounts",
     "ConnectionPreviewSamplesItem",
     "ConnectionPreviewWindow",
+    "ConnectionRunFailedEvent",
+    "ConnectionRunFailedEventConnection",
+    "ConnectionRunFailedEventData",
+    "ConnectionRunFailedEventLinksItem",
     "ConnectionsCreateBody",
     "ConnectionsCreateParams",
     "ConnectionsCreateParamsMappingValue",
@@ -260,6 +295,16 @@ __all__ = [
     "ConnectionsListResponseItemsItemMappingValueTransform",
     "ConnectionsListResponseItemsItemVoidWhenItem",
     "ConnectionsListResult",
+    "ConnectionsOpsListItem",
+    "ConnectionsOpsListResponse",
+    "ConnectionsOpsListResponseItemsItem",
+    "ConnectionsOpsListResult",
+    "ConnectionsOpsRetryResponse",
+    "ConnectionsOpsRetryResult",
+    "ConnectionsOutboundSetBody",
+    "ConnectionsOutboundSetParams",
+    "ConnectionsOutboundSetResponse",
+    "ConnectionsOutboundSetResult",
     "ConnectionsPreviewBody",
     "ConnectionsPreviewParams",
     "ConnectionsPreviewResult",
@@ -281,6 +326,8 @@ __all__ = [
     "ConnectionsRetrieveSummaryResponse",
     "ConnectionsRetrieveSummaryResponseAttentionItem",
     "ConnectionsRetrieveSummaryResult",
+    "ConnectionsRevokeOauthResponse",
+    "ConnectionsRevokeOauthResult",
     "ConnectionsRevokePreviousWebhookSecretResponse",
     "ConnectionsRevokePreviousWebhookSecretResponseMappingValue",
     "ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform",
@@ -312,6 +359,8 @@ __all__ = [
     "ConnectionsSetupRetrieveResponseTest",
     "ConnectionsSetupRetrieveResponseValues",
     "ConnectionsSetupRetrieveResult",
+    "ConnectionsStartOauthResponse",
+    "ConnectionsStartOauthResult",
     "ConnectionsSyncResponse",
     "ConnectionsSyncResult",
     "ConnectionsTestConfigBody",
@@ -455,7 +504,9 @@ __all__ = [
     "DevelopersRemoveResponse",
     "DevelopersRemoveResult",
     "EmailFailedEvent",
+    "EmailFailedEventConnection",
     "EmailFailedEventData",
+    "EmailFailedEventLinksItem",
     "EventPage",
     "EventsListDeliveriesResponse",
     "EventsListDeliveriesResponseItemsItem",
@@ -826,6 +877,7 @@ __all__ = [
     "OrgsPlanRetrieveResponse",
     "OrgsPlanRetrieveResponseFeaturesItem",
     "OrgsPlanRetrieveResponseLimitsItem",
+    "OrgsPlanRetrieveResponseMetersItem",
     "OrgsPlanRetrieveResult",
     "OrgsReopenResponse",
     "OrgsRetrieveLifecycleResponse",
@@ -842,7 +894,9 @@ __all__ = [
     "OrgsUpdatePassSetupParamsChannels",
     "OrgsUpdatePassSetupResult",
     "PassChannelsChangedEvent",
+    "PassChannelsChangedEventConnection",
     "PassChannelsChangedEventData",
+    "PassChannelsChangedEventLinksItem",
     "PassDetail",
     "PassDetailBlockedUsersItem",
     "PassDetailChannels",
@@ -984,26 +1038,46 @@ __all__ = [
     "PassImportsUndoParams",
     "PassImportsUndoResult",
     "PassInstalledEvent",
+    "PassInstalledEventConnection",
     "PassInstalledEventData",
+    "PassInstalledEventLinksItem",
     "PassIssuedEvent",
+    "PassIssuedEventConnection",
     "PassIssuedEventData",
+    "PassIssuedEventLinksItem",
     "PassPage",
     "PassPrintVoidedEvent",
+    "PassPrintVoidedEventConnection",
     "PassPrintVoidedEventData",
+    "PassPrintVoidedEventLinksItem",
     "PassPrintedEvent",
+    "PassPrintedEventConnection",
     "PassPrintedEventData",
+    "PassPrintedEventLinksItem",
     "PassRemovedEvent",
+    "PassRemovedEventConnection",
     "PassRemovedEventData",
+    "PassRemovedEventLinksItem",
     "PassReplacedEvent",
+    "PassReplacedEventConnection",
     "PassReplacedEventData",
+    "PassReplacedEventLinksItem",
     "PassRestoredEvent",
+    "PassRestoredEventConnection",
     "PassRestoredEventData",
+    "PassRestoredEventLinksItem",
     "PassScanRefusedEvent",
+    "PassScanRefusedEventConnection",
     "PassScanRefusedEventData",
+    "PassScanRefusedEventLinksItem",
     "PassScanUndoneEvent",
+    "PassScanUndoneEventConnection",
     "PassScanUndoneEventData",
+    "PassScanUndoneEventLinksItem",
     "PassScannedEvent",
+    "PassScannedEventConnection",
     "PassScannedEventData",
+    "PassScannedEventLinksItem",
     "PassSetup",
     "PassSetupApple",
     "PassSetupBrand",
@@ -1080,11 +1154,17 @@ __all__ = [
     "PassSummary",
     "PassSummaryMatchedItem",
     "PassUninstalledEvent",
+    "PassUninstalledEventConnection",
     "PassUninstalledEventData",
+    "PassUninstalledEventLinksItem",
     "PassUnvoidedEvent",
+    "PassUnvoidedEventConnection",
     "PassUnvoidedEventData",
+    "PassUnvoidedEventLinksItem",
     "PassUpdatedEvent",
+    "PassUpdatedEventConnection",
     "PassUpdatedEventData",
+    "PassUpdatedEventLinksItem",
     "PassVersion",
     "PassViews",
     "PassViewsItemsItem",
@@ -1094,7 +1174,9 @@ __all__ = [
     "PassViewsReplaceParamsItemsItem",
     "PassViewsReplaceResult",
     "PassVoidedEvent",
+    "PassVoidedEventConnection",
     "PassVoidedEventData",
+    "PassVoidedEventLinksItem",
     "PassesActivityListItem",
     "PassesActivityListResponse",
     "PassesActivityListResponseItemsItem",
@@ -1297,6 +1379,73 @@ __all__ = [
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
     "PlatformAuditEntriesListResult",
+    "PlatformCatalogCheckVersionResponse",
+    "PlatformCatalogCheckVersionResponseViolationsItem",
+    "PlatformCatalogCheckVersionResult",
+    "PlatformCatalogCreateVersionResponse",
+    "PlatformCatalogCreateVersionResponseAddonsItem",
+    "PlatformCatalogCreateVersionResponseAddonsItemGrantsItem1",
+    "PlatformCatalogCreateVersionResponseAddonsItemGrantsItem2",
+    "PlatformCatalogCreateVersionResponseAddonsItemPlansValue",
+    "PlatformCatalogCreateVersionResponseEventPass",
+    "PlatformCatalogCreateVersionResponseEventPassSizesItem",
+    "PlatformCatalogCreateVersionResponseGroupsItem",
+    "PlatformCatalogCreateVersionResponsePlansItem",
+    "PlatformCatalogCreateVersionResponsePlansItemMetersValue",
+    "PlatformCatalogCreateVersionResponseRowsItem",
+    "PlatformCatalogCreateVersionResponseRowsItemCellsValue",
+    "PlatformCatalogCreateVersionResponseTerms",
+    "PlatformCatalogCreateVersionResponseTermsDiscountClass",
+    "PlatformCatalogCreateVersionResponseTermsHold",
+    "PlatformCatalogCreateVersionResponseTermsOverageCap",
+    "PlatformCatalogCreateVersionResult",
+    "PlatformCatalogDiffVersionResponse",
+    "PlatformCatalogDiffVersionResponseChangesItem",
+    "PlatformCatalogDiffVersionResult",
+    "PlatformCatalogListVersionsItem",
+    "PlatformCatalogListVersionsResponse",
+    "PlatformCatalogListVersionsResponseItemsItem",
+    "PlatformCatalogListVersionsResult",
+    "PlatformCatalogRetrieveVersionResponse",
+    "PlatformCatalogRetrieveVersionResponseAddonsItem",
+    "PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1",
+    "PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem2",
+    "PlatformCatalogRetrieveVersionResponseAddonsItemPlansValue",
+    "PlatformCatalogRetrieveVersionResponseEventPass",
+    "PlatformCatalogRetrieveVersionResponseEventPassSizesItem",
+    "PlatformCatalogRetrieveVersionResponseGroupsItem",
+    "PlatformCatalogRetrieveVersionResponsePlansItem",
+    "PlatformCatalogRetrieveVersionResponsePlansItemMetersValue",
+    "PlatformCatalogRetrieveVersionResponseRowsItem",
+    "PlatformCatalogRetrieveVersionResponseRowsItemCellsValue",
+    "PlatformCatalogRetrieveVersionResponseTerms",
+    "PlatformCatalogRetrieveVersionResponseTermsDiscountClass",
+    "PlatformCatalogRetrieveVersionResponseTermsHold",
+    "PlatformCatalogRetrieveVersionResponseTermsOverageCap",
+    "PlatformCatalogRetrieveVersionResult",
+    "PlatformCatalogUpdateVersionBody",
+    "PlatformCatalogUpdateVersionParams",
+    "PlatformCatalogUpdateVersionParamsAddonsValue",
+    "PlatformCatalogUpdateVersionParamsPlansValue",
+    "PlatformCatalogUpdateVersionParamsRowsItem",
+    "PlatformCatalogUpdateVersionParamsRowsItemCellsValue",
+    "PlatformCatalogUpdateVersionResponse",
+    "PlatformCatalogUpdateVersionResponseAddonsItem",
+    "PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem1",
+    "PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem2",
+    "PlatformCatalogUpdateVersionResponseAddonsItemPlansValue",
+    "PlatformCatalogUpdateVersionResponseEventPass",
+    "PlatformCatalogUpdateVersionResponseEventPassSizesItem",
+    "PlatformCatalogUpdateVersionResponseGroupsItem",
+    "PlatformCatalogUpdateVersionResponsePlansItem",
+    "PlatformCatalogUpdateVersionResponsePlansItemMetersValue",
+    "PlatformCatalogUpdateVersionResponseRowsItem",
+    "PlatformCatalogUpdateVersionResponseRowsItemCellsValue",
+    "PlatformCatalogUpdateVersionResponseTerms",
+    "PlatformCatalogUpdateVersionResponseTermsDiscountClass",
+    "PlatformCatalogUpdateVersionResponseTermsHold",
+    "PlatformCatalogUpdateVersionResponseTermsOverageCap",
+    "PlatformCatalogUpdateVersionResult",
     "PlatformEntitlementPresetsListResponse",
     "PlatformEntitlementPresetsListResponsePresetsItem",
     "PlatformEntitlementPresetsListResult",
@@ -1423,6 +1572,11 @@ __all__ = [
     "PlatformMetricsRetrieveOverviewResponseSetup",
     "PlatformMetricsRetrieveOverviewResponseTotals",
     "PlatformMetricsRetrieveOverviewResult",
+    "PlatformOrgsBillingSetPlanBody",
+    "PlatformOrgsBillingSetPlanParams",
+    "PlatformOrgsBillingSetPlanResponse",
+    "PlatformOrgsBillingSetPlanResponsePurchasesItem",
+    "PlatformOrgsBillingSetPlanResult",
     "PlatformOrgsCreateBody",
     "PlatformOrgsCreateParams",
     "PlatformOrgsCreateResult",
@@ -1476,6 +1630,12 @@ __all__ = [
     "PlatformOrgsSetStatusResponse",
     "PlatformOrgsSetStatusResponseCounts",
     "PlatformOrgsSetStatusResult",
+    "PlatformOrgsUsageRetrieveDailyResponse",
+    "PlatformOrgsUsageRetrieveDailyResponseDaysItem",
+    "PlatformOrgsUsageRetrieveDailyResult",
+    "PlatformOrgsUsageRetrieveResponse",
+    "PlatformOrgsUsageRetrieveResponseMetersItem",
+    "PlatformOrgsUsageRetrieveResult",
     "PlatformOrgsWalletEnrollmentsHoldParams",
     "PlatformOrgsWalletEnrollmentsHoldResponse",
     "PlatformOrgsWalletEnrollmentsReleaseResponse",
@@ -1701,7 +1861,9 @@ __all__ = [
     "Problem",
     "ProblemIssuesItem",
     "PushFailedEvent",
+    "PushFailedEventConnection",
     "PushFailedEventData",
+    "PushFailedEventLinksItem",
     "ReleaseResponse",
     "ReleaseResponse1",
     "ReleaseResponse1Modes",
@@ -2356,6 +2518,12 @@ __all__ = [
     "TestEmailsListResult",
     "TestEmailsRetrieveResult",
     "UnknownWebhookEvent",
+    "UsageRetrieveDailyResponse",
+    "UsageRetrieveDailyResponseDaysItem",
+    "UsageRetrieveDailyResult",
+    "UsageRetrieveResponse",
+    "UsageRetrieveResponseMetersItem",
+    "UsageRetrieveResult",
     "WalletAccountsGoogleManagedCreateParams",
     "WalletAccountsGoogleManagedCreateResponse",
     "WalletAccountsGoogleManagedRetrieveResponse",
@@ -2497,7 +2665,9 @@ __all__ = [
     "WebhookTestAttemptPage",
     "WebhookTestAttemptPageItemsItem",
     "WebhookTestEvent",
+    "WebhookTestEventConnection",
     "WebhookTestEventData",
+    "WebhookTestEventLinksItem",
     "WebhookTestResult",
 ]
 
@@ -2533,7 +2703,7 @@ class ApiKeyCurrent(_Model):
     orgId: str | None
     name: str
     prefix: str
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdAt: int
     lastUsedAt: int | None
@@ -2548,7 +2718,7 @@ class ApiKeyDetail(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2577,7 +2747,7 @@ class ApiKeyMinted(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2610,7 +2780,7 @@ class ApiKeyRotationKey1(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2636,7 +2806,7 @@ class ApiKeyRotationKey2(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2661,7 +2831,7 @@ class ApiKeyRotationPrevious(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2684,7 +2854,7 @@ class ApiKeysCreateParams(_Model):
     orgId: str | None
     name: str
     kind: _Literal["service", "personal", "platform"] | str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "brand:manage", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet"] | str] | None = None
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "templates:write", "templates:review", "templates:publish", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "brand:manage", "org:read", "org:write", "wallet:write", "scanning:write", "scan-setup:read", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "api-keys:write", "audit:read", "logs:read", "members:read", "members:write", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:users", "platform:orgs", "platform:groups", "platform:claims", "platform:identities", "platform:status", "platform:audit", "platform:settings", "platform:wallet", "platform:catalog", "platform:billing", "platform:billing.money"] | str] | None = None
     roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str] | None = None
     ipAllow: _List[str] | None = None
     templateIds: _List[str] | None = None
@@ -2700,7 +2870,7 @@ class ApiKeysListItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2730,7 +2900,7 @@ class ApiKeysListResponseItemsItem(_Model):
     name: str
     prefix: str
     secretPrefix: str | None = None
-    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:claims", "platform:groups", "brand:manage"] | str]
+    scopes: _List[_Literal["passes:read", "passes:write", "holders:write", "templates:read", "messages:write", "scans:read", "scans:write", "connections:read", "connections:write", "webhooks:manage", "templates:write", "templates:review", "templates:publish", "messages:read", "scanning:write", "scan-setup:read", "scan-setup:write", "scanning:admin", "nfc:keys", "nfc:read", "nfc:write", "wallet:read", "wallet:write", "api-keys:write", "org:read", "org:write", "members:read", "members:write", "audit:read", "logs:read", "billing:read", "billing:write", "assistant:run", "platform:read", "platform:orgs", "platform:users", "platform:identities", "platform:wallet", "platform:settings", "platform:status", "platform:templates", "platform:audit", "platform:catalog", "platform:billing", "platform:billing.money", "platform:claims", "platform:groups", "brand:manage"] | str]
     mode: _Literal["live", "test"] | str | None = None
     createdBy: str | None
     createdByName: str | None = None
@@ -2937,6 +3107,25 @@ class AuditEntriesListResponseItemsItem(_Model):
     targetLabel: str | None = None
     requestId: str | None
     detail: _Any | None = None
+
+class BillingRetrieveResponse(_Model):
+    orgId: str
+    payerOrgId: str | None
+    billable: bool
+    timeZone: str
+    subscription: _Dict[str, _Any] | None
+    purchases: _List[BillingRetrieveResponsePurchasesItem]
+
+class BillingRetrieveResponsePurchasesItem(_Model):
+    id: str
+    addonId: str
+    quantity: int
+    status: _Literal["active", "scheduled", "ended", "refunded"] | str
+    renews: bool
+    startsAt: int
+    startsOn: str
+    endsAt: int | None
+    endsOn: str | None
 
 class BlueprintsCheckUseParams(_Model):
     orgId: str
@@ -3472,8 +3661,210 @@ class CapturedEmailPage(_Model):
     items: _List[CapturedEmail]
     nextCursor: str | None
 
+class CatalogRetrieveResponse(_Model):
+    version: int
+    currency: _Literal["USD"] | str
+    plans: _List[CatalogRetrieveResponsePlansItem]
+    addons: _List[CatalogRetrieveResponseAddonsItem]
+    eventPass: CatalogRetrieveResponseEventPass
+    groups: _List[CatalogRetrieveResponseGroupsItem]
+    rows: _List[CatalogRetrieveResponseRowsItem]
+    terms: CatalogRetrieveResponseTerms
+
+class CatalogRetrieveResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    grants: _List[CatalogRetrieveResponseAddonsItemGrantsItem1 | CatalogRetrieveResponseAddonsItemGrantsItem2]
+    includedFrom: str | None
+    requires: _List[str]
+    discountable: bool
+    sellable: bool
+    listed: bool
+    perUnit: bool
+    iconKey: str
+    plans: _Dict[str, CatalogRetrieveResponseAddonsItemPlansValue]
+
+class CatalogRetrieveResponseAddonsItemGrantsItem1(_Model):
+    key: str
+    add: float
+
+class CatalogRetrieveResponseAddonsItemGrantsItem2(_Model):
+    key: str
+    set: float | str
+
+class CatalogRetrieveResponseAddonsItemPlansValue(_Model):
+    priceMinor: int
+
+class CatalogRetrieveResponseEventPass(_Model):
+    sizes: _List[CatalogRetrieveResponseEventPassSizesItem]
+    doorDays: int
+    plans: _List[str]
+    doorFeaturesOf: str
+    discountable: bool
+    annual: _Literal[False]
+    iconKey: str
+
+class CatalogRetrieveResponseEventPassSizesItem(_Model):
+    id: str
+    priceMinor: int
+    attendees: int
+    scanners: int
+    staff: int
+    emails: int
+    extraPer100Minor: int | None
+
+class CatalogRetrieveResponseGroupsItem(_Model):
+    id: str
+    label: str
+    iconKey: str
+
+class CatalogRetrieveResponsePlansItem(_Model):
+    id: str
+    name: str
+    rank: int | None
+    monthlyMinor: int | None
+    annualMinor: int | None
+    sellable: bool
+    quoted: bool
+    billable: bool
+    iconKey: str | None
+    meters: _Dict[str, CatalogRetrieveResponsePlansItemMetersValue] | None
+
+class CatalogRetrieveResponsePlansItemMetersValue(_Model):
+    kind: _Literal["hard", "blocks", "review", "agreed"] | str
+    included: float | None = None
+    blockSize: float | None = None
+    blockMinor: float | None = None
+    upTo: float | None = None
+
+class CatalogRetrieveResponseRowsItem(_Model):
+    group: str
+    label: str
+    iconKey: str
+    cells: _Dict[str, CatalogRetrieveResponseRowsItemCellsValue]
+    listed: bool
+
+class CatalogRetrieveResponseRowsItemCellsValue(_Model):
+    kind: str
+
+class CatalogRetrieveResponseTerms(_Model):
+    overageCap: CatalogRetrieveResponseTermsOverageCap
+    discountClass: CatalogRetrieveResponseTermsDiscountClass
+    hold: CatalogRetrieveResponseTermsHold
+
+class CatalogRetrieveResponseTermsDiscountClass(_Model):
+    pct: float
+    onPlan: _Literal[True]
+    onAddons: _Literal[True]
+    onExtras: _Literal[False]
+    withAnnual: _Literal[False]
+
+class CatalogRetrieveResponseTermsHold(_Model):
+    months: int
+    undoDays: int
+
+class CatalogRetrieveResponseTermsOverageCap(_Model):
+    default: _Literal["next_plan_price"] | str
+    alertsPct: _List[float]
+
 class CliTokenEnded(_Model):
     ok: _Literal[True]
+
+class ConnectionConflictEvent(_Model):
+    id: str
+    type: _Literal["connection.conflict"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[ConnectionConflictEventLinksItem] | None = None
+    connection: ConnectionConflictEventConnection | None = None
+    data: ConnectionConflictEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class ConnectionConflictEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class ConnectionConflictEventData(_Model):
+    passId: str
+    object: str
+    field: str
+    winner: _Literal["platform", "external"] | str
+    rule: str | None = None
+
+class ConnectionConflictEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class ConnectionHealthChangedEvent(_Model):
+    id: str
+    type: _Literal["connection.health_changed"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[ConnectionHealthChangedEventLinksItem] | None = None
+    connection: ConnectionHealthChangedEventConnection | None = None
+    data: ConnectionHealthChangedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class ConnectionHealthChangedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class ConnectionHealthChangedEventData(_Model):
+    from_: str = _Field(alias="from")
+    to: str
+    errorCode: str | None = None
+
+class ConnectionHealthChangedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
+class ConnectionOpFailedEvent(_Model):
+    id: str
+    type: _Literal["connection.op_failed"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[ConnectionOpFailedEventLinksItem] | None = None
+    connection: ConnectionOpFailedEventConnection | None = None
+    data: ConnectionOpFailedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class ConnectionOpFailedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class ConnectionOpFailedEventData(_Model):
+    opId: str
+    object: str
+    kind: _Literal["create", "update", "delete"] | str
+    attempts: int
+    code: str | None = None
+    passId: str | None = None
+
+class ConnectionOpFailedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class ConnectionPreview(_Model):
     ok: bool
@@ -3515,6 +3906,40 @@ class ConnectionPreviewWindow(_Model):
     limit: int
     since: int
     excluded: int
+
+class ConnectionRunFailedEvent(_Model):
+    id: str
+    type: _Literal["connection.run_failed"]
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
+    createdAt: int
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    pass_: None = _Field(alias="pass")
+    links: _List[ConnectionRunFailedEventLinksItem] | None = None
+    connection: ConnectionRunFailedEventConnection | None = None
+    data: ConnectionRunFailedEventData
+    requestId: str | None = None
+    sample: _Literal[True] | None = None
+    simulated: _Literal[True] | None = None
+
+class ConnectionRunFailedEventConnection(_Model):
+    id: str
+    connectorType: str
+
+class ConnectionRunFailedEventData(_Model):
+    runId: str
+    trigger: str
+    errorCode: str | None = None
+    httpStatus: int | None = None
+    recordsFailed: int | None = None
+    opsFailed: int | None = None
+    opsDead: int | None = None
+
+class ConnectionRunFailedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class ConnectionsCreateParams(_Model):
     orgId: str
@@ -3893,6 +4318,60 @@ class ConnectionsListResponseItemsItemVoidWhenItem(_Model):
     op: _Literal["in", "present"] | str
     values: _List[str | float | bool] | None = None
 
+class ConnectionsOpsListItem(_Model):
+    id: str
+    connectionId: str
+    passId: str | None
+    objectType: str
+    kind: _Literal["create", "update", "delete"] | str
+    externalId: str | None
+    state: _Literal["pending", "done", "dead"] | str
+    attempts: int
+    dueAt: int | None
+    lastErrorCode: str | None
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsOpsListResponse(_Model):
+    items: _List[ConnectionsOpsListResponseItemsItem]
+    nextCursor: str | None
+
+class ConnectionsOpsListResponseItemsItem(_Model):
+    id: str
+    connectionId: str
+    passId: str | None
+    objectType: str
+    kind: _Literal["create", "update", "delete"] | str
+    externalId: str | None
+    state: _Literal["pending", "done", "dead"] | str
+    attempts: int
+    dueAt: int | None
+    lastErrorCode: str | None
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsOpsRetryResponse(_Model):
+    id: str
+    connectionId: str
+    passId: str | None
+    objectType: str
+    kind: _Literal["create", "update", "delete"] | str
+    externalId: str | None
+    state: _Literal["pending", "done", "dead"] | str
+    attempts: int
+    dueAt: int | None
+    lastErrorCode: str | None
+    createdAt: int
+    updatedAt: int
+
+class ConnectionsOutboundSetParams(_Model):
+    enabled: bool
+
+class ConnectionsOutboundSetResponse(_Model):
+    enabled: bool
+    pending: int
+    dead: int
+
 class ConnectionsPreviewParams(_Model):
     arrivalId: str | None = None
 
@@ -3999,6 +4478,9 @@ class ConnectionsRetrieveResponseRunsItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None
@@ -4021,6 +4503,9 @@ class ConnectionsRetrieveSummaryResponseAttentionItem(_Model):
     health: _Literal["unknown", "awaiting", "healthy", "degraded", "failing", "paused", "disabled"] | str
     lastErrorCode: str | None
     lastErrorAt: int | None
+
+class ConnectionsRevokeOauthResponse(_Model):
+    revoked: _Literal[True]
 
 class ConnectionsRevokePreviousWebhookSecretResponse(_Model):
     id: str
@@ -4132,6 +4617,9 @@ class ConnectionsRunsListItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None
@@ -4152,6 +4640,9 @@ class ConnectionsRunsListResponseItemsItem(_Model):
     passesCreated: int | None
     passesVoided: int | None
     recordsFailed: int | None
+    opsSent: int | None
+    opsFailed: int | None
+    opsDead: int | None
     errorCode: str | None
     errorDetail: str | None = None
     httpStatus: int | None
@@ -4245,6 +4736,9 @@ class ConnectionsSetupRetrieveResponseValues(_Model):
     signatureHeader: str | None
     timestampHeader: str | None
     hasSecret: bool
+
+class ConnectionsStartOauthResponse(_Model):
+    url: str
 
 class ConnectionsSyncResponse(_Model):
     runId: str
@@ -5072,18 +5566,30 @@ class DevelopersRemoveResponse(_Model):
 class EmailFailedEvent(_Model):
     id: str
     type: _Literal["email.failed"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[EmailFailedEventLinksItem] | None = None
+    connection: EmailFailedEventConnection | None = None
     data: EmailFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
 
+class EmailFailedEventConnection(_Model):
+    id: str
+    connectorType: str
+
 class EmailFailedEventData(_Model):
     code: str | None = None
+
+class EmailFailedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class EventPage(_Model):
     items: _List[WebhookEvent]
@@ -5095,7 +5601,7 @@ class EventsListDeliveriesResponse(_Model):
 
 class EventsListDeliveriesResponseItemsItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -5853,7 +6359,7 @@ class MembershipsListItem(_Model):
     testOnly: bool | None = None
     userId: str
     roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str]
-    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read"] | str]
+    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read", "billing:read", "billing:manage"] | str]
     createdAt: int
     revokedAt: int | None
     userName: str | None
@@ -5873,7 +6379,7 @@ class MembershipsListResponseItemsItem(_Model):
     testOnly: bool | None = None
     userId: str
     roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str]
-    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read"] | str]
+    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read", "billing:read", "billing:manage"] | str]
     createdAt: int
     revokedAt: int | None
     userName: str | None
@@ -5895,7 +6401,7 @@ class MembershipsUpdateRolesResponse(_Model):
     testOnly: bool | None = None
     userId: str
     roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str]
-    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read"] | str]
+    capabilities: _List[_Literal["org:read", "org:manage", "members:read", "members:manage", "integrations:read", "integrations:manage", "templates:read", "templates:author", "templates:review", "templates:publish", "passes:read", "passes:operate", "messages:read", "messages:manage", "scanning:read", "scanning:manage", "audit:read", "logs:read", "billing:read", "billing:manage"] | str]
     createdAt: int
     revokedAt: int | None
     userName: str | None
@@ -7562,6 +8068,7 @@ class OrgsPlanRetrieveResponse(_Model):
     preset: str | None
     label: str | None
     limits: _List[OrgsPlanRetrieveResponseLimitsItem]
+    meters: _List[OrgsPlanRetrieveResponseMetersItem]
     features: _List[OrgsPlanRetrieveResponseFeaturesItem]
     footer: _Literal["full", "quiet", "none"] | str
     rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
@@ -7574,6 +8081,14 @@ class OrgsPlanRetrieveResponseLimitsItem(_Model):
     key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
+
+class OrgsPlanRetrieveResponseMetersItem(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    meter: _Literal["passes_issued", "emails", "ai_credits"] | str
+    limit: int | None
+    used: int
+    period: str
+    resetsAt: int
 
 class OrgsReopenResponse(_Model):
     orgId: str
@@ -7645,21 +8160,33 @@ class OrgsUpdatePassSetupParamsChannels(_Model):
 class PassChannelsChangedEvent(_Model):
     id: str
     type: _Literal["pass.channels_changed"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassChannelsChangedEventLinksItem] | None = None
+    connection: PassChannelsChangedEventConnection | None = None
     data: PassChannelsChangedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassChannelsChangedEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassChannelsChangedEventData(_Model):
     channel: _Literal["mobile", "apple", "google", "samsung", "paper", "nfc"] | str
     from_: _Literal["on", "off"] | str = _Field(alias="from")
     to: _Literal["on", "off"] | str
     source: _Literal["pass", "template", "org", "platform"] | str
+
+class PassChannelsChangedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class PassDetail(_Model):
     id: str
@@ -8569,15 +9096,21 @@ class PassImportsUndoParams(_Model):
 class PassInstalledEvent(_Model):
     id: str
     type: _Literal["pass.installed"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassInstalledEventLinksItem] | None = None
+    connection: PassInstalledEventConnection | None = None
     data: PassInstalledEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassInstalledEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassInstalledEventData(_Model):
     wallet: _Literal["apple"] | str
@@ -8587,22 +9120,40 @@ class PassInstalledEventData(_Model):
     devicePass: bool | None = None
     devicePassId: str | None = None
 
+class PassInstalledEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
 class PassIssuedEvent(_Model):
     id: str
     type: _Literal["pass.issued"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassIssuedEventLinksItem] | None = None
+    connection: PassIssuedEventConnection | None = None
     data: PassIssuedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
 
+class PassIssuedEventConnection(_Model):
+    id: str
+    connectorType: str
+
 class PassIssuedEventData(_Model):
     version: int | None = None
     source: str | None = None
+
+class PassIssuedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class PassPage(_Model):
     items: _List[PassSummary]
@@ -8612,100 +9163,166 @@ class PassPage(_Model):
 class PassPrintVoidedEvent(_Model):
     id: str
     type: _Literal["pass.print_voided"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassPrintVoidedEventLinksItem] | None = None
+    connection: PassPrintVoidedEventConnection | None = None
     data: PassPrintVoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
 
+class PassPrintVoidedEventConnection(_Model):
+    id: str
+    connectorType: str
+
 class PassPrintVoidedEventData(_Model):
     printId: str
     cause: str | None = None
 
+class PassPrintVoidedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
 class PassPrintedEvent(_Model):
     id: str
     type: _Literal["pass.printed"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassPrintedEventLinksItem] | None = None
+    connection: PassPrintedEventConnection | None = None
     data: PassPrintedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassPrintedEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassPrintedEventData(_Model):
     printId: str
     generation: int
     voided: int | None = None
 
+class PassPrintedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
 class PassRemovedEvent(_Model):
     id: str
     type: _Literal["pass.removed"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassRemovedEventLinksItem] | None = None
+    connection: PassRemovedEventConnection | None = None
     data: PassRemovedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassRemovedEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassRemovedEventData(_Model):
     version: int | None = None
     message: bool | None = None
     runId: str | None = None
 
+class PassRemovedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
 class PassReplacedEvent(_Model):
     id: str
     type: _Literal["pass.replaced"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassReplacedEventLinksItem] | None = None
+    connection: PassReplacedEventConnection | None = None
     data: PassReplacedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
 
+class PassReplacedEventConnection(_Model):
+    id: str
+    connectorType: str
+
 class PassReplacedEventData(_Model):
     replacedBy: str
+
+class PassReplacedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class PassRestoredEvent(_Model):
     id: str
     type: _Literal["pass.restored"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassRestoredEventLinksItem] | None = None
+    connection: PassRestoredEventConnection | None = None
     data: PassRestoredEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
 
+class PassRestoredEventConnection(_Model):
+    id: str
+    connectorType: str
+
 class PassRestoredEventData(_Model):
     version: int | None = None
+
+class PassRestoredEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class PassScanRefusedEvent(_Model):
     id: str
     type: _Literal["pass.scan_refused"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassScanRefusedEventLinksItem] | None = None
+    connection: PassScanRefusedEventConnection | None = None
     data: PassScanRefusedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassScanRefusedEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassScanRefusedEventData(_Model):
     scanId: str | None = None
@@ -8715,36 +9332,60 @@ class PassScanRefusedEventData(_Model):
     staffId: str | None = None
     eventId: str | None = None
 
+class PassScanRefusedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
 class PassScanUndoneEvent(_Model):
     id: str
     type: _Literal["pass.scan_undone"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassScanUndoneEventLinksItem] | None = None
+    connection: PassScanUndoneEventConnection | None = None
     data: PassScanUndoneEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassScanUndoneEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassScanUndoneEventData(_Model):
     scanId: str | None = None
     scannerId: str | None = None
     staffId: str | None = None
 
+class PassScanUndoneEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
 class PassScannedEvent(_Model):
     id: str
     type: _Literal["pass.scanned"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassScannedEventLinksItem] | None = None
+    connection: PassScannedEventConnection | None = None
     data: PassScannedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassScannedEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassScannedEventData(_Model):
     scanId: str | None = None
@@ -8760,6 +9401,12 @@ class PassScannedEventData(_Model):
     override: bool | None = None
     offline: bool | None = None
     amount: float | None = None
+
+class PassScannedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class PassSetup(_Model):
     orgId: str
@@ -9235,15 +9882,21 @@ class PassSummaryMatchedItem(_Model):
 class PassUninstalledEvent(_Model):
     id: str
     type: _Literal["pass.uninstalled"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassUninstalledEventLinksItem] | None = None
+    connection: PassUninstalledEventConnection | None = None
     data: PassUninstalledEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassUninstalledEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassUninstalledEventData(_Model):
     wallet: _Literal["apple"] | str
@@ -9254,40 +9907,70 @@ class PassUninstalledEventData(_Model):
     devicePass: bool | None = None
     devicePassId: str | None = None
 
+class PassUninstalledEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
+
 class PassUnvoidedEvent(_Model):
     id: str
     type: _Literal["pass.unvoided"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassUnvoidedEventLinksItem] | None = None
+    connection: PassUnvoidedEventConnection | None = None
     data: PassUnvoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
 
+class PassUnvoidedEventConnection(_Model):
+    id: str
+    connectorType: str
+
 class PassUnvoidedEventData(_Model):
     actorType: str | None = None
+
+class PassUnvoidedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class PassUpdatedEvent(_Model):
     id: str
     type: _Literal["pass.updated"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassUpdatedEventLinksItem] | None = None
+    connection: PassUpdatedEventConnection | None = None
     data: PassUpdatedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PassUpdatedEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PassUpdatedEventData(_Model):
     version: int | None = None
     cause: str | None = None
     source: str | None = None
     notified: bool | None = None
+
+class PassUpdatedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class PassVersion(_Model):
     version: int
@@ -9321,19 +10004,31 @@ class PassViewsReplaceParamsItemsItem(_Model):
 class PassVoidedEvent(_Model):
     id: str
     type: _Literal["pass.voided"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PassVoidedEventLinksItem] | None = None
+    connection: PassVoidedEventConnection | None = None
     data: PassVoidedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
 
+class PassVoidedEventConnection(_Model):
+    id: str
+    connectorType: str
+
 class PassVoidedEventData(_Model):
     actorType: str | None = None
     runId: str | None = None
+
+class PassVoidedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class PassesActivityListItem(_Model):
     id: str
@@ -10318,6 +11013,415 @@ class PlatformAuditEntriesListResponseItemsItem(_Model):
     requestId: str | None
     detail: _Any | None = None
 
+class PlatformCatalogCheckVersionResponse(_Model):
+    version: int
+    valid: bool
+    violations: _List[PlatformCatalogCheckVersionResponseViolationsItem]
+
+class PlatformCatalogCheckVersionResponseViolationsItem(_Model):
+    rule: str
+    severity: _Literal["error", "warning"] | str
+    message: str
+
+class PlatformCatalogCreateVersionResponse(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+    plans: _List[PlatformCatalogCreateVersionResponsePlansItem]
+    planValues: _Dict[str, _Dict[str, _Any]]
+    addons: _List[PlatformCatalogCreateVersionResponseAddonsItem]
+    eventPass: PlatformCatalogCreateVersionResponseEventPass
+    groups: _List[PlatformCatalogCreateVersionResponseGroupsItem]
+    rows: _List[PlatformCatalogCreateVersionResponseRowsItem]
+    switches: _Dict[str, _Any]
+    terms: PlatformCatalogCreateVersionResponseTerms
+    etag: str
+
+class PlatformCatalogCreateVersionResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    grants: _List[PlatformCatalogCreateVersionResponseAddonsItemGrantsItem1 | PlatformCatalogCreateVersionResponseAddonsItemGrantsItem2]
+    includedFrom: str | None
+    requires: _List[str]
+    discountable: bool
+    sellable: bool
+    listed: bool
+    perUnit: bool
+    iconKey: str
+    plans: _Dict[str, PlatformCatalogCreateVersionResponseAddonsItemPlansValue]
+
+class PlatformCatalogCreateVersionResponseAddonsItemGrantsItem1(_Model):
+    key: str
+    add: float
+
+class PlatformCatalogCreateVersionResponseAddonsItemGrantsItem2(_Model):
+    key: str
+    set: float | str
+
+class PlatformCatalogCreateVersionResponseAddonsItemPlansValue(_Model):
+    priceMinor: int
+
+class PlatformCatalogCreateVersionResponseEventPass(_Model):
+    sizes: _List[PlatformCatalogCreateVersionResponseEventPassSizesItem]
+    doorDays: int
+    plans: _List[str]
+    doorFeaturesOf: str
+    discountable: bool
+    annual: _Literal[False]
+    iconKey: str
+
+class PlatformCatalogCreateVersionResponseEventPassSizesItem(_Model):
+    id: str
+    priceMinor: int
+    attendees: int
+    scanners: int
+    staff: int
+    emails: int
+    extraPer100Minor: int | None
+
+class PlatformCatalogCreateVersionResponseGroupsItem(_Model):
+    id: str
+    label: str
+    iconKey: str
+
+class PlatformCatalogCreateVersionResponsePlansItem(_Model):
+    id: str
+    name: str
+    rank: int | None
+    monthlyMinor: int | None
+    annualMinor: int | None
+    sellable: bool
+    quoted: bool
+    billable: bool
+    iconKey: str | None
+    meters: _Dict[str, PlatformCatalogCreateVersionResponsePlansItemMetersValue] | None
+    quoteFloorMinor: int | None
+
+class PlatformCatalogCreateVersionResponsePlansItemMetersValue(_Model):
+    kind: _Literal["hard", "blocks", "review", "agreed"] | str
+    included: float | None = None
+    blockSize: float | None = None
+    blockMinor: float | None = None
+    upTo: float | None = None
+
+class PlatformCatalogCreateVersionResponseRowsItem(_Model):
+    group: str
+    label: str
+    iconKey: str
+    cells: _Dict[str, PlatformCatalogCreateVersionResponseRowsItemCellsValue]
+    listed: bool
+
+class PlatformCatalogCreateVersionResponseRowsItemCellsValue(_Model):
+    kind: str
+
+class PlatformCatalogCreateVersionResponseTerms(_Model):
+    overageCap: PlatformCatalogCreateVersionResponseTermsOverageCap
+    discountClass: PlatformCatalogCreateVersionResponseTermsDiscountClass
+    hold: PlatformCatalogCreateVersionResponseTermsHold
+
+class PlatformCatalogCreateVersionResponseTermsDiscountClass(_Model):
+    pct: float
+    onPlan: _Literal[True]
+    onAddons: _Literal[True]
+    onExtras: _Literal[False]
+    withAnnual: _Literal[False]
+
+class PlatformCatalogCreateVersionResponseTermsHold(_Model):
+    months: int
+    undoDays: int
+
+class PlatformCatalogCreateVersionResponseTermsOverageCap(_Model):
+    default: _Literal["next_plan_price"] | str
+    alertsPct: _List[float]
+
+class PlatformCatalogDiffVersionResponse(_Model):
+    version: int
+    against: int
+    changes: _List[PlatformCatalogDiffVersionResponseChangesItem]
+
+class PlatformCatalogDiffVersionResponseChangesItem(_Model):
+    path: str
+    before: _Any | None = None
+    after: _Any | None = None
+
+class PlatformCatalogListVersionsItem(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+
+class PlatformCatalogListVersionsResponse(_Model):
+    items: _List[PlatformCatalogListVersionsResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformCatalogListVersionsResponseItemsItem(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+
+class PlatformCatalogRetrieveVersionResponse(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+    plans: _List[PlatformCatalogRetrieveVersionResponsePlansItem]
+    planValues: _Dict[str, _Dict[str, _Any]]
+    addons: _List[PlatformCatalogRetrieveVersionResponseAddonsItem]
+    eventPass: PlatformCatalogRetrieveVersionResponseEventPass
+    groups: _List[PlatformCatalogRetrieveVersionResponseGroupsItem]
+    rows: _List[PlatformCatalogRetrieveVersionResponseRowsItem]
+    switches: _Dict[str, _Any]
+    terms: PlatformCatalogRetrieveVersionResponseTerms
+
+class PlatformCatalogRetrieveVersionResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    grants: _List[PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1 | PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem2]
+    includedFrom: str | None
+    requires: _List[str]
+    discountable: bool
+    sellable: bool
+    listed: bool
+    perUnit: bool
+    iconKey: str
+    plans: _Dict[str, PlatformCatalogRetrieveVersionResponseAddonsItemPlansValue]
+
+class PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1(_Model):
+    key: str
+    add: float
+
+class PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem2(_Model):
+    key: str
+    set: float | str
+
+class PlatformCatalogRetrieveVersionResponseAddonsItemPlansValue(_Model):
+    priceMinor: int
+
+class PlatformCatalogRetrieveVersionResponseEventPass(_Model):
+    sizes: _List[PlatformCatalogRetrieveVersionResponseEventPassSizesItem]
+    doorDays: int
+    plans: _List[str]
+    doorFeaturesOf: str
+    discountable: bool
+    annual: _Literal[False]
+    iconKey: str
+
+class PlatformCatalogRetrieveVersionResponseEventPassSizesItem(_Model):
+    id: str
+    priceMinor: int
+    attendees: int
+    scanners: int
+    staff: int
+    emails: int
+    extraPer100Minor: int | None
+
+class PlatformCatalogRetrieveVersionResponseGroupsItem(_Model):
+    id: str
+    label: str
+    iconKey: str
+
+class PlatformCatalogRetrieveVersionResponsePlansItem(_Model):
+    id: str
+    name: str
+    rank: int | None
+    monthlyMinor: int | None
+    annualMinor: int | None
+    sellable: bool
+    quoted: bool
+    billable: bool
+    iconKey: str | None
+    meters: _Dict[str, PlatformCatalogRetrieveVersionResponsePlansItemMetersValue] | None
+    quoteFloorMinor: int | None
+
+class PlatformCatalogRetrieveVersionResponsePlansItemMetersValue(_Model):
+    kind: _Literal["hard", "blocks", "review", "agreed"] | str
+    included: float | None = None
+    blockSize: float | None = None
+    blockMinor: float | None = None
+    upTo: float | None = None
+
+class PlatformCatalogRetrieveVersionResponseRowsItem(_Model):
+    group: str
+    label: str
+    iconKey: str
+    cells: _Dict[str, PlatformCatalogRetrieveVersionResponseRowsItemCellsValue]
+    listed: bool
+
+class PlatformCatalogRetrieveVersionResponseRowsItemCellsValue(_Model):
+    kind: str
+
+class PlatformCatalogRetrieveVersionResponseTerms(_Model):
+    overageCap: PlatformCatalogRetrieveVersionResponseTermsOverageCap
+    discountClass: PlatformCatalogRetrieveVersionResponseTermsDiscountClass
+    hold: PlatformCatalogRetrieveVersionResponseTermsHold
+
+class PlatformCatalogRetrieveVersionResponseTermsDiscountClass(_Model):
+    pct: float
+    onPlan: _Literal[True]
+    onAddons: _Literal[True]
+    onExtras: _Literal[False]
+    withAnnual: _Literal[False]
+
+class PlatformCatalogRetrieveVersionResponseTermsHold(_Model):
+    months: int
+    undoDays: int
+
+class PlatformCatalogRetrieveVersionResponseTermsOverageCap(_Model):
+    default: _Literal["next_plan_price"] | str
+    alertsPct: _List[float]
+
+class PlatformCatalogUpdateVersionParams(_Model):
+    plans: _Dict[str, PlatformCatalogUpdateVersionParamsPlansValue] | None = None
+    planValues: _Dict[str, _Dict[str, _Any]] | None = None
+    meters: _Dict[str, _Dict[str, _Dict[str, _Any] | None]] | None = None
+    addons: _Dict[str, PlatformCatalogUpdateVersionParamsAddonsValue] | None = None
+    rows: _List[PlatformCatalogUpdateVersionParamsRowsItem] | None = None
+    switches: _Dict[str, _Any] | None = None
+
+class PlatformCatalogUpdateVersionParamsAddonsValue(_Model):
+    name: str | None = None
+    sellable: bool | None = None
+    listed: bool | None = None
+    discountable: bool | None = None
+    includedFrom: str | None = None
+    plans: _Dict[str, _Dict[str, _Any] | None] | None = None
+
+class PlatformCatalogUpdateVersionParamsPlansValue(_Model):
+    name: str | None = None
+    monthlyMinor: int | None = None
+    annualMinor: int | None = None
+    sellable: bool | None = None
+    quoted: bool | None = None
+    billable: bool | None = None
+    iconKey: str | None = None
+    quoteFloorMinor: int | None = None
+
+class PlatformCatalogUpdateVersionParamsRowsItem(_Model):
+    ord: int
+    label: str | None = None
+    listed: bool | None = None
+    cells: _Dict[str, PlatformCatalogUpdateVersionParamsRowsItemCellsValue] | None = None
+
+class PlatformCatalogUpdateVersionParamsRowsItemCellsValue(_Model):
+    kind: str
+
+class PlatformCatalogUpdateVersionResponse(_Model):
+    version: int
+    status: _Literal["draft", "published"] | str
+    createdAt: int
+    publishedAt: int | None
+    plans: _List[PlatformCatalogUpdateVersionResponsePlansItem]
+    planValues: _Dict[str, _Dict[str, _Any]]
+    addons: _List[PlatformCatalogUpdateVersionResponseAddonsItem]
+    eventPass: PlatformCatalogUpdateVersionResponseEventPass
+    groups: _List[PlatformCatalogUpdateVersionResponseGroupsItem]
+    rows: _List[PlatformCatalogUpdateVersionResponseRowsItem]
+    switches: _Dict[str, _Any]
+    terms: PlatformCatalogUpdateVersionResponseTerms
+    etag: str
+
+class PlatformCatalogUpdateVersionResponseAddonsItem(_Model):
+    id: str
+    name: str
+    kind: _Literal["pack", "feature", "timeboxed", "one_off"] | str
+    grants: _List[PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem1 | PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem2]
+    includedFrom: str | None
+    requires: _List[str]
+    discountable: bool
+    sellable: bool
+    listed: bool
+    perUnit: bool
+    iconKey: str
+    plans: _Dict[str, PlatformCatalogUpdateVersionResponseAddonsItemPlansValue]
+
+class PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem1(_Model):
+    key: str
+    add: float
+
+class PlatformCatalogUpdateVersionResponseAddonsItemGrantsItem2(_Model):
+    key: str
+    set: float | str
+
+class PlatformCatalogUpdateVersionResponseAddonsItemPlansValue(_Model):
+    priceMinor: int
+
+class PlatformCatalogUpdateVersionResponseEventPass(_Model):
+    sizes: _List[PlatformCatalogUpdateVersionResponseEventPassSizesItem]
+    doorDays: int
+    plans: _List[str]
+    doorFeaturesOf: str
+    discountable: bool
+    annual: _Literal[False]
+    iconKey: str
+
+class PlatformCatalogUpdateVersionResponseEventPassSizesItem(_Model):
+    id: str
+    priceMinor: int
+    attendees: int
+    scanners: int
+    staff: int
+    emails: int
+    extraPer100Minor: int | None
+
+class PlatformCatalogUpdateVersionResponseGroupsItem(_Model):
+    id: str
+    label: str
+    iconKey: str
+
+class PlatformCatalogUpdateVersionResponsePlansItem(_Model):
+    id: str
+    name: str
+    rank: int | None
+    monthlyMinor: int | None
+    annualMinor: int | None
+    sellable: bool
+    quoted: bool
+    billable: bool
+    iconKey: str | None
+    meters: _Dict[str, PlatformCatalogUpdateVersionResponsePlansItemMetersValue] | None
+    quoteFloorMinor: int | None
+
+class PlatformCatalogUpdateVersionResponsePlansItemMetersValue(_Model):
+    kind: _Literal["hard", "blocks", "review", "agreed"] | str
+    included: float | None = None
+    blockSize: float | None = None
+    blockMinor: float | None = None
+    upTo: float | None = None
+
+class PlatformCatalogUpdateVersionResponseRowsItem(_Model):
+    group: str
+    label: str
+    iconKey: str
+    cells: _Dict[str, PlatformCatalogUpdateVersionResponseRowsItemCellsValue]
+    listed: bool
+
+class PlatformCatalogUpdateVersionResponseRowsItemCellsValue(_Model):
+    kind: str
+
+class PlatformCatalogUpdateVersionResponseTerms(_Model):
+    overageCap: PlatformCatalogUpdateVersionResponseTermsOverageCap
+    discountClass: PlatformCatalogUpdateVersionResponseTermsDiscountClass
+    hold: PlatformCatalogUpdateVersionResponseTermsHold
+
+class PlatformCatalogUpdateVersionResponseTermsDiscountClass(_Model):
+    pct: float
+    onPlan: _Literal[True]
+    onAddons: _Literal[True]
+    onExtras: _Literal[False]
+    withAnnual: _Literal[False]
+
+class PlatformCatalogUpdateVersionResponseTermsHold(_Model):
+    months: int
+    undoDays: int
+
+class PlatformCatalogUpdateVersionResponseTermsOverageCap(_Model):
+    default: _Literal["next_plan_price"] | str
+    alertsPct: _List[float]
+
 class PlatformEntitlementPresetsListResponse(_Model):
     presets: _List[PlatformEntitlementPresetsListResponsePresetsItem]
 
@@ -10967,6 +12071,30 @@ class PlatformMetricsRetrieveOverviewResponseTotals(_Model):
     scans: int
     scanRefused: int
 
+class PlatformOrgsBillingSetPlanParams(_Model):
+    plan: str
+    interval: _Literal["month", "year"] | str
+    note: str | None = None
+
+class PlatformOrgsBillingSetPlanResponse(_Model):
+    orgId: str
+    payerOrgId: str | None
+    billable: bool
+    timeZone: str
+    subscription: _Dict[str, _Any] | None
+    purchases: _List[PlatformOrgsBillingSetPlanResponsePurchasesItem]
+
+class PlatformOrgsBillingSetPlanResponsePurchasesItem(_Model):
+    id: str
+    addonId: str
+    quantity: int
+    status: _Literal["active", "scheduled", "ended", "refunded"] | str
+    renews: bool
+    startsAt: int
+    startsOn: str
+    endsAt: int | None
+    endsOn: str | None
+
 class PlatformOrgsCreateParams(_Model):
     slug: str
     name: str
@@ -11234,6 +12362,32 @@ class PlatformOrgsSetStatusResponseCounts(_Model):
     connections: int
     apiKeys: int
     members: int | None = None
+
+class PlatformOrgsUsageRetrieveDailyResponse(_Model):
+    orgId: str
+    meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
+    period: str
+    startMs: int
+    endMs: int
+    timeZone: str
+    days: _List[PlatformOrgsUsageRetrieveDailyResponseDaysItem]
+
+class PlatformOrgsUsageRetrieveDailyResponseDaysItem(_Model):
+    day: str
+    value: int
+
+class PlatformOrgsUsageRetrieveResponse(_Model):
+    orgId: str
+    period: str
+    startMs: int
+    endMs: int
+    timeZone: str
+    meters: _List[PlatformOrgsUsageRetrieveResponseMetersItem]
+
+class PlatformOrgsUsageRetrieveResponseMetersItem(_Model):
+    meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
+    kind: _Literal["total", "peak"] | str
+    value: int
 
 class PlatformOrgsWalletEnrollmentsHoldParams(_Model):
     reason: str
@@ -12411,15 +13565,21 @@ class ProblemIssuesItem(_Model):
 class PushFailedEvent(_Model):
     id: str
     type: _Literal["push.failed"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: WebhookPassRef = _Field(alias="pass")
+    links: _List[PushFailedEventLinksItem] | None = None
+    connection: PushFailedEventConnection | None = None
     data: PushFailedEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
+
+class PushFailedEventConnection(_Model):
+    id: str
+    connectorType: str
 
 class PushFailedEventData(_Model):
     version: int | None = None
@@ -12428,6 +13588,12 @@ class PushFailedEventData(_Model):
     code: str | None = None
     devicePass: bool | None = None
     devicePassId: str | None = None
+
+class PushFailedEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class ReleaseResponse1(_Model):
     version: str
@@ -16584,6 +17750,32 @@ class TerminalSignOutEverywhereResponse(_Model):
     stillInside: int
     tag: _Literal["returned", "not_returned", "none"] | str
 
+class UsageRetrieveDailyResponse(_Model):
+    orgId: str
+    meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
+    period: str
+    startMs: int
+    endMs: int
+    timeZone: str
+    days: _List[UsageRetrieveDailyResponseDaysItem]
+
+class UsageRetrieveDailyResponseDaysItem(_Model):
+    day: str
+    value: int
+
+class UsageRetrieveResponse(_Model):
+    orgId: str
+    period: str
+    startMs: int
+    endMs: int
+    timeZone: str
+    meters: _List[UsageRetrieveResponseMetersItem]
+
+class UsageRetrieveResponseMetersItem(_Model):
+    meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
+    kind: _Literal["total", "peak"] | str
+    value: int
+
 class WalletAccountsGoogleManagedCreateParams(_Model):
     mode: _Literal["live"] | str
 
@@ -17035,7 +18227,7 @@ class WebhookCapture(_Model):
     id: str
     endpointId: str
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
     trigger: _Literal["event", "replay", "test"] | str
     status: int
     durationMs: int
@@ -17049,7 +18241,7 @@ class WebhookCapturePage(_Model):
 
 class WebhookDeliveryDetail(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -17077,7 +18269,7 @@ class WebhookDeliveryPage(_Model):
 
 class WebhookDeliveryPageItemsItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -17096,9 +18288,9 @@ class WebhookEndpoint(_Model):
     url: str | None
     urlMasked: str
     description: str
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed"] | str]
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
     templateIds: _List[str] | None
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     status: _Literal["active", "paused", "disabled"] | str
     target: _Literal["url", "capture"] | str
     failingSince: int | None
@@ -17122,7 +18314,7 @@ class WebhookEndpointsCreateParams(_Model):
     orgId: str | None = None
     url: str
     description: str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed"] | str]
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str]
     templateIds: _List[str] | None = None
 
 class WebhookEndpointsDeleteResponse(_Model):
@@ -17140,7 +18332,7 @@ class WebhookEndpointsDeliveriesBulkReplayResponse(_Model):
 
 class WebhookEndpointsDeliveriesListItem(_Model):
     eventId: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
     passId: str
     externalId: str | None
     state: _Literal["pending", "delivered", "failed", "cancelled"] | str
@@ -17157,7 +18349,7 @@ class WebhookEndpointsDeliveriesReplayResponse(_Model):
 
 class WebhookEndpointsEnsureCaptureParams(_Model):
     orgId: str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed"] | str] | None = None
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str] | None = None
 
 class WebhookEndpointsRotateSecretParams(_Model):
     overlapHours: _Literal[0] | _Literal[1] | _Literal[24] | _Literal[72] | _Literal[168] | None = None
@@ -17166,7 +18358,7 @@ class WebhookEndpointsRotateSecretResponse(_Model):
     secret: str
 
 class WebhookEndpointsSendTestParams(_Model):
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | str | None = None
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str | None = None
 
 class WebhookEndpointsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
@@ -17253,10 +18445,10 @@ class WebhookEndpointsSetupRetrieveResponseTest(_Model):
 class WebhookEndpointsUpdateParams(_Model):
     url: str | None = None
     description: _Literal[""] | str | str | None = None
-    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed"] | str] | None = None
+    eventTypes: _List[_Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed"] | str] | None = None
     templateIds: _List[str] | None = None
     status: _Literal["active", "paused"] | str | None = None
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str | None = None
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str | None = None
 
 class WebhookPassRef(_Model):
     id: str
@@ -17268,7 +18460,7 @@ class WebhookTestAttemptPage(_Model):
 
 class WebhookTestAttemptPageItemsItem(_Model):
     id: str
-    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "webhook.test"] | str
+    type: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "webhook.test"] | str
     ok: bool
     status: int | None
     errorCode: str | None
@@ -17278,18 +18470,30 @@ class WebhookTestAttemptPageItemsItem(_Model):
 class WebhookTestEvent(_Model):
     id: str
     type: _Literal["webhook.test"]
-    apiVersion: _Literal["2026-12-01", "2026-11-20"] | str
+    apiVersion: _Literal["2026-12-01", "2026-11-20", "2026-12-02"] | str
     createdAt: int
     orgId: str
     mode: _Literal["live", "test"] | str
     pass_: None = _Field(alias="pass")
+    links: _List[WebhookTestEventLinksItem] | None = None
+    connection: WebhookTestEventConnection | None = None
     data: WebhookTestEventData
     requestId: str | None = None
     sample: _Literal[True] | None = None
     simulated: _Literal[True] | None = None
 
+class WebhookTestEventConnection(_Model):
+    id: str
+    connectorType: str
+
 class WebhookTestEventData(_Model):
     pass
+
+class WebhookTestEventLinksItem(_Model):
+    connectionId: str
+    objectType: str
+    externalId: str
+    role: _Literal["primary", "secondary"] | str
 
 class WebhookTestResult(_Model):
     ok: bool
@@ -17360,6 +18564,8 @@ AssistantThreadsDeleteResult = AssistantThreadsDeleteResponse
 AssistantThreadsRetrieveResult = AssistantThreadsRetrieveResponse
 
 AuditEntriesListResult = AuditEntriesListResponse
+
+BillingRetrieveResult = BillingRetrieveResponse
 
 BlueprintsUseBody = BlueprintsUseParams
 
@@ -17463,6 +18669,14 @@ ConnectionsLinksSearchResult = ConnectionsLinksSearchResponse
 
 ConnectionsListResult = ConnectionsListResponse
 
+ConnectionsOpsListResult = ConnectionsOpsListResponse
+
+ConnectionsOpsRetryResult = ConnectionsOpsRetryResponse
+
+ConnectionsOutboundSetBody = ConnectionsOutboundSetParams
+
+ConnectionsOutboundSetResult = ConnectionsOutboundSetResponse
+
 ConnectionsPreviewBody = ConnectionsPreviewParams
 
 ConnectionsPreviewResult = ConnectionPreview
@@ -17479,6 +18693,8 @@ ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 
 ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
 
+ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
+
 ConnectionsRevokePreviousWebhookSecretResult = ConnectionsRevokePreviousWebhookSecretResponse
 
 ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecretResponse
@@ -17486,6 +18702,8 @@ ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecretResponse
 ConnectionsRunsListResult = ConnectionsRunsListResponse
 
 ConnectionsSetupRetrieveResult = ConnectionsSetupRetrieveResponse
+
+ConnectionsStartOauthResult = ConnectionsStartOauthResponse
 
 ConnectionsSyncResult = ConnectionsSyncResponse
 
@@ -17543,7 +18761,7 @@ EventsListDeliveriesResult = EventsListDeliveriesResponse
 
 EventsListResult = EventPage
 
-WebhookEvent = _Annotated[PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | WebhookTestEvent | UnknownWebhookEvent, _Field(union_mode="left_to_right")]
+WebhookEvent = _Annotated[PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | WebhookTestEvent | UnknownWebhookEvent, _Field(union_mode="left_to_right")]
 
 EventsRetrieveResult = WebhookEvent
 
@@ -17903,6 +19121,20 @@ PlatformAppleIdentityMovesPreviewResult = PlatformAppleIdentityMovesPreviewRespo
 
 PlatformAuditEntriesListResult = PlatformAuditEntriesListResponse
 
+PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
+
+PlatformCatalogCreateVersionResult = PlatformCatalogCreateVersionResponse
+
+PlatformCatalogDiffVersionResult = PlatformCatalogDiffVersionResponse
+
+PlatformCatalogListVersionsResult = PlatformCatalogListVersionsResponse
+
+PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
+
+PlatformCatalogUpdateVersionBody = PlatformCatalogUpdateVersionParams
+
+PlatformCatalogUpdateVersionResult = PlatformCatalogUpdateVersionResponse
+
 PlatformEntitlementPresetsListResult = PlatformEntitlementPresetsListResponse
 
 PlatformEntitlementPresetsUpdateBody = PlatformEntitlementPresetsUpdateParams
@@ -17963,6 +19195,10 @@ PlatformMetricsRetrieveDeveloperResult = PlatformMetricsRetrieveDeveloperRespons
 
 PlatformMetricsRetrieveOverviewResult = PlatformMetricsRetrieveOverviewResponse
 
+PlatformOrgsBillingSetPlanBody = PlatformOrgsBillingSetPlanParams
+
+PlatformOrgsBillingSetPlanResult = PlatformOrgsBillingSetPlanResponse
+
 PlatformOrgsCreateBody = PlatformOrgsCreateParams
 
 PlatformOrgsCreateResult = Org
@@ -17994,6 +19230,10 @@ PlatformOrgsRetrieveResult = PlatformOrgsRetrieveResponse
 PlatformOrgsSetStatusBody = PlatformOrgsSetStatusParams
 
 PlatformOrgsSetStatusResult = PlatformOrgsSetStatusResponse
+
+PlatformOrgsUsageRetrieveDailyResult = PlatformOrgsUsageRetrieveDailyResponse
+
+PlatformOrgsUsageRetrieveResult = PlatformOrgsUsageRetrieveResponse
 
 PlatformRetentionReceiptsDownloadResult = PlatformRetentionReceiptsDownloadResponse
 
@@ -18338,6 +19578,10 @@ TerminalSignOutEverywhereResult = TerminalSignOutEverywhereResponse
 TestEmailsListResult = CapturedEmailPage
 
 TestEmailsRetrieveResult = CapturedEmailDetail
+
+UsageRetrieveDailyResult = UsageRetrieveDailyResponse
+
+UsageRetrieveResult = UsageRetrieveResponse
 
 WalletCredentialsUpsertParams = WalletCredentialsUpsertParams1 | WalletCredentialsUpsertParams2
 

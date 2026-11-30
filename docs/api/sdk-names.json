@@ -189,6 +189,14 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "billing.getOrgsByIdBilling": {
+    "resource": "billing",
+    "method": "retrieve"
+  },
+  "billing.postPlatformOrgsByIdBillingPlan": {
+    "resource": "platform.orgs.billing",
+    "method": "setPlan"
+  },
   "brand.deleteBrandWebLogo": {
     "resource": "brand.webLogo",
     "method": "delete"
@@ -273,6 +281,34 @@
     "resource": "bundles",
     "method": "sendEmail"
   },
+  "catalog.getCatalog": {
+    "resource": "catalog",
+    "method": "retrieve"
+  },
+  "catalog.getPlatformCatalogVersions": {
+    "resource": "platform.catalog",
+    "method": "listVersions"
+  },
+  "catalog.getPlatformCatalogVersionsById": {
+    "resource": "platform.catalog",
+    "method": "retrieveVersion"
+  },
+  "catalog.getPlatformCatalogVersionsByIdDiff": {
+    "resource": "platform.catalog",
+    "method": "diffVersion"
+  },
+  "catalog.patchPlatformCatalogVersionsById": {
+    "resource": "platform.catalog",
+    "method": "updateVersion"
+  },
+  "catalog.postPlatformCatalogVersions": {
+    "resource": "platform.catalog",
+    "method": "createVersion"
+  },
+  "catalog.postPlatformCatalogVersionsByIdValidate": {
+    "resource": "platform.catalog",
+    "method": "checkVersion"
+  },
   "cli.deleteTokensById": {
     "resource": "apiKeys.cliTokens",
     "method": "revoke"
@@ -343,6 +379,10 @@
     "resource": "connections.links",
     "method": "list"
   },
+  "connections.getConnectionsByIdOps": {
+    "resource": "connections.ops",
+    "method": "list"
+  },
   "connections.getConnectionsByIdRuns": {
     "resource": "connections.runs",
     "method": "list"
@@ -366,6 +406,12 @@
   "connections.getConnectionsUploadsByFileId": {
     "resource": "connections.uploads",
     "method": "retrieve"
+  },
+  "connections.getHooksOauthByTypeCallback": {
+    "resource": "connections",
+    "method": "receiveOauthCallback",
+    "sdk": false,
+    "reason": "Browser redirect target for a vendor sign-in, authenticated by the session cookie and a single-use state, not an API key."
   },
   "connections.getLinks": {
     "resource": "connections.links",
@@ -394,6 +440,18 @@
   "connections.postConnectionsByIdLinks": {
     "resource": "connections.links",
     "method": "create"
+  },
+  "connections.postConnectionsByIdOauthRevoke": {
+    "resource": "connections",
+    "method": "revokeOauth"
+  },
+  "connections.postConnectionsByIdOauthStart": {
+    "resource": "connections",
+    "method": "startOauth"
+  },
+  "connections.postConnectionsByIdOpsByOpIdRetry": {
+    "resource": "connections.ops",
+    "method": "retry"
   },
   "connections.postConnectionsByIdPreview": {
     "resource": "connections",
@@ -440,6 +498,10 @@
     "method": "receiveWebhook",
     "sdk": false,
     "reason": "Inbound connection webhook, authenticated by its HMAC signature, not an API key."
+  },
+  "connections.putConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "set"
   },
   "connectors.getConnectors": {
     "resource": "connectors",
@@ -2754,6 +2816,22 @@
   "templates.putTemplatesByIdManifest": {
     "resource": "templates.versions",
     "method": "createFromManifest"
+  },
+  "usage.getOrgsByIdUsage": {
+    "resource": "usage",
+    "method": "retrieve"
+  },
+  "usage.getOrgsByIdUsageDaily": {
+    "resource": "usage",
+    "method": "retrieveDaily"
+  },
+  "usage.getPlatformOrgsByIdUsage": {
+    "resource": "platform.orgs.usage",
+    "method": "retrieve"
+  },
+  "usage.getPlatformOrgsByIdUsageDaily": {
+    "resource": "platform.orgs.usage",
+    "method": "retrieveDaily"
   },
   "users.deleteUsersByIdEmailsByEmail": {
     "resource": "platform.users.emails",

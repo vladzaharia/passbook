@@ -14,6 +14,7 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { fenceOf, type WebhookAccess } from './access.ts';
 import { decodeCursor, encodeCursor } from './cursor.ts';
+import { linksFor } from './links.ts';
 import { buildEnvelope } from './payload.ts';
 import {
   type DeliveryRow,
@@ -127,7 +128,14 @@ export async function deliveryDetail(
   return {
     ...dto(found.delivery),
     attemptLog,
-    payload: buildEnvelope(found.feed, endpoint.apiVersion),
+    payload: buildEnvelope(
+      found.feed,
+      endpoint.apiVersion,
+      false,
+      (await linksFor(ctx.env.DB, found.feed.orgId, [found.feed], endpoint.apiVersion)).get(
+        found.feed.passId ?? '',
+      ),
+    ),
   };
 }
 

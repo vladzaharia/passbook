@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { CATALOG_TABLES } from './authority-restricted/billing-catalog.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { GUARDED_TABLES } from './authority-tables.ts';
 
 const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
   (p) => `org_mode.nfc.keyset.${p}`,
 );
+
+const CREATE = [
+  'platform.org.create',
+  'platform.org.personal',
+  'platform.org.create_admin',
+  'platform.job.template_sync',
+  'platform.job.developer_sandbox.create',
+];
 
 describe('assembled restricted tables', () => {
   it('match the lists before the split', () => {
@@ -21,10 +31,18 @@ describe('assembled restricted tables', () => {
       org_entitlement_overrides: ['platform.org.entitlements_set', 'org.job.entitlement_expiry'],
       entitlement_preset_meta: ['platform.entitlement_preset.update'],
       entitlement_presets: ['platform.entitlement_preset.update'],
+      ...Object.fromEntries(
+        CATALOG_TABLES.map((t) => [t, ['platform.catalog.save', 'platform.catalog.publish']]),
+      ),
+      billing_accounts: [...CREATE, 'platform.billing.plan_set'],
+      billing_subscriptions: [...CREATE, 'platform.billing.plan_set'],
+      billing_purchases: ['platform.billing.purchase'],
       nfc_tag_keysets: KEYSET,
       nfc_tag_keys: KEYSET,
     });
     expect(INSERT_ONLY_PURPOSES).toEqual({
+      billing_accounts: CREATE,
+      billing_subscriptions: CREATE,
       org_entitlements: [
         'platform.job.template_sync',
         'platform.job.developer_sandbox.create',
@@ -33,5 +51,12 @@ describe('assembled restricted tables', () => {
         'platform.org.create_admin',
       ],
     });
+  });
+});
+
+describe('platform tables that take inserts and deletes', () => {
+  it('are all restricted to named purposes', () => {
+    for (const [table, t] of Object.entries(GUARDED_TABLES))
+      if (t.platform?.rows) expect(RESTRICTED_TABLES[table], table).toBeDefined();
   });
 });

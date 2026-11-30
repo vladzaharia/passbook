@@ -9,6 +9,7 @@ import { createApp } from '../app.ts';
 import { isKnownGuard } from './auth.ts';
 import { isPublicHandler } from './openapi.ts';
 import { declareKeyAccess, enforcesKeyAccess } from './openapi-security.ts';
+import { MONEY_PLATFORM_SCOPE } from './platform-key-gate.ts';
 import { isPlatformKeysOwn, platformKeyOf, signInLevelOf } from './sign-in-guard.ts';
 
 // Every route needs a decision: a guard the inventory recognises (requireCaller from `auth`,
@@ -88,6 +89,8 @@ const PUBLIC = [
   'POST /auth/magic/request',
   'POST /auth/magic/resend',
   'POST /hooks/connections/:id',
+  // The vendor sends the browser back: the handler reads the session cookie, binds the one-time state to that session and re-checks integrations:manage.
+  'GET /hooks/oauth/:type/callback',
   // Polaris ID's SCIM push: a bearer token (a hashed idp_scim_tokens row, or SCIM_BEARER_TOKEN while none is active; constant-time compare) is the credential (modules/idp/scim-auth.ts).
   'DELETE /scim/v2/Groups/:id',
   'DELETE /scim/v2/Users/:id',
@@ -389,6 +392,9 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/apple/identities',
   'GET /api/v1/platform/apple/identity-moves',
   'GET /api/v1/platform/apple/identity-moves/preview',
+  'GET /api/v1/platform/catalog/versions',
+  'GET /api/v1/platform/catalog/versions/:id',
+  'GET /api/v1/platform/catalog/versions/:id/diff',
   'GET /api/v1/platform/closed-orgs',
   'GET /api/v1/platform/entitlement-presets',
   'GET /api/v1/platform/idp',
@@ -401,6 +407,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/idp/setup',
   'GET /api/v1/platform/invitations',
   'GET /api/v1/platform/orgs/:id/entitlements',
+  'GET /api/v1/platform/orgs/:id/usage',
+  'GET /api/v1/platform/orgs/:id/usage/daily',
   'GET /api/v1/platform/orgs/:orgId/retention/holds',
   'GET /api/v1/platform/orgs/:orgId/retention/receipts',
   'GET /api/v1/platform/orgs/:orgId/retention/receipts/:receiptId/download',
@@ -421,6 +429,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/users/:id/access',
   'GET /api/v1/users/:id/claims',
   'GET /api/v1/users/:id/passes',
+  'PATCH /api/v1/platform/catalog/versions/:id',
   'PATCH /api/v1/platform/idp/groups/:key',
   'PATCH /api/v1/platform/idp/groups/:key/claims',
   'PATCH /api/v1/users/:id',
@@ -430,12 +439,15 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/identities/:id/renew',
   'POST /api/v1/identities/:id/rotate',
   'POST /api/v1/orgs',
+  'POST /api/v1/platform/catalog/versions',
+  'POST /api/v1/platform/catalog/versions/:id/validate',
   'POST /api/v1/platform/idp/groups',
   'POST /api/v1/platform/idp/groups/ensure',
   'POST /api/v1/platform/idp/reconcile',
   // AS-4: setup only tightens PassBook's own app and connection; the freeze still stops it.
   'POST /api/v1/platform/idp/scim-token/rotate',
   'POST /api/v1/platform/idp/setup',
+  'POST /api/v1/platform/orgs/:id/billing/plan',
   'POST /api/v1/platform/orgs/:orgId/retention/holds',
   'POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed',
   'POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed/complete',
@@ -531,6 +543,8 @@ it('pins which platform routes take a key and which are person-only', () => {
 it('makes a platform scope mintable exactly when a route accepts it by key', () => {
   const { scopes } = platformKeyRoutes();
   if (scopes.size > 0) scopes.add('platform:read');
+  // Money routes take it as a second gate, not as the route's own scope.
+  scopes.add(MONEY_PLATFORM_SCOPE);
   expect([...MINTABLE_PLATFORM_SCOPES].sort()).toEqual([...scopes].sort());
 });
 

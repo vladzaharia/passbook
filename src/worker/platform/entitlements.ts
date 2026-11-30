@@ -11,23 +11,50 @@ import {
 } from '../../shared/contracts/entitlements.ts';
 import type { Grant } from './authority.ts';
 import { authorityDenied } from './errors.ts';
+import type { Ids } from './ids.ts';
 import { entitlementRows } from './repo-entitlements.ts';
 import type { ServiceContext } from './service-context.ts';
 
 export { entitled, withinLimit } from './authority-entitled.ts';
 
+/** The catalog version a new org's first subscription points at: the seed (migration 0265). */
+const FIRST_CATALOG_VERSION = 1;
+/** Plans that are never billed: the account of an org on one of them is not billable. */
+const UNBILLED_PRESETS: readonly string[] = ['legacy', 'developer'];
+
 /**
- * The entitlements row of a new org, in the same batch as the org insert. Every path that inserts an org
- * calls this (a test enumerates them): an org without a row fails closed everywhere. Baked and platform-owned
- * orgs are `legacy`; a platform admin picks the preset of a created org.
+ * The entitlements row of a new org, in the same batch as the org insert, with its billing account and first
+ * subscription (C5). Every path that inserts an org calls this (a test enumerates them): an org without a row
+ * fails closed everywhere. Baked and platform-owned orgs are `legacy`; a platform admin picks the preset of a
+ * created org.
  */
 export function addOrgEntitlements(
   g: Grant,
+  ids: Ids,
   orgId: string,
   preset: EntitlementPreset,
   now: number,
 ): void {
   g.insertSelect('org_entitlements', ['org_id', 'preset', 'updated_at'], [orgId, preset, now]);
+  g.insertSelect(
+    'billing_accounts',
+    ['org_id', 'payer_org_id', 'billable', 'created_at', 'updated_at'],
+    [orgId, orgId, UNBILLED_PRESETS.includes(preset) ? 0 : 1, now, now],
+  );
+  g.insertSelect(
+    'billing_subscriptions',
+    [
+      'id',
+      'org_id',
+      'catalog_version',
+      'plan_id',
+      'interval',
+      'status',
+      'starts_at',
+      'change_kind',
+    ],
+    [ids.id(), orgId, FIRST_CATALOG_VERSION, preset, 'month', 'active', now, 'new'],
+  );
 }
 
 /** The org's resolved values; a key absent here is not entitled. */

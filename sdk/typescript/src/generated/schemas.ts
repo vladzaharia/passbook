@@ -30,7 +30,7 @@ export type ApiKeyCurrent = {
   orgId: string | null;
   name: string;
   prefix: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
   mode?: "live" | "test";
   createdAt: number;
   lastUsedAt: number | null;
@@ -46,7 +46,7 @@ export type ApiKeyDetail = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -82,7 +82,7 @@ export type ApiKeyMinted = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -114,7 +114,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -139,7 +139,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -164,7 +164,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -189,7 +189,7 @@ export type ApiKeysCreateParams = {
   orgId: string | null;
   name: string;
   kind?: "service" | "personal" | "platform";
-  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet">;
+  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
   roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -207,7 +207,7 @@ export type ApiKeysListResponse = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:claims" | "platform:groups" | "brand:manage">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -441,6 +441,36 @@ export type AuditEntriesListResponse = {
     detail?: unknown;
   }>;
   nextCursor: string | null;
+};
+
+export type BillingRetrieveResponse = {
+  orgId: string;
+  payerOrgId: string | null;
+  billable: boolean;
+  timeZone: string;
+  subscription: {
+    id: string;
+    planId: string;
+    interval: "month" | "year";
+    status: "active" | "scheduled" | "ended";
+    catalogVersion: number;
+    changeKind: "new" | "upgrade" | "downgrade" | "renewal" | "admin" | "auto_up";
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  } | null;
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
 };
 
 export type BlueprintsCheckUseParams = {
@@ -943,8 +973,191 @@ export type CapturedEmailPage = {
   nextCursor: string | null;
 };
 
+export type CatalogRetrieveResponse = {
+  version: number;
+  currency: "USD";
+  plans: Array<{
+    id: string;
+    name: string;
+    rank: number | null;
+    monthlyMinor: number | null;
+    annualMinor: number | null;
+    sellable: boolean;
+    quoted: boolean;
+    billable: boolean;
+    iconKey: string | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+  }>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    grants: Array<{
+      key: string;
+      add: number;
+    } | {
+      key: string;
+      set: number | string;
+    }>;
+    includedFrom: string | null;
+    requires: Array<string>;
+    discountable: boolean;
+    sellable: boolean;
+    listed: boolean;
+    perUnit: boolean;
+    iconKey: string;
+    plans: Record<string, {
+      priceMinor: number;
+    }>;
+  }>;
+  eventPass: {
+    sizes: Array<{
+      id: string;
+      priceMinor: number;
+      attendees: number;
+      scanners: number;
+      staff: number;
+      emails: number;
+      extraPer100Minor: number | null;
+    }>;
+    doorDays: number;
+    plans: Array<string>;
+    doorFeaturesOf: string;
+    discountable: boolean;
+    annual: false;
+    iconKey: string;
+  };
+  groups: Array<{
+    id: string;
+    label: string;
+    iconKey: string;
+  }>;
+  rows: Array<{
+    group: string;
+    label: string;
+    iconKey: string;
+    cells: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+    listed: boolean;
+  }>;
+  terms: {
+    overageCap: {
+      default: "next_plan_price";
+      alertsPct: Array<number>;
+    };
+    discountClass: {
+      pct: number;
+      onPlan: true;
+      onAddons: true;
+      onExtras: false;
+      withAnnual: false;
+    };
+    hold: {
+      months: number;
+      undoDays: number;
+    };
+  };
+};
+
 export type CliTokenEnded = {
   ok: true;
+};
+
+export type ConnectionConflictEvent = {
+  id: string;
+  type: "connection.conflict";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  data: {
+    passId: string;
+    object: string;
+    field: string;
+    winner: "platform" | "external";
+    rule?: string;
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
+export type ConnectionHealthChangedEvent = {
+  id: string;
+  type: "connection.health_changed";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  data: {
+    from: string;
+    to: string;
+    errorCode?: string | null;
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
+export type ConnectionOpFailedEvent = {
+  id: string;
+  type: "connection.op_failed";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  data: {
+    opId: string;
+    object: string;
+    kind: "create" | "update" | "delete";
+    attempts: number;
+    code?: string | null;
+    passId?: string | null;
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
 };
 
 export type ConnectionPreview = {
@@ -982,6 +1195,38 @@ export type ConnectionPreview = {
     }>;
   }>;
   durationMs: number;
+};
+
+export type ConnectionRunFailedEvent = {
+  id: string;
+  type: "connection.run_failed";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  data: {
+    runId: string;
+    trigger: string;
+    errorCode?: string | null;
+    httpStatus?: number | null;
+    recordsFailed?: number | null;
+    opsFailed?: number | null;
+    opsDead?: number | null;
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
 };
 
 export type ConnectionsCreateParams = {
@@ -1295,6 +1540,49 @@ export type ConnectionsListResponse = {
   nextCursor: string | null;
 };
 
+export type ConnectionsOpsListResponse = {
+  items: Array<{
+    id: string;
+    connectionId: string;
+    passId: string | null;
+    objectType: string;
+    kind: "create" | "update" | "delete";
+    externalId: string | null;
+    state: "pending" | "done" | "dead";
+    attempts: number;
+    dueAt: number | null;
+    lastErrorCode: string | null;
+    createdAt: number;
+    updatedAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ConnectionsOpsRetryResponse = {
+  id: string;
+  connectionId: string;
+  passId: string | null;
+  objectType: string;
+  kind: "create" | "update" | "delete";
+  externalId: string | null;
+  state: "pending" | "done" | "dead";
+  attempts: number;
+  dueAt: number | null;
+  lastErrorCode: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type ConnectionsOutboundSetParams = {
+  enabled: boolean;
+};
+
+export type ConnectionsOutboundSetResponse = {
+  enabled: boolean;
+  pending: number;
+  dead: number;
+};
+
 export type ConnectionsPreviewParams = {
   arrivalId?: string;
 };
@@ -1588,6 +1876,9 @@ export type ConnectionsRetrieveResponse = {
     passesCreated: number | null;
     passesVoided: number | null;
     recordsFailed: number | null;
+    opsSent: number | null;
+    opsFailed: number | null;
+    opsDead: number | null;
     errorCode: string | null;
     errorDetail?: string | null;
     httpStatus: number | null;
@@ -1612,6 +1903,10 @@ export type ConnectionsRetrieveSummaryResponse = {
     lastErrorCode: string | null;
     lastErrorAt: number | null;
   }>;
+};
+
+export type ConnectionsRevokeOauthResponse = {
+  revoked: true;
 };
 
 export type ConnectionsRevokePreviousWebhookSecretResponse = {
@@ -1727,6 +2022,9 @@ export type ConnectionsRunsListResponse = {
     passesCreated: number | null;
     passesVoided: number | null;
     recordsFailed: number | null;
+    opsSent: number | null;
+    opsFailed: number | null;
+    opsDead: number | null;
     errorCode: string | null;
     errorDetail?: string | null;
     httpStatus: number | null;
@@ -1808,6 +2106,10 @@ export type ConnectionsSetupRetrieveResponse = {
     timestampHeader: string | null;
     hasSecret: boolean;
   };
+};
+
+export type ConnectionsStartOauthResponse = {
+  url: string;
 };
 
 export type ConnectionsSyncResponse = {
@@ -2483,11 +2785,21 @@ export type DevelopersRemoveResponse = {
 export type EmailFailedEvent = {
   id: string;
   type: "email.failed";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     code?: string | null;
   };
@@ -2505,7 +2817,7 @@ export type EventPage = {
 export type EventsListDeliveriesResponse = {
   items: Array<{
     eventId: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
     passId: string;
     externalId: string | null;
     state: "pending" | "delivered" | "failed" | "cancelled";
@@ -3419,7 +3731,7 @@ export type MembershipsListResponse = {
     testOnly?: boolean;
     userId: string;
     roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
-    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read">;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
     createdAt: number;
     revokedAt: number | null;
     userName: string | null;
@@ -3446,7 +3758,7 @@ export type MembershipsUpdateRolesResponse = {
   testOnly?: boolean;
   userId: string;
   roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
-  capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read">;
+  capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
   createdAt: number;
   revokedAt: number | null;
   userName: string | null;
@@ -5255,6 +5567,14 @@ export type OrgsPlanRetrieveResponse = {
     limit: number | null;
     used: number | null;
   }>;
+  meters: Array<{
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    meter: "passes_issued" | "emails" | "ai_credits";
+    limit: number | null;
+    used: number;
+    period: string;
+    resetsAt: number;
+  }>;
   features: Array<{
     key: "apple" | "wallet.google" | "wallet.samsung" | "print" | "nfc" | "api" | "webhooks" | "templates.uploads" | "identity.managed";
     level: string | null;
@@ -5347,11 +5667,21 @@ export type OrgsUpdatePassSetupParams = {
 export type PassChannelsChangedEvent = {
   id: string;
   type: "pass.channels_changed";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     channel: "mobile" | "apple" | "google" | "samsung" | "paper" | "nfc";
     from: "on" | "off";
@@ -6442,11 +6772,21 @@ export type PassImportsUndoParams = Record<string, unknown>;
 export type PassInstalledEvent = {
   id: string;
   type: "pass.installed";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     wallet: "apple";
     device: string | null;
@@ -6463,11 +6803,21 @@ export type PassInstalledEvent = {
 export type PassIssuedEvent = {
   id: string;
   type: "pass.issued";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     version?: number;
     source?: string | null;
@@ -6486,11 +6836,21 @@ export type PassPage = {
 export type PassPrintVoidedEvent = {
   id: string;
   type: "pass.print_voided";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     printId: string;
     cause?: string | null;
@@ -6503,11 +6863,21 @@ export type PassPrintVoidedEvent = {
 export type PassPrintedEvent = {
   id: string;
   type: "pass.printed";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     printId: string;
     generation: number;
@@ -6521,11 +6891,21 @@ export type PassPrintedEvent = {
 export type PassRemovedEvent = {
   id: string;
   type: "pass.removed";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     version?: number;
     message?: boolean;
@@ -6539,11 +6919,21 @@ export type PassRemovedEvent = {
 export type PassReplacedEvent = {
   id: string;
   type: "pass.replaced";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     replacedBy: string;
   };
@@ -6555,11 +6945,21 @@ export type PassReplacedEvent = {
 export type PassRestoredEvent = {
   id: string;
   type: "pass.restored";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     version?: number;
   };
@@ -6571,11 +6971,21 @@ export type PassRestoredEvent = {
 export type PassScanRefusedEvent = {
   id: string;
   type: "pass.scan_refused";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     scanId?: string | null;
     reason?: string | null;
@@ -6592,11 +7002,21 @@ export type PassScanRefusedEvent = {
 export type PassScanUndoneEvent = {
   id: string;
   type: "pass.scan_undone";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     scanId?: string | null;
     scannerId?: string | null;
@@ -6610,11 +7030,21 @@ export type PassScanUndoneEvent = {
 export type PassScannedEvent = {
   id: string;
   type: "pass.scanned";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     scanId?: string | null;
     action?: string | null;
@@ -7104,11 +7534,21 @@ export type PassSummary = {
 export type PassUninstalledEvent = {
   id: string;
   type: "pass.uninstalled";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     wallet: "apple";
     device: string | null;
@@ -7126,11 +7566,21 @@ export type PassUninstalledEvent = {
 export type PassUnvoidedEvent = {
   id: string;
   type: "pass.unvoided";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     actorType?: string | null;
   };
@@ -7142,11 +7592,21 @@ export type PassUnvoidedEvent = {
 export type PassUpdatedEvent = {
   id: string;
   type: "pass.updated";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     version?: number;
     cause?: string | null;
@@ -7191,11 +7651,21 @@ export type PassViewsReplaceParams = {
 export type PassVoidedEvent = {
   id: string;
   type: "pass.voided";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     actorType?: string | null;
     runId?: string;
@@ -8173,6 +8643,376 @@ export type PlatformAuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogCheckVersionResponse = {
+  version: number;
+  valid: boolean;
+  violations: Array<{
+    rule: string;
+    severity: "error" | "warning";
+    message: string;
+  }>;
+};
+
+export type PlatformCatalogCreateVersionResponse = {
+  version: number;
+  status: "draft" | "published";
+  createdAt: number;
+  publishedAt: number | null;
+  plans: Array<{
+    id: string;
+    name: string;
+    rank: number | null;
+    monthlyMinor: number | null;
+    annualMinor: number | null;
+    sellable: boolean;
+    quoted: boolean;
+    billable: boolean;
+    iconKey: string | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+    quoteFloorMinor: number | null;
+  }>;
+  planValues: Record<string, Record<string, unknown>>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    grants: Array<{
+      key: string;
+      add: number;
+    } | {
+      key: string;
+      set: number | string;
+    }>;
+    includedFrom: string | null;
+    requires: Array<string>;
+    discountable: boolean;
+    sellable: boolean;
+    listed: boolean;
+    perUnit: boolean;
+    iconKey: string;
+    plans: Record<string, {
+      priceMinor: number;
+    }>;
+  }>;
+  eventPass: {
+    sizes: Array<{
+      id: string;
+      priceMinor: number;
+      attendees: number;
+      scanners: number;
+      staff: number;
+      emails: number;
+      extraPer100Minor: number | null;
+    }>;
+    doorDays: number;
+    plans: Array<string>;
+    doorFeaturesOf: string;
+    discountable: boolean;
+    annual: false;
+    iconKey: string;
+  };
+  groups: Array<{
+    id: string;
+    label: string;
+    iconKey: string;
+  }>;
+  rows: Array<{
+    group: string;
+    label: string;
+    iconKey: string;
+    cells: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+    listed: boolean;
+  }>;
+  switches: Record<string, unknown>;
+  terms: {
+    overageCap: {
+      default: "next_plan_price";
+      alertsPct: Array<number>;
+    };
+    discountClass: {
+      pct: number;
+      onPlan: true;
+      onAddons: true;
+      onExtras: false;
+      withAnnual: false;
+    };
+    hold: {
+      months: number;
+      undoDays: number;
+    };
+  };
+  etag: string;
+};
+
+export type PlatformCatalogDiffVersionResponse = {
+  version: number;
+  against: number;
+  changes: Array<{
+    path: string;
+    before?: unknown;
+    after?: unknown;
+  }>;
+};
+
+export type PlatformCatalogListVersionsResponse = {
+  items: Array<{
+    version: number;
+    status: "draft" | "published";
+    createdAt: number;
+    publishedAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type PlatformCatalogRetrieveVersionResponse = {
+  version: number;
+  status: "draft" | "published";
+  createdAt: number;
+  publishedAt: number | null;
+  plans: Array<{
+    id: string;
+    name: string;
+    rank: number | null;
+    monthlyMinor: number | null;
+    annualMinor: number | null;
+    sellable: boolean;
+    quoted: boolean;
+    billable: boolean;
+    iconKey: string | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+    quoteFloorMinor: number | null;
+  }>;
+  planValues: Record<string, Record<string, unknown>>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    grants: Array<{
+      key: string;
+      add: number;
+    } | {
+      key: string;
+      set: number | string;
+    }>;
+    includedFrom: string | null;
+    requires: Array<string>;
+    discountable: boolean;
+    sellable: boolean;
+    listed: boolean;
+    perUnit: boolean;
+    iconKey: string;
+    plans: Record<string, {
+      priceMinor: number;
+    }>;
+  }>;
+  eventPass: {
+    sizes: Array<{
+      id: string;
+      priceMinor: number;
+      attendees: number;
+      scanners: number;
+      staff: number;
+      emails: number;
+      extraPer100Minor: number | null;
+    }>;
+    doorDays: number;
+    plans: Array<string>;
+    doorFeaturesOf: string;
+    discountable: boolean;
+    annual: false;
+    iconKey: string;
+  };
+  groups: Array<{
+    id: string;
+    label: string;
+    iconKey: string;
+  }>;
+  rows: Array<{
+    group: string;
+    label: string;
+    iconKey: string;
+    cells: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+    listed: boolean;
+  }>;
+  switches: Record<string, unknown>;
+  terms: {
+    overageCap: {
+      default: "next_plan_price";
+      alertsPct: Array<number>;
+    };
+    discountClass: {
+      pct: number;
+      onPlan: true;
+      onAddons: true;
+      onExtras: false;
+      withAnnual: false;
+    };
+    hold: {
+      months: number;
+      undoDays: number;
+    };
+  };
+};
+
+export type PlatformCatalogUpdateVersionParams = {
+  plans?: Record<string, {
+    name?: string;
+    monthlyMinor?: number | null;
+    annualMinor?: number | null;
+    sellable?: boolean;
+    quoted?: boolean;
+    billable?: boolean;
+    iconKey?: string | null;
+    quoteFloorMinor?: number | null;
+  }>;
+  planValues?: Record<string, Record<string, unknown>>;
+  meters?: Record<string, Record<string, {
+    kind: "hard" | "blocks" | "review" | "agreed";
+    included?: number;
+    blockSize?: number;
+    blockMinor?: number;
+    upTo?: number;
+  } | null>>;
+  addons?: Record<string, {
+    name?: string;
+    sellable?: boolean;
+    listed?: boolean;
+    discountable?: boolean;
+    includedFrom?: string | null;
+    plans?: Record<string, {
+      priceMinor: number;
+    } | null>;
+  }>;
+  rows?: Array<{
+    ord: number;
+    label?: string;
+    listed?: boolean;
+    cells?: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+  }>;
+  switches?: Record<string, unknown>;
+};
+
+export type PlatformCatalogUpdateVersionResponse = {
+  version: number;
+  status: "draft" | "published";
+  createdAt: number;
+  publishedAt: number | null;
+  plans: Array<{
+    id: string;
+    name: string;
+    rank: number | null;
+    monthlyMinor: number | null;
+    annualMinor: number | null;
+    sellable: boolean;
+    quoted: boolean;
+    billable: boolean;
+    iconKey: string | null;
+    meters: Record<string, {
+      kind: "hard" | "blocks" | "review" | "agreed";
+      included?: number;
+      blockSize?: number;
+      blockMinor?: number;
+      upTo?: number;
+    }> | null;
+    quoteFloorMinor: number | null;
+  }>;
+  planValues: Record<string, Record<string, unknown>>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    grants: Array<{
+      key: string;
+      add: number;
+    } | {
+      key: string;
+      set: number | string;
+    }>;
+    includedFrom: string | null;
+    requires: Array<string>;
+    discountable: boolean;
+    sellable: boolean;
+    listed: boolean;
+    perUnit: boolean;
+    iconKey: string;
+    plans: Record<string, {
+      priceMinor: number;
+    }>;
+  }>;
+  eventPass: {
+    sizes: Array<{
+      id: string;
+      priceMinor: number;
+      attendees: number;
+      scanners: number;
+      staff: number;
+      emails: number;
+      extraPer100Minor: number | null;
+    }>;
+    doorDays: number;
+    plans: Array<string>;
+    doorFeaturesOf: string;
+    discountable: boolean;
+    annual: false;
+    iconKey: string;
+  };
+  groups: Array<{
+    id: string;
+    label: string;
+    iconKey: string;
+  }>;
+  rows: Array<{
+    group: string;
+    label: string;
+    iconKey: string;
+    cells: Record<string, {
+      kind: string;
+      [key: string]: unknown;
+    }>;
+    listed: boolean;
+  }>;
+  switches: Record<string, unknown>;
+  terms: {
+    overageCap: {
+      default: "next_plan_price";
+      alertsPct: Array<number>;
+    };
+    discountClass: {
+      pct: number;
+      onPlan: true;
+      onAddons: true;
+      onExtras: false;
+      withAnnual: false;
+    };
+    hold: {
+      months: number;
+      undoDays: number;
+    };
+  };
+  etag: string;
+};
+
 export type PlatformEntitlementPresetsListResponse = {
   presets: Array<{
     preset: string;
@@ -8811,6 +9651,42 @@ export type PlatformMetricsRetrieveOverviewResponse = {
   }>;
 };
 
+export type PlatformOrgsBillingSetPlanParams = {
+  plan: string;
+  interval: "month" | "year";
+  note?: string;
+};
+
+export type PlatformOrgsBillingSetPlanResponse = {
+  orgId: string;
+  payerOrgId: string | null;
+  billable: boolean;
+  timeZone: string;
+  subscription: {
+    id: string;
+    planId: string;
+    interval: "month" | "year";
+    status: "active" | "scheduled" | "ended";
+    catalogVersion: number;
+    changeKind: "new" | "upgrade" | "downgrade" | "renewal" | "admin" | "auto_up";
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  } | null;
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
 export type PlatformOrgsCreateParams = {
   slug: string;
   name: string;
@@ -9043,6 +9919,32 @@ export type PlatformOrgsSetStatusResponse = {
     preset: string;
     label: string;
   } | null;
+};
+
+export type PlatformOrgsUsageRetrieveDailyResponse = {
+  orgId: string;
+  meter: "passes_issued" | "emails" | "ai_credits" | "pass_updates" | "scans" | "api_calls" | "webhook_deliveries" | "live_passes";
+  period: string;
+  startMs: number;
+  endMs: number;
+  timeZone: string;
+  days: Array<{
+    day: string;
+    value: number;
+  }>;
+};
+
+export type PlatformOrgsUsageRetrieveResponse = {
+  orgId: string;
+  period: string;
+  startMs: number;
+  endMs: number;
+  timeZone: string;
+  meters: Array<{
+    meter: "passes_issued" | "emails" | "ai_credits" | "pass_updates" | "scans" | "api_calls" | "webhook_deliveries" | "live_passes";
+    kind: "total" | "peak";
+    value: number;
+  }>;
 };
 
 export type PlatformOrgsWalletEnrollmentsHoldParams = {
@@ -10146,11 +11048,21 @@ export type Problem = {
 export type PushFailedEvent = {
   id: string;
   type: "push.failed";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: WebhookPassRef;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: {
     version?: number;
     status?: number;
@@ -14962,6 +15874,32 @@ export type TerminalSignOutEverywhereResponse = {
   tag: "returned" | "not_returned" | "none";
 };
 
+export type UsageRetrieveDailyResponse = {
+  orgId: string;
+  meter: "passes_issued" | "emails" | "ai_credits" | "pass_updates" | "scans" | "api_calls" | "webhook_deliveries" | "live_passes";
+  period: string;
+  startMs: number;
+  endMs: number;
+  timeZone: string;
+  days: Array<{
+    day: string;
+    value: number;
+  }>;
+};
+
+export type UsageRetrieveResponse = {
+  orgId: string;
+  period: string;
+  startMs: number;
+  endMs: number;
+  timeZone: string;
+  meters: Array<{
+    meter: "passes_issued" | "emails" | "ai_credits" | "pass_updates" | "scans" | "api_calls" | "webhook_deliveries" | "live_passes";
+    kind: "total" | "peak";
+    value: number;
+  }>;
+};
+
 export type WalletAccountsGoogleManagedCreateParams = {
   mode: "live";
 };
@@ -15429,7 +16367,7 @@ export type WebhookCapture = {
   id: string;
   endpointId: string;
   eventId: string;
-  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "webhook.test";
+  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
   trigger: "event" | "replay" | "test";
   status: number;
   durationMs: number;
@@ -15445,7 +16383,7 @@ export type WebhookCapturePage = {
 
 export type WebhookDeliveryDetail = {
   eventId: string;
-  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "webhook.test";
+  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
   passId: string;
   externalId: string | null;
   state: "pending" | "delivered" | "failed" | "cancelled";
@@ -15470,7 +16408,7 @@ export type WebhookDeliveryDetail = {
 export type WebhookDeliveryPage = {
   items: Array<{
     eventId: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
     passId: string;
     externalId: string | null;
     state: "pending" | "delivered" | "failed" | "cancelled";
@@ -15492,9 +16430,9 @@ export type WebhookEndpoint = {
   url: string | null;
   urlMasked: string;
   description: string;
-  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed">;
+  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
   templateIds: Array<string> | null;
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   status: "active" | "paused" | "disabled";
   target: "url" | "capture";
   failingSince: number | null;
@@ -15521,7 +16459,7 @@ export type WebhookEndpointsCreateParams = {
   orgId?: string;
   url: string;
   description?: string;
-  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed">;
+  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
   templateIds?: Array<string> | null;
 };
 
@@ -15547,7 +16485,7 @@ export type WebhookEndpointsDeliveriesReplayResponse = {
 
 export type WebhookEndpointsEnsureCaptureParams = {
   orgId?: string;
-  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed">;
+  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
 };
 
 export type WebhookEndpointsRotateSecretParams = {
@@ -15559,7 +16497,7 @@ export type WebhookEndpointsRotateSecretResponse = {
 };
 
 export type WebhookEndpointsSendTestParams = {
-  type?: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "webhook.test";
+  type?: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
 };
 
 export type WebhookEndpointsSetupRetrieveResponse = {
@@ -15634,13 +16572,13 @@ export type WebhookEndpointsSetupRetrieveResponse = {
 export type WebhookEndpointsUpdateParams = {
   url?: string;
   description?: "" | string;
-  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed">;
+  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
   templateIds?: Array<string> | null;
   status?: "active" | "paused";
-  apiVersion?: "2026-12-01" | "2026-11-20";
+  apiVersion?: "2026-12-01" | "2026-11-20" | "2026-12-02";
 };
 
-export type WebhookEvent = PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | WebhookTestEvent;
+export type WebhookEvent = PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | WebhookTestEvent;
 
 export type WebhookPassRef = {
   id: string;
@@ -15651,7 +16589,7 @@ export type WebhookPassRef = {
 export type WebhookTestAttemptPage = {
   items: Array<{
     id: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
     ok: boolean;
     status: number | null;
     errorCode: string | null;
@@ -15663,11 +16601,21 @@ export type WebhookTestAttemptPage = {
 export type WebhookTestEvent = {
   id: string;
   type: "webhook.test";
-  apiVersion: "2026-12-01" | "2026-11-20";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   createdAt: number;
   orgId: string;
   mode: "live" | "test";
   pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
   data: Record<string, unknown>;
   requestId?: string;
   sample?: true;

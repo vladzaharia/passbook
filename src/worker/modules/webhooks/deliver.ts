@@ -6,6 +6,7 @@ import { createSafeFetch, platformHostsOf, type SafeFetch } from '../../platform
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { sendAllowed } from './deliver-gate.ts';
 import { dispatchLane, LANE_HOLD_MS } from './dispatch.ts';
+import { linksFor } from './links.ts';
 import { bodyOf, buildEnvelope } from './payload.ts';
 import {
   type DisabledEndpoint,
@@ -145,7 +146,7 @@ export async function attemptDelivery(
   const { feed } = due;
   if (
     !endpoint.eventTypes.includes(feed.type) ||
-    (endpoint.templateIds !== null && !endpoint.templateIds.includes(feed.templateId))
+    (endpoint.templateIds !== null && !endpoint.templateIds.includes(feed.templateId ?? ''))
   )
     return cancel('UNSUBSCRIBED');
   if (!due.orgActive) return cancel('ORG_INACTIVE');
@@ -155,7 +156,8 @@ export async function attemptDelivery(
   let event: WebhookEvent;
   let body: string;
   try {
-    event = buildEnvelope(feed, endpoint.apiVersion);
+    const links = await linksFor(db, feed.orgId, [feed], endpoint.apiVersion);
+    event = buildEnvelope(feed, endpoint.apiVersion, false, links.get(feed.passId ?? ''));
     body = bodyOf(event);
   } catch {
     ctx.log.error('webhooks.payload_invalid', { ...log, code: 'WEBHOOK_PAYLOAD_INVALID' });

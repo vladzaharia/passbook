@@ -32,10 +32,11 @@ import * as actions from './actions.ts';
 import { registerConnectorCatalogRoutes } from './catalog-routes.ts';
 import { registerConnectionFileRoutes } from './files-routes.ts';
 import { registerConnectionListRoutes } from './list-routes.ts';
+import { registerConnectionOAuthRoutes, registerOAuthCallbackRoute } from './oauth-routes.ts';
 import { previewUnsaved } from './preview.ts';
 import { registerConnectionPreviewRoute } from './preview-routes.ts';
 import { registerConnectionProbeRoutes } from './probe-routes.ts';
-import { registerConnectionLinkRoutes } from './routes-links.ts';
+import { registerConnectionLinkRoutes, registerConnectionOpRoutes } from './routes-links.ts';
 import * as service from './service.ts';
 import { registerConnectionSetupRoute } from './setup-routes.ts';
 import { testConfig } from './test-config.ts';
@@ -97,8 +98,10 @@ registerWebhookRetentionRoutes(connectionsRoutes);
 registerWebhookArrivalRoutes(connectionsRoutes);
 registerConnectionListRoutes(connectionsRoutes);
 registerConnectionSetupRoute(connectionsRoutes);
+registerConnectionOAuthRoutes(connectionsRoutes);
 registerConnectionFileRoutes(connectionsRoutes);
 registerConnectionLinkRoutes(connectionsRoutes);
+registerConnectionOpRoutes(connectionsRoutes);
 // A probe that brings its own config or secrets reads through the stored credential: it asks what PATCH asks.
 connectionsRoutes.post('/:id/probe', requireStepUp(STEP_UP_SECONDS, touchesTrust));
 registerConnectionProbeRoutes(connectionsRoutes);
@@ -321,7 +324,7 @@ register(
 /** /api/v1/connectors: platform catalog or a tenant-scoped integration catalog. */
 export const connectorsRoutes = createRouter();
 registerConnectorCatalogRoutes(connectorsRoutes);
-
 /** /hooks/connections: signed inbound webhooks, no session. */
 export const hooksRoutes = createRouter();
 registerConnectionWebhookRoutes(hooksRoutes);
+registerOAuthCallbackRoute(hooksRoutes);
