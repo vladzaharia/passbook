@@ -57,7 +57,11 @@ register(
     const orgId = orgIdOf(auth, c.req.valid('query').orgId);
     await tenantAuthorityOf(ctx, auth, orgId, 'templates:read');
     const userId = auth.kind === 'session' ? auth.userId : '';
-    return c.json(await templateHistory(ctx, orgId, userId, c.req.valid('param').id));
+    const seeAll = await tenantAuthorityOf(ctx, auth, orgId, 'org:manage').then(
+      () => true,
+      () => false,
+    );
+    return c.json(await templateHistory(ctx, orgId, userId, c.req.valid('param').id, seeAll));
   },
 );
 

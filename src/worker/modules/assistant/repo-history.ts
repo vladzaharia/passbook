@@ -1,14 +1,5 @@
 import { all, first } from '../../platform/db.ts';
 
-interface AppliedRun {
-  runId: string;
-  version: string;
-  credits: number;
-  appliedAt: number | null;
-  createdBy: string;
-  prompt: string | null;
-}
-
 /** Runs of the org that saved a version of this template, with the run's first member message. */
 export const appliedRuns = (db: D1Database, orgId: string, templateId: string) =>
   all<{
@@ -17,11 +8,12 @@ export const appliedRuns = (db: D1Database, orgId: string, templateId: string) =
     credits: number;
     ended_at: number | null;
     created_by: string;
+    principal: string | null;
     prompt: string | null;
   }>(
     db,
     `SELECT r.id AS run_id, json_extract(r.draft, '$.applied.versionId') AS version,
-        r.credits_charged AS credits, r.ended_at, t.created_by,
+        r.credits_charged AS credits, r.ended_at, t.created_by, r.principal,
         (SELECT m.content FROM ai_run_messages m
           WHERE m.org_id = r.org_id AND m.run_id = r.id AND m.seq = 0) AS prompt
      FROM ai_runs r JOIN ai_threads t ON t.id = r.thread_id AND t.org_id = r.org_id
