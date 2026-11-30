@@ -7,46 +7,41 @@ import {
   type KekRing,
 } from '../../platform/crypto.ts';
 import { all, batch, first, run } from '../../platform/db.ts';
-import { fromBase64, toBase64 } from '../../platform/ids.ts';
 import type { PushKeys } from './push-webpush.ts';
 
 const KIND = 'scan_push';
 
-interface Sealed {
-  k: number;
-  i: string;
-  w: string;
-  c: string;
-}
+/** One envelope seals the endpoint and keys together; the AAD pins it to the row id and org. */
+export const seal = (ring: KekRing, id: string, orgId: string, text: string): Promise<Envelope> =>
+  encryptSecret(ring, text, credentialAad(id, orgId, KIND));
 
-export async function seal(ring: KekRing, id: string, orgId: string, text: string) {
-  const e = await encryptSecret(ring, text, credentialAad(id, orgId, KIND));
-  const s: Sealed = {
-    k: e.kekVersion,
-    i: toBase64(e.iv),
-    w: toBase64(e.wrappedDek),
-    c: toBase64(e.ciphertext),
-  };
-  return JSON.stringify(s);
-}
+const bytes = (v: unknown): Uint8Array =>
+  v instanceof Uint8Array
+    ? v
+    : v instanceof ArrayBuffer
+      ? new Uint8Array(v)
+      : Uint8Array.from(v as number[]);
 
-export async function open(ring: KekRing, id: string, orgId: string, json: string) {
-  const s = JSON.parse(json) as Sealed;
-  const e: Envelope = {
-    kekVersion: s.k,
-    iv: fromBase64(s.i),
-    wrappedDek: fromBase64(s.w),
-    ciphertext: fromBase64(s.c),
-  };
-  return decryptSecretText(ring, e, credentialAad(id, orgId, KIND));
-}
+export const open = (ring: KekRing, row: PushRow): Promise<string> =>
+  decryptSecretText(
+    ring,
+    {
+      kekVersion: row.kek_version,
+      iv: bytes(row.iv),
+      wrappedDek: bytes(row.wrapped_dek),
+      ciphertext: bytes(row.ciphertext),
+    },
+    credentialAad(row.id, row.org_id, KIND),
+  );
 
 export interface PushRow {
   id: string;
   org_id: string;
   scanner_id: string;
-  endpoint_enc: string;
-  keys_enc: string;
+  kek_version: number;
+  iv: unknown;
+  wrapped_dek: unknown;
+  ciphertext: unknown;
   failures: number;
 }
 
@@ -60,8 +55,7 @@ export async function upsertSubscription(
     mode: Mode;
     scannerId: string;
     staffId: string;
-    endpointEnc: string;
-    keysEnc: string;
+    envelope: Envelope;
     now: number;
   },
 ): Promise<void> {
@@ -74,8 +68,8 @@ export async function upsertSubscription(
       .bind(row.orgId, row.scannerId, row.staffId),
     db
       .prepare(
-        `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, endpoint_enc, keys_enc, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+        `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, kek_version, iv, wrapped_dek, ciphertext, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
       )
       .bind(
         row.id,
@@ -83,8 +77,10 @@ export async function upsertSubscription(
         row.mode,
         row.scannerId,
         row.staffId,
-        row.endpointEnc,
-        row.keysEnc,
+        row.envelope.kekVersion,
+        row.envelope.iv,
+        row.envelope.wrappedDek,
+        row.envelope.ciphertext,
         row.now,
       ),
   ]);
@@ -129,7 +125,7 @@ export const responderSubscriptions = (
 ): Promise<PushRow[]> =>
   all<PushRow>(
     db,
-    `SELECT p.id, p.org_id, p.scanner_id, p.endpoint_enc, p.keys_enc, p.failures
+    `SELECT p.id, p.org_id, p.scanner_id, p.kek_version, p.iv, p.wrapped_dek, p.ciphertext, p.failures
        FROM scan_push_subscriptions p
        JOIN scanners s ON s.id = p.scanner_id AND s.org_id = p.org_id AND s.mode = p.mode
        JOIN scanning_devices d ON d.scanner_id = s.id AND d.org_id = s.org_id

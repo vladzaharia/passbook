@@ -148,8 +148,8 @@ describe('remote sign-out (D28)', () => {
     const w = await world();
     await run(
       kit.env.DB,
-      `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, endpoint_enc, keys_enc, created_at)
-       SELECT 'sub-' || id, org_id, mode, id, staff_id, '{}', '{}', 1 FROM scanners WHERE id = ?`,
+      `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, kek_version, iv, wrapped_dek, ciphertext, created_at)
+       SELECT 'sub-' || id, org_id, mode, id, staff_id, 1, X'00', X'00', X'00', 1 FROM scanners WHERE id = ?`,
       [w.a.id],
     );
     expect((await w.signOut(w.s.first.headers, w.a.id)).status).toBe(200);

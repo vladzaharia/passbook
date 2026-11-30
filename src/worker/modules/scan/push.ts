@@ -67,8 +67,12 @@ export async function subscribePush(
     mode: actor.mode,
     scannerId,
     staffId,
-    endpointEnc: await seal(ring, id, actor.orgId, body.endpoint),
-    keysEnc: await seal(ring, id, actor.orgId, JSON.stringify(body.keys)),
+    envelope: await seal(
+      ring,
+      id,
+      actor.orgId,
+      JSON.stringify({ endpoint: body.endpoint, keys: body.keys }),
+    ),
     now: ctx.clock.now(),
   });
   return pushState(ctx, actor);
@@ -114,8 +118,7 @@ export async function pushHelp(
           id: helpId,
           scannerId: row.scanner_id,
         };
-        const endpoint = await open(ring, row.id, row.org_id, row.endpoint_enc);
-        const keys = JSON.parse(await open(ring, row.id, row.org_id, row.keys_enc));
+        const { endpoint, keys } = JSON.parse(await open(ring, row));
         const status = await sendWebPush(
           post,
           vapid,

@@ -104,12 +104,14 @@ describe('push subscriptions', () => {
     const state = await body<{ publicKey: string; subscribed: boolean }>(res);
     expect(state.subscribed).toBe(true);
     expect(state.publicKey).toBe((kit.env as unknown as Record<string, string>).VAPID_PUBLIC_KEY);
-    const row = await first<{ endpoint_enc: string }>(
+    const row = await first<{ ciphertext: ArrayBuffer }>(
       kit.env.DB,
-      'SELECT endpoint_enc FROM scan_push_subscriptions WHERE scanner_id = ?',
+      'SELECT ciphertext FROM scan_push_subscriptions WHERE scanner_id = ?',
       [s.first.id],
     );
-    expect(row?.endpoint_enc).not.toContain('mozilla');
+    expect(
+      new TextDecoder().decode(Uint8Array.from((row?.ciphertext as unknown as number[]) ?? [])),
+    ).not.toContain('mozilla');
     const off = await body<{ subscribed: boolean }>(
       await send('DELETE', s.first.headers as Hdrs, '/push'),
     );
@@ -228,10 +230,20 @@ describe('push endpoints', () => {
     const desk = await deskIn(s);
     const row = await rowOf(desk.id);
     const ring = await loadKekRing(kit.env);
-    await run(kit.env.DB, 'UPDATE scan_push_subscriptions SET endpoint_enc = ? WHERE id = ?', [
-      await seal(ring, row?.id ?? '', row?.org_id ?? '', 'https://wallet.test/api/v1/admin'),
-      row?.id,
-    ]);
+    const sealed = await seal(
+      ring,
+      row?.id ?? '',
+      row?.org_id ?? '',
+      JSON.stringify({
+        endpoint: 'https://wallet.test/api/v1/admin',
+        keys: { p256dh: 'p', auth: 'a' },
+      }),
+    );
+    await run(
+      kit.env.DB,
+      'UPDATE scan_push_subscriptions SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ? WHERE id = ?',
+      [sealed.kekVersion, sealed.iv, sealed.wrappedDek, sealed.ciphertext, row?.id],
+    );
     const calls = stubPush(201);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect((await raise(s.first.headers as Hdrs)).status).toBe(200);
@@ -304,7 +316,7 @@ describe('push rows', () => {
     await deskIn(s, 'good2.push.services.mozilla.com');
     await run(
       kit.env.DB,
-      "UPDATE scan_push_subscriptions SET endpoint_enc = 'nope' WHERE scanner_id = ?",
+      "UPDATE scan_push_subscriptions SET ciphertext = X'00' WHERE scanner_id = ?",
       [bad.id],
     );
     const calls = stubPush(201);
