@@ -92,7 +92,7 @@
       ]
     },
     {
-      "code": "AI_KEY_RUN_UNSUPPORTED",
+      "code": "AI_KEY_SCOPE_MISSING",
       "statuses": [
         403
       ],
@@ -3591,6 +3591,7 @@
         403
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },
@@ -3600,6 +3601,7 @@
         403
       ],
       "modules": [
+        "assistant",
         "templates"
       ]
     },

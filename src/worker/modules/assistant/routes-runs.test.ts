@@ -131,13 +131,13 @@ describe('POST /assistant/runs', () => {
     );
   });
 
-  it('gives an API key the typed refusal', async () => {
-    const res = await start(
-      {},
-      await auth.apiKey({ orgId: kit.org.id, scopes: ['templates:write'] }),
+  it('refuses a key on the read routes: a run is read by its member', async () => {
+    const res = await app.request(
+      url(`/runs/run-x?${q()}`),
+      { headers: await auth.apiKey({ orgId: kit.org.id, scopes: ['templates:read'] }) },
+      kit.env,
     );
     expect(res.status).toBe(403);
-    expect((await json(res)).code).toBe('AI_KEY_RUN_UNSUPPORTED');
   });
 
   it('settles the run and ends the operation when the workflow does not start', async () => {

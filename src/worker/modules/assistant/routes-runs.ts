@@ -13,16 +13,16 @@ import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
 import { applyProposal } from './service-apply.ts';
 import { cancelRun, loadOwnRun, runDto } from './service-run.ts';
 import { startAssistantRun } from './service-start.ts';
-import { keyRunUnsupported } from './tools/authority.ts';
+import { sessionOnly } from './session-only.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
 const WRITE = { scope: 'templates:write', capability: 'templates:author' } as const;
 const READ = { scope: 'templates:read', capability: 'templates:read' } as const;
 
-/** A run belongs to a signed-in member; a key gets the typed refusal (the key principal comes later). */
+/** Reading, cancelling and applying a run belong to a signed-in member; a key only starts one. */
 function sessionOf(auth: AuthContext): Extract<AuthContext, { kind: 'session' }> {
-  if (auth.kind !== 'session') throw keyRunUnsupported();
+  if (auth.kind !== 'session') throw sessionOnly();
   return auth;
 }
 
@@ -46,7 +46,9 @@ export function registerAssistantRuns(router: Router): void {
         'AI_DAILY_LIMIT',
         'AI_RUN_ACTIVE',
         'AI_THREAD_NOT_FOUND',
-        'AI_KEY_RUN_UNSUPPORTED',
+        'AI_PRINCIPAL_UNSUPPORTED',
+        'AI_KEY_SCOPE_MISSING',
+        'KEY_TEST_ONLY',
         'AI_IMAGES_UNSUPPORTED',
         'FEATURE_LIMIT',
         'RATE_LIMITED',
@@ -56,15 +58,13 @@ export function registerAssistantRuns(router: Router): void {
       const ctx = svc(c);
       const auth = authOf(c);
       const body = c.req.valid('json');
-      const session = sessionOf(auth);
       const orgId = orgIdOf(auth, body.orgId);
       const authority = await tenantAuthorityOf(ctx, auth, orgId, 'templates:author');
-      if (authority.kind !== 'session') throw keyRunUnsupported();
       const key = idempotencyKeyHeader(c.req.header('idempotency-key')) ?? null;
       return idempotentJson(
         c,
         ctx,
-        { orgId, mode: 'test', principal: principalOf(session), body },
+        { orgId, mode: 'test', principal: principalOf(auth), body },
         202,
         () => startAssistantRun(ctx, authority, body, key),
       );
@@ -82,7 +82,7 @@ export function registerAssistantRuns(router: Router): void {
       params: RunIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: AssistantRunSchema,
-      codes: ['AI_RUN_NOT_FOUND', 'AI_KEY_RUN_UNSUPPORTED'],
+      codes: ['AI_RUN_NOT_FOUND', 'AI_PRINCIPAL_UNSUPPORTED'],
     },
     async (c) => {
       const ctx = svc(c);
@@ -104,7 +104,7 @@ export function registerAssistantRuns(router: Router): void {
       params: RunIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: AssistantRunSchema,
-      codes: ['AI_RUN_NOT_FOUND', 'AI_KEY_RUN_UNSUPPORTED'],
+      codes: ['AI_RUN_NOT_FOUND', 'AI_PRINCIPAL_UNSUPPORTED'],
     },
     async (c) => {
       const ctx = svc(c);
@@ -126,7 +126,12 @@ export function registerAssistantRuns(router: Router): void {
       params: RunIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: ApplyRunResponseSchema,
-      codes: ['AI_RUN_NOT_FOUND', 'AI_PROPOSAL_STALE', 'AI_NO_PROPOSAL', 'AI_KEY_RUN_UNSUPPORTED'],
+      codes: [
+        'AI_RUN_NOT_FOUND',
+        'AI_PROPOSAL_STALE',
+        'AI_NO_PROPOSAL',
+        'AI_PRINCIPAL_UNSUPPORTED',
+      ],
     },
     async (c) => {
       const ctx = svc(c);

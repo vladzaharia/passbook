@@ -7,11 +7,13 @@ import {
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
 import { deleteThread, getThread } from './service-run.ts';
-import { keyRunUnsupported } from './tools/authority.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
 const READ = { scope: 'templates:read', capability: 'templates:read' } as const;
+
+import { sessionOnly } from './session-only.ts';
+
 const WRITE = { scope: 'templates:write', capability: 'templates:author' } as const;
 
 async function callerOf(
@@ -21,7 +23,7 @@ async function callerOf(
 ) {
   const ctx = svc(c);
   const auth = authOf(c);
-  if (auth.kind !== 'session') throw keyRunUnsupported();
+  if (auth.kind !== 'session') throw sessionOnly();
   const orgId = orgIdOf(auth, requested);
   await tenantAuthorityOf(ctx, auth, orgId, capability);
   return { ctx, orgId, userId: auth.userId };
@@ -40,7 +42,7 @@ export function registerAssistantThreads(router: Router): void {
       params: ThreadIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: AssistantThreadSchema,
-      codes: ['AI_THREAD_NOT_FOUND', 'AI_KEY_RUN_UNSUPPORTED'],
+      codes: ['AI_THREAD_NOT_FOUND', 'AI_PRINCIPAL_UNSUPPORTED'],
     },
     async (c) => {
       const { ctx, orgId, userId } = await callerOf(
@@ -63,7 +65,7 @@ export function registerAssistantThreads(router: Router): void {
       params: ThreadIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: DeleteThreadResponseSchema,
-      codes: ['AI_THREAD_NOT_FOUND', 'AI_RUN_ACTIVE', 'AI_KEY_RUN_UNSUPPORTED'],
+      codes: ['AI_THREAD_NOT_FOUND', 'AI_RUN_ACTIVE', 'AI_PRINCIPAL_UNSUPPORTED'],
     },
     async (c) => {
       const { ctx, orgId, userId } = await callerOf(

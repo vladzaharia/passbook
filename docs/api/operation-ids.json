@@ -18,6 +18,7 @@
   "assistant.getAssistantRunsById",
   "assistant.getAssistantStatus",
   "assistant.getAssistantThreadsById",
+  "assistant.getPlatformAssistantBudget",
   "assistant.postAssistantRuns",
   "assistant.postAssistantRunsByIdApply",
   "assistant.postAssistantRunsByIdCancel",

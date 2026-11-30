@@ -1,5 +1,5 @@
 import type { StartRun } from '../../../shared/contracts/assistant.ts';
-import { ValidationError } from '../../platform/errors.ts';
+import { ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import { AiUnavailableError } from '../../platform/errors-ai.ts';
 import { UnavailableError } from '../../platform/errors-core.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
@@ -13,6 +13,7 @@ import { reserveRun } from './reserve.ts';
 import { settleRun } from './settle.ts';
 import { assistantStatus } from './status.ts';
 import { assertTemplateSlot } from './tools/apply.ts';
+import { captureRunPrincipal, type KeyRunPrincipal } from './tools/authority.ts';
 
 export interface Started {
   runId: string;
@@ -22,16 +23,26 @@ export interface Started {
 /**
  * `POST /assistant/runs` (architecture 2a): availability, the template limit, the rate limits, the
  * reservation, the captured principal, the tracked operation, then the Workflow. Every refusal comes
- * before the reservation row, so a refused start holds no credit. A session starts a run; a key is
- * refused by the route before this.
+ * before the reservation row, so a refused start holds no credit. A session runs as its member; a
+ * Test key runs as its creator (`captureRunPrincipal`).
  */
 export async function startAssistantRun(
   ctx: ServiceContext,
-  authority: Extract<TenantPassWrite, { kind: 'session' }>,
+  authority: TenantPassWrite,
   body: StartRun,
   idempotencyKey: string | null,
 ): Promise<Started> {
-  const { orgId, userId } = authority;
+  const { orgId } = authority;
+  const principal = await captureRunPrincipal(
+    ctx,
+    orgId,
+    (await reissuePrincipalOf(ctx.env.DB, authority, undefined)) as ReissuePrincipal,
+  );
+  const userId =
+    principal.kind === 'api_key'
+      ? (principal as KeyRunPrincipal).creator?.userId
+      : principal.userId;
+  if (!userId) throw new ForbiddenError();
   await enforceRateLimit(ctx.env, 'RL_AI_RUN', `user:${userId}`);
   await enforceRateLimit(ctx.env, 'RL_AI_RUN', `org:${orgId}`);
   const status = await assistantStatus(ctx, orgId);
@@ -66,9 +77,7 @@ export async function startAssistantRun(
     userId,
     kind,
     thread,
-    principal: JSON.stringify(
-      (await reissuePrincipalOf(ctx.env.DB, authority, undefined)) as ReissuePrincipal,
-    ),
+    principal: JSON.stringify(principal),
     idempotencyKey,
   });
   const { runId } = reservation;

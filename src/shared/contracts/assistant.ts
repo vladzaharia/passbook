@@ -29,7 +29,6 @@ export const AssistantStatusSchema = z.object({
 });
 export type AssistantStatus = z.infer<typeof AssistantStatusSchema>;
 
-<<<<<<< HEAD
 export const AssistantTargetSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('new') }),
   z.object({ kind: z.literal('template'), id: z.string().min(1).max(100) }),
@@ -116,8 +115,6 @@ export const AssistantThreadSchema = z.object({
 });
 export type AssistantThread = z.infer<typeof AssistantThreadSchema>;
 export type ApplyRunResponse = z.infer<typeof ApplyRunResponseSchema>;
-||||||| 00839875c
-=======
 export const AI_BUDGET_THRESHOLDS = [50, 80, 95, 100] as const;
 
 export const AssistantBudgetSchema = z.object({
@@ -133,4 +130,3 @@ export const AssistantBudgetSchema = z.object({
   paused: z.boolean(),
 });
 export type AssistantBudget = z.infer<typeof AssistantBudgetSchema>;
->>>>>>> origin/wp/AI4
