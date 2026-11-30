@@ -1,0 +1,82 @@
+/** `checkDesign`: every static rule of 01 2.7 over every face of a resolved design, at every size. */
+import { checkDoorCode, checkSecondCode, type DoorCode } from './check-code.ts';
+import { type CheckContext, checkKeys, checkOptionIds, checkRefs } from './check-refs.ts';
+import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
+import { checkText, checkZones } from './check-zones.ts';
+import { facesOf, pageRect, placeSlots } from './frames.ts';
+import type { PrintDesign, PrintPart } from './schema.ts';
+
+export type { PrintIssue } from './check-types.ts';
+
+export interface DesignContext extends CheckContext {
+  parts: ReadonlyMap<string, PrintPart>;
+}
+
+const EMPTY: DesignContext = { motifs: new Set(), parts: new Map() };
+
+/** The face that carries the door code (01 2.7). */
+function isDoorFace(design: PrintDesign, face: PlacedFace): boolean {
+  if (!face.ref.twoSided) return true;
+  return face.ref.face === (design.formats[face.ref.format]?.codeFace ?? 'front');
+}
+
+export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): PrintIssue[] {
+  const issues: PrintIssue[] = [];
+  checkKeys(design, design.id, issues);
+  checkOptionIds(design, issues);
+  const refs = facesOf(design);
+  if (refs.length === 0) issues.push({ code: 'PRINT_FORMAT', at: design.id, detail: 'no format' });
+  const faces: PlacedFace[] = refs.map((ref) => {
+    const page = pageRect(ref.size);
+    const { placed, missing } = placeSlots(ref.frame, page, ctx.parts);
+    const face = { design, ref, page, placed, stock: stockClass(ref.format) };
+    for (const part of missing)
+      issues.push({ code: 'PRINT_PART', at: at(face), detail: `unknown part ${part}` });
+    return face;
+  });
+  const doors = new Map<string, DoorCode>();
+  for (const face of faces) {
+    const codes = face.placed.filter((p) => p.slot.type === 'code');
+    if (!isDoorFace(design, face)) {
+      for (const c of codes)
+        issues.push({
+          code: 'PRINT_CODE_FACE',
+          at: at(face, c.slot.id),
+          detail: 'a door code off the door face',
+        });
+      continue;
+    }
+    if (codes.length !== 1)
+      issues.push({
+        code: 'PRINT_CODE_COUNT',
+        at: at(face),
+        detail: `${codes.length} door codes, need 1`,
+      });
+    if (face.ref.face === 'solo' && !face.placed.some((p) => p.slot.type === 'typed'))
+      issues.push({
+        code: 'PRINT_CODE_TYPED',
+        at: at(face),
+        detail: 'a solo face needs the typed code',
+      });
+    const [first] = codes;
+    if (first)
+      doors.set(`${face.ref.size}/${face.ref.twoSided}`, checkDoorCode(face, first, issues));
+  }
+  for (const face of faces) {
+    const door = doors.get(`${face.ref.size}/${face.ref.twoSided}`);
+    const sameFace = isDoorFace(design, face);
+    for (const p of face.placed)
+      if (p.slot.type === 'barcode')
+        checkSecondCode(face, p, door && { code: door, sameFace }, issues);
+    checkZones(face, issues);
+    checkText(face, issues);
+    checkRefs(face, ctx, issues);
+  }
+  const seen = new Set<string>();
+  return issues.filter((i) => {
+    const key = `${i.code}|${i.at}|${i.detail}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
