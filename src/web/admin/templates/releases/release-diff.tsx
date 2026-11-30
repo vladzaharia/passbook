@@ -12,15 +12,18 @@ const GROUP = {
   back: 'Back',
   images: 'Images',
   barcode: 'Barcode',
+  links: 'Links',
 } as const;
 
 function Value({
   value,
   struck,
   image,
+  raw,
 }: {
   value: ReleaseDiffValue;
   struck?: boolean;
+  raw?: boolean;
   image: (v: Extract<ReleaseDiffValue, { type: 'image' }>) => string;
 }) {
   const cls = struck ? 'text-fg-muted line-through' : '';
@@ -43,6 +46,8 @@ function Value({
         className={`h-7 max-w-24 rounded border border-border bg-[#5b6472] object-contain p-0.5 ${struck ? 'opacity-60' : ''}`}
       />
     );
+  if (raw && value.type === 'text')
+    return <code className={`break-all font-mono text-xs ${cls}`}>{value.text}</code>;
   return (
     <span className={cls}>
       {value.type === 'date' ? formatDay(value.at) : formatMaybeDate(value.text)}
@@ -85,14 +90,16 @@ export function ReleaseDiff({
                   {row.kind === 'removed' ? <Badge tone="warning">Removed</Badge> : null}
                   {row.kind === 'changed' && row.from ? (
                     <>
-                      <Value value={row.from} struck image={image} />
+                      <Value value={row.from} struck image={image} raw={g.group === 'links'} />
                       <ArrowRight aria-hidden className="size-3.5 text-fg-muted" />
                     </>
                   ) : null}
                   {row.kind === 'removed' && row.from ? (
-                    <Value value={row.from} struck image={image} />
+                    <Value value={row.from} struck image={image} raw={g.group === 'links'} />
                   ) : null}
-                  {row.kind !== 'removed' && row.to ? <Value value={row.to} image={image} /> : null}
+                  {row.kind !== 'removed' && row.to ? (
+                    <Value value={row.to} image={image} raw={g.group === 'links'} />
+                  ) : null}
                 </span>
               </li>
             ))}

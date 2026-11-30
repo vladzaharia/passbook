@@ -1,5 +1,6 @@
 import type { AssetEntry, PassJson } from '../../../passkit/types.ts';
 import type { ReleaseChange, TemplateReleaseImpact } from '../../../shared/contracts/index.ts';
+import { linkChanges } from './release-link-diff.ts';
 
 type Diff = TemplateReleaseImpact['diff'];
 type Side = { label: string | null; value: string };
@@ -146,16 +147,17 @@ function colorChanges(a: PassJson | null, b: PassJson): ReleaseChange[] {
   });
 }
 
-/** What changes between two versions of a pass: fields, images, barcode and colours. `from` null: no release yet. */
+/** What changes between two versions of a pass: fields, images, barcode, colours and links. `from` null: no release yet. */
 export function versionDiff(
-  from: { passJson: PassJson; assets: AssetEntry[] } | null,
-  to: { passJson: PassJson; assets: AssetEntry[] },
+  from: { passJson: PassJson; assets: AssetEntry[]; manifest?: unknown } | null,
+  to: { passJson: PassJson; assets: AssetEntry[]; manifest?: unknown },
 ): { diff: Diff; more: TemplateReleaseImpact['more'] } {
   const lists = {
     fields: fieldChanges(from?.passJson ?? null, to.passJson),
     images: imageChanges(from?.assets ?? null, to.assets),
     barcode: barcodeChanges(from?.passJson ?? null, to.passJson),
     colors: colorChanges(from?.passJson ?? null, to.passJson),
+    links: linkChanges(from, to),
   };
   const more = (list: ReleaseChange[]) => Math.max(0, list.length - MAX_CHANGES);
   return {
@@ -164,12 +166,14 @@ export function versionDiff(
       images: lists.images.slice(0, MAX_CHANGES),
       barcode: lists.barcode.slice(0, MAX_CHANGES),
       colors: lists.colors.slice(0, MAX_CHANGES),
+      links: lists.links.slice(0, MAX_CHANGES),
     },
     more: {
       fields: more(lists.fields),
       images: more(lists.images),
       barcode: more(lists.barcode),
       colors: more(lists.colors),
+      links: more(lists.links),
     },
   };
 }

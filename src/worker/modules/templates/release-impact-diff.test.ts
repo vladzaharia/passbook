@@ -34,7 +34,13 @@ const image = (name: string, sha1: string, width = 29): AssetEntry => ({
 describe('versionDiff', () => {
   it('is empty for equal versions', () => {
     const v = { passJson: pass(), assets: [image('icon.png', 'a')] };
-    expect(versionDiff(v, v).diff).toEqual({ fields: [], images: [], barcode: [], colors: [] });
+    expect(versionDiff(v, v).diff).toEqual({
+      fields: [],
+      images: [],
+      barcode: [],
+      colors: [],
+      links: [],
+    });
   });
 
   it('reports field, image, barcode and colour changes with both sides', () => {

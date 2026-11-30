@@ -40,3 +40,25 @@ it('lists a colour as a hex, a date as a day, and leaves out added fields with n
   expect(screen.getByText('Show the code.')).toBeInTheDocument();
   expect(screen.queryByText('Back: Note')).toBeNull();
 });
+
+it('lists a link change as text, never a live link', () => {
+  const links = [
+    {
+      group: 'links' as const,
+      rows: [
+        {
+          label: 'URL',
+          kind: 'changed' as const,
+          from: text('https://real.example/pay'),
+          to: text('https://real-example.pay'),
+        },
+      ],
+      more: 0,
+    },
+  ];
+  render(<ReleaseDiff groups={links} image={() => ''} />);
+  expect(screen.getByText('https://real.example/pay')).toBeInTheDocument();
+  expect(screen.getByText('https://real-example.pay')).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Links' })).toBeInTheDocument();
+  expect(screen.queryByRole('link')).toBeNull();
+});

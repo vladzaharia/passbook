@@ -6,7 +6,7 @@ import type {
 import { versionDiff } from './release-impact-diff.ts';
 import type { VersionRow } from './repo.ts';
 
-type Side = Pick<VersionRow, 'passJson' | 'assets' | 'version'>;
+type Side = Pick<VersionRow, 'passJson' | 'assets' | 'version' | 'manifest'>;
 type Rows = ReleaseDiffGroup['rows'];
 
 const text = (value: string | null): ReleaseDiffValue | null =>
@@ -49,6 +49,7 @@ export function groupedDiff(from: Side | null, to: Side): ReleaseDiffGroup[] {
     { group: 'back', rows: rows(back, text), more: 0 },
     { group: 'images', rows: rows(diff.images, image), more: more.images },
     { group: 'barcode', rows: rows(diff.barcode, text), more: more.barcode },
+    { group: 'links', rows: rows(diff.links, text), more: more.links },
   ];
   return groups.filter((g) => g.rows.length > 0 || g.more > 0);
 }

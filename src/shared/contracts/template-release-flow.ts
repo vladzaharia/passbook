@@ -81,7 +81,7 @@ export const ReleaseDiffValueSchema = z.discriminatedUnion('type', [
 export type ReleaseDiffValue = z.infer<typeof ReleaseDiffValueSchema>;
 
 export const ReleaseDiffGroupSchema = z.object({
-  group: z.enum(['colors', 'front', 'back', 'images', 'barcode']),
+  group: z.enum(['colors', 'front', 'back', 'images', 'barcode', 'links']),
   rows: z.array(
     z.object({
       label: z.string(),
