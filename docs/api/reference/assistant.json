@@ -30,15 +30,15 @@
       "topOrgs": [
         {
           "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-          "name": "Northwind Climbing",
-          "credits": 17,
-          "usd": 21
+          "name": "Rain City Fit",
+          "credits": 420,
+          "usd": 18.4
         }
       ],
       "daily": [
         {
-          "day": "day",
-          "usd": 21
+          "day": "2026-11-29",
+          "usd": 6.2
         }
       ],
       "forecastUsd": 32,
