@@ -6005,7 +6005,8 @@
      "level": "x"
     }
    ],
-   "footer": "full"
+   "footer": "full",
+   "rateTier": "t60"
   }
  },
  {

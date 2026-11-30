@@ -24050,6 +24050,21 @@
               "quiet",
               "none"
             ]
+          },
+          "rateTier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
+              null
+            ]
           }
         },
         "required": [
@@ -24058,7 +24073,8 @@
           "label",
           "limits",
           "features",
-          "footer"
+          "footer",
+          "rateTier"
         ]
       },
       "WalletHealthListResponse": {

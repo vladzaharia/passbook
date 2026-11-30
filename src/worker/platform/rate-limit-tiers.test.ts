@@ -132,9 +132,9 @@ describe('tiers', () => {
       ['t6000', '6000'],
       ['t12000', '12000'],
     ] as const) {
-      const env = await makeEnv({ API_RATE_TIER_DEFAULT: tier } as never);
+      const env = await makeEnv();
       const org = await makeOrg(fixtures(env));
-      const key = await makeApiKey(fixtures(env), { orgId: org.id });
+      const key = await makeApiKey(fixtures(env), { orgId: org.id, rateTier: tier });
       const res = await keyApp(env).request('/x', { headers: key.headers }, env);
       expect(res.status).toBe(200);
       expect(res.headers.get('ratelimit-limit')).toBe(limit);
@@ -180,7 +180,8 @@ describe('org cap', () => {
     expect(res.headers.get('content-type')).toContain('application/problem+json');
     expect(res.headers.get('retry-after')).toMatch(/^[1-9]\d*$/);
     expect(res.headers.get('ratelimit-remaining')).toBe('0');
-    expect(res.headers.get('ratelimit-policy')).toBe(`${API_ORG_LIMIT};w=60`);
+    // Business is on org rate t6000, the RL_API_ORG binding.
+    expect(res.headers.get('ratelimit-policy')).toBe('6000;w=60');
     expect(await res.json()).toMatchObject({ code: 'RATE_LIMITED', status: 429 });
   });
 

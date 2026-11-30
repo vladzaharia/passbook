@@ -6072,6 +6072,7 @@ type OrgsPlanRetrieveResponse struct {
 	Limits   []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
 	Features []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
 	Footer   string                                 `json:"footer"`
+	RateTier *string                                `json:"rateTier"`
 }
 
 type OrgsPlanRetrieveResponseFeaturesItem struct {

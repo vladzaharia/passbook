@@ -3515,6 +3515,14 @@
     "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.rateTier: field added",
+    "class": "additive",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.rateTier: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
     "class": "additive",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -16243,5 +16251,21 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.rateTier: added",
+    "class": "notable",
+    "operationId": "",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.rateTier: added",
+    "note": "The plan's api.rateTier, the fastest tier a key may hold; null when the plan names none, which allows t600."
+  },
+  {
+    "key": "POST /api/v1/api-keys rateTier: child and default rules",
+    "class": "notable",
+    "operationId": "",
+    "op": "POST /api/v1/api-keys",
+    "change": "rateTier: child cap and default",
+    "note": "A child key cannot ask for a rate above its parent's (403 API_KEY_CHILD_WIDER). A key with no rateTier runs at the plan's api.rateTier."
   }
 ]

@@ -5096,6 +5096,7 @@ export type OrgsPlanRetrieveResponse = {
     level: string | null;
   }>;
   footer: "full" | "quiet" | "none";
+  rateTier: "t60" | "t120" | "t600" | "t3000" | "t6000" | "t12000" | null;
 };
 
 export type OrgsReopenResponse = {

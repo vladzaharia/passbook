@@ -7373,6 +7373,7 @@ class OrgsPlanRetrieveResponse(_Model):
     limits: _List[OrgsPlanRetrieveResponseLimitsItem]
     features: _List[OrgsPlanRetrieveResponseFeaturesItem]
     footer: _Literal["full", "quiet", "none"] | str
+    rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
 
 class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     key: _Literal["apple", "wallet.google", "wallet.samsung", "print", "nfc", "api", "webhooks", "templates.uploads", "identity.managed"] | str
