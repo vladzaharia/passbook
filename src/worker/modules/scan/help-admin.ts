@@ -4,6 +4,7 @@ import type {
   ScanHelpAdminQuerySchema,
   ScanHelpRequest,
 } from '../../../shared/contracts/scan-help.ts';
+import { requireEntitled } from '../../platform/entitlements.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
@@ -55,6 +56,7 @@ export async function resolveHelpForAdmin(
   const found = await helpById(ctx.env.DB, orgId, mode, id);
   if (!found) throw new NotFoundError('Request not found.', 'HELP_NOT_FOUND');
   const row = await expireIfLapsed(ctx, found);
+  if (mode === 'live') await requireEntitled(ctx, orgId, 'scanning.approvals');
   if (row.state === outcome && row.decided_by_user_id === userId) return helpOf(row);
   assertLive(row);
   const now = ctx.clock.now();

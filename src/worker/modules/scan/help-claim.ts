@@ -98,7 +98,7 @@ export async function claimHelp(
 ): Promise<ScanHelpRequest> {
   const who = responderOf(actor);
   const row = await helpInReach(ctx, actor, id);
-  if (row.kind === 'approval') await requireApprovalsReach(ctx, actor);
+  await requireApprovalsReach(ctx, actor);
   assertNotSelf(row, who);
   assertRole(row, who);
   if (row.state === 'claimed' && sameClaimer(row, who) && row.version === version)
@@ -132,7 +132,7 @@ export async function releaseHelp(
 ): Promise<ScanHelpRequest> {
   const who = responderOf(actor);
   const row = await helpInReach(ctx, actor, id);
-  if (row.kind === 'approval') await requireApprovalsReach(ctx, actor);
+  await requireApprovalsReach(ctx, actor);
   if (row.state === 'open') return helpOf(row);
   assertLive(row);
   if (!sameClaimer(row, who)) throw helpError('HELP_NOT_YOURS', 'You do not hold this.');
