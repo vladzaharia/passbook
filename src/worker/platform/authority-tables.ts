@@ -272,6 +272,7 @@ export const APPEND_ONLY_TABLES = ['audit_log'] as const;
  */
 export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',
+  'connection_conflicts',
   'connection_ops',
   'request_log',
 ];

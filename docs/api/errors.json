@@ -1389,6 +1389,24 @@
       ]
     },
     {
+      "code": "CONNECTION_CONFLICT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_CONFLICT_RESOLVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "CONNECTION_DISABLED",
       "statuses": [
         409
