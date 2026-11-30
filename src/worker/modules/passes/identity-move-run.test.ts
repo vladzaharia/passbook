@@ -322,7 +322,8 @@ describe('a pass edited mid-move', () => {
     await tellOldPass(job(), { ...row, state: 'issued' });
     const told = await passOf(kit, old.id);
     expect(told.personalization.memberName).toBe('Edited');
-    expect(String(told.personalization.message)).toContain('/p/');
+    expect(String(told.personalization.message)).toContain('/account/passes');
+    expect(String(told.personalization.message)).not.toContain('/p/');
     expect((await passOf(kit, row.new_pass_id)).personalization.memberName).toBe('Alex');
     // The sweep's carry gives the edit to the replacement before the old pass voids (identity-move.test.ts).
   });

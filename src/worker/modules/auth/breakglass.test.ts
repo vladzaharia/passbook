@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -227,5 +227,97 @@ describe('break-glass audit and status', () => {
     clearStatusCache(h.env.DB);
     expect(await component()).toMatchObject({ state: 'degraded', data: { failuresToday: 1 } });
     await clean();
+  });
+});
+
+describe('break-glass containment and alert', () => {
+  const OTHER = 'wbg_other-token-0123456789abcdefghijklmnopqrstu';
+
+  it('ends live sessions when the feature is turned off', async () => {
+    h = await enabled();
+    const jar: Jar = new Map();
+    await submit(TOKEN, jar);
+    expect((await session(jar)).authenticated).toBe(true);
+    (h.env as { BREAKGLASS_TOKEN_SHA256?: string }).BREAKGLASS_TOKEN_SHA256 = 'off';
+    expect((await session(jar)).authenticated).toBe(false);
+    (h.env as { BREAKGLASS_TOKEN_SHA256?: string }).BREAKGLASS_TOKEN_SHA256 =
+      await sha256Hex(TOKEN);
+    expect((await session(jar)).authenticated).toBe(false);
+  });
+
+  it('ends live sessions when the token is rotated, and keeps the new one working', async () => {
+    h = await enabled();
+    const old: Jar = new Map();
+    await submit(TOKEN, old);
+    expect((await session(old)).authenticated).toBe(true);
+    (h.env as { BREAKGLASS_TOKEN_SHA256?: string }).BREAKGLASS_TOKEN_SHA256 =
+      await sha256Hex(OTHER);
+    h.clock.advance(1000);
+    const fresh: Jar = new Map();
+    expect((await submit(OTHER, fresh)).status).toBe(302);
+    expect((await session(fresh)).authenticated).toBe(true);
+    expect((await session(old)).authenticated).toBe(false);
+  });
+
+  it('emails the platform admins on a sign-in, with no token or address in the logs', async () => {
+    h = await enabled();
+    await run(
+      h.env.DB,
+      `INSERT OR REPLACE INTO users (id, name, primary_email, status, created_at, last_roles)
+       VALUES ('bg-admin', 'Owner', 'owner@example.com', 'active', 1, '["admin"]')`,
+    );
+    h.mail.length = 0;
+    const lines: string[] = [];
+    const spies = (['log', 'info', 'warn', 'error'] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation((...a: unknown[]) => void lines.push(a.join(' '))),
+    );
+    try {
+      expect((await submit(TOKEN)).status).toBe(302);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+    expect(h.mail).toHaveLength(1);
+    expect(h.mail[0]?.to).toBe('owner@example.com');
+    expect(h.mail[0]?.subject).toBe('Break-glass sign-in');
+    expect(h.mail[0]?.text).not.toContain(TOKEN);
+    const logged = lines.join('\n');
+    expect(logged).not.toContain(TOKEN);
+    expect(logged).not.toContain('owner@example.com');
+    h.mail.length = 0;
+    expect((await submit('wbg_wrong')).status).toBe(401);
+    expect(h.mail).toHaveLength(0);
+  });
+});
+
+describe('use of a dead session', () => {
+  const rows = () =>
+    all<{ detail: string; actor_id: string }>(
+      h.env.DB,
+      "SELECT detail, actor_id FROM audit_log WHERE action = 'session.refused'",
+    );
+
+  it('writes session.refused with a reason, capped per session an hour', async () => {
+    h = await enabled();
+    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
+    const jar: Jar = new Map();
+    await submit(TOKEN, jar);
+    expect(await rows()).toHaveLength(0);
+    await run(h.env.DB, 'UPDATE sessions SET revoked_at = 1');
+    for (let i = 0; i < 8; i++) expect((await session(jar)).authenticated).toBe(false);
+    const written = await rows();
+    expect(written).toHaveLength(5);
+    expect(JSON.parse(written[0]?.detail ?? '{}')).toEqual({ reason: 'revoked' });
+  });
+
+  it('names a break-glass session that outlived break-glass', async () => {
+    h = await enabled();
+    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
+    const jar: Jar = new Map();
+    await submit(TOKEN, jar);
+    (h.env as { BREAKGLASS_TOKEN_SHA256?: string }).BREAKGLASS_TOKEN_SHA256 = 'off';
+    await session(jar);
+    const written = await rows();
+    expect(written).toHaveLength(1);
+    expect(JSON.parse(written[0]?.detail ?? '{}')).toEqual({ reason: 'breakglass_off' });
   });
 });
