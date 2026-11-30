@@ -167877,6 +167877,7 @@
           "SCAN_TOO_MANY_MISSES",
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
+          "UNSAFE_URL",
           "VALIDATION"
         ]
       },
@@ -170555,7 +170556,8 @@
                 "properties": {
                   "endpoint": {
                     "type": "string",
-                    "maxLength": 2048
+                    "maxLength": 2048,
+                    "format": "uri"
                   },
                   "keys": {
                     "type": "object",
