@@ -5,13 +5,13 @@ import {
   IdParamSchema,
   RetireIdentitySchema,
 } from '../../../shared/contracts/index.ts';
-import { NotFoundError } from '../../platform/errors.ts';
+import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
-import { authOf } from '../passes/http.ts';
+import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { requireOrgAccessOr404 } from './access.ts';
 import { listIdentityCertificates } from './cert-admin.ts';
 import { getIdentityRow } from './repo.ts';
@@ -56,8 +56,15 @@ export function registerManagedRoutes(identitiesRoutes: ReturnType<typeof create
       const { id } = c.req.valid('param');
       const body = c.req.valid('json');
       const row = await requireRetirable(ctx, id);
-      await requireOrgAccessOr404(ctx, c, row.org_id, 'org:manage', 'IDENTITY_NOT_FOUND');
       const auth = authOf(c);
+      // A scope route: a member of that org, or a key of it. Anyone else sees no such identity.
+      try {
+        await tenantAuthorityOf(ctx, auth, row.org_id as string, 'org:manage');
+      } catch (error) {
+        if (error instanceof ForbiddenError)
+          throw new NotFoundError('Not found.', 'IDENTITY_NOT_FOUND');
+        throw error;
+      }
       return idempotentJson(
         c,
         ctx,

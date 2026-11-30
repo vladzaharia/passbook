@@ -12,7 +12,7 @@ import { getIdentityRow, type IdentityRow } from './repo.ts';
 /** The org's own identity row an org-scoped call may retire; anything else is not found. */
 export async function requireRetirable(ctx: ServiceContext, id: string): Promise<IdentityRow> {
   const row = await getIdentityRow(ctx.env.DB, id);
-  if (!row || row.org_id === null || row.source !== 'db' || row.purpose !== 'passes')
+  if (!row || row.org_id === null || row.purpose !== 'passes')
     throw new NotFoundError('Signing identity not found.', 'IDENTITY_NOT_FOUND');
   return row;
 }
