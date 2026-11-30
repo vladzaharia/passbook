@@ -3537,7 +3537,7 @@
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.rateTier: field added",
-    "note": ""
+    "note": "The plan's api.rateTier, the fastest tier a key may hold."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
