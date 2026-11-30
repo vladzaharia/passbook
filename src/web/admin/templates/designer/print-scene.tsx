@@ -42,7 +42,7 @@ export function PrintScene({
         design,
         size,
         faces: isCard(formatOf(size)) ? look.faces : undefined,
-        content: sampleContent(),
+        content: { ...sampleContent(), fields: look.fields },
         options: look.options,
         colours: look.colours,
         ink: look.ink,

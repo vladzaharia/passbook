@@ -39,7 +39,6 @@ import {
 } from '../../../ui/index.ts';
 import { useBrandMark } from '../../brand/api.ts';
 import { useLoadedUrls } from './assets.ts';
-import { PaperEditor } from './paper-editor.tsx';
 import { paperSizeLabel } from './paper-size-label.ts';
 import { PrintSection } from './print-section.tsx';
 
@@ -267,7 +266,8 @@ export function PaperPreview({
               orgId={orgId}
               templateId={templateId}
               size={picked}
-              paper={(manifest.paper ?? {}) as Record<string, unknown>}
+              saved={saved}
+              manifest={manifest}
               passJson={passJson}
               kind={saved.kind ?? holderClassOf(manifest)}
               onEdit={onEdit}
@@ -275,15 +275,6 @@ export function PaperPreview({
                 setPicked(size);
                 onEdit({ size });
               }}
-            />
-          ) : null}
-          {onEdit && !saved.derived ? (
-            <PaperEditor
-              design={saved}
-              kind={holderClassOf(manifest)}
-              manifest={manifest}
-              passJson={passJson}
-              onEdit={onEdit}
             />
           ) : null}
         </>

@@ -10,6 +10,7 @@ import {
 import type { z } from 'zod';
 import type { Mode } from '@/shared/contracts/common.ts';
 import type { PassDetailDto, PassListSchema } from '@/shared/contracts/passes.ts';
+import type { PrintDesignPreview } from '@/shared/contracts/print-designs.ts';
 import type { ReleaseResult } from '@/shared/contracts/template-release-flow.ts';
 import type { PreviewSource } from '../../../channel-previews/types.ts';
 import { ApiError } from '../../../lib/errors.ts';
@@ -109,6 +110,8 @@ export interface DesignerHost {
   release?: (templateId: string, version: string, idempotencyKey: string) => Promise<ReleaseResult>;
   /** Issue a Test pass from the template's Test release. */
   issueTest?: (input: IssueTestInput) => Promise<PassDetailDto>;
+  /** A sample print of a design as a PDF; the host adds its own credentials. None: the action is hidden. */
+  printSample?: (orgId: string, body: PrintDesignPreview, signal?: AbortSignal) => Promise<Blob>;
   /** Wallets the platform has not released in this host's mode: they have no tab, tile or mode. */
   unreleased?: ReadonlySet<'google' | 'samsung'>;
   extras?: DesignerExtras;
@@ -211,6 +214,19 @@ export async function fetchBytes(path: string, init: RequestInit): Promise<Blob>
       code: 'asset_unavailable',
       detail: 'A file did not load.',
     });
+  return res.blob();
+}
+
+/** POSTs a JSON body and reads the bytes back (a PDF); a refusal is an ApiError with its status. */
+export async function postBytes(path: string, body: unknown, init: RequestInit): Promise<Blob> {
+  const res = await fetch(path, {
+    ...init,
+    method: 'POST',
+    headers: { ...init.headers, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok)
+    throw new ApiError({ status: res.status, code: 'print_sample', detail: 'The sample failed.' });
   return res.blob();
 }
 

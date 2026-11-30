@@ -2,6 +2,7 @@ import type { SlotEdit as LayoutEdit } from '@/passkit/print/layout-edits.ts';
 import type { PaletteSource, PassColours } from '@/passkit/print/palette.ts';
 import { parseColor, toHex } from './contrast.ts';
 import type { OrgBrand } from './org-brand.ts';
+import { editsOf, type FieldValue } from './print-look-edits.ts';
 
 type Dict = Record<string, unknown>;
 
@@ -13,6 +14,8 @@ export interface PrintLook {
   ink: 'colour' | 'mono';
   logo: 'show' | 'hide';
   edits: ReadonlyMap<string, LayoutEdit>;
+  /** Template fields the edits bind: the pass's own, literal text and evaluated expressions. */
+  fields: Readonly<Record<string, FieldValue>>;
 }
 
 const dict = (v: unknown): Dict =>
@@ -43,31 +46,18 @@ export function brandColours(brand: OrgBrand['colors'] | null | undefined, pass:
     : undefined;
 }
 
-/** `custom.slots` as the engine's edits: a role or a field rebinds; text and expressions cannot be drawn here. */
-function editsOf(slots: Dict): Map<string, LayoutEdit> {
-  const out = new Map<string, LayoutEdit>();
-  for (const [id, raw] of Object.entries(slots)) {
-    const e = dict(raw);
-    const edit: LayoutEdit = {};
-    if (e.hide === true) edit.hide = true;
-    if (typeof e.role === 'string') edit.bind = { role: e.role };
-    else if (typeof e.field === 'string') edit.bind = { field: e.field };
-    if (typeof e.label === 'string') edit.label = e.label;
-    out.set(id, edit);
-  }
-  return out;
-}
-
 export function printLook(
   paper: Dict,
   passJson: Dict | null | undefined,
   brand: OrgBrand['colors'] | null | undefined,
+  lookups: Dict = {},
 ): PrintLook {
   const pass = passColours(passJson);
   const custom = dict(paper.palette);
   const picked = paper.palette === 'brand' ? brandColours(brand, pass) : undefined;
   const hasCustom = typeof custom.bg === 'string';
   const options = dict(dict(paper.custom).options);
+  const bound = editsOf(dict(dict(paper.custom).slots), passJson, lookups);
   return {
     faces: paper.faces === 'front' ? 'front' : 'both',
     options: Object.fromEntries(
@@ -88,6 +78,7 @@ export function printLook(
     },
     ink: paper.ink === 'mono' ? 'mono' : 'colour',
     logo: paper.logo === 'hide' ? 'hide' : 'show',
-    edits: editsOf(dict(dict(paper.custom).slots)),
+    edits: bound.edits,
+    fields: bound.fields,
   };
 }
