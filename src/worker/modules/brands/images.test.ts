@@ -18,8 +18,13 @@ import type { AppEnv } from '../../platform/env.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { brandingFiles } from '../orgs/branding-files.ts';
 import { BRANDING_GC_GRACE_MS, sweepBrandingGc } from '../orgs/branding-gc.ts';
+import { brandedOrg } from '../passes/brand-layer.ts';
+import { readBranding } from '../passes/branding.ts';
+import { getOrg, type PassOrg } from '../passes/repo-read-issuance.ts';
 import { makePng } from '../templates/package/fixtures.ts';
+import { getBrand } from './repo.ts';
 
 let appEnv: AppEnv;
 let fx: Fixtures;
@@ -178,8 +183,9 @@ describe('brand logo and icon', () => {
     expect(await keys()).toEqual([]);
   });
 
-  it('survives a look edit', async () => {
+  it('survives a look edit: public route, admin download and pass build', async () => {
     const path = await brandPath();
+    const brandId = path.split('/').at(-1) as string;
     const put = (await (await call(`${path}/branding/logo`, owner, 'PUT', logo)).json()) as {
       revision: number;
     };
@@ -188,6 +194,16 @@ describe('brand logo and icon', () => {
       expectedRevision: put.revision,
     });
     expect(((await edited.json()) as { logoUrl: unknown }).logoUrl).not.toBeNull();
+    const row = await getBrand(env.DB, orgId, brandId);
+    const stored = JSON.parse(row?.branding ?? '{}') as { logo: { sha: string } };
+    expect(JSON.parse(row?.branding ?? '{}').logo.storageVersion).toMatch(/^[0-9a-f]{64}$/);
+    const pub = await app.request(`/brand/${orgId}/${brandId}/${stored.logo.sha}.png`, {}, appEnv);
+    expect(pub.status).toBe(200);
+    expect((await call(`${path}/branding/logo/3x`, owner, 'GET')).status).toBe(200);
+    const org = await getOrg(env.DB, orgId);
+    const built = await brandedOrg(env.DB, org as PassOrg, brandId);
+    const files = await brandingFiles(env.BUCKET, orgId, readBranding(built.branding).images);
+    expect(files.find((f) => f.name === 'logo@3x.png')?.r2Key).toContain(`/brands/${brandId}/`);
   });
 
   it('refuses wrong-type and wrong-size uploads', async () => {

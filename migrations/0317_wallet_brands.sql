@@ -285,7 +285,8 @@ CREATE UNIQUE INDEX wallet_credentials_one_active
   ON wallet_credentials (COALESCE(org_id, ''), COALESCE(brand_id, ''), mode, provider)
   WHERE revoked_at IS NULL;
 
-ALTER TABLE wallet_google_issuers ADD COLUMN brand_id TEXT REFERENCES brands (id);
+-- No FK: the org purge keeps issuer rows but deletes brands (as identity_handles.brand_id).
+ALTER TABLE wallet_google_issuers ADD COLUMN brand_id TEXT;
 
 CREATE INDEX wallet_provider_accounts_brand ON wallet_provider_accounts (brand_id) WHERE brand_id IS NOT NULL;
 CREATE INDEX wallet_credentials_brand ON wallet_credentials (brand_id) WHERE brand_id IS NOT NULL;

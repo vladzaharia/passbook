@@ -111289,6 +111289,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "FORBIDDEN",
+          "IDENTITY_BRAND_OWNED",
           "IDENTITY_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -111570,6 +111571,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_OWNED",
           "IDENTITY_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -118668,6 +118670,7 @@
           "conditional": false
         },
         "x-codes": [
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -118917,6 +118920,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_CERT_MISMATCH",
@@ -119208,6 +119212,7 @@
           "conditional": false
         },
         "x-codes": [
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",

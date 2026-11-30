@@ -26,6 +26,9 @@ export async function orderedCandidates(
   opts: BrandScope | undefined,
 ): Promise<string[]> {
   const own = opts?.brandId ? await brandPassIdentityId(db, orgId, opts.brandId) : null;
-  const orgDefault = await orgDefaultIdentityId(db, orgId);
+  const defaultId = await orgDefaultIdentityId(db, orgId);
+  // A default set before brand IDs were refused there never signs for another brand.
+  const orgDefault =
+    defaultId && !(await getIdentityRow(db, defaultId))?.brand_id ? defaultId : null;
   return [own, orgDefault].filter((id): id is string => !!id);
 }

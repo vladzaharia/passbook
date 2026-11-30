@@ -1,6 +1,14 @@
 -- MI-1: a pass pins the brand of its issuing release at issue (NULL is the organization). It never changes.
 ALTER TABLE passes ADD COLUMN brand_id TEXT REFERENCES brands (id);
 
+CREATE TRIGGER passes_brand_org_insert
+BEFORE INSERT ON passes
+WHEN NEW.brand_id IS NOT NULL
+  AND NEW.org_id IS NOT (SELECT org_id FROM brands WHERE id = NEW.brand_id)
+BEGIN
+  SELECT RAISE(ABORT, 'PASS_BRAND_ORG_MISMATCH');
+END;
+
 CREATE INDEX passes_org_brand ON passes (org_id, brand_id);
 
 CREATE TRIGGER passes_brand_immutable

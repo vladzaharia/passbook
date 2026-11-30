@@ -28,7 +28,11 @@ interface StoredImage {
 export function brandOwnLogo(branding: string): StoredImage | null {
   try {
     const logo = (JSON.parse(branding) as { logo?: Partial<StoredImage> } | null)?.logo;
-    return logo && typeof logo.sha === 'string' && /^[0-9a-f]{64}$/.test(logo.sha)
+    return logo &&
+      typeof logo.sha === 'string' &&
+      /^[0-9a-f]{64}$/.test(logo.sha) &&
+      typeof logo.storageVersion === 'string' &&
+      logo.storageVersion !== ''
       ? (logo as StoredImage)
       : null;
   } catch {

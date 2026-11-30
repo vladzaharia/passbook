@@ -72,18 +72,28 @@ export function listOrgRows(
   );
 }
 
-/** Identity an org may default to: global (no org) or its own, and meant for passes (never the device-test one). */
+/** Identity an org may default to: global (no org) or its own org-scope one (never a brand's), meant for passes (never the device-test one). */
 export async function identityUsableBy(
   db: D1Database,
   identityId: string,
   orgId: string | null,
 ): Promise<boolean> {
-  const row = await first<{ org_id: string | null }>(
+  const row = await first<{ org_id: string | null; brand_id: string | null }>(
     db,
-    "SELECT org_id FROM signing_identities WHERE id = ? AND purpose = 'passes'",
+    "SELECT org_id, brand_id FROM signing_identities WHERE id = ? AND purpose = 'passes'",
     [identityId],
   );
-  return row !== null && (row.org_id === null || row.org_id === orgId);
+  return row !== null && row.brand_id === null && (row.org_id === null || row.org_id === orgId);
+}
+
+/** A brand's own identity: never an org default (the brand's passes try it first). */
+export async function isBrandIdentity(db: D1Database, identityId: string): Promise<boolean> {
+  const row = await first<{ brand_id: string | null }>(
+    db,
+    'SELECT brand_id FROM signing_identities WHERE id = ?',
+    [identityId],
+  );
+  return row?.brand_id != null;
 }
 
 const capped = (table: string, where: string) =>

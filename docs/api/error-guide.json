@@ -457,8 +457,8 @@
   },
   "BRAND_IN_USE": {
     "title": "Brand in use",
-    "when": "A template still uses the brand, so it cannot be archived.",
-    "fix": "Move its templates to another brand, then archive it.",
+    "when": "A template, a Live release or a Live pass still uses the brand, so it cannot be archived.",
+    "fix": "Move its templates and passes to another brand, then archive it.",
     "retryable": false
   },
   "BRAND_MARK_NOT_ALLOWED": {
@@ -1317,6 +1317,12 @@
     "title": "Already provisioned",
     "when": "The identity already has a certificate.",
     "fix": "Renew it instead of provisioning again.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_OWNED": {
+    "title": "Identity belongs to a brand",
+    "when": "The identity set as the organization default belongs to a brand.",
+    "fix": "Choose an organization identity, or give the identity to the brand's own passes instead.",
     "retryable": false
   },
   "IDENTITY_BRAND_MISMATCH": {

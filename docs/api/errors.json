@@ -855,6 +855,7 @@
         "brands",
         "identities",
         "orgs",
+        "passes",
         "templates"
       ]
     },
@@ -2452,7 +2453,17 @@
         409
       ],
       "modules": [
-        "identities"
+        "identities",
+        "passes"
+      ]
+    },
+    {
+      "code": "IDENTITY_BRAND_OWNED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
       ]
     },
     {
