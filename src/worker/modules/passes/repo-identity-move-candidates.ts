@@ -20,12 +20,25 @@ export interface MoveScope {
   templateId: string | null;
 }
 const NO_SCOPE: MoveScope = { brandId: null, templateId: null };
-const SCOPE_SQL = `AND (? IS NULL OR p.brand_id = ?) AND (? IS NULL OR p.template_id = ?)`;
-const scopeArgs = (s: MoveScope) => [s.brandId, s.brandId, s.templateId, s.templateId];
+
+/** The filters that are present, as AND clauses with their arguments. */
+function scopeOf(s: MoveScope): { sql: string; args: string[] } {
+  const sql: string[] = [];
+  const args: string[] = [];
+  if (s.brandId !== null) {
+    sql.push('AND p.brand_id = ?');
+    args.push(s.brandId);
+  }
+  if (s.templateId !== null) {
+    sql.push('AND p.template_id = ?');
+    args.push(s.templateId);
+  }
+  return { sql: sql.join(' '), args };
+}
 
 const LIVE_ACTIVE = `p.org_id = ? AND p.identity_id = ? AND p.mode = 'live' AND p.status = 'active'
   AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined = 0
-  AND NOT EXISTS (SELECT 1 FROM pass_moves m WHERE m.old_pass_id = p.id) ${SCOPE_SQL}`;
+  AND NOT EXISTS (SELECT 1 FROM pass_moves m WHERE m.old_pass_id = p.id)`;
 
 export interface Candidate {
   id: string;
@@ -38,12 +51,13 @@ export function candidates(
   db: D1Database,
   q: { orgId: string; identityId: string; after: string; limit: number; scope?: MoveScope },
 ): Promise<Candidate[]> {
+  const sc = scopeOf(q.scope ?? NO_SCOPE);
   return all<Candidate>(
     db,
     `SELECT p.id, ${KEPT} AS reason FROM passes p
-     WHERE ${LIVE_ACTIVE} AND p.id > ? AND NOT ${PENDING_TRANSFER}
+     WHERE ${LIVE_ACTIVE} ${sc.sql} AND p.id > ? AND NOT ${PENDING_TRANSFER}
      ORDER BY p.id LIMIT ?`,
-    [q.orgId, q.identityId, ...scopeArgs(q.scope ?? NO_SCOPE), q.after, q.limit],
+    [q.orgId, q.identityId, ...sc.args, q.after, q.limit],
   );
 }
 
@@ -64,13 +78,14 @@ export async function countCandidates(
   identityId: string,
   scope: MoveScope = NO_SCOPE,
 ): Promise<MoveCounts> {
+  const sc = scopeOf(scope);
   const rows = await all<{ reason: string | null; n: number; registered: number; holders: number }>(
     db,
     `SELECT CASE WHEN ${PENDING_TRANSFER} THEN 'transfer' ELSE ${KEPT} END AS reason, count(*) AS n,
        coalesce(sum(EXISTS (SELECT 1 FROM registrations r WHERE r.pass_id = p.id)), 0) AS registered,
        count(DISTINCT p.holder_email) AS holders
-     FROM passes p WHERE ${LIVE_ACTIVE} GROUP BY 1`,
-    [orgId, identityId, ...scopeArgs(scope)],
+     FROM passes p WHERE ${LIVE_ACTIVE} ${sc.sql} GROUP BY 1`,
+    [orgId, identityId, ...sc.args],
   );
   const counts: MoveCounts = { passes: 0, registered: 0, holders: 0, kept: {} };
   for (const r of rows) {

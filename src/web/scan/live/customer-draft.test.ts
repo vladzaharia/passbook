@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  figureSlots,
   nextDrafts,
   reviewAmount,
   settledDrafts,
@@ -70,5 +71,11 @@ describe('customer draft', () => {
       row('r3', 'ready', 1, 's2'),
     ];
     expect(withoutReplacedReady(rows).map((r) => r.id)).toEqual(['ok', 'r2', 'r3']);
+  });
+
+  it('splits a figure into keyed slots, the places counted from the right', () => {
+    const slots = figureSlots('$12.50');
+    expect(slots.map((s) => s.char).join('')).toBe('$12.50');
+    expect(new Set(slots.map((s) => s.slot)).size).toBe(slots.length);
   });
 });

@@ -187,6 +187,11 @@ const RULES: Rule[] = [
   [/^sandbox\./, /\.text$/, 'Your pass is ready. Friday Night Bouldering for Ada Example.'],
   // The admin's own words, where the field is free text.
   [/^webhooks\./, /(^|\.endpoint|\.items\[\d+\])\.description$/, 'Front-desk check-in sync'],
+  [
+    /^assistant\.postAssistantImages$/,
+    /^\.data$/,
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+  ],
   [/^templates\./, /\.report\.issues\[\d+\]\.code$/, 'IMAGE_DERIVED'],
   [/^templates\./, /\.report\.issues\[\d+\]\.message$/, 'icon@2x.png derived from the @3x image.'],
   [/^templates\./, /\.report\.issues\[\d+\]\.severity$/, 'warning'],

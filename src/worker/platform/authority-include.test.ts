@@ -6,7 +6,7 @@ import { builtOf } from './authority-granted.ts';
 import { readPart, writePart } from './authority-include.ts';
 import { setupGrant } from './authority-test-fixtures.ts';
 
-const TABLES = ['counters', 'widgets', 'scan_gates'];
+const TABLES = ['counters', 'idempotency_keys', 'scan_gates'];
 const COUNTER = 'INSERT INTO counters (key, window_start, count) SELECT ?, ?, 1 WHERE {grant}';
 const hits = (key: string) => count('SELECT count(*) AS n FROM counters WHERE key = ?', [key]);
 
@@ -103,16 +103,23 @@ describe('E: write parts (19)', () => {
     expect(
       bad('INSERT INTO counters (key) SELECT 1 WHERE {grant} AND (UPDATE counters SET count = 1)'),
     ).toBe('GRANT_SCOPE_OVERRIDE');
-    expect(bad('INSERT INTO widgets (org_id, x) SELECT 1, 2 WHERE {grant}')).toBe(
+    expect(bad('INSERT INTO idempotency_keys (org_id, x) SELECT 1, 2 WHERE {grant}')).toBe(
       'GRANT_SCOPE_OVERRIDE',
     );
-    expect(bad('INSERT INTO widgets (mode, x) SELECT {org}, 2 WHERE {grant}')).toBe(
+    expect(bad('INSERT INTO idempotency_keys (mode, x) SELECT {org}, 2 WHERE {grant}')).toBe(
       'GRANT_SCOPE_OVERRIDE',
     );
-    expect(bad('INSERT INTO widgets (org_id, x) SELECT {org}, ? WHERE {grant}', [1])).toBeNull();
-    expect(bad('INSERT INTO widgets (org_id, mode) SELECT {org}, {mode} WHERE {grant}')).toBeNull();
     expect(
-      bad('INSERT INTO widgets (org_id, x) SELECT ?, 2 WHERE {grant} AND org_id = ?', ['a', 'b']),
+      bad('INSERT INTO idempotency_keys (org_id, x) SELECT {org}, ? WHERE {grant}', [1]),
+    ).toBeNull();
+    expect(
+      bad('INSERT INTO idempotency_keys (org_id, mode) SELECT {org}, {mode} WHERE {grant}'),
+    ).toBeNull();
+    expect(
+      bad('INSERT INTO idempotency_keys (org_id, x) SELECT ?, 2 WHERE {grant} AND org_id = ?', [
+        'a',
+        'b',
+      ]),
     ).toBe('GRANT_SCOPE_OVERRIDE');
     expect(bad('SELECT 1 WHERE {grant}')).toBe('GRANT_SCOPE_OVERRIDE');
     expect(

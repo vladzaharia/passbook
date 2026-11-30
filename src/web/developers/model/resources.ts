@@ -58,6 +58,8 @@ const GROUPS: Record<string, (typeof GROUP_ORDER)[number]> = {
   identities: 'Organization',
   identityRuns: 'Organization',
   assistant: 'Organization',
+  assistantRuns: 'Templates',
+  assistantThreads: 'Templates',
 };
 
 const LABELS: Record<string, string> = {

@@ -96,6 +96,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('usage_periods'),
   inOrg('usage_day_bounds'),
   inOrg('usage_daily'),
+  inOrg('ai_images'),
   inOrg('usage_gauge_daily'),
   inOrg('usage_gauge_state'),
   inOrg('ai_run_messages'),
@@ -236,7 +237,7 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
 };
 
 /**
- * R2 prefixes that belong to one org: prints, branding, template files, pass import sheets, connection files, exports and member
+ * R2 prefixes that belong to one org: prints, branding, template files, assistant run images, pass import sheets, connection files, exports and member
  * photos. Pass files go with the pass rows, staged template uploads by upload id (`purgeUploads`).
  */
 export const orgPrefixes = (orgId: string): string[] => [
@@ -247,4 +248,5 @@ export const orgPrefixes = (orgId: string): string[] => [
   `uploads/connection-files/${orgId}/`,
   `exports/${orgId}/`,
   `member-photos/${orgId}/`,
+  `assistant-images/${orgId}/`,
 ];

@@ -132,6 +132,7 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'logs:read': 'logs:read',
   'members:read': 'members:read',
   'members:write': 'members:manage',
+  'assistant:run': 'templates:author',
 };
 
 /**
