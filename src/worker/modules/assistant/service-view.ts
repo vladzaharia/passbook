@@ -2,11 +2,13 @@ import { bindPass } from '../../../passkit/template/bindings.ts';
 import { applyDefaults } from '../../../passkit/template/manifest.ts';
 import type { Personalization } from '../../../passkit/types.ts';
 import type { AssistantRun } from '../../../shared/contracts/assistant.ts';
+import { toBase64 } from '../../../shared/designer-ops/images.ts';
 import { normalize, type PassView } from '../../../shared/pass-view/index.ts';
-import { AppError } from '../../platform/errors.ts';
+import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { hideEmpty } from '../join/preview.ts';
 import type { ReissuePrincipal } from '../passes/repo-bulk-principal.ts';
+import { createTemplateRegistry } from '../templates/registry.ts';
 import { orgZone } from './loop/context.ts';
 import type { Raw } from './repo-read.ts';
 import { runDto } from './service-run.ts';
@@ -15,6 +17,7 @@ import { buildDraft } from './tools/draft-build.ts';
 import type { StoredDraft } from './tools/repo-draft.ts';
 import type { ToolScope } from './tools/types.ts';
 
+const MAX_PREVIEW_FILES = 12;
 const IMAGE = /^[A-Za-z0-9_@.-]{1,100}\.png$/;
 
 const count = (view: PassView): number => {
@@ -53,9 +56,27 @@ async function viewOf(
   delete pass.barcode;
   delete pass.barcodes;
   const assets: Record<string, string> = {};
-  // Only files that travel with the draft can be shown here; a base file has no URL until it is saved.
-  for (const a of built.doc.assets)
-    if (a.upload && IMAGE.test(a.name)) assets[a.name] = `data:image/png;base64,${a.upload}`;
+  // A slot the run filled carries its bytes; the rest are the base's saved files, read as PassCard's asset route does.
+  const registry = createTemplateRegistry(ctx.env, { ctx });
+  const template = built.doc.assets.some((a) => !a.upload)
+    ? await registry.resolve(built.sourceId, built.baseVersion)
+    : null;
+  for (const a of built.doc.assets.slice(0, MAX_PREVIEW_FILES)) {
+    if (!IMAGE.test(a.name)) continue;
+    if (a.upload) {
+      assets[a.name] = `data:image/png;base64,${a.upload}`;
+    } else if (template) {
+      try {
+        const bytes = new Uint8Array(
+          await new Response(await registry.openAsset(template, a.name)).arrayBuffer(),
+        );
+        assets[a.name] = `data:image/png;base64,${toBase64(bytes)}`;
+      } catch (error) {
+        if (!(error instanceof NotFoundError)) throw error;
+        ctx.log.info('ai.preview.file_missing', { orgId, runId: row.id, code: error.code });
+      }
+    }
+  }
   const preview = hideEmpty(
     normalize(pass, {
       assets,

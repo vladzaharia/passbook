@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { toBase64 } from '../../../shared/designer-ops/images.ts';
 import { createApp } from '../../app.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from '../passes/tenant-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { makePng } from '../templates/package/fixtures.ts';
+import { sha1Hex } from '../templates/package/hash.ts';
 import { loadRunImages } from './images.ts';
 import { buildRequest } from './model/request.ts';
 
@@ -173,5 +176,93 @@ describe('GET /assistant/runs/{id}', () => {
     const rows = body.summary as { label: string; value: string }[];
     expect(rows.map((r) => r.label)).toEqual(['Blueprint', 'Fields', 'Images', 'Credits']);
     expect(rows.at(-1)?.value).toBe('3');
+  });
+});
+
+describe('the preview shows the base template files', () => {
+  const get = (id: string) =>
+    app.request(url(`/runs/${id}?orgId=${kit.org.id}`), { headers: auth.admin() }, kit.env);
+
+  /** An org template from the blueprint, with a saved logo.png in its only version. */
+  async function templateWithLogo() {
+    const id = 'tpl-logo';
+    const saved = makePng(240, 80);
+    const key = `assistant-test/${id}/logo.png`;
+    await kit.env.BUCKET.put(key, saved);
+    const assets = [
+      {
+        name: 'logo.png',
+        slot: 'logo',
+        scale: 1,
+        size: saved.length,
+        width: 240,
+        height: 80,
+        sha1: await sha1Hex(saved),
+        source: { kind: 'r2', key },
+      },
+    ];
+    await run(kit.env.DB, 'DELETE FROM templates WHERE id = ?', [id]);
+    await run(
+      kit.env.DB,
+      `INSERT INTO templates (id, org_id, slug, name, origin, active_version, head_version, status, styles,
+         created_at, updated_at)
+       SELECT ?, ?, 'with-logo', 'With logo', 'uploaded', active_version, head_version, 'active', styles, 1, 1
+       FROM templates WHERE id = ?`,
+      [id, kit.org.id, STORE],
+    );
+    await run(
+      kit.env.DB,
+      `INSERT INTO template_versions (template_id, version, build_key, manifest, pass_json, assets, report,
+         created_at)
+       SELECT ?, version, build_key, manifest, pass_json, ?, report, 1 FROM template_versions
+       WHERE template_id = ?`,
+      [id, JSON.stringify(assets), STORE],
+    );
+    const row = await first<{ version: string }>(
+      kit.env.DB,
+      'SELECT version FROM template_versions WHERE template_id = ?',
+      [id],
+    );
+    return { id, version: row?.version as string, saved };
+  }
+
+  const setDraft = async (draft: unknown) => {
+    const { runId } = await json(await start());
+    await run(kit.env.DB, `UPDATE ai_runs SET status = 'done', draft = ? WHERE id = ?`, [
+      JSON.stringify(draft),
+      runId,
+    ]);
+    return runId as string;
+  };
+
+  it('previews the saved logo with no uploads, and an uploaded image overrides the slot', async () => {
+    const t = await templateWithLogo();
+    const base = { templateId: t.id, version: t.version };
+    const plain = await json(await get(await setDraft({ base, ops: [] })));
+    expect(plain.preview.images.logo.src).toBe(`data:image/png;base64,${toBase64(t.saved)}`);
+
+    const mine = makePng(320, 100);
+    const over = await json(
+      await get(
+        await setDraft({
+          base,
+          ops: [{ op: 'image', slot: 'logo', asset: { name: 'image1.png' } }],
+          assets: [
+            {
+              name: 'image1.png',
+              slot: 'logo',
+              scale: 2,
+              size: mine.length,
+              width: 320,
+              height: 100,
+              upload: toBase64(mine),
+            },
+          ],
+        }),
+      ),
+    );
+    const src = over.preview.images.logo.src as string;
+    expect(src).toContain(toBase64(mine));
+    expect(src).not.toContain(toBase64(t.saved));
   });
 });
