@@ -1753,6 +1753,34 @@ __all__ = [
     "RollCallsRetrieveResponseCounts",
     "RollCallsRetrieveResponsePeopleItem",
     "RollCallsRetrieveResult",
+    "ScanAgreementsAddVersionBody",
+    "ScanAgreementsAddVersionParams",
+    "ScanAgreementsAddVersionResponse",
+    "ScanAgreementsAddVersionResult",
+    "ScanAgreementsCreateBody",
+    "ScanAgreementsCreateParams",
+    "ScanAgreementsCreateResponse",
+    "ScanAgreementsCreateResult",
+    "ScanAgreementsListItem",
+    "ScanAgreementsListResponse",
+    "ScanAgreementsListResponseItemsItem",
+    "ScanAgreementsListResult",
+    "ScanAgreementsListVersionsItem",
+    "ScanAgreementsListVersionsResponse",
+    "ScanAgreementsListVersionsResponseItemsItem",
+    "ScanAgreementsListVersionsResult",
+    "ScanAgreementsPublishVersionResponse",
+    "ScanAgreementsPublishVersionResult",
+    "ScanAgreementsRetrieveResponse",
+    "ScanAgreementsRetrieveResult",
+    "ScanAgreementsUpdateBody",
+    "ScanAgreementsUpdateParams",
+    "ScanAgreementsUpdateResponse",
+    "ScanAgreementsUpdateResult",
+    "ScanAgreementsUpdateVersionBody",
+    "ScanAgreementsUpdateVersionParams",
+    "ScanAgreementsUpdateVersionResponse",
+    "ScanAgreementsUpdateVersionResult",
     "ScanBatchResult",
     "ScanBatchResultItemsItem",
     "ScanBranding",
@@ -12684,6 +12712,120 @@ class RollCallsRetrieveResponsePeopleItem(_Model):
     mark: _Dict[str, _Any] | None
     notConfirmedOut: bool
 
+class ScanAgreementsAddVersionParams(_Model):
+    title: str
+    body: str
+    requiresReaccept: bool | None = None
+
+class ScanAgreementsAddVersionResponse(_Model):
+    id: str
+    version: int
+    title: str
+    body: str
+    publishedAt: int | None
+    requiresReaccept: bool
+
+class ScanAgreementsCreateParams(_Model):
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str | None = None
+
+class ScanAgreementsCreateResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsListItem(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsListResponse(_Model):
+    items: _List[ScanAgreementsListResponseItemsItem]
+    nextCursor: str | None
+
+class ScanAgreementsListResponseItemsItem(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsListVersionsItem(_Model):
+    id: str
+    version: int
+    title: str
+    body: str
+    publishedAt: int | None
+    requiresReaccept: bool
+
+class ScanAgreementsListVersionsResponse(_Model):
+    items: _List[ScanAgreementsListVersionsResponseItemsItem]
+    nextCursor: str | None
+
+class ScanAgreementsListVersionsResponseItemsItem(_Model):
+    id: str
+    version: int
+    title: str
+    body: str
+    publishedAt: int | None
+    requiresReaccept: bool
+
+class ScanAgreementsPublishVersionResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsRetrieveResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsUpdateParams(_Model):
+    title: str | None = None
+    minors: _Literal["none", "guardian"] | str | None = None
+    archived: bool | None = None
+
+class ScanAgreementsUpdateResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsUpdateVersionParams(_Model):
+    title: str
+    body: str
+    requiresReaccept: bool | None = None
+
+class ScanAgreementsUpdateVersionResponse(_Model):
+    id: str
+    version: int
+    title: str
+    body: str
+    publishedAt: int | None
+    requiresReaccept: bool
+
 class ScanBatchResult(_Model):
     items: _List[ScanBatchResultItemsItem]
 
@@ -17632,6 +17774,30 @@ RollCallsMarkResult = RollCallsMarkResponse
 RollCallsRetrieveOpenResult = RollCallsRetrieveOpenResponse
 
 RollCallsRetrieveResult = RollCallsRetrieveResponse
+
+ScanAgreementsAddVersionBody = ScanAgreementsAddVersionParams
+
+ScanAgreementsAddVersionResult = ScanAgreementsAddVersionResponse
+
+ScanAgreementsCreateBody = ScanAgreementsCreateParams
+
+ScanAgreementsCreateResult = ScanAgreementsCreateResponse
+
+ScanAgreementsListResult = ScanAgreementsListResponse
+
+ScanAgreementsListVersionsResult = ScanAgreementsListVersionsResponse
+
+ScanAgreementsPublishVersionResult = ScanAgreementsPublishVersionResponse
+
+ScanAgreementsRetrieveResult = ScanAgreementsRetrieveResponse
+
+ScanAgreementsUpdateBody = ScanAgreementsUpdateParams
+
+ScanAgreementsUpdateResult = ScanAgreementsUpdateResponse
+
+ScanAgreementsUpdateVersionBody = ScanAgreementsUpdateVersionParams
+
+ScanAgreementsUpdateVersionResult = ScanAgreementsUpdateVersionResponse
 
 ScanCard = _Dict[str, _Any] | None
 

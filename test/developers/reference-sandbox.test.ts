@@ -37,7 +37,12 @@ const deep = (v: unknown, test: (key: string, value: unknown) => boolean): boole
     : isDict(v) && Object.entries(v).some(([k, x]) => test(k, x) || deep(x, test));
 
 /** The scanner's `input` is a scanned code, not template input. */
-const SCAN_INPUT = new Set(['scan.postScanResolve', 'scan.postScanActions']);
+const SCAN_INPUT = new Set([
+  'scan.postScanResolve',
+  'scan.postScanActions',
+  // Device-only: a key gets 403 API_KEY_ROUTE (staff-device-architecture: /scan/help is the device's, admins use /scan-help).
+  'scan.postScanHelp',
+]);
 
 /** Every POST and PATCH whose example names a template (`templateId`, `templateIds`) or carries an `input` object. */
 const examples: { id: string; method: string; path: string; body: Dict }[] = [];

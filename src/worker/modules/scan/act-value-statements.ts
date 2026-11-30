@@ -29,6 +29,7 @@ export interface ValueScan {
   stopAuthority: StopAuthority;
   facts: Omit<LedgerFacts, 'outcome' | 'reason'>;
   approvedBy: string | null;
+  helpRequestId?: string | null;
   eventId: string | null;
 }
 
@@ -131,6 +132,7 @@ export async function addValueStatements(
     passVersion: outcome === 'ok' ? pass.version : found.pass.version,
     overrideOf: null,
     approvedBy: outcome === 'ok' ? s.approvedBy : null,
+    helpRequestId: outcome === 'ok' ? (s.helpRequestId ?? null) : null,
     ...(s.eventId ? { eventId: s.eventId } : {}),
     ...(outcome === 'ok' ? { value } : {}),
   });

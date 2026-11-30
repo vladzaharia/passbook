@@ -196,8 +196,13 @@ export const ScanHelpRaiseResponseSchema = z.object({
 export const ScanHelpListQuerySchema = z.strictObject({
   open: z.enum(['0', '1']).optional(),
   mine: z.enum(['0', '1']).optional(),
+  cursor: z.string().max(512).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(100),
 });
-export const ScanHelpListSchema = z.object({ items: z.array(ScanHelpRequestSchema).max(100) });
+export const ScanHelpListSchema = z.object({
+  items: z.array(ScanHelpRequestSchema).max(100),
+  nextCursor: z.string().nullable(),
+});
 
 /** `GET /scan/help/{id}`: the request plus what the responder shows. */
 export const ScanHelpDetailSchema = z.object({

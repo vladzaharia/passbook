@@ -38,6 +38,51 @@
       ]
     },
     {
+      "code": "AGREEMENT_ARCHIVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_PUBLISHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
+      "code": "AGREEMENT_VERSION_RACE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "AI_APPLY_REFUSED",
       "statuses": [
         409
@@ -4302,6 +4347,7 @@
         "passes",
         "retention",
         "scan",
+        "scan-agreements",
         "settings",
         "templates",
         "wallet-providers",
@@ -4916,6 +4962,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "REACH_CONFIRM_REQUIRED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -6419,6 +6474,24 @@
       ]
     },
     {
+      "code": "STAFF_EXTEND_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_EXTEND_NOT_YET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "STAFF_NAME_REQUIRED",
       "statuses": [
         409
@@ -6431,6 +6504,15 @@
       "code": "STAFF_NAME_TAKEN",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_NOT_BOUND",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
