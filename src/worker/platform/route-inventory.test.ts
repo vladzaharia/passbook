@@ -9,6 +9,7 @@ import { createApp } from '../app.ts';
 import { isKnownGuard } from './auth.ts';
 import { isPublicHandler } from './openapi.ts';
 import { declareKeyAccess, enforcesKeyAccess } from './openapi-security.ts';
+import { MONEY_PLATFORM_SCOPE } from './platform-key-gate.ts';
 import { isPlatformKeysOwn, platformKeyOf, signInLevelOf } from './sign-in-guard.ts';
 
 // Every route needs a decision: a guard the inventory recognises (requireCaller from `auth`,
@@ -443,6 +444,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/idp/setup',
   'POST /api/v1/platform/invitations',
   'POST /api/v1/platform/invitations/:id/resend',
+  'POST /api/v1/platform/orgs/:id/billing/plan',
   'POST /api/v1/platform/orgs/:orgId/retention/holds',
   'POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed',
   'POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed/complete',
@@ -528,6 +530,8 @@ it('pins which platform routes take a key and which are person-only', () => {
 it('makes a platform scope mintable exactly when a route accepts it by key', () => {
   const { scopes } = platformKeyRoutes();
   if (scopes.size > 0) scopes.add('platform:read');
+  // Money routes take it as a second gate, not as the route's own scope.
+  scopes.add(MONEY_PLATFORM_SCOPE);
   expect([...MINTABLE_PLATFORM_SCOPES].sort()).toEqual([...scopes].sort());
 });
 

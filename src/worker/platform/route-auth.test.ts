@@ -35,6 +35,7 @@ import type { AppEnv } from './env.ts';
 import { handleError } from './error-handler.ts';
 import { createRouter, register } from './openapi.ts';
 import { keyCallableOnly, withSecurity } from './openapi-security.ts';
+import { MONEY_PLATFORM_SCOPE } from './platform-key-gate.ts';
 import {
   LEGACY_SCOPE_CAPABILITY,
   legacyKeyOrAdmin,
@@ -339,6 +340,8 @@ describe('mintable scopes', () => {
       'logs:read',
       'members:read',
       'members:write',
+      'billing:read',
+      'billing:write',
       // A Platform key's scopes join as routes accept them (platform-keys L2); route-inventory.test.ts pins the list.
       ...MINTABLE_PLATFORM_SCOPES,
     ]);
@@ -364,7 +367,9 @@ describe('mintable scopes', () => {
         for (const entry of op.security ?? [])
           for (const scope of (entry as { apiKey?: string[] }).apiKey ?? []) named.add(scope);
     // `scans:write` is the terminal scope: modules/scan/guard-api-key.ts checks it, not a route rule.
-    const unaccepted = MINTABLE_SCOPES.filter((s) => !named.has(s) && s !== 'scans:write');
+    const unaccepted = MINTABLE_SCOPES.filter(
+      (s) => !named.has(s) && s !== 'scans:write' && s !== MONEY_PLATFORM_SCOPE,
+    );
     expect(unaccepted).toEqual([]);
   });
 });
