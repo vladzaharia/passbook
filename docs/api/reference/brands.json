@@ -5,7 +5,7 @@
         {
           "id": "0193a1b2-7c00-7000-8000-1815554acff1",
           "default": true,
-          "name": "MISSING",
+          "name": "Northwind Cafe",
           "branding": {
             "accent": "#ffc400",
             "supportEmail": "help@example.com",
@@ -60,7 +60,7 @@
   },
   "brands.postOrgsByOrgIdBrands": {
     "request": {
-      "name": "MISSING",
+      "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
         "supportEmail": "help@example.com"
@@ -69,7 +69,7 @@
     "response": {
       "id": "0193a1b2-7c00-7000-8000-5cab824a9d38",
       "default": true,
-      "name": "MISSING",
+      "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
         "supportEmail": "help@example.com",
@@ -118,7 +118,7 @@
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0f9e850b232d",
       "default": true,
-      "name": "MISSING",
+      "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
         "supportEmail": "help@example.com",
@@ -165,7 +165,7 @@
   },
   "brands.patchOrgsByOrgIdBrandsByBrandId": {
     "request": {
-      "name": "MISSING",
+      "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
         "supportEmail": "help@example.com"
@@ -175,7 +175,7 @@
     "response": {
       "id": "0193a1b2-7c00-7000-8000-e88b84578cb4",
       "default": true,
-      "name": "MISSING",
+      "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
         "supportEmail": "help@example.com",
@@ -224,7 +224,7 @@
     "response": {
       "id": "0193a1b2-7c00-7000-8000-32b12c9f6a47",
       "default": true,
-      "name": "MISSING",
+      "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
         "supportEmail": "help@example.com",

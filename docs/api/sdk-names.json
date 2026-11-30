@@ -173,6 +173,26 @@
     "resource": "brand.webLogo",
     "method": "upload"
   },
+  "brands.deleteOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "archive"
+  },
+  "brands.getOrgsByOrgIdBrands": {
+    "resource": "brands",
+    "method": "list"
+  },
+  "brands.getOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "retrieve"
+  },
+  "brands.patchOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "update"
+  },
+  "brands.postOrgsByOrgIdBrands": {
+    "resource": "brands",
+    "method": "create"
+  },
   "broadcasts.getBroadcasts": {
     "resource": "broadcasts",
     "method": "list"

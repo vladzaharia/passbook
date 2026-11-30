@@ -54,6 +54,7 @@ export const TABLES: Record<string, string[]> = {
   field: ['Plan', 'Valid until', 'Holder email', 'Member ID', 'Visits left'],
   stat: ['Passes', 'Templates', 'Connections', 'Keys'],
   brand: [ORG],
+  brandName: ['Northwind Kids', 'Northwind Cafe', 'Northwind Events'],
   operation: ['Delete sandbox', 'Sync connection', 'Update passes'],
   operationStep: ['Remove Test passes', 'Revoke keys', 'Send pages'],
 };
@@ -111,6 +112,7 @@ const RULES: [RegExp, string][] = [
   [/^(panels?)$/, 'panel'],
   [/^(header|chips?|display|identity)$/, 'header'],
   [/^(byhour|hours?)$/, 'hour'],
+  [/^(brands?)$/, 'brandName'],
   [/^(zones?)$/, 'zone'],
   [/^(places?|parent|occupancy)$/, 'place'],
   [/^(bundles?)$/, 'bundle'],

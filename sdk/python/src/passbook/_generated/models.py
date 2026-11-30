@@ -75,6 +75,26 @@ __all__ = [
     "BrandWebLogoUploadBody",
     "BrandWebLogoUploadParams",
     "BrandWebLogoUploadResult",
+    "BrandsArchiveResponse",
+    "BrandsArchiveResult",
+    "BrandsCreateBody",
+    "BrandsCreateParams",
+    "BrandsCreateParamsBranding",
+    "BrandsCreateParamsBrandingPassColors",
+    "BrandsCreateResponse",
+    "BrandsCreateResult",
+    "BrandsListResponse",
+    "BrandsListResponseItemsItem",
+    "BrandsListResponseSlots",
+    "BrandsListResult",
+    "BrandsRetrieveResponse",
+    "BrandsRetrieveResult",
+    "BrandsUpdateBody",
+    "BrandsUpdateParams",
+    "BrandsUpdateParamsBranding",
+    "BrandsUpdateParamsBrandingPassColors",
+    "BrandsUpdateResponse",
+    "BrandsUpdateResult",
     "Broadcast",
     "BroadcastCounts",
     "BroadcastTarget",
@@ -2874,6 +2894,119 @@ class BrandUpdateParams(_Model):
 class BrandWebLogoUploadParams(_Model):
     png: str
     configRevision: int | None = None
+
+class BrandsArchiveResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsCreateParams(_Model):
+    name: str
+    branding: BrandsCreateParamsBranding | None = None
+
+class BrandsCreateParamsBranding(_Model):
+    accent: str | None = None
+    supportEmail: str | None = None
+    supportUrl: str | None = None
+    passColors: BrandsCreateParamsBrandingPassColors | None = None
+    logoHasName: bool | None = None
+
+class BrandsCreateParamsBrandingPassColors(_Model):
+    background: str
+    foreground: str
+    label: str
+
+class BrandsCreateResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsListResponse(_Model):
+    items: _List[BrandsListResponseItemsItem]
+    slots: BrandsListResponseSlots
+
+class BrandsListResponseItemsItem(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsListResponseSlots(_Model):
+    limit: int | None
+    apple: int
+    google: int
+    brands: int
+
+class BrandsRetrieveResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
+class BrandsUpdateParams(_Model):
+    name: str | None = None
+    branding: BrandsUpdateParamsBranding | None = None
+    expectedRevision: int
+
+class BrandsUpdateParamsBranding(_Model):
+    accent: str | None = None
+    supportEmail: str | None = None
+    supportUrl: str | None = None
+    passColors: BrandsUpdateParamsBrandingPassColors | None = None
+    logoHasName: bool | None = None
+
+class BrandsUpdateParamsBrandingPassColors(_Model):
+    background: str
+    foreground: str
+    label: str
+
+class BrandsUpdateResponse(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
 
 class Broadcast(_Model):
     id: str
@@ -17020,6 +17153,20 @@ BrandWebLogoDeleteResult = Org
 BrandWebLogoUploadBody = BrandWebLogoUploadParams
 
 BrandWebLogoUploadResult = Org
+
+BrandsArchiveResult = BrandsArchiveResponse
+
+BrandsCreateBody = BrandsCreateParams
+
+BrandsCreateResult = BrandsCreateResponse
+
+BrandsListResult = BrandsListResponse
+
+BrandsRetrieveResult = BrandsRetrieveResponse
+
+BrandsUpdateBody = BrandsUpdateParams
+
+BrandsUpdateResult = BrandsUpdateResponse
 
 BroadcastsCancelResult = Broadcast
 

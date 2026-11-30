@@ -6076,6 +6076,237 @@
   }
  },
  {
+  "id": "brands.getOrgsByOrgIdBrands",
+  "call": "brands.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/brands",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "default": false,
+     "name": "x",
+     "branding": {},
+     "status": "active",
+     "apple": {
+      "identityId": "x",
+      "passTypeIdentifier": "x",
+      "status": "x"
+     },
+     "google": {
+      "issuerId": "x",
+      "status": "x"
+     },
+     "templates": 0,
+     "passes": 0,
+     "createdAt": 0,
+     "updatedAt": 0,
+     "revision": 0
+    }
+   ],
+   "slots": {
+    "limit": 0,
+    "apple": 0,
+    "google": 0,
+    "brands": 0
+   }
+  }
+ },
+ {
+  "id": "brands.postOrgsByOrgIdBrands",
+  "call": "brands.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/brands",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "name": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.getOrgsByOrgIdBrandsByBrandId",
+  "call": "brands.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.patchOrgsByOrgIdBrandsByBrandId",
+  "call": "brands.update",
+  "published": true,
+  "http": "PATCH",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "expectedRevision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.deleteOrgsByOrgIdBrandsByBrandId",
+  "call": "brands.archive",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
   "id": "pass-setup.getOrgsByOrgIdPassSetup",
   "call": "orgs.retrieve_pass_setup",
   "published": true,

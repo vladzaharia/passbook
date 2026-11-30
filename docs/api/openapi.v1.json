@@ -24677,6 +24677,724 @@
         ],
         "additionalProperties": false
       },
+      "BrandsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "default": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "branding": {
+                  "$ref": "#/components/schemas/OrgBranding"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "retiring",
+                    "archived"
+                  ]
+                },
+                "apple": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "identityId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "passTypeIdentifier": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "identityId",
+                    "passTypeIdentifier",
+                    "status"
+                  ]
+                },
+                "google": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "issuerId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "issuerId",
+                    "status"
+                  ]
+                },
+                "templates": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "passes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "createdAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "updatedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "default",
+                "name",
+                "branding",
+                "status",
+                "apple",
+                "google",
+                "templates",
+                "passes",
+                "createdAt",
+                "updatedAt",
+                "revision"
+              ]
+            }
+          },
+          "slots": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "apple": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "google": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "brands": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "limit",
+              "apple",
+              "google",
+              "brands"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "slots"
+        ]
+      },
+      "BrandsCreateParams": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "branding": {
+            "type": "object",
+            "properties": {
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "supportEmail": {
+                "type": "string",
+                "maxLength": 254
+              },
+              "supportUrl": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "passColors": {
+                "type": "object",
+                "properties": {
+                  "background": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "background",
+                  "foreground",
+                  "label"
+                ]
+              },
+              "logoHasName": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "BrandsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/OrgBranding"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retiring",
+              "archived"
+            ]
+          },
+          "apple": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "identityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "passTypeIdentifier": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "identityId",
+              "passTypeIdentifier",
+              "status"
+            ]
+          },
+          "google": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "issuerId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issuerId",
+              "status"
+            ]
+          },
+          "templates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "default",
+          "name",
+          "branding",
+          "status",
+          "apple",
+          "google",
+          "templates",
+          "passes",
+          "createdAt",
+          "updatedAt",
+          "revision"
+        ]
+      },
+      "BrandsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/OrgBranding"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retiring",
+              "archived"
+            ]
+          },
+          "apple": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "identityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "passTypeIdentifier": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "identityId",
+              "passTypeIdentifier",
+              "status"
+            ]
+          },
+          "google": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "issuerId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issuerId",
+              "status"
+            ]
+          },
+          "templates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "default",
+          "name",
+          "branding",
+          "status",
+          "apple",
+          "google",
+          "templates",
+          "passes",
+          "createdAt",
+          "updatedAt",
+          "revision"
+        ]
+      },
+      "BrandsUpdateParams": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "branding": {
+            "type": "object",
+            "properties": {
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "supportEmail": {
+                "type": "string",
+                "maxLength": 254
+              },
+              "supportUrl": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "passColors": {
+                "type": "object",
+                "properties": {
+                  "background": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "background",
+                  "foreground",
+                  "label"
+                ]
+              },
+              "logoHasName": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "expectedRevision"
+        ]
+      },
+      "BrandsUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/OrgBranding"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retiring",
+              "archived"
+            ]
+          },
+          "apple": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "identityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "passTypeIdentifier": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "identityId",
+              "passTypeIdentifier",
+              "status"
+            ]
+          },
+          "google": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "issuerId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issuerId",
+              "status"
+            ]
+          },
+          "templates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "default",
+          "name",
+          "branding",
+          "status",
+          "apple",
+          "google",
+          "templates",
+          "passes",
+          "createdAt",
+          "updatedAt",
+          "revision"
+        ]
+      },
+      "BrandsArchiveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/OrgBranding"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retiring",
+              "archived"
+            ]
+          },
+          "apple": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "identityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "passTypeIdentifier": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "identityId",
+              "passTypeIdentifier",
+              "status"
+            ]
+          },
+          "google": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "issuerId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issuerId",
+              "status"
+            ]
+          },
+          "templates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "default",
+          "name",
+          "branding",
+          "status",
+          "apple",
+          "google",
+          "templates",
+          "passes",
+          "createdAt",
+          "updatedAt",
+          "revision"
+        ]
+      },
       "MembershipsListResponse": {
         "type": "object",
         "properties": {
@@ -105542,158 +106260,64 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "default": {
-                            "type": "boolean"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "branding": {
-                            "$ref": "#/components/schemas/OrgBranding"
-                          },
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "active",
-                              "retiring",
-                              "archived"
-                            ]
-                          },
-                          "apple": {
-                            "type": [
-                              "object",
-                              "null"
-                            ],
-                            "properties": {
-                              "identityId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              },
-                              "passTypeIdentifier": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "identityId",
-                              "passTypeIdentifier",
-                              "status"
-                            ]
-                          },
-                          "google": {
-                            "type": [
-                              "object",
-                              "null"
-                            ],
-                            "properties": {
-                              "issuerId": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "issuerId",
-                              "status"
-                            ]
-                          },
-                          "templates": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "passes": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "createdAt": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ],
-                            "minimum": 0
-                          },
-                          "updatedAt": {
-                            "type": [
-                              "integer",
-                              "null"
-                            ],
-                            "minimum": 0
-                          },
-                          "revision": {
-                            "type": "integer",
-                            "minimum": 0
-                          }
+                  "$ref": "#/components/schemas/BrandsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-1815554acff1",
+                      "default": true,
+                      "name": "Northwind Cafe",
+                      "branding": {
+                        "accent": "#ffc400",
+                        "supportEmail": "help@example.com",
+                        "supportUrl": "https://northwind.example.com/help",
+                        "passColors": {
+                          "background": "#112a4a",
+                          "foreground": "#ffffff",
+                          "label": "#ffc400"
                         },
-                        "required": [
-                          "id",
-                          "default",
-                          "name",
-                          "branding",
-                          "status",
-                          "apple",
-                          "google",
-                          "templates",
-                          "passes",
-                          "createdAt",
-                          "updatedAt",
-                          "revision"
-                        ]
-                      }
-                    },
-                    "slots": {
-                      "type": "object",
-                      "properties": {
-                        "limit": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "minimum": 0
+                        "logo": {
+                          "sha": "a9016a361ac7e81f4b9f7930803963a5520766866ac60e83b8bd614b46c428d7",
+                          "w": 480,
+                          "h": 150
                         },
-                        "apple": {
-                          "type": "integer",
-                          "minimum": 0
+                        "icon": {
+                          "sha": "75f727ad6211e58f247a8a19ee351e8b8fdf4193ef4e9a65c5c21ab21ee8b7d9",
+                          "w": 87,
+                          "h": 87
                         },
-                        "google": {
-                          "type": "integer",
-                          "minimum": 0
+                        "web": {
+                          "sha": "4618533984281d57f7f04514914eb54c226d804672c5923c3e1a11eb23d239ca",
+                          "w": 480,
+                          "h": 150
                         },
-                        "brands": {
-                          "type": "integer",
-                          "minimum": 0
-                        }
+                        "mark": "full",
+                        "logoHasName": false
                       },
-                      "required": [
-                        "limit",
-                        "apple",
-                        "google",
-                        "brands"
-                      ]
+                      "status": "active",
+                      "apple": {
+                        "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+                        "passTypeIdentifier": "pass.mobile.passbook.northwind",
+                        "status": "ok"
+                      },
+                      "google": {
+                        "issuerId": "3388000000022843210",
+                        "status": "ok"
+                      },
+                      "templates": 21,
+                      "passes": 37,
+                      "createdAt": 1794362400000,
+                      "updatedAt": 1795399200000,
+                      "revision": 3
                     }
-                  },
-                  "required": [
-                    "items",
-                    "slots"
-                  ]
+                  ],
+                  "slots": {
+                    "limit": 25,
+                    "apple": 38,
+                    "google": 11,
+                    "brands": 9
+                  }
                 }
               }
             }
@@ -105710,6 +106334,10 @@
           }
         },
         "operationId": "brands.getOrgsByOrgIdBrands",
+        "x-sdk": {
+          "resource": "brands",
+          "method": "list"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -105759,60 +106387,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "branding": {
-                    "type": "object",
-                    "properties": {
-                      "accent": {
-                        "type": "string",
-                        "pattern": "^#[0-9a-fA-F]{6}$"
-                      },
-                      "supportEmail": {
-                        "type": "string",
-                        "maxLength": 254
-                      },
-                      "supportUrl": {
-                        "type": "string",
-                        "maxLength": 500
-                      },
-                      "passColors": {
-                        "type": "object",
-                        "properties": {
-                          "background": {
-                            "type": "string",
-                            "pattern": "^#[0-9a-fA-F]{6}$"
-                          },
-                          "foreground": {
-                            "type": "string",
-                            "pattern": "^#[0-9a-fA-F]{6}$"
-                          },
-                          "label": {
-                            "type": "string",
-                            "pattern": "^#[0-9a-fA-F]{6}$"
-                          }
-                        },
-                        "required": [
-                          "background",
-                          "foreground",
-                          "label"
-                        ]
-                      },
-                      "logoHasName": {
-                        "type": "boolean"
-                      }
-                    },
-                    "additionalProperties": false
-                  }
-                },
-                "required": [
-                  "name"
-                ]
+                "$ref": "#/components/schemas/BrandsCreateParams"
+              },
+              "example": {
+                "name": "Northwind Kids",
+                "branding": {
+                  "accent": "#ffc400",
+                  "supportEmail": "help@example.com"
+                }
               }
             }
           }
@@ -105823,116 +106405,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "minLength": 1,
-                      "maxLength": 64
+                  "$ref": "#/components/schemas/BrandsCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-5cab824a9d38",
+                  "default": true,
+                  "name": "Northwind Kids",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "supportEmail": "help@example.com",
+                    "supportUrl": "https://northwind.example.com/help",
+                    "passColors": {
+                      "background": "#112a4a",
+                      "foreground": "#ffffff",
+                      "label": "#ffc400"
                     },
-                    "default": {
-                      "type": "boolean"
+                    "logo": {
+                      "sha": "b9d5f7064bdca2e7b0e245a36d89c2706e27b412fa8991bdcf2a56d737c65ec6",
+                      "w": 480,
+                      "h": 150
                     },
-                    "name": {
-                      "type": "string"
+                    "icon": {
+                      "sha": "e0a44ba13217ba6ceac1a190c72761643d89b6bdb9e257c8318add2fd3d5ff3c",
+                      "w": 87,
+                      "h": 87
                     },
-                    "branding": {
-                      "$ref": "#/components/schemas/OrgBranding"
+                    "web": {
+                      "sha": "3ae6a5e159bdb427d7a42166ee23b978bef0c30335fa1d83511cac724ce5e373",
+                      "w": 480,
+                      "h": 150
                     },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "active",
-                        "retiring",
-                        "archived"
-                      ]
-                    },
-                    "apple": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "identityId": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "passTypeIdentifier": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "identityId",
-                        "passTypeIdentifier",
-                        "status"
-                      ]
-                    },
-                    "google": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "issuerId": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "issuerId",
-                        "status"
-                      ]
-                    },
-                    "templates": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "passes": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "createdAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "updatedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "revision": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
+                    "mark": "full",
+                    "logoHasName": false
                   },
-                  "required": [
-                    "id",
-                    "default",
-                    "name",
-                    "branding",
-                    "status",
-                    "apple",
-                    "google",
-                    "templates",
-                    "passes",
-                    "createdAt",
-                    "updatedAt",
-                    "revision"
-                  ]
+                  "status": "active",
+                  "apple": {
+                    "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+                    "passTypeIdentifier": "pass.mobile.passbook.northwind",
+                    "status": "ok"
+                  },
+                  "google": {
+                    "issuerId": "3388000000022843210",
+                    "status": "ok"
+                  },
+                  "templates": 21,
+                  "passes": 37,
+                  "createdAt": 1794362400000,
+                  "updatedAt": 1795399200000,
+                  "revision": 3
                 }
               }
             }
@@ -105949,6 +106469,10 @@
           }
         },
         "operationId": "brands.postOrgsByOrgIdBrands",
+        "x-sdk": {
+          "resource": "brands",
+          "method": "create"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -106031,116 +106555,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "minLength": 1,
-                      "maxLength": 64
+                  "$ref": "#/components/schemas/BrandsRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0f9e850b232d",
+                  "default": true,
+                  "name": "Northwind Kids",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "supportEmail": "help@example.com",
+                    "supportUrl": "https://northwind.example.com/help",
+                    "passColors": {
+                      "background": "#112a4a",
+                      "foreground": "#ffffff",
+                      "label": "#ffc400"
                     },
-                    "default": {
-                      "type": "boolean"
+                    "logo": {
+                      "sha": "f1937e62bfc132dcf26ebbaba583e3d5cf300602bd270ce6db8371282c6c5bb4",
+                      "w": 480,
+                      "h": 150
                     },
-                    "name": {
-                      "type": "string"
+                    "icon": {
+                      "sha": "ae0eba113b15558aa52c289107c6590c6c5d5717b7c24d8846b745916297eb3c",
+                      "w": 87,
+                      "h": 87
                     },
-                    "branding": {
-                      "$ref": "#/components/schemas/OrgBranding"
+                    "web": {
+                      "sha": "50cd639ca280c6c6273a2351e82b77259b12400130bd2bbcc1d7fdcd846944c8",
+                      "w": 480,
+                      "h": 150
                     },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "active",
-                        "retiring",
-                        "archived"
-                      ]
-                    },
-                    "apple": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "identityId": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "passTypeIdentifier": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "identityId",
-                        "passTypeIdentifier",
-                        "status"
-                      ]
-                    },
-                    "google": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "issuerId": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "issuerId",
-                        "status"
-                      ]
-                    },
-                    "templates": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "passes": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "createdAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "updatedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "revision": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
+                    "mark": "full",
+                    "logoHasName": false
                   },
-                  "required": [
-                    "id",
-                    "default",
-                    "name",
-                    "branding",
-                    "status",
-                    "apple",
-                    "google",
-                    "templates",
-                    "passes",
-                    "createdAt",
-                    "updatedAt",
-                    "revision"
-                  ]
+                  "status": "active",
+                  "apple": {
+                    "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+                    "passTypeIdentifier": "pass.mobile.passbook.northwind",
+                    "status": "ok"
+                  },
+                  "google": {
+                    "issuerId": "3388000000022843210",
+                    "status": "ok"
+                  },
+                  "templates": 21,
+                  "passes": 37,
+                  "createdAt": 1794362400000,
+                  "updatedAt": 1795399200000,
+                  "revision": 3
                 }
               }
             }
@@ -106157,6 +106619,10 @@
           }
         },
         "operationId": "brands.getOrgsByOrgIdBrandsByBrandId",
+        "x-sdk": {
+          "resource": "brands",
+          "method": "retrieve"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -106216,64 +106682,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "branding": {
-                    "type": "object",
-                    "properties": {
-                      "accent": {
-                        "type": "string",
-                        "pattern": "^#[0-9a-fA-F]{6}$"
-                      },
-                      "supportEmail": {
-                        "type": "string",
-                        "maxLength": 254
-                      },
-                      "supportUrl": {
-                        "type": "string",
-                        "maxLength": 500
-                      },
-                      "passColors": {
-                        "type": "object",
-                        "properties": {
-                          "background": {
-                            "type": "string",
-                            "pattern": "^#[0-9a-fA-F]{6}$"
-                          },
-                          "foreground": {
-                            "type": "string",
-                            "pattern": "^#[0-9a-fA-F]{6}$"
-                          },
-                          "label": {
-                            "type": "string",
-                            "pattern": "^#[0-9a-fA-F]{6}$"
-                          }
-                        },
-                        "required": [
-                          "background",
-                          "foreground",
-                          "label"
-                        ]
-                      },
-                      "logoHasName": {
-                        "type": "boolean"
-                      }
-                    },
-                    "additionalProperties": false
-                  },
-                  "expectedRevision": {
-                    "type": "integer",
-                    "exclusiveMinimum": 0
-                  }
+                "$ref": "#/components/schemas/BrandsUpdateParams"
+              },
+              "example": {
+                "name": "Northwind Kids",
+                "branding": {
+                  "accent": "#ffc400",
+                  "supportEmail": "help@example.com"
                 },
-                "required": [
-                  "expectedRevision"
-                ]
+                "expectedRevision": 3
               }
             }
           }
@@ -106284,116 +106701,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "minLength": 1,
-                      "maxLength": 64
+                  "$ref": "#/components/schemas/BrandsUpdateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-e88b84578cb4",
+                  "default": true,
+                  "name": "Northwind Kids",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "supportEmail": "help@example.com",
+                    "supportUrl": "https://northwind.example.com/help",
+                    "passColors": {
+                      "background": "#112a4a",
+                      "foreground": "#ffffff",
+                      "label": "#ffc400"
                     },
-                    "default": {
-                      "type": "boolean"
+                    "logo": {
+                      "sha": "23eb90d2f0f5429e6d6d9c9b4db77bcc0fb694d9e079394ce5fb96849eeaeff2",
+                      "w": 480,
+                      "h": 150
                     },
-                    "name": {
-                      "type": "string"
+                    "icon": {
+                      "sha": "8490cadfcac48d97ad5a425597a0421ba7b4d3e915efa38afdf35815dcaf1323",
+                      "w": 87,
+                      "h": 87
                     },
-                    "branding": {
-                      "$ref": "#/components/schemas/OrgBranding"
+                    "web": {
+                      "sha": "87c7bfd6be81791edb58ab7ae25331210761e1cbeb095361d86f2a6153ca224a",
+                      "w": 480,
+                      "h": 150
                     },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "active",
-                        "retiring",
-                        "archived"
-                      ]
-                    },
-                    "apple": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "identityId": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "passTypeIdentifier": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "identityId",
-                        "passTypeIdentifier",
-                        "status"
-                      ]
-                    },
-                    "google": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "issuerId": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "issuerId",
-                        "status"
-                      ]
-                    },
-                    "templates": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "passes": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "createdAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "updatedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "revision": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
+                    "mark": "full",
+                    "logoHasName": false
                   },
-                  "required": [
-                    "id",
-                    "default",
-                    "name",
-                    "branding",
-                    "status",
-                    "apple",
-                    "google",
-                    "templates",
-                    "passes",
-                    "createdAt",
-                    "updatedAt",
-                    "revision"
-                  ]
+                  "status": "active",
+                  "apple": {
+                    "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+                    "passTypeIdentifier": "pass.mobile.passbook.northwind",
+                    "status": "ok"
+                  },
+                  "google": {
+                    "issuerId": "3388000000022843210",
+                    "status": "ok"
+                  },
+                  "templates": 21,
+                  "passes": 37,
+                  "createdAt": 1794362400000,
+                  "updatedAt": 1795399200000,
+                  "revision": 3
                 }
               }
             }
@@ -106410,6 +106765,10 @@
           }
         },
         "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
+        "x-sdk": {
+          "resource": "brands",
+          "method": "update"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -106471,116 +106830,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "minLength": 1,
-                      "maxLength": 64
+                  "$ref": "#/components/schemas/BrandsArchiveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-32b12c9f6a47",
+                  "default": true,
+                  "name": "Northwind Kids",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "supportEmail": "help@example.com",
+                    "supportUrl": "https://northwind.example.com/help",
+                    "passColors": {
+                      "background": "#112a4a",
+                      "foreground": "#ffffff",
+                      "label": "#ffc400"
                     },
-                    "default": {
-                      "type": "boolean"
+                    "logo": {
+                      "sha": "2e1147dfb9438c9d471d9511f6a08277d0552614c19c899ad1801a7d241d1f30",
+                      "w": 480,
+                      "h": 150
                     },
-                    "name": {
-                      "type": "string"
+                    "icon": {
+                      "sha": "d65891ce33891011dcd828d07f7da5ce09c69fef4536443659e5be711dcc6b94",
+                      "w": 87,
+                      "h": 87
                     },
-                    "branding": {
-                      "$ref": "#/components/schemas/OrgBranding"
+                    "web": {
+                      "sha": "d84eacdad07e4e0100e57c8a18022bd980828c8159496240aa0257711c84840d",
+                      "w": 480,
+                      "h": 150
                     },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "active",
-                        "retiring",
-                        "archived"
-                      ]
-                    },
-                    "apple": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "identityId": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "passTypeIdentifier": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "identityId",
-                        "passTypeIdentifier",
-                        "status"
-                      ]
-                    },
-                    "google": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "issuerId": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "issuerId",
-                        "status"
-                      ]
-                    },
-                    "templates": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "passes": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "createdAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "updatedAt": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 0
-                    },
-                    "revision": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
+                    "mark": "full",
+                    "logoHasName": false
                   },
-                  "required": [
-                    "id",
-                    "default",
-                    "name",
-                    "branding",
-                    "status",
-                    "apple",
-                    "google",
-                    "templates",
-                    "passes",
-                    "createdAt",
-                    "updatedAt",
-                    "revision"
-                  ]
+                  "status": "active",
+                  "apple": {
+                    "identityId": "0193a1b2-7c00-7000-8000-0000000000d1",
+                    "passTypeIdentifier": "pass.mobile.passbook.northwind",
+                    "status": "ok"
+                  },
+                  "google": {
+                    "issuerId": "3388000000022843210",
+                    "status": "ok"
+                  },
+                  "templates": 21,
+                  "passes": 37,
+                  "createdAt": 1794362400000,
+                  "updatedAt": 1795399200000,
+                  "revision": 3
                 }
               }
             }
@@ -106597,6 +106894,10 @@
           }
         },
         "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandId",
+        "x-sdk": {
+          "resource": "brands",
+          "method": "archive"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -109097,7 +109398,7 @@
                 },
                 "example": {
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-                  "name": "Northwind Climbing",
+                  "name": "Northwind Kids",
                   "accent": "#ffc400",
                   "webLogo": {
                     "url": "/brand/0193a1b2-7c00-7000-8000-0000000000a1/9f2c4e1a7b3d.png",
@@ -109204,7 +109505,7 @@
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "slug": "northwind-climbing",
-                  "name": "Northwind Climbing",
+                  "name": "Northwind Kids",
                   "status": "active",
                   "personal": false,
                   "kind": "standard",
@@ -109336,7 +109637,7 @@
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "slug": "northwind-climbing",
-                  "name": "Northwind Climbing",
+                  "name": "Northwind Kids",
                   "status": "active",
                   "personal": false,
                   "kind": "standard",
@@ -109462,7 +109763,7 @@
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "slug": "northwind-climbing",
-                  "name": "Northwind Climbing",
+                  "name": "Northwind Kids",
                   "status": "active",
                   "personal": false,
                   "kind": "standard",

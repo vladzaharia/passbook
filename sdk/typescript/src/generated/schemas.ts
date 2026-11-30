@@ -380,6 +380,155 @@ export type BrandWebLogoUploadParams = {
   configRevision?: number;
 };
 
+export type BrandsArchiveResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsCreateParams = {
+  name: string;
+  branding?: {
+    accent?: string;
+    supportEmail?: string;
+    supportUrl?: string;
+    passColors?: {
+      background: string;
+      foreground: string;
+      label: string;
+    };
+    logoHasName?: boolean;
+  };
+};
+
+export type BrandsCreateResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsListResponse = {
+  items: Array<{
+    id: string | null;
+    default: boolean;
+    name: string;
+    branding: OrgBranding;
+    status: "active" | "retiring" | "archived";
+    apple: {
+      identityId: string;
+      passTypeIdentifier: string;
+      status: string;
+    } | null;
+    google: {
+      issuerId: string;
+      status: string;
+    } | null;
+    templates: number;
+    passes: number;
+    createdAt: number | null;
+    updatedAt: number | null;
+    revision: number;
+  }>;
+  slots: {
+    limit: number | null;
+    apple: number;
+    google: number;
+    brands: number;
+  };
+};
+
+export type BrandsRetrieveResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
+export type BrandsUpdateParams = {
+  name?: string;
+  branding?: {
+    accent?: string;
+    supportEmail?: string;
+    supportUrl?: string;
+    passColors?: {
+      background: string;
+      foreground: string;
+      label: string;
+    };
+    logoHasName?: boolean;
+  };
+  expectedRevision: number;
+};
+
+export type BrandsUpdateResponse = {
+  id: string | null;
+  default: boolean;
+  name: string;
+  branding: OrgBranding;
+  status: "active" | "retiring" | "archived";
+  apple: {
+    identityId: string;
+    passTypeIdentifier: string;
+    status: string;
+  } | null;
+  google: {
+    issuerId: string;
+    status: string;
+  } | null;
+  templates: number;
+  passes: number;
+  createdAt: number | null;
+  updatedAt: number | null;
+  revision: number;
+};
+
 export type Broadcast = {
   id: string;
   orgId: string;

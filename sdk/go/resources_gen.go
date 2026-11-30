@@ -2651,6 +2651,61 @@ func (r *MembershipsResource) UpdateRoles(ctx context.Context, id string, member
 	return &out, nil
 }
 
+type BrandsResource struct {
+	c *core
+}
+
+func newBrandsResource(c *core) *BrandsResource {
+	return &BrandsResource{
+		c: c,
+	}
+}
+
+// Archive Archive a brand and free its slot; refused while templates use it `DELETE /api/v1/orgs/{orgId}/brands/{brandId}`
+func (r *BrandsResource) Archive(ctx context.Context, orgId string, brandId string, opts ...RequestOption) (*BrandsArchiveResult, error) {
+	var out BrandsArchiveResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create Create a brand; it takes a slot of the identity limit (Idempotency-Key) `POST /api/v1/orgs/{orgId}/brands`
+func (r *BrandsResource) Create(ctx context.Context, orgId string, body *BrandsCreateBody, opts ...RequestOption) (*BrandsCreateResult, error) {
+	var out BrandsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List the organization and its brands, with the identity slots in use `GET /api/v1/orgs/{orgId}/brands`
+func (r *BrandsResource) List(ctx context.Context, orgId string, opts ...RequestOption) (*BrandsListResult, error) {
+	var out BrandsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read a brand `GET /api/v1/orgs/{orgId}/brands/{brandId}`
+func (r *BrandsResource) Retrieve(ctx context.Context, orgId string, brandId string, opts ...RequestOption) (*BrandsRetrieveResult, error) {
+	var out BrandsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Change a brand’s name or look; expectedRevision guards against a stale edit `PATCH /api/v1/orgs/{orgId}/brands/{brandId}`
+func (r *BrandsResource) Update(ctx context.Context, orgId string, brandId string, body *BrandsUpdateBody, opts ...RequestOption) (*BrandsUpdateResult, error) {
+	var out BrandsUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type WalletHealthResource struct {
 	c *core
 }
@@ -4584,6 +4639,7 @@ type Resources struct {
 	Orgs                 *OrgsResource
 	Invitations          *InvitationsResource
 	Memberships          *MembershipsResource
+	Brands               *BrandsResource
 	WalletHealth         *WalletHealthResource
 	PassImports          *PassImportsResource
 	Passes               *PassesResource
@@ -4631,6 +4687,7 @@ func newResources(c *core) Resources {
 		Orgs:                 newOrgsResource(c),
 		Invitations:          newInvitationsResource(c),
 		Memberships:          newMembershipsResource(c),
+		Brands:               newBrandsResource(c),
 		WalletHealth:         newWalletHealthResource(c),
 		PassImports:          newPassImportsResource(c),
 		Passes:               newPassesResource(c),

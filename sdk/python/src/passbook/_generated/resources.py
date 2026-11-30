@@ -2437,6 +2437,56 @@ class MembershipsResource:
         return self._core.request("PATCH", f"/api/v1/orgs/{_p(id)}/memberships/{_p(membership_id)}", body=body, result=m.MembershipsUpdateRolesResult, **opts)
 
 
+class BrandsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def archive(
+        self,
+        org_id: str,
+        brand_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsArchiveResult:
+        """Archive a brand and free its slot; refused while templates use it `DELETE /api/v1/orgs/{orgId}/brands/{brandId}`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}", result=m.BrandsArchiveResult, **opts)
+
+    def create(
+        self,
+        org_id: str,
+        body: m.BrandsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsCreateResult:
+        """Create a brand; it takes a slot of the identity limit (Idempotency-Key) `POST /api/v1/orgs/{orgId}/brands`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/brands", body=body, result=m.BrandsCreateResult, **opts)
+
+    def list(
+        self,
+        org_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsListResult:
+        """List the organization and its brands, with the identity slots in use `GET /api/v1/orgs/{orgId}/brands`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/brands", result=m.BrandsListResult, **opts)
+
+    def retrieve(
+        self,
+        org_id: str,
+        brand_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsRetrieveResult:
+        """Read a brand `GET /api/v1/orgs/{orgId}/brands/{brandId}`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}", result=m.BrandsRetrieveResult, **opts)
+
+    def update(
+        self,
+        org_id: str,
+        brand_id: str,
+        body: m.BrandsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BrandsUpdateResult:
+        """Change a brand’s name or look; expectedRevision guards against a stale edit `PATCH /api/v1/orgs/{orgId}/brands/{brandId}`"""
+        return self._core.request("PATCH", f"/api/v1/orgs/{_p(org_id)}/brands/{_p(brand_id)}", body=body, result=m.BrandsUpdateResult, **opts)
+
+
 class WalletHealthResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4308,6 +4358,7 @@ class Resources:
         self.orgs = OrgsResource(core)
         self.invitations = InvitationsResource(core)
         self.memberships = MembershipsResource(core)
+        self.brands = BrandsResource(core)
         self.wallet_health = WalletHealthResource(core)
         self.pass_imports = PassImportsResource(core)
         self.passes = PassesResource(core)

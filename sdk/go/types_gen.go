@@ -537,6 +537,146 @@ type BrandWebLogoUploadParams struct {
 
 type BrandWebLogoUploadResult = Org
 
+type BrandsArchiveResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsArchiveResult = BrandsArchiveResponse
+
+type BrandsCreateBody = BrandsCreateParams
+
+type BrandsCreateParams struct {
+	Name     string                      `json:"name"`
+	Branding *BrandsCreateParamsBranding `json:"branding,omitempty"`
+}
+
+type BrandsCreateParamsBranding struct {
+	Accent       *string                               `json:"accent,omitempty"`
+	SupportEmail *string                               `json:"supportEmail,omitempty"`
+	SupportURL   *string                               `json:"supportUrl,omitempty"`
+	PassColors   *BrandsCreateParamsBrandingPassColors `json:"passColors,omitempty"`
+	LogoHasName  *bool                                 `json:"logoHasName,omitempty"`
+}
+
+type BrandsCreateParamsBrandingPassColors struct {
+	Background string `json:"background"`
+	Foreground string `json:"foreground"`
+	Label      string `json:"label"`
+}
+
+type BrandsCreateResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsCreateResult = BrandsCreateResponse
+
+type BrandsListResponse struct {
+	Items []BrandsListResponseItemsItem `json:"items"`
+	Slots BrandsListResponseSlots       `json:"slots"`
+}
+
+type BrandsListResponseItemsItem struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsListResponseSlots struct {
+	Limit  *int64 `json:"limit"`
+	Apple  int64  `json:"apple"`
+	Google int64  `json:"google"`
+	Brands int64  `json:"brands"`
+}
+
+type BrandsListResult = BrandsListResponse
+
+type BrandsRetrieveResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsRetrieveResult = BrandsRetrieveResponse
+
+type BrandsUpdateBody = BrandsUpdateParams
+
+type BrandsUpdateParams struct {
+	Name             *string                     `json:"name,omitempty"`
+	Branding         *BrandsUpdateParamsBranding `json:"branding,omitempty"`
+	ExpectedRevision int64                       `json:"expectedRevision"`
+}
+
+type BrandsUpdateParamsBranding struct {
+	Accent       *string                               `json:"accent,omitempty"`
+	SupportEmail *string                               `json:"supportEmail,omitempty"`
+	SupportURL   *string                               `json:"supportUrl,omitempty"`
+	PassColors   *BrandsUpdateParamsBrandingPassColors `json:"passColors,omitempty"`
+	LogoHasName  *bool                                 `json:"logoHasName,omitempty"`
+}
+
+type BrandsUpdateParamsBrandingPassColors struct {
+	Background string `json:"background"`
+	Foreground string `json:"foreground"`
+	Label      string `json:"label"`
+}
+
+type BrandsUpdateResponse struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsUpdateResult = BrandsUpdateResponse
+
 type Broadcast struct {
 	ID         string          `json:"id"`
 	OrgID      string          `json:"orgId"`

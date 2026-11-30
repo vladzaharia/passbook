@@ -1224,6 +1224,49 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"brands.list", "GET", "/api/v1/orgs/id1/brands", false,
+		"", `{"items":[{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}],"slots":{"limit":0,"apple":0,"google":0,"brands":0}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Brands.List(ctx, "id1")
+		},
+	},
+	{
+		"brands.create", "POST", "/api/v1/orgs/id1/brands", false,
+		`{"name":"x"}`, `{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BrandsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Brands.Create(ctx, "id1", &b)
+		},
+	},
+	{
+		"brands.retrieve", "GET", "/api/v1/orgs/id1/brands/id2", false,
+		"", `{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Brands.Retrieve(ctx, "id1", "id2")
+		},
+	},
+	{
+		"brands.update", "PATCH", "/api/v1/orgs/id1/brands/id2", false,
+		`{"expectedRevision":0}`, `{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BrandsUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Brands.Update(ctx, "id1", "id2", &b)
+		},
+	},
+	{
+		"brands.archive", "DELETE", "/api/v1/orgs/id1/brands/id2", false,
+		"", `{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Brands.Archive(ctx, "id1", "id2")
+		},
+	},
+	{
 		"orgs.retrievePassSetup", "GET", "/api/v1/orgs/id1/pass-setup", false,
 		"", `{"orgId":"x","mode":"live","revision":"x","passCount":0,"brand":{"name":{"value":"x","source":"passbook"},"logo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"icon":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"webLogo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","sameAsLogo":false},"passColors":{"value":{"background":"x","foreground":"x","label":"x"},"source":"passbook","templatesOwn":0},"logoHasName":{"value":false,"source":"passbook"},"accent":{"value":"x","source":"passbook"},"mark":{"chosen":"full","effective":"full","allowed":["full"]},"support":{"email":{"value":"x","source":"passbook"},"url":{"value":"x","source":"passbook"}},"email":{"fromName":{"value":"x","source":"passbook"},"buddy":false}},"channels":{},"apple":{"identity":{"id":"x","provider":"apple","orgId":"x","label":"x","identifier":"x","kind":"platform","status":"provisioning","notBefore":0,"notAfter":0,"rotation":"auto","nextRotationAt":0,"issuing":false,"isDefault":false,"passCount":0,"createdAt":0},"sharedIdentifier":"x","push":"unknown","run":{"id":"x","orgId":"x","kind":"provision","targetType":"identity","targetId":"x","state":"queued","step":"x","attempt":0,"waitingFor":"x","errorCode":"x","createdAt":0,"updatedAt":0,"finishedAt":0},"managedAllowed":false,"passesOnShared":0},"templates":[{"id":"x","name":"x","ownBrand":["colors"],"placeholders":["logo"],"channels":{}}],"checks":[{"code":"BRAND_LOGO","level":"error","area":"brand","message":"x","fix":{"action":"upload_logo"}}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

@@ -222,14 +222,6 @@
     "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandId",
     "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}",
     "change": "new operation",
-    "note": ""
-  },
-  {
-    "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}: new",
-    "class": "notable",
-    "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandId",
-    "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}",
-    "change": "new endpoint",
     "note": "Archives a brand and frees its slot; 409 BRAND_IN_USE while a template uses it."
   },
   {
@@ -3336,14 +3328,6 @@
     "operationId": "brands.getOrgsByOrgIdBrands",
     "op": "GET /api/v1/orgs/{orgId}/brands",
     "change": "new operation",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/orgs/{orgId}/brands: new",
-    "class": "notable",
-    "operationId": "brands.getOrgsByOrgIdBrands",
-    "op": "GET /api/v1/orgs/{orgId}/brands",
-    "change": "new endpoint",
     "note": "List the organization and its brands, with identity slots in use."
   },
   {
@@ -3352,14 +3336,6 @@
     "operationId": "brands.getOrgsByOrgIdBrandsByBrandId",
     "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}",
     "change": "new operation",
-    "note": ""
-  },
-  {
-    "key": "GET /api/v1/orgs/{orgId}/brands/{brandId}: new",
-    "class": "notable",
-    "operationId": "brands.getOrgsByOrgIdBrandsByBrandId",
-    "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}",
-    "change": "new endpoint",
     "note": "Reads a brand."
   },
   {
@@ -6488,14 +6464,6 @@
     "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
     "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
     "change": "new operation",
-    "note": ""
-  },
-  {
-    "key": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}: new",
-    "class": "notable",
-    "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
-    "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
-    "change": "new endpoint",
     "note": "Changes a brand name or look; expectedRevision guards a stale edit (409 BRAND_CHANGED)."
   },
   {
@@ -9481,14 +9449,6 @@
     "operationId": "brands.postOrgsByOrgIdBrands",
     "op": "POST /api/v1/orgs/{orgId}/brands",
     "change": "new operation",
-    "note": ""
-  },
-  {
-    "key": "POST /api/v1/orgs/{orgId}/brands: new",
-    "class": "notable",
-    "operationId": "brands.postOrgsByOrgIdBrands",
-    "op": "POST /api/v1/orgs/{orgId}/brands",
-    "change": "new endpoint",
     "note": "Creates a brand; it takes a slot of identity.managed (the org holds one, so a limit of 3 allows 2 brands). Over the limit answers 403 FEATURE_LIMIT_REACHED."
   },
   {
