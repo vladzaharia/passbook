@@ -44,6 +44,7 @@ export const WARNING_CODES = [
   'MISSING_IMAGE',
   'NFC',
   'NFC_STYLE',
+  'PAPER_ART_RES',
   'PAPER_FIELD',
   'PAPER_FIELD_UNDRAWN',
   'PAPER_INK',

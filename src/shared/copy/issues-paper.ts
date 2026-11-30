@@ -2,6 +2,7 @@ import type { WarningCode } from '@/passkit/warning-codes.ts';
 import { named, type Words } from './issues-named.ts';
 
 export const PAPER_WORDS = {
+  PAPER_ART_RES: 'The print image is under 300 dpi at its largest use. It prints soft.',
   PAPER_FIELD: named(
     'A printed field is not on the pass.',
     ['name'],
