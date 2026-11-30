@@ -100,7 +100,11 @@ function tiled(box: Rect, pitch: number, angle: number, tile: ScenePath[], t: nu
 export const drawMotif: Draw = (ctx, p: Placed) => {
   const s = p.slot as SlotOf<'motif'>;
   const motif = ctx.input.motifs?.get(s.motif);
-  if (!motif) return undefined;
+  if (!motif) {
+    // The template's own icon has no drawing here: say so, never a silent blank.
+    if (s.motif === 'glyph:blueprint') ctx.undraw(s.motif);
+    return undefined;
+  }
   const mono = derivedMono(ctx);
   if (mono && s.mono !== 'stroke') return undefined;
   const bound = boundValue(ctx, s.highlight);

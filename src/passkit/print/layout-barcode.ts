@@ -59,7 +59,10 @@ function secondValue(ctx: FaceCtx, s: SlotOf<'barcode'>): string | undefined {
     value = typeof bound === 'string' ? bound.trim() : undefined;
   }
   if (!value) {
-    if (s.link && (s.link === 'claim' ? links?.claimBase : links?.orgSite)) ctx.blank(s.id);
+    if (!s.link) return undefined;
+    // An origin that was given but is unusable blanks the slot; one that is missing is undrawn.
+    if (s.link === 'claim' ? links?.claimBase : links?.orgSite) ctx.blank(s.id);
+    else ctx.undraw(`barcode:${s.link}`);
     return undefined;
   }
   const ok = guard(value, creds, place);

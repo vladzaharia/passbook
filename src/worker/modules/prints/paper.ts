@@ -62,13 +62,25 @@ export function printFiles(
     const slot = printArtSlot(a.name);
     if (slot) out[slot] = a.name;
   }
-  const has = (name: string | undefined) =>
-    name && assets.some((a) => a.name === name) ? name : undefined;
-  const front = has(art?.front);
-  const back = has(art?.back);
+  const front = artFile(assets, art?.front);
+  const back = artFile(assets, art?.back);
   if (front) out['print-front'] = front;
   if (back) out['print-back'] = back;
   return out;
+}
+
+/** The file an `art` name points at: the name itself or `<name>.png`. */
+const artFile = (assets: readonly { name: string }[], name: string | undefined) =>
+  name ? assets.find((a) => a.name === name || a.name === `${name}.png`)?.name : undefined;
+
+/** Names in `art` that no file answers to (`print` means the face's own print art). */
+export function missingPrintArt(
+  assets: readonly { name: string }[],
+  art?: { front?: string; back?: string },
+): string[] {
+  return [art?.front, art?.back].filter(
+    (n): n is string => n !== undefined && n !== 'print' && !artFile(assets, n),
+  );
 }
 
 export interface PaperTicket {
@@ -111,6 +123,12 @@ export async function paperTicket(
   const logo = bestImage(template.assets, 'logo');
   const art = content.art ? bestImage(template.assets, content.art) : undefined;
   const print = printFiles(template.assets, design.art);
+  if (missingPrintArt(template.assets, design.art).length > 0)
+    ctx.log.warn('prints.art_missing', {
+      code: 'PRINT_ART_MISSING',
+      orgId: pass.orgId,
+      templateId: pass.templateId,
+    });
   return {
     design,
     content,

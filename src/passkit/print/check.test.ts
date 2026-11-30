@@ -51,6 +51,31 @@ const codes = (d: PrintDesign, ctx?: Parameters<typeof checkDesign>[1]) =>
   checkDesign(d, ctx).map((i) => i.code);
 
 describe('checkDesign', () => {
+  it('rejects a door code or typed code that an option can hide', () => {
+    const when = { option: 'tone', in: ['dark'] };
+    const options = { options: [{ id: 'tone', values: ['dark', 'light'], default: 'light' }] };
+    const typed = {
+      id: 'typed',
+      type: 'typed',
+      lines: 2,
+      size: 8,
+      box: { l: 4, b: 4, w: 60, h: 10 },
+    };
+    const gated = card([], [], options);
+    expect(codes(gated)).not.toContain('PRINT_CODE_WHEN');
+    const hidden = PrintDesignSchema.parse({
+      ...gated,
+      formats: {
+        'card-landscape': {
+          front: { slots: [bg, title, { ...code, when }, { ...typed, when }] },
+          back: { slots: [terms] },
+        },
+      },
+    } as PrintDesignInput);
+    const found = checkDesign(hidden).filter((i) => i.code === 'PRINT_CODE_WHEN');
+    expect(found.map((i) => i.at).join()).toMatch(/code.*typed|typed.*code/);
+  });
+
   it('passes a clean two-sided card and a clean half sheet', () => {
     expect(checkDesign(card())).toEqual([]);
     const half = PrintDesignSchema.parse({

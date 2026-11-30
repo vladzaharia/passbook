@@ -91,7 +91,7 @@ interface Faces<D> {
   faces: FaceOut<D>[];
   lossy: boolean;
   blanked: string[];
-  undrawn: SlotType[];
+  undrawn: string[];
 }
 
 function facesToDraw(input: LayoutInput): { face: Face; twoSided: boolean }[] {
@@ -135,7 +135,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   const options = optionValues(input);
   const page = pageRect(input.size);
   const blanked = new Set<string>();
-  const undrawn = new Set<SlotType>();
+  const undrawn = new Set<string>();
   let lossy = false;
   const faces: FaceOut<D>[] = [];
   for (const { face, twoSided } of facesToDraw(input)) {
@@ -167,6 +167,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       options,
       slots: new Map(shown.map((p) => [p.slot.id, p])),
       blank: (id) => blanked.add(id),
+      undraw: (what) => undrawn.add(what),
       lossy: (flag) => {
         lossy ||= flag;
       },
