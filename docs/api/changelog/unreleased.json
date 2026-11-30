@@ -10980,6 +10980,14 @@
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
   },
   {
+    "key": "POST /api/v1/scan/staff/extend 200.staffEnded: field added",
+    "class": "additive",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "200.staffEnded: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan/staff/extend new operation",
     "class": "additive",
     "operationId": "scan.postScanStaffExtend",
