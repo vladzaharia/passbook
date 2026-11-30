@@ -69,7 +69,7 @@ describe('POST /assistant/runs with a key', () => {
     expect(create).toHaveBeenCalledTimes(1);
     const row = await first<{ user_id: string; principal: string }>(
       kit.env.DB,
-      'SELECT user_id, principal FROM ai_runs WHERE id = ?',
+      'SELECT t.created_by AS user_id, r.principal FROM ai_runs r JOIN ai_threads t ON t.id = r.thread_id WHERE r.id = ?',
       [runId],
     );
     expect(row?.user_id).toBe(user.id);
@@ -103,7 +103,7 @@ describe('POST /assistant/runs with a key', () => {
       [runId],
     );
     const authority = runAuthorityOf(JSON.parse(row?.principal ?? '{}'));
-    await run(kit.env.DB, `UPDATE memberships SET roles = '["pass_operator"]' WHERE id = ?`, [
+    await run(kit.env.DB, `UPDATE org_memberships SET roles = '["pass_operator"]' WHERE id = ?`, [
       membership,
     ]);
     const ctx = assistantRunContext(kit.env, { runId }, undefined, kit.clock);

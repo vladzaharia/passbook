@@ -29,16 +29,22 @@
     "fix": "Send the request without imageAssetIds.",
     "retryable": false
   },
-  "AI_KEY_RUN_UNSUPPORTED": {
-    "title": "Signed-in member required",
-    "when": "The assistant runs as a signed-in member, not an API key.",
-    "fix": "Start the run from a signed-in session.",
+  "AI_KEY_SCOPE_MISSING": {
+    "title": "Key cannot run the assistant",
+    "when": "The key lacks assistant:run or templates:write, or is not a Test key.",
+    "fix": "Create a Test key with both scopes.",
     "retryable": false
   },
   "AI_NO_PROPOSAL": {
     "title": "No proposal to apply",
     "when": "The run has no saved proposal: it is still running or ended without one.",
     "fix": "Apply a run whose status is proposal.",
+    "retryable": false
+  },
+  "AI_PRINCIPAL_UNSUPPORTED": {
+    "title": "Signed-in member required",
+    "when": "The route reads or changes a run, which belongs to a signed-in member; a key can only start one.",
+    "fix": "Use a signed-in session.",
     "retryable": false
   },
   "AI_PROPOSAL_STALE": {

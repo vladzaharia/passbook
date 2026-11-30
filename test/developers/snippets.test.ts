@@ -68,6 +68,9 @@ const DARK_PROVIDER = new Set([
   'wallet-health.postOrgsByOrgIdWalletHealthByProviderRecheck',
 ]);
 
+/** The sandbox key never holds `assistant:run`, and a run is read, cancelled and applied by its member: both refuse a key by design. */
+const ASSISTANT_KEY_REFUSALS = new Set(['AI_KEY_SCOPE_MISSING', 'AI_PRINCIPAL_UNSUPPORTED']);
+
 /** One line per call the API refused. */
 function failures(id: string, calls: Call[]): string[] {
   if (calls.length === 0) return [`${id}: made no request`];
@@ -76,6 +79,7 @@ function failures(id: string, calls: Call[]): string[] {
       (c) =>
         !reached(c) &&
         !(LIVE_ONLY.get(id) === c.code) &&
+        !(id.startsWith('assistant.') && ASSISTANT_KEY_REFUSALS.has(c.code ?? '')) &&
         !(DARK_PROVIDER.has(id) && c.code === 'WALLET_PROVIDER_DISABLED'),
     )
     .map((c) => `${id}: ${c.method} ${c.path} ${c.status} ${c.code} ${c.detail ?? ''}`);

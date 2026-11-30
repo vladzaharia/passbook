@@ -1,6 +1,6 @@
 import type { StartRun } from '../../../shared/contracts/assistant.ts';
 import { ForbiddenError, ValidationError } from '../../platform/errors.ts';
-import { AiUnavailableError } from '../../platform/errors-ai.ts';
+import { AiBudgetPausedError, AiUnavailableError } from '../../platform/errors-ai.ts';
 import { UnavailableError } from '../../platform/errors-core.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -46,7 +46,8 @@ export async function startAssistantRun(
   await enforceRateLimit(ctx.env, 'RL_AI_RUN', `user:${userId}`);
   await enforceRateLimit(ctx.env, 'RL_AI_RUN', `org:${orgId}`);
   const status = await assistantStatus(ctx, orgId);
-  if (!status.available) throw new AiUnavailableError();
+  if (!status.available)
+    throw status.reason === 'budget_paused' ? new AiBudgetPausedError() : new AiUnavailableError();
   if (body.imageAssetIds?.length)
     throw new ValidationError(
       'Images cannot be added to a run yet.',
