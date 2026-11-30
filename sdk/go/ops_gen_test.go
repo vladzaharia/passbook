@@ -111,7 +111,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistantRuns.retrieve", "GET", "/api/v1/assistant/runs/id1", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Retrieve(ctx, "id1")
 		},
@@ -125,7 +125,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistantRuns.cancel", "POST", "/api/v1/assistant/runs/id1/cancel", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Cancel(ctx, "id1")
 		},

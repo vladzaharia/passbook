@@ -356,6 +356,7 @@ type AssistantRunsCancelResponse struct {
 	Interim          *string                                  `json:"interim"`
 	Credits          AssistantRunsCancelResponseCredits       `json:"credits"`
 	Proposal         map[string]any                           `json:"proposal"`
+	Links            []string                                 `json:"links"`
 	ResultTemplateID *string                                  `json:"resultTemplateId"`
 	Result           map[string]any                           `json:"result"`
 	Preview          map[string]any                           `json:"preview"`
@@ -387,6 +388,7 @@ type AssistantRunsRetrieveResponse struct {
 	Interim          *string                                    `json:"interim"`
 	Credits          AssistantRunsRetrieveResponseCredits       `json:"credits"`
 	Proposal         map[string]any                             `json:"proposal"`
+	Links            []string                                   `json:"links"`
 	ResultTemplateID *string                                    `json:"resultTemplateId"`
 	Result           map[string]any                             `json:"result"`
 	Preview          map[string]any                             `json:"preview"`
