@@ -5,8 +5,8 @@ import { cn } from '../../lib/cn.ts';
 import { formatTime } from '../../lib/format.ts';
 import { EntityAvatar } from '../../ui/avatar.tsx';
 import { Button } from '../../ui/button.tsx';
-import { EmptyState } from '../../ui/empty-state.tsx';
 import { ProgressBar } from '../../ui/progress-bar.tsx';
+import { StateView } from '../../ui/state-view.tsx';
 import { stayText } from '../machine/access-view.ts';
 import { fill } from '../ui/copy.ts';
 import { ACCESS_COPY } from '../ui/copy-access.ts';
@@ -195,7 +195,7 @@ export function RollCallPanel({
       </fieldset>
       <div className={cn('scan-rc-body', stale && 'scan-rc-stale')} data-stale={stale || undefined}>
         {people.length === 0 ? (
-          <EmptyState inline art="people" title={COPY.empty} />
+          <StateView size="inline" art="people" title={COPY.empty} />
         ) : (
           <ol className="scan-in-list" data-testid="roll-call-list">
             {people.map((p, i) => (

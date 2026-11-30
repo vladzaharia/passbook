@@ -26,7 +26,10 @@ test('a customer screen follows only the door it is bound to', async ({ browser 
       );
     const north = await add('North door', 'phone');
     const south = await add('South door', 'phone');
-    const northScreen = await add('North screen', 'customer', { follows: [north.id] });
+    const northScreen = await add('North screen', 'customer', {
+      follows: [north.id],
+      appearance: 'dark',
+    });
     const allScreen = await add('All screen', 'customer');
     await expect(
       api.send('PATCH', `${devices}/${allScreen.id}`, { overrides: { follows: ['elsewhere'] } }),
@@ -41,6 +44,7 @@ test('a customer screen follows only the door it is bound to', async ({ browser 
       await pairScanner(page, code);
       return page;
     };
+    // A Screen is light by default, and follows its own appearance setting once one is set.
     const doorN = await pair(north.pairing.code, 390);
     const doorS = await pair(south.pairing.code, 390);
     const screenN = await pair(northScreen.pairing.code, 800);
@@ -54,6 +58,8 @@ test('a customer screen follows only the door it is bound to', async ({ browser 
       await field.press('Enter');
       await expect(door.getByTestId('scan-result')).toBeVisible();
     };
+    await expect(screenA.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(screenN.locator('html')).toHaveAttribute('data-theme', 'dark');
     for (const screen of [screenN, screenA])
       await expect(screen.getByTestId('duo-customer-display')).toHaveAttribute(
         'data-status',

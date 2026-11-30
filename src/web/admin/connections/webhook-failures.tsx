@@ -7,12 +7,12 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
-  EmptyState,
-  ErrorState,
   Skeleton,
+  StateView,
   StatusPill,
   toast,
 } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import {
   type RetainedWebhook,
   useReplayWebhook,
@@ -77,9 +77,14 @@ export function WebhookFailures({
         {failures.isPending ? (
           <Skeleton className="h-16" />
         ) : failures.isError ? (
-          <ErrorState inline error={failures.error} onRetry={() => void failures.refetch()} />
+          <QueryFailed
+            subject="failed webhooks"
+            compact
+            error={failures.error}
+            onRetry={() => failures.refetch()}
+          />
         ) : groups.length === 0 ? (
-          <EmptyState inline art="plugs" title="No failed webhooks" />
+          <StateView size="inline" art="plugs" title="No failed webhooks" />
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {groups.map((g) => {
