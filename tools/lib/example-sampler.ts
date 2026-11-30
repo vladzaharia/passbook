@@ -481,6 +481,7 @@ const FIELD: Record<string, Maker> = {
   requestBody: t('{"limit":25}'),
   responseBody: t('{"items":[],"nextCursor":null}'),
   orgSlug: t(ORG_SLUG),
+  period: t('2026-11'),
   confirm: t(ORG_SLUG),
   nameInput: t(ORG),
   revision: t('4'),

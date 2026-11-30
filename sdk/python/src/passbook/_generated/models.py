@@ -806,6 +806,7 @@ __all__ = [
     "OrgsPlanRetrieveResponse",
     "OrgsPlanRetrieveResponseFeaturesItem",
     "OrgsPlanRetrieveResponseLimitsItem",
+    "OrgsPlanRetrieveResponseMetersItem",
     "OrgsPlanRetrieveResult",
     "OrgsReopenResponse",
     "OrgsRetrieveLifecycleResponse",
@@ -7472,6 +7473,7 @@ class OrgsPlanRetrieveResponse(_Model):
     preset: str | None
     label: str | None
     limits: _List[OrgsPlanRetrieveResponseLimitsItem]
+    meters: _List[OrgsPlanRetrieveResponseMetersItem]
     features: _List[OrgsPlanRetrieveResponseFeaturesItem]
     footer: _Literal["full", "quiet", "none"] | str
     rateTier: _Literal["t60", "t120", "t600", "t3000", "t6000", "t12000", None] | str
@@ -7484,6 +7486,14 @@ class OrgsPlanRetrieveResponseLimitsItem(_Model):
     key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
+
+class OrgsPlanRetrieveResponseMetersItem(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    meter: _Literal["passes_issued", "emails", "ai_credits"] | str
+    limit: int | None
+    used: int
+    period: str
+    resetsAt: int
 
 class OrgsReopenResponse(_Model):
     orgId: str

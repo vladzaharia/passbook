@@ -6151,6 +6151,7 @@ type OrgsPlanRetrieveResponse struct {
 	Preset   *string                                `json:"preset"`
 	Label    *string                                `json:"label"`
 	Limits   []OrgsPlanRetrieveResponseLimitsItem   `json:"limits"`
+	Meters   []OrgsPlanRetrieveResponseMetersItem   `json:"meters"`
 	Features []OrgsPlanRetrieveResponseFeaturesItem `json:"features"`
 	Footer   string                                 `json:"footer"`
 	RateTier *string                                `json:"rateTier"`
@@ -6165,6 +6166,15 @@ type OrgsPlanRetrieveResponseLimitsItem struct {
 	Key   string `json:"key"`
 	Limit *int64 `json:"limit"`
 	Used  *int64 `json:"used"`
+}
+
+type OrgsPlanRetrieveResponseMetersItem struct {
+	Key      string `json:"key"`
+	Meter    string `json:"meter"`
+	Limit    *int64 `json:"limit"`
+	Used     int64  `json:"used"`
+	Period   string `json:"period"`
+	ResetsAt int64  `json:"resetsAt"`
 }
 
 type OrgsPlanRetrieveResult = OrgsPlanRetrieveResponse
