@@ -119,3 +119,26 @@ describe('link gate: schemeless, non-ASCII and opaque targets', () => {
     expect(pass(qr('MEMBER-0001'))).toEqual([]);
   });
 });
+
+describe('link gate: domains in prose', () => {
+  const back = (value: string) => ({ generic: { backFields: [{ key: 'b', value }] } });
+  const pass = (value: string) => introducedTargets(none, back(value), '');
+  it('catches a domain right after a colon', () => {
+    expect(pass('Support:evil.com/verify')).toEqual(['https://evil.com/verify']);
+  });
+  it('catches a domain after a slash or an underscore', () => {
+    expect(pass('x/evil.com')).toEqual(['https://evil.com']);
+    expect(pass('a_evil.com')).toEqual(['https://evil.com']);
+  });
+  it('reads through invisible characters', () => {
+    expect(pass('evil­.com')).toEqual(['https://evil.com']);
+    expect(pass('evil.c​om')).toEqual(['https://evil.com']);
+    expect(pass('ev​il.com')).toEqual(['https://evil.com']);
+  });
+  it('catches a punycode TLD', () => {
+    expect(pass('evil.xn--p1ai')).toEqual(['https://evil.xn--p1ai']);
+  });
+  it('leaves ordinary prose alone', () => {
+    expect(pass('Hours: 9-5. Mon.–Fri. Seat 12, row 4. Price 3.50, e.g. a latte.')).toEqual([]);
+  });
+});
