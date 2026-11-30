@@ -6,6 +6,7 @@ import type {
 import type { Actor } from '../../platform/actor.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
+import { tenantSql } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
 type Patch = z.infer<typeof CatalogPatchSchema>;
@@ -113,10 +114,16 @@ export async function insertDraft(
     [draft, 'draft', ctx.clock.now()],
     {
       from: src('catalog_versions', ['doc_json']),
+      when: [tenantSql("NOT EXISTS (SELECT 1 FROM catalog_versions WHERE status = 'draft')")],
     },
   );
+  const mine = [
+    tenantSql("EXISTS (SELECT 1 FROM catalog_versions WHERE version = ? AND status = 'draft')", [
+      draft,
+    ]),
+  ];
   for (const [table, cols] of COPIES)
-    g.insertSelect(table, ['version'], [draft], { from: src(table, cols) });
+    g.insertSelect(table, ['version'], [draft], { from: src(table, cols), when: mine });
   await g.commit();
 }
 
@@ -171,7 +178,12 @@ export async function patchDraftRows(
     principal: actor.principal,
     checks: [
       ...actor.checks,
-      exactlyOne('catalog_versions', { version: v, doc_json: doc }, undefined, 'config'),
+      exactlyOne(
+        'catalog_versions',
+        { version: v, status: 'draft', doc_json: doc },
+        undefined,
+        'config',
+      ),
     ],
     codes: { config: 'CATALOG_VERSION_CONFLICT' },
     tables: TABLES,

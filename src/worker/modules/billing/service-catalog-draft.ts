@@ -9,6 +9,7 @@ import type {
   CatalogValidationSchema,
 } from '../../../shared/contracts/index.ts';
 import type { Actor } from '../../platform/actor.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
@@ -53,7 +54,21 @@ export async function createDraft(ctx: ServiceContext, actor: Actor): Promise<Dr
       'CATALOG_DRAFT_EXISTS',
     );
   const version = (await maxVersion(ctx.env.DB)) + 1;
-  await insertDraft(ctx, actor, version, current.version);
+  try {
+    await insertDraft(ctx, actor, version, current.version);
+  } catch (e) {
+    if (classifyD1Error(e)?.kind !== 'unique') throw e;
+    throw new ConflictError(
+      'A draft is open. Edit it or publish it first.',
+      'CATALOG_DRAFT_EXISTS',
+    );
+  }
+  const made = await draftVersionRow(ctx.env.DB);
+  if (made?.version !== version)
+    throw new ConflictError(
+      'A draft is open. Edit it or publish it first.',
+      'CATALOG_DRAFT_EXISTS',
+    );
   ctx.log.info('catalog.draft_created', { version, from: current.version });
   return draftOf(ctx, await rowOf(ctx, version));
 }
