@@ -1,8 +1,10 @@
 import type { Grant } from '../../platform/authority.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ForbiddenError, ValidationError } from '../../platform/errors.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
+import { loadRedeem, type RedeemSnapshot } from './act-redeem.ts';
 import { deferTermClear } from './act-term-stamp.ts';
 import { adminActor, captureScanTenantAuthority, type ScanActor, tenantScanRole } from './actor.ts';
 import { narrowToRecorded } from './admits.ts';
@@ -15,6 +17,7 @@ import { refuseKeyApproval } from './guard-api-key.ts';
 import { isDeskMarkOut, undoDeskMarkOut } from './occupancy/undo-mark-out.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { readOrgTimeZone } from './repo-org-clock.ts';
+import type { ScanRedeem } from './repo-redeem-grant.ts';
 import { scanByKey } from './repo-scans.ts';
 import { commitUndo, UNDO_CODES } from './repo-undo.ts';
 import { guardMiss, undoApprovalGuard } from './repo-undo-approval-guard.ts';
@@ -110,48 +113,73 @@ async function run(
               localDay(target.at, actor.timeZone) === localDay(now, actor.timeZone),
           },
         });
-  let approver: { id: string; authEpoch: number } | null = null;
+  let approver: { id: string; authEpoch: number; redeem?: ScanRedeem } | null = null;
+  let redeemed: RedeemSnapshot | null = null;
   if (!verdict.allow) {
-    if (!('why' in verdict && verdict.why === 'needs_approval' && req.approval))
+    if (!('why' in verdict && verdict.why === 'needs_approval' && (req.approval || req.redeem)))
       throw new ForbiddenError(
         'This scan cannot be undone by this operator.',
         'SCAN_UNDO_FORBIDDEN',
       );
-    const verified = await verifyApproval(
-      ctx,
-      actor,
-      req.approval,
-      undoApprovalGuard(actor, plan, now),
-    );
-    if (!verified) {
-      // The guard held back the reservation, so no guess was spent: a retry that won, the actor
-      // or org lost access, or the target moved.
-      const replay = await scanByKey(ctx.env.DB, actor.actorKey, req.idempotencyKey);
-      if (replay) return replayUndo(ctx, actor, scanId, replay);
-      const denied = await guardMiss(ctx.env.DB, actor, now);
-      if (denied) throw denied;
-      throw superseded();
+    if (!req.approval && req.redeem) {
+      // An approved help request: the commit guard re-proves it, the read names the approver.
+      redeemed = await loadRedeem(
+        ctx,
+        actor,
+        req.redeem,
+        await sha256Hex(JSON.stringify([req.redeemGroup?.scanId ?? target.id, 'undo'])),
+        req.redeemGroup?.passId ?? target.passId,
+        false,
+      );
+      approver = { id: redeemed.approver.id, authEpoch: redeemed.approver.authEpoch };
     }
-    // The PIN snapshot carries no `auth_epoch`. The row read before verification does: use it only
-    // if it is the row the PIN verified. Any change since then moves the epoch, and the grant refuses.
-    const staff = req.approval.staffId
-      ? read.approver
-      : { ...verified, pinHash: verified.pinHash, authEpoch: verified.authEpoch, disabledAt: null };
-    if (
-      !staff ||
-      staff.id !== verified.id ||
-      staff.role !== 'manager' ||
-      staff.disabledAt !== null ||
-      staff.pinHash !== verified.pinHash ||
-      staff.authEpoch === undefined
-    )
-      throw new AppError('SCAN_STAFF_CHANGED', 409, 'Staff access changed. Retry the approval.');
-    approver = { id: staff.id, authEpoch: staff.authEpoch };
+    if (req.approval) {
+      const verified = await verifyApproval(
+        ctx,
+        actor,
+        req.approval,
+        undoApprovalGuard(actor, plan, now),
+      );
+      if (!verified) {
+        // The guard held back the reservation, so no guess was spent: a retry that won, the actor
+        // or org lost access, or the target moved.
+        const replay = await scanByKey(ctx.env.DB, actor.actorKey, req.idempotencyKey);
+        if (replay) return replayUndo(ctx, actor, scanId, replay);
+        const denied = await guardMiss(ctx.env.DB, actor, now);
+        if (denied) throw denied;
+        throw superseded();
+      }
+      // The PIN snapshot carries no `auth_epoch`. The row read before verification does: use it only
+      // if it is the row the PIN verified. Any change since then moves the epoch, and the grant refuses.
+      const staff = req.approval.staffId
+        ? read.approver
+        : {
+            ...verified,
+            pinHash: verified.pinHash,
+            authEpoch: verified.authEpoch,
+            disabledAt: null,
+          };
+      if (
+        !staff ||
+        staff.id !== verified.id ||
+        staff.role !== 'manager' ||
+        staff.disabledAt !== null ||
+        staff.pinHash !== verified.pinHash ||
+        staff.authEpoch === undefined
+      )
+        throw new AppError('SCAN_STAFF_CHANGED', 409, 'Staff access changed. Retry the approval.');
+      approver = { id: staff.id, authEpoch: staff.authEpoch };
+    }
   }
   const occupancy = plan.zone
     ? await readOccupancyUndo(ctx.env.DB, actor.orgId, target.passId, read.group)
     : null;
   const id = ctx.ids.ordered();
+  if (approver && redeemed)
+    approver = {
+      ...approver,
+      redeem: { ...redeemed.redeem, scanId: id, ...(req.redeemGroup?.keep ? { keep: true } : {}) },
+    };
   const answer = planUndoAnswer(ctx, actor, target.passId);
   let after: D1Result[];
   try {

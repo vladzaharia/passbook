@@ -1,0 +1,195 @@
+import { grant } from '../../platform/authority.ts';
+import { type Check, epochIs, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
+import { gt, inList, maxNow } from '../../platform/authority-expr.ts';
+import { run } from '../../platform/db.ts';
+import { AppError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { RACE_STAFF_BIND, RACE_STAFF_UNBIND } from './race-tags.ts';
+import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
+import { releaseClaims } from './repo-help-transition.ts';
+import { bindingNotEnded } from './repo-staff-binding-check.ts';
+import { STAFF_IDLE_MS } from './staff-limits.ts';
+
+type Db = D1Database;
+
+/** Why a bind or unbind was refused rather than applied; the codes keep the staff-sign-in contract. */
+const STAFF_CODES = { config: 'SCAN_STAFF_CHANGED', lineage: 'SCAN_STAFF_CHANGED' } as const;
+
+/** No device row: the scanner is not part of a scanning session (a legacy standalone). */
+const unsessioned = (scannerId: string): Check =>
+  tenantCheck(
+    'config',
+    'NOT EXISTS (SELECT 1 FROM scanning_devices d WHERE d.scanner_id = ? AND d.org_id = {org} AND d.mode = {mode})',
+    [scannerId],
+  );
+
+/**
+ * Bind while the credential, the scanner configuration, the verified staff PIN and the scanning
+ * session are the ones the sign-in was derived from. Anything else is a classified refusal.
+ */
+export async function bindStaff(
+  ctx: ServiceContext,
+  scanner: ScannerRow,
+  staff: { id: string; authEpoch: number },
+  session?: { id: string; configEpoch: number },
+): Promise<void> {
+  const epochs = scannerEpochsOf(scanner);
+  const now = ctx.clock.now();
+  const checks: Check[] = [
+    epochIs('scanners', scanner.id, 'config_epoch', epochs.config),
+    exactlyOne(
+      'scanners',
+      {
+        id: scanner.id,
+        device_role: inList(['scan']),
+        kind: inList(['device', 'display']),
+        revoked_at: null,
+      },
+      undefined,
+      'config',
+    ),
+    rowIs('scan_staff', staff.id, { auth_epoch: staff.authEpoch, disabled_at: null }, 'config'),
+    ...(session
+      ? [
+          rowIs(
+            'scanning_sessions',
+            session.id,
+            { config_epoch: session.configEpoch, status: 'active' },
+            'config',
+          ),
+          exactlyOne('scanning_devices', { scanner_id: scanner.id, session_id: session.id }),
+        ]
+      : [unsessioned(scanner.id)]),
+  ];
+  const g = grant(ctx, {
+    purpose: 'org_mode.scan.staff.bind',
+    principal: { kind: 'scanner', scannerId: scanner.id, credentialEpoch: epochs.credential },
+    checks,
+    target: staff.id,
+    codes: STAFF_CODES,
+  });
+  g.update('scanners', {
+    tag: RACE_STAFF_BIND,
+    set: {
+      staff_id: staff.id,
+      staff_since: now,
+      staff_seen_at: now,
+      staff_confirmed_at: now,
+      staff_until: null,
+      updated_at: maxNow(now),
+    },
+    where: { id: scanner.id },
+    returning: ['id'],
+  });
+  // A refusal as `actor` is classified by the caller (`scannerRefusal`): only a lost credential unpairs.
+  await g.commit();
+}
+
+/**
+ * Clear the observed binding. A scanner whose credential moved on, or whose binding is already
+ * gone, is left alone: ending a binding only ever reduces access. It takes the caller's context so
+ * the grant reads the request clock, never the wall clock.
+ */
+export async function unbindStaff(ctx: ServiceContext, scanner: ScannerRow): Promise<void> {
+  if (scanner.staffId === null) return;
+  const epochs = scannerEpochsOf(scanner);
+  const g = grant(ctx, {
+    purpose: 'org_mode.scan.staff.unbind',
+    principal: { kind: 'scanner', scannerId: scanner.id, credentialEpoch: epochs.credential },
+    target: scanner.id,
+  });
+  g.update('scanners', {
+    tag: RACE_STAFF_UNBIND,
+    set: {
+      staff_id: null,
+      staff_since: null,
+      staff_seen_at: null,
+      staff_confirmed_at: null,
+      staff_until: null,
+    },
+    inc: ['updated_at'],
+    where: { id: scanner.id, staff_id: scanner.staffId, staff_since: scanner.staffSince },
+    returning: ['id'],
+  });
+  let results: D1Result[];
+  try {
+    results = await g.commit();
+  } catch (error) {
+    if (!(error instanceof AppError) || error.status >= 500) throw error;
+    ctx.log.info('scan.staff_unbind_refused', { scannerId: scanner.id, code: error.code });
+    return;
+  }
+  if (results.at(-1)?.results.length === 1) {
+    const staffId = scanner.staffId;
+    scanner.updatedAt += 1;
+    scanner.staffId = null;
+    scanner.staffSince = null;
+    scanner.staffSeenAt = null;
+    scanner.staffConfirmedAt = null;
+    scanner.staffUntil = null;
+    await releaseClaims(ctx.env.DB, { orgId: scanner.orgId, scannerId: scanner.id, staffId });
+  }
+}
+
+export async function touchStaff(
+  db: Db,
+  scanner: ScannerRow,
+  now: number,
+  everyMs: number,
+): Promise<void> {
+  await run(
+    db,
+    `UPDATE scanners SET staff_seen_at = ?
+     WHERE id = ? AND token_hash IS ? AND staff_id IS ? AND staff_since IS ?
+       AND staff_id IS NOT NULL AND staff_seen_at <= ?`,
+    [now, scanner.id, scanner.tokenHash, scanner.staffId, scanner.staffSince, now - everyMs],
+  );
+}
+
+/**
+ * Move the binding's PIN proof to now and, with `until`, its end. Applies only to the binding that was
+ * read (same person, same sign-in, same end), so two extends cannot both add an hour.
+ */
+export async function confirmStaff(
+  ctx: ServiceContext,
+  scanner: ScannerRow,
+  staff: { id: string; authEpoch: number },
+  until?: number,
+): Promise<boolean> {
+  const now = ctx.clock.now();
+  const g = grant(ctx, {
+    purpose: 'org_mode.scan.staff.confirm',
+    checks: [
+      rowIs('scan_staff', staff.id, { auth_epoch: staff.authEpoch, disabled_at: null }, 'staff'),
+      exactlyOne(
+        'scanners',
+        { id: scanner.id, staff_id: staff.id, staff_seen_at: gt(now - STAFF_IDLE_MS - 1) },
+        undefined,
+        'staff',
+      ),
+      bindingNotEnded(scanner.id, now),
+    ],
+    principal: {
+      kind: 'scanner',
+      scannerId: scanner.id,
+      credentialEpoch: scannerEpochsOf(scanner).credential,
+    },
+    target: scanner.id,
+  });
+  g.update('scanners', {
+    set: {
+      staff_confirmed_at: now,
+      ...(until === undefined ? {} : { staff_until: until }),
+    },
+    where: {
+      id: scanner.id,
+      staff_id: scanner.staffId,
+      staff_since: scanner.staffSince,
+      staff_until: scanner.staffUntil,
+    },
+    returning: ['id'],
+  });
+  const results = await g.commit();
+  return results.at(-1)?.results.length === 1;
+}

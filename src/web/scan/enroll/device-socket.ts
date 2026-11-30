@@ -18,6 +18,17 @@ const Resolved = z.object({ resolved: ScanLiveResolvedSchema });
 const RollCallNudge = z.object({
   rollCall: z.object({ id: z.string().min(1).max(100), rev: z.number(), ended: z.boolean() }),
 });
+/** A doorbell: to a responder `{id, expiresAt, level}`, to the requester `{id, state}`. Both are nudges. */
+const HelpRing = z.object({
+  help: z.object({
+    id: z.string().min(1).max(100),
+    expiresAt: z.number(),
+    level: z.enum(['normal', 'escalated']),
+  }),
+});
+const HelpState = z.object({
+  help: z.object({ id: z.string().min(1).max(100), state: z.string() }),
+});
 const Control = z.object({ control: z.literal('reset') });
 /** The session was scanned in: nothing to read here, the device reads its own lists again. */
 const Pulse = z.object({ pulse: z.literal(1) });
@@ -28,6 +39,10 @@ export type DeviceNudge =
   | { kind: 'resolved'; resolved: z.infer<typeof ScanLiveResolvedSchema> }
   /** A desk started, marked or ended a roll call: read it again. */
   | { kind: 'rollCall'; id: string; rev: number; ended: boolean }
+  /** A help request rang this responder device (SDA §10.5). */
+  | { kind: 'helpRing'; id: string; expiresAt: number; level: 'normal' | 'escalated' }
+  /** A request this device raised changed state: read it again. */
+  | { kind: 'helpState'; id: string }
   /** The hub reset the device: read the request again. */
   | { kind: 'reset' }
   /** A scan was recorded in this device's session. */
@@ -104,6 +119,16 @@ export function connectDeviceSocket(deps: DeviceSocketDeps): { close(): void } {
         return;
       }
       const resolved = Resolved.safeParse(json);
+      const ring = HelpRing.safeParse(json);
+      const state = HelpState.safeParse(json);
+      if (ring.success) {
+        deps.onNudge({ kind: 'helpRing', ...ring.data.help });
+        return;
+      }
+      if (state.success) {
+        deps.onNudge({ kind: 'helpState', id: state.data.help.id });
+        return;
+      }
       const roll = RollCallNudge.safeParse(json);
       if (resolved.success) deps.onNudge({ kind: 'resolved', resolved: resolved.data.resolved });
       else if (roll.success) deps.onNudge({ kind: 'rollCall', ...roll.data.rollCall });

@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import type { ScanActor } from './guard.ts';
+import { redeemCheck, redeemSpentPart, type ScanRedeem } from './repo-redeem-grant.ts';
 import { credentialRefChecks } from './repo-scan-checks.ts';
 import type { ScanEventRow } from './repo-scope.ts';
 import { onlyApproverCheck } from './repo-staff.ts';
@@ -18,6 +19,8 @@ export interface ScanApprover {
   authEpoch: number;
   deskOk?: boolean;
   sole?: { scanId: string };
+  /** The approval is a remote one: the approved help request this scan spends. */
+  redeem?: ScanRedeem;
 }
 
 export interface ScanWriteInput {
@@ -66,21 +69,23 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
       ...credentialRefChecks(i.credentialRefs),
       ...(actor.tag ? [tagBindingCheck(actor.tag)] : []),
       ...(i.checks ?? []),
-      ...(i.approver
-        ? [
-            rowIs(
-              'scan_staff',
-              i.approver.id,
-              {
-                // A Desk approver is pinned as Desk: the session allowed it, and a role change bumps `auth_epoch`.
-                role: i.approver.deskOk ? 'desk' : 'manager',
-                disabled_at: null,
-                auth_epoch: i.approver.authEpoch,
-              },
-              'staff',
-            ),
-          ]
-        : []),
+      ...(i.approver?.redeem
+        ? [redeemCheck(actor.orgId, actor.mode, i.approver, i.approver.redeem, i.now)]
+        : i.approver
+          ? [
+              rowIs(
+                'scan_staff',
+                i.approver.id,
+                {
+                  // A Desk approver is pinned as Desk: the session allowed it, and a role change bumps `auth_epoch`.
+                  role: i.approver.deskOk ? 'desk' : 'manager',
+                  disabled_at: null,
+                  auth_epoch: i.approver.authEpoch,
+                },
+                'staff',
+              ),
+            ]
+          : []),
       ...(i.approver?.sole
         ? [onlyApproverCheck(actor.orgId, i.approver.id, actor.settings.approvals === 'desk')]
         : []),
@@ -100,15 +105,18 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
           ]
         : []),
     ],
-    ...(i.tables ? { tables: i.tables } : {}),
+    ...(i.tables
+      ? { tables: i.approver?.redeem ? [...i.tables, 'scan_help_requests'] : i.tables }
+      : {}),
     codes: {
       lineage: 'SCAN_PASS_CHANGED',
       config: 'SCAN_CONFIG_CHANGED',
-      staff: 'SCAN_STAFF_CHANGED',
+      staff: i.approver?.redeem ? 'APPROVAL_GRANT_INVALID' : 'SCAN_STAFF_CHANGED',
       stale: 'SCAN_IN_PROGRESS',
       ...i.codes,
     },
   });
+  if (i.approver?.redeem) g.include(redeemSpentPart(i.approver.redeem, i.now));
   // The audit row commits with the scan: nothing records the approval without the grant holding.
   if (i.approver?.sole)
     g.add(
