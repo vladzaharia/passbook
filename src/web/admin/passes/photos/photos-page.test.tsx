@@ -50,7 +50,7 @@ describe('PhotosPage', () => {
     expect(screen.getByRole('heading', { name: 'Choose an organization' })).toBeInTheDocument();
     m.scope = { orgId: 'o1', membership: { capabilities: [] } };
     rerender(<PhotosPage />);
-    expect(screen.getByText('You cannot change passes in this organization.')).toBeInTheDocument();
+    expect(screen.getByText('You do not have access')).toBeInTheDocument();
   });
 
   it('matches the chosen photos, uploads the matched ones, and says how it went', async () => {

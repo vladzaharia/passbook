@@ -1,6 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useOrgScope } from '../../../lib/org-filter.tsx';
 import { orgPath } from '../../../lib/scope.ts';
@@ -9,10 +10,9 @@ import {
   Button,
   Card,
   CardBody,
-  EmptyState,
-  ErrorState,
   PageHeader,
   Skeleton,
+  StateView,
   Stepper,
 } from '../../../ui/index.ts';
 import {
@@ -20,6 +20,7 @@ import {
   OperationProgress,
   useLocalOperation,
 } from '../../../ui/operation/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useImport } from './api.ts';
 import { CheckStep } from './check-step.tsx';
@@ -69,11 +70,11 @@ export function ImportDetailPage({ importId }: { importId: string }) {
   if (!orgId) return <OrgChooser title={C.chooseOrg} />;
   let body = <Skeleton className="h-64" />;
   if (query.isError)
-    body = <ErrorState subject="the import" error={query.error} onRetry={() => query.refetch()} />;
+    body = <QueryFailed subject="import" error={query.error} onRetry={() => query.refetch()} />;
   else if (imp) {
     if (imp.state === 'expired' || imp.state === 'discarded')
       body = (
-        <EmptyState
+        <StateView
           art="torn"
           title={C.results.gone}
           action={
@@ -107,7 +108,8 @@ export function ImportDetailPage({ importId }: { importId: string }) {
           onDiscarded={source}
         />
       );
-    else if (!canOperate) body = <EmptyState art="lock" title={C.forbidden} />;
+    else if (!canOperate)
+      body = <StateView state="no-access" art="lock" title={STATE_COPY.forbidden} />;
     else
       body = (
         <MatchStep

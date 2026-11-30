@@ -23,7 +23,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="dip"][data-run] [data-part="c3"] {
-    animation: wl-b-dip3 450ms var(--art-mv) var(--wl-beat-at) backwards;
+    animation: wl-b-dip3 400ms var(--art-mv) var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -59,7 +59,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="tilt"][data-run] [data-trunk] {
-    animation: wl-b-tilt 450ms ease-in-out var(--wl-beat-at) backwards;
+    animation: wl-b-tilt 400ms ease-in-out var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -86,32 +86,32 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="shake"][data-run] [data-trunk] {
-    animation: wl-b-shake 550ms ease-in-out var(--wl-beat-at) backwards;
+    animation: wl-b-shake 420ms ease-in-out var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="shake"][data-run] [data-look] {
-    animation: wl-b-shake-look 550ms ease-in-out var(--wl-beat-at) backwards;
+    animation: wl-b-shake-look 420ms ease-in-out var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="shake"][data-run] [data-part="eyes"] {
-    animation: wl-b-shake-eyes 550ms ease-in-out var(--wl-beat-at) backwards;
+    animation: wl-b-shake-eyes 420ms ease-in-out var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="shake"][data-run] [data-part="br"] {
-    animation: wl-b-shake-brow 550ms ease-in-out var(--wl-beat-at) backwards;
+    animation: wl-b-shake-brow 420ms ease-in-out var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="shake"][data-run] [data-body] {
-    animation: wl-b-shake-body 550ms ease-in-out var(--wl-beat-at) backwards;
+    animation: wl-b-shake-body 420ms ease-in-out var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="shake"][data-run] [data-fan] {
-    animation: wl-b-shake-fan 550ms ease-in-out var(--wl-beat-at) backwards;
+    animation: wl-b-shake-fan 420ms ease-in-out var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -147,12 +147,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="plug"][data-run] [data-body] {
-    animation: wl-b-flinch 550ms var(--art-mv) var(--wl-beat-at) backwards;
+    animation: wl-b-flinch 480ms var(--art-mv) var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-buddy[data-beat="plug"][data-run] [data-part="eyes"] {
-    animation: wl-b-widen 550ms var(--art-mv) var(--wl-beat-at) backwards;
+    animation: wl-b-widen 480ms var(--art-mv) var(--wl-beat-at) backwards;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -217,7 +217,7 @@
     scale: 1.06 0.9;
   }
   34% {
-    translate: 0 -7px;
+    translate: 0 -8px;
     scale: 0.96 1.06;
   }
   52% {

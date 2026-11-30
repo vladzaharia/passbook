@@ -33,7 +33,6 @@ export const IMPORT_COPY = {
   recent: 'Recent imports',
   noRecent: 'No imports yet',
   chooseOrg: 'Choose an organization to import passes',
-  forbidden: 'You can import passes with the operator or admin role.',
   match: {
     holderEmail: 'Holder email',
     externalId: 'External ID',

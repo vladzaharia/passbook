@@ -40,7 +40,7 @@ describe('native runtime haptics', () => {
     const rt = runtime();
     ready(['scanAck', 'scanSettle']);
     expect(buzz('ok', bridge, undefined, false)).toBe(true);
-    expect(posted.at(-1)).toMatchObject({ version: 2, op: 'haptic', pattern: [40] });
+    expect(posted.at(-1)).toMatchObject({ version: 2, op: 'haptic', pattern: [20] });
     rt.dispose();
   });
 

@@ -13,8 +13,9 @@ import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
 import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
-import { BootCard } from './ui/boot-card.tsx';
+import { UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
+import { Stage, StageChecking } from './ui/stage.tsx';
 
 const PairView = lazy(() => import('./boot/pair-view.tsx').then((m) => ({ default: m.PairView })));
 const PairConfirm = lazy(() =>
@@ -120,29 +121,33 @@ function ScanBoot() {
           branding={session.session.branding}
           cardMode="boot"
           card={
-            <BootCard
+            <Stage
+              kind={session.session.workspace.session.status === 'paused' ? 'paused' : 'ended'}
+              testId="scan-session-state"
               title={
                 session.session.workspace.session.status === 'paused'
-                  ? 'Session paused'
-                  : 'Session ended'
+                  ? UI_COPY.paused
+                  : SCAN_COPY.sessionEnded.title
               }
-              line={session.session.workspace.session.name}
-            >
-              <p className="text-sm text-fg-muted">
-                {session.session.workspace.session.status === 'paused'
-                  ? SCAN_COPY.sessionPaused.line
-                  : SCAN_COPY.sessionEnded.line}
-              </p>
-              {session.session.workspace.session.status === 'paused' ? (
-                <button
-                  className={buttonVariants({ variant: 'outline' })}
-                  type="button"
-                  onClick={() => void session.refetch()}
-                >
-                  {SCAN_COPY.actions.tryAgain}
-                </button>
-              ) : null}
-            </BootCard>
+              line={
+                session.session.workspace.session.status === 'paused'
+                  ? UI_COPY.pausedBy
+                  : SCAN_COPY.sessionEnded.line
+              }
+              {...(session.session.workspace.session.status !== 'paused' && canManage
+                ? {
+                    action: (
+                      <button
+                        className={buttonVariants()}
+                        type="button"
+                        onClick={() => setAdminStart(true)}
+                      >
+                        {UI_COPY.chooseEvent}
+                      </button>
+                    ),
+                  }
+                : {})}
+            />
           }
         />
       );
@@ -184,15 +189,20 @@ function ScanBoot() {
           branding={session.session.branding}
           cardMode="boot"
           card={
-            <BootCard title="Not set up" line="Assign templates in Scanning.">
-              <button
-                className={buttonVariants()}
-                type="button"
-                onClick={() => void session.refetch()}
-              >
-                Try again
-              </button>
-            </BootCard>
+            <Stage
+              kind="plain"
+              title="Not set up"
+              line="Assign templates in Scanning."
+              action={
+                <button
+                  className={buttonVariants()}
+                  type="button"
+                  onClick={() => void session.refetch()}
+                >
+                  Try again
+                </button>
+              }
+            />
           }
         />
       );
@@ -253,15 +263,27 @@ function ScanBoot() {
       }}
     />
   ) : session.phase === 'loading' ? (
-    <BootCard title="Loading scanner…" />
+    <StageChecking />
   ) : session.ended ? (
-    <BootCard title={SCAN_COPY.sessionEnded.title} line={SCAN_COPY.sessionEnded.line} />
-  ) : session.phase === 'error' || session.phase === 'blocked' ? (
-    <BootCard title="Scanner unavailable" line="Check the connection and try again.">
-      <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
-        {SCAN_COPY.actions.tryAgain}
-      </button>
-    </BootCard>
+    <Stage kind="ended" title={SCAN_COPY.sessionEnded.title} line={SCAN_COPY.sessionEnded.line} />
+  ) : session.phase === 'error' ? (
+    <Stage
+      kind="offline"
+      title={UI_COPY.offline}
+      line={UI_COPY.waiting}
+      onRetry={() => session.refetch()}
+    />
+  ) : session.phase === 'blocked' ? (
+    <Stage
+      kind="blocked"
+      title="Scanner unavailable"
+      line="Check the connection and try again."
+      action={
+        <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
+          {SCAN_COPY.actions.tryAgain}
+        </button>
+      }
+    />
   ) : (
     <PairView
       onPair={previewPair}
@@ -277,7 +299,7 @@ function ScanBoot() {
 
 export function ScanApp() {
   return (
-    <Suspense fallback={<ScanShell cardMode="boot" card={<BootCard title="Loading scanner…" />} />}>
+    <Suspense fallback={<ScanShell cardMode="boot" card={<StageChecking />} />}>
       <ScanBoot />
     </Suspense>
   );

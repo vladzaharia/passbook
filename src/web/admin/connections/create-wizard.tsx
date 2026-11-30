@@ -5,12 +5,12 @@ import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
 import { markCreated } from '../../ui/created-callout.tsx';
 import {
-  ErrorState,
   PageHeader,
   UnsavedChangesDialog,
   useUnsavedChangesGuard,
   Wizard,
 } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { fromRows, type MappingRow } from '../mapping/mapping.ts';
 import { targetsOf } from '../mapping/mapping-editor.tsx';
 import { describeSchema, flatFields } from '../passes/schema-form/index.ts';
@@ -268,7 +268,12 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
           />
         ) : null}
         {step === 0 && connectors.isError ? (
-          <ErrorState inline error={connectors.error} onRetry={() => void connectors.refetch()} />
+          <QueryFailed
+            subject="connectors"
+            compact
+            error={connectors.error}
+            onRetry={() => connectors.refetch()}
+          />
         ) : null}
         <WizardBody
           step={step}

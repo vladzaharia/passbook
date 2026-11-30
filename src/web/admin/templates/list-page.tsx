@@ -12,16 +12,16 @@ import {
   Button,
   CountLink,
   DataTable,
-  EmptyState,
-  ErrorState,
   FilterBar,
   FilteredEmpty,
   LoadMore,
   PageHeader,
   RowLink,
   SegmentedControl,
+  StateView,
   StatusPill,
 } from '../../ui/index.ts';
+import { QueryFailed } from '../../ui/query-failed.tsx';
 import { DescribeLink } from '../assistant/describe-link.tsx';
 import { useRecentUploads, useTemplatePages } from './api.ts';
 import { originLabel, TemplateGallery, TemplateStill } from './gallery.tsx';
@@ -220,13 +220,9 @@ export function TemplatesListPage({
       <ReviewInbox />
       {canAuthor && uploadsFirst ? <RecentUploads orgId={orgId} className="mt-0 mb-6" /> : null}
       {list.isError ? (
-        <ErrorState
-          error={list.error}
-          title="Could not load templates"
-          onRetry={() => void list.refetch()}
-        />
+        <QueryFailed subject="templates" error={list.error} onRetry={() => list.refetch()} />
       ) : truth ? (
-        <EmptyState
+        <StateView
           art="template"
           title="No templates yet"
           action={
