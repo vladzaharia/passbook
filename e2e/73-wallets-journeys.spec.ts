@@ -792,8 +792,8 @@ test('an event that has ended rolls over on the Google object and the Samsung ca
     endsAt: at(10_800_000),
     ...venue,
   };
-  // Started an hour ago, so nothing depends on the clock between the adds and the start.
-  const openingStart = at(-3_600_000);
+  // One fixed instant 20 s out, taken once: the Samsung add has that long to land before the start.
+  const openingStart = at(20_000);
   const holder = await samplePass(admin, events, {
     venueTimeZone: 'UTC',
     startsAt: closing.startsAt,
@@ -827,7 +827,7 @@ test('an event that has ended rolls over on the Google object and the Samsung ca
     {
       input: {
         upcomingEvents: [
-          { name: 'Opening night', startsAt: openingStart, endsAt: at(15_000), ...venue },
+          { name: 'Opening night', startsAt: openingStart, endsAt: at(35_000), ...venue },
           closing,
         ],
       },
