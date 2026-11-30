@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { getScanner } from './repo-device.ts';
 import { staffSessionFixture } from './staff-session-test-fixtures.ts';
 import { ORIGIN } from './test-kit.ts';
@@ -212,5 +212,28 @@ describe('device flip (S9)', () => {
       expect(body).not.toContain('Zelda');
       expect(body).not.toContain(staff.id);
     }
+  });
+});
+
+describe('customer screen rides the plan in Live (billing E6)', () => {
+  const setPlan = (f: Fixture, preset: string) =>
+    run(f.kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [
+      preset,
+      f.kit.org.id,
+    ]);
+
+  it('a Live flip refuses below the plan and a Test flip is waived', async () => {
+    const f = await fresh();
+    await setPlan(f, 'trial');
+    const live = await f.kit.scanner({ mode: 'live', templateIds: [f.deskTemplate] });
+    const refused = await flip(f, live.headers, { role: 'customer' });
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: 'FEATURE_NOT_INCLUDED' });
+    expect(await roleOf(f, live.id)).toBe('scan');
+    const test = await f.kit.scanner({ mode: 'test', templateIds: [f.deskTemplate] });
+    expect((await flip(f, test.headers, { role: 'customer' })).status).toBe(200);
+    expect(await roleOf(f, test.id)).toBe('customer');
+    await setPlan(f, 'standard');
+    expect((await flip(f, live.headers, { role: 'customer' })).status).toBe(200);
   });
 });

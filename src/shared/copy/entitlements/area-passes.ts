@@ -1,5 +1,7 @@
 export const LABEL_PASSES = {
   print: 'Print at home',
+  'passes.locations': 'Location alerts',
+  'passes.beacons': 'Beacon alerts',
   'join.perDay': 'Join passes per day',
   'passes.changesPerDay': 'Change runs per day',
   'passes.live': 'Live passes',

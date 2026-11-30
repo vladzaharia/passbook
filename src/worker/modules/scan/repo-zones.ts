@@ -3,6 +3,7 @@ import type { Check } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { inList, maxNow, type SetValue } from '../../platform/authority-expr.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
+import { withinLimit } from '../../platform/entitlements.ts';
 import { tagged } from './setup-check-merge.ts';
 
 type Db = D1Database;
@@ -144,6 +145,13 @@ export interface ZoneInsert {
   clearAt: string | null;
   hardLimit: boolean;
 }
+
+/** A zone not archived takes a slot of the `scanning.zones` limit; archiving one frees it. */
+export const zoneSlot = (adding = 1): Check =>
+  withinLimit(
+    'scanning.zones',
+    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM scan_zones z WHERE z.org_id = {org} AND z.archived_at IS NULL`,
+  );
 
 /** org_id comes from the grant row. */
 export const addZoneInsert = (

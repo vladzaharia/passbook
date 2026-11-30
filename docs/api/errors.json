@@ -5182,15 +5182,6 @@
       ]
     },
     {
-      "code": "RULE_LIMIT",
-      "statuses": [
-        409
-      ],
-      "modules": [
-        "message-rules"
-      ]
-    },
-    {
       "code": "RULE_NOT_FOUND",
       "statuses": [
         404

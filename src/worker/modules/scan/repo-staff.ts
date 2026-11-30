@@ -3,6 +3,7 @@ import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { coalesceTo, maxNow, type SetValue } from '../../platform/authority-expr.ts';
 import { stmt } from '../../platform/db.ts';
+import { withinLimit } from '../../platform/entitlements.ts';
 import { RACE_APPROVAL_READ, RACE_STAFF_PIN_ROTATE } from './race-tags.ts';
 
 type Db = D1Database;
@@ -135,6 +136,13 @@ export interface NewStaff {
   createdBy: string | null;
   now: number;
 }
+
+/** An account not disabled takes a slot of the `scanning.staff` limit; disabling one frees it. */
+export const staffSlot = (adding = 1): Check =>
+  withinLimit(
+    'scanning.staff',
+    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+  );
 
 /** org_id comes from the grant row. */
 export const addStaffInsert = (g: Grant, row: NewStaff): GrantedStatement =>

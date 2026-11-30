@@ -2057,12 +2057,6 @@
     "fix": "Use an input name from GET /api/v1/templates/{id}/input-schema for every template.",
     "retryable": false
   },
-  "RULE_LIMIT": {
-    "title": "Automatic message limit reached",
-    "when": "The organization already has the maximum number of automatic messages on.",
-    "fix": "Pause one with POST /api/v1/message-rules/{id}/pause, then turn this one on.",
-    "retryable": false
-  },
   "RULE_NOT_FOUND": {
     "title": "Automatic message not found",
     "when": "No rule with this id exists in this mode and organization.",

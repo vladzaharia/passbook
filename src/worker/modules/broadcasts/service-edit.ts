@@ -27,6 +27,7 @@ import * as repo from './repo.ts';
 import { listItems } from './repo-items.ts';
 import { chosenTargetsStmts, resumableCount, resumedBy } from './repo-selection.ts';
 import { childOf } from './repo-undo.ts';
+import { assertCanSchedule } from './schedule-gate.ts';
 import { getBroadcastDto, insertBroadcast } from './service.ts';
 import { launchBroadcast } from './start.ts';
 import type { StoredBroadcastTarget } from './stored-target.ts';
@@ -53,6 +54,7 @@ export async function updateBroadcast(
       'Only a draft or scheduled message can be edited.',
       'BROADCAST_NOT_EDITABLE',
     );
+  if (input.send === 'schedule') await assertCanSchedule(ctx, row.org_id, row.mode);
   if (input.at !== undefined) checkTime(ctx, input.at);
   const body = await prepareTarget(ctx, row.mode, input);
   await checkTemplates(ctx, body, row.mode);

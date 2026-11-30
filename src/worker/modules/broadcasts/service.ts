@@ -38,6 +38,7 @@ import {
   resumedBy,
   resumeTargetsStmt,
 } from './repo-selection.ts';
+import { assertCanSchedule } from './schedule-gate.ts';
 import { launchBroadcast } from './start.ts';
 import type { StoredBroadcastTarget } from './stored-target.ts';
 
@@ -73,6 +74,7 @@ export async function insertBroadcast(
   const { detail = {}, onInserted, keep, limit, resume } = options;
   if (!(await orgIsActive(ctx.env.DB, input.orgId)))
     throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+  if (input.send === 'schedule') await assertCanSchedule(ctx, input.orgId, mode);
   if (input.at !== undefined) checkTime(ctx, input.at);
   const { expectCount: seen, ...bare } = input.target;
   const body = await prepareTarget(ctx, mode, resume ? { ...input, target: bare } : input);
@@ -198,7 +200,10 @@ export async function sendBroadcast(
 ): Promise<BroadcastDto> {
   const row = await requireWritableBroadcast(ctx, id, scope);
   assertCanChange(scope, row.kind);
-  if (at !== undefined) checkTime(ctx, at);
+  if (at !== undefined) {
+    await assertCanSchedule(ctx, row.org_id, row.mode);
+    checkTime(ctx, at);
+  }
   const now = ctx.clock.now();
   const [scheduled] = await batch(ctx.env.DB, [
     repo.scheduleBroadcastStmt(ctx.env.DB, id, row.kind, at ?? now, scope.authority, now),

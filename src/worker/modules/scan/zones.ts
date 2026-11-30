@@ -18,6 +18,7 @@ import {
   orgZoneRows,
   type ZoneRow,
   zoneFitsUnder,
+  zoneSlot,
   zoneSubtreeIs,
   zonesOpen,
 } from './repo-zones.ts';
@@ -87,7 +88,7 @@ export async function createZone(
     userId,
     authority,
     input.orgId,
-    plan.checks,
+    [zoneSlot(), ...plan.checks],
     ZONE_CODES,
     plan.values.id,
   );
@@ -163,6 +164,7 @@ export async function updateZone(
         ? [...zonesOpen([input.parentId]), zoneFitsUnder(id, input.parentId)]
         : []),
       ...(archive || restore ? [zoneSubtreeIs(id, tree)] : []),
+      ...(restore ? [zoneSlot(tree.length)] : []),
     ],
     ZONE_CODES,
     id,
