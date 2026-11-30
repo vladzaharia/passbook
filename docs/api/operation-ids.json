@@ -394,6 +394,7 @@
   "public.getBByTokenByPassIdWalletByProvider",
   "public.getBByTokenPassesPkpasses",
   "public.getBByTokenWalletGoogle",
+  "public.getBrandByOrgIdByBrandIdByFile",
   "public.getBrandByOrgIdByFile",
   "public.getDevicePassByCode",
   "public.getPByToken",
