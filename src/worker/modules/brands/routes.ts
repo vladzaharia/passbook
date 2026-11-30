@@ -27,6 +27,8 @@ register(
     method: 'get',
     path: '/{orgId}/brands',
     summary: 'List the organization and its brands, with the identity slots in use',
+    description:
+      'Returns the organization first (id null, default true), then its brands, and the identity.managed slots in use. Needs org:read or brand:manage.',
     params: OrgIdParamSchema,
     response: BrandListSchema,
     auth: READ,
@@ -46,6 +48,8 @@ register(
     method: 'post',
     path: '/{orgId}/brands',
     summary: 'Create a brand; it takes a slot of the identity limit (Idempotency-Key)',
+    description:
+      'Creates a brand. The organization holds one slot of identity.managed and each active brand another, so a limit of 3 allows 2 brands; past that it answers 403 FEATURE_LIMIT_REACHED. Needs brand:manage.',
     params: OrgIdParamSchema,
     body: CreateBrandSchema,
     status: 201,
@@ -80,6 +84,8 @@ register(
     method: 'get',
     path: '/{orgId}/brands/{brandId}',
     summary: 'Read a brand',
+    description:
+      'Returns one brand of the organization; another organization's brand is 404 BRAND_NOT_FOUND.',
     params: BrandParamSchema,
     response: BrandSchema,
     auth: READ,
@@ -99,6 +105,8 @@ register(
     method: 'patch',
     path: '/{orgId}/brands/{brandId}',
     summary: 'Change a brand’s name or look; expectedRevision guards against a stale edit',
+    description:
+      'Changes the name or the look overrides. Send the revision you read as expectedRevision; a stale one answers 409 BRAND_CHANGED. Needs brand:manage.',
     params: BrandParamSchema,
     body: UpdateBrandSchema,
     response: BrandSchema,
@@ -119,6 +127,8 @@ register(
     method: 'delete',
     path: '/{orgId}/brands/{brandId}',
     summary: 'Archive a brand and free its slot; refused while templates use it',
+    description:
+      'Archives the brand and frees its slot. Answers 409 BRAND_IN_USE while a template uses it. Needs brand:manage.',
     params: BrandParamSchema,
     response: BrandSchema,
     auth: WRITE,
