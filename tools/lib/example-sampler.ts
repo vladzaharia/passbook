@@ -509,6 +509,8 @@ const FIELD: Record<string, Maker> = {
   pkcs12Base64: t('MIIKcQIBAzCCCjcGCSqGSIb3DQEHAaCC…'),
   p8: t(pem('PRIVATE KEY')),
   phase: t('active'),
+  phaseDetail: t('Reading the template.'),
+  interim: t('Choosing a layout for the stamp card.'),
   caller: t('terminal'),
   status: t('ok'),
   provider: t('google'),

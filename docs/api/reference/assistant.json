@@ -10,7 +10,199 @@
         "resetsAt": 1795570500000,
         "timeZone": "America/Los_Angeles"
       },
-      "paused": false
+      "nextPlan": {
+        "id": "0193a1b2-7c00-7000-8000-2ce0077fc9e8",
+        "name": "Always open"
+      },
+      "paused": false,
+      "banner": "budget_low"
+    }
+  },
+  "assistant.getPlatformAssistantBudget": {
+    "description": "Assistant spend against the monthly budget, the thresholds hit this month and the kill switch.",
+    "response": {
+      "month": "2026-11",
+      "spentUsd": 152.4,
+      "budgetUsd": 190,
+      "thresholds": [50, 80],
+      "killed": false,
+      "paused": false,
+      "topOrgs": [
+        {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Rain City Fit",
+          "credits": 420,
+          "usd": 18.4
+        }
+      ],
+      "daily": [
+        {
+          "day": "2026-11-29",
+          "usd": 6.2
+        }
+      ],
+      "forecastUsd": 32,
+      "runs": 24,
+      "credits": 17,
+      "turnedOff": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
+      }
+    }
+  },
+  "assistant.postAssistantImages": {
+    "description": "Adds a PNG (at most 2 MB, base64) for a run to use. Pass the returned id in `imageAssetIds` when starting a run. Only the member or key that added it can use it, once.",
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-6918e099d71a",
+      "width": 320,
+      "height": 100,
+      "size": 24576
+    }
+  },
+  "assistant.postAssistantRuns": {
+    "description": "Starts a run that creates a template or proposes edits to one. Returns the run id and the tracked operation. Send an `Idempotency-Key` to retry safely.",
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "target": {
+        "kind": "new"
+      },
+      "threadId": "0193a1b2-7c00-7000-8000-f33abac5eeb6",
+      "message": "icon@2x.png derived from the @3x image.",
+      "imageAssetIds": ["0193a1b2-7c00-7000-8000-12073ac03eac"]
+    },
+    "response": {
+      "runId": "0193a1b2-7c00-7000-8000-000000000023",
+      "operationId": "0193a1b2-7c00-7000-8000-3e57e75ce425"
+    }
+  },
+  "assistant.getAssistantRunsById": {
+    "description": "One run: its status, phase, credits, and the proposal or template it made. Only the member who started it can read it.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-18ab92c0ab34",
+      "threadId": "0193a1b2-7c00-7000-8000-00f83aac3c50",
+      "kind": "create",
+      "status": "done",
+      "operationId": "0193a1b2-7c00-7000-8000-e01d7c313b97",
+      "phase": "ready",
+      "phaseDetail": "Reading the template.",
+      "interim": "Choosing a layout for the stamp card.",
+      "credits": {
+        "reserved": 35,
+        "charged": 3
+      },
+      "proposal": {
+        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+        "baseVersion": "3",
+        "ops": [
+          {
+            "tier": null
+          }
+        ]
+      },
+      "links": ["https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"],
+      "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "result": {
+        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+        "testReleaseId": "0193a1b2-7c00-7000-8000-000000000013",
+        "testPassId": "0193a1b2-7c00-7000-8000-0000000000c1"
+      },
+      "preview": {
+        "tier": null
+      },
+      "summary": [
+        {
+          "label": "Database",
+          "value": "Day pass"
+        }
+      ],
+      "startedAt": 1794362400000,
+      "endedAt": null
+    }
+  },
+  "assistant.postAssistantRunsByIdCancel": {
+    "description": "Stops a running run and charges the credits it used. Returns the run.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-99a2c856e791",
+      "threadId": "0193a1b2-7c00-7000-8000-c285a619ebb0",
+      "kind": "create",
+      "status": "done",
+      "operationId": "0193a1b2-7c00-7000-8000-29c89fcc490c",
+      "phase": "ready",
+      "phaseDetail": "Reading the template.",
+      "interim": "Choosing a layout for the stamp card.",
+      "credits": {
+        "reserved": 35,
+        "charged": 3
+      },
+      "proposal": {
+        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+        "baseVersion": "3",
+        "ops": [
+          {
+            "tier": null
+          }
+        ]
+      },
+      "links": ["https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"],
+      "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "result": {
+        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+        "testReleaseId": "0193a1b2-7c00-7000-8000-000000000013",
+        "testPassId": "0193a1b2-7c00-7000-8000-0000000000c1"
+      },
+      "preview": {
+        "tier": null
+      },
+      "summary": [
+        {
+          "label": "Database",
+          "value": "Day pass"
+        }
+      ],
+      "startedAt": 1794362400000,
+      "endedAt": null
+    }
+  },
+  "assistant.postAssistantRunsByIdApply": {
+    "description": "Saves a finished modify run's proposal as a new template version. Fails if the template moved on since the run began or a plan limit is reached.",
+    "response": {
+      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "version": "3"
+    }
+  },
+  "assistant.getAssistantThreadsById": {
+    "description": "A thread and its turns. Only the member who started it can read it.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-e69bb9126c57",
+      "title": "Day pass",
+      "targetKind": "new",
+      "targetId": "0193a1b2-7c00-7000-8000-6037de5f6f47",
+      "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "createdAt": 1794362400000,
+      "lastActivityAt": 1795570500000,
+      "runs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000023",
+          "status": "done"
+        }
+      ],
+      "messages": [
+        {
+          "runId": "0193a1b2-7c00-7000-8000-000000000023",
+          "role": "user",
+          "text": "Make a day pass with a stamp for each visit."
+        }
+      ]
+    }
+  },
+  "assistant.deleteAssistantThreadsById": {
+    "description": "Deletes a thread and its turns.",
+    "response": {
+      "ok": true
     }
   }
 }

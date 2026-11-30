@@ -153,6 +153,25 @@ describe('org purge', () => {
     ]);
   });
 
+  it('removes the assistant run images, rows and files', async () => {
+    const org = await populateOrg(rk, 'ai-images');
+    const key = `assistant-images/${org.orgId}/img-1.png`;
+    await kit.env.BUCKET.put(key, new Uint8Array([1]));
+    await run(
+      kit.env.DB,
+      `INSERT INTO ai_images (id, org_id, owner, run_id, r2_key, width, height, size, created_at)
+       VALUES ('img-1', ?, 'user:u', 'run-live', ?, 1, 1, 1, 1)`,
+      [org.orgId, key],
+    );
+    await close(org.orgId);
+    kit.clock.advance(31 * DAY);
+    expect((await purge(org.orgId)).state).toBe('purged');
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM ai_images WHERE org_id = ?', [org.orgId]),
+    ).toBeNull();
+    expect(await kit.env.BUCKET.get(key)).toBeNull();
+  });
+
   it('a hold stops a purge before it starts; releasing it lets it through', async () => {
     const org = await closed('held');
     await hold(org.orgId);
