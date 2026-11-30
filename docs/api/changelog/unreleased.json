@@ -6164,30 +6164,6 @@
     "note": "The one-time download of a device pass, for the code a QR carries. A used or expired code answers 410."
   },
   {
-    "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
-    "class": "additive",
-    "operationId": "passes.postPassesByIdPrintDrawn",
-    "op": "POST /api/v1/passes/{id}/print/drawn",
-    "change": "200.size: field added",
-    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
-  },
-  {
-    "key": "POST /api/v1/passes/{id}/prints 200.size: field added",
-    "class": "additive",
-    "operationId": "passes.postPassesByIdPrints",
-    "op": "POST /api/v1/passes/{id}/prints",
-    "change": "200.size: field added",
-    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
-  },
-  {
-    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.size: field added",
-    "class": "additive",
-    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
-    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
-    "change": "200.size: field added",
-    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
-  },
-  {
     "key": "Pass input: required issue path",
     "class": "notable",
     "operationId": "",
@@ -9668,6 +9644,14 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintDrawn",
+    "op": "POST /api/v1/passes/{id}/print/drawn",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
     "key": "POST /api/v1/passes/{id}/print/drawn new operation",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -9684,6 +9668,14 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/prints 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrints",
+    "op": "POST /api/v1/passes/{id}/prints",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
+  },
+  {
     "key": "POST /api/v1/passes/{id}/prints 200.stale: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrints",
@@ -9698,6 +9690,14 @@
     "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
     "change": "200.passVersion: field added",
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.size: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+    "change": "200.size: field added",
+    "note": "The paper size of the active print's design, such as cr80; set on the active print in the list."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.stale: field added",
