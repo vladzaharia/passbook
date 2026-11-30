@@ -857,6 +857,12 @@
     "fix": "Raise the overage cap, or wait for the next billing month.",
     "retryable": false
   },
+  "HELP_NOT_FOUND": {
+    "title": "Request not found",
+    "when": "No help or approval request with this id exists in this mode and organization.",
+    "fix": "Check the request id.",
+    "retryable": false
+  },
   "FEATURE_LIMIT_REACHED": {
     "title": "Plan limit reached",
     "when": "The organization is at the cap its plan sets for this feature.",

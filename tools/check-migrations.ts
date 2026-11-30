@@ -7,11 +7,23 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { RELEASE } from '../src/worker/modules/wallet-providers/release.ts';
 import { showAt } from './lib/git-show.ts';
+import { migrationNumberProblems } from './lib/migration-numbers.ts';
 import { frozenFailures } from './lib/migrations-frozen.ts';
 import { releaseMirrorProblems } from './lib/wallet-release-sql.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const ref = process.env.MIGRATIONS_BASE ?? process.env.OPENAPI_BASE ?? 'origin/main';
+
+const numbers = migrationNumberProblems(
+  readdirSync(resolve(root, 'migrations')).filter((name) => name.endsWith('.sql')),
+);
+if (numbers.duplicates.length > 0 || numbers.malformed.length > 0) {
+  console.error(`check-migrations: migration numbers are not unique:`);
+  for (const d of numbers.duplicates) console.error(`  ${d.number}: ${d.files.join(', ')}`);
+  for (const m of numbers.malformed)
+    console.error(`  ${m}: name must start with a 4-digit number and _`);
+  process.exit(1);
+}
 
 const mirror = releaseMirrorProblems(
   readdirSync(resolve(root, 'migrations'))

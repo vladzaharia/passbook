@@ -3,7 +3,7 @@ import { ValidationError } from '../../platform/errors.ts';
 
 const STAFF_FIELDS = Object.keys(StaffDeviceFieldsSchema.shape);
 
-/** Until Staff devices carry their own settings (SD2, SD3), these are refused, never dropped. */
+/** Add device does not take these yet (SD13); they are refused, never dropped. Edit takes them. */
 export function refuseStaffFields(input: Record<string, unknown>): void {
   if (STAFF_FIELDS.some((key) => input[key] !== undefined))
     throw new ValidationError(
