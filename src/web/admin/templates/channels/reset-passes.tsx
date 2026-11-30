@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CHANNELS, type Channel } from '@/shared/contracts/channels.ts';
-import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
+import { channelLabelFor } from '@/shared/copy/channels.ts';
 import { scanLine } from '@/shared/copy/scan.ts';
 import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
 import { Button } from '../../../ui/index.ts';
@@ -33,6 +33,7 @@ export function ResetPasses({
   overrides,
   disabled,
   canReset,
+  paperSize,
 }: {
   templateId: string;
   orgId: string;
@@ -41,6 +42,7 @@ export function ResetPasses({
   /** Unsaved edits: reset what is saved, not what is drafted. */
   disabled: boolean;
   canReset: boolean;
+  paperSize?: string | undefined;
 }) {
   const zone = useOrgTimeZone(orgId);
   const [open, setOpen] = useState(false);
@@ -48,7 +50,7 @@ export function ResetPasses({
   const { operation, driver } = useLocalOperation(DEF, zone);
   const reset = useResetPasses(templateId, orgId);
   const lines = CHANNELS.filter((c) => (overrides[c] ?? 0) > 0).map((c) =>
-    scanLine(COPY.line, { channel: CHANNEL_LABEL[c], n: overrides[c] ?? 0 }),
+    scanLine(COPY.line, { channel: channelLabelFor(c, paperSize), n: overrides[c] ?? 0 }),
   );
   if (passes === 0 && !shown) return <p className="text-sm text-fg-muted">{COPY.none}</p>;
   async function run(total: number) {

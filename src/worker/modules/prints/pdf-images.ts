@@ -4,7 +4,7 @@ import type { Pass } from '../passes/repo-map.ts';
 import { memberPhoto } from '../passes/repo-member-photo.ts';
 import { openPublicAsset } from '../public/service.ts';
 import type { PaperFiles } from './paper.ts';
-import { MAX_IMAGE_BYTES } from './pdf-png.ts';
+import { MAX_IMAGE_BYTES, PRINT_ART_MAX_BYTES } from './pdf-png.ts';
 import { type ImageSource, MAX_DISTINCT_IMAGES, type RenderOptions } from './pdf-render.ts';
 
 /** PNGs by etag, so a bulk job reads a template's logo and art once, not once per pass. `null`: refused. */
@@ -42,6 +42,7 @@ async function load(
   pass: Pass,
   name: string,
   cache: ImageCache,
+  maxBytes = MAX_IMAGE_BYTES,
 ): Promise<ImageSource | undefined> {
   try {
     const asset = await openPublicAsset(ctx, pass, name);
@@ -58,7 +59,7 @@ async function load(
       ctx.log.warn('prints.pdf_image_refused', { code: 'PRINT_PDF_IMAGE_LIMIT', passId: pass.id });
       return undefined;
     }
-    const bytes = await readCapped(asset.body, MAX_IMAGE_BYTES);
+    const bytes = await readCapped(asset.body, maxBytes);
     if (!bytes) {
       cache.set(asset.etag, null);
       ctx.log.warn('prints.pdf_image_refused', {
@@ -120,7 +121,7 @@ export async function loadImages(
 ): Promise<{ logo?: ImageSource; art?: ImageSource; photo?: ImageSource }> {
   const [logo, art, photo] = await Promise.all([
     files.logo ? load(ctx, pass, files.logo, cache) : undefined,
-    files.art ? load(ctx, pass, files.art, cache) : undefined,
+    files.art ? load(ctx, pass, files.art, cache, PRINT_ART_MAX_BYTES) : undefined,
     files.photo ? loadPhoto(ctx, pass, audience) : undefined,
   ]);
   return { ...(logo ? { logo } : {}), ...(art ? { art } : {}), ...(photo ? { photo } : {}) };

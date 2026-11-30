@@ -53,8 +53,8 @@ test.describe('org features', () => {
       await expect(page.getByText(`${preset} instead of Unlimited`).first()).toBeVisible();
     };
     const openForm = async () => {
-      await page.getByRole('button', { name: 'Override Print at home' }).click();
-      await expect(page.getByRole('dialog', { name: 'Override Print at home' })).toBeVisible();
+      await page.getByRole('button', { name: 'Override Paper and card' }).click();
+      await expect(page.getByRole('dialog', { name: 'Override Paper and card' })).toBeVisible();
     };
     try {
       await page.goto(url);
@@ -121,7 +121,7 @@ test.describe('org features', () => {
         false,
       );
 
-      // Override Print at home from the UI.
+      // Override Paper and card from the UI.
       await page.goto(url);
       await openForm();
       await page.getByRole('radio', { name: 'On' }).click();

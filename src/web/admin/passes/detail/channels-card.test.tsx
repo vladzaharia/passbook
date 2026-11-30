@@ -84,7 +84,7 @@ describe('Channels card', () => {
         'Not available. Waiting for Google account. Copies stay as they are. Change it in Set up.',
       ),
     ).toHaveTextContent('Not available');
-    expect(screen.getByRole('switch', { name: 'Paper' })).toBeEnabled();
+    expect(screen.getByRole('switch', { name: 'Paper and card' })).toBeEnabled();
     expect(screen.queryByText(CHANNEL_COPY.nothingOn)).toBeNull();
   });
 
@@ -98,7 +98,7 @@ describe('Channels card', () => {
         .map((li) => li.textContent),
     ).toEqual(['Organization', 'Template', 'This pass']);
     expect(apple.querySelector('[data-stop]')).toBeNull();
-    const paper = within(row('Paper')).getByRole('list', { name: 'Chain' });
+    const paper = within(row('Paper and card')).getByRole('list', { name: 'Chain' });
     expect(paper.querySelector('[data-stop]')).toHaveAttribute('data-level', 'template');
   });
 
@@ -114,7 +114,7 @@ describe('Channels card', () => {
       ),
     );
     await screen.findByRole('switch', { name: 'Apple Wallet' });
-    for (const name of ['Paper', 'Linked NFC', 'Google Wallet'])
+    for (const name of ['Paper and card', 'Linked NFC', 'Google Wallet'])
       expect(screen.queryByRole('switch', { name })).toBeNull();
     expect(screen.queryByLabelText(/Not included|Not released/)).toBeNull();
     expect(screen.queryByText('PassBook')).toBeNull();
@@ -208,7 +208,7 @@ describe('Channels card', () => {
     await userEvent.click(screen.getByRole('switch', { name: 'Apple Wallet' }));
     await waitFor(() => expect(calls(fetchMock, 'PUT', '/channels')).toHaveLength(1));
     await userEvent.click(
-      within(row('Paper')).getByRole('button', { name: CHANNEL_COPY.useTemplate }),
+      within(row('Paper and card')).getByRole('button', { name: CHANNEL_COPY.useTemplate }),
     );
     await waitFor(() => expect(calls(fetchMock, 'PUT', '/channels')).toHaveLength(2));
     const [, init] = calls(fetchMock, 'PUT', '/channels')[1] ?? [];

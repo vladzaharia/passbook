@@ -135,7 +135,7 @@ export function drawCardBack(pen: Pen, s: Sheet): void {
         label: { ...LBL, size: 1.7639 },
       },
     ) + 1.4;
-  const p: TextStyle = { size: 2.1167, font: 'regular', color: COLORS.text };
+  const p: TextStyle = { size: 2.1167, font: 'regular', color: COLORS.ink };
   const [, line] = PAPER_COPY.oneTicket(c.noun, c.once);
   for (const t of [line, PAPER_COPY.reprints[1], c.help.slice(0, 2).join(' · ')])
     if (t) y += pen.para(t, x, y, w, p, { maxLines: 2 }) + 1.4;
@@ -147,7 +147,7 @@ export function drawCardBack(pen: Pen, s: Sheet): void {
   pen.line(x, top + 0.1, x + w, top + 0.1, COLORS.hair, 0.2);
   pen.text(footMeta(c, s.issued), x, top + 1.2, meta);
   const second = top + 1.2 + (lines - 1) * (lh + 0.4);
-  passbookLine(pen, s.mark, x + w, pen.baselineOf(meta, second), 1.905);
+  passbookLine(pen, s.mark, x + w, pen.baselineOf(meta, second), 1.905, COLORS.ink);
   if (s.mode === 'test')
     watermark(
       pen,

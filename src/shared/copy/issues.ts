@@ -1,20 +1,9 @@
 import type { ValidationIssue } from '@/passkit/types.ts';
 import { WARNING_CODES, type WarningCode } from '@/passkit/warning-codes.ts';
+import { named, type Words } from './issues-named.ts';
+import { PAPER_WORDS } from './issues-paper.ts';
 
-type Params = Record<string, string | undefined>;
 const q = (name: string | undefined, fallback: string) => (name ? `"${name}"` : fallback);
-/** A sentence, or one built from the issue's own params. `named` falls back to its general sentence when a report has none. */
-type Words = string | ((p: Params) => string);
-
-/** Admin words for every warning code, by code. A code without them fails issues.test.ts. */
-const named =
-  (
-    general: string,
-    keys: readonly string[],
-    specific: (p: Record<string, string>) => string,
-  ): Words =>
-  (p) =>
-    keys.every((k) => p[k]) ? specific(p as Record<string, string>) : general;
 
 export const ISSUE_WORDS: Record<WarningCode, Words> = {
   ACCESS_ZONE_UNKNOWN: named(
@@ -151,19 +140,7 @@ export const ISSUE_WORDS: Record<WarningCode, Words> = {
   MISSING_IMAGE: 'Poster passes need artwork.',
   NFC: 'Poster event tickets expect NFC authentication.',
   NFC_STYLE: 'NFC works on store card and event ticket passes.',
-  PAPER_FIELD: named(
-    'A paper field is not on the pass.',
-    ['name'],
-    (p) => `Paper lists ${p.name}, which is not on the pass.`,
-  ),
-  PAPER_FIELD_UNDRAWN: 'A card, strip, permit or coupon prints no extra fields.',
-  PAPER_INK: 'The pass colours are too light for black and white. Paper prints mono.',
-  PAPER_SHEET: 'A home sheet applies to card and strip sizes only.',
-  PAPER_INPUT: named(
-    'A paper field names an input the template does not have.',
-    ['name'],
-    (p) => `Paper uses ${p.name}, which is not an input of this template.`,
-  ),
+  ...PAPER_WORDS,
   PASS_SIZE: named(
     'The pass package is large and may be slow to download.',
     ['size'],

@@ -10,7 +10,7 @@ import {
   popGraphicsState,
   pushGraphicsState,
   rectangle,
-  setFillingGrayscaleColor,
+  setFillingColor,
 } from 'pdf-lib';
 import type { PaperSpec } from '../../../passkit/template/paper.ts';
 import { codeSymbolMm } from '../../../passkit/template/paper-geometry-sizes.ts';
@@ -76,7 +76,7 @@ export function drawCode(
   pen.ops(
     beginMarkedContent(CODE_TAG),
     pushGraphicsState(),
-    setFillingGrayscaleColor(0),
+    setFillingColor(pen.color('#000000')),
     ...shapes,
     popGraphicsState(),
     endMarkedContent(),

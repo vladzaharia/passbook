@@ -64,7 +64,7 @@ it('Use template applies at once, without a confirm', async () => {
     { '/api/v1/passes/bulk/channels': () => json({ done: 1, skipped: [] }) },
   );
   await userEvent.click(await screen.findByRole('radio', { name: 'Use template' }));
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Paper' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Paper and card' }));
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   await userEvent.click(screen.getByRole('button', { name: 'Use template' }));
   await waitFor(() => expect(onDone).toHaveBeenCalled());
@@ -83,7 +83,7 @@ it('adds replaceCodes only when asked, for a digital channel turned off', async 
     { '/api/v1/passes/bulk/channels': () => json({ done: 1, skipped: [] }) },
   );
   expect(screen.queryByRole('checkbox', { name: 'Also issue new codes' })).toBeNull();
-  await userEvent.click(await screen.findByRole('checkbox', { name: 'Paper' }));
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Paper and card' }));
   expect(screen.queryByRole('checkbox', { name: 'Also issue new codes' })).toBeNull();
   await userEvent.click(screen.getByRole('checkbox', { name: 'Apple Wallet' }));
   await userEvent.click(screen.getByRole('checkbox', { name: 'Also issue new codes' }));
