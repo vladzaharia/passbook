@@ -129,7 +129,15 @@ export async function writeCandidate(
       detail,
     ),
   );
-  const h = versionHashesSql(c.templateId, c.version, hashes, c.createdAt, c.id);
+  // A tenant cannot write a shared template's rows; its hashes are saved at first issuance (verifyStoredContent).
+  const h = versionHashesSql(
+    c.templateId,
+    c.version,
+    hashes,
+    c.createdAt,
+    c.id,
+    authority.kind !== 'platform',
+  );
   g.include(writePart(`${h.sql} AND {grant}`, h.params));
   const [inserted] = await g.commit();
   if (!wrote(inserted)) throw releaseChanged();

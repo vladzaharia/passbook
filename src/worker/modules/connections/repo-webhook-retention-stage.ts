@@ -95,8 +95,9 @@ export async function insertStagedWebhook(
   // A duplicate event id fails the whole batch with a unique violation, as the caller expects.
   plainWrite(
     g,
-    'INSERT INTO webhook_events (connection_id, event_id, received_at) SELECT ?, ?, ? WHERE {grant}',
-    [row.connectionId, row.eventId, row.receivedAt],
+    `INSERT INTO webhook_events (connection_id, event_id, received_at)
+     SELECT c.id, ?, ? FROM connections c WHERE c.id = ? AND c.org_id = {org} AND {grant}`,
+    [row.eventId, row.receivedAt, row.connectionId],
   );
   for (const item of rows) {
     g.insertSelect(

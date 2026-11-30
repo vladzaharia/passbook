@@ -1,13 +1,17 @@
-// Tie lints of an include write part: the tenant, mode and pass columns it writes or filters on.
+// Tie lints of an include write part: the tenant, mode, pass and parent columns of the row it writes.
+
 import { AuthorityError } from './authority-error.ts';
-import type { GrantScope } from './authority-principal.ts';
+import { edgeHeld, insertEdgeHeld, PASS_EDGE, type TieContext } from './authority-part-class.ts';
+import { markerTied, type PartScope } from './authority-part-scope.ts';
+import { PART_EDGES } from './authority-part-tables.ts';
+import { depthZero, hasConjunct, splitTopLevel, type WriteKind } from './authority-sqltext.ts';
 import {
-  closeOf,
-  hasConjunct,
-  isConjunct,
-  splitTopLevel,
-  type WriteKind,
-} from './authority-sqltext.ts';
+  type Edge,
+  HOLDER_PART_PINS,
+  MODE_BEARING_TABLES,
+  ORG_BEARING_TABLES,
+  PASS_BEARING_TABLES,
+} from './authority-tables.ts';
 
 const override = (message: string) => new AuthorityError('GRANT_SCOPE_OVERRIDE', message);
 
@@ -22,7 +26,9 @@ export const tied = (text: string, alias: string, column: string, marker: string
     { level },
   );
 
-export function insertExpressions(text: string): { columns: string[]; rows: string[][] } | null {
+export type InsertRows = { columns: string[]; rows: string[][] } | null;
+
+export function insertExpressions(text: string): InsertRows {
   const head =
     /\b(?:INSERT(?:\s+OR\s+\w+)?|REPLACE)\s+INTO\s+\w+\s*\(([^)]*)\)\s*(SELECT|VALUES)\b/i.exec(
       text,
@@ -46,15 +52,19 @@ export function insertExpressions(text: string): { columns: string[]; rows: stri
   return { columns, rows };
 }
 
-/** The tenant column rule of one write: `{marker}` at the column of an insert, or the equality in the WHERE. */
-export function lintColumn(
+/**
+ * The column rule of one write: `{marker}` at the column of an insert, or the target's own
+ * `column = {marker}` as a conjunct of the statement. A term inside a subquery ties that subquery's table,
+ * not the target, and the platform-or-own form does not count.
+ */
+function lintColumn(
   kind: WriteKind,
   table: string,
-  text: string,
+  s: PartScope,
   column: string,
   marker: string,
-  ins: ReturnType<typeof insertExpressions>,
-): void {
+  ins: InsertRows,
+) {
   const need = `${table} must tie ${column} to {${marker}}.`;
   if (kind === 'insert') {
     const at = ins?.columns.indexOf(column) ?? -1;
@@ -62,21 +72,17 @@ export function lintColumn(
     for (const row of ins.rows) if ((row[at] ?? '').trim() !== `{${marker}}`) throw override(need);
     return;
   }
-  const own = new RegExp(
-    `(?<![\\w.])${column}\\s*=\\s*\\{${marker}\\}|\\b${table}\\.${column}\\s*=\\s*\\{${marker}\\}|\\{${marker}\\}\\s*=\\s*${table}\\.${column}\\b`,
-    'g',
-  );
-  if (!hasConjunct(text, own)) throw override(need);
+  if (!s.target || !markerTied(s, s.target, column, marker, true)) throw override(need);
 }
 
 /** A row pinned through its transfer: the transfer row of `{pass}` is the one the write names. */
-export function lintTransferPin(
+function lintTransferPin(
   kind: WriteKind,
   table: string,
   text: string,
   column: string,
-  ins: ReturnType<typeof insertExpressions>,
-): void {
+  ins: InsertRows,
+) {
   const need = `${table} must be tied to a transfer of {pass}.`;
   const m = /\bFROM\s+pass_credential_transfers\s+(?:AS\s+)?([a-z_]\w*)\s+WHERE\b/i.exec(text);
   const alias = m?.[1];
@@ -92,47 +98,61 @@ export function lintTransferPin(
 }
 
 /**
- * Under a tenant grant a pass-bearing row is tied to a pass of the grant's tenant, as `{pass}` ties it under a
- * holder grant: `pass_id IN (SELECT p.id FROM passes p WHERE p.org_id = {org} AND p.mode = {mode} ...)`, an
- * `EXISTS` over `passes p` with `p.id = pass_id`, or (insert) `p.id` selected from such a `passes p`.
+ * A row with a parent edge (a pass-bearing row under a tenant grant, an org-less child) names a parent row of
+ * the grant's tenant: `col = b.key` or `col IN (SELECT b.key FROM parent b ...)` with `b` tied, or (insert)
+ * `b.key` selected from such a `b`.
  */
-export function lintPassTie(
+function lintEdge(c: TieContext, kind: WriteKind, table: string, e: Edge, ins: InsertRows) {
+  const need = `${table} must tie ${e.column} to a ${e.parent} row of {org}${c.scope === 'org_mode' ? ' and {mode}' : ''}.`;
+  if (kind === 'insert') {
+    const at = ins?.columns.indexOf(e.column) ?? -1;
+    if (!ins || at < 0 || ins.rows.length === 0) throw override(need);
+    if (!ins.rows.every((r) => insertEdgeHeld(c, r[at] ?? '', e))) throw override(need);
+    return;
+  }
+  if (!c.s.target || !edgeHeld(c, c.s.target, e, true)) throw override(need);
+}
+
+/**
+ * The target ties of a write. `upsert` is the `DO UPDATE` of an insert, checked as an UPDATE of the target;
+ * an org-bearing row it reaches had its pass tied when it was inserted, so its org and mode guard it.
+ */
+export function lintTarget(
+  c: TieContext,
   kind: WriteKind,
   table: string,
-  text: string,
-  scope: GrantScope,
-  ins: ReturnType<typeof insertExpressions>,
+  ins: InsertRows,
+  columns: readonly string[] = ins?.columns ?? [],
+  upsert = false,
 ): void {
-  const col = `(?:\\b${table}\\.|(?<![\\w.]))pass_id`;
-  for (const m of text.matchAll(/\b(?:FROM|JOIN)\s+passes\s+(?:AS\s+)?([a-z_]\w*)/gi)) {
-    const p = m[1] ?? '';
-    if (!tied(text, p, 'org_id', 'org') || (scope === 'org_mode' && !tied(text, p, 'mode', 'mode')))
-      continue;
-    if (kind === 'insert') {
-      const at = ins?.columns.indexOf('pass_id') ?? -1;
-      if (
-        ins &&
-        at >= 0 &&
-        ins.rows.length > 0 &&
-        ins.rows.every((r) => (r[at] ?? '').trim() === `${p}.id`)
-      )
-        return;
-      continue;
-    }
-    if (
-      hasConjunct(
-        text,
-        new RegExp(`${col}\\s*=\\s*${p}\\.id\\b|\\b${p}\\.id\\s*=\\s*${col}\\b`, 'gi'),
-      )
-    )
-      return;
-    const head = `${col}\\s+IN\\s*\\(\\s*SELECT\\s+(?:${p}\\.)?id\\s+FROM\\s+passes\\s+(?:AS\\s+)?${p}\\b`;
-    for (const h of text.matchAll(new RegExp(head, 'gi'))) {
-      const open = (h.index ?? 0) + h[0].indexOf('(');
-      if (isConjunct(text, h.index ?? 0, closeOf(text, open) + 1)) return;
-    }
+  if (ORG_BEARING_TABLES.has(table) || columns.includes('org_id'))
+    lintColumn(kind, table, c.s, 'org_id', 'org', ins);
+  if (MODE_BEARING_TABLES.has(table) || columns.includes('mode'))
+    lintColumn(kind, table, c.s, 'mode', 'mode', ins);
+  if (c.holder) {
+    const pin = HOLDER_PART_PINS[table];
+    if (pin?.via === 'transfer') lintTransferPin(kind, table, c.s.text, pin.column, ins);
+    else if (pin) lintColumn(kind, table, c.s, pin.column, 'pass', ins);
+    else if (!PASS_BEARING_TABLES.has(table))
+      throw override(`${table} is not written under a holder grant.`);
+    else lintColumn(kind, table, c.s, 'pass_id', 'pass', ins);
+    return;
   }
-  throw override(
-    `${table} must tie pass_id to a pass of {org}${scope === 'org_mode' ? ' and {mode}' : ''}.`,
-  );
+  if (c.scope === 'platform') return;
+  if (PASS_BEARING_TABLES.has(table) && !(upsert && ORG_BEARING_TABLES.has(table)))
+    lintEdge(c, kind, table, PASS_EDGE, ins);
+  for (const e of PART_EDGES[table] ?? []) lintEdge(c, kind, table, e, ins);
+}
+
+/** Each `ON CONFLICT ... DO UPDATE SET` of an insert, as the UPDATE of the target it runs. */
+export function upsertUpdates(text: string, table: string): string[] {
+  const flat = depthZero(text);
+  const out: string[] = [];
+  for (const m of flat.matchAll(/\bDO\s+UPDATE\s+SET\b/gi)) {
+    const from = (m.index ?? 0) + m[0].length;
+    const rest = flat.slice(from);
+    const stop = /\bON\s+CONFLICT\b|\bRETURNING\b/i.exec(rest)?.index ?? rest.length;
+    out.push(`UPDATE ${table} SET ${text.slice(from, from + stop)}`);
+  }
+  return out;
 }

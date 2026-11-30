@@ -98,8 +98,12 @@ export async function findOperationPin(
   return row?.pin ?? null;
 }
 
-/** Pin SQL for a row written for an enrolment: the current version of its source, NULL without one. */
-export const sourcePinSql = (
-  accountExpr: string,
-) => `(SELECT sc.current_version_id FROM wallet_provider_accounts sa
-  JOIN wallet_credentials sc ON sc.id = sa.credential_source_id WHERE sa.id = ${accountExpr})`;
+/**
+ * Pin SQL for a row written for an enrolment: the current version of its source, NULL without one. `part`
+ * ties the account for an org_mode part; its source is the tenant's own or a platform credential (PART_REFS).
+ */
+export const sourcePinSql = (accountExpr: string, part = false) =>
+  `(SELECT sc.current_version_id FROM wallet_provider_accounts sa
+  JOIN wallet_credentials sc ON sc.id = sa.credential_source_id WHERE sa.id = ${accountExpr}${
+    part ? ' AND sa.org_id = {org} AND sa.mode = {mode} AND sc.mode = {mode}' : ''
+  })`;

@@ -15,15 +15,16 @@ import { commitWalletGrant, walletQueueGrant } from './repo-queue-grant.ts';
  * Every message write holds only while the operation's claim does (repo-instance-outcomes.ts is the pattern), so
  * a lost claim cannot move a message. `{grant}` ties it to the record grant.
  */
-const FENCE = `EXISTS (SELECT 1 FROM wallet_provider_instance_operations op
-  JOIN wallet_provider_instances i ON i.id = op.instance_id
-  WHERE i.id = ? AND i.org_id = {org} AND i.mode = {mode} AND i.provider = 'google' AND op.id = ? AND op.version = ?
+const CLAIMED = `wallet_provider_instance_operations op JOIN wallet_provider_instances i ON i.id = op.instance_id
+  WHERE i.org_id = {org} AND i.mode = {mode} AND i.provider = 'google' AND op.id = ? AND op.version = ?
     AND op.claim_hash = ? AND op.state IN ('claimed', 'uncertain')
     AND op.credential_keyset_commitment = ${pinnedKeysetSql} AND i.credential_keyset_commitment = ${pinnedKeysetSql}
-    AND {grant})`;
+    AND {grant}`;
+// Correlated to the row, so the tied instance is the row's own.
+const FENCE = `EXISTS (SELECT 1 FROM ${CLAIMED} AND i.id = wallet_google_messages.instance_id)`;
 
 async function fenceOf(claim: WalletClaimRef, op: WalletOperation) {
-  return [op.instanceId, op.id, op.version, await walletClaimHash(claim.claimHandle)];
+  return [op.id, op.version, await walletClaimHash(claim.claimHandle)];
 }
 
 /** Commits and returns the rows of `last` (a RETURNING write), or null when the grant refused the batch. */
@@ -70,11 +71,10 @@ export async function beginGoogleMessage(
       `INSERT OR IGNORE INTO wallet_google_messages
          (id, instance_id, operation_id, base_version, target_version, notify, state, tries,
           kek_version, iv, wrapped_dek, ciphertext, created_at)
-       SELECT ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?, ?, ?
-       WHERE ${FENCE}`,
+       SELECT ?, i.id, ?, ?, ?, ?, 'pending', 0, ?, ?, ?, ?, ?
+       FROM ${CLAIMED} AND i.id = ?`,
       [
         m.id,
-        op.instanceId,
         op.id,
         m.baseVersion,
         m.targetVersion,
@@ -85,6 +85,7 @@ export async function beginGoogleMessage(
         m.envelope.ciphertext,
         ctx.clock.now(),
         ...fence,
+        op.instanceId,
       ],
     ),
     writePart(
