@@ -204,10 +204,12 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "assistant delete /threads/{id}": [
-    "AI_PRINCIPAL_UNSUPPORTED",
+    "AI_KEY_SCOPE_MISSING",
     "AI_RUN_ACTIVE",
+    "AI_RUN_NOT_FOUND",
     "AI_THREAD_NOT_FOUND",
     "FORBIDDEN",
+    "KEY_TEST_ONLY",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "ORG_REQUIRED",
@@ -217,9 +219,10 @@
   ],
   "assistant get /assistant/budget": [],
   "assistant get /runs/{id}": [
-    "AI_PRINCIPAL_UNSUPPORTED",
+    "AI_KEY_SCOPE_MISSING",
     "AI_RUN_NOT_FOUND",
     "FORBIDDEN",
+    "KEY_TEST_ONLY",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "ORG_REQUIRED",
@@ -237,9 +240,11 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "assistant get /threads/{id}": [
-    "AI_PRINCIPAL_UNSUPPORTED",
+    "AI_KEY_SCOPE_MISSING",
+    "AI_RUN_NOT_FOUND",
     "AI_THREAD_NOT_FOUND",
     "FORBIDDEN",
+    "KEY_TEST_ONLY",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "ORG_REQUIRED",
@@ -273,8 +278,8 @@
   ],
   "assistant post /runs/{id}/apply": [
     "ACTOR_CHANGED",
+    "AI_KEY_SCOPE_MISSING",
     "AI_NO_PROPOSAL",
-    "AI_PRINCIPAL_UNSUPPORTED",
     "AI_PROPOSAL_STALE",
     "AI_RUN_NOT_FOUND",
     "ASSETS_INVALID",
@@ -322,9 +327,10 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "assistant post /runs/{id}/cancel": [
-    "AI_PRINCIPAL_UNSUPPORTED",
+    "AI_KEY_SCOPE_MISSING",
     "AI_RUN_NOT_FOUND",
     "FORBIDDEN",
+    "KEY_TEST_ONLY",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "ORG_REQUIRED",

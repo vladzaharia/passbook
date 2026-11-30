@@ -21,7 +21,7 @@
     "operationId": "assistant.deleteAssistantThreadsById",
     "op": "DELETE /api/v1/assistant/threads/{id}",
     "change": "new operation",
-    "note": "Deletes a thread of the caller's and purges its text now."
+    "note": "Deletes a thread of the caller's and purges its text now. The key that started the thread may call it (Test key with assistant:run and templates:write); anyone else gets 404."
   },
   {
     "key": "DELETE /api/v1/brand/web-logo 200.kind: field added",
@@ -798,7 +798,7 @@
     "operationId": "assistant.getAssistantRunsById",
     "op": "GET /api/v1/assistant/runs/{id}",
     "change": "new operation",
-    "note": "Reads a run: phase, credits and its proposal. Only its creator sees it."
+    "note": "Reads a run: phase, credits and its proposal. Only the member or the key that started it sees it; anyone else gets 404."
   },
   {
     "key": "GET /api/v1/assistant/status 200.banner: field added",
@@ -830,7 +830,7 @@
     "operationId": "assistant.getAssistantThreadsById",
     "op": "GET /api/v1/assistant/threads/{id}",
     "change": "new operation",
-    "note": "Reads a thread of the caller's: its runs and messages. Another member gets 404."
+    "note": "Reads a thread of the caller's: its runs and messages. The key that started it may read it; anyone else gets 404."
   },
   {
     "key": "GET /api/v1/audit 200.items[].orgLabel: field added",
@@ -3836,6 +3836,30 @@
     "note": "What an id is in your Test data. kind live means it exists in Live; open it in admin. Browser and try token only, no key."
   },
   {
+    "key": "GET /api/v1/scan-agreements operation removed",
+    "class": "breaking",
+    "operationId": "scan-agreements.getScanAgreements",
+    "op": "GET /api/v1/scan-agreements",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-agreements/{id} operation removed",
+    "class": "breaking",
+    "operationId": "scan-agreements.getScanAgreementsById",
+    "op": "GET /api/v1/scan-agreements/{id}",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan-agreements/{id}/versions operation removed",
+    "class": "breaking",
+    "operationId": "scan-agreements.getScanAgreementsByIdVersions",
+    "op": "GET /api/v1/scan-agreements/{id}/versions",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/scan-setups 200.items[].deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scanners.getScanSetups",
@@ -3970,6 +3994,22 @@
     "op": "GET /api/v1/scan/devices",
     "change": "200.items[].surface: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scan/help operation removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelp",
+    "op": "GET /api/v1/scan/help",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/scan/help/{id} operation removed",
+    "class": "breaking",
+    "operationId": "scan.getScanHelpById",
+    "op": "GET /api/v1/scan/help/{id}",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/scan/live 200.rows[].customer.figure: field added",
@@ -5971,6 +6011,22 @@
     "note": "Platform admins read and set custom Polaris ID claims on users and groups. Session only, with a recent sign-in; values are never stored or logged."
   },
   {
+    "key": "PATCH /api/v1/scan-agreements/{id} operation removed",
+    "class": "breaking",
+    "operationId": "scan-agreements.patchScanAgreementsById",
+    "op": "PATCH /api/v1/scan-agreements/{id}",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "PATCH /api/v1/scan-agreements/{id}/versions/{v} operation removed",
+    "class": "breaking",
+    "operationId": "scan-agreements.patchScanAgreementsByIdVersionsByV",
+    "op": "PATCH /api/v1/scan-agreements/{id}/versions/{v}",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scanners.patchScanSetupsById",
@@ -7360,7 +7416,7 @@
     "operationId": "assistant.postAssistantRunsByIdApply",
     "op": "POST /api/v1/assistant/runs/{id}/apply",
     "change": "new operation",
-    "note": "Saves a run's proposal to the template as the caller; 409 AI_PROPOSAL_STALE when the template moved."
+    "note": "Saves a run's proposal to the template as the caller, a member or the key that started the run (a version only, never a release or a pass); 409 AI_PROPOSAL_STALE when the template moved."
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
@@ -7368,7 +7424,7 @@
     "operationId": "assistant.postAssistantRunsByIdCancel",
     "op": "POST /api/v1/assistant/runs/{id}/cancel",
     "change": "new operation",
-    "note": "Stops a run and charges the credits it used."
+    "note": "Stops a run and charges the credits it used. The key that started the run may call it; anyone else gets 404."
   },
   {
     "key": "POST /api/v1/broadcasts 201.message: field added",
@@ -9428,6 +9484,30 @@
     "note": "Lists the Off enrollments that would turn On for a provider and mode; an apply names that list and turns exactly those On once released."
   },
   {
+    "key": "POST /api/v1/scan-agreements operation removed",
+    "class": "breaking",
+    "operationId": "scan-agreements.postScanAgreements",
+    "op": "POST /api/v1/scan-agreements",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-agreements/{id}/versions operation removed",
+    "class": "breaking",
+    "operationId": "scan-agreements.postScanAgreementsByIdVersions",
+    "op": "POST /api/v1/scan-agreements/{id}/versions",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan-agreements/{id}/versions/{v}/publish operation removed",
+    "class": "breaking",
+    "operationId": "scan-agreements.postScanAgreementsByIdVersionsByVPublish",
+    "op": "POST /api/v1/scan-agreements/{id}/versions/{v}/publish",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/scan-setups 200.staff.name, adminUser.name: now nullable",
     "class": "notable",
     "operationId": "scanners.postScanSetups",
@@ -9946,6 +10026,46 @@
     "op": "POST /api/v1/scan/device",
     "change": "body.capabilities.surfaces[]: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scan/help operation removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelp",
+    "op": "POST /api/v1/scan/help",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/cancel operation removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdCancel",
+    "op": "POST /api/v1/scan/help/{id}/cancel",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/claim operation removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdClaim",
+    "op": "POST /api/v1/scan/help/{id}/claim",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/release operation removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdRelease",
+    "op": "POST /api/v1/scan/help/{id}/release",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/scan/help/{id}/resolve operation removed",
+    "class": "breaking",
+    "operationId": "scan.postScanHelpByIdResolve",
+    "op": "POST /api/v1/scan/help/{id}/resolve",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/mark-out 200.exitAllowed: field added",
@@ -10970,6 +11090,14 @@
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.session.settings.monitorAudience: field added",
     "note": "Device settings take monitorAudience (public or staff). Absent means public, which shows no names, reasons or refusals."
+  },
+  {
+    "key": "POST /api/v1/scan/staff/extend operation removed",
+    "class": "breaking",
+    "operationId": "scan.postScanStaffExtend",
+    "op": "POST /api/v1/scan/staff/extend",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.scanner.deviceRole: enum value \"kiosk\" added",

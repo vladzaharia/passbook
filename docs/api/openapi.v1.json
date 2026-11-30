@@ -141259,7 +141259,7 @@
         "security": [
           {
             "apiKey": [
-              "templates:read"
+              "templates:write"
             ]
           },
           {
@@ -141349,12 +141349,13 @@
         "description": "One run: its status, phase, credits, and the proposal or template it made. Only the member who started it can read it.",
         "x-sign-in": "idp",
         "x-codes": [
-          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_KEY_SCOPE_MISSING",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -141462,12 +141463,13 @@
         "description": "Stops a running run and refunds unused credits. Returns the run.",
         "x-sign-in": "idp",
         "x-codes": [
-          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_KEY_SCOPE_MISSING",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -141554,8 +141556,8 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
+          "AI_KEY_SCOPE_MISSING",
           "AI_NO_PROPOSAL",
-          "AI_PRINCIPAL_UNSUPPORTED",
           "AI_PROPOSAL_STALE",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
@@ -141614,7 +141616,7 @@
         "security": [
           {
             "apiKey": [
-              "templates:read"
+              "templates:write"
             ]
           },
           {
@@ -141700,12 +141702,14 @@
         "description": "A thread and its turns. Only the member who started it can read it.",
         "x-sign-in": "idp",
         "x-codes": [
-          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_KEY_SCOPE_MISSING",
+          "AI_RUN_NOT_FOUND",
           "AI_THREAD_NOT_FOUND",
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -141788,13 +141792,15 @@
         "description": "Deletes a thread and its turns.",
         "x-sign-in": "idp",
         "x-codes": [
-          "AI_PRINCIPAL_UNSUPPORTED",
+          "AI_KEY_SCOPE_MISSING",
           "AI_RUN_ACTIVE",
+          "AI_RUN_NOT_FOUND",
           "AI_THREAD_NOT_FOUND",
           "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
