@@ -123,6 +123,8 @@ export async function pushHelp(
           payload,
           Math.floor(ctx.clock.now() / 1000),
         );
+        if (status === 0)
+          ctx.log.warn('scan.push.send_failed', { orgId: row.org_id, code: 'SCAN_PUSH_SEND' });
         if (status >= 200 && status < 300) {
           sent++;
           await markOk(db, row.id, ctx.clock.now());

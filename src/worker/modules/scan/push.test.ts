@@ -233,9 +233,13 @@ describe('push endpoints', () => {
       row?.id,
     ]);
     const calls = stubPush(201);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     expect((await raise(s.first.headers as Hdrs)).status).toBe(200);
+    const lines = warn.mock.calls.map(([line]) => String(line));
+    warn.mockRestore();
     expect(calls).toEqual([]);
     expect((await rowOf(desk.id))?.failures).toBe(1);
+    expect(lines.some((line) => line.includes('"scan.push.send_failed"'))).toBe(true);
   });
 
   it('does not follow a redirect to a platform host', async () => {
