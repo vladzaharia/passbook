@@ -6,7 +6,7 @@ import { connectors } from '../../connectors/registry.ts';
 import type { ConnectorDefinition } from '../../connectors/types.ts';
 import { CRON_HOOKS, MINUTE_CRON } from '../../jobs/cron.ts';
 import type { SessionAuth } from '../../platform/auth-types.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { Logger } from '../../platform/log.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -66,6 +66,11 @@ beforeEach(async () => {
   ctx = { ...kit.sctx, log };
   setDeps({ resolver: publicResolver, sleep: async () => {}, fetchImpl: mock.fetchImpl });
   connId = (await createDemo(kit)).id;
+  // The hook only refreshes connections that ran in the last week.
+  await run(kit.env.DB, 'UPDATE connections SET last_run_at = ? WHERE id = ?', [
+    kit.clock.now(),
+    connId,
+  ]);
   const user = await makeUser(kit);
   await addMembership(kit, user.id, ['org_admin']);
   userId = user.id;

@@ -4,6 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { syncKeysetCurrent } from './keyset-current.ts';
+import { needsReconnect, OAUTH_RECONNECT } from './oauth-reconnect.ts';
 import type { ReleaseBlockCode, Totals } from './records.ts';
 import { type ConnectionRow, getConnection, type PatchGuard, patchConnection } from './repo.ts';
 import { validCredentialKeysetCommitment } from './repo-passes.ts';
@@ -217,6 +218,8 @@ export async function closeRun(
     const open = failures >= BREAKER_THRESHOLD;
     const breakerOpenUntil = open ? now + breakerDelayMs(failures) : null;
     const retryAt = now + Math.max(intervalMs, failure.retryAfterMs ?? 0);
+    // A refused refresh token is not retried on a schedule: the mark stays until the person signs in again.
+    const reconnect = failure.code === 'AUTH' && (await needsReconnect(sctx, conn));
     const updated = await patchConnection(
       sctx,
       connectionId,
@@ -225,10 +228,13 @@ export async function closeRun(
         health: open ? 'failing' : 'degraded',
         breakerOpenUntil,
         lastRunAt: now,
-        lastErrorCode: failure.code,
+        lastErrorCode: reconnect ? OAUTH_RECONNECT : failure.code,
         lastErrorAt: now,
         ...(reschedule
-          ? { nextRunAt: schedules(conn) ? Math.max(retryAt, breakerOpenUntil ?? 0) : null }
+          ? {
+              nextRunAt:
+                schedules(conn) && !reconnect ? Math.max(retryAt, breakerOpenUntil ?? 0) : null,
+            }
           : {}),
         updatedAt: now,
       },
