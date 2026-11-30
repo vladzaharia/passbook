@@ -6,7 +6,6 @@ import type {
 import { UserMessageError } from '../../../lib/errors.ts';
 import {
   Callout,
-  ErrorState,
   FormDialog,
   FormField,
   KeyValue,
@@ -15,6 +14,7 @@ import {
   Textarea,
   useFormErrors,
 } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useReleasePlan } from './flow-api.ts';
 import { PlanSummary } from './plan-summary.tsx';
 import { type ReleaseVersion, versionShort } from './types.ts';
@@ -92,9 +92,9 @@ export function ReleaseDialog({
           {plan.data ? (
             <PlanSummary plan={plan.data} templateId={templateId} orgId={scope.orgId} />
           ) : plan.isError ? (
-            <ErrorState
-              inline
-              subject="the changes"
+            <QueryFailed
+              compact
+              subject="changes"
               error={plan.error}
               onRetry={() => plan.refetch()}
             />

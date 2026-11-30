@@ -5,12 +5,12 @@ import { whenIn } from '../../../shared/session-window.ts';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { Button } from '../../ui/button.tsx';
-import { Callout } from '../../ui/callout.tsx';
+import { toast } from '../../ui/toaster.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
 import type { PinNote } from '../machine/types.ts';
 import { ApprovalSheet } from '../result/approval-sheet.tsx';
-import { BootCard } from '../ui/boot-card.tsx';
+import { Stage } from '../ui/stage.tsx';
 
 /** The session is active but outside its hours: when it opens, and Open now for a Manager. */
 export function ClosedCard({
@@ -27,13 +27,11 @@ export function ClosedCard({
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<PinNote>();
-  const [error, setError] = useState('');
   // A signed-in Manager (or an admin) opens straight away; anyone else gives a manager's code.
   const manager = session.principal === 'admin' || session.staff?.role === 'manager';
   const managers = (session.staffList ?? []).filter((m) => m.role === 'manager');
   async function open(approval?: { staffId?: string; pin: string }) {
     setBusy(true);
-    setError('');
     setNote(undefined);
     try {
       await api.openNow(approval ? { approval } : {});
@@ -41,7 +39,7 @@ export function ClosedCard({
     } catch (cause) {
       // Someone opened it first: say so, and reload so the scanner shows.
       if (isApiError(cause) && cause.code === 'SCANNING_SESSION_OPEN') {
-        setError(SCAN_COPY.closed.alreadyOpen);
+        toast.info(SCAN_COPY.closed.alreadyOpen);
         await refetch();
         return;
       }
@@ -53,7 +51,8 @@ export function ClosedCard({
           ...(fail.retryAfterMs ? { retryAfterMs: fail.retryAfterMs } : {}),
         });
       else
-        setError(
+        toast.error(
+          cause,
           fail.error === 'forbidden' ? SCAN_COPY.closed.managerOnly : SCAN_COPY.closed.failed,
         );
     } finally {
@@ -69,7 +68,19 @@ export function ClosedCard({
   const [said, setSaid] = useState('');
   useEffect(() => setSaid(`${SCAN_COPY.closed.headline}. ${line}`), [line]);
   return (
-    <BootCard title={SCAN_COPY.closed.headline} line={line} mood="flat" still testId="scan-closed">
+    <Stage
+      kind="closed"
+      title={SCAN_COPY.closed.headline}
+      line={line}
+      testId="scan-closed"
+      action={
+        asking ? undefined : (
+          <Button loading={busy} onClick={() => (manager ? void open() : setAsking(true))}>
+            {SCAN_COPY.closed.openNow}
+          </Button>
+        )
+      }
+    >
       <p role="status" aria-live="polite" className="scan-sr">
         {said}
       </p>
@@ -85,17 +96,7 @@ export function ClosedCard({
             setNote(undefined);
           }}
         />
-      ) : (
-        <>
-          {error ? <Callout tone="danger">{error}</Callout> : null}
-          <Button loading={busy} onClick={() => (manager ? void open() : setAsking(true))}>
-            {SCAN_COPY.closed.openNow}
-          </Button>
-          <Button variant="outline" onClick={() => void refetch()}>
-            {SCAN_COPY.actions.tryAgain}
-          </Button>
-        </>
-      )}
-    </BootCard>
+      ) : null}
+    </Stage>
   );
 }

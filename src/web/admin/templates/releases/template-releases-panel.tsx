@@ -4,7 +4,8 @@ import type {
   TemplateReleaseProvider,
   TemplateReleaseScope,
 } from '@/shared/contracts/template-releases.ts';
-import { Card, CardBody, ErrorState, Skeleton, toast } from '../../../ui/index.ts';
+import { Card, CardBody, Skeleton, toast } from '../../../ui/index.ts';
+import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { useReleaseActions, useReleaseLists } from './api.ts';
 import { selfApproved } from './eligibility.ts';
 import { ReleaseDialog, type ReleaseOperation } from './release-dialog.tsx';
@@ -89,8 +90,8 @@ function ScopedPanel({
   if (failed) {
     return (
       <div className="grid gap-4">
-        <ErrorState
-          inline
+        <QueryFailed
+          compact
           subject="template releases"
           error={failed.error}
           onRetry={() =>

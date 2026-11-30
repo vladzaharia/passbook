@@ -12,9 +12,9 @@ import {
   CardBody,
   CardHeader,
   DataTable,
-  EmptyState,
   KeyValue,
   Sparks,
+  StateView,
   Tooltip,
 } from '../../ui/index.ts';
 import { healthSentence, overdue } from './health-text.ts';
@@ -212,7 +212,7 @@ export function HealthPanel({
           columns={runColumns}
           data={c.runs.slice(0, allRuns ? 20 : RUNS_SHOWN)}
           getRowId={(r) => r.id}
-          empty={<EmptyState inline art="runs" title="No runs yet" />}
+          empty={<StateView size="inline" art="runs" title="No runs yet" />}
           footer={
             c.runs.length > RUNS_SHOWN ? (
               <Button variant="link" onClick={() => setAllRuns((v) => !v)}>

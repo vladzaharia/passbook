@@ -5,6 +5,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { managedSession } from '../../admin/scanning/sessions/test-fixtures.ts';
 import { ApiError } from '../../lib/errors.ts';
+import { toast } from '../../ui/toaster.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { ClosedCard } from './closed-card.tsx';
 import { sessionFixture } from './session.test-support.ts';
@@ -12,7 +13,11 @@ import { sessionFixture } from './session.test-support.ts';
 // A fixed morning, so "opens in 3 hours" is always today (after 21:00 UTC it would be tomorrow).
 const NOW = Date.UTC(2026, 10, 19, 9, 0);
 const opensAt = NOW + 3 * 3_600_000;
+const errorSpy = vi.spyOn(toast, 'error').mockImplementation(() => undefined);
+const infoSpy = vi.spyOn(toast, 'info').mockReturnValue('i');
 beforeEach(() => {
+  errorSpy.mockClear();
+  infoSpy.mockClear();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
 });
@@ -39,21 +44,21 @@ function mount(session: ScanSession, openNow = vi.fn(async () => ({}))) {
 }
 
 describe('Closed screen', () => {
-  it('says closed and when it opens, in the session zone', () => {
+  it('says closed and when it opens, in the session zone, with no Try again', async () => {
     mount(closed());
-    expect(screen.getByRole('heading', { name: SCAN_COPY.closed.headline })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: SCAN_COPY.closed.headline })).toBeTruthy();
     expect(screen.getByText(/^Opens \d{1,2}:\d\d [AP]M/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: SCAN_COPY.actions.tryAgain })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: SCAN_COPY.actions.tryAgain })).toBeNull();
   });
-  it('says so when nothing opens', () => {
+  it('says so when nothing opens', async () => {
     mount(closed({}, null));
-    expect(screen.getByText(SCAN_COPY.closed.noOpening)).toBeTruthy();
+    expect(await screen.findByText(SCAN_COPY.closed.noOpening)).toBeTruthy();
   });
   it('lets a signed-in manager open now, then reloads', async () => {
     const { openNow, refetch } = mount(
       closed({ staff: { id: 's1', name: 'Mo', role: 'manager' }, staffList: [] }),
     );
-    await userEvent.click(screen.getByRole('button', { name: SCAN_COPY.closed.openNow }));
+    await userEvent.click(await screen.findByRole('button', { name: SCAN_COPY.closed.openNow }));
     await waitFor(() => expect(refetch).toHaveBeenCalled());
     expect(openNow).toHaveBeenCalledWith({});
   });
@@ -61,7 +66,7 @@ describe('Closed screen', () => {
     const { openNow } = mount(
       closed({ staff: { id: 's2', name: 'Al', role: 'door' }, staffList: null }),
     );
-    await userEvent.click(screen.getByRole('button', { name: SCAN_COPY.closed.openNow }));
+    await userEvent.click(await screen.findByRole('button', { name: SCAN_COPY.closed.openNow }));
     expect(openNow).not.toHaveBeenCalled();
     expect(screen.getByText(SCAN_COPY.managerCode.title)).toBeTruthy();
   });
@@ -70,21 +75,28 @@ describe('Closed screen', () => {
       throw new ApiError({ status: 403, code: 'SESSION_OPEN_FORBIDDEN' });
     });
     mount(closed({ principal: 'admin' }), openNow as never);
-    await userEvent.click(screen.getByRole('button', { name: SCAN_COPY.closed.openNow }));
-    expect(await screen.findByText(SCAN_COPY.closed.managerOnly)).toBeTruthy();
+    await userEvent.click(await screen.findByRole('button', { name: SCAN_COPY.closed.openNow }));
+    await waitFor(() =>
+      expect(errorSpy).toHaveBeenCalledWith(expect.anything(), SCAN_COPY.closed.managerOnly),
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
   });
   it('announces the screen politely', async () => {
     mount(closed());
-    const live = await screen.findByRole('status');
-    await waitFor(() => expect(live.textContent).toMatch(/^Closed\. Opens /));
+    await screen.findByRole('heading', { name: SCAN_COPY.closed.headline });
+    await waitFor(() =>
+      expect(screen.getAllByRole('status').map((n) => n.textContent)).toContainEqual(
+        expect.stringMatching(/^Closed\. Opens /),
+      ),
+    );
   });
   it('says already open and reloads on a lost race', async () => {
     const openNow = vi.fn(async () => {
       throw new ApiError({ status: 409, code: 'SCANNING_SESSION_OPEN' });
     });
     const { refetch } = mount(closed({ principal: 'admin' }), openNow as never);
-    await userEvent.click(screen.getByRole('button', { name: SCAN_COPY.closed.openNow }));
-    expect(await screen.findByText(SCAN_COPY.closed.alreadyOpen)).toBeTruthy();
+    await userEvent.click(await screen.findByRole('button', { name: SCAN_COPY.closed.openNow }));
+    await waitFor(() => expect(infoSpy).toHaveBeenCalledWith(SCAN_COPY.closed.alreadyOpen));
     expect(refetch).toHaveBeenCalled();
   });
 });

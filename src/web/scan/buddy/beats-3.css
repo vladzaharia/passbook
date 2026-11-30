@@ -145,7 +145,7 @@
 }
 @keyframes wl-b-dip3 {
   45% {
-    translate: 0 6px;
+    translate: 0 4px;
   }
 }
 @keyframes wl-b-tap {
@@ -184,29 +184,24 @@
 @keyframes wl-b-tilt {
   30%,
   70% {
-    rotate: 8deg;
+    rotate: 6deg;
   }
 }
 @keyframes wl-b-shake {
   0%,
   6.4% {
-    rotate: 0deg;
+    translate: 0 0;
   }
-  16.4% {
-    rotate: -6deg;
+  22%,
+  62% {
+    translate: -6px 0;
   }
-  32.7% {
-    rotate: 5.5deg;
-  }
-  49.1% {
-    rotate: -3.5deg;
-  }
-  63.6% {
-    rotate: 1.5deg;
+  42% {
+    translate: 6px 0;
   }
   76%,
   100% {
-    rotate: 0deg;
+    translate: 0 0;
   }
 }
 @keyframes wl-b-shake-look {

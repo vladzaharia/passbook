@@ -17,6 +17,8 @@ describe('the handheld beats', () => {
     );
     expect(outside).not.toMatch(/animation|rotate|translate|scale/);
     expect(css).not.toContain('prefers-reduced-motion: reduce');
+    // The one 120 ms fade for every beat lives in beats.css.
+    expect(readFileSync(join(__dirname, 'beats.css'), 'utf8')).toContain('wl-b-fade 120ms');
   });
 
   it('every beat ends within 700 ms of the verdict', () => {

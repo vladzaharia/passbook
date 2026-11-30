@@ -1,9 +1,8 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
-import { Callout } from '../../ui/callout.tsx';
-import { BootCard } from '../ui/boot-card.tsx';
 import { fill, UI_COPY } from '../ui/copy.ts';
+import { StageCard } from '../ui/stage-card.tsx';
 
 /** A pairing link was opened: show who this would be before consuming anything. */
 export function PairConfirm({
@@ -27,14 +26,15 @@ export function PairConfirm({
   busy?: boolean;
 }) {
   return (
-    <BootCard
+    <StageCard
+      state="pair-confirm"
       title={fill(UI_COPY.confirmTitle, { session: sessionName ?? scannerName })}
       scene="wave"
-      line={fill(UI_COPY.confirmLine, { org: orgName, mode: mode === 'test' ? 'Test' : 'Live' })}
+      lede={fill(UI_COPY.confirmLine, { org: orgName, mode: mode === 'test' ? 'Test' : 'Live' })}
+      lineError={error ?? undefined}
       testId="scan-pair-confirm"
     >
-      {error ? <Callout tone="danger">{error}</Callout> : null}
-      <div className="scan-card-actions">
+      <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" size="lg" onClick={onCancel}>
           {SCAN_COPY.actions.cancel}
         </Button>
@@ -42,6 +42,6 @@ export function PairConfirm({
           {SCAN_COPY.actions.join}
         </Button>
       </div>
-    </BootCard>
+    </StageCard>
   );
 }
