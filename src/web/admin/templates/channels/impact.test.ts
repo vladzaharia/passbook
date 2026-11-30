@@ -13,7 +13,7 @@ it('says what turns off and that copies keep working', () => {
 
 it('counts overrides a Never clears, and singular passes', () => {
   expect(impactLines([i('paper', 1, 37)])).toEqual([
-    'Turns off Paper for 1 pass.',
+    'Turns off Paper and card for 1 pass.',
     'Clears 37 pass overrides.',
   ]);
 });

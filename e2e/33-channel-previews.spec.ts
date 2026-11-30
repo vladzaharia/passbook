@@ -19,7 +19,7 @@ test('a blueprint previews Apple, Google, Samsung, Mobile and Paper from sample 
     'Google',
     'Samsung',
     'Mobile',
-    'Paper',
+    'Paper and card',
   ]);
 
   await stage.getByRole('radio', { name: 'Google', exact: true }).click();
@@ -52,8 +52,8 @@ test('the template page and the designer hide withheld channels and keep templat
   ] as const) {
     await page.goto(url);
     const tabs = tabsOf(scope);
-    await expect(tabs).toHaveText(['Apple', 'Mobile', /^Paper/]);
-    const paper = tabs.filter({ hasText: 'Paper' });
+    await expect(tabs).toHaveText(['Apple', 'Mobile', /^Paper and card/]);
+    const paper = tabs.filter({ hasText: 'Paper and card' });
     await paper.click();
     await expect(paper).toBeChecked();
     if (off) {

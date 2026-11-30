@@ -1,6 +1,7 @@
 import type { EntitlementKey } from '../contracts/entitlements.ts';
 import type { FooterLevel, NfcLevel } from '../plan-facts.ts';
 import { passbookCredit } from './passbook-credit.ts';
+import { PRINT_ANY } from './print-stock.ts';
 
 /** The plan picker's words. Facts come from the plan's values (`planFacts`); there is no prose per plan. */
 export const PLAN_COPY = {
@@ -25,7 +26,7 @@ export const CHANNEL_CHIP = {
   apple: 'Apple',
   google: 'Google',
   samsung: 'Samsung',
-  print: 'Paper',
+  print: PRINT_ANY,
   nfc: { off: 'NFC', basic: 'NFC tags', secure: 'Copy-proof NFC' } satisfies Record<
     NfcLevel,
     string
@@ -90,7 +91,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
     rows: [
       { key: 'wallet.google', label: 'Google Wallet', kind: 'flag' },
       { key: 'wallet.samsung', label: 'Samsung Wallet', kind: 'flag' },
-      { key: 'print', label: 'Print at home', kind: 'flag' },
+      { key: 'print', label: PRINT_ANY, kind: 'flag' },
       { key: 'nfc', label: 'NFC tags', kind: 'nfc' },
       { key: 'nfc.tags', label: 'NFC tags in use', kind: 'limit' },
       { key: 'nfc.lending', label: 'Tag lending', kind: 'flag' },

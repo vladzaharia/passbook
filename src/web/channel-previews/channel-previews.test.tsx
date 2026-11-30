@@ -40,7 +40,7 @@ describe('ChannelPreviews', () => {
   it('offers all five channels with sample data and shows Apple first', () => {
     show();
     const names = screen.getAllByRole('radio').map((r) => r.textContent);
-    expect(names).toEqual(['Apple', 'Google', 'Samsung', 'Mobile', 'Paper']);
+    expect(names).toEqual(['Apple', 'Google', 'Samsung', 'Mobile', 'Paper and card']);
     expect(screen.getByTestId('apple-pane')).toBeInTheDocument();
   });
 
@@ -62,12 +62,12 @@ describe('ChannelPreviews', () => {
       'GoogleOff for this pass',
       'Samsung',
       'MobileNever on for this template',
-      'PaperNo design for this template',
+      'Paper and cardNo design for this template',
     ]);
     for (const [name, text] of [
       ['Google', 'Off for this pass'],
       ['Mobile', 'Never on for this template'],
-      ['Paper', 'No design for this template'],
+      ['Paper and card', 'No design for this template'],
     ] as const) {
       const t = tab(name);
       expect(t).toHaveAttribute('data-off');
@@ -133,7 +133,7 @@ describe('ChannelPreviews', () => {
     await user.keyboard('{ArrowRight}');
     await waitFor(() => expect(tab('Google')).toBeChecked());
     await user.keyboard('{End}');
-    await waitFor(() => expect(tab('Paper')).toBeChecked());
+    await waitFor(() => expect(tab('Paper and card')).toBeChecked());
   });
 
   it('starts on the first enabled channel', () => {
@@ -211,7 +211,7 @@ describe('ChannelPreviews', () => {
   it('hands Paper to the caller, so its design can change without the switcher', async () => {
     const user = userEvent.setup();
     show();
-    await user.click(screen.getByRole('radio', { name: 'Paper' }));
+    await user.click(screen.getByRole('radio', { name: 'Paper and card' }));
     expect(screen.getByTestId('paper-pane')).toBeInTheDocument();
   });
 });

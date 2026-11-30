@@ -1,4 +1,7 @@
-/** Words on the print page, the admin Print card and the designer's Paper tab. */
+import type { PaperSize } from '../../passkit/template/paper-sizes.ts';
+import { printLabel } from './print-stock.ts';
+
+/** Words on the print page, the admin Print card and the designer's print tab. */
 export const PRINT_COPY = {
   title: 'Print your ticket',
   staffTitle: 'Print ticket',
@@ -32,8 +35,8 @@ export const PRINT_COPY = {
   limited: 'Too many changes. Try again later.',
   back: 'Back to pass',
   /** Admin card. */
-  card: 'Printed ticket',
-  cardEmpty: 'No printed ticket.',
+  card: (size?: PaperSize) => printLabel(size),
+  cardEmpty: 'Nothing printed.',
   printed: (n: number) => `Print ${n}`,
   made: 'Ticket printed',
   reprinted: 'Ticket reprinted',
@@ -58,8 +61,8 @@ export const PRINT_COPY = {
   bulkSlow: 'The PDF is taking long. Try again shortly.',
   bulkCap: (n: number) => `Up to ${n} passes.`,
   /** Designer tab. */
-  tab: 'Paper',
-  sizeLabel: 'Paper size',
+  tab: (size?: PaperSize) => printLabel(size),
+  sizeLabel: 'Size',
   sample: 'Sample',
   derived: 'Layout from the ticket fields.',
   staffOnly: 'Staff print only.',

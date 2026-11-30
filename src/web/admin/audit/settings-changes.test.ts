@@ -38,7 +38,7 @@ describe('settingChanges', () => {
         },
       }),
     ).toEqual([
-      { key: 'print', label: 'Print at home', from: 'On', to: 'Off' },
+      { key: 'print', label: 'Paper and card', from: 'On', to: 'Off' },
       { key: 'passes.live', label: 'Live passes', from: 'No limit', to: '100' },
       { key: 'nfc', label: 'NFC tags', from: 'Basic and Secure tags', to: 'Basic tags' },
     ]);

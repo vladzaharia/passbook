@@ -204,7 +204,7 @@ describe('Print card', () => {
       handlers(status(false, 'printing_off'), [print()]),
     );
     expect(
-      await screen.findByText('Paper: printing off for all organizations'),
+      await screen.findByText('Paper and card: printing off for all organizations'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: PRINT_COPY.print })).toBeDisabled();
     expect(screen.getByRole('button', { name: PRINT_COPY.reprint })).toBeDisabled();

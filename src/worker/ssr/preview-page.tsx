@@ -6,6 +6,7 @@ import { type PaperDesign, pageSizeOf } from '../../passkit/template/paper.ts';
 import type { PaperContent } from '../../passkit/template/paper-content.ts';
 import { PREVIEW_PAGE_COPY } from '../../shared/copy/developer.ts';
 import { PREVIEW_COPY, walletName } from '../../shared/copy/previews.ts';
+import { printLabel } from '../../shared/copy/print-stock.ts';
 import { escapeHtml } from '../../shared/html.ts';
 import type { PassView } from '../../shared/pass-view/index.ts';
 import type { WalletTargetOut } from '../../web/channel-previews/wallet-kit.ts';
@@ -79,12 +80,13 @@ export interface PreviewPageProps {
   theme?: PageTheme | undefined;
 }
 
-const TABS = [
-  ['apple', 'Apple'],
-  ['google', 'Google'],
-  ['samsung', 'Samsung'],
-  ['paper', 'Paper'],
-] as const;
+const tabsFor = (paper: PreviewPaper | null) =>
+  [
+    ['apple', 'Apple'],
+    ['google', 'Google'],
+    ['samsung', 'Samsung'],
+    ['paper', printLabel(paper?.design.size)],
+  ] as const;
 
 /** One wallet's card beside its fidelity report, as the console's Google and Samsung panes show them. */
 function WalletPane({
@@ -139,6 +141,8 @@ function WalletPane({
 }
 
 function PreviewBody({ view, wallets, paper, passTitle }: PreviewPageProps) {
+  const tabs = tabsFor(paper);
+  const paperLabel = tabs[3][1];
   return (
     <main className="pv-main [--wl-gutter:1rem] sm:[--wl-gutter:1.5rem]">
       <div className="pv-head">
@@ -149,12 +153,12 @@ function PreviewBody({ view, wallets, paper, passTitle }: PreviewPageProps) {
         <p>{PREVIEW_PAGE_COPY.lede}</p>
       </div>
       <div className="pv-tabs">
-        {TABS.map(([id], i) => (
+        {tabs.map(([id], i) => (
           <input key={id} id={`pv-${id}`} type="radio" name="pv-channel" defaultChecked={i === 0} />
         ))}
         <fieldset className="pv-seg">
           <legend>{PREVIEW_PAGE_COPY.tabs}</legend>
-          {TABS.map(([id, label]) => (
+          {tabs.map(([id, label]) => (
             <label key={id} htmlFor={`pv-${id}`}>
               {label}
             </label>
@@ -174,7 +178,7 @@ function PreviewBody({ view, wallets, paper, passTitle }: PreviewPageProps) {
             className="pv-panel"
             data-p="paper"
             data-size={paper ? pageSizeOf(paper.design) : undefined}
-            aria-label="Paper"
+            aria-label={paperLabel}
           >
             {paper ? (
               <PaperTicket

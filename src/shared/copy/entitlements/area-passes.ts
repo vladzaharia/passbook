@@ -1,5 +1,7 @@
+import { PRINT_ANY } from '../print-stock.ts';
+
 export const LABEL_PASSES = {
-  print: 'Print at home',
+  print: PRINT_ANY,
   'passes.locations': 'Location alerts',
   'passes.beacons': 'Beacon alerts',
   'join.perDay': 'Join passes per day',
