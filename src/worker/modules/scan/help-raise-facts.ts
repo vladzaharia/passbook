@@ -115,8 +115,13 @@ async function scanFacts(
     reasonCode: scan.reason,
     requestHash: await sha256Hex(JSON.stringify([scan.id, req.topic])),
   };
-  if (req.topic === 'approve_as_review' || req.kind === 'help')
-    return { ...base, needs: req.kind === 'help' ? 'desk' : 'manager' };
+  if (req.topic === 'approve_as_review') {
+    // Only the person named on an Approve as, from their own binding, can say "not me".
+    if (!actor.staff || scan.approved_for !== actor.staff.id)
+      throw helpError('HELP_FORBIDDEN', 'Only the person named can ask for this review.');
+    return { ...base, needs: 'manager' };
+  }
+  if (req.kind === 'help') return { ...base, needs: 'desk' };
   const now = ctx.clock.now();
   let kind: string;
   let verdict: ReturnType<typeof scanPolicy>;

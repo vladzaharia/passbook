@@ -132,9 +132,12 @@ export function keyActor(actor: ScanActor, key: KeyTerminal): void {
 /** A key never approves and never overrides, whatever the terminal's own settings say. */
 export function refuseKeyApproval(
   actor: ScanActor,
-  req: { approval?: unknown; overrideOf?: unknown },
+  req: { approval?: unknown; approveAs?: unknown; overrideOf?: unknown },
 ): void {
-  if (actor.apiKeyId && (req.approval !== undefined || req.overrideOf !== undefined))
+  if (
+    actor.apiKeyId &&
+    (req.approval !== undefined || req.approveAs !== undefined || req.overrideOf !== undefined)
+  )
     throw new ForbiddenError('An API key cannot approve or override.', 'API_KEY_NO_APPROVAL');
 }
 

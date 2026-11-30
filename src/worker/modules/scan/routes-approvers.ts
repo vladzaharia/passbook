@@ -38,7 +38,7 @@ export async function listApprovers(ctx: ServiceContext, actor: ScanActor, reque
     requestHash,
   );
   if (!live || live.needs === 'manager') return { items: [] };
-  const rows = await onShiftStaff(ctx.env.DB, {
+  const all = await onShiftStaff(ctx.env.DB, {
     orgId: actor.orgId,
     mode: actor.mode,
     sessionId,
@@ -46,6 +46,7 @@ export async function listApprovers(ctx: ServiceContext, actor: ScanActor, reque
     exceptStaffId: who.staffId,
     now: ctx.clock.now(),
   });
+  const rows = all.filter((r, i) => all.findIndex((x) => x.id === r.id) === i);
   const seen = new Map<string, number>();
   for (const r of rows) seen.set(firstName(r.name), (seen.get(firstName(r.name)) ?? 0) + 1);
   return {

@@ -211,7 +211,7 @@ register(
     const ctx = capturingContext(serviceContext(c)),
       actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
       body = c.req.valid('json'),
-      req = deepFreeze({ ...body, ...approvalOf(body.approval) });
+      req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
     const input = req.input;
     const evaluation =
       'tag' in input

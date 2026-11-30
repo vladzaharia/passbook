@@ -74,7 +74,12 @@ export async function decideHelp(
   at: HelpAt,
   set: Record<string, SqlValue> & { state: string },
   cap: HelpCap | null,
-  audit: ((applied: { sql: string; params: SqlValue[] }) => D1PreparedStatement) | null,
+  audit:
+    | ((applied: {
+        sql: string;
+        params: SqlValue[];
+      }) => D1PreparedStatement | D1PreparedStatement[])
+    | null,
 ): Promise<boolean> {
   const applied = {
     sql: `EXISTS (SELECT 1 FROM scan_help_requests WHERE id=? AND org_id=? AND version=? AND state=?
@@ -90,7 +95,7 @@ export async function decideHelp(
     ] as SqlValue[],
   };
   const statements = [transitionStmt(db, at, set, cap)];
-  if (audit) statements.push(audit(applied));
+  if (audit) statements.push(...[audit(applied)].flat());
   const [done] = await batch(db, statements);
   return done?.meta.changes === 1;
 }

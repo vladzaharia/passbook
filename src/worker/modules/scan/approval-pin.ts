@@ -67,3 +67,16 @@ export async function requireDecisionPin(
   await verifyNamedPin(ctx, device, staff, staff.id, pin);
   return { pinMode, pinEntered: true };
 }
+
+/** The `scan.approval.decided` detail of a PIN approval typed on the requesting device. */
+export async function pinDecision(ctx: ServiceContext, actor: ScanActor) {
+  return {
+    pinMode: await approvalPinMode(ctx.env.DB, actor.orgId),
+    pinEntered: true,
+    via: 'pin' as const,
+    requesterScannerId: actor.scanner?.id ?? null,
+    approverScannerId: actor.scanner?.id ?? null,
+    tappedByStaffId: actor.staff?.id ?? null,
+    approveAsStaffId: null,
+  };
+}

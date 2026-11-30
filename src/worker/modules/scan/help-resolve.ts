@@ -38,7 +38,7 @@ function auditFor(
   denyReason: string | null,
   decision: PinDecision | null,
 ) {
-  return (applied: { sql: string; params: SqlValue[] }) =>
+  return (applied: { sql: string; params: SqlValue[] }) => [
     auditStmtWhere(
       ctx.env.DB,
       ctx,
@@ -64,7 +64,33 @@ function auditFor(
       },
       applied.sql,
       applied.params,
-    );
+    ),
+    // The decision as one row of its own, the same shape an on-device decision writes.
+    auditStmtWhere(
+      ctx.env.DB,
+      ctx,
+      {
+        orgId: row.org_id,
+        actorType: actor.actor.type,
+        actorId: actor.actor.id,
+        action: 'scan.approval.decided',
+        targetType: 'scan_help_request',
+        targetId: row.id,
+        detail: {
+          pinMode: decision?.pinMode ?? null,
+          pinEntered: decision?.pinEntered ?? false,
+          via: 'remote',
+          outcome,
+          requesterScannerId: row.requester_scanner_id,
+          approverScannerId: who.scannerId,
+          tappedByStaffId: who.staffId,
+          approveAsStaffId: null,
+        },
+      },
+      applied.sql,
+      applied.params,
+    ),
+  ];
 }
 
 async function assertUnderCap(ctx: ServiceContext, actor: ScanActor, who: Responder) {

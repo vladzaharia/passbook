@@ -13,6 +13,8 @@ import type { ActionHistoryPreflight, ActionPreflight } from './act-preflight.ts
 import { loadRedeem } from './act-redeem.ts';
 import type { StopContext } from './act-stop.ts';
 import { finishEffectStop, valueRefusal } from './act-value-guard.ts';
+import { pinDecision } from './approval-pin.ts';
+import { approveAsDecision, loadApproveAs, ringApprovedInName } from './approve-as.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { policyActor } from './dto.ts';
 import { amountOf, ScanEffectStop } from './effects-value.ts';
@@ -132,7 +134,7 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
   if (
     checks.some((check) => !check.allow) &&
     (!checks.every((check) => check.allow || check.why === 'needs_approval') ||
-      (!req.approval && !req.redeem))
+      (!req.approval && !req.redeem && !req.approveAs))
   ) {
     return {
       outcome: await answerWithoutRow(stopFor(action), approvalStop(found), {
@@ -159,6 +161,11 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
   const redeemed =
     needsApproval && !approval && req.redeem
       ? await loadRedeem(ctx, actor, req.redeem, requestHash, found.pass.id, deskOk)
+      : null;
+  // Approve as (D29): read and refused here, before anything is reserved; the grant re-fences the named person.
+  const approvedAs =
+    needsApproval && !approval && !redeemed && req.approveAs
+      ? await loadApproveAs(ctx, authorityActor, req.approveAs, deskOk)
       : null;
   const now = ctx.clock.now();
   if (!found.liveCandidate) throw new StaleScanAuthority();
@@ -223,6 +230,11 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
             : reservation.verifyAny(results, pool, approval.pin, failure, false, deskOk))
         : null;
     if (reservation && !verified) throw new StaleScanAuthority();
+    const decided = approvedAs
+      ? approveAsDecision(approvedAs)
+      : verified
+        ? await pinDecision(ctx, authorityActor)
+        : null;
     const commit = () =>
       commitCheckIn({
         ctx,
@@ -235,9 +247,19 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
         found,
         action,
         override,
-        approvedBy: verified?.id ?? redeemed?.approver.id ?? null,
+        approvedBy: approvedAs?.tapperId ?? verified?.id ?? redeemed?.approver.id ?? null,
         approvedRole: verified?.role ?? redeemed?.approver.role ?? null,
         approvedAuthEpoch: verified?.authEpoch ?? redeemed?.approver.authEpoch ?? null,
+        ...(approvedAs
+          ? {
+              approvedAs: {
+                staffId: approvedAs.named.id,
+                role: approvedAs.named.role === 'manager' ? 'manager' : 'desk',
+                authEpoch: approvedAs.named.authEpoch,
+              },
+            }
+          : {}),
+        ...(decided ? { decided } : {}),
         ...(redeemed ? { approvedRedeem: redeemed.redeem } : {}),
         approvedSole: alone,
         reservation,
@@ -254,6 +276,8 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
       if (error instanceof ScanEffectStop) return settleEffectStop(error);
       throw error;
     });
+    if (approvedAs && outcome.kind === 'ok' && !outcome.replay)
+      await ringApprovedInName(ctx, authorityActor, approvedAs, scanId);
     return {
       outcome,
       evaluatedSnapshot: found.liveCandidate ?? null,

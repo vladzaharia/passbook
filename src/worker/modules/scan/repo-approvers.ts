@@ -23,6 +23,9 @@ export interface OnShift {
   id: string;
   name: string;
   role: ScanRole;
+  scannerId: string;
+  deviceName: string | null;
+  authEpoch: number;
 }
 
 /** People signed in, not idle, on other Staff devices of this session (never admins). */
@@ -35,16 +38,20 @@ export function onShiftStaff(
     exceptScannerId: string;
     exceptStaffId: string;
     now: number;
+    /** Only this person: the commit's own re-check of the list. */
+    staffId?: string;
   },
 ) {
   return all<OnShift>(
     db,
-    `SELECT DISTINCT s.id AS id, s.name AS name, s.role AS role
+    `SELECT s.id AS id, s.name AS name, s.role AS role, d.id AS scannerId, d.name AS deviceName,
+              s.auth_epoch AS authEpoch
        FROM scanners d
        JOIN scanning_devices g ON g.scanner_id=d.id AND g.org_id=d.org_id
        JOIN scan_staff s ON s.id=d.staff_id AND s.org_id=d.org_id
       WHERE d.org_id=? AND d.mode=? AND g.session_id=? AND d.device_role='scan' AND d.id<>?
         AND s.id<>? AND s.disabled_at IS NULL AND s.role IN ('desk','manager')
+        AND (? IS NULL OR s.id=?)
         AND ?-COALESCE(d.staff_seen_at,0)<=?
         AND ?<=COALESCE(d.staff_until, COALESCE(d.staff_since,0)+?)
       ORDER BY s.name, s.id LIMIT 100`,
@@ -54,6 +61,8 @@ export function onShiftStaff(
       p.sessionId,
       p.exceptScannerId,
       p.exceptStaffId,
+      p.staffId ?? null,
+      p.staffId ?? null,
       p.now,
       STAFF_IDLE_MS,
       p.now,
@@ -68,3 +77,20 @@ export const approvalPinValue = (db: D1Database, orgId: string, key: string) =>
     `org:${orgId}`,
     key,
   ]);
+
+/**
+ * Approvals a person gave inside the hour through Approve as, as the named approver or as the tapper:
+ * they count with the help approvals against the same hourly cap (D16, D29).
+ */
+export async function approveAsUsed(
+  db: D1Database,
+  p: { orgId: string; mode: Mode; staffId: string; since: number },
+): Promise<number> {
+  const row = await first<{ n: number }>(
+    db,
+    `SELECT COUNT(*) AS n FROM scans WHERE org_id=? AND mode=? AND at>? AND state='done'
+       AND approved_for IS NOT NULL AND (approved_for=? OR approved_by=?)`,
+    [p.orgId, p.mode, p.since, p.staffId, p.staffId],
+  );
+  return row?.n ?? 0;
+}

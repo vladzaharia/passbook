@@ -21,6 +21,21 @@ export interface ScanApprover {
   sole?: { scanId: string };
   /** The approval is a remote one: the approved help request this scan spends. */
   redeem?: ScanRedeem;
+  /** An Approve as (D29): the scan row also records this named person (`approved_for`). */
+  approvedFor?: string;
+  /** What `scan.approval.decided` records for this decision; ids only. */
+  decided?: { scanId: string; detail: ApprovalDecision };
+}
+
+/** The `scan.approval.decided` detail: the mode, how it was decided and who was involved. */
+export interface ApprovalDecision {
+  pinMode: 'always' | 'shared' | 'never';
+  pinEntered: boolean;
+  via: 'pin' | 'approve_as';
+  requesterScannerId: string | null;
+  approverScannerId: string | null;
+  tappedByStaffId: string | null;
+  approveAsStaffId: string | null;
 }
 
 export interface ScanWriteInput {
@@ -132,6 +147,18 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
           staffId: i.approver.id,
           role: i.approver.deskOk ? 'desk' : 'manager',
         },
+      }),
+    );
+  if (i.approver?.decided)
+    g.add(
+      grantedAudit(g, ctx, {
+        orgId: actor.orgId,
+        actorType: actor.scanner ? 'scanner' : 'system',
+        actorId: actor.scanner?.id ?? null,
+        action: 'scan.approval.decided',
+        targetType: 'scan',
+        targetId: i.approver.decided.scanId,
+        detail: { ...i.approver.decided.detail },
       }),
     );
   return g;
