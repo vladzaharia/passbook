@@ -218,7 +218,8 @@ export async function restoreRun(
       };
       const outcome = await drainSubject(env, mark);
       if (outcome.mark === 'clear') await clearDirty(db, subject, mark.version);
-      else if (outcome.mark === 'fail') await failDirty(db, subject, mark.version, ctx.clock.now());
+      else if (outcome.mark === 'fail')
+        await failDirty(db, subject, mark.version, ctx.clock.now(), outcome.slow);
       if (outcome.mark === 'fail')
         throw new AppError('IDP_APPLY_FAILED', 502, 'Polaris ID did not accept the change.');
       if (outcome.stop) throw notReady();

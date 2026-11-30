@@ -92,6 +92,15 @@ describe('a key mints a child', () => {
     );
   });
 
+  it('holds the rate: a child is never above its parent', async () => {
+    const parent = await mint({ rateTier: 't120' });
+    await expectProblem(await child(parent, { rateTier: 't6000' }), 403, 'API_KEY_CHILD_WIDER');
+    const same = (await (await child(parent, {})).json()) as Minted;
+    expect(await row(same.id)).toMatchObject({ rate_tier: 't120' });
+    const lower = (await (await child(parent, { rateTier: 't60' })).json()) as Minted;
+    expect(await row(lower.id)).toMatchObject({ rate_tier: 't60' });
+  });
+
   it('holds the mode: a child of a live key is live, of a test key is test, whatever the body names', async () => {
     const live = await mint();
     const test = await mint({}, 'test');

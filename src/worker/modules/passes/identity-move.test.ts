@@ -71,7 +71,8 @@ describe('the replacement', () => {
     ).toBe(1);
     const told = await passOf(kit, old.id);
     expect(told.status).toBe('active');
-    expect(String(told.personalization.message)).toContain('/p/');
+    expect(String(told.personalization.message)).toMatch(/^https?:\/\/[^/]+\/$/);
+    expect(String(told.personalization.message)).not.toContain('/p/');
     const move = await moveOf(kit, old.id);
     expect(move.state).toBe('notified');
     expect(move.remind_at).toBe(move.created_at + 30 * DAY);

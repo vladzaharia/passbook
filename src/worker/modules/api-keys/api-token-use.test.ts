@@ -82,7 +82,7 @@ describe('IP allowlist', () => {
   it('refuses a wrong address before it charges the key budget', async () => {
     const limiter = fakeRateLimiter({ limit: 100 });
     const env = await makeEnv({ RL_API_KEY: limiter });
-    const k = await makeApiKey(f(), { orgId: org.id, ipAllow: NET });
+    const k = await makeApiKey(f(), { orgId: org.id, ipAllow: NET, rateTier: 't600' });
     const store = createApiKeyStore(env, h.clock);
     await store.resolve(k.secret, { ip: '203.0.113.9' });
     expect(limiter.counts.size).toBe(0);
@@ -250,30 +250,31 @@ describe('role tokens', () => {
 });
 
 describe('rate tier', () => {
-  it("charges the key's own tier binding, and follows the environment default when unset", async () => {
+  it("charges the key's own tier binding", async () => {
     const high = fakeRateLimiter({ limit: 100 });
     const std = fakeRateLimiter({ limit: 100 });
     const env = await makeEnv({ RL_API_KEY: std, RL_API_KEY_HIGH: high });
-    const tiered = await makeApiKey(f(), { orgId: org.id, rateTier: 'high' });
-    const plain = await makeApiKey(f(), { orgId: org.id });
+    const tiered = await makeApiKey(f(), { orgId: org.id, rateTier: 't3000' });
+    const plain = await makeApiKey(f(), { orgId: org.id, rateTier: 't600' });
     const store = createApiKeyStore(env, h.clock);
     await store.resolve(tiered.secret);
     await store.resolve(plain.secret);
     expect(high.counts.get(`key:${tiered.id}`)).toBe(1);
     expect(std.counts.get(`key:${plain.id}`)).toBe(1);
     expect(std.counts.has(`key:${tiered.id}`)).toBe(false);
-    const dflt = await makeEnv({ API_RATE_TIER_DEFAULT: 'high', RL_API_KEY_HIGH: high } as never);
-    await createApiKeyStore(dflt, h.clock).resolve(plain.secret);
-    expect(high.counts.get(`key:${plain.id}`)).toBe(1);
   });
 
-  it('is not settable at mint', async () => {
+  it('is set at mint up to the plan, and refused above it', async () => {
     const { session } = await member('org_admin');
-    const res = await create(session.headers, { ...keyBody(org.id), rateTier: 'bulk' });
+    const res = await create(session.headers, { ...keyBody(org.id), rateTier: 't3000' });
     const key = (await res.json()) as CreatedKey;
     expect(
       await first(h.env.DB, 'SELECT rate_tier AS t FROM api_keys WHERE id = ?', [key.id]),
-    ).toEqual({ t: null });
+    ).toEqual({ t: 't3000' });
+    await run(h.env.DB, "UPDATE org_entitlements SET preset = 'trial' WHERE org_id = ?", [org.id]);
+    const over = await create(session.headers, { ...keyBody(org.id), rateTier: 't3000' });
+    expect(over.status).toBe(422);
+    expect(await over.json()).toMatchObject({ code: 'API_KEY_RATE_ABOVE_PLAN' });
   });
 });
 

@@ -39,6 +39,11 @@ export async function verifyWebhook(
   secret: string | ReadonlyArray<string>,
   options: VerifyOptions = {},
 ): Promise<WebhookEvent> {
+  const secrets = (Array.isArray(secret) ? secret : [secret]).filter(
+    (s): s is string => typeof s === 'string' && s !== '',
+  );
+  if (secrets.length === 0)
+    throw new WebhookSignatureError('no_secret', 'A non-empty webhook secret is required.');
   const signature = header(headers, 'x-passbook-signature');
   const timestamp = header(headers, 'x-passbook-timestamp');
   if (!signature || !timestamp)
@@ -67,10 +72,10 @@ export async function verifyWebhook(
   message.set(body, head.length);
 
   let matched = false;
-  for (const s of Array.isArray(secret) ? secret : [secret]) {
+  for (const s of secrets) {
     const key = await crypto.subtle.importKey(
       'raw',
-      encoder.encode(s as string),
+      encoder.encode(s),
       { name: 'HMAC', hash: 'SHA-256' },
       false,
       ['verify'],

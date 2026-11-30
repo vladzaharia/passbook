@@ -60,7 +60,8 @@
           "level": "basic"
         }
       ],
-      "footer": "quiet"
+      "footer": "quiet",
+      "rateTier": "t60"
     }
   },
   "entitlements.getPlatformOrgsByIdEntitlements": {

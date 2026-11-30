@@ -8,7 +8,7 @@ import { getIntent } from './repo-issuance-recovery.ts';
 export async function issuanceEmailOutcome(
   ctx: ServiceContext,
   passId: string,
-): Promise<{ outcome: IssuanceOutcome; cap?: 'org' | 'recipient' }> {
+): Promise<{ outcome: IssuanceOutcome; cap?: 'org' | 'month' | 'recipient' }> {
   const row = await getIntent(ctx.env.DB, passId);
   if (!row) return { outcome: 'none' };
   if (row.state === 'queued') {

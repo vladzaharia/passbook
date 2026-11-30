@@ -86,7 +86,11 @@ export async function reconcile(
       since: now - SINCE_MS,
     });
   } catch (error) {
-    ctx.log.warn('idp.reconcile.snapshot_failed', { code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE' });
+    // A removal made in Polaris ID cannot reach PassBook while this fails: alert on the code.
+    ctx.log.error('idp.reconcile.snapshot_failed', {
+      code: 'IDP_SNAPSHOT_FAILED',
+      cause: idpCodeOf(error) ?? 'IDP_UNAVAILABLE',
+    });
     return null;
   }
   if (over('snapshot')) return report;

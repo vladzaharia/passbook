@@ -55,6 +55,8 @@ export interface CreateParams {
   expectedConnectionMode?: ConnectionMode;
   /** Join ledger digests (ip, device, fields); only a `join` execution may carry them. */
   joinKeys?: JoinKeys;
+  /** An identity move's replacement: not a new issue, so the monthly cap and the issue pause do not gate it. */
+  replacement?: boolean;
   /** Internal caller provenance, never supplied by a request body. */
   execution: PassIssuanceExecution;
   actor: Actor;

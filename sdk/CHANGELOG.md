@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: `verifyWebhook` (TypeScript, Python and Go) drops empty secrets, including an empty previous secret, and fails with `WebhookSignatureError` reason `no_secret` when none is left. Go and Python used to accept a forgery signed with the empty key.
+- Changed: the TypeScript client refuses an `http:` `baseUrl` unless the host is `localhost` or `127.0.0.1`, and no longer follows redirects, so the key never goes to another origin. A 3xx answer is an `ApiError`.
 - Added: `passbook login`, `logout` and `open` in the CLI (0.2.0). `login` uses a device code you type at `/workbench/cli` and keeps a 30-day `pbcli_test_` Test token per origin (keychain, else a 0600 file). `PASSBOOK_KEY` still wins. Keys carry `origin` (`app` or `cli`).
 - Added: `pb.platform.*` for Platform keys (`pbo_` keys with `platform:*` scopes): `platform.settings` (`retrieve`, `update`) and `platform.walletRelease` (`retrieve`, `enableReady`) in TypeScript, `platform.wallet_release.enable_ready` in Python and `Platform.WalletRelease.EnableReady` in Go. `enableReady` sends a dry run; an apply is a person's and answers 403 `PERSON_REQUIRED`. The public developer portal does not list them.
 - Removed: the `visitors` resource (TypeScript, Python and Go): `list`, `create`, `listHosts`, `checkOut`, `cancel` and `sendHostEmail`, with their types. The operations are gone from the API. Create a pass on a guest plan with `passes.create`, and sign someone out with the scan sign-out call.

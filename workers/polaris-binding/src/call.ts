@@ -53,7 +53,9 @@ export function createCall(env: BindingEnv, deps: Deps) {
         last.status = error.code;
         if (error.code === 'IDP_REFUSED') await logRefusal(db, m, deps.now(), error.message);
         if (error.code === 'IDP_AUTH') alert('error', 'binding.idp_auth', { method: m.method });
-      }
+      } else last.status = 'error';
+      if (m.method === 'snapshot')
+        alert('error', 'binding.snapshot_failed', { code: last.status ?? 'error' });
     }
     try {
       await finish(

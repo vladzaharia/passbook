@@ -126,7 +126,7 @@ describe('keysets by nfc:keys key', () => {
     expect(hashed.metaKey).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it('rotates, retires, revokes and disables; step-up is never asked of a key', async () => {
+  it('rotates and retires; revoke, disable and re-enrol are for a person, and step-up is never asked of a key', async () => {
     const t = await f.org();
     const k = await key(t);
     const made = await body(await create(t, k.headers));
@@ -155,15 +155,23 @@ describe('keysets by nfc:keys key', () => {
     );
     expect(await writes(k.id)).toBe(spent);
     expect((await call(k.headers, 'POST', `/keysets/${made.id}/keys/1/retire`)).status).toBe(200);
-    expect((await call(k.headers, 'POST', `/keysets/${made.id}/keys/2/revoke`)).status).toBe(200);
-    expect((await call(k.headers, 'POST', `/keysets/${made.id}/disable`)).status).toBe(200);
+    await expectProblem(
+      await call(k.headers, 'POST', `/keysets/${made.id}/keys/2/revoke`),
+      403,
+      'PERSON_REQUIRED',
+    );
+    await expectProblem(
+      await call(k.headers, 'POST', `/keysets/${made.id}/disable`),
+      403,
+      'PERSON_REQUIRED',
+    );
     const actions = await all<{ action: string; actor_type: string }>(
       env().DB,
       "SELECT action, actor_type FROM audit_log WHERE target_id = ? AND action LIKE 'tag_keyset.%'",
       [made.id],
     );
     expect(actions.every((a) => a.actor_type === 'api_key')).toBe(true);
-    expect(actions.length).toBeGreaterThanOrEqual(5);
+    expect(actions.length).toBeGreaterThanOrEqual(3);
   });
 
   it('re-enrols and imports; a dry run is free', async () => {
@@ -172,7 +180,7 @@ describe('keysets by nfc:keys key', () => {
     const a = await body(await create(t, k.headers));
     const b = await body(await create(t, k.headers));
     const moved = await call(k.headers, 'POST', `/keysets/${a.id}/reenrol`, { toKeysetId: b.id });
-    expect(moved.status).toBe(200);
+    await expectProblem(moved, 403, 'PERSON_REQUIRED');
     const perTag = await body(
       await call(k.headers, 'POST', `/keysets?orgId=${t.org.id}`, {
         name: 'Supplier',
@@ -319,15 +327,13 @@ describe('keysets: who may call', () => {
     ]);
     expect((await call(k.headers, 'POST', `/keysets/${made.id}/keys/1/retire`)).status).toBe(409);
     expect(await writes(k.id)).toBe(28);
-    expect((await call(k.headers, 'POST', `/keysets/${made.id}/disable`)).status).toBe(200);
-    expect(await writes(k.id)).toBe(29);
-    // A repeated disable commits nothing, so it costs nothing.
-    expect((await call(k.headers, 'POST', `/keysets/${made.id}/disable`)).status).toBe(200);
+    const rotated = await call(k.headers, 'POST', `/keysets/${made.id}/rotate`, { generate: true });
+    expect(rotated.status).toBe(200);
     expect(await writes(k.id)).toBe(29);
     const other = await body(await create(t, k.headers, { name: 'Thirtieth' }));
     expect(other.id).toBeDefined();
     expect(await writes(k.id)).toBe(30);
-    const over = await call(k.headers, 'POST', `/keysets/${other.id}/disable`);
+    const over = await call(k.headers, 'POST', `/keysets/${other.id}/rotate`, { generate: true });
     expect(over.status).toBe(429);
     expect(Number(over.headers.get('retry-after'))).toBeGreaterThan(3600);
     expect(await writes(k.id)).toBe(30);

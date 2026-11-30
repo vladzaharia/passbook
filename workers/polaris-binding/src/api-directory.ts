@@ -156,7 +156,7 @@ export function directoryApi(s: Shared): DirectoryApi {
               await noteExternal(db, member.subject, deps.now());
           }
         }
-        if (!dry) await clearDisabledMarks(db, enabled);
+        if (!dry) await clearDisabledMarks(db, [...new Set(enabled)]);
         const again = dry ? [] : await endedSince(db, since ?? started);
         const key = (x: { subject: string; role: string }) => `${x.subject}:${x.role}`;
         const seen = new Set(ended.map(key));

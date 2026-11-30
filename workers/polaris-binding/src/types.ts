@@ -106,6 +106,7 @@ export const BUCKETS = [
   'proveSignup',
   'deleteSignup',
   'lookup',
+  'lookup_scim',
   'preview',
   'group_write',
   'claims_write',
@@ -270,7 +271,8 @@ export interface IdpRpc extends SetupRpc {
     opts?: { subject?: string; email?: string },
   ): Promise<ProofResult | null>;
   findByVerifiedEmail(email: string, ctx: WriteCtx): Promise<{ subject: string } | null>;
-  lookup(subject: string): Promise<Lookup>;
+  /** `scim` spends the SCIM confirmations' own budget, so a push cannot use up the drain's `lookup`. */
+  lookup(subject: string, opts?: { source?: 'scim' }): Promise<Lookup>;
   apply(
     subject: string,
     delta: { add?: Target[]; remove?: Target[] },

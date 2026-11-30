@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { setLimit } from '../../../../test/helpers/index.ts';
+import { EMAIL_ORG_DAILY_MAX } from '../../../shared/contracts/settings.ts';
 import { createPassRow } from '../passes/create.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { beforeBatch } from '../scan/batch-interceptor-test-support.ts';
@@ -41,7 +42,7 @@ const send = async (p: Awaited<ReturnType<typeof pass>>) =>
 describe('emails per day', () => {
   it('a legacy org keeps the org setting as its only cap', async () => {
     const caps = await emailCaps(kit.ctx, kit.org.id);
-    expect(caps.orgCap).toBe(500);
+    expect(caps.orgCap).toBe(EMAIL_ORG_DAILY_MAX);
   });
 
   it('n-1 sends and n is refused with the rate-limit answer, and the cap is the plan value', async () => {
@@ -55,7 +56,7 @@ describe('emails per day', () => {
 
   it('a plan value above the org setting does not raise it, and a downgrade keeps queued mail', async () => {
     await setLimit(kit.env.DB, kit.org.id, 'email.perDay', 100_000);
-    expect((await emailCaps(kit.ctx, kit.org.id)).orgCap).toBe(500);
+    expect((await emailCaps(kit.ctx, kit.org.id)).orgCap).toBe(EMAIL_ORG_DAILY_MAX);
     await setLimit(kit.env.DB, kit.org.id, 'email.perDay', 0);
     expect((await emailCaps(kit.ctx, kit.org.id)).orgCap).toBe(0);
   });
