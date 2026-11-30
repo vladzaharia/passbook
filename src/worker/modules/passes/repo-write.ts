@@ -165,7 +165,6 @@ export async function insertPass(
       if (
         reason === null ||
         reason === 'limit' ||
-        reason === 'entitlement' ||
         (execution.kind === 'tenant' && (reason === 'org' || reason === 'actor')) ||
         (execution.kind === 'join' && reason !== 'stale')
       )
