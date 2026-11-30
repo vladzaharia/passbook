@@ -122,7 +122,7 @@ describe('brand routing', () => {
     expect(orgV?.issuerId).toBeTruthy();
     expect(brandV?.issuerId).not.toBe(orgV?.issuerId);
     const ids = (v: typeof brandV) =>
-      googleObjectIds(v?.issuerId ?? '', v?.objectIdHmacKey ?? '', {
+      googleObjectIds(v?.issuerId ?? '', v?.objectIdHmacKey ?? new Uint8Array(), {
         tenantId: w.org.id,
         mode: 'live',
         releaseId: 'r1',
@@ -137,7 +137,7 @@ describe('brand routing', () => {
 
   it('an instance stays on its account, and a retired brand issuer takes no new instance while it still serves', async () => {
     const w = await world('ret');
-    const scope = { orgId: w.org.id, mode: 'live' as const, provider: 'google' };
+    const scope = { orgId: w.org.id, mode: 'live' as const, provider: 'google' as const };
     expect(await releaseBrandId(m.k.env.DB, scope, w.brandId)).toBe(w.brandId);
     await retireManagedIssuer(m.ctx, w.owner.auth, w.org.id, w.brand.credentialId);
     // New passes of the brand fall back to the org enrolment; the brand account makes no new object.
@@ -173,7 +173,7 @@ describe('brand routing', () => {
       off();
     }
     // Dark changes no routing: the brand still binds, and callbacks still verify.
-    const scope = { orgId: w.org.id, mode: 'live' as const, provider: 'google' };
+    const scope = { orgId: w.org.id, mode: 'live' as const, provider: 'google' as const };
     expect(await releaseBrandId(m.k.env.DB, scope, w.brandId)).toBe(w.brandId);
   });
 });
