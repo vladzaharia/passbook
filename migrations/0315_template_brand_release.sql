@@ -32,3 +32,6 @@ WHEN (NEW.brand_id IS NOT NULL
 BEGIN
   SELECT RAISE(ABORT, 'RELEASE_BRAND_MISMATCH');
 END;
+
+CREATE INDEX template_candidates_brand ON template_candidates (brand_id) WHERE brand_id IS NOT NULL;
+CREATE INDEX template_releases_brand ON template_releases (brand_id) WHERE brand_id IS NOT NULL;

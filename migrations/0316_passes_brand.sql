@@ -16,3 +16,5 @@ ALTER TABLE identity_moves ADD COLUMN brand_id TEXT;
 ALTER TABLE identity_moves ADD COLUMN template_id TEXT;
 ALTER TABLE identity_moves ADD COLUMN to_brand_set INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE identity_moves ADD COLUMN to_brand_id TEXT;
+
+CREATE INDEX passes_brand ON passes (brand_id) WHERE brand_id IS NOT NULL;

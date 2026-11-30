@@ -107846,6 +107846,7 @@
                       "provider": "apple",
                       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                       "brandId": "0193a1b2-7c00-7000-8000-000000000044",
+                      "brandName": "Northwind Kids",
                       "label": "Welcome back",
                       "identifier": "pass.mobile.passbook.northwind",
                       "kind": "platform",
@@ -108370,6 +108371,7 @@
                         "provider": "apple",
                         "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                         "brandId": "0193a1b2-7c00-7000-8000-000000000044",
+                        "brandName": "Northwind Kids",
                         "label": "Welcome back",
                         "identifier": "pass.mobile.passbook.northwind",
                         "kind": "platform",
@@ -123102,7 +123104,9 @@
                   "$ref": "#/components/schemas/TemplatesBrandPreviewResponse"
                 },
                 "example": {
-                  "livePassesStay": 23
+                  "livePassesStay": 23,
+                  "stayBrandId": "0193a1b2-7c00-7000-8000-000000000044",
+                  "livePasses": 39
                 }
               }
             }
@@ -156304,6 +156308,7 @@
                       "provider": "apple",
                       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                       "brandId": "0193a1b2-7c00-7000-8000-000000000044",
+                      "brandName": "Northwind Kids",
                       "label": "Northwind staging identity",
                       "identifier": "pass.mobile.passbook.northwind",
                       "kind": "platform",

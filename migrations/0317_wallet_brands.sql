@@ -286,3 +286,7 @@ CREATE UNIQUE INDEX wallet_credentials_one_active
   WHERE revoked_at IS NULL;
 
 ALTER TABLE wallet_google_issuers ADD COLUMN brand_id TEXT REFERENCES brands (id);
+
+CREATE INDEX wallet_provider_accounts_brand ON wallet_provider_accounts (brand_id) WHERE brand_id IS NOT NULL;
+CREATE INDEX wallet_credentials_brand ON wallet_credentials (brand_id) WHERE brand_id IS NOT NULL;
+CREATE INDEX wallet_google_issuers_brand ON wallet_google_issuers (brand_id) WHERE brand_id IS NOT NULL;
