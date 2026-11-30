@@ -4379,6 +4379,18 @@
     "fix": "Send the request again. If it keeps failing, report it with the request id.",
     "retryable": true
   },
+  "CONNECTION_OP_DONE": {
+    "title": "Operation finished",
+    "when": "The outbound operation already went through, so there is nothing to retry.",
+    "fix": "List the dead operations with GET /api/v1/connections/{id}/ops?status=dead and retry one of those.",
+    "retryable": false
+  },
+  "CONNECTION_OP_NOT_FOUND": {
+    "title": "Operation not found",
+    "when": "No outbound operation with that id exists on this connection.",
+    "fix": "List the operations with GET /api/v1/connections/{id}/ops and use an id from the list.",
+    "retryable": false
+  },
   "LINK_EXISTS": {
     "title": "Link exists",
     "when": "The upstream object or the pass is already linked on this connection for that object type.",
