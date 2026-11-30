@@ -1,9 +1,10 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Archive, ShieldOff } from 'lucide-react';
+import { Archive, ArrowRightLeft, ShieldOff } from 'lucide-react';
 import { useState } from 'react';
 import type { Brand } from '@/shared/contracts/brands.ts';
 import {
   Badge,
+  Button,
   Card,
   CardBody,
   CardHeader,
@@ -15,9 +16,11 @@ import {
   SkeletonDetail,
   StatusPill,
 } from '@/web/ui/index.ts';
-import { useBrand } from './api.ts';
+import { useBrand, useBrands } from './api.ts';
 import { type BrandAsk, BrandDialogs } from './brand-dialogs.tsx';
 import { IdPill } from './id-pills.tsx';
+import { useCanMovePasses } from './move-api.ts';
+import { brandKey, MovePassesDialog } from './move-passes-dialog.tsx';
 
 const Swatch = ({ color }: { color: string }) => (
   <span className="inline-flex items-center gap-2">
@@ -122,6 +125,10 @@ export function BrandDetail({
   const navigate = useNavigate();
   const query = useBrand(orgId, brandId);
   const [ask, setAsk] = useState<BrandAsk>(null);
+  const [moving, setMoving] = useState(false);
+  const canMove = useCanMovePasses();
+  const all = useBrands(orgId);
+  const list = all.data?.pages.flatMap((p) => p.items) ?? [];
   const crumbs = [
     { label: 'Brand and channels', to: `/admin/o/${orgId}/brand`, search: { tab: 'brands' } },
     { label: query.data?.name ?? 'Brand' },
@@ -165,18 +172,25 @@ export function BrandDetail({
         }
         actions={
           canManage && brand.status !== 'archived' ? (
-            <MoreMenu>
-              {canRetire ? (
-                <DropdownMenuItem onSelect={() => setAsk({ kind: 'retire', brand })}>
-                  <ShieldOff aria-hidden />
-                  Retire Apple ID
-                </DropdownMenuItem>
+            <>
+              {canMove && list.length > 1 ? (
+                <Button iconStart={<ArrowRightLeft aria-hidden />} onClick={() => setMoving(true)}>
+                  Move passes
+                </Button>
               ) : null}
-              <DropdownMenuItem destructive onSelect={() => setAsk({ kind: 'archive', brand })}>
-                <Archive aria-hidden />
-                Archive brand
-              </DropdownMenuItem>
-            </MoreMenu>
+              <MoreMenu>
+                {canRetire ? (
+                  <DropdownMenuItem onSelect={() => setAsk({ kind: 'retire', brand })}>
+                    <ShieldOff aria-hidden />
+                    Retire Apple ID
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuItem destructive onSelect={() => setAsk({ kind: 'archive', brand })}>
+                  <Archive aria-hidden />
+                  Archive brand
+                </DropdownMenuItem>
+              </MoreMenu>
+            </>
           ) : undefined
         }
       />
@@ -185,6 +199,15 @@ export function BrandDetail({
         <UsedByCard orgId={orgId} brand={brand} />
         <IdsCard brand={brand} />
       </div>
+      {moving ? (
+        <MovePassesDialog
+          open
+          onOpenChange={(o) => !o && setMoving(false)}
+          orgId={orgId}
+          brands={list}
+          from={brandKey(brand)}
+        />
+      ) : null}
       <BrandDialogs
         orgId={orgId}
         ask={ask}
