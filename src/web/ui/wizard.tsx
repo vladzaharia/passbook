@@ -57,6 +57,8 @@ export interface WizardProps {
   /** The page's own actions beside Back and Next (Skip for now, Copy URL on a phone); on a phone they and Cancel share a menu. */
   barMenu?: readonly WizardBarAction[] | undefined;
   busy?: boolean;
+  /** The page's own bar content (a run's Stop, a result's actions) in place of Cancel, Back and Next. */
+  barContent?: ReactNode;
   children: ReactNode;
 }
 
@@ -76,6 +78,7 @@ export function WizardBar({
   nextHint,
   barMenu,
   busy,
+  barContent,
 }: Pick<
   WizardProps,
   | 'onCancel'
@@ -88,6 +91,7 @@ export function WizardBar({
   | 'nextHint'
   | 'barMenu'
   | 'busy'
+  | 'barContent'
 > & { onBlocked?: () => void }) {
   // The bar's height as a variable, so the page keeps its last line clear of it (a phone's bar is three rows).
   const bar = useRef<HTMLElement>(null);
@@ -113,21 +117,23 @@ export function WizardBar({
       className="wl-bar fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-overlay pb-[env(safe-area-inset-bottom)] shadow-elevation-3 lg:left-60"
     >
       <div className="mx-auto flex w-full max-w-7xl items-center gap-2 px-safe py-3 max-sm:flex-wrap sm:[--wl-gutter:1.5rem]">
-        <WizardButtons
-          keepCancel
-          menu={barMenu}
-          first={!onBack}
-          label={nextLabel}
-          tone={nextTone}
-          blocked={nextDisabled}
-          hint={nextHint}
-          working={busy}
-          formId={formId}
-          onCancel={onCancel}
-          onBack={onBack}
-          onNext={onNext as (() => void) | undefined}
-          onBlocked={onBlocked}
-        />
+        {barContent ?? (
+          <WizardButtons
+            keepCancel
+            menu={barMenu}
+            first={!onBack}
+            label={nextLabel}
+            tone={nextTone}
+            blocked={nextDisabled}
+            hint={nextHint}
+            working={busy}
+            formId={formId}
+            onCancel={onCancel}
+            onBack={onBack}
+            onNext={onNext as (() => void) | undefined}
+            onBlocked={onBlocked}
+          />
+        )}
       </div>
     </section>
   );

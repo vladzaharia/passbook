@@ -400,11 +400,7 @@
     "charged": 0
    },
    "proposal": {
-    "templateId": "x",
-    "baseVersion": "x",
-    "ops": [
-     {}
-    ]
+    "kind": "template"
    },
    "links": [
     "x"
@@ -444,10 +440,7 @@
   "idempotent": false,
   "raw": false,
   "cursor": null,
-  "result": {
-   "templateId": "x",
-   "version": "x"
-  }
+  "result": {}
  },
  {
   "id": "assistant.postAssistantRunsByIdCancel",
@@ -481,11 +474,7 @@
     "charged": 0
    },
    "proposal": {
-    "templateId": "x",
-    "baseVersion": "x",
-    "ops": [
-     {}
-    ]
+    "kind": "template"
    },
    "links": [
     "x"
@@ -534,6 +523,38 @@
    },
    "paused": false,
    "banner": "budget_low"
+  }
+ },
+ {
+  "id": "assistant.getAssistantTemplatesByIdHistory",
+  "call": "assistant.retrieve_template_history",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/assistant/templates/{id}/history",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "headVersion": "x",
+   "versions": [
+    {
+     "version": "x",
+     "runId": "x",
+     "prompt": "x",
+     "credits": 0,
+     "restored": false,
+     "appliedAt": 0
+    }
+   ]
   }
  },
  {

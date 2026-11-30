@@ -1,4 +1,12 @@
-import { Gauge, Hourglass, Inbox, LayoutDashboard, type LucideIcon, Settings } from 'lucide-react';
+import {
+  Gauge,
+  Hourglass,
+  Inbox,
+  LayoutDashboard,
+  type LucideIcon,
+  Settings,
+  Sparkles,
+} from 'lucide-react';
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
 import { ENTITY, type EntityKind } from './entities.ts';
 import { canAccessAdminPath, isAdminPath } from './guards.ts';
@@ -102,6 +110,12 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
       'certificates',
     ]),
     apiKeys,
+    {
+      label: 'Assistant',
+      section: '/assistant',
+      icon: Sparkles,
+      keywords: ['budget', 'ai', 'claude'],
+    },
     settings,
   ],
 ];
