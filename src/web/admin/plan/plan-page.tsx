@@ -1,5 +1,6 @@
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
+import { formatMonthYear } from '@/web/lib/format.ts';
 import {
   Card,
   CardBody,
@@ -54,7 +55,13 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
           </Card>
           {view.meters.length > 0 ? (
             <Card role="region" aria-labelledby="plan-usage">
-              <CardHeader title={<span id="plan-usage">{PLAN_COPY.usage}</span>} />
+              <CardHeader
+                title={
+                  <span id="plan-usage">
+                    {PLAN_COPY.usage} · {formatMonthYear(view.meters[0]?.period ?? '')}
+                  </span>
+                }
+              />
               <CardBody>
                 <MeterList rows={view.meters} />
               </CardBody>

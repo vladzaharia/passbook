@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 import { FOOTER_SAMPLE, PLAN_COPY } from '@/shared/copy/plans.ts';
 import type { FooterLevel } from '@/shared/plan-facts.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { formatCount, formatMonthYear } from '@/web/lib/format.ts';
+import { formatCount } from '@/web/lib/format.ts';
 import { ProgressBar } from '@/web/ui/index.ts';
 import type { LimitRow, MeterRow } from './limits.ts';
 
@@ -87,7 +87,7 @@ export function FooterRow({ level }: { level: FooterLevel }) {
   );
 }
 
-/** Limits counted per period: name, use against the cap, and the period it is counted in. */
+/** Limits counted per period: name and use against the cap; the page names the period. */
 export function MeterList({ rows }: { rows: readonly MeterRow[] }) {
   return (
     <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
@@ -106,7 +106,6 @@ export function MeterList({ rows }: { rows: readonly MeterRow[] }) {
               tone={r.state === 'ok' ? 'accent' : 'warning'}
             />
           ) : null}
-          <span className="text-xs text-fg-muted">{formatMonthYear(r.period)}</span>
         </li>
       ))}
     </ul>

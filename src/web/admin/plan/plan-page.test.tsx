@@ -31,6 +31,17 @@ describe('plan page', () => {
     );
   });
 
+  it('shows period meters in their own region, named by month', async () => {
+    await open(planFixture());
+    const usage = within(await screen.findByRole('region', { name: /^Usage/ }));
+    expect(usage.getByText('1,450 of 2,000')).toBeVisible();
+    expect(usage.getByRole('progressbar', { name: 'Assistant credits' })).toHaveAttribute(
+      'aria-valuetext',
+      '380 of 400',
+    );
+    expect(screen.getByText(/Usage · Nov 2026/)).toBeVisible();
+  });
+
   it('lists the features the plan has, plainly, and the footer', async () => {
     await open(planFixture());
     const features = within(await screen.findByRole('region', { name: 'Features' }));
