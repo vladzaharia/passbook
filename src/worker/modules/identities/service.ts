@@ -12,12 +12,12 @@ import { PersonRequiredError } from '../../platform/errors-denial.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
 import { dropTeamApnsTokens } from '../delivery/apns-jwt.ts';
-import { orgIsReadable } from '../orgs/repo.ts';
 import { certDetails, invalid, validateIdentityMaterial } from './cert.ts';
 import { checkIdentityById } from './check.ts';
 import { clearIdentityKeyCache } from './db-resolver.ts';
 import { toDto, toDtos, toOrgDtos } from './dto.ts';
 import { intermediatePem, PLATFORM_IDENTITY_ID } from './env-identity.ts';
+import { requireOwnIdentity } from './identity-gates.ts';
 import { readPkcs12 } from './pkcs12.ts';
 import { assertDeletable, assertPatchable, assertUploadable } from './platform-guards.ts';
 import { clearPushKeyCache } from './push-key-store.ts';
@@ -100,8 +100,7 @@ export async function uploadIdentity(
   input: Upload,
 ): Promise<IdentityDto> {
   const orgId = input.orgId ?? null;
-  if (orgId && !(await orgIsReadable(ctx.env.DB, orgId)))
-    throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+  if (orgId) await requireOwnIdentity(ctx, orgId);
   if (input.pkcs12Base64 && (input.certificatePem || input.privateKeyPem))
     throw invalid('Send either PEM files or a PKCS#12 file, not both.', 'IDENTITY_INPUT');
 

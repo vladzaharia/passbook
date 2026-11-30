@@ -3248,6 +3248,86 @@ class RollCallsResource:
         return self._core.request("GET", "/api/v1/roll-calls", query={"sessionId": session_id}, result=m.RollCallsRetrieveOpenResult, **opts)
 
 
+class ScanAgreementsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def add_version(
+        self,
+        id: str,
+        body: m.ScanAgreementsAddVersionBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanAgreementsAddVersionResult:
+        """Add a draft version `POST /api/v1/scan-agreements/{id}/versions`"""
+        return self._core.request("POST", f"/api/v1/scan-agreements/{_p(id)}/versions", body=body, result=m.ScanAgreementsAddVersionResult, **opts)
+
+    def create(
+        self,
+        body: m.ScanAgreementsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanAgreementsCreateResult:
+        """Create an agreement `POST /api/v1/scan-agreements`"""
+        return self._core.request("POST", "/api/v1/scan-agreements", body=body, result=m.ScanAgreementsCreateResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        kind: _Literal["agreement", "waiver"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanAgreementsListItem]:
+        """List agreements `GET /api/v1/scan-agreements`"""
+        return self._core.paginate("GET", "/api/v1/scan-agreements", query={"cursor": cursor, "limit": limit, "kind": kind}, result=m.ScanAgreementsListResult, cursor_param="cursor", **opts)
+
+    def list_versions(
+        self,
+        id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanAgreementsListVersionsItem]:
+        """List the versions of an agreement `GET /api/v1/scan-agreements/{id}/versions`"""
+        return self._core.paginate("GET", f"/api/v1/scan-agreements/{_p(id)}/versions", query={"cursor": cursor, "limit": limit}, result=m.ScanAgreementsListVersionsResult, cursor_param="cursor", **opts)
+
+    def publish_version(
+        self,
+        id: str,
+        v: int,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanAgreementsPublishVersionResult:
+        """Publish a version `POST /api/v1/scan-agreements/{id}/versions/{v}/publish`"""
+        return self._core.request("POST", f"/api/v1/scan-agreements/{_p(id)}/versions/{_p(v)}/publish", result=m.ScanAgreementsPublishVersionResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanAgreementsRetrieveResult:
+        """One agreement `GET /api/v1/scan-agreements/{id}`"""
+        return self._core.request("GET", f"/api/v1/scan-agreements/{_p(id)}", result=m.ScanAgreementsRetrieveResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.ScanAgreementsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanAgreementsUpdateResult:
+        """Edit or archive an agreement `PATCH /api/v1/scan-agreements/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/scan-agreements/{_p(id)}", body=body, result=m.ScanAgreementsUpdateResult, **opts)
+
+    def update_version(
+        self,
+        id: str,
+        v: int,
+        body: m.ScanAgreementsUpdateVersionBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanAgreementsUpdateVersionResult:
+        """Edit a draft version `PATCH /api/v1/scan-agreements/{id}/versions/{v}`"""
+        return self._core.request("PATCH", f"/api/v1/scan-agreements/{_p(id)}/versions/{_p(v)}", body=body, result=m.ScanAgreementsUpdateVersionResult, **opts)
+
+
 class ScanEventsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4236,6 +4316,7 @@ class Resources:
         self.pass_views = PassViewsResource(core)
         self.request_logs = RequestLogsResource(core)
         self.roll_calls = RollCallsResource(core)
+        self.scan_agreements = ScanAgreementsResource(core)
         self.scan_events = ScanEventsResource(core)
         self.scan_setups = ScanSetupsResource(core)
         self.scan_staff = ScanStaffResource(core)

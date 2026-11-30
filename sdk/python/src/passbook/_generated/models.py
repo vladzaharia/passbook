@@ -1753,6 +1753,34 @@ __all__ = [
     "RollCallsRetrieveResponseCounts",
     "RollCallsRetrieveResponsePeopleItem",
     "RollCallsRetrieveResult",
+    "ScanAgreementsAddVersionBody",
+    "ScanAgreementsAddVersionParams",
+    "ScanAgreementsAddVersionResponse",
+    "ScanAgreementsAddVersionResult",
+    "ScanAgreementsCreateBody",
+    "ScanAgreementsCreateParams",
+    "ScanAgreementsCreateResponse",
+    "ScanAgreementsCreateResult",
+    "ScanAgreementsListItem",
+    "ScanAgreementsListResponse",
+    "ScanAgreementsListResponseItemsItem",
+    "ScanAgreementsListResult",
+    "ScanAgreementsListVersionsItem",
+    "ScanAgreementsListVersionsResponse",
+    "ScanAgreementsListVersionsResponseItemsItem",
+    "ScanAgreementsListVersionsResult",
+    "ScanAgreementsPublishVersionResponse",
+    "ScanAgreementsPublishVersionResult",
+    "ScanAgreementsRetrieveResponse",
+    "ScanAgreementsRetrieveResult",
+    "ScanAgreementsUpdateBody",
+    "ScanAgreementsUpdateParams",
+    "ScanAgreementsUpdateResponse",
+    "ScanAgreementsUpdateResult",
+    "ScanAgreementsUpdateVersionBody",
+    "ScanAgreementsUpdateVersionParams",
+    "ScanAgreementsUpdateVersionResponse",
+    "ScanAgreementsUpdateVersionResult",
     "ScanBatchResult",
     "ScanBatchResultItemsItem",
     "ScanBranding",
@@ -7361,7 +7389,7 @@ class OrgsEntitlementsRetrieveResponse(_Model):
     usage: _Dict[str, int]
 
 class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
 
@@ -7378,7 +7406,7 @@ class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     level: str | None
 
 class OrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
 
@@ -10766,7 +10794,7 @@ class PlatformOrgsEntitlementsRetrieveResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsRetrieveResponsePresetsItem]
 
 class PlatformOrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -10799,7 +10827,7 @@ class PlatformOrgsEntitlementsUpdateResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsUpdateResponsePresetsItem]
 
 class PlatformOrgsEntitlementsUpdateResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "api", "api.rateTier", "api.keys", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -12681,6 +12709,120 @@ class RollCallsRetrieveResponsePeopleItem(_Model):
     late: bool
     mark: _Dict[str, _Any] | None
     notConfirmedOut: bool
+
+class ScanAgreementsAddVersionParams(_Model):
+    title: str
+    body: str
+    requiresReaccept: bool | None = None
+
+class ScanAgreementsAddVersionResponse(_Model):
+    id: str
+    version: int
+    title: str
+    body: str
+    publishedAt: int | None
+    requiresReaccept: bool
+
+class ScanAgreementsCreateParams(_Model):
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str | None = None
+
+class ScanAgreementsCreateResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsListItem(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsListResponse(_Model):
+    items: _List[ScanAgreementsListResponseItemsItem]
+    nextCursor: str | None
+
+class ScanAgreementsListResponseItemsItem(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsListVersionsItem(_Model):
+    id: str
+    version: int
+    title: str
+    body: str
+    publishedAt: int | None
+    requiresReaccept: bool
+
+class ScanAgreementsListVersionsResponse(_Model):
+    items: _List[ScanAgreementsListVersionsResponseItemsItem]
+    nextCursor: str | None
+
+class ScanAgreementsListVersionsResponseItemsItem(_Model):
+    id: str
+    version: int
+    title: str
+    body: str
+    publishedAt: int | None
+    requiresReaccept: bool
+
+class ScanAgreementsPublishVersionResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsRetrieveResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsUpdateParams(_Model):
+    title: str | None = None
+    minors: _Literal["none", "guardian"] | str | None = None
+    archived: bool | None = None
+
+class ScanAgreementsUpdateResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    minors: _Literal["none", "guardian"] | str
+    archivedAt: int | None
+    current: _Dict[str, _Any] | None
+
+class ScanAgreementsUpdateVersionParams(_Model):
+    title: str
+    body: str
+    requiresReaccept: bool | None = None
+
+class ScanAgreementsUpdateVersionResponse(_Model):
+    id: str
+    version: int
+    title: str
+    body: str
+    publishedAt: int | None
+    requiresReaccept: bool
 
 class ScanBatchResult(_Model):
     items: _List[ScanBatchResultItemsItem]
@@ -17630,6 +17772,30 @@ RollCallsMarkResult = RollCallsMarkResponse
 RollCallsRetrieveOpenResult = RollCallsRetrieveOpenResponse
 
 RollCallsRetrieveResult = RollCallsRetrieveResponse
+
+ScanAgreementsAddVersionBody = ScanAgreementsAddVersionParams
+
+ScanAgreementsAddVersionResult = ScanAgreementsAddVersionResponse
+
+ScanAgreementsCreateBody = ScanAgreementsCreateParams
+
+ScanAgreementsCreateResult = ScanAgreementsCreateResponse
+
+ScanAgreementsListResult = ScanAgreementsListResponse
+
+ScanAgreementsListVersionsResult = ScanAgreementsListVersionsResponse
+
+ScanAgreementsPublishVersionResult = ScanAgreementsPublishVersionResponse
+
+ScanAgreementsRetrieveResult = ScanAgreementsRetrieveResponse
+
+ScanAgreementsUpdateBody = ScanAgreementsUpdateParams
+
+ScanAgreementsUpdateResult = ScanAgreementsUpdateResponse
+
+ScanAgreementsUpdateVersionBody = ScanAgreementsUpdateVersionParams
+
+ScanAgreementsUpdateVersionResult = ScanAgreementsUpdateVersionResponse
 
 ScanCard = _Dict[str, _Any] | None
 

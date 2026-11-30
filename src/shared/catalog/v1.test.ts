@@ -166,12 +166,12 @@ describe('catalog v1', () => {
     });
   });
 
-  it('has 102 rows in 10 groups, each row in a known group', () => {
-    expect(c.rows).toHaveLength(102);
+  it('has 104 rows in 10 groups, each row in a known group', () => {
+    expect(c.rows).toHaveLength(104);
     const groups = new Set(c.groups.map((g) => g.id));
     expect(groups.size).toBe(10);
     expect(c.rows.filter((r) => !groups.has(r.group))).toEqual([]);
-    expect(new Set(c.rows.map((r) => r.label)).size).toBe(102);
+    expect(new Set(c.rows.map((r) => r.label)).size).toBe(104);
   });
 
   it('points add-on cells at add-ons offered on that plan', () => {

@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { bindStaff, getScanner } from './repo-device.ts';
+import { getScanner } from './repo-device.ts';
+import { bindStaff } from './repo-device-staff.ts';
 import { getStaff } from './repo-staff.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
 

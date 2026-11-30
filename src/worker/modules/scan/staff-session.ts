@@ -6,7 +6,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { captureCredentialKeyEnv } from '../passes/credential-keyset.ts';
 import { type ScanActor, scanScannerCsrfProof, withRole } from './actor.ts';
 import { captureScanEpochs } from './authority-checks.ts';
-import { bindStaff, getScanner, scannerEpochsOf, unbindStaff } from './repo-device.ts';
+import { getScanner, type ScannerRow, scannerEpochsOf } from './repo-device.ts';
+import { bindStaff, unbindStaff } from './repo-device-staff.ts';
 import { staffSearchStmt } from './repo-session.ts';
 import { getStaff } from './repo-staff.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
@@ -18,6 +19,7 @@ import { checkPin } from './staff-pin.ts';
 import { countNamedMiss, guardNamedDay } from './staff-pin-day.ts';
 import { checkPinOnly } from './staff-pin-only.ts';
 import { afterVerifiedPin } from './staff-pin-tag.ts';
+import { checkSignInFence } from './staff-sign-in-fence.ts';
 
 /** Staff sign-in belongs to a paired scanner device; a terminal, a screen or an admin has none. */
 function staffScanner(actor: ScanActor) {
@@ -93,6 +95,25 @@ export async function searchStaff(ctx: ServiceContext, actor: ScanActor, q: stri
   return { items: rows.results, nextCursor: null };
 }
 
+/** A name and PIN: counted against the person's and the device's budgets, a miss included. */
+export async function verifyNamedPin(
+  ctx: ServiceContext,
+  scanner: ScannerRow,
+  staff: Parameters<typeof checkPin>[1]['staff'],
+  staffId: string,
+  pin: string,
+): Promise<void> {
+  // Only a person who exists is counted, so unknown names cannot grow the counters.
+  if (staff) await guardNamedDay(ctx, scanner.id, staffId);
+  await checkPin(ctx, { scannerId: scanner.id, orgId: scanner.orgId, staffId, staff, pin }).catch(
+    async (error: unknown) => {
+      if (staff)
+        await countNamedMiss(ctx, { orgId: scanner.orgId, scannerId: scanner.id, staffId }, error);
+      throw error;
+    },
+  );
+}
+
 /** Bind a staff member to the scanner after a PIN check; the session is read back as committed. */
 export async function signInStaff(
   ctx: ServiceContext,
@@ -105,17 +126,8 @@ export async function signInStaff(
   const staff = staffId
     ? await getStaff(ctx.env.DB, actor.orgId, staffId)
     : await checkPinOnly(ctx, scanner, pin);
-  if (staffId) {
-    // Only a person who exists is counted, so unknown names cannot grow the counters.
-    if (staff) await guardNamedDay(ctx, scanner.id, staffId);
-    await checkPin(ctx, { scannerId: scanner.id, orgId: actor.orgId, staffId, staff, pin }).catch(
-      async (error: unknown) => {
-        if (staff)
-          await countNamedMiss(ctx, { orgId: actor.orgId, scannerId: scanner.id, staffId }, error);
-        throw error;
-      },
-    );
-  }
+  if (staffId) await verifyNamedPin(ctx, scanner, staff, staffId, pin);
+  if (staff) await checkSignInFence(ctx, scanner, staff);
   const bound = actor.scanningSession;
   const sessionEpoch = scanEpochsOf(actor)?.session;
   if (!staff || staff.authEpoch === undefined || (bound && sessionEpoch?.id !== bound.id))

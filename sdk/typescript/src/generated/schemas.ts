@@ -5074,7 +5074,7 @@ export type OrgsEntitlementsRetrieveResponse = {
   preset: string | null;
   label: string | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     source: "preset" | "override";
   }>;
@@ -5086,7 +5086,7 @@ export type OrgsPlanRetrieveResponse = {
   preset: string | null;
   label: string | null;
   limits: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     limit: number | null;
     used: number | null;
   }>;
@@ -8634,7 +8634,7 @@ export type PlatformOrgsEntitlementsRetrieveResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -8666,7 +8666,7 @@ export type PlatformOrgsEntitlementsUpdateResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "api" | "api.rateTier" | "api.keys" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -10500,6 +10500,148 @@ export type RollCallsRetrieveResponse = {
     } | null;
     notConfirmedOut: boolean;
   }>;
+};
+
+export type ScanAgreementsAddVersionParams = {
+  title: string;
+  body: string;
+  requiresReaccept?: boolean;
+};
+
+export type ScanAgreementsAddVersionResponse = {
+  id: string;
+  version: number;
+  title: string;
+  body: string;
+  publishedAt: number | null;
+  requiresReaccept: boolean;
+};
+
+export type ScanAgreementsCreateParams = {
+  kind: "agreement" | "waiver";
+  title: string;
+  minors?: "none" | "guardian";
+};
+
+export type ScanAgreementsCreateResponse = {
+  id: string;
+  mode: "live" | "test";
+  kind: "agreement" | "waiver";
+  title: string;
+  minors: "none" | "guardian";
+  archivedAt: number | null;
+  current: {
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  } | null;
+};
+
+export type ScanAgreementsListResponse = {
+  items: Array<{
+    id: string;
+    mode: "live" | "test";
+    kind: "agreement" | "waiver";
+    title: string;
+    minors: "none" | "guardian";
+    archivedAt: number | null;
+    current: {
+      id: string;
+      version: number;
+      title: string;
+      body: string;
+      publishedAt: number | null;
+      requiresReaccept: boolean;
+    } | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanAgreementsListVersionsResponse = {
+  items: Array<{
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ScanAgreementsPublishVersionResponse = {
+  id: string;
+  mode: "live" | "test";
+  kind: "agreement" | "waiver";
+  title: string;
+  minors: "none" | "guardian";
+  archivedAt: number | null;
+  current: {
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  } | null;
+};
+
+export type ScanAgreementsRetrieveResponse = {
+  id: string;
+  mode: "live" | "test";
+  kind: "agreement" | "waiver";
+  title: string;
+  minors: "none" | "guardian";
+  archivedAt: number | null;
+  current: {
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  } | null;
+};
+
+export type ScanAgreementsUpdateParams = {
+  title?: string;
+  minors?: "none" | "guardian";
+  archived?: boolean;
+};
+
+export type ScanAgreementsUpdateResponse = {
+  id: string;
+  mode: "live" | "test";
+  kind: "agreement" | "waiver";
+  title: string;
+  minors: "none" | "guardian";
+  archivedAt: number | null;
+  current: {
+    id: string;
+    version: number;
+    title: string;
+    body: string;
+    publishedAt: number | null;
+    requiresReaccept: boolean;
+  } | null;
+};
+
+export type ScanAgreementsUpdateVersionParams = {
+  title: string;
+  body: string;
+  requiresReaccept?: boolean;
+};
+
+export type ScanAgreementsUpdateVersionResponse = {
+  id: string;
+  version: number;
+  title: string;
+  body: string;
+  publishedAt: number | null;
+  requiresReaccept: boolean;
 };
 
 export type ScanBatchResult = {

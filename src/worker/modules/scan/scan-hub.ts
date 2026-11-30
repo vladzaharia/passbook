@@ -227,9 +227,9 @@ export class ScanHub extends DurableObject<AppEnv> {
     return scannerIds.filter((id) => this.ctx.getWebSockets(deviceTag(id)).length > 0);
   }
 
-  /** `scannerId` left out: every device of the org and mode (a roll call's doorbell). */
+  /** `scannerId` left out: the devices of `sessionId`, or with neither every device of the org and mode (a roll call's doorbell). */
   async toDevice(
-    input: { orgId: string; mode: Mode; scannerId?: string; now?: number },
+    input: { orgId: string; mode: Mode; scannerId?: string; sessionId?: string; now?: number },
     body: object,
     /** Also the screen sockets tagged with the scanner's own id. Tag requests never go to screens. */
     screens: boolean,
@@ -239,7 +239,7 @@ export class ScanHub extends DurableObject<AppEnv> {
     const message = JSON.stringify(body);
     let sent = 0;
     // The device's own socket, and for `resolved` the screens named by the scanner's id.
-    for (const socket of doorbellSockets(this.ctx, input.scannerId, screens)) {
+    for (const socket of doorbellSockets(this.ctx, input, screens)) {
       const attachment = await socketAttachment(ctx, socket);
       if (!attachment || !(await liveRecipient(ctx, attachment))) {
         socket.close(4409, 'Setup changed');

@@ -63,6 +63,7 @@ import {
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
 import { canReload, ScanApiError } from './errors.ts';
+import { helpCalls } from './scan-api-help.ts';
 import { personCalls } from './scan-api-person.ts';
 import {
   type AdminScope,
@@ -308,6 +309,7 @@ export function createScanApi(deps: ScanApiDeps) {
         call,
       ),
     ...personCalls(request),
+    ...helpCalls(request),
     signOutPerson: (body: z.infer<typeof SignOutRequestSchema>, call?: Call) =>
       request('POST', '/sign-out', SignOutResultSchema, body, call),
   };

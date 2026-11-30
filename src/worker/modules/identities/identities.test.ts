@@ -629,6 +629,16 @@ describe('db identity resolver', () => {
     });
   });
 
+  it('refuses an org identity upload when the plan lacks identity.own', async () => {
+    const f = await acme();
+    const org = await makeOrg(fixtures(base), { preset: 'standard' });
+    const refused = await upload(f, { orgId: org.id });
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: 'FEATURE_NOT_INCLUDED' });
+    const bs = await makeOrg(fixtures(base), { preset: 'business' });
+    expect((await upload(f, { orgId: bs.id })).status).toBe(201);
+  });
+
   it('scopes identities to their org', async () => {
     const f = await acme();
     const fx = fixtures(base);

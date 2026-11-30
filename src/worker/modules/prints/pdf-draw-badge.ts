@@ -84,8 +84,11 @@ export function drawBadgeBack(pen: Pen, s: Sheet): void {
     ) + 1.4;
   const [, line] = PAPER_COPY.oneTicket(c.noun, c.once);
   const p: TextStyle = { size: 2.1167, font: 'regular', color: COLORS.text, lh: 1.3 };
-  for (const t of [line, c.help.slice(0, 2).join(' · ')])
-    if (t) y += pen.para(t, n.x, y, n.w, p, { maxLines: 4 }) + 1.4;
+  for (const [t, maxLines] of [
+    [line, 4],
+    [c.help.slice(0, 2).join(' · '), L.helpLines],
+  ] as const)
+    if (t) y += pen.para(t, n.x, y, n.w, p, { maxLines }) + 1.4;
   // The issue line wraps as on the page, then the credit under it.
   const meta = pen.wrap(footMeta(c, s.issued), n.w, META, 2);
   const lh = pen.lineHeight(META);
