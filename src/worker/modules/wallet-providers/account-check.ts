@@ -4,6 +4,7 @@ import { probeSamsungCards } from './account-check-samsung.ts';
 import { type CheckOutcome, DAY_MS } from './account-check-types.ts';
 import { snapshotWalletCredentialContext } from './account-credential-material.ts';
 import { openSourceVersion, type SourceCredentials } from './account-credential-source.ts';
+import { followOrgEnrolment } from './brand-enrolment-follow.ts';
 import { isDefinitiveCheckFailure } from './repo-account-health.ts';
 import {
   type CheckTarget,
@@ -66,6 +67,8 @@ export async function runCredentialCheck(
   }
   // Failing needs two definitive failures in a row, so any failure is rechecked once; only an unreachable
   // provider keeps being retried, a recheck that fails definitively waits for the daily run.
+  if (outcome.ok && target.credential_org_id)
+    await followOrgEnrolment(ctx, target.credential_org_id);
   const isRecheck = /:r\d+$/.test(job.checkId);
   if (!outcome.ok && !(isRecheck && isDefinitiveCheckFailure(outcome.code)))
     await queueRecheck(ctx, target);

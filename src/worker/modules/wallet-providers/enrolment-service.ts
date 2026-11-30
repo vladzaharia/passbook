@@ -14,6 +14,7 @@ import { ConflictError, FeatureNotIncludedError, ForbiddenError } from '../../pl
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
+import { followOrgEnrolment } from './brand-enrolment-follow.ts';
 import { enrolmentView } from './enrolment-read.ts';
 import { newEnrolmentKeyColumns } from './enrolment-source-key.ts';
 import { credentialById, findActiveCredential } from './repo-credentials.ts';
@@ -222,7 +223,7 @@ export async function enableEnrolment(
   const mode = sessionOf(auth).mode;
   await tenantAuthorityOf(ctx, auth, orgId, 'integrations:manage');
   const plan = await planEnable(ctx, orgId, mode, provider, input.expectedRevision);
-  return orgStep(
+  const enrolment = await orgStep(
     ctx,
     auth,
     orgId,
@@ -231,6 +232,22 @@ export async function enableEnrolment(
     (w) => plan.build({ type: 'user', id: w.userId }),
     [entitled(plan.feature)],
   );
+  if (provider === 'google') {
+    const w = await orgWriter(ctx, auth, orgId);
+    await followOrgEnrolment(ctx, orgId, {
+      mode,
+      actor: { type: 'user', id: w.userId },
+      grant: () =>
+        grant(ctx, {
+          purpose: 'org_mode.wallet.enrolment_enable',
+          principal: w.principal,
+          checks: w.checks,
+          tables: ENROLMENT_TABLES,
+          codes: { config: 'WALLET_ACCOUNT_CONFLICT' },
+        }),
+    });
+  }
+  return enrolment;
 }
 
 export async function disableEnrolment(

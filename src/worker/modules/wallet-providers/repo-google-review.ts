@@ -34,7 +34,7 @@ export function listDueGoogleClassReviews(
       AND (c.review_checked_at IS NULL OR c.review_checked_at +
         ${REVIEW_BACKOFF_SQL.replaceAll('review_failures', 'c.review_failures')} <= ?)
       AND ${walletProviderEnabledSql('i.provider', 'i.mode')}
-      AND ${walletEnrolmentIssuesSql('i.org_id', 'i.mode', 'i.provider')}
+      AND ${walletEnrolmentIssuesSql('i.org_id', 'i.mode', 'i.provider', 'i.account_id')}
     GROUP BY c.class_id_hash ORDER BY COALESCE(c.review_checked_at, 0), c.class_id_hash LIMIT ?`,
     [now, limit],
   );
