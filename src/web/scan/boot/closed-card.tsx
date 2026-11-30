@@ -10,7 +10,7 @@ import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
 import type { PinNote } from '../machine/types.ts';
 import { ApprovalSheet } from '../result/approval-sheet.tsx';
-import { BootCard } from '../ui/boot-card.tsx';
+import { Stage } from '../ui/stage.tsx';
 
 /** The session is active but outside its hours: when it opens, and Open now for a Manager. */
 export function ClosedCard({
@@ -69,7 +69,19 @@ export function ClosedCard({
   const [said, setSaid] = useState('');
   useEffect(() => setSaid(`${SCAN_COPY.closed.headline}. ${line}`), [line]);
   return (
-    <BootCard title={SCAN_COPY.closed.headline} line={line} mood="flat" still testId="scan-closed">
+    <Stage
+      kind="closed"
+      title={SCAN_COPY.closed.headline}
+      line={line}
+      testId="scan-closed"
+      action={
+        asking ? undefined : (
+          <Button loading={busy} onClick={() => (manager ? void open() : setAsking(true))}>
+            {SCAN_COPY.closed.openNow}
+          </Button>
+        )
+      }
+    >
       <p role="status" aria-live="polite" className="scan-sr">
         {said}
       </p>
@@ -85,17 +97,9 @@ export function ClosedCard({
             setNote(undefined);
           }}
         />
-      ) : (
-        <>
-          {error ? <Callout tone="danger">{error}</Callout> : null}
-          <Button loading={busy} onClick={() => (manager ? void open() : setAsking(true))}>
-            {SCAN_COPY.closed.openNow}
-          </Button>
-          <Button variant="outline" onClick={() => void refetch()}>
-            {SCAN_COPY.actions.tryAgain}
-          </Button>
-        </>
-      )}
-    </BootCard>
+      ) : error ? (
+        <Callout tone="danger">{error}</Callout>
+      ) : null}
+    </Stage>
   );
 }

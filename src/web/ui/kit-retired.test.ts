@@ -91,8 +91,6 @@ const RETIRED: readonly Retired[] = [
       'admin/templates/template-stage.tsx',
       'admin/templates/upload-page.tsx',
       'admin/test-inbox/inbox-page.tsx',
-      'scan/inside/inside-panel.tsx',
-      'scan/roll-call/roll-call-panel.tsx',
       'ui/detail-error.tsx',
       'ui/index.ts',
       'ui/layout/org-chooser.tsx',
@@ -173,7 +171,6 @@ const RETIRED: readonly Retired[] = [
       'admin/templates/version-sheet.tsx',
       'admin/test-inbox/inbox-page.tsx',
       'admin/test-inbox/preview.tsx',
-      'scan/ui/shift-sheet.tsx',
       'ui/detail-error.tsx',
       'ui/index.ts',
       'ui/layout/error-pages.tsx',
@@ -224,6 +221,12 @@ const RETIRED: readonly Retired[] = [
     symbols: [],
     replacement: 'SdkBadge (ui/badge-facts.tsx)',
     pending: ['developers/ui/code-header.tsx', 'developers/ui/code.tsx'],
+  },
+  {
+    path: 'scan/ui/boot-card',
+    symbols: [],
+    replacement: 'Stage (scan/ui/stage.tsx) and StageCard (scan/ui/stage-card.tsx)',
+    pending: [],
   },
 ];
 
