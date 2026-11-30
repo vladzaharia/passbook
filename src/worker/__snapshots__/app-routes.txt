@@ -1892,6 +1892,14 @@ POST /api/v1/scan/devices/:id/sign-out
 POST /api/v1/scan/devices/:id/sign-out
 POST /api/v1/scan/devices/:id/sign-out
 POST /api/v1/scan/devices/:id/sign-out
+POST /api/v1/scan/devices/:id/pause
+POST /api/v1/scan/devices/:id/pause
+POST /api/v1/scan/devices/:id/pause
+POST /api/v1/scan/devices/:id/pause
+POST /api/v1/scan/devices/:id/resume
+POST /api/v1/scan/devices/:id/resume
+POST /api/v1/scan/devices/:id/resume
+POST /api/v1/scan/devices/:id/resume
 ALL /api/v1/scan/push
 GET /api/v1/scan/push
 PUT /api/v1/scan/push

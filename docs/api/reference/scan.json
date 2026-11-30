@@ -4082,6 +4082,15 @@
           "id": "0193a1b2-7c00-7000-8000-60da5ff793b0",
           "name": "Alan Reyes",
           "surface": "phone",
+          "deviceRole": "scan",
+          "signedIn": {
+            "firstName": "Tomas",
+            "role": "door"
+          },
+          "lastScanAt": 1795570500000,
+          "openRequests": 35,
+          "paused": false,
+          "coverage": ["0193a1b2-7c00-7000-8000-000000000081"],
           "online": false,
           "lastSeenAt": 1795570500000,
           "self": false
@@ -5349,6 +5358,26 @@
     "response": {
       "publicKey": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
       "subscribed": false
+    }
+  },
+  "scan.postScanDevicesByIdPause": {
+    "request": {
+      "pin": "143740"
+    },
+    "response": {
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "paused": false,
+      "at": 1795570500000
+    }
+  },
+  "scan.postScanDevicesByIdResume": {
+    "request": {
+      "pin": "875120"
+    },
+    "response": {
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "paused": false,
+      "at": 1795570500000
     }
   }
 }

@@ -479,6 +479,8 @@
   "scan.postScanActions",
   "scan.postScanBatch",
   "scan.postScanDevice",
+  "scan.postScanDevicesByIdPause",
+  "scan.postScanDevicesByIdResume",
   "scan.postScanDevicesByIdSignOut",
   "scan.postScanHelp",
   "scan.postScanHelpByIdCancel",

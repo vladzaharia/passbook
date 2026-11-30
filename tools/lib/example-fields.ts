@@ -67,6 +67,7 @@ const RULES: Rule[] = [
     (p: string) =>
       /zones/.test(p) ? 'main-hall' : /events/.test(p) ? 'open-climbing' : 'front-desk',
   ],
+  [/^scan\.getScanDevices$/, /\.coverage\[\d+\]$/, IDS.zone],
   [/^scan\./, /(\.input|\.card|\.items\[\d+\])\.code$/, SCAN_CODE],
   [/^roll-calls\.|RollCall/, /\.results\[\d+\]\.code$/, OMIT],
   [ANY, /\.customer\.greet$/, 'Hi, Ada'],
