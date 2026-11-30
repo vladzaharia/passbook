@@ -32,6 +32,7 @@ import { recentFor, summaryFor } from './history.ts';
 import { liveReadyId, publishScan } from './live.ts';
 import { lookup } from './lookup.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
+import { assertPickAllowed } from './pick-lookup.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
@@ -169,6 +170,7 @@ register(
       actor = cloneObservedScanActor(scanActorOf(c)),
       req = c.req.valid('json');
     const input = req.input;
+    assertPickAllowed(actor, input);
     const evaluation =
       'tag' in input
         ? await resolveTag(ctx, actor, { ...req, input })
@@ -207,6 +209,7 @@ register(
       body = c.req.valid('json'),
       req = deepFreeze({ ...body, ...approvalOf(body.approval) });
     const input = req.input;
+    assertPickAllowed(actor, input);
     const evaluation =
       'tag' in input
         ? await actTag(ctx, actor, { ...req, input })

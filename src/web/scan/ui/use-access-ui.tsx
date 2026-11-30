@@ -75,7 +75,9 @@ export function useAccessUi({
         counts: { ...counts, place: { ...counts.place, inNow: now.inNow } },
       });
   };
-  const deskInside = place !== null && isDeskRole(session);
+  // A person picked from the list is a pick by id, which a scanner with lookup off refuses.
+  const deskInside =
+    place !== null && isDeskRole(session) && (session.scanner?.settings.lookup ?? true);
   const shown = shownDirection(setting, pin, scopeDirection);
   const direction =
     place !== null || setting !== 'in'
