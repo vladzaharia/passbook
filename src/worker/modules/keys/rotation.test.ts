@@ -39,6 +39,7 @@ import { packedEnvelopeColumns } from './packed-scan-test-fixtures.ts';
 import { DONE, rewrapEnvelopes } from './rewrap.ts';
 import { seedGoogleMessage } from './rotation-message-test-fixtures.ts';
 import { seedOAuthHistory } from './rotation-oauth-test-fixtures.ts';
+import { seedPushSubscription } from './rotation-push-test-fixtures.ts';
 import { rowsOnKek, type Samsung, seedEnvelopes, seedTransfer } from './rotation-test-fixtures.ts';
 
 const kek = (byte: number) => btoa(String.fromCharCode(...new Uint8Array(32).fill(byte)));
@@ -204,6 +205,7 @@ async function rotate(macKeyRotation: boolean) {
   seeded.plain.push(await seedTransfer(t, kek1));
   seeded.plain.push(await seedOAuthHistory(t, kek1));
   seeded.plain.push(...(await seedGoogleMessage(t, kek1)));
+  seeded.plain.push(await seedPushSubscription(t, kek1, seeded.staff.id));
   const epochsBefore = await epochs(db);
 
   // 3. The rewrap moves every envelope; nothing else changes.

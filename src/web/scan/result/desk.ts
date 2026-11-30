@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import type { RequesterHelp } from '../help/requester.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { Counts, ScanEvent, ScanOutcome, ScanState } from '../machine/types.ts';
 import { shortName } from './approval-parts.tsx';
@@ -11,6 +12,7 @@ export function deskOf(
     scanner?: { settings: { approvals?: 'managers' | 'desk' | undefined } } | null;
   },
   dispatch: (event: ScanEvent) => void,
+  help?: RequesterHelp,
 ) {
   const { staffList } = session;
   const approvals = session.scanner?.settings.approvals;
@@ -22,6 +24,7 @@ export function deskOf(
     onConfirm: () => dispatch({ type: 'confirm' }),
     onCancel: () => dispatch({ type: 'cancel' }),
     note: loop.s === 'verdict' ? loop.pin : undefined,
+    help,
     code: staffList === null,
     approvals: approvals ?? 'managers',
     // Whoever may approve here, never the signed-in person asking.

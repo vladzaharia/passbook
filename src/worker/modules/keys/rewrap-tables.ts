@@ -22,6 +22,7 @@ export type PlaceTable =
   | 'bundle_token_seals'
   | 'join_link_seals'
   | 'webhook_endpoint_secrets'
+  | 'scan_push_subscriptions'
   | 'wallet_credential_versions'
   | 'wallet_provider_accounts'
   | 'nfc_tag_keys'
@@ -122,6 +123,7 @@ export const PLACES: readonly Place[] = [
     table: 'webhook_endpoint_secrets',
     aad: (r) => credentialAad(r.pk, text(r.x1), `webhook_endpoint:${r.x2}:${r.x3}`),
   },
+  { table: 'scan_push_subscriptions', aad: (r) => credentialAad(r.pk, text(r.x1), 'scan_push') },
   {
     // x1 the credential's org (null for a platform credential), x2 its id, x3 scope, x4 `mode:provider`:
     // the AAD comes from the referencing credential row, never from the version.

@@ -43,6 +43,8 @@ export interface UndoTarget {
   at: number;
   /** Written on this scanner, in the scanner's local day. Always false for admin-made lookups. */
   sameScannerToday: boolean;
+  /** Written by another device of the actor's own scanning session (`remote_undo` only). */
+  sameSession?: boolean;
 }
 
 export type PolicyRequest =
@@ -57,6 +59,8 @@ export type PolicyRequest =
   | { kind: 'mark_out' }
   | { kind: 'sign_out' }
   | { kind: 'undo'; scan: UndoTarget; now: number; undoWindowMinutes: number }
+  | { kind: 'remote_undo'; scan: UndoTarget; now: number; undoWindowMinutes: number }
+  | { kind: 'remote_sign_out'; sameSession: boolean }
   | { kind: 'bundle' }
   | { kind: 'card' }
   | { kind: 'tag_confirm' };
@@ -155,6 +159,20 @@ export function scanPolicy(
     // A Desk terminal (a till key) may sign a person out; marking out alone stays with people.
     case 'sign_out':
       return ROLE_RANK[actor.role] >= ROLE_RANK.desk ? ALLOW : FORBIDDEN;
+    // D27: another device's scan, same session, inside the undo window. Manager on a Staff device only;
+    // a Desk, a Door and a terminal are refused. The Shared PIN freshness is the caller's (`reach-fresh.ts`).
+    case 'remote_undo': {
+      const { scan, now } = request;
+      return manager &&
+        !actor.terminal &&
+        scan.sameSession === true &&
+        now - scan.at <= request.undoWindowMinutes * 60_000
+        ? ALLOW
+        : FORBIDDEN;
+    }
+    // D28: end a binding elsewhere in the session. Manager on a Staff device (or an admin joined to one).
+    case 'remote_sign_out':
+      return manager && !actor.terminal && request.sameSession ? ALLOW : FORBIDDEN;
     case 'undo': {
       const { scan, now } = request;
       const own =

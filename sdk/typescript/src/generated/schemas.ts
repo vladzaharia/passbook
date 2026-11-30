@@ -12061,6 +12061,10 @@ export type ScanSession = {
     role: "door" | "desk" | "manager";
     pinResetRequired?: true;
   } | null;
+  staffEnded?: {
+    by: string;
+    at: number;
+  } | null;
   staffList: Array<{
     id: string;
     name: string;
@@ -13106,6 +13110,16 @@ export type ScannersRotateTokenResponse = {
 export type ScannersSetModeParams = {
   mode: "live" | "test";
   detachEvent?: boolean;
+};
+
+export type ScannersSignOutParams = {
+  pin?: string;
+};
+
+export type ScannersSignOutResponse = {
+  scannerId: string;
+  endedAt: number;
+  claimsReopened: number;
 };
 
 export type ScannersUpdateParams = {
