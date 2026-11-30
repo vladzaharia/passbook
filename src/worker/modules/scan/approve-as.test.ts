@@ -1,0 +1,145 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { all, run } from '../../platform/db.ts';
+import { act, kit, out } from './act-test-fixtures.ts';
+import { code, makeHelpSession, setupActionFixture } from './help-raise-test-fixtures.ts';
+import { codeOf, key } from './test-kit.ts';
+
+const rings = vi.hoisted(() => [] as { scannerId?: string; body: Record<string, unknown> }[]);
+vi.mock('./live.ts', async (orig) => ({
+  ...(await orig<typeof import('./live.ts')>()),
+  scanHub: () => ({
+    toDevice: async (input: { scannerId?: string }, body: Record<string, unknown>) => {
+      rings.push({ scannerId: input.scannerId, body });
+      return 1;
+    },
+    connected: async () => [],
+  }),
+}));
+
+beforeAll(setupActionFixture);
+
+const ADD = {
+  id: 'add',
+  label: 'Add',
+  kind: 'add',
+  input: 'balance',
+  repeat: 'always',
+  amount: 1,
+  minRole: 'desk',
+} as const;
+
+const setMode = async (mode: string | null) => {
+  await run(kit.env.DB, "DELETE FROM settings WHERE key = 'scan.approvalPin'");
+  if (mode)
+    await run(
+      kit.env.DB,
+      "INSERT INTO settings (scope, key, value, updated_at) VALUES (?, 'scan.approvalPin', ?, ?)",
+      [`org:${kit.org.id}`, JSON.stringify(mode), kit.clock.now()],
+    );
+};
+beforeEach(async () => {
+  rings.length = 0;
+  await setMode('never');
+});
+
+/** A door on `first`, a desk person on shift on `b`, and a pass. */
+async function world(approvals: 'desk' | 'managers' = 'desk') {
+  const t = await kit.scanTemplate('Approve as', { actions: [ADD] });
+  const s = await makeHelpSession({ staffRole: 'door', templateIds: [t] });
+  await run(
+    kit.env.DB,
+    "UPDATE scanning_sessions SET settings = json_set(settings, '$.approvals', ?) WHERE id = ?",
+    [approvals, s.sessionId],
+  );
+  const b = await s.device('scan');
+  const named = await s.bind(b, 'desk');
+  const pass = await kit.scanPass(t, { balance: 0 });
+  const go = (over: Record<string, unknown> = {}, h = s.first.headers) =>
+    act(h, codeOf(pass), { actionId: 'add', approval: { approveAs: named.id }, ...over });
+  return { s, b, named, pass, go };
+}
+
+const decided = (scanId: string) =>
+  all<{ detail: string }>(
+    kit.env.DB,
+    "SELECT detail FROM audit_log WHERE action = 'scan.approval.decided' AND target_id = ?",
+    [scanId],
+  );
+
+describe('approve as (D29)', () => {
+  it('records the tapper as approved_by and the named person as approved_for, audits, rings', async () => {
+    const w = await world();
+    const res = await w.go();
+    const o = await out(res);
+    expect(res.status, JSON.stringify(o)).toBe(200);
+    expect(o.kind).toBe('ok');
+    const [row] = await all<{ approved_by: string; approved_for: string }>(
+      kit.env.DB,
+      'SELECT approved_by, approved_for FROM scans WHERE id = ?',
+      [o.scanId as string],
+    );
+    expect(row?.approved_for).toBe(w.named.id);
+    expect(row?.approved_by).toBe(w.s.staff.id);
+    const [audit] = await decided(o.scanId as string);
+    expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({
+      via: 'approve_as',
+      approveAsStaffId: w.named.id,
+      tappedByStaffId: w.s.staff.id,
+    });
+    expect(rings).toHaveLength(1);
+    expect(rings[0]?.scannerId).toBe(w.b.id);
+    expect(rings[0]?.body).toHaveProperty('approvedInName');
+  });
+
+  it.each([null, 'always', 'shared'])('is refused when the mode is %s', async (mode) => {
+    await setMode(mode);
+    const w = await world();
+    const res = await w.go();
+    expect(await code(res)).toBe('APPROVE_AS_NOT_ALLOWED');
+  });
+
+  it('is refused when only a manager may approve', async () => {
+    const w = await world('managers');
+    expect(await code(await w.go())).toBe('APPROVE_AS_NOT_ALLOWED');
+  });
+
+  it('is refused for oneself', async () => {
+    const w = await world();
+    expect(await code(await w.go({ approval: { approveAs: w.s.staff.id } }))).toBe('APPROVE_AS_NOT_ALLOWED');
+  });
+
+  it('is refused for someone not on shift', async () => {
+    const w = await world();
+    await run(kit.env.DB, 'UPDATE scanners SET staff_id = NULL WHERE id = ?', [w.b.id]);
+    expect(await code(await w.go())).toBe('APPROVE_AS_NOT_ALLOWED');
+  });
+
+  it('is refused from a device with no signed-in person', async () => {
+    const w = await world();
+    const d = await w.s.device('scan');
+    expect(await code(await w.go({}, d.headers))).toBe('STAFF_REQUIRED');
+  });
+
+  it.each(['approved_by', 'approved_for'] as const)(
+    'counts against both caps: a full hour for %s refuses',
+    async (side) => {
+      const w = await world();
+      const first = await out(await w.go());
+      expect(first.kind).toBe('ok');
+      const cols = (await all<{ name: string }>(kit.env.DB, 'PRAGMA table_info(scans)')).map(
+        (c) => c.name,
+      );
+      const rest = cols.filter((c) => c !== 'id' && c !== 'idempotency_key');
+      const who = side === 'approved_by' ? w.s.staff.id : w.named.id;
+      for (let i = 0; i < 60; i++)
+        await run(
+          kit.env.DB,
+          `INSERT INTO scans (id, idempotency_key, ${rest.join(',')})
+           SELECT ?, ?, ${rest.join(',')} FROM scans WHERE id = ?`,
+          [kit.fx.ids.id(), key(), first.scanId as string],
+        );
+      await run(kit.env.DB, `UPDATE scans SET ${side} = ? WHERE approved_for IS NOT NULL`, [who]);
+      expect(await code(await w.go())).toBe('HELP_APPROVER_LIMIT');
+    },
+  );
+});
