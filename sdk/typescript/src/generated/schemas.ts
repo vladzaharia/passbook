@@ -8850,6 +8850,32 @@ export type PlatformOrgsSetStatusResponse = {
   } | null;
 };
 
+export type PlatformOrgsUsageRetrieveDailyResponse = {
+  orgId: string;
+  meter: "passes_issued" | "emails" | "ai_credits" | "pass_updates" | "scans" | "api_calls" | "webhook_deliveries" | "live_passes";
+  period: string;
+  startMs: number;
+  endMs: number;
+  timeZone: string;
+  days: Array<{
+    day: string;
+    value: number;
+  }>;
+};
+
+export type PlatformOrgsUsageRetrieveResponse = {
+  orgId: string;
+  period: string;
+  startMs: number;
+  endMs: number;
+  timeZone: string;
+  meters: Array<{
+    meter: "passes_issued" | "emails" | "ai_credits" | "pass_updates" | "scans" | "api_calls" | "webhook_deliveries" | "live_passes";
+    kind: "total" | "peak";
+    value: number;
+  }>;
+};
+
 export type PlatformOrgsWalletEnrollmentsHoldParams = {
   reason: string;
 };
@@ -14654,6 +14680,32 @@ export type TerminalSignOutEverywhereResponse = {
   stayMs: number | null;
   stillInside: number;
   tag: "returned" | "not_returned" | "none";
+};
+
+export type UsageRetrieveDailyResponse = {
+  orgId: string;
+  meter: "passes_issued" | "emails" | "ai_credits" | "pass_updates" | "scans" | "api_calls" | "webhook_deliveries" | "live_passes";
+  period: string;
+  startMs: number;
+  endMs: number;
+  timeZone: string;
+  days: Array<{
+    day: string;
+    value: number;
+  }>;
+};
+
+export type UsageRetrieveResponse = {
+  orgId: string;
+  period: string;
+  startMs: number;
+  endMs: number;
+  timeZone: string;
+  meters: Array<{
+    meter: "passes_issued" | "emails" | "ai_credits" | "pass_updates" | "scans" | "api_calls" | "webhook_deliveries" | "live_passes";
+    kind: "total" | "peak";
+    value: number;
+  }>;
 };
 
 export type WalletAccountsGoogleManagedCreateParams = {

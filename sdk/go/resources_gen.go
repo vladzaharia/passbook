@@ -242,6 +242,34 @@ func (r *PlatformOrgsEntitlementsResource) Update(ctx context.Context, id string
 	return &out, nil
 }
 
+type PlatformOrgsUsageResource struct {
+	c *core
+}
+
+func newPlatformOrgsUsageResource(c *core) *PlatformOrgsUsageResource {
+	return &PlatformOrgsUsageResource{
+		c: c,
+	}
+}
+
+// Retrieve Read any organization's usage for a period (Live) `GET /api/v1/platform/orgs/{id}/usage`
+func (r *PlatformOrgsUsageResource) Retrieve(ctx context.Context, id string, query *PlatformOrgsUsageRetrieveQuery, opts ...RequestOption) (*PlatformOrgsUsageRetrieveResult, error) {
+	var out PlatformOrgsUsageRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/usage", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveDaily Read any organization's per-day usage of one meter (Live) `GET /api/v1/platform/orgs/{id}/usage/daily`
+func (r *PlatformOrgsUsageResource) RetrieveDaily(ctx context.Context, id string, query *PlatformOrgsUsageRetrieveDailyQuery, opts ...RequestOption) (*PlatformOrgsUsageRetrieveDailyResult, error) {
+	var out PlatformOrgsUsageRetrieveDailyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/usage/daily", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsLegalHoldsResource struct {
 	c *core
 }
@@ -308,6 +336,7 @@ func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *Pl
 type PlatformOrgsResource struct {
 	c                 *core
 	Entitlements      *PlatformOrgsEntitlementsResource
+	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
 	RetentionReceipts *PlatformOrgsRetentionReceiptsResource
 	PersonalLabels    *PlatformOrgsPersonalLabelsResource
@@ -317,6 +346,7 @@ func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 	return &PlatformOrgsResource{
 		c:                 c,
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
+		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
 		RetentionReceipts: newPlatformOrgsRetentionReceiptsResource(c),
 		PersonalLabels:    newPlatformOrgsPersonalLabelsResource(c),
@@ -2651,6 +2681,34 @@ func (r *MembershipsResource) UpdateRoles(ctx context.Context, id string, member
 	return &out, nil
 }
 
+type UsageResource struct {
+	c *core
+}
+
+func newUsageResource(c *core) *UsageResource {
+	return &UsageResource{
+		c: c,
+	}
+}
+
+// Retrieve An organization's usage for a period, in its time zone `GET /api/v1/orgs/{id}/usage`
+func (r *UsageResource) Retrieve(ctx context.Context, id string, query *UsageRetrieveQuery, opts ...RequestOption) (*UsageRetrieveResult, error) {
+	var out UsageRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/usage", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveDaily One meter's usage per local day of a period `GET /api/v1/orgs/{id}/usage/daily`
+func (r *UsageResource) RetrieveDaily(ctx context.Context, id string, query *UsageRetrieveDailyQuery, opts ...RequestOption) (*UsageRetrieveDailyResult, error) {
+	var out UsageRetrieveDailyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/usage/daily", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type WalletHealthResource struct {
 	c *core
 }
@@ -4584,6 +4642,7 @@ type Resources struct {
 	Orgs                 *OrgsResource
 	Invitations          *InvitationsResource
 	Memberships          *MembershipsResource
+	Usage                *UsageResource
 	WalletHealth         *WalletHealthResource
 	PassImports          *PassImportsResource
 	Passes               *PassesResource
@@ -4631,6 +4690,7 @@ func newResources(c *core) Resources {
 		Orgs:                 newOrgsResource(c),
 		Invitations:          newInvitationsResource(c),
 		Memberships:          newMembershipsResource(c),
+		Usage:                newUsageResource(c),
 		WalletHealth:         newWalletHealthResource(c),
 		PassImports:          newPassImportsResource(c),
 		Passes:               newPassesResource(c),

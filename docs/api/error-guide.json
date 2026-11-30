@@ -3389,6 +3389,12 @@
     "fix": "Send the request again after the Retry-After delay.",
     "retryable": true
   },
+  "USAGE_PERIOD_NOT_FOUND": {
+    "title": "No usage for that period",
+    "when": "The organization has no usage period with this key: it is before its first month or after the current one.",
+    "fix": "Read GET /api/v1/orgs/{id}/usage without period for the current one.",
+    "retryable": false
+  },
   "USER_NOT_FOUND": {
     "title": "User not found",
     "when": "No user with this id exists.",

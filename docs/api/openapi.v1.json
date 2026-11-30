@@ -24184,6 +24184,149 @@
         ],
         "additionalProperties": false
       },
+      "UsageRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "startMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The IANA zone the period and its days are cut in."
+          },
+          "meters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "meter": {
+                  "type": "string",
+                  "enum": [
+                    "passes_issued",
+                    "emails",
+                    "ai_credits",
+                    "pass_updates",
+                    "scans",
+                    "api_calls",
+                    "webhook_deliveries",
+                    "live_passes"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "total",
+                    "peak"
+                  ]
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "meter",
+                "kind",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "orgId",
+          "period",
+          "startMs",
+          "endMs",
+          "timeZone",
+          "meters"
+        ],
+        "additionalProperties": false
+      },
+      "UsageRetrieveDailyResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "meter": {
+            "type": "string",
+            "enum": [
+              "passes_issued",
+              "emails",
+              "ai_credits",
+              "pass_updates",
+              "scans",
+              "api_calls",
+              "webhook_deliveries",
+              "live_passes"
+            ]
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "startMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The IANA zone the period and its days are cut in."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "orgId",
+          "meter",
+          "period",
+          "startMs",
+          "endMs",
+          "timeZone",
+          "days"
+        ],
+        "additionalProperties": false
+      },
       "DeveloperInvitationsCreateParams": {
         "type": "object",
         "properties": {
@@ -35106,6 +35249,149 @@
           "preset",
           "moved"
         ]
+      },
+      "PlatformOrgsUsageRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "startMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The IANA zone the period and its days are cut in."
+          },
+          "meters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "meter": {
+                  "type": "string",
+                  "enum": [
+                    "passes_issued",
+                    "emails",
+                    "ai_credits",
+                    "pass_updates",
+                    "scans",
+                    "api_calls",
+                    "webhook_deliveries",
+                    "live_passes"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "total",
+                    "peak"
+                  ]
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "meter",
+                "kind",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "orgId",
+          "period",
+          "startMs",
+          "endMs",
+          "timeZone",
+          "meters"
+        ],
+        "additionalProperties": false
+      },
+      "PlatformOrgsUsageRetrieveDailyResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "meter": {
+            "type": "string",
+            "enum": [
+              "passes_issued",
+              "emails",
+              "ai_credits",
+              "pass_updates",
+              "scans",
+              "api_calls",
+              "webhook_deliveries",
+              "live_passes"
+            ]
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+          },
+          "startMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The IANA zone the period and its days are cut in."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "value": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "day",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "orgId",
+          "meter",
+          "period",
+          "startMs",
+          "endMs",
+          "timeZone",
+          "days"
+        ],
+        "additionalProperties": false
       },
       "PlatformOrgsPersonalLabelsListResponse": {
         "type": "object",
@@ -103250,6 +103536,242 @@
         ]
       }
     },
+    "/api/v1/orgs/{id}/usage": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "An organization's usage for a period, in its time zone",
+        "tags": [
+          "usage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "description": "Defaults to the current period."
+            },
+            "required": false,
+            "description": "Defaults to the current period.",
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageRetrieveResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "period": "2026-12",
+                  "startMs": 1796112000000,
+                  "endMs": 1798790400000,
+                  "timeZone": "America/Los_Angeles",
+                  "meters": [
+                    {
+                      "meter": "passes_issued",
+                      "kind": "total",
+                      "value": 1240
+                    },
+                    {
+                      "meter": "emails",
+                      "kind": "total",
+                      "value": 3105
+                    },
+                    {
+                      "meter": "live_passes",
+                      "kind": "peak",
+                      "value": 860
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "usage.getOrgsByIdUsage",
+        "x-sdk": {
+          "resource": "usage",
+          "method": "retrieve"
+        },
+        "description": "Usage for one period: counted meters (passes issued, emails, AI credits, pass updates, scans, API calls, webhook deliveries) as totals and live_passes as its busiest local day. period is a YYYY-MM key in the organization's time zone and defaults to the current one; an unknown period answers 404. A Test key reads zeros: meters are stored for Live only. A key needs org:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/usage/daily": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "One meter's usage per local day of a period",
+        "tags": [
+          "usage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "passes_issued",
+                "emails",
+                "ai_credits",
+                "pass_updates",
+                "scans",
+                "api_calls",
+                "webhook_deliveries",
+                "live_passes"
+              ]
+            },
+            "required": true,
+            "name": "meter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "description": "Defaults to the current period."
+            },
+            "required": false,
+            "description": "Defaults to the current period.",
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageRetrieveDailyResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "meter": "passes_issued",
+                  "period": "2026-12",
+                  "startMs": 1796112000000,
+                  "endMs": 1798790400000,
+                  "timeZone": "America/Los_Angeles",
+                  "days": [
+                    {
+                      "day": "2026-12-01",
+                      "value": 12
+                    },
+                    {
+                      "day": "2026-12-02",
+                      "value": 0
+                    },
+                    {
+                      "day": "2026-12-03",
+                      "value": 31
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "usage.getOrgsByIdUsageDaily",
+        "x-sdk": {
+          "resource": "usage",
+          "method": "retrieveDaily"
+        },
+        "description": "One meter's value for each local day of a period, zero where nothing was counted. meter is required; period is a YYYY-MM key in the organization's time zone and defaults to the current one. A Test key reads zeros. A key needs org:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/orgs/{id}/developer-invitations": {
       "post": {
         "security": [
@@ -117025,6 +117547,248 @@
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/orgs/{id}/usage": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:orgs"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:orgs",
+        "summary": "Read any organization's usage for a period (Live)",
+        "tags": [
+          "usage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "description": "Defaults to the current period."
+            },
+            "required": false,
+            "description": "Defaults to the current period.",
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrgsUsageRetrieveResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "period": "2026-12",
+                  "startMs": 1796112000000,
+                  "endMs": 1798790400000,
+                  "timeZone": "America/Los_Angeles",
+                  "meters": [
+                    {
+                      "meter": "passes_issued",
+                      "kind": "total",
+                      "value": 1240
+                    },
+                    {
+                      "meter": "emails",
+                      "kind": "total",
+                      "value": 3105
+                    },
+                    {
+                      "meter": "live_passes",
+                      "kind": "peak",
+                      "value": 860
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "usage.getPlatformOrgsByIdUsage",
+        "x-sdk": {
+          "resource": "platform.orgs.usage",
+          "method": "retrieve"
+        },
+        "description": "Usage for one period: counted meters (passes issued, emails, AI credits, pass updates, scans, API calls, webhook deliveries) as totals and live_passes as its busiest local day. period is a YYYY-MM key in the organization's time zone and defaults to the current one; an unknown period answers 404. A Test key reads zeros: meters are stored for Live only. A Platform key needs platform:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/orgs/{id}/usage/daily": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:orgs"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:orgs",
+        "summary": "Read any organization's per-day usage of one meter (Live)",
+        "tags": [
+          "usage"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "passes_issued",
+                "emails",
+                "ai_credits",
+                "pass_updates",
+                "scans",
+                "api_calls",
+                "webhook_deliveries",
+                "live_passes"
+              ]
+            },
+            "required": true,
+            "name": "meter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "description": "Defaults to the current period."
+            },
+            "required": false,
+            "description": "Defaults to the current period.",
+            "name": "period",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrgsUsageRetrieveDailyResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "meter": "passes_issued",
+                  "period": "2026-12",
+                  "startMs": 1796112000000,
+                  "endMs": 1798790400000,
+                  "timeZone": "America/Los_Angeles",
+                  "days": [
+                    {
+                      "day": "2026-12-01",
+                      "value": 12
+                    },
+                    {
+                      "day": "2026-12-02",
+                      "value": 0
+                    },
+                    {
+                      "day": "2026-12-03",
+                      "value": 31
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "usage.getPlatformOrgsByIdUsageDaily",
+        "x-sdk": {
+          "resource": "platform.orgs.usage",
+          "method": "retrieveDaily"
+        },
+        "description": "One meter's value for each local day of a period, zero where nothing was counted. meter is required; period is a YYYY-MM key in the organization's time zone and defaults to the current one. A Test key reads zeros. A Platform key needs platform:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "USAGE_PERIOD_NOT_FOUND",
           "VALIDATION"
         ]
       }

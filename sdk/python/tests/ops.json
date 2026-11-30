@@ -6046,6 +6046,78 @@
   }
  },
  {
+  "id": "usage.getOrgsByIdUsage",
+  "call": "usage.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/usage",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "period": "x",
+   "startMs": 0,
+   "endMs": 0,
+   "timeZone": "x",
+   "meters": [
+    {
+     "meter": "passes_issued",
+     "kind": "total",
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "usage.getOrgsByIdUsageDaily",
+  "call": "usage.retrieve_daily",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/usage/daily",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [
+   {
+    "name": "meter",
+    "py": "meter",
+    "value": "passes_issued"
+   }
+  ],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "meter": "passes_issued",
+   "period": "x",
+   "startMs": 0,
+   "endMs": 0,
+   "timeZone": "x",
+   "days": [
+    {
+     "day": "x",
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
   "id": "pass-setup.postOrgsByOrgIdBrandAssets",
   "call": "orgs.stage_brand_asset",
   "published": true,
@@ -10374,6 +10446,78 @@
      "label": "x",
      "orgCount": 0,
      "values": {}
+    }
+   ]
+  }
+ },
+ {
+  "id": "usage.getPlatformOrgsByIdUsage",
+  "call": "platform.orgs.usage.retrieve",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/orgs/{id}/usage",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "period": "x",
+   "startMs": 0,
+   "endMs": 0,
+   "timeZone": "x",
+   "meters": [
+    {
+     "meter": "passes_issued",
+     "kind": "total",
+     "value": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "usage.getPlatformOrgsByIdUsageDaily",
+  "call": "platform.orgs.usage.retrieve_daily",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/orgs/{id}/usage/daily",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [
+   {
+    "name": "meter",
+    "py": "meter",
+    "value": "passes_issued"
+   }
+  ],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "meter": "passes_issued",
+   "period": "x",
+   "startMs": 0,
+   "endMs": 0,
+   "timeZone": "x",
+   "days": [
+    {
+     "day": "x",
+     "value": 0
     }
    ]
   }

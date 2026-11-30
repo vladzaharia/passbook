@@ -1453,6 +1453,12 @@ __all__ = [
     "PlatformOrgsSetStatusResponse",
     "PlatformOrgsSetStatusResponseCounts",
     "PlatformOrgsSetStatusResult",
+    "PlatformOrgsUsageRetrieveDailyResponse",
+    "PlatformOrgsUsageRetrieveDailyResponseDaysItem",
+    "PlatformOrgsUsageRetrieveDailyResult",
+    "PlatformOrgsUsageRetrieveResponse",
+    "PlatformOrgsUsageRetrieveResponseMetersItem",
+    "PlatformOrgsUsageRetrieveResult",
     "PlatformOrgsWalletEnrollmentsHoldParams",
     "PlatformOrgsWalletEnrollmentsHoldResponse",
     "PlatformOrgsWalletEnrollmentsReleaseResponse",
@@ -2322,6 +2328,12 @@ __all__ = [
     "TestEmailsListResult",
     "TestEmailsRetrieveResult",
     "UnknownWebhookEvent",
+    "UsageRetrieveDailyResponse",
+    "UsageRetrieveDailyResponseDaysItem",
+    "UsageRetrieveDailyResult",
+    "UsageRetrieveResponse",
+    "UsageRetrieveResponseMetersItem",
+    "UsageRetrieveResult",
     "WalletAccountsGoogleManagedCreateParams",
     "WalletAccountsGoogleManagedCreateResponse",
     "WalletAccountsGoogleManagedRetrieveResponse",
@@ -11043,6 +11055,32 @@ class PlatformOrgsSetStatusResponseCounts(_Model):
     apiKeys: int
     members: int | None = None
 
+class PlatformOrgsUsageRetrieveDailyResponse(_Model):
+    orgId: str
+    meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
+    period: str
+    startMs: int
+    endMs: int
+    timeZone: str
+    days: _List[PlatformOrgsUsageRetrieveDailyResponseDaysItem]
+
+class PlatformOrgsUsageRetrieveDailyResponseDaysItem(_Model):
+    day: str
+    value: int
+
+class PlatformOrgsUsageRetrieveResponse(_Model):
+    orgId: str
+    period: str
+    startMs: int
+    endMs: int
+    timeZone: str
+    meters: _List[PlatformOrgsUsageRetrieveResponseMetersItem]
+
+class PlatformOrgsUsageRetrieveResponseMetersItem(_Model):
+    meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
+    kind: _Literal["total", "peak"] | str
+    value: int
+
 class PlatformOrgsWalletEnrollmentsHoldParams(_Model):
     reason: str
 
@@ -16250,6 +16288,32 @@ class TerminalSignOutEverywhereResponse(_Model):
     stillInside: int
     tag: _Literal["returned", "not_returned", "none"] | str
 
+class UsageRetrieveDailyResponse(_Model):
+    orgId: str
+    meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
+    period: str
+    startMs: int
+    endMs: int
+    timeZone: str
+    days: _List[UsageRetrieveDailyResponseDaysItem]
+
+class UsageRetrieveDailyResponseDaysItem(_Model):
+    day: str
+    value: int
+
+class UsageRetrieveResponse(_Model):
+    orgId: str
+    period: str
+    startMs: int
+    endMs: int
+    timeZone: str
+    meters: _List[UsageRetrieveResponseMetersItem]
+
+class UsageRetrieveResponseMetersItem(_Model):
+    meter: _Literal["passes_issued", "emails", "ai_credits", "pass_updates", "scans", "api_calls", "webhook_deliveries", "live_passes"] | str
+    kind: _Literal["total", "peak"] | str
+    value: int
+
 class WalletAccountsGoogleManagedCreateParams(_Model):
     mode: _Literal["live"] | str
 
@@ -17661,6 +17725,10 @@ PlatformOrgsSetStatusBody = PlatformOrgsSetStatusParams
 
 PlatformOrgsSetStatusResult = PlatformOrgsSetStatusResponse
 
+PlatformOrgsUsageRetrieveDailyResult = PlatformOrgsUsageRetrieveDailyResponse
+
+PlatformOrgsUsageRetrieveResult = PlatformOrgsUsageRetrieveResponse
+
 PlatformRetentionReceiptsDownloadResult = PlatformRetentionReceiptsDownloadResponse
 
 PlatformRetentionReceiptsListResult = PlatformRetentionReceiptsListResponse
@@ -18000,6 +18068,10 @@ TerminalSignOutEverywhereResult = TerminalSignOutEverywhereResponse
 TestEmailsListResult = CapturedEmailPage
 
 TestEmailsRetrieveResult = CapturedEmailDetail
+
+UsageRetrieveDailyResult = UsageRetrieveDailyResponse
+
+UsageRetrieveResult = UsageRetrieveResponse
 
 WalletCredentialsUpsertParams = WalletCredentialsUpsertParams1 | WalletCredentialsUpsertParams2
 

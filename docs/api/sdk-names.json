@@ -2555,6 +2555,22 @@
     "resource": "templates.versions",
     "method": "createFromManifest"
   },
+  "usage.getOrgsByIdUsage": {
+    "resource": "usage",
+    "method": "retrieve"
+  },
+  "usage.getOrgsByIdUsageDaily": {
+    "resource": "usage",
+    "method": "retrieveDaily"
+  },
+  "usage.getPlatformOrgsByIdUsage": {
+    "resource": "platform.orgs.usage",
+    "method": "retrieve"
+  },
+  "usage.getPlatformOrgsByIdUsageDaily": {
+    "resource": "platform.orgs.usage",
+    "method": "retrieveDaily"
+  },
   "users.deleteUsersByIdEmailsByEmail": {
     "resource": "platform.users.emails",
     "method": "delete"
