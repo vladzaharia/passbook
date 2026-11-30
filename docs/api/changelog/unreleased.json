@@ -633,6 +633,14 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
+  },
+  {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeys",
@@ -673,6 +681,14 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
+  },
+  {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysById",
@@ -703,6 +719,14 @@
     "op": "GET /api/v1/api-keys/{id}",
     "change": "200.scopes[]: enum value \"platform:read\" added",
     "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"logs:read\" added",
@@ -1345,6 +1369,14 @@
     "note": "resourceId is the pass, template or key the call touched."
   },
   {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
+  },
+  {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "developer.getHome",
@@ -1503,6 +1535,14 @@
     "op": "GET /api/v1/developer/logs/{id}",
     "change": "200.resourceId: field added",
     "note": "resourceId is the pass, template or key the call touched."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"logs:read\" added",
@@ -6763,6 +6803,14 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
+  },
+  {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeys",
@@ -6817,6 +6865,14 @@
     "op": "POST /api/v1/api-keys",
     "change": "422: code API_KEY_SCOPE_TEST_ONLY added",
     "note": "A Live key is refused templates:review and templates:publish, named or through a role; they work with Test keys only, and a Live role key leaves them out."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"assistant:run\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"logs:read\" added",
@@ -6987,6 +7043,14 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -7025,6 +7089,14 @@
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.origin: field added",
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
@@ -7067,6 +7139,14 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -7105,6 +7185,14 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|0.origin: field added",
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
@@ -7147,6 +7235,14 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
@@ -7185,6 +7281,14 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.origin: field added",
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"assistant:run\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"assistant:run\" added",
+    "note": "New scope assistant:run lets a Test key run the pass assistant; it needs templates:write and is never part of a role."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"logs:read\" added",

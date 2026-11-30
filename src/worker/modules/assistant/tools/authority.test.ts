@@ -109,7 +109,7 @@ describe('principals that cannot run', () => {
     );
   });
 
-  it('refuses a key principal with a typed error', () => {
+  it('refuses a key principal with no captured creator', () => {
     const p: ReissuePrincipal = {
       kind: 'api_key',
       keyId: 'k',
@@ -118,7 +118,20 @@ describe('principals that cannot run', () => {
       ...base,
     };
     expect(() => runAuthorityOf(p)).toThrowError(
-      expect.objectContaining({ status: 403, code: 'AI_KEY_RUN_UNSUPPORTED' }),
+      expect.objectContaining({ status: 403, code: 'AI_PRINCIPAL_UNSUPPORTED' }),
+    );
+  });
+
+  it('refuses a Live key principal', () => {
+    const p: ReissuePrincipal = {
+      kind: 'api_key',
+      keyId: 'k',
+      keyOrgId: 'o',
+      mode: 'live',
+      ...base,
+    };
+    expect(() => runAuthorityOf(p)).toThrowError(
+      expect.objectContaining({ status: 403, code: 'KEY_TEST_ONLY' }),
     );
   });
 

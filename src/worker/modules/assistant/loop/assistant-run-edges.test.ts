@@ -134,7 +134,7 @@ describe('assistant run edges', () => {
     expect(model.calls()).toBe(2);
   });
 
-  it('a key starter fails closed before the model is called', async () => {
+  it('a key starter with no creator fails closed before the model is called', async () => {
     const s = await seedRun(kit, 'create');
     await startedByOther(kit, s, {
       kind: 'api_key',
