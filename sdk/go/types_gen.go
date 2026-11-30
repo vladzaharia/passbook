@@ -1636,12 +1636,12 @@ type ConnectionsOpsListItem struct {
 	ID            string  `json:"id"`
 	ConnectionID  string  `json:"connectionId"`
 	PassID        *string `json:"passId"`
-	Object        string  `json:"object"`
+	ObjectType    string  `json:"objectType"`
 	Kind          string  `json:"kind"`
 	ExternalID    *string `json:"externalId"`
 	State         string  `json:"state"`
 	Attempts      int64   `json:"attempts"`
-	NextAt        int64   `json:"nextAt"`
+	DueAt         *int64  `json:"dueAt"`
 	LastErrorCode *string `json:"lastErrorCode"`
 	CreatedAt     int64   `json:"createdAt"`
 	UpdatedAt     int64   `json:"updatedAt"`
@@ -1662,12 +1662,12 @@ type ConnectionsOpsListResponseItemsItem struct {
 	ID            string  `json:"id"`
 	ConnectionID  string  `json:"connectionId"`
 	PassID        *string `json:"passId"`
-	Object        string  `json:"object"`
+	ObjectType    string  `json:"objectType"`
 	Kind          string  `json:"kind"`
 	ExternalID    *string `json:"externalId"`
 	State         string  `json:"state"`
 	Attempts      int64   `json:"attempts"`
-	NextAt        int64   `json:"nextAt"`
+	DueAt         *int64  `json:"dueAt"`
 	LastErrorCode *string `json:"lastErrorCode"`
 	CreatedAt     int64   `json:"createdAt"`
 	UpdatedAt     int64   `json:"updatedAt"`
@@ -1677,12 +1677,12 @@ type ConnectionsOpsRetryResponse struct {
 	ID            string  `json:"id"`
 	ConnectionID  string  `json:"connectionId"`
 	PassID        *string `json:"passId"`
-	Object        string  `json:"object"`
+	ObjectType    string  `json:"objectType"`
 	Kind          string  `json:"kind"`
 	ExternalID    *string `json:"externalId"`
 	State         string  `json:"state"`
 	Attempts      int64   `json:"attempts"`
-	NextAt        int64   `json:"nextAt"`
+	DueAt         *int64  `json:"dueAt"`
 	LastErrorCode *string `json:"lastErrorCode"`
 	CreatedAt     int64   `json:"createdAt"`
 	UpdatedAt     int64   `json:"updatedAt"`

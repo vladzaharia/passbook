@@ -59987,7 +59987,7 @@
                   "minLength": 1,
                   "maxLength": 64
                 },
-                "object": {
+                "objectType": {
                   "type": "string"
                 },
                 "kind": {
@@ -60015,8 +60015,11 @@
                 "attempts": {
                   "type": "integer"
                 },
-                "nextAt": {
-                  "type": "integer",
+                "dueAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
                   "minimum": 0
                 },
                 "lastErrorCode": {
@@ -60038,12 +60041,12 @@
                 "id",
                 "connectionId",
                 "passId",
-                "object",
+                "objectType",
                 "kind",
                 "externalId",
                 "state",
                 "attempts",
-                "nextAt",
+                "dueAt",
                 "lastErrorCode",
                 "createdAt",
                 "updatedAt"
@@ -60083,7 +60086,7 @@
             "minLength": 1,
             "maxLength": 64
           },
-          "object": {
+          "objectType": {
             "type": "string"
           },
           "kind": {
@@ -60111,8 +60114,11 @@
           "attempts": {
             "type": "integer"
           },
-          "nextAt": {
-            "type": "integer",
+          "dueAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           },
           "lastErrorCode": {
@@ -60134,12 +60140,12 @@
           "id",
           "connectionId",
           "passId",
-          "object",
+          "objectType",
           "kind",
           "externalId",
           "state",
           "attempts",
-          "nextAt",
+          "dueAt",
           "lastErrorCode",
           "createdAt",
           "updatedAt"

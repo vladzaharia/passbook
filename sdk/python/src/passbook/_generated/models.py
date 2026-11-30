@@ -3743,12 +3743,12 @@ class ConnectionsOpsListItem(_Model):
     id: str
     connectionId: str
     passId: str | None
-    object: str
+    objectType: str
     kind: _Literal["create", "update", "delete"] | str
     externalId: str | None
     state: _Literal["pending", "done", "dead"] | str
     attempts: int
-    nextAt: int
+    dueAt: int | None
     lastErrorCode: str | None
     createdAt: int
     updatedAt: int
@@ -3761,12 +3761,12 @@ class ConnectionsOpsListResponseItemsItem(_Model):
     id: str
     connectionId: str
     passId: str | None
-    object: str
+    objectType: str
     kind: _Literal["create", "update", "delete"] | str
     externalId: str | None
     state: _Literal["pending", "done", "dead"] | str
     attempts: int
-    nextAt: int
+    dueAt: int | None
     lastErrorCode: str | None
     createdAt: int
     updatedAt: int
@@ -3775,12 +3775,12 @@ class ConnectionsOpsRetryResponse(_Model):
     id: str
     connectionId: str
     passId: str | None
-    object: str
+    objectType: str
     kind: _Literal["create", "update", "delete"] | str
     externalId: str | None
     state: _Literal["pending", "done", "dead"] | str
     attempts: int
-    nextAt: int
+    dueAt: int | None
     lastErrorCode: str | None
     createdAt: int
     updatedAt: int

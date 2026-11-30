@@ -475,14 +475,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"connections.ops.list", "GET", "/api/v1/connections/id1/ops", false,
-		"", `{"items":[{"id":"x","connectionId":"x","passId":"x","object":"x","kind":"create","externalId":"x","state":"pending","attempts":0,"nextAt":0,"lastErrorCode":"x","createdAt":0,"updatedAt":0}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","connectionId":"x","passId":"x","objectType":"x","kind":"create","externalId":"x","state":"pending","attempts":0,"dueAt":0,"lastErrorCode":"x","createdAt":0,"updatedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Connections.Ops.List(ctx, "id1", nil).All(ctx)
 		},
 	},
 	{
 		"connections.ops.retry", "POST", "/api/v1/connections/id1/ops/id2/retry", false,
-		"", `{"id":"x","connectionId":"x","passId":"x","object":"x","kind":"create","externalId":"x","state":"pending","attempts":0,"nextAt":0,"lastErrorCode":"x","createdAt":0,"updatedAt":0}`,
+		"", `{"id":"x","connectionId":"x","passId":"x","objectType":"x","kind":"create","externalId":"x","state":"pending","attempts":0,"dueAt":0,"lastErrorCode":"x","createdAt":0,"updatedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Connections.Ops.Retry(ctx, "id1", "id2")
 		},
