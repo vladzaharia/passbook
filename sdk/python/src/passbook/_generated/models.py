@@ -83,6 +83,7 @@ __all__ = [
     "BrandsCreateParamsBrandingPassColors",
     "BrandsCreateResponse",
     "BrandsCreateResult",
+    "BrandsListItem",
     "BrandsListResponse",
     "BrandsListResponseItemsItem",
     "BrandsListResponseSlots",
@@ -2945,8 +2946,23 @@ class BrandsCreateResponse(_Model):
     updatedAt: int | None
     revision: int
 
+class BrandsListItem(_Model):
+    id: str | None
+    default: bool
+    name: str
+    branding: OrgBranding
+    status: _Literal["active", "retiring", "archived"] | str
+    apple: _Dict[str, _Any] | None
+    google: _Dict[str, _Any] | None
+    templates: int
+    passes: int
+    createdAt: int | None
+    updatedAt: int | None
+    revision: int
+
 class BrandsListResponse(_Model):
     items: _List[BrandsListResponseItemsItem]
+    nextCursor: str | None
     slots: BrandsListResponseSlots
 
 class BrandsListResponseItemsItem(_Model):

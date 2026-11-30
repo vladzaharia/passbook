@@ -1225,9 +1225,9 @@ var generatedOps = []opCase{
 	},
 	{
 		"brands.list", "GET", "/api/v1/orgs/id1/brands", false,
-		"", `{"items":[{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}],"slots":{"limit":0,"apple":0,"google":0,"brands":0}}`,
+		"", `{"items":[{"id":"x","default":false,"name":"x","branding":{},"status":"active","apple":{"identityId":"x","passTypeIdentifier":"x","status":"x"},"google":{"issuerId":"x","status":"x"},"templates":0,"passes":0,"createdAt":0,"updatedAt":0,"revision":0}],"nextCursor":null,"slots":{"limit":0,"apple":0,"google":0,"brands":0}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Brands.List(ctx, "id1")
+			return c.Brands.List(ctx, "id1", nil).All(ctx)
 		},
 	},
 	{

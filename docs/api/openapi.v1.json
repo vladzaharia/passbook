@@ -24850,6 +24850,12 @@
               ]
             }
           },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "slots": {
             "type": "object",
             "properties": {
@@ -24883,6 +24889,7 @@
         },
         "required": [
           "items",
+          "nextCursor",
           "slots"
         ]
       },
@@ -106622,6 +106629,26 @@
             "required": true,
             "name": "orgId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
           }
         ],
         "responses": {
@@ -120241,7 +120268,7 @@
                 "$ref": "#/components/schemas/TemplatesBrandSetParams"
               },
               "example": {
-                "brandId": "0193a1b2-7c00-7000-8000-44a0fe2386ad"
+                "brandId": "0193a1b2-7c00-7000-8000-000000000044"
               }
             }
           }

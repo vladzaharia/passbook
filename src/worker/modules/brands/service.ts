@@ -62,14 +62,17 @@ async function maxBrands(ctx: ServiceContext, orgId: string): Promise<number> {
 export async function listOrgBrands(
   ctx: ServiceContext,
   orgId: string,
-): Promise<{ items: Brand[]; slots: Slots }> {
+  q: { cursor?: string | undefined; limit: number },
+): Promise<{ items: Brand[]; nextCursor: string | null; slots: Slots }> {
   const org = await getOrgRow(ctx.env.DB, orgId);
   if (!org) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  const rows = await listBrands(ctx.env.DB, orgId);
-  const [limit, apple, google] = await Promise.all([
+  const rows = await listBrands(ctx.env.DB, orgId, { after: q.cursor, limit: q.limit + 1 });
+  const page = rows.slice(0, q.limit);
+  const [limit, apple, google, active] = await Promise.all([
     limitOf(ctx, orgId),
     managedIdentityCount(ctx.env.DB, orgId, 'apple'),
     managedIdentityCount(ctx.env.DB, orgId, 'google'),
+    countActiveBrands(ctx.env.DB, orgId),
   ]);
   const orgItem: Brand = {
     id: null,
@@ -86,8 +89,9 @@ export async function listOrgBrands(
     revision: 0,
   };
   return {
-    items: [orgItem, ...rows.map(toDto)],
-    slots: { limit, apple, google, brands: rows.filter((r) => r.status === 'active').length },
+    items: [...(q.cursor ? [] : [orgItem]), ...page.map(toDto)],
+    nextCursor: rows.length > q.limit ? (page.at(-1)?.id ?? null) : null,
+    slots: { limit, apple, google, brands: active },
   };
 }
 

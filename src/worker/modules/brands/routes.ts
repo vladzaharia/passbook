@@ -1,4 +1,5 @@
 import {
+  BrandListQuerySchema,
   BrandListSchema,
   BrandParamSchema,
   BrandSchema,
@@ -28,6 +29,7 @@ register(
     path: '/{orgId}/brands',
     summary: 'List the organization and its brands, with the identity slots in use',
     params: OrgIdParamSchema,
+    query: BrandListQuerySchema,
     response: BrandListSchema,
     auth: READ,
   },
@@ -35,7 +37,7 @@ register(
     const { orgId } = c.req.valid('param');
     const ctx = serviceContext(c);
     await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:read');
-    return c.json(await listOrgBrands(ctx, orgId));
+    return c.json(await listOrgBrands(ctx, orgId, c.req.valid('query')));
   },
 );
 

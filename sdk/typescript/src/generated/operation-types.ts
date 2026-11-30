@@ -870,6 +870,12 @@ export type OrgsStageBrandAssetBody = OrgsStageBrandAssetParams;
 /** Response of `orgs.stageBrandAsset`. */
 export type OrgsStageBrandAssetResult = StagedBrandAsset;
 
+/** Query of `brands.list`. */
+export type BrandsListQuery = {
+  cursor?: string;
+  limit?: number;
+};
+
 /** Response of `brands.list`. */
 export type BrandsListResult = BrandsListResponse;
 

@@ -3260,7 +3260,7 @@
   "templates.putTemplatesByIdBrand": {
     "description": "Sets the brand of the template's draft; pass null for the organization. Live passes keep their brand until a Live release.",
     "request": {
-      "brandId": "0193a1b2-7c00-7000-8000-44a0fe2386ad"
+      "brandId": "0193a1b2-7c00-7000-8000-000000000044"
     },
     "response": {
       "template": {

@@ -204,6 +204,27 @@ describe('brand lifecycle', () => {
   });
 });
 
+describe('brand list paging', () => {
+  beforeEach(() => setLimit(env.DB, orgA, 'identity.managed', null));
+
+  it('pages by cursor, with the organization first and slots on every page', async () => {
+    for (let i = 0; i < 3; i++) await create(orgA, ownerA);
+    type Page = { items: { id: string | null }[]; nextCursor: string | null; slots: unknown };
+    const get = async (qs: string) =>
+      (await (await call(`/api/v1/orgs/${orgA}/brands${qs}`, ownerA.headers)).json()) as Page;
+    const first = await get('?limit=2');
+    expect(first.items.length).toBe(3);
+    expect(first.items[0]?.id).toBeNull();
+    expect(first.nextCursor).toBe(first.items.at(-1)?.id);
+    const rest = await get(`?limit=5&cursor=${first.nextCursor}`);
+    expect(rest.items.length).toBe(1);
+    expect(rest.nextCursor).toBeNull();
+    expect(rest.slots).toEqual(first.slots);
+    const all = [...first.items, ...rest.items].map((b) => b.id);
+    expect(new Set(all).size).toBe(all.length);
+  });
+});
+
 describe('tenant isolation and keys', () => {
   beforeEach(() => setLimit(env.DB, orgA, 'identity.managed', null));
 

@@ -2465,10 +2465,13 @@ class BrandsResource:
     def list(
         self,
         org_id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
         **opts: _Unpack[RequestOptions],
-    ) -> m.BrandsListResult:
+    ) -> Page[m.BrandsListItem]:
         """List the organization and its brands, with the identity slots in use `GET /api/v1/orgs/{orgId}/brands`"""
-        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/brands", result=m.BrandsListResult, **opts)
+        return self._core.paginate("GET", f"/api/v1/orgs/{_p(org_id)}/brands", query={"cursor": cursor, "limit": limit}, result=m.BrandsListResult, cursor_param="cursor", **opts)
 
     def retrieve(
         self,

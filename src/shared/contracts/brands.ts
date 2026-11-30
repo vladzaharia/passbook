@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
+import { IdSchema, PageQuerySchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { OrgBrandingSchema } from './orgs.ts';
 
 /** The look a brand overrides. Images are set by their own upload endpoints, so they are not accepted here. */
@@ -47,8 +47,12 @@ export const BrandSlotsSchema = z.object({
   brands: z.number().int().nonnegative(),
 });
 
+export const BrandListQuerySchema = PageQuerySchema;
+
+/** The organization (the default brand) leads the first page; `slots` is the same on every page. */
 export const BrandListSchema = z.object({
   items: z.array(BrandSchema),
+  nextCursor: z.string().nullable(),
   slots: BrandSlotsSchema,
 });
 

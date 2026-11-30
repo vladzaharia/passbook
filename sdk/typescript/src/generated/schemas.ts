@@ -461,6 +461,7 @@ export type BrandsListResponse = {
     updatedAt: number | null;
     revision: number;
   }>;
+  nextCursor: string | null;
   slots: {
     limit: number | null;
     apple: number;

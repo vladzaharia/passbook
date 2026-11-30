@@ -592,9 +592,30 @@ type BrandsCreateResponse struct {
 
 type BrandsCreateResult = BrandsCreateResponse
 
+type BrandsListItem struct {
+	ID        *string        `json:"id"`
+	Default   bool           `json:"default"`
+	Name      string         `json:"name"`
+	Branding  OrgBranding    `json:"branding"`
+	Status    string         `json:"status"`
+	Apple     map[string]any `json:"apple"`
+	Google    map[string]any `json:"google"`
+	Templates int64          `json:"templates"`
+	Passes    int64          `json:"passes"`
+	CreatedAt *int64         `json:"createdAt"`
+	UpdatedAt *int64         `json:"updatedAt"`
+	Revision  int64          `json:"revision"`
+}
+
+type BrandsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+}
+
 type BrandsListResponse struct {
-	Items []BrandsListResponseItemsItem `json:"items"`
-	Slots BrandsListResponseSlots       `json:"slots"`
+	Items      []BrandsListResponseItemsItem `json:"items"`
+	NextCursor *string                       `json:"nextCursor"`
+	Slots      BrandsListResponseSlots       `json:"slots"`
 }
 
 type BrandsListResponseItemsItem struct {
@@ -618,8 +639,6 @@ type BrandsListResponseSlots struct {
 	Google int64  `json:"google"`
 	Brands int64  `json:"brands"`
 }
-
-type BrandsListResult = BrandsListResponse
 
 type BrandsRetrieveResponse struct {
 	ID        *string        `json:"id"`

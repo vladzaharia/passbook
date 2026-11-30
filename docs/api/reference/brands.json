@@ -51,6 +51,7 @@
           "revision": 3
         }
       ],
+      "nextCursor": "c1.4812",
       "slots": {
         "limit": 25,
         "apple": 38,

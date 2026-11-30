@@ -19,11 +19,16 @@ export interface BrandRow {
 const COLUMNS = `b.id, b.org_id, b.name, b.branding, b.status, b.revision, b.created_at, b.updated_at, b.archived_at,
   (SELECT COUNT(*) FROM templates t WHERE t.brand_id = b.id AND t.status != 'deleted') AS templates`;
 
-export function listBrands(db: D1Database, orgId: string): Promise<BrandRow[]> {
+/** Oldest first by id (UUIDv7); the cursor is the last id of the page before. */
+export function listBrands(
+  db: D1Database,
+  orgId: string,
+  page: { after?: string | undefined; limit: number },
+): Promise<BrandRow[]> {
   return all<BrandRow>(
     db,
-    `SELECT ${COLUMNS} FROM brands b WHERE b.org_id = ? ORDER BY b.status, b.created_at, b.id`,
-    [orgId],
+    `SELECT ${COLUMNS} FROM brands b WHERE b.org_id = ?${page.after ? ' AND b.id > ?' : ''} ORDER BY b.id LIMIT ?`,
+    page.after ? [orgId, page.after, page.limit] : [orgId, page.limit],
   );
 }
 

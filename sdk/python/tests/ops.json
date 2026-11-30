@@ -6092,7 +6092,7 @@
   "binary": false,
   "idempotent": false,
   "raw": false,
-  "cursor": null,
+  "cursor": "cursor",
   "result": {
    "items": [
     {
@@ -6117,6 +6117,7 @@
      "revision": 0
     }
    ],
+   "nextCursor": null,
    "slots": {
     "limit": 0,
     "apple": 0,

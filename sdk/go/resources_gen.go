@@ -2680,12 +2680,8 @@ func (r *BrandsResource) Create(ctx context.Context, orgId string, body *BrandsC
 }
 
 // List List the organization and its brands, with the identity slots in use `GET /api/v1/orgs/{orgId}/brands`
-func (r *BrandsResource) List(ctx context.Context, orgId string, opts ...RequestOption) (*BrandsListResult, error) {
-	var out BrandsListResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
+func (r *BrandsResource) List(ctx context.Context, orgId string, query *BrandsListQuery, opts ...RequestOption) *Pager[BrandsListItem] {
+	return newPager[BrandsListItem](r.c, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands", query: queryValues(query)}, "cursor", opts)
 }
 
 // Retrieve Read a brand `GET /api/v1/orgs/{orgId}/brands/{brandId}`
