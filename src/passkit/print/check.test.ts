@@ -124,6 +124,48 @@ describe('checkDesign', () => {
     expect(codes(solo)).toContain('PRINT_CODE_TYPED');
   });
 
+  it('needs a door face', () => {
+    const noBack = PrintDesignSchema.parse({
+      id: 'no-door',
+      name: 'No door',
+      fits: { kinds: ['admission'] },
+      formats: { 'card-landscape': { front: { slots: [bg, title] }, codeFace: 'back' } },
+    } as PrintDesignInput);
+    expect(codes(noBack)).toContain('PRINT_CODE_COUNT');
+    const onlyBack = PrintDesignSchema.parse({
+      id: 'only-back',
+      name: 'Only back',
+      fits: { kinds: ['admission'] },
+      formats: { 'card-landscape': { back: { slots: [terms] } } },
+    } as PrintDesignInput);
+    expect(codes(onlyBack)).toContain('PRINT_CODE_COUNT');
+  });
+
+  it('labels a text bound to a print-time count', () => {
+    const uses = { ...terms, id: 'n', bind: { role: 'uses' }, box: { l: 4, t: 14, w: 20, h: 5 } };
+    expect(codes(card([uses]))).toContain('PRINT_SNAPSHOT');
+    const at = {
+      ...terms,
+      id: 'at',
+      bind: undefined,
+      label: 'at-print',
+      for: 'n',
+      box: { l: 4, t: 20, w: 20, h: 5 },
+    };
+    expect(codes(card([uses, at]))).toEqual([]);
+  });
+
+  it('holds a Code 39 secondary to 60 % of the door symbol', () => {
+    const c39 = {
+      id: 'c39',
+      type: 'barcode',
+      symbology: 'code39',
+      bind: { field: 'idNumber' },
+      box: { l: 4, w: 70, b: 4, h: 6 },
+    };
+    expect(codes(card([c39]))).toContain('PRINT_SECOND_SIZE');
+  });
+
   it('sizes and spaces secondary codes', () => {
     const qr = (l: number, w: number) => ({
       id: 'site',

@@ -50,10 +50,12 @@ function mergeFormat(
     const f = mergeFrame(child?.[face], base?.[face], `${at}.${face}`, issues);
     if (f) out[face] = f;
   }
-  const sizes = new Set([...Object.keys(child?.sizes ?? {}), ...Object.keys(base?.sizes ?? {})]);
+  // a child that redraws `front` owns its sizes: the base's per-size frame would shadow it
+  const baseSizes = child?.front ? undefined : base?.sizes;
+  const sizes = new Set([...Object.keys(child?.sizes ?? {}), ...Object.keys(baseSizes ?? {})]);
   for (const size of [...sizes].sort()) {
     const key = size as keyof NonNullable<FormatSpec['sizes']>;
-    const f = mergeFrame(child?.sizes?.[key], base?.sizes?.[key], `${at}.sizes.${size}`, issues);
+    const f = mergeFrame(child?.sizes?.[key], baseSizes?.[key], `${at}.sizes.${size}`, issues);
     if (f) out.sizes = { ...out.sizes, [key]: f };
   }
   const codeFace = child?.codeFace ?? base?.codeFace;

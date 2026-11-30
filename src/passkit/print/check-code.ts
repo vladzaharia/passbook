@@ -85,13 +85,14 @@ export function checkSecondCode(
   if (face.stock === 'strip') add('PRINT_SECOND_PLACE', 'a secondary code on a strip');
   if (slot.symbology === 'code128' && face.stock === 'card')
     add('PRINT_CODE_SYMBOLOGY', 'Code 128 on card stock');
+  const side =
+    slot.symbology === 'qr' ? Math.min(p.rect.w, p.rect.h) : Math.max(p.rect.w, p.rect.h);
   if (slot.symbology === 'qr') {
-    const side = Math.min(p.rect.w, p.rect.h);
     const floor = face.stock === 'card' ? 12 : 14;
     if (side < floor) add('PRINT_SECOND_SIZE', `QR ${side} mm, floor ${floor} mm`);
-    if (door && door.code.symbology === 'qr' && side > 0.6 * door.code.symbolMm + 1e-6)
-      add('PRINT_SECOND_SIZE', `QR ${side} mm is over 60 % of the door symbol`);
   }
+  if (door && side > 0.6 * door.code.symbolMm + 1e-6)
+    add('PRINT_SECOND_SIZE', `${slot.symbology} ${side} mm is over 60 % of the door symbol`);
   if (!door?.sameFace) return;
   if (gap(p.rect, door.code.tile) < 8 - 1e-6)
     add('PRINT_SECOND_GAP', 'under 8 mm from the door tile');

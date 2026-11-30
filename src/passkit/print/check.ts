@@ -35,6 +35,20 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     return face;
   });
   const doors = new Map<string, DoorCode>();
+  const groups = new Map<string, PlacedFace>();
+  for (const face of faces) {
+    const key = `${face.ref.size}/${face.ref.twoSided}`;
+    if (!groups.has(key)) groups.set(key, face);
+  }
+  for (const face of faces) {
+    if (isDoorFace(design, face)) groups.delete(`${face.ref.size}/${face.ref.twoSided}`);
+  }
+  for (const face of groups.values())
+    issues.push({
+      code: 'PRINT_CODE_COUNT',
+      at: at(face),
+      detail: 'no door face, need 1 door code',
+    });
   for (const face of faces) {
     const codes = face.placed.filter((p) => p.slot.type === 'code');
     if (!isDoorFace(design, face)) {

@@ -52,6 +52,26 @@ describe('resolveDesigns', () => {
     expect(out?.formats.page?.front?.slots?.[0]?.id).toBe('p');
   });
 
+  it('does not let a base size frame shadow a redrawn front', () => {
+    const base = parse({
+      id: 'base',
+      formats: {
+        half: { front: { slots: [text('a')] }, sizes: { 'half-letter': { slots: [text('g')] } } },
+      },
+    });
+    const child = parse({
+      id: 'child',
+      extends: 'base',
+      formats: { half: { front: { slots: [text('f2')] } } },
+    });
+    const out = resolveDesigns([child, base]).designs[0];
+    expect(out?.formats.half?.sizes).toBeUndefined();
+    const keep = parse({ id: 'keep', extends: 'base', formats: { half: { sizes: {} } } });
+    expect(
+      resolveDesigns([keep, base]).designs[0]?.formats.half?.sizes?.['half-letter'],
+    ).toBeDefined();
+  });
+
   it('reports a missing base, a cycle and an unknown drop', () => {
     const lost = parse({ id: 'lost', extends: 'nowhere' });
     const a = parse({ id: 'a', extends: 'b' });
