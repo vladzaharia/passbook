@@ -16,6 +16,7 @@ import { recordAudit } from '../audit/service.ts';
 import { BREAKGLASS_PROVIDER } from '../auth/breakglass-service.ts';
 import { emailsOf } from '../auth/repo.ts';
 import { OIDC_PROVIDER } from '../auth/service.ts';
+import { isPlatformAdmin } from '../idp/desired.ts';
 import { isLiveAdmin } from '../idp/platform-admin.ts';
 import { viewerOrgName } from '../orgs/personal-names.ts';
 import { suspendPersonalOrgOf } from '../orgs/personal-suspend.ts';
@@ -174,6 +175,19 @@ export async function setUserStatus(
   await refuseAdminTargetForKey(ctx, who, user);
   if (status === 'disabled' && id === who.userId) {
     throw new ConflictError('You cannot disable your own account.', 'SELF_DISABLE');
+  }
+  if (status === 'disabled') {
+    if (await repo.hasBreakglassIdentity(ctx.env.DB, id))
+      throw new ConflictError('The break-glass account cannot be disabled.', 'BREAK_GLASS_USER');
+    if (
+      user.status === 'active' &&
+      isPlatformAdmin(user.last_roles) &&
+      (await repo.activeAdminCount(ctx.env.DB)) <= 1
+    )
+      throw new ConflictError(
+        'The last enabled platform admin cannot be disabled.',
+        'LAST_PLATFORM_ADMIN',
+      );
   }
   // Disabling suspends a personal org, which is a person's call (P3): refuse before anything changes.
   if (status === 'disabled' && who.userId === null && (await personalOrgIdOf(ctx.env.DB, id)))

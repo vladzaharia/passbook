@@ -11,6 +11,7 @@ import { UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, requireTenantSession } from '../passes/http.ts';
 import { listEnrolments } from './enrolment-read.ts';
 import {
@@ -83,6 +84,10 @@ for (const [name, run] of Object.entries(actions))
       method: 'post',
       path: `/{orgId}/wallet-enrolments/{provider}/${name}`,
       summary: `${name[0]?.toUpperCase()}${name.slice(1)} a wallet provider enrollment`,
+      // Revoke cannot be undone: a session needs a recent sign-in.
+      ...(name === 'revoke'
+        ? { auth: { human: true, requestMode: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } } }
+        : {}),
       params: WalletEnrolmentParamsSchema,
       body: WalletEnrolmentActionSchema,
       response: WalletEnrolmentSchema,

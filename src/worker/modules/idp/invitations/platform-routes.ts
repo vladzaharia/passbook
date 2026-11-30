@@ -18,9 +18,14 @@ import {
 } from './platform-service.ts';
 
 const TAG = 'platform invitations';
-/** A platform invitation puts a person in groups other apps trust: a platform admin signed in with Polaris ID (step-up to write), or a Platform key. */
+/** A platform invitation puts a person in groups other apps trust: a platform admin signed in with Polaris ID (step-up to write); a Platform key may read. */
 const READ = { platform: 'platform:users', key: true, signIn: 'oidc' } as const;
-const WRITE = { ...READ, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
+/** Creating or resending one adds a person to groups other apps trust: a person only, never a key (D11b-03). */
+const WRITE = {
+  platform: 'platform:users',
+  signIn: 'oidc',
+  stepUp: { maxAgeSec: STEP_UP_SECONDS },
+} as const;
 /** The stored copy of a replayable answer never holds the link. */
 const withoutLink = ({ link: _link, ...rest }: PlatformInvitationCreated) => rest;
 
@@ -84,7 +89,7 @@ register(
     method: 'delete',
     path: '/invitations/{id}',
     summary: 'Revoke a platform invitation',
-    auth: WRITE,
+    auth: { ...READ, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     params: IdParamSchema,
     response: OkSchema,
     codes: ['PLATFORM_INVITE_CONFLICT'],
