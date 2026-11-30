@@ -100,6 +100,13 @@ export const ScanDeviceSignOutSchema = z.object({
   claimsReopened: z.number().int().nonnegative(),
 });
 
+/** `POST /scan/devices/{id}/pause` and `/resume`: the kiosk's state after the call, and when it changed. */
+export const ScanDevicePauseSchema = z.object({
+  scannerId: IdSchema,
+  paused: z.boolean(),
+  at: TimestampSchema,
+});
+
 export const ScanPairRequestSchema = z.object({ code: z.string().min(10).max(16) });
 export const ScanPairPreviewSchema = z.object({
   scannerName: z.string(),

@@ -3021,6 +3021,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanDevicesByIdPause": {
+    "resource": "terminal.devices",
+    "method": "pause",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanDevicesByIdResume": {
+    "resource": "terminal.devices",
+    "method": "resume",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scanners.postScannersByIdSignOut": {
     "resource": "scanners",
     "method": "signOut"

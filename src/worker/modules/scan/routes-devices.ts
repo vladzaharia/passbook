@@ -1,10 +1,14 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { ScanReachPinSchema } from '../../../shared/contracts/scan-help.ts';
-import { ScanDeviceSignOutSchema } from '../../../shared/contracts/scan-session.ts';
+import {
+  ScanDevicePauseSchema,
+  ScanDeviceSignOutSchema,
+} from '../../../shared/contracts/scan-session.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { setDevicePaused } from './device-pause.ts';
 import { signOutDevice } from './device-sign-out.ts';
 import { requireScanActor, scanActorOf } from './guard.ts';
 
@@ -27,4 +31,23 @@ export function registerScanDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
     async (c) =>
       c.json(await signOutDevice(serviceContext(c), scanActorOf(c), c.req.valid('param').id)),
   );
+  for (const paused of [true, false]) {
+    const verb = paused ? 'pause' : 'resume';
+    register(
+      scanRoutes,
+      'scan',
+      {
+        method: 'post',
+        path: `/devices/{id}/${verb}`,
+        summary: `${paused ? 'Pause' : 'Resume'} a kiosk of this session`,
+        params: IdParam,
+        body: ScanReachPinSchema,
+        response: ScanDevicePauseSchema,
+      },
+      async (c) =>
+        c.json(
+          await setDevicePaused(serviceContext(c), scanActorOf(c), c.req.valid('param').id, paused),
+        ),
+    );
+  }
 }
