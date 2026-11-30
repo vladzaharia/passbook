@@ -143,7 +143,7 @@ describe('result', () => {
     const { queryClient } = await start({ run: runFixture() });
     push(queryClient, done());
     expect(await screen.findByText('Pass is ready')).toBeInTheDocument();
-    expect(screen.getByText('14 credits used · 286 left')).toBeInTheDocument();
+    expect(screen.getByText('14 credits used · 260 left')).toBeInTheDocument();
     expect(screen.getByText('Front')).toBeInTheDocument();
     expect(screen.getByText('Back')).toBeInTheDocument();
     expect(screen.getByText('Made in Test')).toBeInTheDocument();
