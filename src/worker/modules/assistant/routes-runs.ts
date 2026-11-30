@@ -6,25 +6,19 @@ import {
   StartRunResponseSchema,
   StartRunSchema,
 } from '../../../shared/contracts/assistant.ts';
-import type { AuthContext } from '../../platform/auth.ts';
 import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
+import { ownerOf } from './owner.ts';
 import { applyProposal } from './service-apply.ts';
 import { cancelRun, loadOwnRun, runDto } from './service-run.ts';
 import { startAssistantRun } from './service-start.ts';
-import { sessionOnly } from './session-only.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
 const WRITE = { scope: 'templates:write', capability: 'templates:author' } as const;
-const READ = { scope: 'templates:read', capability: 'templates:read' } as const;
-
-/** Reading, cancelling and applying a run belong to a signed-in member; a key only starts one. */
-function sessionOf(auth: AuthContext): Extract<AuthContext, { kind: 'session' }> {
-  if (auth.kind !== 'session') throw sessionOnly();
-  return auth;
-}
+// A key reads its own run through the scopes it started it with.
+const READ = { scope: 'templates:write', capability: 'templates:author' } as const;
 
 export function registerAssistantRuns(router: Router): void {
   register(
@@ -82,14 +76,14 @@ export function registerAssistantRuns(router: Router): void {
       params: RunIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: AssistantRunSchema,
-      codes: ['AI_RUN_NOT_FOUND', 'AI_PRINCIPAL_UNSUPPORTED'],
+      codes: ['AI_RUN_NOT_FOUND', 'AI_KEY_SCOPE_MISSING', 'KEY_TEST_ONLY'],
     },
     async (c) => {
       const ctx = svc(c);
-      const auth = sessionOf(authOf(c));
+      const auth = authOf(c);
       const orgId = orgIdOf(auth, c.req.valid('query').orgId);
-      await tenantAuthorityOf(ctx, auth, orgId, 'templates:read');
-      return c.json(runDto(await loadOwnRun(ctx, orgId, auth.userId, c.req.valid('param').id)));
+      const owner = await ownerOf(ctx, auth, orgId, 'templates:author');
+      return c.json(runDto(await loadOwnRun(ctx, orgId, owner, c.req.valid('param').id)));
     },
   );
 
@@ -104,14 +98,14 @@ export function registerAssistantRuns(router: Router): void {
       params: RunIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: AssistantRunSchema,
-      codes: ['AI_RUN_NOT_FOUND', 'AI_PRINCIPAL_UNSUPPORTED'],
+      codes: ['AI_RUN_NOT_FOUND', 'AI_KEY_SCOPE_MISSING', 'KEY_TEST_ONLY'],
     },
     async (c) => {
       const ctx = svc(c);
-      const auth = sessionOf(authOf(c));
+      const auth = authOf(c);
       const orgId = orgIdOf(auth, c.req.valid('query').orgId);
-      await tenantAuthorityOf(ctx, auth, orgId, 'templates:author');
-      return c.json(await cancelRun(ctx, orgId, auth.userId, c.req.valid('param').id));
+      const owner = await ownerOf(ctx, auth, orgId, 'templates:author');
+      return c.json(await cancelRun(ctx, orgId, owner, c.req.valid('param').id));
     },
   );
 
@@ -130,12 +124,13 @@ export function registerAssistantRuns(router: Router): void {
         'AI_RUN_NOT_FOUND',
         'AI_PROPOSAL_STALE',
         'AI_NO_PROPOSAL',
-        'AI_PRINCIPAL_UNSUPPORTED',
+        'AI_KEY_SCOPE_MISSING',
+        'KEY_TEST_ONLY',
       ],
     },
     async (c) => {
       const ctx = svc(c);
-      const auth = sessionOf(authOf(c));
+      const auth = authOf(c);
       const orgId = orgIdOf(auth, c.req.valid('query').orgId);
       return c.json(await applyProposal(ctx, auth, orgId, c.req.valid('param').id));
     },

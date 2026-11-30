@@ -5,31 +5,29 @@ import {
   ThreadIdParamSchema,
 } from '../../../shared/contracts/assistant.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
-import { authOf, orgIdOf, svc, tenantAuthorityOf } from '../passes/http.ts';
+import { authOf, orgIdOf, svc } from '../passes/http.ts';
+import { ownerOf } from './owner.ts';
 import { deleteThread, getThread } from './service-run.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
-const READ = { scope: 'templates:read', capability: 'templates:read' } as const;
-
-import { sessionOnly } from './session-only.ts';
+// A key reaches its own threads through the scopes it started them with.
+const READ = { scope: 'templates:write', capability: 'templates:author' } as const;
 
 const WRITE = { scope: 'templates:write', capability: 'templates:author' } as const;
 
 async function callerOf(
   c: Parameters<typeof authOf>[0],
   requested: string | undefined,
-  capability: 'templates:read' | 'templates:author',
+  capability: 'templates:author',
 ) {
   const ctx = svc(c);
   const auth = authOf(c);
-  if (auth.kind !== 'session') throw sessionOnly();
   const orgId = orgIdOf(auth, requested);
-  await tenantAuthorityOf(ctx, auth, orgId, capability);
-  return { ctx, orgId, userId: auth.userId };
+  return { ctx, orgId, owner: await ownerOf(ctx, auth, orgId, capability) };
 }
 
-/** Threads are the creator's own: another member, or an admin, gets 404. */
+/** Threads are their starter's own (a member, or the key that started them): anyone else gets 404. */
 export function registerAssistantThreads(router: Router): void {
   register(
     router,
@@ -42,15 +40,15 @@ export function registerAssistantThreads(router: Router): void {
       params: ThreadIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: AssistantThreadSchema,
-      codes: ['AI_THREAD_NOT_FOUND', 'AI_PRINCIPAL_UNSUPPORTED'],
+      codes: ['AI_THREAD_NOT_FOUND', 'AI_KEY_SCOPE_MISSING', 'KEY_TEST_ONLY'],
     },
     async (c) => {
-      const { ctx, orgId, userId } = await callerOf(
+      const { ctx, orgId, owner } = await callerOf(
         c,
         c.req.valid('query').orgId,
-        'templates:read',
+        'templates:author',
       );
-      return c.json(await getThread(ctx, orgId, userId, c.req.valid('param').id));
+      return c.json(await getThread(ctx, orgId, owner, c.req.valid('param').id));
     },
   );
 
@@ -65,15 +63,15 @@ export function registerAssistantThreads(router: Router): void {
       params: ThreadIdParamSchema,
       query: AssistantStatusQuerySchema,
       response: DeleteThreadResponseSchema,
-      codes: ['AI_THREAD_NOT_FOUND', 'AI_RUN_ACTIVE', 'AI_PRINCIPAL_UNSUPPORTED'],
+      codes: ['AI_THREAD_NOT_FOUND', 'AI_RUN_ACTIVE', 'AI_KEY_SCOPE_MISSING', 'KEY_TEST_ONLY'],
     },
     async (c) => {
-      const { ctx, orgId, userId } = await callerOf(
+      const { ctx, orgId, owner } = await callerOf(
         c,
         c.req.valid('query').orgId,
         'templates:author',
       );
-      await deleteThread(ctx, orgId, userId, c.req.valid('param').id);
+      await deleteThread(ctx, orgId, owner, c.req.valid('param').id);
       return c.json({ ok: true as const });
     },
   );
