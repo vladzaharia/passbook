@@ -1,0 +1,37 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { dropToken, forgetTokens, workbenchToken } from './token.ts';
+
+afterEach(() => {
+  forgetTokens();
+  vi.unstubAllGlobals();
+});
+
+const refuse = () =>
+  vi.fn(async () =>
+    Response.json(
+      {
+        type: 'about:blank',
+        title: 'Conflict',
+        status: 409,
+        code: 'SANDBOX_KEY_MISSING',
+        detail: 'Roll or make a key.',
+      },
+      { status: 409, headers: { 'content-type': 'application/problem+json' } },
+    ),
+  );
+
+describe('a refused mint', () => {
+  it('is asked once, not on every call, until the token is dropped', async () => {
+    const fetchMock = refuse();
+    vi.stubGlobal('fetch', fetchMock);
+    for (let i = 0; i < 5; i++)
+      await expect(workbenchToken('sbx', 'csrf')).rejects.toMatchObject({
+        status: 409,
+        code: 'SANDBOX_KEY_MISSING',
+      });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    dropToken('sbx');
+    await expect(workbenchToken('sbx', 'csrf')).rejects.toMatchObject({ status: 409 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});

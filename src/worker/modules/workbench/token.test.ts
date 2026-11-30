@@ -30,6 +30,19 @@ describe('POST /workbench/token', () => {
     expect((await t.call('GET', '/passes', t.asClient(minted.token))).status).toBe(200);
   });
 
+  it('a sandbox whose key expired or was revoked makes its own, and mints', async () => {
+    const d = await t.developer();
+    await run(t.kit.env.DB, 'UPDATE api_keys SET revoked_at = ? WHERE id = ?', [
+      t.kit.clock.now(),
+      d.key.id,
+    ]);
+    const minted = await t.wbMint(d.browser, d.made.orgId);
+    expect(minted.subject).toBe('sandbox_key');
+    const me = await t.call('GET', '/api-keys/me', t.asClient(minted.token));
+    expect(me.status, await me.clone().text()).toBe(200);
+    expect(((await me.json()) as { id: string }).id).not.toBe(d.key.id);
+  });
+
   it('mints a member token for a regular org: Test passes only, Live ids not found', async () => {
     const m = await t.member();
     const { token, subject } = await t.wbMint(m.browser, m.orgId);

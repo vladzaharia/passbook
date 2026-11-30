@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ApiError } from '../../lib/errors.ts';
 import { sessionJson } from './session-fetch.ts';
 import { resetSessionGone } from './session-gone.ts';
 
@@ -29,6 +30,9 @@ interface Held {
 }
 
 const held = new Map<string, Held>();
+/** A sandbox with no usable key answers 409 until a key is made: the answer is kept, so calls do not mint again each time. */
+const REFUSED_MS = 60_000;
+const refused = new Map<string, { error: ApiError; until: number }>();
 const inflight = new Map<string, Promise<string>>();
 const subs = new Set<() => void>();
 /** Bumped by `forgetTokens`: a mint begun before it never lands. */
@@ -57,6 +61,9 @@ export function onTokenMinted(fn: () => void): () => void {
 
 async function mint(orgId: string, csrf: string): Promise<string> {
   const started = generation;
+  const blocked = refused.get(orgId);
+  if (blocked && Date.now() < blocked.until) throw blocked.error;
+  refused.delete(orgId);
   let date: string | null = null;
   const body = await sessionJson(TOKEN_PATH, MintSchema, {
     method: 'POST',
@@ -65,6 +72,10 @@ async function mint(orgId: string, csrf: string): Promise<string> {
     onResponse: (res) => {
       date = res.headers.get('date');
     },
+  }).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 409 && started === generation)
+      refused.set(orgId, { error, until: Date.now() + REFUSED_MS });
+    throw error;
   });
   // A token for another org, or not Test, is never used.
   if (body.orgId !== orgId) throw new Error('Workbench token for another organization.');
@@ -103,6 +114,7 @@ export function dueIn(orgId: string, now = Date.now()): number | null {
 
 /** The server refused `used`: forget it, so the next call mints. A newer token stays. */
 export function dropToken(orgId: string, used?: string): void {
+  if (used === undefined) refused.delete(orgId);
   if (used !== undefined && held.get(orgId)?.value !== used) return;
   held.delete(orgId);
 }
@@ -111,5 +123,6 @@ export function dropToken(orgId: string, used?: string): void {
 export function forgetTokens(): void {
   generation++;
   held.clear();
+  refused.clear();
   inflight.clear();
 }

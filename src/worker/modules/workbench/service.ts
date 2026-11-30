@@ -1,10 +1,11 @@
 import type { WorkbenchToken } from '../../../shared/contracts/workbench.ts';
 import { SANDBOX_KEY_MISSING_COPY } from '../../../shared/copy/developer.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
-import { ConflictError, NotFoundError } from '../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tryKeyOf } from '../developer/repo-try.ts';
+import { mintSandboxKey } from '../developer/service.ts';
 import { revokeTryTokens } from '../developer/try-token.ts';
 import { bumpMemberEpoch, type MintTarget, mintTargetOf } from './repo.ts';
 import { signWorkbenchToken, tokenBucket, WORKBENCH_TOKEN_TTL_MS } from './token.ts';
@@ -28,6 +29,25 @@ export async function mintTarget(
   return { ...target, sandbox };
 }
 
+async function remakeKey(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  orgId: string,
+  now: number,
+  found: NonNullable<Awaited<ReturnType<typeof tryKeyOf>>>,
+) {
+  try {
+    await mintSandboxKey(ctx, { ...session, mode: 'test' }, orgId);
+  } catch (error) {
+    ctx.log.warn('workbench.sandbox_key_remake_failed', {
+      code: error instanceof AppError ? error.code : 'unknown',
+    });
+    return found;
+  }
+  ctx.log.info('workbench.sandbox_key_remade', {});
+  return (await tryKeyOf(ctx.env.DB, session.userId, now)) ?? found;
+}
+
 /** A 15-minute token bound to this session and the org: the sandbox key in a sandbox, else the membership. */
 export async function issueWorkbenchToken(
   ctx: ServiceContext,
@@ -38,9 +58,14 @@ export async function issueWorkbenchToken(
   const expiresAt = now + WORKBENCH_TOKEN_TTL_MS;
   const base = { orgId: target.org_id, sessionIdHash: session.sessionId, expiresAt };
   if (target.sandbox) {
-    const found = await tryKeyOf(ctx.env.DB, session.userId, now);
+    let found = await tryKeyOf(ctx.env.DB, session.userId, now);
     if (!found) throw notFound();
-    if (!found.key_id) throw new ConflictError(SANDBOX_KEY_MISSING_COPY, 'SANDBOX_KEY_MISSING');
+    if (!found.key_id) {
+      // The key expired (30 days), was revoked or never made: the sandbox makes its own, kept secretless
+      // like the one a reset makes. The person rolls it when they want the secret.
+      found = await remakeKey(ctx, session, target.org_id, now, found);
+      if (!found.key_id) throw new ConflictError(SANDBOX_KEY_MISSING_COPY, 'SANDBOX_KEY_MISSING');
+    }
     const token = await signWorkbenchToken(ctx.env, {
       ...base,
       subject: 'sandbox_key',
