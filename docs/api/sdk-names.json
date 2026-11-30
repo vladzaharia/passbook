@@ -2397,6 +2397,20 @@
     "resource": "scanners.pairing",
     "method": "retrieve"
   },
+  "scanners.getScanHelp": {
+    "resource": "scanHelp",
+    "method": "list"
+  },
+  "scanners.getScanHelpById": {
+    "resource": "scanHelp",
+    "method": "retrieve"
+  },
+  "scanners.postScanHelpByIdResolve": {
+    "resource": "scanHelp",
+    "method": "resolve",
+    "sdk": false,
+    "reason": "Closing a request is a person at the admin console; a key never decides."
+  },
   "scanners.getScanningSessions": {
     "resource": "scanningSessions",
     "method": "list"
@@ -3078,5 +3092,17 @@
     "method": "create",
     "sdk": false,
     "reason": "Workbench: a signed-in person in a browser, not an integration."
+  },
+  "scan.postScanDevicesByIdPause": {
+    "resource": "terminal.devices",
+    "method": "pause",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanDevicesByIdResume": {
+    "resource": "terminal.devices",
+    "method": "resume",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   }
 }
