@@ -5332,12 +5332,28 @@
     "note": "The reviewer inbox: versions waiting for a peer, newest version only, your own requests left out."
   },
   {
+    "key": "GET /api/v1/templates 200.items[].brandId: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplates",
+    "op": "GET /api/v1/templates",
+    "change": "200.items[].brandId: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/templates 200.items[].openReview: field added",
     "class": "additive",
     "operationId": "templates.getTemplates",
     "op": "GET /api/v1/templates",
     "change": "200.items[].openReview: field added",
     "note": "Additive: a template carries openReview, true while a review of its newest version waits for a peer."
+  },
+  {
+    "key": "GET /api/v1/templates/{id} 200.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesById",
+    "op": "GET /api/v1/templates/{id}",
+    "change": "200.brandId: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/templates/{id} 200.headVersion: field added",
@@ -5380,12 +5396,28 @@
     "note": "A member who does not name an organization now gets 422 ORG_REQUIRED, not 403. Send orgId."
   },
   {
+    "key": "GET /api/v1/templates/{id}/brand/preview new operation",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdBrandPreview",
+    "op": "GET /api/v1/templates/{id}/brand/preview",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/templates/{id}/candidates 200.current: field added",
     "class": "additive",
     "operationId": "templates.getTemplatesByIdCandidates",
     "op": "GET /api/v1/templates/{id}/candidates",
     "change": "200.current: field added",
     "note": "Google and Samsung candidate lists carry current: the Apple release's version and id, and the wallet's report compiled now."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/candidates 200.items[].brandId: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdCandidates",
+    "op": "GET /api/v1/templates/{id}/candidates",
+    "change": "200.items[].brandId: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/templates/{id}/candidates 200.items[].selfAuthored: field added",
@@ -5428,12 +5460,28 @@
     "note": "overrides counts the template's passes with their own choice, per channel."
   },
   {
+    "key": "GET /api/v1/templates/{id}/releases 200.active.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdReleases",
+    "op": "GET /api/v1/templates/{id}/releases",
+    "change": "200.active.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/templates/{id}/releases 200.active.googleReview: field added",
     "class": "additive",
     "operationId": "templates.getTemplatesByIdReleases",
     "op": "GET /api/v1/templates/{id}/releases",
     "change": "200.active.googleReview: field added",
     "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases 200.items[].brandId: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdReleases",
+    "op": "GET /api/v1/templates/{id}/releases",
+    "change": "200.items[].brandId: field added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/templates/{id}/releases 200.items[].googleReview: field added",
@@ -5450,6 +5498,14 @@
     "op": "GET /api/v1/templates/{id}/releases/impact",
     "change": "200.passes: count meaning changed",
     "note": "passes.count is now the active passes the rollout would move (another version, different build), not every pass on another version."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "templates.getTemplatesByIdRollout",
+    "op": "GET /api/v1/templates/{id}/rollout",
+    "change": "200.changes[].group: enum value \"brand\" added",
+    "note": ""
   },
   {
     "key": "GET /api/v1/templates/{id}/rollout new operation",
@@ -7553,6 +7609,14 @@
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "body.surface: enum value \"desk\" removed",
     "note": "The desk and customer surface roles are replaced by deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/templates/{id} 200.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.patchTemplatesById",
+    "op": "PATCH /api/v1/templates/{id}",
+    "change": "200.brandId: field added",
+    "note": ""
   },
   {
     "key": "PATCH /api/v1/templates/{id} 200.headVersion: field added",
@@ -14452,6 +14516,14 @@
     "note": "Resolves an incident note; it stays on the page for 14 days."
   },
   {
+    "key": "POST /api/v1/templates/{id}/archive 200.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdArchive",
+    "op": "POST /api/v1/templates/{id}/archive",
+    "change": "200.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/templates/{id}/archive 200.headVersion: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdArchive",
@@ -14484,12 +14556,28 @@
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
   },
   {
+    "key": "POST /api/v1/templates/{id}/candidates 201.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdCandidates",
+    "op": "POST /api/v1/templates/{id}/candidates",
+    "change": "201.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/templates/{id}/candidates 201.selfAuthored: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdCandidates",
     "op": "POST /api/v1/templates/{id}/candidates",
     "change": "201.selfAuthored: field added",
     "note": "Google and Samsung candidate lists carry selfAuthored for a signed-in person: approving the candidate would be their own work."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/candidates/promote 201.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdCandidatesPromote",
+    "op": "POST /api/v1/templates/{id}/candidates/promote",
+    "change": "201.brandId: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/templates/{id}/candidates/promote 201.selfAuthored: field added",
@@ -14506,6 +14594,14 @@
     "op": "POST /api/v1/templates/{id}/channels/reset-passes",
     "change": "new operation",
     "note": "Resets passes with their own channel choice to the template, a page per call; repeat while remaining is above 0."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/clone 201.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdClone",
+    "op": "POST /api/v1/templates/{id}/clone",
+    "change": "201.brandId: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/templates/{id}/clone 201.headVersion: field added",
@@ -14540,6 +14636,14 @@
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
   },
   {
+    "key": "POST /api/v1/templates/{id}/ops 200.template.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdOps",
+    "op": "POST /api/v1/templates/{id}/ops",
+    "change": "200.template.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/templates/{id}/ops new operation",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdOps",
@@ -14564,12 +14668,28 @@
     "note": "A member who does not name an organization now gets 422 ORG_REQUIRED, not 403. Send orgId."
   },
   {
+    "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "templates.postTemplatesByIdRelease",
+    "op": "POST /api/v1/templates/{id}/release",
+    "change": "200|1.diff[].group: enum value \"brand\" added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/templates/{id}/release new operation",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdRelease",
     "op": "POST /api/v1/templates/{id}/release",
     "change": "new operation",
     "note": "Releases a saved version to Test and Live in one call, with dryRun to preview. Test follows Live; Idempotency-Key is required."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/releases 201.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdReleases",
+    "op": "POST /api/v1/templates/{id}/releases",
+    "change": "201.brandId: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/templates/{id}/releases 201.googleReview: field added",
@@ -14580,12 +14700,28 @@
     "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
   },
   {
+    "key": "POST /api/v1/templates/{id}/releases/rollback 201.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdReleasesRollback",
+    "op": "POST /api/v1/templates/{id}/releases/rollback",
+    "change": "201.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/templates/{id}/releases/rollback 201.googleReview: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdReleasesRollback",
     "op": "POST /api/v1/templates/{id}/releases/rollback",
     "change": "201.googleReview: field added",
     "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/restore 200.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdRestore",
+    "op": "POST /api/v1/templates/{id}/restore",
+    "change": "200.brandId: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/templates/{id}/restore 200.headVersion: field added",
@@ -14636,6 +14772,14 @@
     "note": "Approves a requested version in Test and Live; release: true also releases it. Test keys approve Test only. An author may approve own Test work with alone."
   },
   {
+    "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"brand\" added",
+    "class": "notable",
+    "operationId": "templates.postTemplatesByIdReviewRequests",
+    "op": "POST /api/v1/templates/{id}/review-requests",
+    "change": "200|1.diff[].group: enum value \"brand\" added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/templates/{id}/review-requests new operation",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdReviewRequests",
@@ -14650,6 +14794,14 @@
     "op": "POST /api/v1/templates/{id}/scan-setup",
     "change": "403 for another org's key: now 404 ORG_NOT_FOUND",
     "note": "A key bound to another org finds no such org, as on every scanning route."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/share 200.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdShare",
+    "op": "POST /api/v1/templates/{id}/share",
+    "change": "200.brandId: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/templates/{id}/share 200.headVersion: field added",
@@ -14682,6 +14834,14 @@
     "op": "POST /api/v1/templates/{id}/share",
     "change": "200.versions[].report.issues[].fix: field added",
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/use 201.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdUse",
+    "op": "POST /api/v1/templates/{id}/use",
+    "change": "201.brandId: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/templates/{id}/use 201.headVersion: field added",
@@ -14724,6 +14884,14 @@
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
   },
   {
+    "key": "POST /api/v1/templates/{id}/use/check 200.template.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdUseCheck",
+    "op": "POST /api/v1/templates/{id}/use/check",
+    "change": "200.template.brandId: field added",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/templates/{id}/use/check 200.template.headVersion: field added",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdUseCheck",
@@ -14762,6 +14930,14 @@
     "op": "POST /api/v1/templates/{id}/versions",
     "change": "200.report.issues[].fix: field added",
     "note": "A PLATFORM_BRANDING warning carries fix: { action: 'upload_logo' | 'upload_icon' }, one warning per placeholder image."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/versions 200.template.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.postTemplatesByIdVersions",
+    "op": "POST /api/v1/templates/{id}/versions",
+    "change": "200.template.brandId: field added",
+    "note": ""
   },
   {
     "key": "POST /api/v1/templates/{id}/versions 200.template.headVersion: field added",
@@ -15525,6 +15701,14 @@
     "note": "Counts the Polaris ID subjects that pin platform admin (0: the group decides). The oidc group fields are lists of exact names; empty means unset."
   },
   {
+    "key": "PUT /api/v1/templates/{id}/brand new operation",
+    "class": "additive",
+    "operationId": "templates.putTemplatesByIdBrand",
+    "op": "PUT /api/v1/templates/{id}/brand",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/templates/{id}/channels 200.levels: field added",
     "class": "additive",
     "operationId": "templates.putTemplatesByIdChannels",
@@ -15547,6 +15731,14 @@
     "op": "PUT /api/v1/templates/{id}/channels",
     "change": "200.overrides: field added",
     "note": "overrides counts the template's passes with their own choice, per channel."
+  },
+  {
+    "key": "PUT /api/v1/templates/{id}/manifest 200.brandId: field added",
+    "class": "additive",
+    "operationId": "templates.putTemplatesByIdManifest",
+    "op": "PUT /api/v1/templates/{id}/manifest",
+    "change": "200.brandId: field added",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/templates/{id}/manifest 200.headVersion: field added",

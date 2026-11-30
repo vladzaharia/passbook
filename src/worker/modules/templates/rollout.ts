@@ -64,7 +64,7 @@ async function releaseChanges(
     id: string;
     orgId: string | null;
     version: string;
-    brandId: string | null;
+    brandId?: string | null;
     previousReleaseId: string | null;
   },
 ) {
@@ -79,7 +79,7 @@ async function releaseChanges(
     fromVersion: previous?.version ?? null,
     changes: [
       ...(release.orgId
-        ? await brandChange(ctx.env.DB, release.orgId, previous?.brandId ?? null, release.brandId)
+        ? await brandChange(ctx.env.DB, release.orgId, previous?.brandId ?? null, release.brandId ?? null)
         : []),
       ...(from && to ? groupedDiff(from, to) : []),
     ],

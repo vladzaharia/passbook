@@ -56,7 +56,7 @@ export function groupedDiff(from: Side | null, to: Side): ReleaseDiffGroup[] {
 }
 
 async function brandName(db: D1Database, orgId: string, id: string | null): Promise<string> {
-  if (id === null) return (await getOrgName(db, orgId)) ?? 'Organization';
+  if (id === null) return (await getOrgName(db, orgId))?.name ?? 'Organization';
   return (await getBrand(db, orgId, id))?.name ?? 'Removed brand';
 }
 

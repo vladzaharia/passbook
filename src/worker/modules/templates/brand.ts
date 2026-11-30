@@ -1,8 +1,8 @@
+import type { z } from 'zod';
 import type {
   SetTemplateBrandResponseSchema,
   TemplateBrandPreviewSchema,
 } from '../../../shared/contracts/template-brand.ts';
-import type { z } from 'zod';
 import type { AuthContext } from '../../platform/auth.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -33,7 +33,10 @@ export async function setBrand(
   const row = await loadTemplate(ctx, auth, id);
   const authority = await authorizeTemplateMutation(ctx, auth, row, 'templates:author');
   if (row.origin === 'baked')
-    throw new ForbiddenError('Baked templates cannot be changed. Clone it first.', 'TEMPLATE_BAKED');
+    throw new ForbiddenError(
+      'Baked templates cannot be changed. Clone it first.',
+      'TEMPLATE_BAKED',
+    );
   await assertBrand(ctx, row, brandId);
   if (row.brandId !== brandId) {
     if (!(await setTemplateBrand(ctx, row, brandId, authority, ctx.clock.now())))

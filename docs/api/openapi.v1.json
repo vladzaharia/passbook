@@ -5076,6 +5076,15 @@
             },
             "default": []
           },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
           "fromBlueprint": {
             "type": [
               "object",
@@ -5226,6 +5235,15 @@
               "type": "string"
             },
             "default": []
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
           },
           "fromBlueprint": {
             "type": [
@@ -5744,6 +5762,7 @@
                 "group": {
                   "type": "string",
                   "enum": [
+                    "brand",
                     "colors",
                     "front",
                     "back",
@@ -6526,6 +6545,7 @@
                     "group": {
                       "type": "string",
                       "enum": [
+                        "brand",
                         "colors",
                         "front",
                         "back",
@@ -40545,6 +40565,14 @@
                   "minLength": 1,
                   "maxLength": 64
                 },
+                "brandId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
                 "authorName": {
                   "type": [
                     "string",
@@ -41044,6 +41072,14 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
           "authorName": {
             "type": [
               "string",
@@ -41250,6 +41286,14 @@
             "maxLength": 64
           },
           "versionAuthorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "brandId": {
             "type": [
               "string",
               "null"
@@ -41568,6 +41612,14 @@
                 "minLength": 1,
                 "maxLength": 64
               },
+              "brandId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
               "sourceReleaseId": {
                 "type": "string",
                 "minLength": 1,
@@ -41719,6 +41771,14 @@
                   "maxLength": 64
                 },
                 "approvalId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "brandId": {
                   "type": [
                     "string",
                     "null"
@@ -41947,6 +42007,14 @@
             "maxLength": 64
           },
           "approvalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "brandId": {
             "type": [
               "string",
               "null"
@@ -42373,6 +42441,14 @@
             "maxLength": 64
           },
           "approvalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "brandId": {
             "type": [
               "string",
               "null"
@@ -119835,6 +119911,205 @@
         ]
       }
     },
+    "/api/v1/templates/{id}/brand": {
+      "put": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Set the draft brand of a template; Live passes keep theirs until a Live release",
+        "tags": [
+          "templates"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "brandId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "brandId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "template": {
+                      "$ref": "#/components/schemas/TemplateDetail"
+                    }
+                  },
+                  "required": [
+                    "template"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "templates.putTemplatesByIdBrand",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BRAND_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_CREATOR_GONE",
+          "KEY_CREATOR_NOT_MEMBER",
+          "KEY_TEST_ONLY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_PERSONAL",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_BAKED",
+          "TEMPLATE_CONFLICT",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/templates/{id}/brand/preview": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Count the Live passes that stay on their brand if the draft brand changes",
+        "tags": [
+          "templates"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "brandId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "livePassesStay": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "livePassesStay"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "templates.getTemplatesByIdBrandPreview",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BRAND_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_PERSONAL",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/templates/previews": {
       "get": {
         "summary": "Sample previews for several templates",
@@ -126354,6 +126629,7 @@
           "ARCHIVE_TOO_LARGE",
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -126553,6 +126829,7 @@
           "ARCHIVE_TOO_LARGE",
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
