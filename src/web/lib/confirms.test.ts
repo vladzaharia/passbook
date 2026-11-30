@@ -10,9 +10,9 @@ import {
   revokeKeyConfirm,
   revokeScannerConfirm,
   revokeSessionsConfirm,
-  signOutDeviceConfirm,
   voidConfirm,
 } from './confirms.ts';
+import { signOutDeviceConfirm } from './confirms-scanner.ts';
 
 describe('confirm copy', () => {
   it('asks "Delete {name}?" and says it cannot be undone', () => {

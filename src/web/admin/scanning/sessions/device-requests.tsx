@@ -6,7 +6,7 @@ import { ScanDeviceSignOutSchema } from '@/shared/contracts/scan-session.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { startOfDay } from '@/shared/zoned.ts';
 import { api } from '@/web/lib/api.ts';
-import { signOutDeviceConfirm } from '@/web/lib/confirms.ts';
+import { signOutDeviceConfirm } from '@/web/lib/confirms-scanner.ts';
 import { formatTime, todayKey } from '@/web/lib/format.ts';
 import { Badge, Button, ConfirmDialog, QueryFailed, toast } from '@/web/ui/index.ts';
 
