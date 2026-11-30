@@ -2,7 +2,7 @@ import type { SdkNames } from './openapi-ratchet.ts';
 
 /** Leading verbs of SDK method names. A new verb is a decision: add it here with the rule that needs it. */
 export const METHOD_VERBS: ReadonlySet<string> = new Set(
-  `accept add apply approve archive assign attach bind cancel check clear clone close commit complete confirm connect
+  `accept add apply approve archive assign attach backfill bind cancel check clear clone close commit complete confirm connect
   consume count create decline delete detach diff disable download enable end ensure export hold import inspect join
   list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive
   reenroll refresh release remove renew reopen replace replay report request resend reset resolve restore retire
