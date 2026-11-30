@@ -47,7 +47,8 @@ export async function previewPdf(
     content: sampleContent(),
     options: body.options,
     colours: { pass: { bg: colours.bg, fg: colours.fg, label: colours.accent } },
-    mode: body.mono ? 'mono' : 'colour',
+    mode: 'live',
+    ink: body.mono ? 'mono' : 'colour',
     code: {
       value: SAMPLE_CODE,
       draw: (sym) => {

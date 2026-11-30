@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 
@@ -15,7 +16,15 @@ func main() {
 		panic(err)
 	}
 
-	result, err := pb.PrintDesigns.List(ctx, "0193a1b2-7c00-7000-8000-0000000000a1", nil)
+	var query passbook.PrintDesignsListQuery
+	if err := json.Unmarshal([]byte(`{
+  "kind": "admission",
+  "size": "a4"
+}`), &query); err != nil {
+		panic(err)
+	}
+
+	result, err := pb.PrintDesigns.List(ctx, "0193a1b2-7c00-7000-8000-0000000000a1", &query)
 	if err != nil {
 		panic(err)
 	}
