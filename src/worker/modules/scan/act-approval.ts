@@ -1,4 +1,5 @@
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
+import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { answerWithoutRow } from './act-answer.ts';
 import { commitCheckIn } from './act-check-in.ts';
@@ -285,6 +286,9 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
       credentialContext: credentials,
     };
   } catch (error) {
+    // A fence refusal says SCAN_STAFF_CHANGED; if the cap or the named person is the cause, answer as that instead.
+    if (approvedAs && error instanceof AppError && error.code === 'SCAN_STAFF_CHANGED')
+      await loadApproveAs(ctx, authorityActor, approvedAs.named.id, deskOk);
     if (reservation && !failureCommitted && !(error instanceof CommittedScanUnconfirmed))
       await reservation.refund({
         failureStatements: [

@@ -6,8 +6,9 @@ import { APPROVED } from './repo-help-transition.ts';
 
 /**
  * What Approve as re-checks inside the commit: neither the tapper nor the named person is past the
- * hourly cap (the count includes this scan once it lands), and the named person is still signed in
- * on a device. A refusal is `SCAN_STAFF_CHANGED`; the retry meets the cap check in front of the grant.
+ * hourly cap (the count is of earlier scans: this one is not written yet), the named person is still
+ * signed in on a device, and the org is still on `never`. A refusal is `SCAN_STAFF_CHANGED` or
+ * `SCAN_CONFIG_CHANGED`; the caller re-reads Approve as to answer a cap refusal as itself.
  */
 export function approveAsFences(actor: ScanActor, namedId: string, now: number): Check[] {
   const since = now - APPROVAL_HOUR_MS;
@@ -24,5 +25,9 @@ export function approveAsFences(actor: ScanActor, namedId: string, now: number):
     ...(actor.staff ? [capFor(actor.staff.id)] : []),
     capFor(namedId),
     condCheck('staff', exists('scanners', { staff_id: namedId, revoked_at: null })),
+    condCheck(
+      'config',
+      exists('settings', { key: 'scan.approvalPin', value: JSON.stringify('never') }),
+    ),
   ];
 }

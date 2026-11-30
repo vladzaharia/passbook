@@ -17,6 +17,11 @@ vi.mock('./live.ts', async (orig) => ({
   }),
 }));
 
+vi.mock('./repo-help-transition.ts', async (orig) => {
+  const mod = await orig<typeof import('./repo-help-transition.ts')>();
+  return { ...mod, approvalsSince: vi.fn(mod.approvalsSince) };
+});
+
 beforeAll(setupActionFixture);
 
 const ADD = {
@@ -204,5 +209,64 @@ describe('approve as (D29)', () => {
     expect(await code(await raise(w.s.first.headers, topic))).toBe('HELP_FORBIDDEN');
     const ok = await raise(w.b.headers, topic);
     expect(ok.status, await ok.clone().text()).toBe(200);
+  });
+
+  describe('the commit fence', () => {
+    const fillCap = async (w: Awaited<ReturnType<typeof world>>) => {
+      const first = await out(await w.go());
+      const cols = (await all<{ name: string }>(kit.env.DB, 'PRAGMA table_info(scans)')).map(
+        (c) => c.name,
+      );
+      const rest = cols.filter((c) => c !== 'id' && c !== 'idempotency_key');
+      for (let i = 0; i < 60; i++)
+        await run(
+          kit.env.DB,
+          `INSERT INTO scans (id, idempotency_key, ${rest.join(',')})
+           SELECT ?, ?, ${rest.join(',')} FROM scans WHERE id = ?`,
+          [kit.fx.ids.id(), key(), first.scanId as string],
+        );
+      return first.scanId as string;
+    };
+    it('a cap filled between the check and the commit is refused as the cap, audited, not as a staff change', async () => {
+      const w = await world();
+      await fillCap(w);
+      const [{ n: before }] = await all<{ n: number }>(
+        kit.env.DB,
+        "SELECT COUNT(*) n FROM scans WHERE state='done'",
+      );
+      // The pre-check reads an empty hour for both people; the commit's fence sees the full one.
+      vi.mocked(approvalsSince).mockResolvedValueOnce(0).mockResolvedValueOnce(0);
+      const res = await w.go();
+      expect(await code(res)).toBe('HELP_APPROVER_LIMIT');
+      const [{ n: after }] = await all<{ n: number }>(
+        kit.env.DB,
+        "SELECT COUNT(*) n FROM scans WHERE state='done'",
+      );
+      expect(after).toBe(before);
+      const rows = await all(
+        kit.env.DB,
+        "SELECT 1 FROM audit_log WHERE action = 'scan.approval.capped'",
+      );
+      expect(rows.length).toBeGreaterThan(0);
+    });
+
+    it('a mode that moved off never between the read and the commit refuses the commit', async () => {
+      const w = await world();
+      const [{ n: before }] = await all<{ n: number }>(
+        kit.env.DB,
+        "SELECT COUNT(*) n FROM scans WHERE state='done'",
+      );
+      vi.mocked(approvalsSince).mockImplementationOnce(async () => {
+        await setMode('always');
+        return 0;
+      });
+      const res = await w.go();
+      expect(await code(res)).toBe('SCAN_CONFIG_CHANGED');
+      const [{ n: after }] = await all<{ n: number }>(
+        kit.env.DB,
+        "SELECT COUNT(*) n FROM scans WHERE state='done'",
+      );
+      expect(after).toBe(before);
+    });
   });
 });

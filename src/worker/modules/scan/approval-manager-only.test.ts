@@ -3,8 +3,8 @@ import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { needsOf } from './help-raise-facts.ts';
-import { code, makeHelpSession } from './help-raise-test-fixtures.ts';
-import { codeOf } from './test-kit.ts';
+import { code, makeHelpSession, raise } from './help-raise-test-fixtures.ts';
+import { codeOf, key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
 beforeEach(async () => {
@@ -45,7 +45,7 @@ async function held(repeat: 'cooldown' | 'once') {
   expect((await out(await go({}))).kind).toBe('ok');
   const heads = await out(await go({}));
   expect(heads.kind).toBe('heads_up');
-  return { go, heads, named, desk, boss };
+  return { go, heads, named, desk, boss, pass, sessionHeaders: s.first.headers };
 }
 
 describe('approvals never commit a manager-only override', () => {
@@ -59,6 +59,24 @@ describe('approvals never commit a manager-only override', () => {
     expect(await code(viaAs)).toBe('APPROVE_AS_NOT_ALLOWED');
     const boss = await w.go({ overrideOf, approval: { staffId: w.boss.id, pin: w.boss.pin } });
     expect((await out(boss)).kind).toBe('ok');
+  });
+
+  it('a help request raised from an override act asks for a manager', async () => {
+    const w = await held('cooldown');
+    const res = await raise(w.sessionHeaders, {
+      kind: 'approval',
+      topic: 'act',
+      act: {
+        idempotencyKey: key(),
+        input: codeOf(w.pass),
+        clientTs: kit.clock.now(),
+        actionId: 'add',
+        overrideOf: w.heads.scanId,
+      },
+    });
+    const body = (await res.json()) as { request?: { needs?: string }; code?: string };
+    expect(res.status, JSON.stringify(body)).toBe(200);
+    expect(body.request?.needs).toBe('manager');
   });
 
   it('still lets a Desk PIN and Approve as take a let-in-again override', async () => {
