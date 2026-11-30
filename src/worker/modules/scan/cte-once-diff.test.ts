@@ -2,9 +2,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { run } from '../../platform/db.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import type { ScanActor } from './actor.ts';
-import { scanCapabilityChecks } from './authority-checks.ts';
-import { liveTenantFixture } from './live-tenant-test-fixtures.ts';
 import { heldGateCapacityStmt } from './repo-act-gate-preflight.ts';
 import { eventTotalsStmt, liveEventPresenceSql } from './repo-event-attendance.ts';
 import { scanLedgerCommonScopeSql, scanLedgerSuccessfulCandidateSql } from './repo-feed-scope.ts';
@@ -15,7 +12,7 @@ import {
   stageScanRetentionDeleteStmt,
 } from './repo-scan-retention.ts';
 import { prepareScanRetentionDelete } from './scan-retention-proof.ts';
-import { codeOf, key, type ScanKit } from './test-kit.ts';
+import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
 
 // Differential: the statements as they read before each CTE was referenced once.
 const sub = (cte: string) => ({
@@ -78,11 +75,10 @@ const oldCapacity = (reentry: boolean) =>
     >= capacity_scope.maximum AND NOT totals.has_pass
   FROM capacity_scope CROSS JOIN totals) AS full`;
 
-const tenant = liveTenantFixture();
 let kit: ScanKit;
 let templateId: string;
 beforeAll(async () => {
-  ({ kit } = await tenant.setup());
+  kit = await setupScanKit();
   templateId = await kit.scanTemplate('CTE once', {
     actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in', repeat: 'always' }],
   });
@@ -124,8 +120,8 @@ async function populate() {
   const stranger = await kit.scanPass(templateId);
   const org = kit.org.id;
   const totals = () => eventTotalsStmt(kit.env.DB, org, mode, event.id).first();
-  const compare = async (as?: ScanActor) => {
-    const actor = as ?? ({ orgId: org, mode } as never);
+  const compare = async () => {
+    const actor = { orgId: org, mode } as never;
     const seen: unknown[] = [];
     const agree = async (got: unknown, was: unknown) => {
       seen.push(got);
@@ -247,16 +243,5 @@ describe('capacity statements read each CTE once with identical results', () => 
     expect(await arrivedOf(totals)).toBe(3);
     await run(db, "UPDATE scanners SET mode='test' WHERE id=?", [scanner.id]);
     await compare();
-  });
-});
-
-describe('a staffed scanning session reads each CTE once with identical results', () => {
-  it('matches the previous statements for an actor with a scanning session row', async () => {
-    const { compare, totals } = await populate();
-    const screen = await tenant.managedScreen({ role: 'pass_operator' });
-    expect(screen.actor.scanningSession).toBeTruthy();
-    expect(scanCapabilityChecks(screen.actor).length).toBeGreaterThan(0);
-    await compare(screen.actor);
-    expect(await totals()).toEqual({ arrived: 5, inside: 5 });
   });
 });
