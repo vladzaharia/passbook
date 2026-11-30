@@ -400,6 +400,29 @@ type AuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type BillingRetrieveResponse struct {
+	OrgID        string                                 `json:"orgId"`
+	PayerOrgID   string                                 `json:"payerOrgId"`
+	Billable     bool                                   `json:"billable"`
+	TimeZone     string                                 `json:"timeZone"`
+	Subscription map[string]any                         `json:"subscription"`
+	Purchases    []BillingRetrieveResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingRetrieveResponsePurchasesItem struct {
+	ID       string  `json:"id"`
+	AddonID  string  `json:"addonId"`
+	Quantity int64   `json:"quantity"`
+	Status   string  `json:"status"`
+	Renews   bool    `json:"renews"`
+	StartsAt int64   `json:"startsAt"`
+	StartsOn string  `json:"startsOn"`
+	EndsAt   *int64  `json:"endsAt"`
+	EndsOn   *string `json:"endsOn"`
+}
+
+type BillingRetrieveResult = BillingRetrieveResponse
+
 type BlueprintsCheckUseParams struct {
 	OrgID       string                          `json:"orgId"`
 	Name        string                          `json:"name"`
@@ -11346,6 +11369,37 @@ type PlatformMetricsRetrieveOverviewResponseTotals struct {
 }
 
 type PlatformMetricsRetrieveOverviewResult = PlatformMetricsRetrieveOverviewResponse
+
+type PlatformOrgsBillingSetPlanBody = PlatformOrgsBillingSetPlanParams
+
+type PlatformOrgsBillingSetPlanParams struct {
+	Plan     string  `json:"plan"`
+	Interval string  `json:"interval"`
+	Note     *string `json:"note,omitempty"`
+}
+
+type PlatformOrgsBillingSetPlanResponse struct {
+	OrgID        string                                            `json:"orgId"`
+	PayerOrgID   string                                            `json:"payerOrgId"`
+	Billable     bool                                              `json:"billable"`
+	TimeZone     string                                            `json:"timeZone"`
+	Subscription map[string]any                                    `json:"subscription"`
+	Purchases    []PlatformOrgsBillingSetPlanResponsePurchasesItem `json:"purchases"`
+}
+
+type PlatformOrgsBillingSetPlanResponsePurchasesItem struct {
+	ID       string  `json:"id"`
+	AddonID  string  `json:"addonId"`
+	Quantity int64   `json:"quantity"`
+	Status   string  `json:"status"`
+	Renews   bool    `json:"renews"`
+	StartsAt int64   `json:"startsAt"`
+	StartsOn string  `json:"startsOn"`
+	EndsAt   *int64  `json:"endsAt"`
+	EndsOn   *string `json:"endsOn"`
+}
+
+type PlatformOrgsBillingSetPlanResult = PlatformOrgsBillingSetPlanResponse
 
 type PlatformOrgsCreateBody = PlatformOrgsCreateParams
 

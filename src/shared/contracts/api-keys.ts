@@ -27,6 +27,8 @@ export const PLATFORM_KEY_SCOPES = [
   'platform:templates',
   'platform:audit',
   'platform:catalog',
+  'platform:billing',
+  'platform:billing.money',
 ] as const satisfies readonly z.infer<typeof ApiScopeSchema>[];
 
 /**
@@ -46,6 +48,8 @@ export const MINTABLE_PLATFORM_SCOPES = [
   'platform:settings',
   'platform:wallet',
   'platform:catalog',
+  'platform:billing',
+  'platform:billing.money',
 ] as const satisfies readonly (typeof PLATFORM_KEY_SCOPES)[number][];
 
 /**
@@ -81,6 +85,8 @@ export const MINTABLE_SCOPES = [
   'logs:read',
   'members:read',
   'members:write',
+  'billing:read',
+  'billing:write',
   ...MINTABLE_PLATFORM_SCOPES,
 ] as const satisfies readonly z.infer<typeof ApiScopeSchema>[];
 /** Scopes that mint or reset device credentials, or invite people into developer access: named in `scopes` only, never through a role or a parent key, live and one org. */

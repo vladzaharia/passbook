@@ -1,4 +1,5 @@
 import type { Hono } from 'hono';
+import { platformBillingRoutes } from './modules/billing/routes-accounts.ts';
 import { catalogPlatformRoutes } from './modules/billing/routes-catalog.ts';
 import { catalogDraftRoutes } from './modules/billing/routes-catalog-draft.ts';
 import { platformIdentityRoutes } from './modules/identities/routes-platform.ts';
@@ -33,6 +34,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform', platformSettingsRoutes],
     ['/api/v1/platform/catalog', catalogPlatformRoutes],
     ['/api/v1/platform/catalog', catalogDraftRoutes],
+    ['/api/v1/platform', platformBillingRoutes],
     ['/api/v1/platform', devicePassPlatformRoutes],
     ['/api/v1/platform', retentionPlatformReleaseRoutes],
     // Polaris ID routes declare their own key access (`{ platform, key? }`); a person-only one refuses a key with PERSON_REQUIRED.

@@ -5683,6 +5683,56 @@
   }
  },
  {
+  "id": "billing.getOrgsByIdBilling",
+  "call": "billing.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "payerOrgId": "x",
+   "billable": false,
+   "timeZone": "x",
+   "subscription": {
+    "id": "x",
+    "planId": "x",
+    "interval": "month",
+    "status": "active",
+    "catalogVersion": 0,
+    "changeKind": "new",
+    "startsAt": 0,
+    "startsOn": "x",
+    "endsAt": 0,
+    "endsOn": "x"
+   },
+   "purchases": [
+    {
+     "id": "x",
+     "addonId": "x",
+     "quantity": 0,
+     "status": "active",
+     "renews": false,
+     "startsAt": 0,
+     "startsOn": "x",
+     "endsAt": 0,
+     "endsOn": "x"
+    }
+   ]
+  }
+ },
+ {
   "id": "developer-invitations.getOrgsByIdDeveloperInvitations",
   "call": "developer_invitations.list",
   "published": true,
@@ -9674,122 +9724,6 @@
   }
  },
  {
-  "id": "catalog.postPlatformCatalogVersions",
-  "call": "platform.catalog.create_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions",
-  "pathParams": [],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "version": 0,
-   "status": "draft",
-   "createdAt": 0,
-   "publishedAt": 0,
-   "plans": [
-    {
-     "id": "x",
-     "name": "x",
-     "rank": 0,
-     "monthlyMinor": 0,
-     "annualMinor": 0,
-     "sellable": false,
-     "quoted": false,
-     "billable": false,
-     "iconKey": "x",
-     "meters": {},
-     "quoteFloorMinor": 0
-    }
-   ],
-   "planValues": {},
-   "addons": [
-    {
-     "id": "x",
-     "name": "x",
-     "kind": "pack",
-     "grants": [
-      {
-       "key": "x",
-       "add": 0
-      }
-     ],
-     "includedFrom": "x",
-     "requires": [
-      "x"
-     ],
-     "discountable": false,
-     "sellable": false,
-     "listed": false,
-     "perUnit": false,
-     "iconKey": "x",
-     "plans": {}
-    }
-   ],
-   "eventPass": {
-    "sizes": [
-     {
-      "id": "x",
-      "priceMinor": 0,
-      "attendees": 0,
-      "scanners": 0,
-      "staff": 0,
-      "emails": 0,
-      "extraPer100Minor": 0
-     }
-    ],
-    "doorDays": 0,
-    "plans": [
-     "x"
-    ],
-    "doorFeaturesOf": "x",
-    "discountable": false,
-    "annual": false,
-    "iconKey": "x"
-   },
-   "groups": [
-    {
-     "id": "x",
-     "label": "x",
-     "iconKey": "x"
-    }
-   ],
-   "rows": [
-    {
-     "group": "x",
-     "label": "x",
-     "iconKey": "x",
-     "cells": {},
-     "listed": false
-    }
-   ],
-   "switches": {},
-   "terms": {
-    "overageCap": {
-     "default": "next_plan_price",
-     "alertsPct": [
-      0
-     ]
-    },
-    "discountClass": {
-     "pct": 0,
-     "onPlan": true,
-     "onAddons": true,
-     "onExtras": false,
-     "withAnnual": false
-    },
-    "hold": {
-     "months": 0,
-     "undoDays": 0
-    }
-   },
-   "etag": "x"
-  }
- },
- {
   "id": "catalog.getPlatformCatalogVersionsById",
   "call": "platform.catalog.retrieve_version",
   "published": false,
@@ -9908,193 +9842,6 @@
      "undoDays": 0
     }
    }
-  }
- },
- {
-  "id": "catalog.patchPlatformCatalogVersionsById",
-  "call": "platform.catalog.update_version",
-  "published": false,
-  "http": "PATCH",
-  "path": "/api/v1/platform/catalog/versions/{id}",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "body": {},
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "version": 0,
-   "status": "draft",
-   "createdAt": 0,
-   "publishedAt": 0,
-   "plans": [
-    {
-     "id": "x",
-     "name": "x",
-     "rank": 0,
-     "monthlyMinor": 0,
-     "annualMinor": 0,
-     "sellable": false,
-     "quoted": false,
-     "billable": false,
-     "iconKey": "x",
-     "meters": {},
-     "quoteFloorMinor": 0
-    }
-   ],
-   "planValues": {},
-   "addons": [
-    {
-     "id": "x",
-     "name": "x",
-     "kind": "pack",
-     "grants": [
-      {
-       "key": "x",
-       "add": 0
-      }
-     ],
-     "includedFrom": "x",
-     "requires": [
-      "x"
-     ],
-     "discountable": false,
-     "sellable": false,
-     "listed": false,
-     "perUnit": false,
-     "iconKey": "x",
-     "plans": {}
-    }
-   ],
-   "eventPass": {
-    "sizes": [
-     {
-      "id": "x",
-      "priceMinor": 0,
-      "attendees": 0,
-      "scanners": 0,
-      "staff": 0,
-      "emails": 0,
-      "extraPer100Minor": 0
-     }
-    ],
-    "doorDays": 0,
-    "plans": [
-     "x"
-    ],
-    "doorFeaturesOf": "x",
-    "discountable": false,
-    "annual": false,
-    "iconKey": "x"
-   },
-   "groups": [
-    {
-     "id": "x",
-     "label": "x",
-     "iconKey": "x"
-    }
-   ],
-   "rows": [
-    {
-     "group": "x",
-     "label": "x",
-     "iconKey": "x",
-     "cells": {},
-     "listed": false
-    }
-   ],
-   "switches": {},
-   "terms": {
-    "overageCap": {
-     "default": "next_plan_price",
-     "alertsPct": [
-      0
-     ]
-    },
-    "discountClass": {
-     "pct": 0,
-     "onPlan": true,
-     "onAddons": true,
-     "onExtras": false,
-     "withAnnual": false
-    },
-    "hold": {
-     "months": 0,
-     "undoDays": 0
-    }
-   },
-   "etag": "x"
-  }
- },
- {
-  "id": "catalog.getPlatformCatalogVersionsByIdDiff",
-  "call": "platform.catalog.diff_version",
-  "published": false,
-  "http": "GET",
-  "path": "/api/v1/platform/catalog/versions/{id}/diff",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [
-   {
-    "name": "against",
-    "py": "against",
-    "value": "current"
-   }
-  ],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "version": 0,
-   "against": 0,
-   "changes": [
-    {
-     "path": "x"
-    }
-   ]
-  }
- },
- {
-  "id": "catalog.postPlatformCatalogVersionsByIdValidate",
-  "call": "platform.catalog.check_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/validate",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "version": 0,
-   "valid": false,
-   "violations": [
-    {
-     "rule": "x",
-     "severity": "error",
-     "message": "x"
-    }
-   ]
   }
  },
  {
@@ -10469,6 +10216,62 @@
   }
  },
  {
+  "id": "polaris-groups.postPlatformIdpGroupsByKeyMembers",
+  "call": "platform.groups.members.create",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/idp/groups/{key}/members",
+  "pathParams": [
+   {
+    "name": "key",
+    "py": "key",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "userId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "subject": "x",
+   "userId": "x",
+   "source": "manual",
+   "createdAt": 0
+  }
+ },
+ {
+  "id": "polaris-groups.deletePlatformIdpGroupsByKeyMembersById",
+  "call": "platform.groups.members.delete",
+  "published": false,
+  "http": "DELETE",
+  "path": "/api/v1/platform/idp/groups/{key}/members/{id}",
+  "pathParams": [
+   {
+    "name": "key",
+    "py": "key",
+    "integer": false
+   },
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
+  }
+ },
+ {
   "id": "polaris-groups.getPlatformIdpGroupsByKeyRules",
   "call": "platform.groups.rules.list",
   "published": false,
@@ -10498,6 +10301,63 @@
     }
    ],
    "nextCursor": null
+  }
+ },
+ {
+  "id": "polaris-groups.postPlatformIdpGroupsByKeyRules",
+  "call": "platform.groups.rules.create",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/idp/groups/{key}/rules",
+  "pathParams": [
+   {
+    "name": "key",
+    "py": "key",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "orgId": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "orgRoles": [
+    "org_admin"
+   ],
+   "createdAt": 0
+  }
+ },
+ {
+  "id": "polaris-groups.deletePlatformIdpGroupsByKeyRulesById",
+  "call": "platform.groups.rules.delete",
+  "published": false,
+  "http": "DELETE",
+  "path": "/api/v1/platform/idp/groups/{key}/rules/{id}",
+  "pathParams": [
+   {
+    "name": "key",
+    "py": "key",
+    "integer": false
+   },
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
   }
  },
  {
@@ -10760,6 +10620,153 @@
     }
    ],
    "nextCursor": null
+  }
+ },
+ {
+  "id": "platform-invitations.postPlatformInvitations",
+  "call": "platform.invitations.create",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/invitations",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "email": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "email": "x",
+   "groups": [
+    "x"
+   ],
+   "developer": false,
+   "state": "pending",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "acceptedAt": 0,
+   "revokedAt": 0,
+   "createdBy": {
+    "kind": "user",
+    "id": "x",
+    "name": "x"
+   }
+  }
+ },
+ {
+  "id": "platform-invitations.deletePlatformInvitationsById",
+  "call": "platform.invitations.revoke",
+  "published": false,
+  "http": "DELETE",
+  "path": "/api/v1/platform/invitations/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "id": "platform-invitations.postPlatformInvitationsByIdResend",
+  "call": "platform.invitations.resend",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/invitations/{id}/resend",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "email": "x",
+   "groups": [
+    "x"
+   ],
+   "developer": false,
+   "state": "pending",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "acceptedAt": 0,
+   "revokedAt": 0,
+   "createdBy": {
+    "kind": "user",
+    "id": "x",
+    "name": "x"
+   }
+  }
+ },
+ {
+  "id": "billing.postPlatformOrgsByIdBillingPlan",
+  "call": "platform.orgs.billing.set_plan",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/orgs/{id}/billing/plan",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "plan": "x",
+   "interval": "month"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "payerOrgId": "x",
+   "billable": false,
+   "timeZone": "x",
+   "subscription": {
+    "id": "x",
+    "planId": "x",
+    "interval": "month",
+    "status": "active",
+    "catalogVersion": 0,
+    "changeKind": "new",
+    "startsAt": 0,
+    "startsOn": "x",
+    "endsAt": 0,
+    "endsOn": "x"
+   },
+   "purchases": [
+    {
+     "id": "x",
+     "addonId": "x",
+     "quantity": 0,
+     "status": "active",
+     "renews": false,
+     "startsAt": 0,
+     "startsOn": "x",
+     "endsAt": 0,
+     "endsOn": "x"
+    }
+   ]
   }
  },
  {

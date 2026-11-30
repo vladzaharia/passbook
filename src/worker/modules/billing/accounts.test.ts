@@ -1,0 +1,236 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { fakeAuth, makeUser } from '../../../../test/helpers/index.ts';
+import type { OrgBillingDto } from '../../../shared/contracts/billing-accounts.ts';
+import { createApp } from '../../app.ts';
+import { all, first, run } from '../../platform/db.ts';
+import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
+import { clearSettingsCache } from '../settings/service.ts';
+
+const fake = fakeAuth();
+let rk: RetentionKit;
+let app: ReturnType<typeof createApp>;
+beforeAll(async () => {
+  rk = await retentionKit();
+  fake.bindSessions(rk.kit.env.DB, rk.kit.clock);
+  fake.bindApiKeys(rk.kit.env, rk.kit.clock);
+  app = createApp({ stores: fake.stores, clock: rk.kit.clock });
+}, 30_000);
+
+const call = (method: string, path: string, headers: Record<string, string>, body?: unknown) =>
+  app.request(
+    path,
+    {
+      method,
+      headers: {
+        ...headers,
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    },
+    rk.kit.env,
+  );
+const orgPath = (orgId: string) => `/api/v1/orgs/${orgId}/billing`;
+const planPath = (orgId: string) => `/api/v1/platform/orgs/${orgId}/billing/plan`;
+const PLAN = { plan: 'business', interval: 'year', note: 'Agreed on a call' } as const;
+
+async function member(orgId: string, roles: string[]) {
+  const { fx, env, clock } = rk.kit;
+  const user = await makeUser(fx);
+  const invitationId = fx.ids.id();
+  const now = clock.now();
+  await run(
+    env.DB,
+    `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      invitationId,
+      orgId,
+      user.primaryEmail,
+      JSON.stringify(roles),
+      fx.ids.token(),
+      now,
+      now + 3_600_000,
+      now,
+    ],
+  );
+  await run(
+    env.DB,
+    `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    [fx.ids.id(), orgId, user.id, invitationId, JSON.stringify(roles), now],
+  );
+  return { orgId, headers: fake.user(user.id) };
+}
+
+async function people() {
+  const admin = await rk.org(['org_admin']);
+  const reader = await member(admin.orgId, ['read_only']);
+  const operator = await member(admin.orgId, ['pass_operator']);
+  const root = await rk.platform();
+  return {
+    orgId: admin.orgId,
+    admin: fake.user(admin.userId),
+    reader,
+    operator,
+    root: fake.session({ userId: root.userId, roles: ['admin', 'user'] }),
+  };
+}
+
+describe('GET /orgs/{id}/billing', () => {
+  it('reads the account and the first subscription of an org', async () => {
+    const p = await people();
+    const res = await call('GET', orgPath(p.orgId), p.admin);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    const body = (await res.json()) as OrgBillingDto;
+    expect(body).toMatchObject({
+      orgId: p.orgId,
+      payerOrgId: p.orgId,
+      billable: false,
+      subscription: { planId: 'legacy', interval: 'month', status: 'active', changeKind: 'new' },
+      purchases: [],
+    });
+  });
+
+  it('reads dates in the org zone, never UTC', async () => {
+    const p = await people();
+    // 02:00 UTC on 2 January is the evening of 1 January in the default Los Angeles zone.
+    const at = Date.UTC(2030, 0, 2, 2, 0, 0);
+    await run(rk.kit.env.DB, 'UPDATE billing_subscriptions SET starts_at = ? WHERE org_id = ?', [
+      at,
+      p.orgId,
+    ]);
+    clearSettingsCache(rk.kit.env.DB);
+    const la = (await (await call('GET', orgPath(p.orgId), p.admin)).json()) as OrgBillingDto;
+    expect(la.timeZone).toBe('America/Los_Angeles');
+    expect(la.subscription?.startsAt).toBe(at);
+    expect(la.subscription?.startsOn).toBe('2030-01-01');
+
+    await run(
+      rk.kit.env.DB,
+      `INSERT OR REPLACE INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, 'org.timeZone', '"Pacific/Auckland"', NULL, 1)`,
+      [`org:${p.orgId}`],
+    );
+    clearSettingsCache(rk.kit.env.DB);
+    const nz = (await (await call('GET', orgPath(p.orgId), p.admin)).json()) as OrgBillingDto;
+    expect(nz.subscription?.startsOn).toBe('2030-01-02');
+  });
+
+  it('reads for read_only, and refuses a role and a key without billing:read', async () => {
+    const p = await people();
+    expect((await call('GET', orgPath(p.reader.orgId), p.reader.headers)).status).toBe(200);
+    expect((await call('GET', orgPath(p.operator.orgId), p.operator.headers)).status).toBe(403);
+    const key = (scopes: ('billing:read' | 'org:read' | 'passes:read')[]) =>
+      fake.apiKey({ orgId: p.orgId, scopes });
+    expect((await call('GET', orgPath(p.orgId), key(['org:read', 'passes:read']))).status).toBe(
+      403,
+    );
+    expect((await call('GET', orgPath(p.orgId), key(['billing:read']))).status).toBe(200);
+    expect((await call('GET', orgPath(p.orgId), {})).status).toBe(401);
+  });
+
+  it('refuses another org', async () => {
+    const p = await people();
+    const other = await rk.org(['org_admin']);
+    expect((await call('GET', orgPath(other.orgId), p.admin)).status).toBe(403);
+  });
+});
+
+describe('POST /platform/orgs/{id}/billing/plan', () => {
+  it('moves an org to a plan: the old subscription ends, the new one starts, the audit row lands', async () => {
+    const p = await people();
+    const res = await call('POST', planPath(p.orgId), p.root, PLAN);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as OrgBillingDto;
+    expect(body.billable).toBe(true);
+    expect(body.subscription).toMatchObject({
+      planId: 'business',
+      interval: 'year',
+      changeKind: 'admin',
+      status: 'active',
+    });
+    const subs = await all<{ plan_id: string; status: string; previous_id: string | null }>(
+      rk.kit.env.DB,
+      'SELECT plan_id, status, previous_id FROM billing_subscriptions WHERE org_id = ? ORDER BY starts_at, plan_id',
+      [p.orgId],
+    );
+    expect(subs.map((s) => [s.plan_id, s.status]).sort()).toEqual([
+      ['business', 'active'],
+      ['legacy', 'ended'],
+    ]);
+    const audit = await first<{ detail: string }>(
+      rk.kit.env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'org.billing_plan_set' AND org_id = ?",
+      [p.orgId],
+    );
+    expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({
+      plan: { from: 'legacy', to: 'business' },
+      note: 'Agreed on a call',
+    });
+  });
+
+  it('does nothing when the plan stands', async () => {
+    const p = await people();
+    await call('POST', planPath(p.orgId), p.root, PLAN);
+    const again = await call('POST', planPath(p.orgId), p.root, PLAN);
+    expect(again.status).toBe(200);
+    const n = await first<{ n: number }>(
+      rk.kit.env.DB,
+      'SELECT count(*) AS n FROM billing_subscriptions WHERE org_id = ?',
+      [p.orgId],
+    );
+    expect(n?.n).toBe(2);
+  });
+
+  it('refuses an unknown plan and an unknown org', async () => {
+    const p = await people();
+    expect((await call('POST', planPath(p.orgId), p.root, { ...PLAN, plan: 'nope' })).status).toBe(
+      422,
+    );
+    expect((await call('POST', planPath('nope'), p.root, PLAN)).status).toBe(404);
+  });
+
+  it('refuses an org admin and a Platform key without the money scope', async () => {
+    const p = await people();
+    expect((await call('POST', planPath(p.orgId), p.admin, PLAN)).status).toBe(403);
+    const noMoney = fake.platformKey({ scopes: ['platform:billing'] });
+    const res = await call('POST', planPath(p.orgId), noMoney, PLAN);
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { code: string }).code).toBe('MONEY_SCOPE_REQUIRED');
+    const noScope = fake.platformKey({ scopes: ['platform:billing.money'] });
+    expect((await call('POST', planPath(p.orgId), noScope, PLAN)).status).toBe(403);
+  });
+
+  it('admits a Platform key with both scopes', async () => {
+    const p = await people();
+    const key = fake.platformKey({ scopes: ['platform:billing', 'platform:billing.money'] });
+    expect((await call('POST', planPath(p.orgId), key, PLAN)).status).toBe(200);
+  });
+
+  it('asks a stale session to sign in again', async () => {
+    const p = await people();
+    const root = await rk.platform();
+    const stale = fake.session({
+      userId: root.userId,
+      roles: ['admin', 'user'],
+      authTime: rk.kit.clock.now() - 60 * 60_000,
+    });
+    const res = await call('POST', planPath(p.orgId), stale, PLAN);
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { code: string }).code).toBe('STEP_UP_REQUIRED');
+  });
+});
+
+describe('every org has an account', () => {
+  it('has one account and one active subscription per org', async () => {
+    await people();
+    const rows = await all<{ id: string; accounts: number; subs: number }>(
+      rk.kit.env.DB,
+      `SELECT o.id,
+         (SELECT count(*) FROM billing_accounts a WHERE a.org_id = o.id) AS accounts,
+         (SELECT count(*) FROM billing_subscriptions s WHERE s.org_id = o.id AND s.status = 'active') AS subs
+       FROM orgs o`,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect([r.id, r.accounts, r.subs]).toEqual([r.id, 1, 1]);
+  });
+});

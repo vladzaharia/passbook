@@ -700,12 +700,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeys",
     "op": "GET /api/v1/api-keys",
     "change": "200.items[].scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:catalog\" added",
@@ -823,12 +855,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysById",
     "op": "GET /api/v1/api-keys/{id}",
     "change": "200.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:catalog\" added",
@@ -863,6 +927,22 @@
     "note": "New scope platform:read, for Platform keys only. It reads every platform route a key may call. Never mixed with an organization scope."
   },
   {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysMe",
@@ -877,6 +957,22 @@
     "op": "GET /api/v1/api-keys/me",
     "change": "200.scopes[]: enum value \"nfc:keys\" added",
     "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:catalog\" added",
@@ -1623,6 +1719,22 @@
     "note": "resourceId is the pass, template or key the call touched."
   },
   {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "developer.getHome",
@@ -1637,6 +1749,22 @@
     "op": "GET /api/v1/developer/home",
     "change": "200.keys[].scopes[]: enum value \"nfc:keys\" added",
     "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
+  },
+  {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:catalog\" added",
@@ -1791,12 +1919,44 @@
     "note": "resourceId is the pass, template or key the call touched."
   },
   {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "developer.getRail",
     "op": "GET /api/v1/developer/rail",
     "change": "200.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:catalog\" added",
@@ -3130,6 +3290,14 @@
     "note": "plan names the organization's plan (preset and label); platform directory responses only, null when it has no features row."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/billing new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBilling",
+    "op": "GET /api/v1/orgs/{id}/billing",
+    "change": "new operation",
+    "note": "Reads the org billing account, active subscription and purchases, with dates in the org time zone."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/developer-invitations new operation",
     "class": "additive",
     "operationId": "developer-invitations.getOrgsByIdDeveloperInvitations",
@@ -3417,6 +3585,22 @@
     "op": "GET /api/v1/orgs/{id}/memberships",
     "change": "200.items[].accessPaused: field added",
     "note": "A member whose Polaris ID access PassBook paused reads accessPaused: true."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/memberships 200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsByIdMemberships",
+    "op": "GET /api/v1/orgs/{id}/memberships",
+    "change": "200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/memberships 200.items[].capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsByIdMemberships",
+    "op": "GET /api/v1/orgs/{id}/memberships",
+    "change": "200.items[].capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
   },
   {
     "key": "GET /api/v1/orgs/{id}/memberships 200.items[].capabilities[]: enum value \"logs:read\" added",
@@ -3786,6 +3970,22 @@
     "op": "GET /api/v1/orgs/{orgId}/wallet-health",
     "change": "new operation",
     "note": "wallet:read: each open wallet with last update, queued, failed in 24 h and unknown outcomes. Unreleased or unenrolled wallets are left out."
+  },
+  {
+    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsMembershipsMe",
+    "op": "GET /api/v1/orgs/memberships/me",
+    "change": "200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsMembershipsMe",
+    "op": "GET /api/v1/orgs/memberships/me",
+    "change": "200.items[].capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
   },
   {
     "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"logs:read\" added",
@@ -6988,6 +7188,22 @@
     "note": "A member whose Polaris ID access PassBook paused reads accessPaused: true."
   },
   {
+    "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} 200.capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
+    "op": "PATCH /api/v1/orgs/{id}/memberships/{membershipId}",
+    "change": "200.capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} 200.capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
+    "op": "PATCH /api/v1/orgs/{id}/memberships/{membershipId}",
+    "change": "200.capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
     "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} 200.capabilities[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
@@ -8103,12 +8319,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeys",
     "op": "POST /api/v1/api-keys",
     "change": "201.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:catalog\" added",
@@ -8175,6 +8423,22 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"billing:read\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"billing:write\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"logs:read\" added",
     "class": "additive",
     "operationId": "api-keys.postApiKeys",
@@ -8221,6 +8485,22 @@
     "op": "POST /api/v1/api-keys",
     "change": "body.scopes[]: enum value \"platform:audit\" added",
     "note": "Platform keys may hold platform:audit: read the ledger of calls to Polaris ID."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:billing\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:catalog\" added",
@@ -8434,12 +8714,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|0.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:catalog\" added",
@@ -8557,12 +8869,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:catalog\" added",
@@ -8680,12 +9024,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.previous.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:catalog\" added",
@@ -8803,12 +9179,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|0.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:catalog\" added",
@@ -8926,12 +9334,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|1.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:catalog\" added",
@@ -9049,12 +9489,44 @@
     "note": "rateTier is now t60, t120, t600, t3000, t6000 or t12000; standard, high and bulk became t600, t3000, t12000."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:catalog\" added",
@@ -10074,6 +10546,22 @@
     "note": "Platform invitations: the preview names the groups, and the kind can be platform."
   },
   {
+    "key": "POST /api/v1/invitations/accept 200.membership.capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "invitations.postInvitationsAccept",
+    "op": "POST /api/v1/invitations/accept",
+    "change": "200.membership.capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "POST /api/v1/invitations/accept 200.membership.capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "invitations.postInvitationsAccept",
+    "op": "POST /api/v1/invitations/accept",
+    "change": "200.membership.capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
     "key": "POST /api/v1/invitations/accept 200.membership.capabilities[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "invitations.postInvitationsAccept",
@@ -10544,6 +11032,22 @@
     "op": "POST /api/v1/orgs/{orgId}/wallet-health/{provider}/recheck",
     "change": "new operation",
     "note": "passes:write: sends uncertain updates past the 10 minute window to settle; answers due and waiting."
+  },
+  {
+    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
   },
   {
     "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"logs:read\" added",
@@ -11152,6 +11656,14 @@
     "op": "POST /api/v1/platform/invitations/{id}/resend",
     "change": "new operation",
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
+  },
+  {
+    "key": "POST /api/v1/platform/orgs/{id}/billing/plan new operation",
+    "class": "additive",
+    "operationId": "billing.postPlatformOrgsByIdBillingPlan",
+    "op": "POST /api/v1/platform/orgs/{id}/billing/plan",
+    "change": "new operation",
+    "note": "Moves an org to a plan. Needs platform:billing.money on a key, or a fresh sign-in on a session."
   },
   {
     "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed new operation",

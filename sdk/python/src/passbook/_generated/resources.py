@@ -232,6 +232,20 @@ class PlatformMetricsResource:
         return self._core.request("GET", "/api/v1/metrics/platform/overview", query={"templateId": template_id, "range": range}, result=m.PlatformMetricsRetrieveOverviewResult, **opts)
 
 
+class PlatformOrgsBillingResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def set_plan(
+        self,
+        id: str,
+        body: m.PlatformOrgsBillingSetPlanBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsBillingSetPlanResult:
+        """Move an organization to a plan of the newest catalog, from now `POST /api/v1/platform/orgs/{id}/billing/plan`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/plan", body=body, result=m.PlatformOrgsBillingSetPlanResult, **opts)
+
+
 class PlatformOrgsEntitlementsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -346,6 +360,7 @@ class PlatformOrgsPersonalLabelsResource:
 class PlatformOrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.billing = PlatformOrgsBillingResource(core)
         self.entitlements = PlatformOrgsEntitlementsResource(core)
         self.usage = PlatformOrgsUsageResource(core)
         self.legal_holds = PlatformOrgsLegalHoldsResource(core)
@@ -2323,6 +2338,19 @@ class OperationsResource:
     ) -> m.OperationsRetryResult:
         """Retry a failed operation under the same id with the next attempt `POST /api/v1/operations/{id}/retry`"""
         return self._core.request("POST", f"/api/v1/operations/{_p(id)}/retry", idempotent=True, result=m.OperationsRetryResult, **opts)
+
+
+class BillingResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingRetrieveResult:
+        """Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing", result=m.BillingRetrieveResult, **opts)
 
 
 class DeveloperInvitationsResource:
@@ -4411,6 +4439,7 @@ class Resources:
         self.message_rules = MessageRulesResource(core)
         self.nfc = NfcResource(core)
         self.operations = OperationsResource(core)
+        self.billing = BillingResource(core)
         self.developer_invitations = DeveloperInvitationsResource(core)
         self.developers = DevelopersResource(core)
         self.orgs = OrgsResource(core)

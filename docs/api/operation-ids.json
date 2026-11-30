@@ -30,6 +30,8 @@
   "auth.postAuthMagicConsume",
   "auth.postAuthMagicRequest",
   "auth.postAuthMagicResend",
+  "billing.getOrgsByIdBilling",
+  "billing.postPlatformOrgsByIdBillingPlan",
   "brand.deleteBrandWebLogo",
   "brand.getBrand",
   "brand.patchBrand",

@@ -37,6 +37,7 @@ export const ROLE_GRANTS: Record<OrgRole, OrgCapability[]> = {
     'scanning:read',
     'audit:read',
     'logs:read',
+    'billing:read',
   ],
 };
 

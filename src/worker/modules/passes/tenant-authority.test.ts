@@ -686,6 +686,8 @@ describe('tenant pass authorization', () => {
       'integrations:read': ['org_admin', 'integration_admin', 'read_only'],
       'integrations:manage': ['org_admin', 'integration_admin'],
       'logs:read': ['org_admin', 'integration_admin', 'read_only'],
+      'billing:read': ['org_admin', 'read_only'],
+      'billing:manage': ['org_admin'],
       'templates:read': [
         'org_admin',
         'integration_admin',

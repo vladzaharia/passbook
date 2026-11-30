@@ -214,6 +214,25 @@ func (r *PlatformMetricsResource) RetrieveOverview(ctx context.Context, query *P
 	return &out, nil
 }
 
+type PlatformOrgsBillingResource struct {
+	c *core
+}
+
+func newPlatformOrgsBillingResource(c *core) *PlatformOrgsBillingResource {
+	return &PlatformOrgsBillingResource{
+		c: c,
+	}
+}
+
+// SetPlan Move an organization to a plan of the newest catalog, from now `POST /api/v1/platform/orgs/{id}/billing/plan`
+func (r *PlatformOrgsBillingResource) SetPlan(ctx context.Context, id string, body *PlatformOrgsBillingSetPlanBody, opts ...RequestOption) (*PlatformOrgsBillingSetPlanResult, error) {
+	var out PlatformOrgsBillingSetPlanResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/plan", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsEntitlementsResource struct {
 	c *core
 }
@@ -335,6 +354,7 @@ func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *Pl
 
 type PlatformOrgsResource struct {
 	c                 *core
+	Billing           *PlatformOrgsBillingResource
 	Entitlements      *PlatformOrgsEntitlementsResource
 	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
@@ -345,6 +365,7 @@ type PlatformOrgsResource struct {
 func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 	return &PlatformOrgsResource{
 		c:                 c,
+		Billing:           newPlatformOrgsBillingResource(c),
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
 		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
@@ -2534,6 +2555,25 @@ func (r *OperationsResource) Retry(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+type BillingResource struct {
+	c *core
+}
+
+func newBillingResource(c *core) *BillingResource {
+	return &BillingResource{
+		c: c,
+	}
+}
+
+// Retrieve Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`
+func (r *BillingResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingRetrieveResult, error) {
+	var out BillingRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type DeveloperInvitationsResource struct {
 	c *core
 }
@@ -4701,6 +4741,7 @@ type Resources struct {
 	MessageRules         *MessageRulesResource
 	NFC                  *NfcResource
 	Operations           *OperationsResource
+	Billing              *BillingResource
 	DeveloperInvitations *DeveloperInvitationsResource
 	Developers           *DevelopersResource
 	Orgs                 *OrgsResource
@@ -4749,6 +4790,7 @@ func newResources(c *core) Resources {
 		MessageRules:         newMessageRulesResource(c),
 		NFC:                  newNfcResource(c),
 		Operations:           newOperationsResource(c),
+		Billing:              newBillingResource(c),
 		DeveloperInvitations: newDeveloperInvitationsResource(c),
 		Developers:           newDevelopersResource(c),
 		Orgs:                 newOrgsResource(c),
