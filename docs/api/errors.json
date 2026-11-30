@@ -155,6 +155,15 @@
       ]
     },
     {
+      "code": "AI_OP_REFUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "assistant"
+      ]
+    },
+    {
       "code": "AI_PRINCIPAL_REVOKED",
       "statuses": [
         403

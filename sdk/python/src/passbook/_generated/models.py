@@ -2787,6 +2787,7 @@ class AssistantRunsCancelResponse(_Model):
     interim: str | None
     credits: AssistantRunsCancelResponseCredits
     proposal: _Dict[str, _Any] | None
+    links: _List[str]
     resultTemplateId: str | None
     result: _Dict[str, _Any] | None
     preview: _Dict[str, _Any] | None
@@ -2813,6 +2814,7 @@ class AssistantRunsRetrieveResponse(_Model):
     interim: str | None
     credits: AssistantRunsRetrieveResponseCredits
     proposal: _Dict[str, _Any] | None
+    links: _List[str]
     resultTemplateId: str | None
     result: _Dict[str, _Any] | None
     preview: _Dict[str, _Any] | None

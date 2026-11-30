@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { loadRunImages } from '../images.ts';
 import { buildDraft, validateDraft } from './draft-build.ts';
 import type { CheckDraftInput } from './inputs.ts';
+import { builtLinks, LINK_UNCONFIRMED, refusedKeyIn } from './link-gate.ts';
 import { loadDraft, type StoredDraft, saveDraft } from './repo-draft.ts';
 import { toolError } from './results.ts';
 import type { ToolResult, ToolScope } from './types.ts';
@@ -43,6 +44,8 @@ export async function checkDraft(
   scope: ToolScope,
   input: Input,
 ): Promise<ToolResult> {
+  const refused = refusedKeyIn(input.ops);
+  if (refused) return toolError(`OP_REFUSED: ${refused} cannot be set by the assistant.`);
   const prior = await loadDraft(ctx.env.DB, scope.orgId, scope.runId);
   // The run's own images become draft files the ops point at by name (D13).
   const assets =
@@ -54,8 +57,17 @@ export async function checkDraft(
   };
   const built = await buildDraft(ctx, scope, draft);
   const checked = await validateDraft(ctx, scope, built);
-  const errors = checked.report.issues.filter((i) => i.severity === 'error');
-  if (errors.length === 0) {
+  const errors: Array<{ code: string; message: string; path?: string }> =
+    checked.report.issues.filter((i) => i.severity === 'error');
+  // A draft with only unconfirmed links is kept: finishing on it ends the run as a question with them.
+  const valid = errors.length === 0;
+  const links = await builtLinks(ctx, scope, built);
+  if (links.length > 0)
+    errors.push({
+      code: LINK_UNCONFIRMED,
+      message: `The draft adds links the member did not write: ${links.join(', ')}. Remove them, or finish with outcome question to ask the member.`,
+    });
+  if (valid) {
     const keep =
       prior?.testInput &&
       checkInput(

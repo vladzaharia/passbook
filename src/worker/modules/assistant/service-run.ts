@@ -25,6 +25,12 @@ export function proposalOf(row: Raw): AssistantRun['proposal'] {
     : null;
 }
 
+/** The targets a `question` run waits on the member to confirm. */
+export function linksOf(row: Raw): string[] {
+  if (row.status !== 'question' || !row.draft) return [];
+  return (JSON.parse(row.draft) as StoredDraft).links ?? [];
+}
+
 /** A run of the caller's own (member or key): anyone else's, or another org's, is not found. */
 export async function loadOwnRun(
   ctx: ServiceContext,
@@ -61,6 +67,7 @@ export const runDto = (row: Raw): AssistantRun => ({
   interim: row.interim_text,
   credits: { reserved: row.reserved_credits, charged: row.credits_charged },
   proposal: proposalOf(row),
+  links: linksOf(row),
   resultTemplateId: row.result_template_id,
   result: resultOf(row),
   preview: null,

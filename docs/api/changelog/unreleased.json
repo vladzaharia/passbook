@@ -894,7 +894,15 @@
     "operationId": "assistant.getAssistantRunsById",
     "op": "GET /api/v1/assistant/runs/{id}",
     "change": "new operation",
-    "note": "Reads a run: phase, credits, proposal, and once there is one preview, result ids and summary rows. Only its starter sees it; others get 404."
+    "note": "Reads a run: phase, credits, proposal, the links a question waits on, and once there is one preview, result ids and summary rows. Only its starter sees it; others get 404."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.links: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.links: field added",
+    "note": "A run that ends as a question lists links the member must confirm; replying with them as a follow-up confirms them."
   },
   {
     "key": "GET /api/v1/assistant/status 200.banner: field added",
@@ -8249,6 +8257,14 @@
     "op": "POST /api/v1/assistant/runs/{id}/cancel",
     "change": "new operation",
     "note": "Stops a run and charges the credits it used. The key that started the run may call it; anyone else gets 404."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.links: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.links: field added",
+    "note": "A run that ends as a question lists links the member must confirm; replying with them as a follow-up confirms them."
   },
   {
     "key": "POST /api/v1/broadcasts 201.message: field added",

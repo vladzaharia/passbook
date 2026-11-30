@@ -9,6 +9,7 @@ import { getTemplate } from '../../templates/repo.ts';
 import { forkIntoOrg, memberAuthority } from './apply-fork.ts';
 import { holdsCapability, requireCapability } from './authority.ts';
 import { buildDraft } from './draft-build.ts';
+import { holdUnconfirmed, LINK_UNCONFIRMED, refusedKeyIn } from './link-gate.ts';
 import { countTemplates, loadDraft, type StoredDraft, saveDraft } from './repo-draft.ts';
 import type { ApplyResult, ToolScope } from './types.ts';
 
@@ -35,6 +36,12 @@ export async function applyCreate(ctx: ServiceContext, scope: ToolScope): Promis
   await requireCapability(ctx, orgId, authority);
   const draft = await loadDraft(ctx.env.DB, orgId, runId);
   if (!draft) throw new ConflictError('The run has no draft to apply.', 'AI_DRAFT_MISSING');
+  if (!draft.applied?.templateId) {
+    if (refusedKeyIn(draft.ops))
+      throw new ConflictError('The draft sets a key the assistant may not.', 'AI_OP_REFUSED');
+    if ((await holdUnconfirmed(ctx, scope)).length > 0)
+      throw new ConflictError('The draft adds links the member did not write.', LINK_UNCONFIRMED);
+  }
   const applied = draft.applied ?? {};
   draft.applied = applied;
   const persist = () => saveDraft(ctx.env.DB, orgId, runId, draft, ctx.clock.now());

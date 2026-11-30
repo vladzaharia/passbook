@@ -5,6 +5,7 @@ import { runImageRows } from '../repo-images.ts';
 import { startRun } from '../repo-runs.ts';
 import { settleRun } from '../settle.ts';
 import { applyCreate } from '../tools/index.ts';
+import { LINK_UNCONFIRMED } from '../tools/link-gate.ts';
 import { estimateInput, worstCaseOf } from './budget.ts';
 import { buildOrgContext } from './context.ts';
 import { endOperation, recordPhase } from './phase.ts';
@@ -63,6 +64,8 @@ export async function runApply(
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     ctx.log.warn('ai.apply.refused', { orgId: p.orgId, runId: p.runId, code: error.code });
+    if (error.code === LINK_UNCONFIRMED)
+      return { next: 'end', end: { outcome: 'question', stopReason: 'link_unconfirmed' } };
     // A stopped run keeps its charge for the calls it made; only the missing draft is told.
     return ending.outcome === 'capped'
       ? { next: 'end', end: { ...ending, interim: ending.interim ?? OUT_OF_CREDITS } }

@@ -20,6 +20,8 @@ import type { ToolScope } from './types.ts';
 
 export interface BuiltDraft {
   doc: DesignDoc;
+  /** The base the ops were applied to. */
+  baseDoc: DesignDoc;
   /** The id and version the ops were applied to. */
   sourceId: string;
   baseVersion: string;
@@ -58,6 +60,7 @@ export async function buildDraft(
   const name = typeof next.manifest.name === 'string' ? next.manifest.name : row.name;
   return {
     doc: next,
+    baseDoc: doc,
     sourceId: row.id,
     baseVersion: v.version,
     blueprint,

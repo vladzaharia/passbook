@@ -287,6 +287,7 @@ export type AssistantRunsCancelResponse = {
     baseVersion: string;
     ops: Array<Record<string, unknown>>;
   } | null;
+  links: Array<string>;
   resultTemplateId: string | null;
   result: {
     templateId: string;
@@ -320,6 +321,7 @@ export type AssistantRunsRetrieveResponse = {
     baseVersion: string;
     ops: Array<Record<string, unknown>>;
   } | null;
+  links: Array<string>;
   resultTemplateId: string | null;
   result: {
     templateId: string;

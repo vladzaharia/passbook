@@ -57262,6 +57262,12 @@
               "ops"
             ]
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "resultTemplateId": {
             "type": [
               "string",
@@ -57347,6 +57353,7 @@
           "interim",
           "credits",
           "proposal",
+          "links",
           "resultTemplateId",
           "result",
           "preview",
@@ -57462,6 +57469,12 @@
               "ops"
             ]
           },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "resultTemplateId": {
             "type": [
               "string",
@@ -57547,6 +57560,7 @@
           "interim",
           "credits",
           "proposal",
+          "links",
           "resultTemplateId",
           "result",
           "preview",
@@ -142493,6 +142507,9 @@
                       }
                     ]
                   },
+                  "links": [
+                    "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  ],
                   "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                   "result": {
                     "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
@@ -142643,6 +142660,9 @@
                       }
                     ]
                   },
+                  "links": [
+                    "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  ],
                   "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                   "result": {
                     "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
