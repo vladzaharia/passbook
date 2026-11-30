@@ -68,3 +68,12 @@ export async function orgCredits(
     preset: row?.preset ?? null,
   };
 }
+
+export async function orgPreset(db: D1Database, orgId: string): Promise<string | null> {
+  const row = await first<{ preset: string }>(
+    db,
+    'SELECT preset FROM org_entitlements WHERE org_id = ?',
+    [orgId],
+  );
+  return row?.preset ?? null;
+}

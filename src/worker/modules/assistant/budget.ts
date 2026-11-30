@@ -4,7 +4,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { getPlatformSettings } from '../settings/service.ts';
-import { periodAt } from '../usage/periods.ts';
+import { localDate, periodAt, periodOf } from '../usage/periods.ts';
+import { hourlySpend, lastTurnedOff, monthCounts, topSpenders } from './repo-budget-view.ts';
 import { claimThreshold, firedThresholds } from './repo-budget.ts';
 import { platformMonthSums } from './repo-facts.ts';
 
@@ -33,6 +34,23 @@ export async function budgetState(ctx: ServiceContext) {
 
 export async function budgetView(ctx: ServiceContext): Promise<AssistantBudget> {
   const s = await budgetState(ctx);
+  const [top, hours, counts, off] = await Promise.all([
+    topSpenders(ctx.env.DB, s.month, 10),
+    hourlySpend(ctx.env.DB, s.month),
+    monthCounts(ctx.env.DB, s.month),
+    s.killed ? lastTurnedOff(ctx.env.DB) : null,
+  ]);
+  const period = periodOf(s.month, DEFAULT_TIME_ZONE);
+  const byDay = new Map<string, number>();
+  for (const h of hours) {
+    if (h.hour * 3_600_000 < period.startMs || h.hour * 3_600_000 >= period.endMs) continue;
+    const d = localDate(h.hour * 3_600_000, DEFAULT_TIME_ZONE);
+    const day = `${s.month}-${String(d.d).padStart(2, '0')}`;
+    byDay.set(day, (byDay.get(day) ?? 0) + h.micros);
+  }
+  const now = ctx.clock.now();
+  const elapsed = Math.min(Math.max(now - period.startMs, 1), period.endMs - period.startMs);
+  const forecastMicros = (s.spentMicros * (period.endMs - period.startMs)) / elapsed;
   return {
     month: s.month,
     spentUsd: s.spentMicros / MICROS,
@@ -40,6 +58,17 @@ export async function budgetView(ctx: ServiceContext): Promise<AssistantBudget> 
     thresholds: (await firedThresholds(ctx.env.DB, s.month)) as AssistantBudget['thresholds'],
     killed: s.killed,
     paused: s.paused,
+    topOrgs: top.map((o) => ({
+      orgId: o.orgId,
+      name: o.name,
+      credits: o.credits,
+      usd: o.micros / MICROS,
+    })),
+    daily: [...byDay].map(([day, micros]) => ({ day, usd: micros / MICROS })),
+    forecastUsd: Math.max(forecastMicros, s.spentMicros) / MICROS,
+    runs: counts.runs,
+    credits: counts.credits,
+    turnedOff: off ? { by: off.by, at: off.at } : null,
   };
 }
 
