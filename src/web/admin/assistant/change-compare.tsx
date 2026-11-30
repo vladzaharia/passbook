@@ -31,8 +31,9 @@ export function ChangeCompare({
   templateId: string;
   orgId: string;
 }) {
-  const before = useTemplatePreview(templateId, orgId, run.proposal?.baseVersion);
-  const rows = changeRows(run.proposal?.ops ?? []);
+  const proposal = run.proposal?.kind === 'template' ? run.proposal : null;
+  const before = useTemplatePreview(templateId, orgId, proposal?.baseVersion);
+  const rows = changeRows(proposal?.ops ?? []);
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface-sunken p-3">
@@ -52,7 +53,8 @@ export function ChangeCompare({
         <Side caption={AI_CHANGE.after}>
           {run.preview ? (
             <PassCardStage
-              still
+              tilt={false}
+              glow={false}
               view={run.preview as unknown as PassView}
               face="front"
               className={CARD}

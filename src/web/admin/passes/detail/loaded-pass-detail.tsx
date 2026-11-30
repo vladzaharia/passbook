@@ -201,12 +201,10 @@ export function LoadedPassDetail({
           <HeaderActionsView
             runner={runner}
             lead={
-              p.mode === 'test' ? (
-                <>
-                  <PassChangeIt pass={p} />
-                  <OpenInWorkbench tool="passes" options={{ hash: p.id }} />
-                </>
-              ) : null
+              <>
+                <PassChangeIt pass={p} />
+                {p.mode === 'test' && <OpenInWorkbench tool="passes" options={{ hash: p.id }} />}
+              </>
             }
           />
         }

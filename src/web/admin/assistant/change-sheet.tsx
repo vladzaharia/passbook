@@ -83,7 +83,10 @@ export function ChangeSheet({
     );
   };
   const live = data ? isLive(data.status) : false;
-  const proposal = data?.status === 'proposal' && (data.proposal?.ops.length ?? 0) > 0;
+  const proposal =
+    data?.status === 'proposal' &&
+    data.proposal?.kind === 'template' &&
+    data.proposal.ops.length > 0;
   const chip = (
     <CreditChip
       about={AI_ABOUT_CHANGE}

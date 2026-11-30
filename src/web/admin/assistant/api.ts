@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  type AssistantRun,
   AssistantRunSchema,
   AssistantStatusSchema,
   StartRunResponseSchema,
@@ -58,7 +59,9 @@ export function useRun(runId: string | undefined) {
   return useQuery({
     queryKey: assistantKeys.run(runId),
     queryFn: ({ signal }) =>
-      api.get(`/api/v1/assistant/runs/${runId}`, AssistantRunSchema, { signal }),
+      api
+        .get(`/api/v1/assistant/runs/${runId}`, AssistantRunSchema, { signal })
+        .then((run) => run as AssistantRun),
     enabled: Boolean(runId),
     refetchInterval: (query) => (isLive(query.state.data?.status) ? 1500 : false),
   });
@@ -67,7 +70,10 @@ export function useRun(runId: string | undefined) {
 export function useStopRun(runId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => api.post(`/api/v1/assistant/runs/${runId}/cancel`, AssistantRunSchema, {}),
+    mutationFn: () =>
+      api
+        .post(`/api/v1/assistant/runs/${runId}/cancel`, AssistantRunSchema, {})
+        .then((run) => run as AssistantRun),
     onSuccess: (run) => {
       qc.setQueryData(assistantKeys.run(runId), run);
       void qc.invalidateQueries({ queryKey: ['assistant', 'status'] });
