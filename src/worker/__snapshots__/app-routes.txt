@@ -927,6 +927,7 @@ PUT /api/v1/passes/views
 POST /api/v1/passes/bulk-runs
 POST /api/v1/passes/bulk-runs
 POST /api/v1/passes/bulk-runs
+POST /api/v1/passes/bulk-runs
 GET /api/v1/passes/bulk-runs/current
 GET /api/v1/passes/bulk-runs/current
 GET /api/v1/passes/bulk-runs/:id
@@ -1009,6 +1010,7 @@ POST /api/v1/passes/:id/renew
 POST /api/v1/passes/:id/renew
 POST /api/v1/passes/:id/renew
 POST /api/v1/passes/:id/renew
+POST /api/v1/passes/bulk
 POST /api/v1/passes/bulk
 POST /api/v1/passes/bulk
 POST /api/v1/passes/bulk
@@ -1171,6 +1173,8 @@ ALL /api/v1/broadcasts/*
 ALL /api/v1/broadcasts/*
 GET /api/v1/broadcasts
 GET /api/v1/broadcasts
+POST /api/v1/broadcasts
+PATCH /api/v1/broadcasts/:id
 POST /api/v1/broadcasts
 POST /api/v1/broadcasts
 POST /api/v1/broadcasts
@@ -1353,6 +1357,11 @@ POST /api/v1/connections/:id/links
 POST /api/v1/connections/:id/links
 DELETE /api/v1/connections/:id/links/:linkId
 DELETE /api/v1/connections/:id/links/:linkId
+POST /api/v1/connections/:id/void-hold
+POST /api/v1/connections/:id/void-hold
+POST /api/v1/connections/:id/void-hold
+POST /api/v1/connections/:id/void-hold
+POST /api/v1/connections/:id/void-hold
 POST /api/v1/connections/:id/probe
 POST /api/v1/connections/probe
 POST /api/v1/connections/probe

@@ -27,6 +27,7 @@ export const PART_EDGES: Readonly<Record<string, Edge[]>> = {
   wallet_google_messages: to('instance_id', 'wallet_provider_instances'),
   wallet_google_revocation_confirmations: to('instance_id', 'wallet_provider_instances'),
   wallet_samsung_fetch_refs: to('instance_id', 'wallet_provider_instances'),
+  wallet_revoke_retries: to('instance_id', 'wallet_provider_instances'),
   wallet_provider_instance_outcomes: to('operation_id', 'wallet_provider_instance_operations'),
   wallet_provider_sync_targets: to('operation_id', 'wallet_provider_instance_operations'),
   wallet_google_callback_replays: to('account_id', 'wallet_provider_accounts'),
