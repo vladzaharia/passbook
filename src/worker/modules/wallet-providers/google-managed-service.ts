@@ -1,8 +1,8 @@
 import type { GoogleIssuerRun } from '../../../shared/contracts/wallet-providers.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
-import { requireEntitled } from '../../platform/entitlements.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { requireManagedSlot } from '../identities/identity-gates.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { latestManagedRun, startManagedIssuer } from './issuer-provision.ts';
 
@@ -11,7 +11,7 @@ function sessionOf(auth: SessionAuth): SessionAuth {
   return auth;
 }
 
-/** An org owner asks for a managed issuer: a live session, `integrations:manage`, and the `identity.managed` plan. */
+/** An org owner asks for a managed issuer: a live session, `integrations:manage`, and a free slot of the `identity.managed` limit. */
 export async function requestManagedIssuer(
   ctx: ServiceContext,
   auth: SessionAuth,
@@ -23,7 +23,7 @@ export async function requestManagedIssuer(
       'WALLET_MODE_MISMATCH',
     );
   await tenantAuthorityOf(ctx, auth, orgId, 'integrations:manage');
-  await requireEntitled(ctx, orgId, 'identity.managed');
+  await requireManagedSlot(ctx, orgId, 'google');
   return (await startManagedIssuer(ctx, { orgId, createdBy: auth.userId })).run;
 }
 

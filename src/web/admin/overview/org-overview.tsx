@@ -2,11 +2,14 @@ import { Link } from '@tanstack/react-router';
 import { Plus, Table2 } from 'lucide-react';
 import { useState } from 'react';
 import type { OrgActivity } from '@/shared/contracts/metrics.ts';
+import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
+import { ApiError } from '@/web/lib/errors.ts';
 import { canSeeOrgOverview } from '@/web/lib/guards.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useArrival } from '@/web/lib/motion.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { useSession } from '@/web/lib/session.ts';
+import { IncludedFromView } from '@/web/ui/included-from.tsx';
 import {
   Button,
   Card,
@@ -20,6 +23,7 @@ import {
   Skeleton,
   useDelayed,
 } from '@/web/ui/index.ts';
+import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import { LineChart } from './chart.tsx';
 import { FirstPassCard, NextRow, useNextRowDismissed } from './first-pass.tsx';
 import { currentStep } from './first-pass-state.ts';
@@ -49,6 +53,9 @@ function OrgSkeleton() {
     </div>
   );
 }
+
+/** The first plan that includes full reports (`reports.full`), which the 30 day range needs. */
+const REPORTS_PLAN = 'business';
 
 /** Issued and scans over the range; one toggle swaps both plots for their numbers. */
 function OrgCharts({
@@ -127,6 +134,10 @@ export function OrgOverviewPage({
   const sandbox = membership?.testOnly === true;
   const [dismissed, dismiss] = useNextRowDismissed(orgId);
   const setup = useOrgSetup(orgId, principal, !dismissed && !sandbox);
+  const notIncluded =
+    range === '30d' &&
+    activity.error instanceof ApiError &&
+    activity.error.code === 'FEATURE_NOT_INCLUDED';
   const shownRange = activity.isPlaceholderData ? (data?.range ?? range) : range;
   const countScope = JSON.stringify(['org', principal ?? null, orgId ?? null, mode]);
   const canOperate = caps.includes('passes:operate');
@@ -146,7 +157,11 @@ export function OrgOverviewPage({
       className="w-40"
       value={range}
       onValueChange={(v) => onSearch({ range: v as Range })}
-      options={(['24h', '7d', '30d'] as const).map((r) => ({ value: r, label: RANGE_LABEL[r] }))}
+      options={(['24h', '7d', '30d'] as const).map((r) => ({
+        value: r,
+        label: RANGE_LABEL[r],
+        icon: r === '30d' && notIncluded ? <PlanIcon id={REPORTS_PLAN} /> : undefined,
+      }))}
     />
   );
   return (
@@ -164,6 +179,13 @@ export function OrgOverviewPage({
         {orgId && caps.includes('org:read') && !sandbox ? <PlanNotice orgId={orgId} /> : null}
         {activity.isPending ? (
           <OrgSkeleton />
+        ) : notIncluded ? (
+          <IncludedFromView
+            plan={{ id: REPORTS_PLAN, name: PRESET_LABEL[REPORTS_PLAN] }}
+            line="The 30 day report."
+            canManage={caps.includes('org:manage')}
+            planHref={`/admin/o/${orgId}/plan`}
+          />
         ) : activity.isError || !data ? (
           <ErrorState error={activity.error} onRetry={() => activity.refetch()} />
         ) : empty ? (

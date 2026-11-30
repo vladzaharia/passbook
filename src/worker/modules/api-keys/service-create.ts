@@ -15,6 +15,7 @@ import { orgIsActive } from '../orgs/repo.ts';
 import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId, delegableScopes } from './access.ts';
 import { attenuate } from './attenuate.ts';
+import { assertIpAllowEntitled } from './ip-allow-gate.ts';
 import { assertPlatformKey } from './platform-key.ts';
 import { countOpenChildren, getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';
@@ -156,15 +157,14 @@ function checkKindRules(
 
 /**
  * A key mints a child of itself: the parent row (read now, not the snapshot) must be a live service key that is
- * no child itself, and every dimension of the child is the parent's or narrower. The mode is the parent's: as for a
- * member, the one named in the body is not read. Returns the request with the
- * inherited settings filled in, so the same rules that check any key check the child.
+ * no child itself, and every dimension of the child is the parent's or narrower. The mode is the parent's, not the
+ * body's. Returns the request with the inherited settings filled in, so the same rules check the child.
  */
 async function childInput(
   ctx: ServiceContext,
   authority: Extract<ApiKeyAuthority, { kind: 'api_key' }>,
   input: z.infer<typeof CreateApiKeySchema>,
-): Promise<z.infer<typeof CreateApiKeySchema>> {
+): Promise<{ input: z.infer<typeof CreateApiKeySchema>; parentHasIps: boolean }> {
   const parent = await getKey(ctx.env.DB, authority.keyId, authority.orgId);
   if (
     !parent ||
@@ -175,10 +175,8 @@ async function childInput(
     throw new ForbiddenError();
   if (parent.parent_key_id !== null)
     throw new ForbiddenError('A child key cannot mint keys.', 'API_KEY_CHILD_CANNOT_MINT');
-  // A key that is about to stop leaves no new family behind.
   if (parent.retire_at !== null)
     throw new ForbiddenError('A retiring key cannot mint keys.', 'API_KEY_PARENT_RETIRING');
-  // Splitting into many keys is how a leaked parent hides: a parent holds a bounded family.
   if ((await countOpenChildren(ctx.env.DB, parent.id)) >= MAX_CHILDREN)
     throw invalid(
       `A key holds at most ${MAX_CHILDREN} open child keys. Revoke one first.`,
@@ -193,7 +191,10 @@ async function childInput(
       .map((r) => r.value) as Resources['passStyles'],
   };
   const child = attenuate(parent, held, input);
-  return { ...input, ...child, mode: parent.mode } as z.infer<typeof CreateApiKeySchema>;
+  return {
+    input: { ...input, ...child, mode: parent.mode } as z.infer<typeof CreateApiKeySchema>,
+    parentHasIps: Boolean(parent.ip_allow && JSON.parse(parent.ip_allow).length > 0),
+  };
 }
 
 export async function createApiKey(
@@ -221,13 +222,13 @@ export async function createApiKey(
   const mode = authority.kind === 'platform' ? given.mode : authority.mode;
   const delegable = delegableScopes(authority);
   const asked = effectiveScopes(given.scopes, given.roles, mode);
-  // A child holds a subset of its parent's scopes, whether named or through a role.
   if (authority.kind === 'api_key' && asked.some((scope) => !delegable.includes(scope)))
     throw new ForbiddenError(
       'A key cannot hold scopes beyond your own access.',
       'API_KEY_SCOPE_EXCEEDS_CREATOR',
     );
-  const input = authority.kind === 'api_key' ? await childInput(ctx, authority, given) : given;
+  const child = authority.kind === 'api_key' ? await childInput(ctx, authority, given) : null;
+  const input = child ? child.input : given;
   const scans = input.scopes.includes('scans:write');
   const terminalIds = [...new Set(input.terminalIds ?? [])];
   const templateIds = [...new Set(input.templateIds ?? [])];
@@ -236,6 +237,8 @@ export async function createApiKey(
   if (scans && orgId === null)
     throw new ValidationError('A platform key cannot scan.', [], 'API_KEY_SCAN_ORG_REQUIRED');
   const ipAllow = checkKindRules(kind, input, now);
+  if (ipAllow.length > 0 && orgId !== null && !child?.parentHasIps)
+    await assertIpAllowEntitled(ctx, orgId);
   if (scans !== terminalIds.length > 0)
     throw new ValidationError(
       scans ? 'Pick at least one terminal.' : 'Terminals need the scan scope.',
