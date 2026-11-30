@@ -16,8 +16,8 @@ import {
   type Upstream,
 } from './ops-test-fixtures.ts';
 import { getConnection } from './repo.ts';
-import { getOutbound, type OutboundRow } from './repo-ops.ts';
-import { type Kit, makeKit } from './test-kit.ts';
+import { getOutbound, type OutboundRow, setOutbound } from './repo-ops.ts';
+import { createDemo, type Kit, linkedPass, makeKit } from './test-kit.ts';
 
 let kit: Kit;
 let upstream: Upstream;
@@ -70,12 +70,15 @@ describe('outbound feed and dispatch', () => {
   });
 
   it('does not replay history from before outbound was turned on', async () => {
-    const conn = await outboundConnection(kit);
-    await run(kit.env.DB, 'DELETE FROM connection_outbound WHERE connection_id = ?', [conn.id]);
-    await addEvent(kit, conn.passIds[0] as string, 'pass.updated', 1);
-    await runFeeds(kit.sctx);
+    const conn = await createDemo(kit);
+    const pass = await linkedPass(kit, conn.id, 'ref-h');
+    await addEvent(kit, pass.id, 'pass.updated', 1);
+    await setOutbound(kit.env.DB, kit.org.id, conn.id, true, kit.clock.now());
     await tick();
     expect(upstream.writes).toEqual([]);
+    await addEvent(kit, pass.id, 'pass.updated', 2);
+    await tick();
+    expect(upstream.writes.map((w) => w.fields.version)).toEqual([2]);
   });
 
   it('holds ops over the provider budget and sends them next minute', async () => {
@@ -144,7 +147,7 @@ describe('outbound feed and dispatch', () => {
       error: (_event: string, data?: Record<string, unknown>) => codes.push(data?.code),
     };
     const sctx = { ...kit.sctx, log } as typeof kit.sctx;
-    const target = async () => (await getOutbound(kit.env.DB, id)) as OutboundRow;
+    const target = async () => (await getOutbound(kit.env.DB, kit.org.id, id)) as OutboundRow;
     await runFeed(sctx, await target(), { batchSize: 1 });
     await run(kit.env.DB, 'DELETE FROM event_feed WHERE seq = ?', [seqs[1] as number]);
     await runFeed(sctx, await target(), { batchSize: 1 });
@@ -165,7 +168,7 @@ describe('inbound delete of a linked object', () => {
     it(`follows on_missing=${onMissing} and tombstones the link`, async () => {
       const { id, passIds } = await outboundConnection(kit, 1, { onMissing });
       const conn = await getConnection(kit.env.DB, id);
-      await applyInboundDelete(kit.sctx, conn as never, 'record', 'ref-0');
+      await applyInboundDelete(kit.sctx, conn as never, 'ref-0');
       expect(kit.seams.missing).toHaveLength(count);
       if (count)
         expect(kit.seams.missing[0]).toMatchObject({ passId: passIds[0], mode: onMissing });

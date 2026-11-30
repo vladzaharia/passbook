@@ -17,23 +17,26 @@ import {
   type NewOp,
   type OutboundRow,
   readFeed,
+  touchOutbound,
 } from './repo-ops.ts';
 import { prepare } from './runtime.ts';
 
 export const FEED_BATCH = 100;
 const TARGETS_PER_TICK = 50;
 
-function eventOf(row: FeedRow): OutboundEvent | null {
+type Invalid = 'no_schema' | 'bad_json' | 'bad_data';
+
+function eventOf(row: FeedRow): OutboundEvent | Invalid {
   const schema = WEBHOOK_DATA_SCHEMAS[row.type as OutboundEventKind];
-  if (!schema) return null;
+  if (!schema) return 'no_schema';
   let raw: unknown;
   try {
     raw = JSON.parse(row.data);
   } catch {
-    return null;
+    return 'bad_json';
   }
   const data = schema.safeParse(raw);
-  if (!data.success) return null;
+  if (!data.success) return 'bad_data';
   return {
     id: row.event_id,
     type: row.type as OutboundEventKind,
@@ -41,6 +44,24 @@ function eventOf(row: FeedRow): OutboundEvent | null {
     passId: row.pass_id,
     data: data.data as Record<string, Json>,
   };
+}
+
+/**
+ * The fields the catalog lets us send (`out` or `both`), or null when there are none left to send.
+ * An object the catalog does not list sends nothing; an op with no fields at all (a delete) passes.
+ */
+function outFields(
+  object: { fields: Readonly<Record<string, { direction: string }>> } | undefined,
+  fields: Readonly<Record<string, Json>>,
+): Readonly<Record<string, Json>> | null {
+  if (!object) return null;
+  const names = Object.keys(fields);
+  const kept = names.filter((n) => {
+    const direction = object.fields[n]?.direction;
+    return direction === 'out' || direction === 'both';
+  });
+  if (names.length > 0 && kept.length === 0) return null;
+  return Object.fromEntries(kept.map((n) => [n, fields[n] as Json]));
 }
 
 /** Events past the cursor become queued ops, in order, once per op key. Never calls the vendor. */
@@ -67,7 +88,7 @@ export async function runFeed(
       expectedSeq: target.known_next,
     });
     const to = next === null ? target.known_next : next - 1;
-    if (!(await jumpCursor(db, conn.id, cursor, to, next, now))) return 0;
+    if (!(await jumpCursor(db, conn.orgId, conn.id, cursor, to, next, now))) return 0;
     cursor = to;
   }
 
@@ -78,13 +99,24 @@ export async function runFeed(
   const ops: NewOp[] = [];
   const links = await linksOfPasses(
     db,
+    conn.orgId,
     conn.id,
     rows.flatMap((r) => (r.pass_id ? [r.pass_id] : [])),
   );
   for (const row of rows) {
     if (!wanted.has(row.type)) continue;
     const event = eventOf(row);
-    if (!event) continue;
+    if (typeof event === 'string') {
+      ctx.log.warn('connection.feed_event_invalid', {
+        code: 'CONNECTION_FEED_EVENT_INVALID',
+        connectionId: conn.id,
+        orgId: conn.orgId,
+        seq: row.seq,
+        type: row.type,
+        reason: event,
+      });
+      continue;
+    }
     const found = row.pass_id ? links.get(row.pass_id) : undefined;
     const link: ConnectorLink | null = found
       ? {
@@ -98,6 +130,17 @@ export async function runFeed(
     for (const op of def.mapEvent(cc, event, link)) {
       const allowed = caps.write.objects[op.object];
       if (!allowed?.includes(op.kind) || seen.has(op.object)) continue;
+      const fields = outFields(def.objects?.[op.object], op.fields);
+      if (fields === null) {
+        ctx.log.warn('connection.feed_fields_refused', {
+          code: 'CONNECTION_FEED_FIELDS_REFUSED',
+          connectionId: conn.id,
+          orgId: conn.orgId,
+          object: op.object,
+          seq: row.seq,
+        });
+        continue;
+      }
       seen.add(op.object);
       ops.push({
         id: ctx.ids.id(),
@@ -108,7 +151,7 @@ export async function runFeed(
         kind: op.kind,
         // The link is read when the op is sent: an earlier op of the lane may create it first.
         externalId: op.externalId ?? null,
-        fields: op.fields,
+        fields,
       });
     }
   }
@@ -134,7 +177,7 @@ export async function runFeed(
  * 1,000), and the most one target needs: connection, gap check, feed read, secrets, links, commit.
  */
 export const FEED_QUERY_SHARE = 100;
-export const FEED_TARGET_QUERIES = 14;
+export const FEED_TARGET_QUERIES = 15;
 
 /** Minute step: every enabled outbound cursor with news takes one batch. One failing connection does not stop the rest. */
 export async function runFeeds(ctx: ServiceContext): Promise<void> {
@@ -154,5 +197,6 @@ export async function runFeeds(ctx: ServiceContext): Promise<void> {
         error: error instanceof Error ? error.name : 'unknown',
       });
     }
+    await touchOutbound(tickCtx.env.DB, target.org_id, target.connection_id, ctx.clock.now());
   }
 }

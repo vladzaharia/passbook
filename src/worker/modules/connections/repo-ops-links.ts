@@ -4,7 +4,13 @@ import { commitOrNull, connectionGrant, connectionIs } from './repo-grants.ts';
 /** The upstream object is gone: the link stays, marked, so a late event cannot write to it again. */
 export async function tombstoneLink(
   ctx: ServiceContext,
-  target: { orgId: string; connectionId: string; localId: string; externalId: string },
+  target: {
+    orgId: string;
+    connectionId: string;
+    objectType: string;
+    localId: string;
+    externalId: string;
+  },
 ): Promise<boolean> {
   const actor = { orgId: target.orgId };
   const g = connectionGrant(
@@ -17,6 +23,7 @@ export async function tombstoneLink(
   const upd = g.update('connection_links', {
     where: {
       connection_id: target.connectionId,
+      object_type: target.objectType,
       external_id: target.externalId,
       local_id: target.localId,
     },

@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
+import { connectors } from '../../connectors/registry.ts';
 import { all, run } from '../../platform/db.ts';
 import { recordPassEvent } from '../events/record.ts';
 import * as heads from '../retention/head-store.ts';
@@ -180,27 +181,64 @@ describe('retention plan', () => {
     expect(await there(org.seq)).toBe(false);
   });
 
-  it('keeps feed rows an enabled outbound connection has not consumed', async () => {
-    const org = await seed(15);
-    const later = await seed(15, org.orgId);
-    await set(org.orgId, 'retention.webhooksDays', 10);
-    const conn = rig.kit.fx.ids.id();
-    await run(
-      rig.db,
-      "INSERT INTO connections (id, org_id, connector_type, name, created_at, updated_at) VALUES (?, ?, 'x', 'C', 1, 1)",
-      [conn, org.orgId],
-    );
-    await run(
-      rig.db,
-      'INSERT INTO connection_outbound (connection_id, org_id, enabled, cursor, updated_at) VALUES (?, ?, 1, ?, 1)',
-      [conn, org.orgId, org.seq],
-    );
-    await dailyWebhooks(rig.ctx);
-    expect(await there(org.seq)).toBe(false);
-    expect(await there(later.seq)).toBe(true);
-    await run(rig.db, 'UPDATE connection_outbound SET enabled = 0 WHERE connection_id = ?', [conn]);
-    await dailyWebhooks(rig.ctx);
-    expect(await there(later.seq)).toBe(false);
+  describe('feed rows an outbound connection has not consumed', () => {
+    const outbound = (types: string[]) =>
+      vi
+        .spyOn(connectors, 'list')
+        .mockReturnValue(
+          types.map((type) => ({ type, capabilities: { outbound: { events: [] } } })) as never,
+        );
+    const connect = async (orgId: string, cursor: number, enabled = 1, type = 'x') => {
+      const conn = rig.kit.fx.ids.id();
+      await run(
+        rig.db,
+        "INSERT INTO connections (id, org_id, connector_type, name, enabled, created_at, updated_at) VALUES (?, ?, ?, 'C', ?, 1, 1)",
+        [conn, orgId, type, enabled],
+      );
+      await run(
+        rig.db,
+        'INSERT INTO connection_outbound (connection_id, org_id, enabled, cursor, updated_at) VALUES (?, ?, 1, ?, 1)',
+        [conn, orgId, cursor],
+      );
+      return conn;
+    };
+
+    it('keeps rows past the cursor of an enabled connection that can send', async () => {
+      outbound(['x']);
+      const org = await seed(15);
+      const later = await seed(15, org.orgId);
+      await set(org.orgId, 'retention.webhooksDays', 10);
+      const conn = await connect(org.orgId, org.seq);
+      await dailyWebhooks(rig.ctx);
+      expect(await there(org.seq)).toBe(false);
+      expect(await there(later.seq)).toBe(true);
+      await run(rig.db, 'UPDATE connection_outbound SET enabled = 0 WHERE connection_id = ?', [
+        conn,
+      ]);
+      await dailyWebhooks(rig.ctx);
+      expect(await there(later.seq)).toBe(false);
+    });
+
+    it('does not hold rows for a paused connection or one that cannot send', async () => {
+      outbound(['x']);
+      const org = await seed(15);
+      await set(org.orgId, 'retention.webhooksDays', 10);
+      await connect(org.orgId, 0, 0);
+      await connect(org.orgId, 0, 1, 'cannot-send');
+      await dailyWebhooks(rig.ctx);
+      expect(await there(org.seq)).toBe(false);
+    });
+
+    it('lets rows go once they are far past the cutoff, so a stuck cursor shows as a gap', async () => {
+      outbound(['x']);
+      const young = await seed(15);
+      const old = await seed(15 + 31, young.orgId);
+      await set(young.orgId, 'retention.webhooksDays', 10);
+      await connect(young.orgId, 0);
+      await dailyWebhooks(rig.ctx);
+      expect(await there(young.seq)).toBe(true);
+      expect(await there(old.seq)).toBe(false);
+    });
   });
 
   it('a floor wins over a shorter setting', async () => {

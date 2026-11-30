@@ -7,15 +7,16 @@ import { MAX_ATTEMPTS, randomUnit, retryDelay } from '../webhooks/schedule.ts';
 import { type Budget, closeProvider, MINUTE_MS, takeBudget, windowOf } from './ops-budget.ts';
 import { type ConnectionRow, getConnection, patchConnection } from './repo.ts';
 import { insertLink } from './repo-links.ts';
+import { linkForObject, type OpRow } from './repo-ops.ts';
+import { tombstoneLink } from './repo-ops-links.ts';
 import {
   claimOp,
   deferConnection,
   laneHeads,
-  linkForObject,
-  type OpRow,
+  markSettleFailed,
+  SETTLE_FAILED,
   settleOp,
-} from './repo-ops.ts';
-import { tombstoneLink } from './repo-ops-links.ts';
+} from './repo-ops-queue.ts';
 import { classify, type Prepared, prepare } from './runtime.ts';
 
 /** Never retried: the payload or the setup is wrong, not the moment. */
@@ -74,6 +75,7 @@ async function recordLink(
         await tombstoneLink(ctx, {
           orgId: op.org_id,
           connectionId: op.connection_id,
+          objectType: op.object,
           localId: op.pass_id,
           externalId: gone,
         });
@@ -181,13 +183,14 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   }
   // Claimed before the vendor write: an overlapping tick cannot send the same attempt twice.
   if (!(await claimOp(db, op, now, CLAIM_HOLD_MS))) return 'skip';
+  if (op.last_error_code === SETTLE_FAILED) return confirmSent(ctx, op, op.attempts + 1, now);
 
   const attempt = op.attempts + 1;
   let result: WriteResult;
   let own = false;
   try {
     const link = op.pass_id
-      ? await linkForObject(db, op.connection_id, op.pass_id, op.object)
+      ? await linkForObject(db, op.org_id, op.connection_id, op.pass_id, op.object)
       : null;
     own = link !== null;
     let prepared = tick.prepared.get(conn.id);
@@ -223,8 +226,41 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
         connectionId: op.connection_id,
         object: op.object,
       });
+      await markUnsettled(ctx, op, attempt, now);
     }
   }
+  return 'done';
+}
+
+/** The settle failed twice: the next claim sees the mark instead of sending the write again. */
+async function markUnsettled(ctx: ServiceContext, op: OpRow, attempt: number, now: number) {
+  try {
+    await markSettleFailed(ctx.env.DB, op, attempt, now);
+  } catch {
+    ctx.log.error('connection.op_settle_mark_failed', {
+      code: 'CONNECTION_OP_SETTLE_MARK_FAILED',
+      connectionId: op.connection_id,
+      object: op.object,
+    });
+  }
+}
+
+/**
+ * A marked op was written upstream and only its settle was lost. The connector port has no read to
+ * confirm that and its `opId` is a vendor field at best, so the op is closed without a second write.
+ */
+async function confirmSent(
+  ctx: ServiceContext,
+  op: OpRow,
+  attempt: number,
+  now: number,
+): Promise<Outcome> {
+  ctx.log.warn('connection.op_settle_unconfirmed', {
+    code: 'CONNECTION_OP_SETTLE_UNCONFIRMED',
+    connectionId: op.connection_id,
+    object: op.object,
+  });
+  await settleOp(ctx.env.DB, op, attempt, { state: 'done', nextAt: now, errorCode: null }, now);
   return 'done';
 }
 

@@ -32,4 +32,6 @@ CREATE TABLE connection_ops (
   UNIQUE (connection_id, op_key)
 );
 CREATE INDEX connection_ops_due ON connection_ops (state, next_at, event_seq);
-CREATE INDEX connection_ops_lane ON connection_ops (connection_id, object, pass_id, event_seq);
+CREATE INDEX connection_ops_lane ON connection_ops (connection_id, object, pass_id, state, event_seq);
+-- Retention deletes finished ops (done, dead) by age.
+CREATE INDEX connection_ops_finished ON connection_ops (state, updated_at);

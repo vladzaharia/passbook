@@ -82,6 +82,12 @@ export async function outboundConnection(kit: Kit, passes = 1, overrides = {}) {
   const conn = await createDemo(kit, overrides);
   const ids: string[] = [];
   for (let i = 0; i < passes; i++) ids.push((await linkedPass(kit, conn.id, `ref-${i}`)).id);
+  // The test writer's one object is `member`; its passes' primary links are of that object.
+  await run(
+    kit.env.DB,
+    "UPDATE connection_links SET object_type = 'member' WHERE connection_id = ?",
+    [conn.id],
+  );
   await setOutbound(kit.env.DB, kit.org.id, conn.id, true, kit.clock.now());
   return { id: conn.id, passIds: ids };
 }

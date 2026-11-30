@@ -56,13 +56,14 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'org_reply_to',
   // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is
   // guarded in authority-tables.ts, so it is not listed here.
-  'connection_outbound',
-  'connection_ops',
   'pass_live_spans',
   'pass_usage',
   'usage_periods',
   'usage_day_bounds',
   'usage_daily',
+  // Outbound ops (0262): every row names its org; the connection's own mode gates what is sent.
+  'connection_outbound',
+  'connection_ops',
   // Org lifecycle (0136): a closed org's admins request exports, so no member grant exists to write it.
   'org_exports',
   'scan_group_members',
