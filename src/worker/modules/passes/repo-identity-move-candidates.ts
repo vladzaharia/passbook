@@ -14,7 +14,10 @@ export const KEPT = `CASE WHEN p.connection_id IS NOT NULL THEN 'connection'
 
 const PENDING_TRANSFER = `EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = p.id AND t.state = 'pending')`;
 
-/** Optional scopes of a move: only one brand's passes, only one template's. */
+/** A `MoveScope.brandId` that selects the organization's own passes (brand_id IS NULL). Ids are UUIDs, so no brand collides. */
+export const ORG_SCOPE = 'org';
+
+/** Optional scopes of a move: only one brand's passes (or the organization's), only one template's. */
 export interface MoveScope {
   brandId: string | null;
   templateId: string | null;
@@ -25,7 +28,8 @@ const NO_SCOPE: MoveScope = { brandId: null, templateId: null };
 function scopeOf(s: MoveScope): { sql: string; args: string[] } {
   const sql: string[] = [];
   const args: string[] = [];
-  if (s.brandId !== null) {
+  if (s.brandId === ORG_SCOPE) sql.push('AND p.brand_id IS NULL');
+  else if (s.brandId !== null) {
     sql.push('AND p.brand_id = ?');
     args.push(s.brandId);
   }

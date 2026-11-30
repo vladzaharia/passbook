@@ -8,7 +8,7 @@ import { sendOperationRun } from '../operations/jobs.ts';
 import { startOperation } from '../operations/start.ts';
 import { depsOf } from './deps.ts';
 import { dropOrphanParams, insertParams } from './repo-identity-move.ts';
-import { countCandidates, type MoveCounts } from './repo-identity-move-candidates.ts';
+import { countCandidates, type MoveCounts, ORG_SCOPE } from './repo-identity-move-candidates.ts';
 import { getOrg } from './repo-read-issuance.ts';
 
 export interface MoveInput {
@@ -16,8 +16,8 @@ export interface MoveInput {
   fromIdentityId: string;
   /** Default: the org's current issuing identity. */
   toIdentityId?: string | null;
-  /** Scopes: only the passes of this brand and of this template. */
-  brandId?: string | undefined;
+  /** Scopes: only the passes of this brand (null: the organization's own) and of this template. */
+  brandId?: string | null | undefined;
   templateId?: string | undefined;
   /** The replacements' brand: absent keeps each pass's brand, null is the organization. */
   toBrandId?: string | null | undefined;
@@ -86,7 +86,7 @@ async function checked(ctx: ServiceContext, input: MoveInput, keyless = false) {
     ? await identities.peekById?.(input.fromIdentityId)
     : await identities.byId(input.fromIdentityId);
   // The target must be reachable from the target brand; without one, from the scoped brand (2.2 step 1).
-  const brandId = input.toBrandId !== undefined ? input.toBrandId : (input.brandId ?? undefined);
+  const brandId = input.toBrandId !== undefined ? input.toBrandId : input.brandId;
   const scope = brandId === undefined ? undefined : { brandId };
   const to = peek
     ? await identities.peekForOrg?.(input.orgId, input.toIdentityId, ctx.clock.now(), scope)
@@ -107,8 +107,12 @@ async function checked(ctx: ServiceContext, input: MoveInput, keyless = false) {
   return { fromId: from.id, toId: to.id };
 }
 
+/** `identity_moves.brand_id` holds ORG_SCOPE for the organization's own passes; NULL is any brand. */
+const brandScope = (brandId: string | null | undefined) =>
+  brandId === undefined ? null : (brandId ?? ORG_SCOPE);
+
 const scopeOf = (input: MoveInput) => ({
-  brandId: input.brandId ?? null,
+  brandId: brandScope(input.brandId),
   templateId: input.templateId ?? null,
 });
 
@@ -138,7 +142,7 @@ export async function startIdentityMove(
     org_id: input.orgId,
     from_identity_id: fromId,
     to_identity_id: toId,
-    brand_id: input.brandId ?? null,
+    brand_id: brandScope(input.brandId),
     template_id: input.templateId ?? null,
     to_brand_set: input.toBrandId !== undefined ? 1 : 0,
     to_brand_id: input.toBrandId ?? null,

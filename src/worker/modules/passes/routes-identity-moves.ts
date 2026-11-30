@@ -61,10 +61,11 @@ register(
   },
   async (c) => {
     const q = c.req.valid('query');
-    const { toBrandId, ...rest } = q;
+    const { toBrandId, brandId, ...rest } = q;
     return c.json(
       await previewIdentityMove(serviceContext(c), {
         ...rest,
+        ...(brandId === undefined ? {} : { brandId: brandId === 'org' ? null : brandId }),
         ...(toBrandId === undefined ? {} : { toBrandId: toBrandId === 'org' ? null : toBrandId }),
       }),
     );
