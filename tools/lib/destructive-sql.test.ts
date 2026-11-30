@@ -119,6 +119,44 @@ describe('findDestructive', () => {
   });
 });
 
+describe('tables the migration did not create', () => {
+  it('IF NOT EXISTS does not make a table new', () => {
+    expect(kinds('CREATE TABLE IF NOT EXISTS orgs (id); DROP TABLE orgs;')).toEqual(['drop-table']);
+    expect(
+      kinds('CREATE TABLE IF NOT EXISTS orgs (id); ALTER TABLE orgs RENAME TO orgs_gone;'),
+    ).toEqual(['rename-table']);
+  });
+
+  it('a TEMP table is another schema', () => {
+    expect(kinds('CREATE TEMP TABLE orgs (id); DROP TABLE main.orgs;')).toEqual(['drop-table']);
+    expect(kinds('CREATE TABLE temp.orgs (id); DROP TABLE orgs;')).toEqual(['drop-table']);
+  });
+
+  it('a plain CREATE TABLE is new, with or without main.', () => {
+    expect(kinds('CREATE TABLE a (id); DROP TABLE a;')).toEqual([]);
+    expect(kinds('CREATE TABLE main.a (id); DROP TABLE a;')).toEqual([]);
+  });
+});
+
+describe('upsert from a select', () => {
+  it('allows a filtered source select (the trigger pattern)', () => {
+    const sql =
+      'INSERT INTO dirty (i, n) SELECT id, 1 FROM inst WHERE pass_id = NEW.id ON CONFLICT (i) DO UPDATE SET n = n + 1;';
+    expect(kinds(sql)).toEqual([]);
+  });
+
+  it('allows a join and a filtered DO UPDATE, refuses WHERE true', () => {
+    expect(
+      kinds(
+        'INSERT INTO d SELECT a.id FROM a JOIN b ON b.x = a.x WHERE true ON CONFLICT (i) DO UPDATE SET n = 1 WHERE d.n < 1;',
+      ),
+    ).toEqual([]);
+    expect(
+      kinds('INSERT INTO d SELECT id FROM a WHERE true ON CONFLICT (i) DO UPDATE SET n = 1;'),
+    ).toEqual(['upsert-select']);
+  });
+});
+
 describe('destructiveFailures', () => {
   const added = [{ name: '0900_x.sql', sql: 'DROP TABLE t;\nALTER TABLE u DROP COLUMN c;' }];
   const allow = { file: '0900_x.sql', kind: 'drop-table', table: 't', reason: 'retired' } as const;

@@ -156,6 +156,13 @@ function tableAt(t: Token[], i: number): string {
   return isName(first) ? (first as Token).name : '';
 }
 
+/** Table identity: `main.x` is `x`; `temp.x` stays distinct. */
+function tableKey(t: Token[], i: number): string {
+  const schema = t[i + 1]?.up === '.' && isName(t[i]) ? (t[i] as Token).name : 'main';
+  const name = tableAt(t, i);
+  return schema === 'main' ? name : `${schema}.${name}`;
+}
+
 const afterTable = (t: Token[], i: number) => (t[i + 1]?.up === '.' ? i + 3 : i + 1);
 
 /** Skips a leading WITH ... clause so the statement verb is first. */
@@ -184,13 +191,17 @@ function dml(t: Token[]): Destructive[] {
     up[0] === 'REPLACE' ? 1 : up[0] === 'INSERT' && up[1] === 'OR' && up[2] === 'REPLACE' ? 3 : -1;
   if (replaceAt >= 0) return [{ kind: 'replace', table: tableAt(s, replaceAt + 1), statement }];
   if (up[0] === 'INSERT') {
-    const on = topLevel(s, ['ON']);
-    const conflict = on >= 0 && up[on + 1] === 'CONFLICT';
-    const doUpdate = conflict ? s.findIndex((x, i) => x.up === 'DO' && up[i + 1] === 'UPDATE') : -1;
+    let on = topLevel(s, ['ON']);
+    while (on >= 0 && up[on + 1] !== 'CONFLICT') on = topLevel(s, ['ON'], on + 1);
+    const doUpdate =
+      on < 0 ? -1 : s.findIndex((x, i) => i > on && x.up === 'DO' && up[i + 1] === 'UPDATE');
+    const select = topLevel(s, ['SELECT']);
+    // An upsert is bounded by a real WHERE on its source SELECT (the trigger pattern) or on its DO UPDATE.
     if (
       doUpdate >= 0 &&
-      topLevel(s, ['SELECT']) >= 0 &&
-      topLevel(s, ['SELECT']) < on &&
+      select >= 0 &&
+      select < on &&
+      !filtered(s.slice(0, on), select) &&
       !filtered(s, doUpdate)
     )
       return [{ kind: 'upsert-select', table: tableAt(s, up.indexOf('INTO') + 1), statement }];
@@ -228,8 +239,8 @@ export function findDestructive(sql: string): Destructive[] {
   for (const s of statements) {
     const up = s.map((x) => x.up);
     if (up[0] === 'CREATE') {
-      const at = up.indexOf('TABLE');
-      if (at >= 0 && at <= 2) created.add(tableAt(s, up[at + 1] === 'IF' ? at + 4 : at + 1));
+      // Only a plain CREATE TABLE proves the name is new: IF NOT EXISTS is a no-op on an existing table, and TEMP is another schema.
+      if (up[1] === 'TABLE' && up[2] !== 'IF') created.add(tableKey(s, 2));
       if (up.includes('TRIGGER')) {
         const begin = up.indexOf('BEGIN');
         const body = begin < 0 ? [] : s.slice(begin + 1, s.length - 1);
@@ -242,16 +253,18 @@ export function findDestructive(sql: string): Destructive[] {
         }
       }
     } else if (up[0] === 'DROP' && up[1] === 'TABLE') {
-      const table = tableAt(s, up[2] === 'IF' ? 4 : 2);
-      if (created.has(table)) continue;
-      if (created.has(`_keep_${table}`) || renamedTo.has(table)) {
+      const at = up[2] === 'IF' ? 4 : 2;
+      const table = tableAt(s, at);
+      const key = tableKey(s, at);
+      if (created.has(key)) continue;
+      if (key === table && (created.has(`_keep_${table}`) || renamedTo.has(table))) {
         if (!dropped.has(table)) found.push({ kind: 'table-rebuild', table, statement: show(s) });
         dropped.add(table);
       } else found.push({ kind: 'drop-table', table, statement: show(s) });
     } else if (up[0] === 'ALTER' && up[1] === 'TABLE') {
       for (const d of alter(s)) {
         // A rename onto a dropped table is the tail of a rebuild; a rename of a table this file made is harmless.
-        if (d.kind === 'rename-table' && (dropped.has(d.table) || created.has(tableAt(s, 2))))
+        if (d.kind === 'rename-table' && (dropped.has(d.table) || created.has(tableKey(s, 2))))
           continue;
         found.push(d);
       }
