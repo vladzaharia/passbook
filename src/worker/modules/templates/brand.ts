@@ -55,5 +55,9 @@ export async function brandPreview(
   const row = await loadTemplate(ctx, auth, id);
   await assertBrand(ctx, row, brandId);
   const live = await liveBrandFacts(ctx.env.DB, id);
-  return { livePassesStay: live.brandId === brandId ? 0 : live.passes };
+  return {
+    livePassesStay: live.brandId === brandId ? 0 : live.passes,
+    stayBrandId: live.brandId,
+    livePasses: live.passes,
+  };
 }

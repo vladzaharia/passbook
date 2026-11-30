@@ -115,7 +115,11 @@ describe('template brand in releases', () => {
     const after = await live(t.id);
     expect(after?.id).toBe(r1.id);
     expect(after?.brandId ?? null).toBeNull();
-    expect(await brandPreview(kit.ctx, auth, t.id, brandId)).toEqual({ livePassesStay: 0 });
+    expect(await brandPreview(kit.ctx, auth, t.id, brandId)).toEqual({
+      livePassesStay: 0,
+      stayBrandId: null,
+      livePasses: 0,
+    });
 
     const r2 = await approveAppleRelease(kit, { ...t.opts, mode: 'live' });
     expect(r2.brandId).toBe(brandId);
@@ -180,6 +184,31 @@ describe('template brand in releases', () => {
     });
     await expect(brandPreview(kit.ctx, auth, t.id, foreignBrand)).rejects.toMatchObject({
       code: 'BRAND_NOT_FOUND',
+    });
+  });
+
+  it('the preview names the brand live passes stay on, before and after the release', async () => {
+    const t = await own();
+    const brandId = await brand(kit.org.id, 'Stay');
+    const r1 = await approveAppleRelease(kit, { ...t.opts, mode: 'live' });
+    const auth = r1.authorAuth;
+    const pass = await kit.pass({ mode: 'live' });
+    await run(kit.env.DB, 'UPDATE passes SET template_id = ?, template_version = ? WHERE id = ?', [
+      t.id,
+      '1.0.0',
+      pass.id,
+    ]);
+    await setBrand(kit.ctx, auth, t.id, brandId);
+    expect(await brandPreview(kit.ctx, auth, t.id, brandId)).toEqual({
+      livePassesStay: 1,
+      stayBrandId: null,
+      livePasses: 1,
+    });
+    await approveAppleRelease(kit, { ...t.opts, mode: 'live' });
+    expect(await brandPreview(kit.ctx, auth, t.id, brandId)).toEqual({
+      livePassesStay: 0,
+      stayBrandId: brandId,
+      livePasses: 1,
     });
   });
 });
