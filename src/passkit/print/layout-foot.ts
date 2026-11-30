@@ -1,10 +1,10 @@
 /** `meta` (print number and issue time) and `credit` (the plan's mark), in ink (02 1.6). */
 import { PAPER_COPY, PRINT_LABELS } from '../../shared/copy/print.ts';
 import { DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
-import { paperZoneInfo } from '../template/paper-format.ts';
 import { TEXT_RANGE } from './check-types.ts';
 import { copyOf, guarded, setText } from './layout-text.ts';
 import type { Draw, FaceCtx } from './layout-types.ts';
+import { zoneAbbr } from './layout-zone.ts';
 import type { SlotOf } from './schema-slots.ts';
 
 /** Strips shorter than this have no room for the meta line. */
@@ -46,8 +46,7 @@ export function metaText(ctx: FaceCtx): string | undefined {
   const at = stamp(issued.at, issued.zone);
   if (!at) return undefined;
   if (ctx.card) return PAPER_COPY.issued(issued.n, at.date);
-  // The zone abbreviation still comes from ICU (paperZoneInfo), as on every other paper time.
-  const abbr = issued.zone ? paperZoneInfo(issued.zone, issued.at)?.abbr : undefined;
+  const abbr = issued.zone ? zoneAbbr(issued.zone, issued.at) : undefined;
   const reprint = copyOf(ctx, 'reprint') ?? PRINT_LABELS.reprint;
   const when = `${at.date}, ${at.clock}${abbr ? ` ${abbr}` : ''}`;
   return `${PAPER_COPY.issued(issued.n, when)} · ${reprint}`;

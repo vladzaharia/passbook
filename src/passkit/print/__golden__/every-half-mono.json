@@ -185,13 +185,13 @@
           "type": "text",
           "x": 10,
           "baseline": 139.506,
-          "width": 82.798,
+          "width": 85.618,
           "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
             {
-              "text": "Print 2 · Issued 19 Nov 2026, 2:02 pm NZDT · A reprint cancels this copy.",
+              "text": "Print 2 · Issued 19 Nov 2026, 2:02 pm GMT+13 · A reprint cancels this copy.",
               "face": "Rubik-Regular"
             }
           ]
