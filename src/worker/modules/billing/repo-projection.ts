@@ -1,4 +1,4 @@
-import { jobGrant } from '../../platform/authority.ts';
+import { type Grant, jobGrant } from '../../platform/authority.ts';
 import { BILLING_PROJECTION_PURPOSE } from '../../platform/authority-restricted/billing-projection.ts';
 import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -38,9 +38,9 @@ export const valueRanks = async (db: D1Database): Promise<Map<string, number>> =
 
 /**
  * Orgs a projection has work for: a pack grant that expired or lost its purchase, a started purchase with no
- * grant row, or a plan newer than the org's preset. Held rows count as projected, so they are not due.
+ * grant row, or a plan newer than the org's preset. Only orgs after `after` (an org id), so a caller can resume. Held rows count as projected, so they are not due.
  */
-export const dueOrgs = (db: D1Database, now: number, limit: number) =>
+export const dueOrgs = (db: D1Database, now: number, limit: number, after = '') =>
   all<{ org_id: string }>(
     db,
     `SELECT DISTINCT d.org_id FROM (
@@ -58,8 +58,8 @@ export const dueOrgs = (db: D1Database, now: number, limit: number) =>
        SELECT s.org_id FROM billing_subscriptions s
        JOIN org_entitlements e ON e.org_id = s.org_id
        WHERE s.status = 'active' AND s.plan_id <> e.preset AND s.starts_at >= e.preset_set_at
-     ) d JOIN orgs o ON o.id = d.org_id WHERE o.status = 'active' ORDER BY d.org_id LIMIT ?`,
-    [now, now, now, now, limit],
+     ) d JOIN orgs o ON o.id = d.org_id WHERE o.status = 'active' AND d.org_id > ? ORDER BY d.org_id LIMIT ?`,
+    [now, now, now, now, after, limit],
   );
 
 export interface PackRow {
@@ -88,7 +88,24 @@ export interface ProjectionWrite {
   /** Set when the plan moves the preset. */
   preset: { id: string; revision: number } | null;
   grants: readonly Omit<GrantRow, 'source'>[];
-  audit: AuditEntry;
+  /** Null when no effective value changed: the grants are stored with no revision and no audit row. */
+  audit: AuditEntry | null;
+}
+
+/** Replaces the org's pack grants inside a job grant batch (it pins the org); written before the preset so the retention epoch triggers read them. */
+export function writePackGrants(
+  g: Grant,
+  rows: readonly Omit<GrantRow, 'source'>[],
+  now: number,
+): void {
+  g.delete('org_entitlement_grants', { where: { source: 'pack' } });
+  for (const r of rows)
+    g.upsert(
+      'org_entitlement_grants',
+      ['key', 'kind', 'value', 'source', 'source_id', 'expires_at', 'held', 'updated_at'],
+      [r.key, r.kind, r.value, 'pack', r.source_id, r.expires_at, r.held, now],
+      { update: ['kind', 'value', 'expires_at', 'held', 'updated_at'] },
+    );
 }
 
 /**
@@ -103,24 +120,19 @@ export async function writeProjection(ctx: ServiceContext, w: ProjectionWrite): 
     tables: ['org_entitlements', 'org_entitlement_grants'],
     codes: { lineage: 'ENTITLEMENTS_CHANGED' },
   });
-  g.delete('org_entitlement_grants', { where: { source: 'pack' } });
-  for (const r of w.grants)
-    g.upsert(
-      'org_entitlement_grants',
-      ['key', 'kind', 'value', 'source', 'source_id', 'expires_at', 'held', 'updated_at'],
-      [r.key, r.kind, r.value, 'pack', r.source_id, r.expires_at, r.held, w.now],
-      { update: ['kind', 'value', 'expires_at', 'held', 'updated_at'] },
-    );
-  g.update('org_entitlements', {
-    set: {
-      ...(w.preset ? { preset: w.preset.id, preset_revision: w.preset.revision } : {}),
-      updated_at: w.now,
-      updated_by: null,
-    },
-    inc: ['revision'],
-    where: { revision: w.revision },
-    require: 'one',
-  });
-  grantedAudit(g, ctx, w.audit);
+  writePackGrants(g, w.grants, w.now);
+  if (w.audit) {
+    g.update('org_entitlements', {
+      set: {
+        ...(w.preset ? { preset: w.preset.id, preset_revision: w.preset.revision } : {}),
+        updated_at: w.now,
+        updated_by: null,
+      },
+      inc: ['revision'],
+      where: { revision: w.revision },
+      require: 'one',
+    });
+    grantedAudit(g, ctx, w.audit);
+  }
   await g.commit();
 }

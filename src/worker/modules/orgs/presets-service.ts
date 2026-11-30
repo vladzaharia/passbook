@@ -15,6 +15,7 @@ import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
+import { grantedValues } from '../billing/grants-effective.ts';
 import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
 import { assertFooterAllowed } from './footer-rule.ts';
@@ -100,8 +101,12 @@ async function moveOrg(
       code: 'PRESET_GAP',
       behind: p.presetRevision - org.preset_revision,
     });
-  const was = resolve(gap ? presetValues('legacy') : p.before, all);
-  const after = resolve(p.after, standing);
+  const granted = await grantedValues(ctx, org.org_id, {
+    wasBase: resolve(gap ? presetValues('legacy') : p.before, all),
+    afterBase: resolve(p.after, standing),
+    now,
+  });
+  const { was, after } = granted;
   const impact = entitlementImpact(was, after);
   const revision = org.revision + 1;
   try {
@@ -114,6 +119,7 @@ async function moveOrg(
       presetRevision: p.presetRevision,
       now,
       remove: expired,
+      grants: granted.grants,
       put: [],
       audit: {
         ...auditActor(actor),

@@ -16,6 +16,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
+import { grantedValues } from '../billing/grants-effective.ts';
 import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
 import { assertFooterAllowed } from './footer-rule.ts';
@@ -216,8 +217,12 @@ export async function setOrgEntitlements(
   if (noOp) return readOrgEntitlements(ctx, orgId);
 
   const base = before.gap ? presetValues('legacy') : (before.lagging ?? before.presetValues);
-  const was = resolve(base, overrideMaps(ctx, stored, now).all);
-  const after = resolve(target.values, next);
+  const granted = await grantedValues(ctx, orgId, {
+    wasBase: resolve(base, overrideMaps(ctx, stored, now).all),
+    afterBase: resolve(target.values, next),
+    now,
+  });
+  const { was, after } = granted;
   assertFooterAllowed(input.preset, after['brand.mark']);
   const impact = entitlementImpact(was, after);
   const touched = new Set([...put.map(([k]) => k), ...remove, ...impact.changes.map((c) => c.key)]);
@@ -243,6 +248,7 @@ export async function setOrgEntitlements(
       presetChanged: !create && input.preset !== before.preset,
       now,
       remove,
+      grants: granted.grants,
       put: put.map(([key, o]) => ({
         key,
         value: JSON.stringify(o.value),

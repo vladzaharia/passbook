@@ -6,7 +6,8 @@ import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
-import { applyGrants, projectDueOrgs, projectOrg } from './projection.ts';
+import { applyGrants } from './grants-effective.ts';
+import { projectDueOrgs, projectOrg } from './projection.ts';
 import { valueRanks } from './repo-projection.ts';
 
 let rk: RetentionKit;

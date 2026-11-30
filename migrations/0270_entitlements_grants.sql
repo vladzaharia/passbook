@@ -16,6 +16,7 @@ CREATE TABLE org_entitlement_grants (
 );
 CREATE INDEX org_entitlement_grants_expiry ON org_entitlement_grants (expires_at) WHERE expires_at IS NOT NULL;
 CREATE INDEX org_entitlement_grants_source ON org_entitlement_grants (source, source_id);
+CREATE INDEX billing_purchases_status_starts ON billing_purchases (status, starts_at);
 
 CREATE TRIGGER org_entitlement_grants_fixed BEFORE UPDATE OF org_id, key, source, source_id ON org_entitlement_grants
 BEGIN SELECT RAISE(ABORT, 'a grant keeps its org, key and source'); END;
