@@ -1,0 +1,24 @@
+{
+  "id": "fixture-alternate",
+  "aliases": ["fixture-old"],
+  "name": "Fixture Alt",
+  "extends": "fixture-signature",
+  "fits": { "kinds": ["admission", "membership"], "needs": ["photo"] },
+  "rank": 20,
+  "formats": {
+    "card-landscape": {
+      "front": {
+        "drop": ["code", "tile"],
+        "slots": [
+          {
+            "id": "photo",
+            "type": "photo",
+            "shape": "rounded",
+            "box": { "l": 4, "t": 16, "w": 24, "h": 32 }
+          }
+        ],
+        "parts": [{ "part": "code-tile", "box": { "r": 3, "w": 36, "b": 3, "h": 36 } }]
+      }
+    }
+  }
+}
