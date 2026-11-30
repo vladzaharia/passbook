@@ -5,6 +5,8 @@ export const brandFixture = (over: Partial<Brand> = {}): Brand => ({
   default: false,
   name: 'Northside Kids',
   branding: { accent: '#0f766e' },
+  logoUrl: null,
+  iconUrl: null,
   status: 'active',
   apple: {
     identityId: 'i1',
