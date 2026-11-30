@@ -25,6 +25,19 @@
       "paused": false
     }
   },
+  "assistant.postAssistantImages": {
+    "description": "Adds a PNG (at most 2 MB, base64) for a run to use. Pass the returned id in `imageAssetIds` when starting a run. Only the member or key that added it can use it, once.",
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=="
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-6918e099d71a",
+      "width": 320,
+      "height": 100,
+      "size": 24576
+    }
+  },
   "assistant.postAssistantRuns": {
     "description": "Starts a run that creates a template or proposes edits to one. Returns the run id and the tracked operation. Send an `Idempotency-Key` to retry safely.",
     "request": {
@@ -66,6 +79,20 @@
         ]
       },
       "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "result": {
+        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+        "testReleaseId": "0193a1b2-7c00-7000-8000-000000000013",
+        "testPassId": "0193a1b2-7c00-7000-8000-0000000000c1"
+      },
+      "preview": {
+        "tier": null
+      },
+      "summary": [
+        {
+          "label": "Database",
+          "value": "Day pass"
+        }
+      ],
       "startedAt": 1794362400000,
       "endedAt": null
     }
@@ -95,6 +122,20 @@
         ]
       },
       "resultTemplateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "result": {
+        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+        "testReleaseId": "0193a1b2-7c00-7000-8000-000000000013",
+        "testPassId": "0193a1b2-7c00-7000-8000-0000000000c1"
+      },
+      "preview": {
+        "tier": null
+      },
+      "summary": [
+        {
+          "label": "Database",
+          "value": "Day pass"
+        }
+      ],
       "startedAt": 1794362400000,
       "endedAt": null
     }

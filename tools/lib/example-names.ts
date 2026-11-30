@@ -85,6 +85,7 @@ const KEYED: [RegExp, RegExp, string][] = [
   [/^developer$/, /^name$/, 'person'],
   [/^me$/, /^title$/, 'pass'],
   [/^assistant$/, /^title$/, 'template'],
+  [/^assistant$/, /^label$/, 'component'],
   [/^(nfc|keysets)$/, /^name$/, 'keyset'],
 ];
 
