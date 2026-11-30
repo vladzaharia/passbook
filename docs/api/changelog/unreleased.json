@@ -3010,12 +3010,28 @@
     "note": "Find links across connections by connectionId, objectType and externalId."
   },
   {
+    "key": "GET /api/v1/me/passes 200.items[].brand: field added",
+    "class": "additive",
+    "operationId": "me.getMePasses",
+    "op": "GET /api/v1/me/passes",
+    "change": "200.items[].brand: field added",
+    "note": "brand is the brand the pass was issued under ({name, logo}); null shows the organization. orgName is the brand's name on a branded pass."
+  },
+  {
     "key": "GET /api/v1/me/passes 200.items[].readOnly: field added",
     "class": "additive",
     "operationId": "me.getMePasses",
     "op": "GET /api/v1/me/passes",
     "change": "200.items[].readOnly: field added",
     "note": "readOnly marks an ended pass that is listed before it is attached to the account: no refresh, remove or download."
+  },
+  {
+    "key": "GET /api/v1/me/passes/{id} 200.brand: field added",
+    "class": "additive",
+    "operationId": "me.getMePassesById",
+    "op": "GET /api/v1/me/passes/{id}",
+    "change": "200.brand: field added",
+    "note": "brand is the brand the pass was issued under ({name, logo}); null shows the organization. orgName is the brand's name on a branded pass."
   },
   {
     "key": "GET /api/v1/me/passes/{id} 200.readOnly: field added",
@@ -4028,6 +4044,14 @@
     "note": "brandId reads or changes one brand’s setup."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf operation removed",
+    "class": "breaking",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf",
+    "change": "operation removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/wallet-accounts/google/managed new operation",
     "class": "additive",
     "operationId": "wallet-credentials.getOrgsByOrgIdWalletAccountsGoogleManaged",
@@ -4324,12 +4348,28 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
+    "key": "GET /api/v1/passes/{id}/prints 200.prints[].size: field removed",
+    "class": "breaking",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.prints[].size: field removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].stale: field added",
     "class": "additive",
     "operationId": "passes.getPassesByIdPrints",
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.prints[].stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/prints 200.size: field removed",
+    "class": "breaking",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.size: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.email.outcome: enum value \"limited_month\" added",
@@ -11602,6 +11642,14 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field removed",
+    "class": "breaking",
+    "operationId": "passes.postPassesByIdPrintDrawn",
+    "op": "POST /api/v1/passes/{id}/print/drawn",
+    "change": "200.size: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/passes/{id}/print/drawn new operation",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -11618,6 +11666,14 @@
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/prints 200.size: field removed",
+    "class": "breaking",
+    "operationId": "passes.postPassesByIdPrints",
+    "op": "POST /api/v1/passes/{id}/prints",
+    "change": "200.size: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/passes/{id}/prints 200.stale: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrints",
@@ -11632,6 +11688,14 @@
     "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
     "change": "200.passVersion: field added",
     "note": "Prints report passVersion, the pass version they were made from (null for older prints)."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.size: field removed",
+    "class": "breaking",
+    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+    "change": "200.size: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.stale: field added",
@@ -18001,21 +18065,5 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
-  },
-  {
-    "key": "GET /api/v1/me/passes 200.items[].brand: field added",
-    "class": "additive",
-    "operationId": "me.getMePasses",
-    "op": "GET /api/v1/me/passes",
-    "change": "200.items[].brand: field added",
-    "note": "brand is the brand the pass was issued under ({name, logo}); null shows the organization. orgName is the brand's name on a branded pass."
-  },
-  {
-    "key": "GET /api/v1/me/passes/{id} 200.brand: field added",
-    "class": "additive",
-    "operationId": "me.getMePassesById",
-    "op": "GET /api/v1/me/passes/{id}",
-    "change": "200.brand: field added",
-    "note": "brand is the brand the pass was issued under ({name, logo}); null shows the organization. orgName is the brand's name on a branded pass."
   }
 ]
