@@ -240,6 +240,7 @@ export async function setOrgEntitlements(
       expectedRevision: before.revision,
       preset: input.preset,
       presetRevision: target.revision,
+      presetChanged: !create && input.preset !== before.preset,
       now,
       remove,
       put: put.map(([key, o]) => ({

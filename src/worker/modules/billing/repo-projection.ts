@@ -11,7 +11,6 @@ export interface GrantRow {
   key: string;
   kind: 'add' | 'raise';
   value: string;
-  rank: number;
   source: string;
   source_id: string;
   expires_at: number | null;
@@ -21,7 +20,7 @@ export interface GrantRow {
 export const storedGrants = (db: D1Database, orgId: string) =>
   all<GrantRow>(
     db,
-    `SELECT key, kind, value, rank, source, source_id, expires_at, held FROM org_entitlement_grants
+    `SELECT key, kind, value, source, source_id, expires_at, held FROM org_entitlement_grants
      WHERE org_id = ? ORDER BY source, source_id, key`,
     [orgId],
   );
@@ -58,7 +57,7 @@ export const dueOrgs = (db: D1Database, now: number, limit: number) =>
        UNION
        SELECT s.org_id FROM billing_subscriptions s
        JOIN org_entitlements e ON e.org_id = s.org_id
-       WHERE s.status = 'active' AND s.plan_id <> e.preset AND s.starts_at >= e.updated_at
+       WHERE s.status = 'active' AND s.plan_id <> e.preset AND s.starts_at >= e.preset_set_at
      ) d JOIN orgs o ON o.id = d.org_id WHERE o.status = 'active' ORDER BY d.org_id LIMIT ?`,
     [now, now, now, now, limit],
   );
@@ -93,8 +92,8 @@ export interface ProjectionWrite {
 }
 
 /**
- * `billing.projection`: the org's revision, its pack grants (replaced whole) and the audit row land in one
- * batch, only while the revision is the one the projection read.
+ * `billing.projection`: the org's pack grants (replaced whole, written first so the retention epoch triggers read
+ * them), its revision and the audit row land in one batch, only while the revision is the one the projection read.
  */
 export async function writeProjection(ctx: ServiceContext, w: ProjectionWrite): Promise<void> {
   const g = jobGrant(ctx, {
@@ -104,6 +103,14 @@ export async function writeProjection(ctx: ServiceContext, w: ProjectionWrite): 
     tables: ['org_entitlements', 'org_entitlement_grants'],
     codes: { lineage: 'ENTITLEMENTS_CHANGED' },
   });
+  g.delete('org_entitlement_grants', { where: { source: 'pack' } });
+  for (const r of w.grants)
+    g.upsert(
+      'org_entitlement_grants',
+      ['key', 'kind', 'value', 'source', 'source_id', 'expires_at', 'held', 'updated_at'],
+      [r.key, r.kind, r.value, 'pack', r.source_id, r.expires_at, r.held, w.now],
+      { update: ['kind', 'value', 'expires_at', 'held', 'updated_at'] },
+    );
   g.update('org_entitlements', {
     set: {
       ...(w.preset ? { preset: w.preset.id, preset_revision: w.preset.revision } : {}),
@@ -114,14 +121,6 @@ export async function writeProjection(ctx: ServiceContext, w: ProjectionWrite): 
     where: { revision: w.revision },
     require: 'one',
   });
-  g.delete('org_entitlement_grants', { where: { source: 'pack' } });
-  for (const r of w.grants)
-    g.upsert(
-      'org_entitlement_grants',
-      ['key', 'kind', 'value', 'rank', 'source', 'source_id', 'expires_at', 'held', 'updated_at'],
-      [r.key, r.kind, r.value, r.rank, 'pack', r.source_id, r.expires_at, r.held, w.now],
-      { update: ['kind', 'value', 'rank', 'expires_at', 'held', 'updated_at'] },
-    );
   grantedAudit(g, ctx, w.audit);
   await g.commit();
 }

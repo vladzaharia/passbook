@@ -15,6 +15,8 @@ export interface OrgEntitlementsRow {
   /** The preset revision the org was last aligned to; below the preset's, an edit is still moving it. */
   preset_revision: number;
   updated_at: number;
+  /** When an admin last changed the preset by hand (0 never). */
+  preset_set_at: number;
 }
 
 export interface OverrideRow {
@@ -47,7 +49,7 @@ export const orgIsDeveloper = async (db: D1Database, orgId: string): Promise<boo
 export const orgEntitlementsRow = (db: D1Database, orgId: string) =>
   first<OrgEntitlementsRow>(
     db,
-    'SELECT preset, revision, preset_revision, updated_at FROM org_entitlements WHERE org_id = ?',
+    'SELECT preset, revision, preset_revision, updated_at, preset_set_at FROM org_entitlements WHERE org_id = ?',
     [orgId],
   );
 
@@ -93,6 +95,8 @@ export interface EntitlementsWrite {
   preset: string;
   /** The preset's revision, which the org is now aligned to. */
   presetRevision: number;
+  /** An admin changed the preset by hand: stamps `preset_set_at`, which a newer plan has to beat. */
+  presetChanged?: boolean;
   now: number;
   /** Keys whose override is removed (including an expired one still stored). */
   remove: string[];
@@ -126,6 +130,7 @@ export async function writeEntitlements(ctx: ServiceContext, w: EntitlementsWrit
       set: {
         preset: w.preset,
         preset_revision: w.presetRevision,
+        ...(w.presetChanged ? { preset_set_at: w.now } : {}),
         updated_at: w.now,
         updated_by: who,
       },

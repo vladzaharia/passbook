@@ -22,7 +22,7 @@ import {
   writeProjection,
 } from './repo-projection.ts';
 
-type Rows = readonly Pick<GrantRow, 'key' | 'kind' | 'value' | 'rank' | 'expires_at' | 'held'>[];
+type Rows = readonly Pick<GrantRow, 'key' | 'kind' | 'value' | 'expires_at' | 'held'>[];
 
 /** The projection's sources, in order. Each returns the grants it wants now; `projection-packs.ts` is the first. */
 const SOURCES = [packGrants] as const;
@@ -36,7 +36,8 @@ const parse = (key: string, text: string): EntitlementValue | undefined => {
 };
 
 /**
- * The view's rule in code: a limit is its base plus the live `add` values (a null base stays null); a flag or
+ * The view's rule in code: a limit is the larger of its base plus the live `add` values and its live `raise`
+ * values (a null base stays null); a flag or
  * level takes the highest-ranked of its base and the live `raise` values. A held row never counts. With
  * `ignoreExpiry` a stored row counts until the projection removes it, which is what the channels last saw.
  */
@@ -56,14 +57,21 @@ export function applyGrants(
     if (current === undefined) continue;
     const mine = live.filter((r) => r.key === key);
     const adds = mine.filter((r) => r.kind === 'add');
-    if (typeof current === 'number' && adds.length > 0) {
-      out[key] = adds.reduce((sum, r) => sum + Number(r.value), current);
+    const rankOf = (r: { value: string }) => ranks.get(`${key}\u0000${r.value}`);
+    const ranked = [...ranks.keys()].some((k) => k.startsWith(`${key}\u0000`));
+    if (typeof current === 'number' && !ranked) {
+      // A limit: the larger of base plus the adds and the raises. A null (unlimited) base never reaches here.
+      const raises = mine.filter((r) => r.kind === 'raise').map((r) => Number(r.value));
+      out[key] = Math.max(
+        adds.reduce((sum, r) => sum + Number(r.value), current),
+        ...raises,
+      );
       continue;
     }
     const baseRank = ranks.get(`${key}\u0000${JSON.stringify(current)}`) ?? -1;
     const top = mine
-      .filter((r) => r.kind === 'raise' && r.rank > baseRank)
-      .sort((a, b) => b.rank - a.rank)[0];
+      .filter((r) => r.kind === 'raise' && (rankOf(r) ?? -1) > baseRank)
+      .sort((a, b) => (rankOf(b) ?? -1) - (rankOf(a) ?? -1))[0];
     const raised = top ? parse(key, top.value) : undefined;
     if (raised !== undefined) out[key] = raised;
   }
@@ -83,7 +91,6 @@ export function holdUnmet(
     key: g.key,
     kind: g.kind,
     value: g.value,
-    rank: g.rank,
     source: 'pack',
     source_id: g.sourceId,
     expires_at: g.expiresAt,
@@ -114,7 +121,6 @@ const sameRows = (a: readonly GrantRow[], b: readonly GrantRow[]): boolean =>
       r.key === o.key &&
       r.kind === o.kind &&
       r.value === o.value &&
-      r.rank === o.rank &&
       r.source === o.source &&
       r.source_id === o.source_id &&
       r.expires_at === o.expires_at &&
@@ -126,7 +132,7 @@ const sameRows = (a: readonly GrantRow[], b: readonly GrantRow[]): boolean =>
  * Projects one org's subscription and purchases onto its entitlements: the preset follows a newer plan, the
  * pack grants are replaced, and the change is journaled as a platform save is (revision, audit row, channel
  * runs). Returns true when it wrote. A plan an admin has since overridden by saving the preset by hand is
- * left alone: the plan only moves the preset while it is newer than the org's last entitlement write.
+ * left alone: the plan only moves the preset while it is newer than the org's last manual preset change.
  */
 export async function projectOrg(ctx: ServiceContext, orgId: string): Promise<boolean> {
   const db = ctx.env.DB;
@@ -142,7 +148,7 @@ export async function projectOrg(ctx: ServiceContext, orgId: string): Promise<bo
     storedGrants(db, orgId),
   ]);
   const target =
-    sub && sub.plan_id !== row.preset && sub.starts_at >= row.updated_at
+    sub && sub.plan_id !== row.preset && sub.starts_at >= row.preset_set_at
       ? metas.find((m) => m.preset === sub.plan_id)
       : undefined;
   const currentMeta = metas.find((m) => m.preset === row.preset);
@@ -153,8 +159,7 @@ export async function projectOrg(ctx: ServiceContext, orgId: string): Promise<bo
       ? parseValuesJson(ctx, currentMeta.previous_values)
       : (presets.get(row.preset) ?? {});
   const afterBase = presets.get(target?.preset ?? row.preset) ?? {};
-  const rankOf = (key: string, value: string) => ranks.get(`${key}\u0000${value}`);
-  const wanted = (await Promise.all(SOURCES.map((s) => s(ctx, orgId, now, rankOf)))).flat();
+  const wanted = (await Promise.all(SOURCES.map((s) => s(ctx, orgId, now, ranks)))).flat();
   const afterResolved = resolve(afterBase, standing);
   const desired = holdUnmet(afterResolved, wanted, ranks, now);
   const kept = stored.filter((r) => r.source !== 'pack');

@@ -7,7 +7,7 @@ export const BILLING_PROJECTION_PURPOSE = 'org.job.billing.projection';
 export const billingProjectionRestricted: RestrictedEntries = {
   restricted: {
     org_entitlement_grants: [BILLING_PROJECTION_PURPOSE],
-    entitlement_value_ranks: ['platform.entitlement_ranks.update'],
+    entitlement_value_ranks: [],
     org_entitlements: [BILLING_PROJECTION_PURPOSE],
   },
 };

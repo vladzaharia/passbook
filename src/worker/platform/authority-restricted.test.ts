@@ -31,7 +31,7 @@ describe('assembled restricted tables', () => {
       ],
       org_entitlement_overrides: ['platform.org.entitlements_set', 'org.job.entitlement_expiry'],
       org_entitlement_grants: ['org.job.billing.projection'],
-      entitlement_value_ranks: ['platform.entitlement_ranks.update'],
+      entitlement_value_ranks: [],
       entitlement_preset_meta: ['platform.entitlement_preset.update'],
       entitlement_presets: ['platform.entitlement_preset.update'],
       ...Object.fromEntries(

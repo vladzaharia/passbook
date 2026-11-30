@@ -8,7 +8,6 @@ export interface ProjectedGrant {
   kind: 'add' | 'raise';
   /** JSON text. */
   value: string;
-  rank: number;
   sourceId: string;
   expiresAt: number | null;
   requires: readonly string[];
@@ -24,7 +23,7 @@ export async function packGrants(
   ctx: ServiceContext,
   orgId: string,
   now: number,
-  rankOf: (key: string, value: string) => number | undefined,
+  ranks: ReadonlyMap<string, number>,
 ): Promise<ProjectedGrant[]> {
   const out: ProjectedGrant[] = [];
   for (const p of await standingPacks(ctx.env.DB, orgId, now)) {
@@ -40,15 +39,15 @@ export async function packGrants(
           key: e.key,
           kind: 'add',
           value: String(e.add * p.quantity),
-          rank: 0,
           sourceId: p.id,
           expiresAt: p.ends_at,
           requires: requires.data,
         });
       else if (e.set !== undefined) {
         const value = JSON.stringify(e.set);
-        const rank = rankOf(e.key, value);
-        if (rank === undefined) {
+        // A ranked key takes a listed value; a limit key (no ranks) takes a whole number.
+        const ranked = [...ranks.keys()].some((k) => k.startsWith(`${e.key}\u0000`));
+        if (ranked ? !ranks.has(`${e.key}\u0000${value}`) : !Number.isInteger(e.set)) {
           ctx.log.error('billing.projection_bad_addon', { orgId, code: 'BILLING_ADDON_INVALID' });
           continue;
         }
@@ -56,7 +55,6 @@ export async function packGrants(
           key: e.key,
           kind: 'raise',
           value,
-          rank,
           sourceId: p.id,
           expiresAt: p.ends_at,
           requires: requires.data,
