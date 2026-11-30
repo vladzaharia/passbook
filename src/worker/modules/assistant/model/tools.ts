@@ -22,7 +22,7 @@ export function assistantTools(): ToolDef[] {
   const base = {
     anyOf: [
       object({ blueprintId: str }, ['blueprintId']),
-      object({ templateId: str, version: { type: 'integer' } }, ['templateId', 'version']),
+      object({ templateId: str, version: str }, ['templateId', 'version']),
     ],
   };
   const checkDraft = {

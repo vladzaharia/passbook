@@ -49,7 +49,7 @@ function refNames(raw: readonly Raw[]): Set<string> {
  * The template's files with their bytes for every name an op uses. A reused file is placed under
  * a new name or slot, so it travels as an upload; a `{ name, sha1 }` entry could not be renamed.
  */
-async function withBytes(
+export async function withBytes(
   ctx: ServiceContext,
   id: string,
   version: string,
@@ -138,7 +138,7 @@ export function parseOps(raw: readonly Raw[], assets: readonly DraftAsset[]): Op
   return ops;
 }
 
-function applyAll(doc: DesignDoc, ops: readonly Op[]): DesignDoc {
+export function applyAll(doc: DesignDoc, ops: readonly Op[]): DesignDoc {
   let next = doc;
   ops.forEach((op, index) => {
     try {
