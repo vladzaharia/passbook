@@ -225,6 +225,18 @@ const RETIRED: readonly Retired[] = [
     replacement: 'SdkBadge (ui/badge-facts.tsx)',
     pending: ['developers/ui/code-header.tsx', 'developers/ui/code.tsx'],
   },
+  {
+    path: 'scan/customer-stage',
+    symbols: ['CustomerStage'],
+    replacement: 'VerdictCard.Screen (scan/result/verdict-card.tsx)',
+    pending: [],
+  },
+  {
+    path: 'scan/customer-tone',
+    symbols: ['STAGE'],
+    replacement: 'SCREEN (scan/result/tone.ts) and scan/bridge-tone.ts',
+    pending: [],
+  },
 ];
 
 const WEB = join(process.cwd(), 'src/web');

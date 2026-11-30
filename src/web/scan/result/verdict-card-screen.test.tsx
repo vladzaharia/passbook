@@ -1,0 +1,44 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { VerdictCard } from './verdict-card.tsx';
+
+const base = { replay: 0, brandName: 'Henry', logoUrl: null };
+
+describe('VerdictCard.Screen', () => {
+  it('has no action props', () => {
+    // @ts-expect-error a Screen never acts
+    const a = <VerdictCard.Screen {...base} tone="ready" actions={[]} />;
+    // @ts-expect-error a Screen never acts
+    const b = <VerdictCard.Screen {...base} tone="ready" onLetIn={() => {}} />;
+    // @ts-expect-error a Screen never acts
+    const c = <VerdictCard.Screen {...base} tone="ready" onCancel={() => {}} />;
+    expect([a, b, c]).toHaveLength(3);
+  });
+  it.each(['rejected', 'attention', 'failed'] as const)(
+    'a public %s card has no name and no reason',
+    (tone) => {
+      const { container } = render(
+        <VerdictCard.Screen
+          {...base}
+          tone={tone}
+          title="Dana R. is expired"
+          eyebrow="Hi Dana"
+          note="Membership expired"
+        />,
+      );
+      expect(container.textContent).not.toMatch(/Dana|expired/i);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBeTruthy();
+    },
+  );
+  it('shows the offline state with no button and polite live text', () => {
+    const { container } = render(<VerdictCard.Screen {...base} tone="offline" />);
+    expect(screen.getByText('Waiting for connection')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(container.querySelector('[aria-live="polite"]')).not.toBeNull();
+    expect(container.querySelector('img, [data-avatar]')).toBeNull();
+  });
+  it('keeps a welcome greeting on an accepted card', () => {
+    render(<VerdictCard.Screen {...base} tone="accepted" eyebrow="Welcome back" />);
+    expect(screen.getByText('Welcome back')).toBeTruthy();
+  });
+});
