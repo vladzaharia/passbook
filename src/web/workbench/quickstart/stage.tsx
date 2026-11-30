@@ -1,6 +1,7 @@
 import { Check, CircleAlert, Copy, LoaderCircle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { QS_COPY } from '../../../shared/copy/developers-quickstart.ts';
+import { printLabel } from '../../../shared/copy/print-stock.ts';
 import { PATHS } from '../../../shared/developers.ts';
 import { useWalletPreviews } from '../../channel-previews/use-wallet-previews.ts';
 import { Buddy } from '../../ui/art/buddy.tsx';
@@ -16,12 +17,14 @@ import { rowsOf, Timeline } from './timeline.tsx';
 import { useCaught } from './use-caught.ts';
 import type { Quickstart } from './use-quickstart.ts';
 
+/** The sample ticket prints on a page (the PaperPane draws 210 x 297). */
+const SAMPLE_SIZE = 'a4';
 type Channel = 'apple' | 'google' | 'samsung' | 'paper';
 const CHANNELS: { value: Channel; label: string }[] = [
   { value: 'apple', label: 'Apple' },
   { value: 'google', label: 'Google' },
   { value: 'samsung', label: 'Samsung' },
-  { value: 'paper', label: 'Paper' },
+  { value: 'paper', label: printLabel(SAMPLE_SIZE) },
 ];
 const S = QS_COPY.stage;
 

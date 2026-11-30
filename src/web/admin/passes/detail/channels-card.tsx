@@ -7,7 +7,7 @@ import {
   type PassChannelsDto,
 } from '@/shared/contracts/channels.ts';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
-import { CHANNEL_COPY, CHANNEL_LABEL } from '@/shared/copy/channels.ts';
+import { CHANNEL_COPY, channelLabelFor } from '@/shared/copy/channels.ts';
 import { channelOffConfirm } from '../../../lib/confirms.ts';
 import {
   Button,
@@ -25,7 +25,7 @@ import { ChannelList, ChannelRow } from '../../channels/channel-row.tsx';
 import { ReplaceOption } from '../../templates/channels/replace-option.tsx';
 import { ReviewDialog } from '../../templates/channels/review-dialog.tsx';
 import { usePutPassChannels } from '../channels-api.ts';
-import { usePassChannels } from '../print-api.ts';
+import { usePassChannels, usePassPrints } from '../print-api.ts';
 import { PrintCard } from './print-card.tsx';
 
 /** A pass can flip a channel only when no organization, platform or design limit blocks it. */
@@ -41,6 +41,8 @@ const canSwitch = (s: ChannelStatus) =>
 export function ChannelsCard({ pass, readOnly }: { pass: PassDetailDto; readOnly: boolean }) {
   const query = usePassChannels(pass.id);
   const put = usePutPassChannels(pass.id);
+  const size = usePassPrints(pass.id).data?.size;
+  const label = (c: Channel) => channelLabelFor(c, size);
   const [ask, setAsk] = useState<Channel | null>(null);
   const [replace, setReplace] = useState(false);
   const voided = pass.status === 'voided' || pass.removedAt != null;
@@ -86,6 +88,7 @@ export function ChannelsCard({ pass, readOnly }: { pass: PassDetailDto; readOnly
                   <ChannelRow
                     key={channel}
                     channel={channel}
+                    label={label(channel)}
                     status={status}
                     chain={<ChainBadge levels={orgChain(data.levels[channel])} />}
                     locked={!canSwitch(status)}
@@ -104,7 +107,7 @@ export function ChannelsCard({ pass, readOnly }: { pass: PassDetailDto; readOnly
                     }
                     control={
                       <Switch
-                        aria-label={CHANNEL_LABEL[channel]}
+                        aria-label={label(channel)}
                         checked={status.on}
                         disabled={busy || !canSwitch(status)}
                         onCheckedChange={(on) => toggle(channel, on)}
@@ -122,13 +125,13 @@ export function ChannelsCard({ pass, readOnly }: { pass: PassDetailDto; readOnly
         <ReviewDialog
           open
           onOpenChange={(open) => !open && setAsk(null)}
-          title={channelOffConfirm(CHANNEL_LABEL[ask], ask === 'paper').title}
+          title={channelOffConfirm(label(ask), ask === 'paper').title}
           confirmLabel="Turn off"
           disabled={replace && !allOff(ask) && Boolean(replaceInfo?.blocked)}
           lines={
             replace && !allOff(ask)
               ? []
-              : [channelOffConfirm(CHANNEL_LABEL[ask], ask === 'paper').description as string]
+              : [channelOffConfirm(label(ask), ask === 'paper').description as string]
           }
           onConfirm={() => save({ [ask]: 'off' }, replace && !allOff(ask))}
         >

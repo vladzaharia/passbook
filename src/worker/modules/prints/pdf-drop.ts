@@ -1,5 +1,5 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { deleteBulkOfPass, deletePassPdfs, pdfKey } from './pdf-store.ts';
+import { deleteBulkOfPass, deletePassPdfs, deletePrintPdfs } from './pdf-store.ts';
 
 /**
  * Deletes a pass's PDFs (and any bulk PDF holding it) after a void, reprint, transfer or purge (one print, or all of the pass's).
@@ -13,11 +13,7 @@ export async function dropPrintPdfs(
   try {
     // A combined PDF holds this pass's code too, so it goes with it.
     await deleteBulkOfPass(ctx.env.BUCKET, pass.orgId, pass.id);
-    if (printId)
-      await ctx.env.BUCKET.delete([
-        pdfKey(pass.orgId, pass.id, printId),
-        pdfKey(pass.orgId, pass.id, printId, 'holder'),
-      ]);
+    if (printId) await deletePrintPdfs(ctx.env.BUCKET, pass.orgId, pass.id, printId);
     else await deletePassPdfs(ctx.env.BUCKET, pass.orgId, pass.id);
   } catch (error) {
     ctx.log.error('prints.pdf_delete_failed', { code: 'PRINT_PDF_DELETE_FAILED', error });

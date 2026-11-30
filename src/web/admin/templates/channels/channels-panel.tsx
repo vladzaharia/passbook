@@ -7,7 +7,7 @@ import {
   type PutTemplateChannelsResponseSchema,
   type TemplateChannelState,
 } from '@/shared/contracts/channels.ts';
-import { CHANNEL_COPY, CHANNEL_LABEL, CHANNEL_STATE_LABEL } from '@/shared/copy/channels.ts';
+import { CHANNEL_COPY, CHANNEL_STATE_LABEL, channelLabelFor } from '@/shared/copy/channels.ts';
 import { isApiError } from '../../../lib/errors.ts';
 import {
   Card,
@@ -59,6 +59,7 @@ export function TemplateChannelsPanel({
   canPublish,
   canEdit,
   draft,
+  paperSize,
 }: {
   templateId: string;
   orgId: string;
@@ -67,6 +68,8 @@ export function TemplateChannelsPanel({
   canEdit: boolean;
   /** The unsaved choices, kept by the page so a layout switch (which remounts this panel) keeps them. */
   draft?: [Draft, Dispatch<SetStateAction<Draft>>];
+  /** The template's paper size: the paper row says Card or Paper. */
+  paperSize?: string | undefined;
 }) {
   const query = useTemplateChannels(templateId, orgId);
   const put = usePutTemplateChannels(templateId, orgId);
@@ -152,12 +155,13 @@ export function TemplateChannelsPanel({
                 <ChannelRow
                   key={c}
                   channel={c}
+                  label={channelLabelFor(c, paperSize)}
                   status={status}
                   chain={<ChainBadge levels={orgChain(data.levels[c])} />}
                   locked={limited}
                   control={
                     <SegmentedControl
-                      label={CHANNEL_LABEL[c]}
+                      label={channelLabelFor(c, paperSize)}
                       options={OPTIONS.map((o) => ({ ...o, disabled: !canPublish }))}
                       value={value(c)}
                       onValueChange={(v) =>
@@ -182,6 +186,7 @@ export function TemplateChannelsPanel({
             overrides={data.overrides}
             disabled={changed.length > 0}
             canReset={canPublish}
+            paperSize={paperSize}
           />
         </div>
         {canPublish ? (
@@ -199,7 +204,7 @@ export function TemplateChannelsPanel({
           title="Save channels?"
           confirmLabel="Save"
           disabled={review?.loading || refused}
-          lines={review ? impactLines(review.dry.impact, replacing) : []}
+          lines={review ? impactLines(review.dry.impact, replacing, paperSize) : []}
           onConfirm={() => commit(review ? clearedOf(review.dry) : 0, replacing)}
         >
           {review && turnsOff ? (
