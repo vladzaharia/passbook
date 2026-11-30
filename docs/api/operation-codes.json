@@ -6398,6 +6398,7 @@
   "roll-calls get /": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6463,6 +6464,7 @@
   "roll-calls get /{id}": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6529,6 +6531,7 @@
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "API_VERSION_UNKNOWN",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6596,6 +6599,7 @@
   "roll-calls post /{id}/end": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6661,6 +6665,7 @@
   "roll-calls post /{id}/marks": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6821,8 +6826,7 @@
     "SCANNER_UNAUTHENTICATED",
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
-    "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED"
+    "SCAN_PASS_CHANGED"
   ],
   "scan delete /staff": [
     "IDENTITY_EXPIRED",
@@ -6876,6 +6880,13 @@
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
   ],
+  "scan get /help": [
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan get /help/{id}": [
+    "NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /inside": [
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
@@ -6928,6 +6939,7 @@
   "scan get /roll-call": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -6994,6 +7006,7 @@
   "scan get /roll-call/{id}": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7121,7 +7134,6 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
     "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED",
     "TAGS_OFF",
     "TAG_ASSIGN_FORBIDDEN",
     "TAG_SCANNER_ONLY"
@@ -7134,8 +7146,7 @@
     "SCANNER_UNAUTHENTICATED",
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
-    "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED"
+    "SCAN_PASS_CHANGED"
   ],
   "scan post /actions": [
     "ACTOR_CHANGED",
@@ -7204,6 +7215,7 @@
   "scan post /batch": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7273,6 +7285,40 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED"
   ],
+  "scan post /help": [
+    "ACTOR_CHANGED",
+    "ASSET_SLOT",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "INVALID_API_KEY",
+    "SCANNER_REPAIR",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_PASS_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_TOO_MANY_MISSES",
+    "TEMPLATE_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION"
+  ],
+  "scan post /help/{id}/cancel": [
+    "NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan post /help/{id}/claim": [
+    "NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan post /help/{id}/release": [
+    "NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan post /help/{id}/resolve": [
+    "NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan post /lookup": [
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -7294,12 +7340,12 @@
     "SCAN_KEY_REUSED",
     "SCAN_MARK_OUT_INVALID",
     "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED",
     "SCAN_TOO_MANY_OVERRIDES"
   ],
   "scan post /overrides": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7366,8 +7412,7 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
     "SCAN_OVERRIDE_NOTE_CLOSED",
-    "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED"
+    "SCAN_PASS_CHANGED"
   ],
   "scan post /pair": [
     "IDENTITY_EXPIRED",
@@ -7396,8 +7441,7 @@
     "SCANNER_UNAUTHENTICATED",
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
-    "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED"
+    "SCAN_PASS_CHANGED"
   ],
   "scan post /passes/{passId}/photo": [
     "ACTOR_CHANGED",
@@ -7506,6 +7550,7 @@
   "scan post /roll-call": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7574,6 +7619,7 @@
   "scan post /roll-call/{id}/end": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7640,6 +7686,7 @@
   "scan post /roll-call/{id}/marks": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
+    "APPROVAL_GRANT_INVALID",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -7808,7 +7855,6 @@
     "SCAN_KEY_REUSED",
     "SCAN_MARK_OUT_INVALID",
     "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED",
     "SCAN_TOO_MANY_OVERRIDES",
     "TAG_CHECK_FAILED",
     "TAG_NOT_FOUND",
@@ -7836,6 +7882,29 @@
     "SCAN_STAFF_CHANGED",
     "SCREEN_ONLY",
     "STAFF_NAME_REQUIRED",
+    "STAFF_SIGN_IN_DISABLED",
+    "STAFF_SIGN_IN_UNAVAILABLE",
+    "TEMPLATE_NOT_FOUND"
+  ],
+  "scan post /staff/extend": [
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "PIN_INVALID",
+    "RATE_LIMITED",
+    "SCANNER_REPAIR",
+    "SCANNER_UNAUTHENTICATED",
+    "SCANNING_SESSION_MODE",
+    "SCANNING_SESSION_NOT_FOUND",
+    "SCANNING_SESSION_SETTINGS_INVALID",
+    "SCAN_ACCESS_CHANGED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCREEN_ONLY",
+    "STAFF_EXTEND_LIMIT",
+    "STAFF_EXTEND_NOT_YET",
+    "STAFF_NOT_BOUND",
     "STAFF_SIGN_IN_DISABLED",
     "STAFF_SIGN_IN_UNAVAILABLE",
     "TEMPLATE_NOT_FOUND"
@@ -7871,7 +7940,6 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
     "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED",
     "TAGS_OFF",
     "TAG_ASSIGN_FORBIDDEN",
     "TAG_ASSURANCE_LOW",
@@ -7904,7 +7972,6 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
     "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED",
     "TAG_ASSIGN_FORBIDDEN",
     "TAG_REQUEST_EXPIRED",
     "TAG_SCANNER_ONLY"
@@ -7978,7 +8045,6 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
     "SCAN_PASS_CHANGED",
-    "SCAN_STAFF_CHANGED",
     "TAG_ASSIGN_FORBIDDEN",
     "TAG_HOLDER_CHANGED",
     "TAG_NOT_FOUND",
@@ -8017,6 +8083,94 @@
     "SCAN_TOO_MANY_MISSES",
     "TEMPLATE_NOT_FOUND",
     "UNAUTHENTICATED"
+  ],
+  "scan-agreements get /": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements get /{id}": [
+    "AGREEMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements get /{id}/versions": [
+    "AGREEMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements patch /{id}": [
+    "AGREEMENT_ARCHIVED",
+    "AGREEMENT_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements patch /{id}/versions/{v}": [
+    "AGREEMENT_ARCHIVED",
+    "AGREEMENT_NOT_FOUND",
+    "AGREEMENT_VERSION_NOT_FOUND",
+    "AGREEMENT_VERSION_PUBLISHED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements post /": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements post /{id}/versions": [
+    "AGREEMENT_ARCHIVED",
+    "AGREEMENT_NOT_FOUND",
+    "AGREEMENT_VERSION_RACE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-agreements post /{id}/versions/{v}/publish": [
+    "AGREEMENT_ARCHIVED",
+    "AGREEMENT_NOT_FOUND",
+    "AGREEMENT_VERSION_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
   ],
   "scan-display get /preview": [
     "ACTOR_CHANGED",

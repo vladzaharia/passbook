@@ -98,7 +98,7 @@ function statusOf(row: ConsoleScannerRow): ScannerDto['status'] {
 const bound = (row: ConsoleScannerRow, now: number): boolean =>
   row.staffId !== null &&
   now - (row.staffSeenAt ?? 0) <= STAFF_IDLE_MS &&
-  now - (row.staffSince ?? 0) <= STAFF_MAX_MS;
+  now <= (row.staffUntil ?? (row.staffSince ?? 0) + STAFF_MAX_MS);
 
 export function scannerDto(row: ConsoleScannerRow, now: number, today: number): ScannerDto {
   return {

@@ -12842,6 +12842,167 @@ type RollCallsRetrieveResponsePeopleItem struct {
 
 type RollCallsRetrieveResult = RollCallsRetrieveResponse
 
+type ScanAgreementsAddVersionBody = ScanAgreementsAddVersionParams
+
+type ScanAgreementsAddVersionParams struct {
+	Title            string `json:"title"`
+	Body             string `json:"body"`
+	RequiresReaccept *bool  `json:"requiresReaccept,omitempty"`
+}
+
+type ScanAgreementsAddVersionResponse struct {
+	ID               string `json:"id"`
+	Version          int64  `json:"version"`
+	Title            string `json:"title"`
+	Body             string `json:"body"`
+	PublishedAt      *int64 `json:"publishedAt"`
+	RequiresReaccept bool   `json:"requiresReaccept"`
+}
+
+type ScanAgreementsAddVersionResult = ScanAgreementsAddVersionResponse
+
+type ScanAgreementsCreateBody = ScanAgreementsCreateParams
+
+type ScanAgreementsCreateParams struct {
+	Kind   string  `json:"kind"`
+	Title  string  `json:"title"`
+	Minors *string `json:"minors,omitempty"`
+}
+
+type ScanAgreementsCreateResponse struct {
+	ID         string         `json:"id"`
+	Mode       string         `json:"mode"`
+	Kind       string         `json:"kind"`
+	Title      string         `json:"title"`
+	Minors     string         `json:"minors"`
+	ArchivedAt *int64         `json:"archivedAt"`
+	Current    map[string]any `json:"current"`
+}
+
+type ScanAgreementsCreateResult = ScanAgreementsCreateResponse
+
+type ScanAgreementsListItem struct {
+	ID         string         `json:"id"`
+	Mode       string         `json:"mode"`
+	Kind       string         `json:"kind"`
+	Title      string         `json:"title"`
+	Minors     string         `json:"minors"`
+	ArchivedAt *int64         `json:"archivedAt"`
+	Current    map[string]any `json:"current"`
+}
+
+type ScanAgreementsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Kind   *string `json:"kind,omitempty"`
+}
+
+type ScanAgreementsListResponse struct {
+	Items      []ScanAgreementsListResponseItemsItem `json:"items"`
+	NextCursor *string                               `json:"nextCursor"`
+}
+
+type ScanAgreementsListResponseItemsItem struct {
+	ID         string         `json:"id"`
+	Mode       string         `json:"mode"`
+	Kind       string         `json:"kind"`
+	Title      string         `json:"title"`
+	Minors     string         `json:"minors"`
+	ArchivedAt *int64         `json:"archivedAt"`
+	Current    map[string]any `json:"current"`
+}
+
+type ScanAgreementsListVersionsItem struct {
+	ID               string `json:"id"`
+	Version          int64  `json:"version"`
+	Title            string `json:"title"`
+	Body             string `json:"body"`
+	PublishedAt      *int64 `json:"publishedAt"`
+	RequiresReaccept bool   `json:"requiresReaccept"`
+}
+
+type ScanAgreementsListVersionsQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+}
+
+type ScanAgreementsListVersionsResponse struct {
+	Items      []ScanAgreementsListVersionsResponseItemsItem `json:"items"`
+	NextCursor *string                                       `json:"nextCursor"`
+}
+
+type ScanAgreementsListVersionsResponseItemsItem struct {
+	ID               string `json:"id"`
+	Version          int64  `json:"version"`
+	Title            string `json:"title"`
+	Body             string `json:"body"`
+	PublishedAt      *int64 `json:"publishedAt"`
+	RequiresReaccept bool   `json:"requiresReaccept"`
+}
+
+type ScanAgreementsPublishVersionResponse struct {
+	ID         string         `json:"id"`
+	Mode       string         `json:"mode"`
+	Kind       string         `json:"kind"`
+	Title      string         `json:"title"`
+	Minors     string         `json:"minors"`
+	ArchivedAt *int64         `json:"archivedAt"`
+	Current    map[string]any `json:"current"`
+}
+
+type ScanAgreementsPublishVersionResult = ScanAgreementsPublishVersionResponse
+
+type ScanAgreementsRetrieveResponse struct {
+	ID         string         `json:"id"`
+	Mode       string         `json:"mode"`
+	Kind       string         `json:"kind"`
+	Title      string         `json:"title"`
+	Minors     string         `json:"minors"`
+	ArchivedAt *int64         `json:"archivedAt"`
+	Current    map[string]any `json:"current"`
+}
+
+type ScanAgreementsRetrieveResult = ScanAgreementsRetrieveResponse
+
+type ScanAgreementsUpdateBody = ScanAgreementsUpdateParams
+
+type ScanAgreementsUpdateParams struct {
+	Title    *string `json:"title,omitempty"`
+	Minors   *string `json:"minors,omitempty"`
+	Archived *bool   `json:"archived,omitempty"`
+}
+
+type ScanAgreementsUpdateResponse struct {
+	ID         string         `json:"id"`
+	Mode       string         `json:"mode"`
+	Kind       string         `json:"kind"`
+	Title      string         `json:"title"`
+	Minors     string         `json:"minors"`
+	ArchivedAt *int64         `json:"archivedAt"`
+	Current    map[string]any `json:"current"`
+}
+
+type ScanAgreementsUpdateResult = ScanAgreementsUpdateResponse
+
+type ScanAgreementsUpdateVersionBody = ScanAgreementsUpdateVersionParams
+
+type ScanAgreementsUpdateVersionParams struct {
+	Title            string `json:"title"`
+	Body             string `json:"body"`
+	RequiresReaccept *bool  `json:"requiresReaccept,omitempty"`
+}
+
+type ScanAgreementsUpdateVersionResponse struct {
+	ID               string `json:"id"`
+	Version          int64  `json:"version"`
+	Title            string `json:"title"`
+	Body             string `json:"body"`
+	PublishedAt      *int64 `json:"publishedAt"`
+	RequiresReaccept bool   `json:"requiresReaccept"`
+}
+
+type ScanAgreementsUpdateVersionResult = ScanAgreementsUpdateVersionResponse
+
 type ScanBatchResult struct {
 	Items []ScanBatchResultItemsItem `json:"items"`
 }

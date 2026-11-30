@@ -586,6 +586,8 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 
 **MT11:** `org-lifecycle/repo.ts` (the export request and the closed-org fence repeat the admin session test in SQL: no member grant exists on a closed org)
 
+**K5:** `scan-agreements/repo.ts` (unguarded tables: the draft and agreement updates stamp `updated_at`)
+
 ## Appendix B. Guarded tables
 
 Raw writes to these tables are banned outside `platform/authority.ts`:

@@ -162,6 +162,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'staff_id',
       'staff_since',
       'staff_seen_at',
+      'staff_until',
       'updated_at',
     ],
     // `id` is guarded by scanners_id_immutable (0047).
@@ -214,6 +215,7 @@ export const EPOCH_TABLES: EpochTable[] = [
         'mode',
         'hours',
         'hold',
+        'remote_approvals',
       ],
     },
     volatile: ['name', 'updated_at', 'hours_next_at', 'setup_template_id'],

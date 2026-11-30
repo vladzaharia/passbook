@@ -155,6 +155,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     action,
     overrideOf,
     approvedBy,
+    helpRequestId: approver?.redeem?.requestId ?? null,
     eventId: event?.id ?? null,
     access,
     presenceScope: occupancy?.place ?? presencePlan?.scope,
@@ -322,7 +323,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     action,
     claim,
     originalCandidate,
-    approver: approver && { ...approver, sole: undefined },
+    approver: approver && { ...approver, sole: undefined, redeem: undefined },
   });
   return outcome;
 }
