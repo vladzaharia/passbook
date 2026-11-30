@@ -1,5 +1,6 @@
 import { WORKBENCH_ROUTES } from '../../../shared/contracts/workbench.ts';
 import { WORKBENCH_ROUTE_COPY } from '../../../shared/copy/workbench-errors.ts';
+import { hasDeveloperAccess } from '../../../shared/spaces.ts';
 import type {
   ApiKeyAuth,
   ApiKeyStore,
@@ -105,7 +106,8 @@ async function sandboxPerson(
   const row = await sandboxPersonRow(env.DB, claims.orgId, membershipId, claims.sessionIdHash);
   if (!row) return null;
   const roles = parseRoles(row.roles).filter((role) => role !== 'admin');
-  if (roles.length === 0) return null;
+  // The key routes admit the person as their own-sandbox developer: without the capability there is no person.
+  if (!hasDeveloperAccess(roles)) return null;
   return {
     kind: 'session',
     userId: row.user_id,
