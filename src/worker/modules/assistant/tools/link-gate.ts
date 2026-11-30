@@ -1,4 +1,9 @@
-import { canonicalTargets, slotTargets, UNSAFE } from '../../../../passkit/template/actionable.ts';
+import {
+  canonicalTargets,
+  OPAQUE,
+  slotTargets,
+  UNSAFE,
+} from '../../../../passkit/template/actionable.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { type BuiltDraft, buildDraft } from './draft-build.ts';
 import { loadDraft, memberTextOf, saveDraft } from './repo-draft.ts';
@@ -33,7 +38,8 @@ export function refusedKeyIn(ops: unknown): string | null {
  * so a lookalike host differs). Empty means the draft adds nothing the member did not ask for. Pass the
  * manifests so bindings, input defaults and lookups count. A barcode or action target is known only if
  * the base had it in the same slot; text moves freely. A URL with userinfo or one that does not parse
- * is always introduced. An interpolated barcode or action binding is introduced unless the base has
+ * is always introduced. A barcode payload with another scheme (`WIFI:`, `javascript:`) is known only
+ * from the base slot or the member's verbatim text. An interpolated barcode or action binding is introduced unless the base has
  * the same binding in that slot or the member typed it.
  */
 export function introducedTargets(
@@ -52,7 +58,11 @@ export function introducedTargets(
     if (id) {
       if (!baseBindings.has(id) && !memberText.includes(target)) out.add(target);
     } else if (target.startsWith(UNSAFE)) out.add(target.slice(UNSAFE.length));
-    else if (typed.has(target)) continue;
+    else if (target.startsWith(OPAQUE)) {
+      const raw = target.slice(OPAQUE.length);
+      if (!inBaseSlot.has(`${slot}|${target}`) && !memberText.normalize('NFKC').includes(raw))
+        out.add(raw);
+    } else if (typed.has(target)) continue;
     else if (!(slot === 'text' ? inBase.has(target) : inBaseSlot.has(`${slot}|${target}`)))
       out.add(target);
   }

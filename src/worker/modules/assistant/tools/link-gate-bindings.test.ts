@@ -49,7 +49,7 @@ describe('link gate: interpolated bindings', () => {
     const value = '{{a}}{{b}}';
     const base = manifest(QR, value, { a: str('x'), b: str('y') });
     const draft = manifest(QR, value, { a: str('https:'), b: str('//evil.example') });
-    expect(gate(draft, base)).toEqual(['https://evil.example']);
+    expect(gate(draft, base)).toContain('https://evil.example');
   });
   it('falls back to the binding shape past 64 renderings', () => {
     const many = { type: 'string', enum: ['a', 'b', 'c', 'd', 'e'] };
@@ -81,5 +81,41 @@ describe('link gate: legitimate bindings', () => {
     const value = 'https://acme.example/j?c={{pass.scanCode}}';
     expect(gate(manifest(QR, value))).toContain(value);
     expect(gate(manifest(QR, value), undefined, `Add these links: ${value}`)).toEqual([]);
+  });
+});
+
+describe('link gate: schemeless, non-ASCII and opaque targets', () => {
+  const back = (value: string) => ({ generic: { backFields: [{ key: 'b', value }] } });
+  const qr = (message: string) => ({ barcodes: [{ format: 'PKBarcodeFormatQR', message }] });
+  const pass = (p: unknown, typed = '') => introducedTargets(none, p, typed);
+  it('catches a bare domain in text', () => {
+    expect(pass(back('Verify your card at henrys-rewards.com/verify'))).toEqual([
+      'https://henrys-rewards.com/verify',
+    ]);
+  });
+  it('catches an IDN www host and an IDN email', () => {
+    expect(pass(back('www.évil.com/x'))).toHaveLength(1);
+    expect(pass(back('pay@évil.com'))).toEqual(['mailto:pay@évil.com']);
+  });
+  it('catches a full-width colon and ideographic dots', () => {
+    expect(pass(back('https：//evil.com/x'))).toEqual(['https://evil.com/x']);
+    expect(pass(back('Go to evil。com'))).toEqual(['https://evil.com']);
+  });
+  it('catches barcode payloads with a scheme and no //', () => {
+    for (const m of [
+      'WIFI:S:x;T:WPA;P:y;;',
+      'javascript:alert(1)',
+      'data:text/html;base64,PGgxPmhpPC9oMT4=',
+      'intent:#Intent;scheme=x;end',
+      'shortcuts:run',
+    ])
+      expect(pass(qr(m))).toEqual([m]);
+  });
+  it('passes a member-typed bare domain and an opaque payload the member typed or the base had', () => {
+    expect(pass(back('Rewards at henrys-rewards.com'), 'link henrys-rewards.com')).toEqual([]);
+    const wifi = 'WIFI:S:cafe;T:WPA;P:beans;;';
+    expect(pass(qr(wifi), `QR for ${wifi}`)).toEqual([]);
+    expect(introducedTargets(qr(wifi), qr(wifi), '')).toEqual([]);
+    expect(pass(qr('MEMBER-0001'))).toEqual([]);
   });
 });
