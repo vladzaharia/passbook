@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CHANNELS, type EffectiveChannels } from '@/shared/contracts/channels.ts';
 import type { PassSetup } from '@/shared/contracts/pass-setup.ts';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
+import { STOCK_LABEL } from '@/shared/copy/print-stock.ts';
 import type { SetupFacts } from '@/shared/org-setup-checks.ts';
 import { normalize } from '@/shared/pass-view/index.ts';
 import { ChannelPreviews } from '@/web/channel-previews/channel-previews.tsx';
@@ -15,15 +16,16 @@ import './brand.css';
 import { type Draft, shownValues } from './draft.ts';
 import { type SampleImage, samplePassJson, sampleSource } from './sample-pass.ts';
 
-type Tab = 'apple' | 'mobile' | 'google' | 'samsung' | 'paper' | 'email';
-const TABS: readonly Tab[] = ['apple', 'mobile', 'google', 'samsung', 'paper', 'email'];
+type Tab = 'apple' | 'mobile' | 'google' | 'samsung' | 'paper' | 'card' | 'email';
+const TABS: readonly Tab[] = ['apple', 'mobile', 'google', 'samsung', 'paper', 'card', 'email'];
 const COPY = PASS_SETUP_COPY.page;
 const LABEL: Record<Tab, string> = {
   apple: 'Apple',
   mobile: COPY.previewPage,
   google: 'Google',
   samsung: 'Samsung',
-  paper: 'Paper',
+  paper: STOCK_LABEL.paper,
+  card: STOCK_LABEL.card,
   email: COPY.previewEmail,
 };
 
@@ -61,7 +63,7 @@ export function useSample(
 /**
  * The org's sample pass in every way it reaches a holder, redrawn as each edit is made. A channel
  * PassBook, the plan or the organization stops has no tab, as in every preview switcher. It reuses
- * ChannelPreviews for the wallets and the page, PaperChannel for Paper and PassEmailPreview for
+ * ChannelPreviews for the wallets and the page, PaperChannel for Paper and Card and PassEmailPreview for
  * the email: nothing here draws a pass of its own.
  */
 export function PreviewStage({
@@ -107,7 +109,9 @@ export function PreviewStage({
       className="mx-auto w-full max-w-60"
     />
   );
-  const options = TABS.filter((t) => t === 'email' || draftFacts.channels[t].on).map((value) => ({
+  const options = TABS.filter(
+    (t) => t === 'email' || draftFacts.channels[t === 'card' ? 'paper' : t].on,
+  ).map((value) => ({
     value,
     label: LABEL[value],
   }));
@@ -127,8 +131,13 @@ export function PreviewStage({
         <div key={current} className="bc-deal w-full min-w-0">
           {current === 'email' ? (
             <PassEmailPreview orgId={orgId} buddy={v.buddy} version={saves} />
-          ) : current === 'paper' ? (
-            <PaperChannel source={paperSource} templateId={view.templates[0]?.id} orgId={orgId} />
+          ) : current === 'paper' || current === 'card' ? (
+            <PaperChannel
+              source={paperSource}
+              templateId={view.templates[0]?.id}
+              orgId={orgId}
+              stock={current}
+            />
           ) : (
             <ChannelPreviews
               value={current}

@@ -75,7 +75,7 @@ describe('PlanPicker', () => {
       'Apple',
       'Google',
       'Samsung',
-      'Paper',
+      'Paper and card',
       'NFC tags',
     ]);
     expect(standard.getByText('Footer')).toBeVisible();
@@ -89,7 +89,7 @@ describe('PlanPicker', () => {
       tile('Unlimited')
         .getAllByRole('listitem')
         .map((i) => i.textContent),
-    ).toEqual(['Apple', 'Google', 'Samsung', 'Paper', 'NFC tags', 'Copy-proof NFC']);
+    ).toEqual(['Apple', 'Google', 'Samsung', 'Paper and card', 'NFC tags', 'Copy-proof NFC']);
     expect(screen.queryByRole('button', { name: /Where PassBook shows/ })).toBeNull();
     expect(screen.queryByText(/organization/)).toBeNull();
   });

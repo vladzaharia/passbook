@@ -2,6 +2,8 @@ import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
+import { AskHelp } from '../help/ask-help.tsx';
+import type { RequesterHelp } from '../help/requester.ts';
 import type { PinNote, ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import type { Approver } from '../result/approval-parts.tsx';
@@ -14,6 +16,8 @@ export interface DockApproval {
   approvals: 'managers' | 'desk';
   note?: PinNote | undefined;
   onApprove: (staffId: string | undefined, pin: string) => void;
+  /** Ask a manager, when a manager is reachable. */
+  help?: RequesterHelp | undefined;
 }
 
 const ids = new WeakMap<object, number>();
@@ -87,6 +91,9 @@ function HeldApproval({
           {approval.code ? SCAN_COPY.managerCode.action : SCAN_COPY.actions.managerPin}
         </DockButton>
       )}
+      {approval.help && outcome.approvals ? (
+        <AskHelp help={approval.help} onPin={() => setOpen(true)} />
+      ) : null}
       <DockButton
         primary={nobody}
         variant={nobody ? 'filled' : 'gray'}

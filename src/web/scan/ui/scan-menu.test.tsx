@@ -77,3 +77,17 @@ describe('the shell look', () => {
     expect(shell).not.toHaveAttribute('data-hand');
   });
 });
+
+describe('the help alerts switch', () => {
+  it('shows only when push is available, and toggles', async () => {
+    menu();
+    expect(screen.queryByText('Help alerts when locked')).toBeNull();
+  });
+
+  it('calls onToggle', async () => {
+    const onToggle = vi.fn();
+    menu({ push: { on: false, busy: false, denied: false, onToggle } });
+    await userEvent.click(screen.getByText('Help alerts when locked'));
+    expect(onToggle).toHaveBeenCalledWith(true);
+  });
+});

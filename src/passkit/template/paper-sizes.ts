@@ -17,9 +17,13 @@ export type PaperSize = (typeof PAPER_SIZES)[number];
 /** How a size lays the ticket out: full page with "before you go", half sheet, one-row strip, card with two faces. */
 export type PaperLayout = 'page' | 'half' | 'strip' | 'card';
 
+export type PaperStock = 'paper' | 'card';
+
 export interface PaperSpec {
   label: string;
   layout: PaperLayout;
+  /** What the printed thing is called: card stock reads Card, everything else Paper. */
+  stock: PaperStock;
   widthMm: number;
   heightMm: number;
   /** The QR symbol's side, without its quiet zone. At least 30 mm everywhere. */
@@ -40,19 +44,37 @@ export const CODE128_MIN_MM = 83;
  * the one-third-A4 insert (99 x 210 mm). `barMm` is 0 where Code 128 does not fit at `CODE128_MIN_MM`.
  */
 export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
-  a4: { label: 'A4', layout: 'page', widthMm: 210, heightMm: 297, qrMm: 45, barMm: 100 },
+  a4: {
+    label: 'A4',
+    layout: 'page',
+    stock: 'paper',
+    widthMm: 210,
+    heightMm: 297,
+    qrMm: 45,
+    barMm: 100,
+  },
   letter: {
     label: 'Letter',
     layout: 'page',
+    stock: 'paper',
     widthMm: 215.9,
     heightMm: 279.4,
     qrMm: 45,
     barMm: 100,
   },
-  half: { label: 'Half sheet', layout: 'half', widthMm: 210, heightMm: 148, qrMm: 38, barMm: 90 },
+  half: {
+    label: 'Half sheet',
+    layout: 'half',
+    stock: 'paper',
+    widthMm: 210,
+    heightMm: 148,
+    qrMm: 38,
+    barMm: 90,
+  },
   cr80: {
     label: 'Card, landscape',
     layout: 'card',
+    stock: 'card',
     widthMm: 85.6,
     heightMm: 54,
     qrMm: 30,
@@ -61,6 +83,7 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
   cr80p: {
     label: 'Card, portrait',
     layout: 'card',
+    stock: 'card',
     widthMm: 54,
     heightMm: 85.6,
     qrMm: 30,
@@ -69,6 +92,7 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
   stub: {
     label: 'Ticket stub',
     layout: 'strip',
+    stock: 'paper',
     widthMm: 139.7,
     heightMm: 50.8,
     qrMm: 30,
@@ -77,16 +101,34 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
   atb: {
     label: 'Boarding pass',
     layout: 'strip',
+    stock: 'paper',
     widthMm: 187.325,
     heightMm: 82.55,
     qrMm: 32,
     barMm: 83,
   },
-  a6: { label: 'A6 postcard', layout: 'strip', widthMm: 148, heightMm: 105, qrMm: 34, barMm: 0 },
-  dl: { label: 'DL insert', layout: 'strip', widthMm: 210, heightMm: 99, qrMm: 36, barMm: 88 },
+  a6: {
+    label: 'A6 postcard',
+    layout: 'strip',
+    stock: 'paper',
+    widthMm: 148,
+    heightMm: 105,
+    qrMm: 34,
+    barMm: 0,
+  },
+  dl: {
+    label: 'DL insert',
+    layout: 'strip',
+    stock: 'paper',
+    widthMm: 210,
+    heightMm: 99,
+    qrMm: 36,
+    barMm: 88,
+  },
   'half-letter': {
     label: 'Half letter',
     layout: 'half',
+    stock: 'paper',
     widthMm: 215.9,
     heightMm: 139.7,
     qrMm: 38,
@@ -111,3 +153,5 @@ export const pageSizeOf = (design: {
   size: PaperSize;
   sheet?: PaperSheet | undefined;
 }): PaperSize => (design.sheet && sheetApplies(design.size) ? design.sheet : design.size);
+
+export const stockOf = (size: PaperSize): PaperStock => PAPER_SPECS[size].stock;

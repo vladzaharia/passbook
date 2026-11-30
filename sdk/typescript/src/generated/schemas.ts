@@ -7728,6 +7728,7 @@ export type PassesPrintsCreateResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  size?: string;
   code: string;
 };
 
@@ -7742,7 +7743,9 @@ export type PassesPrintsListResponse = {
     createdAt: number;
     voidedAt: number | null;
     voidCause: string | null;
+    size?: string;
   }>;
+  size?: string;
 };
 
 export type PassesPrintsMarkDrawnResponse = {
@@ -7755,6 +7758,7 @@ export type PassesPrintsMarkDrawnResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  size?: string;
 };
 
 export type PassesPrintsVoidResponse = {
@@ -7767,6 +7771,7 @@ export type PassesPrintsVoidResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  size?: string;
 };
 
 export type PassesRefreshResponse = {
@@ -11767,6 +11772,10 @@ export type ScanSession = {
     role: "door" | "desk" | "manager";
     pinResetRequired?: true;
   } | null;
+  staffEnded?: {
+    by: string;
+    at: number;
+  } | null;
   staffList: Array<{
     id: string;
     name: string;
@@ -12812,6 +12821,16 @@ export type ScannersRotateTokenResponse = {
 export type ScannersSetModeParams = {
   mode: "live" | "test";
   detachEvent?: boolean;
+};
+
+export type ScannersSignOutParams = {
+  pin?: string;
+};
+
+export type ScannersSignOutResponse = {
+  scannerId: string;
+  endedAt: number;
+  claimsReopened: number;
 };
 
 export type ScannersUpdateParams = {
