@@ -85,7 +85,7 @@ async function insertCopy(id: string, over: Record<string, unknown>) {
     [id],
   );
   if (!row) throw new Error('missing release');
-  const next = { ...row, id: kit.fx.ids.id(), ...over };
+  const next: Record<string, unknown> = { ...row, id: kit.fx.ids.id(), ...over };
   const cols = Object.keys(next);
   return run(
     kit.env.DB,
