@@ -1,0 +1,45 @@
+{
+  "pages": [
+    {
+      "wMm": 210,
+      "hMm": 148,
+      "face": "front",
+      "items": [
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 16.209,
+          "width": 101.508,
+          "size": 7.761,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights: Night Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 157.057,
+          "y": 95.081,
+          "w": 41.91,
+          "h": 41.91,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 162.137,
+          "y": 100.161,
+          "w": 31.75,
+          "h": 31.75,
+          "drawing": "qr",
+          "module": 1.27,
+          "role": "door"
+        }
+      ]
+    }
+  ],
+  "lossy": false
+}

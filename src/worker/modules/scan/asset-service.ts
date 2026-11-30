@@ -1,4 +1,5 @@
 import { ZodError } from 'zod';
+import { printArtSlot } from '../../../passkit/template/paper-assets.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -55,7 +56,7 @@ async function openOrdinaryAsset(
     if (!object) throw missing();
     return object.body;
   }
-  if (!template.assets.some((entry) => entry.name === name)) throw missing();
+  if (printArtSlot(name) || !template.assets.some((entry) => entry.name === name)) throw missing();
   return depsOf(ctx.env).registry.openAsset(template, name);
 }
 

@@ -16,6 +16,7 @@ const ZONE_NAME = new Set([
   'web/lib/timezones.ts',
   'web/admin/scanning/sessions/zone-name.ts',
   'passkit/build-local-time.ts',
+  'passkit/print/layout-zone.ts',
 ]);
 
 /**
