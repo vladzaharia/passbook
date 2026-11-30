@@ -120,7 +120,16 @@ export function withKind(design: PaperDesign, kind: PaperKind): PaperDesign {
 /** The design for a manifest's `paper` value. An invalid block falls back to derived. */
 export function resolvePaper(raw: unknown): PaperDesign {
   if (raw === undefined || raw === null) return DERIVED_PAPER;
-  const parsed = PaperManifestSchema.safeParse(raw);
+  // A key this build does not know (a newer save) is ignored here; saving still reports it.
+  const known =
+    typeof raw === 'object' && !Array.isArray(raw)
+      ? Object.fromEntries(
+          Object.entries(raw as Record<string, unknown>).filter(([k]) =>
+            Object.hasOwn(PaperManifestSchema.shape, k),
+          ),
+        )
+      : raw;
+  const parsed = PaperManifestSchema.safeParse(known);
   if (!parsed.success) {
     // A block that fails to parse still keeps a `holder: false` it says: never open what it closed.
     const closed = (raw as { holder?: unknown }).holder === false;

@@ -130,6 +130,18 @@ describe('paper design', () => {
     expect(resolvePaper({ schema: 9, holder: true }).holder).toBe(true);
   });
 
+  it('an unknown future top-level key is ignored at render and kept out of the design', () => {
+    const d = resolvePaper({
+      schema: 1,
+      size: 'letter',
+      barcode: 'code128',
+      holder: false,
+      future: { a: 1 },
+    });
+    expect(d).toMatchObject({ derived: false, size: 'letter', barcode: 'code128', holder: false });
+    expect(d).not.toHaveProperty('future');
+  });
+
   it('derives when absent or invalid, fills defaults when present', () => {
     expect(resolvePaper(undefined)).toBe(DERIVED_PAPER);
     expect(resolvePaper({ nope: true })).toBe(DERIVED_PAPER);

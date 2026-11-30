@@ -39,4 +39,41 @@ describe('paper design group', () => {
       custom: { slots: { title: { text: 'Mine' } } },
     });
   });
+
+  it('both sides changing the design is one conflict, named and in words', () => {
+    const r = run(
+      (d) => {
+        m(d).paper.design = 'ticket-stub';
+        m(d).paper.custom = { slots: { title: { text: 'Mine' } } };
+      },
+      (d) => {
+        m(d).paper.design = 'boarding';
+        m(d).paper.punch = true;
+      },
+    );
+    expect(r.status).toBe('conflicted');
+    expect(r.conflicts).toHaveLength(1);
+    expect(r.conflicts[0]).toMatchObject({
+      kind: 'add-add',
+      label: 'Print design',
+      text: { ours: 'ticket-stub, 1 slot edit', theirs: 'boarding, punch' },
+    });
+  });
+
+  it('one side deleting the block against an edit to it is a conflict on the block', () => {
+    const r = run(
+      (d) => (m(d).paper.design = 'ticket-stub'),
+      (d) => delete m(d).paper,
+    );
+    expect(r.status).toBe('conflicted');
+    expect(r.conflicts.map((c) => [c.part, c.kind])).toEqual([['paper', 'modify-delete']]);
+  });
+
+  it('one side deleting the block with no edit against it takes the delete', () => {
+    const r = run(
+      (d) => (m(d).title = 'Other'),
+      (d) => delete m(d).paper,
+    );
+    expect(man(r).paper).toBeUndefined();
+  });
 });

@@ -5,8 +5,10 @@
  * like the wallet copies. The scan code, the lookup value and barcode messages are never read: the
  * code on paper is the print code, added by the page.
  */
+
 import { PAPER_COPY } from '../../shared/copy/print.ts';
 import { bringLine, paperNoun } from '../../shared/copy/print-kinds.ts';
+import type { Binding } from '../print/schema-base.ts';
 import type { Expr, PassJson, Personalization, TemplateManifest } from '../types.ts';
 import type { RoleValue } from '../wallets/types.ts';
 import { buildFields, styleOf } from '../wallets/view-fields.ts';
@@ -15,10 +17,10 @@ import { ExprError, evaluate } from './expr.ts';
 import { applyDefaults } from './manifest.ts';
 import { lookupIsPublic, type PaperDesign, type PaperInk, type PaperKind } from './paper.ts';
 import {
+  credentialGuard,
   type PaperBackBlock,
   type PaperBound,
   type PaperDay,
-  type SlotBinding,
   withBindings,
 } from './paper-content-bind.ts';
 import { ART_ORDER, wantsPhoto } from './paper-content-util.ts';
@@ -108,8 +110,11 @@ export interface PaperContentInput {
   orgTimeZone?: string | null;
   /** Image slots the template ships (`logo`, `artwork`, ...). Absent: the logo is assumed, no art. */
   images?: readonly string[];
-  /** The design's own slot bindings (from the registry); the org's edits are added to them. */
-  bindings?: Iterable<SlotBinding>;
+  /**
+   * The resolved design's slots (from the registry, parts expanded) with their own bindings. The
+   * org's edits apply to these only: an edit of an unknown slot, or of a hidden one, binds nothing.
+   */
+  slots?: Iterable<{ id: string; bind?: Binding }>;
 }
 
 const text = (v: RoleValue | undefined): string | undefined => {
@@ -183,6 +188,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
   )
     credentials.delete(lookupValue);
   const semantics = (passJson.semantics ?? {}) as Record<string, unknown>;
+  const isCredential = credentialGuard(credentials);
   const printable = fields.flatMap((f) => {
     const value = f.text.trim();
     return value && !credentials.has(value)
@@ -220,10 +226,12 @@ export function paperContent(input: PaperContentInput): PaperContent {
   const venue = parts.venue;
   const holder = parts.holder;
   // A terms expression of the design is the author's word, even when it comes out empty.
-  const terms =
+  const rawTerms =
     design.terms === undefined
       ? (text(roles.finePrint) ?? (kind === 'coupon' ? field('fine') : field('terms', 'fine')))
       : evalText(design.terms);
+  // Whatever the source (a stored version, an indirect expression), no credential reaches the page.
+  const terms = rawTerms && !isCredential(rawTerms) ? rawTerms : undefined;
   const extras = design.fields.flatMap((ref) => {
     const key = ref.split('.').at(-1);
     const f = fields.find((x) => x.path === ref || x.key === key);
@@ -251,7 +259,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
     ...(design.bring === undefined ? [] : (evalText(design.bring) ?? '').split('\n')),
   ]
     .map((s) => s.trim())
-    .filter(Boolean)
+    .filter((s) => s && !isCredential(s))
     .slice(0, MAX_BRING);
   const helpLinks =
     roles.support?.kind === 'links' ? roles.support.links.map((l) => l.text ?? l.url) : [];
@@ -309,7 +317,8 @@ export function paperContent(input: PaperContentInput): PaperContent {
     field,
     evalExpr,
     credentials,
-    bindings: input.bindings,
+    orgZone: input.orgTimeZone,
+    slots: input.slots,
     design,
   });
 }

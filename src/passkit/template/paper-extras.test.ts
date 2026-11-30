@@ -126,4 +126,43 @@ describe('paper extras', () => {
     const palette = { bg: '#777777', fg: '#808080', accent: '#000000' };
     expect(codes({ ...BASE, palette })).toEqual(['PAPER_CONTRAST']);
   });
+
+  it('slot edits on a design that does not resolve are an issue, not skipped', () => {
+    const paper = { ...CARD, design: 'nope', custom: { slots: { title: { role: 'venue' } } } };
+    const issues = paperManifestIssues(withPaper(paper), {
+      passJson: EVENT_PASS,
+      designs: [design()],
+    });
+    expect(issues.map((i) => i.code)).toEqual(['PAPER_DESIGN', 'PAPER_SLOT']);
+    expect(issues[1]?.path).toBe('paper.custom.slots.title');
+  });
+
+  it('checks the expression syntax of a second code too', () => {
+    const paper = {
+      ...CARD,
+      design: 'test-card',
+      custom: { slots: { extra: { expr: '{{name' } } },
+    };
+    expect(codes(paper, [design([extra])])).toContain('PAPER_EXPR');
+  });
+
+  it('names the barcode message when a field carries it', () => {
+    const pass = {
+      ...EVENT_PASS,
+      eventTicket: {
+        ...(EVENT_PASS as unknown as { eventTicket: object }).eventTicket,
+        auxiliaryFields: [{ key: 'msg', label: 'Msg', value: 'SECRET-SCAN-CODE' }],
+      },
+    };
+    const paper = {
+      ...CARD,
+      design: 'test-card',
+      custom: { slots: { title: { field: 'msg' } } },
+    };
+    const issues = paperManifestIssues(withPaper(paper), {
+      passJson: pass as never,
+      designs: [design()],
+    });
+    expect(issues.map((i) => i.message)).toEqual(['The barcode message is never printed.']);
+  });
 });

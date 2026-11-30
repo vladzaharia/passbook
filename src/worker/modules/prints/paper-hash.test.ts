@@ -78,6 +78,13 @@ describe('paperHash with a design', () => {
     expect(await paperHash(ticket({ bound: { 'role:venue': 'Arena' } }))).not.toBe(a);
   });
 
+  it("leaves the org's own words (text bindings) out", async () => {
+    const base = await paperHash(ticket());
+    expect(await paperHash(ticket({ bound: { 'text:Hello': 'Hello' } }))).toBe(base);
+    const a = await paperHash(ticket({ bound: { 'role:venue': 'Hall', 'text:Hello': 'Hello' } }));
+    expect(await paperHash(ticket({ bound: { 'role:venue': 'Hall', 'text:Bye': 'Bye' } }))).toBe(a);
+  });
+
   it('follows a derived back block and ignores a fixed one', async () => {
     const base = await paperHash(ticket());
     const fixed = [{ title: 'Note', lines: ['Hi'], derived: false }];

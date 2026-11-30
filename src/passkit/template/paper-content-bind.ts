@@ -33,6 +33,7 @@ export interface RoleSource extends PaperArrays {
   validFrom?: string;
   validUntil?: string;
   zone?: string;
+  zoneNamed?: boolean;
   venue?: string;
   address?: string;
   room?: string;
@@ -51,8 +52,13 @@ export interface RoleSource extends PaperArrays {
 }
 
 const MAX_LIST = 40;
-/** A holder link, bundle, join or print claim link: a capability, never printed. */
-const CAPABILITY_URL = /\/(?:p|b|j)\/[A-Za-z0-9_-]{12,}|\/a#P[A-Z2-7]{8,}/;
+/**
+ * A link that is a capability, never printed: a holder link (`/p`), bundle (`/b`), join (`/j`),
+ * preview, device pass (`/d`) or print claim link, and the wallet web service (`/wallet/v1`), whose
+ * paths carry a pass serial. The mounts are in `worker/app-routes-public.ts`.
+ */
+const CAPABILITY_URL =
+  /\/(?:p|b|j|preview)\/[A-Za-z0-9_-]{12,}|\/d\/[A-Za-z0-9_-]{16,}|\/wallet\/v1(?:\/|$)|\/a#P[A-Z2-7]{8,}/;
 const MIN_CONTAINED = 8;
 
 export const bindingKey = (b: SlotBinding): string => {
@@ -234,11 +240,21 @@ export function withBindings<T extends RoleSource>(
     field: (...keys: string[]) => string | undefined;
     evalExpr: (e: Expr) => unknown;
     credentials: ReadonlySet<string>;
-    bindings?: Iterable<SlotBinding>;
+    /** The org's time zone: a `Z` instant reads in it. */
+    orgZone?: string | null | undefined;
+    /** The resolved design's slots; the org's edits apply to these and to no other id. */
+    slots?: Iterable<{ id: string; bind?: Binding }>;
     design: Pick<PaperExtras, 'custom' | 'back'>;
   },
 ): T & PaperArrays & { bound?: Record<string, PaperBound>; back?: PaperBackBlock[] } {
-  const arrays = arrayRoles(content, o.field);
+  const isCredential = credentialGuard(o.credentials);
+  const arrays = arrayRoles(content, o.field, o.orgZone);
+  // The pass's own lists are guarded here too: an item with a credential in it is dropped.
+  for (const key of ['sessions', 'stops'] as const) {
+    const items = arrays[key]?.filter((s) => !isCredential(s));
+    if (items?.length) arrays[key] = items;
+    else delete arrays[key];
+  }
   const cx: BindContext = {
     source: { ...content, ...arrays },
     field: (key) => o.field(key),
@@ -250,10 +266,10 @@ export function withBindings<T extends RoleSource>(
         return undefined;
       }
     },
-    isCredential: credentialGuard(o.credentials),
+    isCredential,
   };
   const bound = bindValues(
-    [...(o.bindings ?? []), ...[...(o.design.custom?.slots.values() ?? [])].flatMap(editBinding)],
+    effectiveBindings(o.slots ?? [], o.design.custom?.slots ?? new Map()).values(),
     cx,
   );
   const back = resolveBack(o.design.back ?? [], cx);

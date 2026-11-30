@@ -7,6 +7,7 @@ import { roleKind } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import { formatOf, isCard } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
+import { checkExpr } from './expr.ts';
 import type { PaperExtras } from './paper-extras.ts';
 import { greyContrast } from './paper-ink.ts';
 import { type PaperKind, STAFF_ONLY_KINDS } from './paper-schema.ts';
@@ -98,7 +99,9 @@ export function designIssues(c: DesignCheck): void {
   for (const [id, edit] of extras.custom?.slots ?? []) {
     const path = `paper.custom.slots.${id}`;
     const type = slots?.get(id);
-    if (slots && (type === undefined || LOCKED.has(type)))
+    if (!slots)
+      error('PAPER_SLOT', 'There is no print design to edit this slot of.', path, { name: id });
+    else if (type === undefined || LOCKED.has(type))
       error('PAPER_SLOT', 'This slot is not editable.', path, { name: id });
     if (edit.role !== undefined && roleKind(edit.role) === undefined)
       error('PAPER_BIND', 'Unknown content role.', path, { name: edit.role });
@@ -109,14 +112,19 @@ export function designIssues(c: DesignCheck): void {
         error('PAPER_SECOND_CODE', 'A second code never carries a door credential.', path);
       else if (carries === 'scan')
         error('PAPER_SCAN_CODE', 'The scan code is never printed.', path);
+      else if (carries === 'barcode')
+        error('PAPER_SCAN_CODE', 'The barcode message is never printed.', path);
       else error('PAPER_LOOKUP_FIELD', 'The scan lookup value is never printed.', path);
     };
     if (edit.field !== undefined) refuse(c.fieldCarries(edit.field));
     if (edit.expr !== undefined) {
       if (second && SERIAL.test(edit.expr))
         error('PAPER_SECOND_CODE', 'A second code never carries a door credential.', path);
-      else if (second) refuse(c.exprCarries(edit.expr));
-      else c.checkExprAt(edit.expr, path);
+      else if (second) {
+        const problem = checkExpr(edit.expr);
+        if (problem) error('PAPER_EXPR', problem, path);
+        else refuse(c.exprCarries(edit.expr));
+      } else c.checkExprAt(edit.expr, path);
     }
     if (edit.text !== undefined && /\bpass\.scanCode\b/.test(edit.text)) refuse('scan');
   }

@@ -16,6 +16,10 @@ export async function paperHash(ticket: PaperTicket): Promise<string> {
   const derived = (c.back ?? [])
     .filter((b) => b.derived)
     .map((b) => ({ title: b.title, lines: b.lines }));
+  // The org's own words (`text:` bindings) are copy, not pass values: they stay out.
+  const bound = Object.fromEntries(
+    Object.entries(c.bound ?? {}).filter(([key]) => !key.startsWith('text:')),
+  );
   const values = {
     title: c.title,
     start: c.start,
@@ -41,7 +45,7 @@ export async function paperHash(ticket: PaperTicket): Promise<string> {
     brand: c.brand,
     // Only when present, so a ticket without a design's bindings keeps the hash it had. Keyed by
     // binding, not slot: a design switch with the same bindings changes nothing.
-    ...(c.bound && Object.keys(c.bound).length ? { bound: c.bound } : {}),
+    ...(Object.keys(bound).length ? { bound } : {}),
     ...(derived.length ? { back: derived } : {}),
   };
   const data = new TextEncoder().encode(`v${PAPER_HASH_V}:${canonical(values)}`);
