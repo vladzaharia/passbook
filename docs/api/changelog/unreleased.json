@@ -3600,7 +3600,7 @@
     "operationId": "passes.getPassesByIdPrints",
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.size: field added",
-    "note": ""
+    "note": "The paper size of the pass's template, such as cr80, with or without an active print."
   },
   {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.orgName: field added",

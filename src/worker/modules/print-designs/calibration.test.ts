@@ -12,6 +12,7 @@ import {
   QR_MODULES,
   quietMm,
   SAFE_MM,
+  safeMarks,
 } from './calibration-layout.ts';
 
 const URL_ = '/print-designs/calibration.pdf';
@@ -148,6 +149,43 @@ describe('calibration layout', () => {
       for (const [i, a] of marks.entries())
         for (const b of marks.slice(i + 1))
           if (a !== l.black || b !== l.dark) expect(hit(a, b)).toBe(false);
+    },
+  );
+
+  it.each(['cr80', 'cr80p'] as const)(
+    'marks the safe zone at its corners only, clear of every box, and keeps the punch box on the page (%s)',
+    (size) => {
+      const l = calibrationLayout(size);
+      const { w, h } = l.page;
+      expect(l.punch.y).toBeGreaterThanOrEqual(0);
+      expect(l.punch.x + l.punch.w).toBeLessThanOrEqual(w);
+      const marks = safeMarks(l.page);
+      expect(marks).toHaveLength(8);
+      for (const [x1, y1, x2, y2] of marks) {
+        for (const [x, y] of [
+          [x1, y1],
+          [x2, y2],
+        ] as const) {
+          expect(x).toBeGreaterThanOrEqual(SAFE_MM - 1e-6);
+          expect(x).toBeLessThanOrEqual(w - SAFE_MM + 1e-6);
+          expect(y).toBeGreaterThanOrEqual(SAFE_MM - 1e-6);
+          expect(y).toBeLessThanOrEqual(h - SAFE_MM + 1e-6);
+        }
+        const [minX, maxX] = [Math.min(x1, x2), Math.max(x1, x2)];
+        const [minY, maxY] = [Math.min(y1, y2), Math.max(y1, y2)];
+        const boxes = [
+          l.punch,
+          l.black,
+          l.dark,
+          ...l.qr.map((q) => {
+            const m = quietMm(q.dots);
+            const s = QR_MODULES * q.dots * DOT_MM;
+            return { x: q.x * DOT_MM - m, y: q.y * DOT_MM - m, w: s + 2 * m, h: s + 2 * m };
+          }),
+        ];
+        for (const b of boxes)
+          expect(minX < b.x + b.w && b.x < maxX && minY < b.y + b.h && b.y < maxY).toBe(false);
+      }
     },
   );
 });

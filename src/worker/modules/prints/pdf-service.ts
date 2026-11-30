@@ -1,3 +1,4 @@
+import { PAPER_SPECS } from '../../../passkit/template/paper-sizes.ts';
 import type { PrintFace, PrintTurn } from '../../../shared/contracts/prints.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -40,10 +41,14 @@ export async function ticketPdf(
   pass: Pass,
   audience: PrintAudience,
   writer: PrintWriter,
-  { face = 'all', turn = 0 }: { face?: PrintFace; turn?: PrintTurn } = {},
+  options: { face?: PrintFace; turn?: PrintTurn } = {},
 ): Promise<Uint8Array | ReadableStream> {
   const model = await printPageModel(ctx, pass, audience);
   if (model.state !== 'ready') throw new NotFoundError('No active print.', 'PRINT_NOT_FOUND');
+  // Face and turn only change a card's own pages; any other drawing is one PDF, so one cache entry.
+  const faced = PAPER_SPECS[model.design.size].layout === 'card' && !model.design.sheet;
+  const face = faced ? (options.face ?? 'all') : 'all';
+  const turn = faced ? (options.turn ?? 0) : 0;
   await writeRefresh(ctx, writer, pass.id, model.printId, pass.version, model.paperHash);
   const key = pdfKey(pass.orgId, pass.id, model.printId, audience, face, turn);
   const fingerprint = await pdfFingerprint({

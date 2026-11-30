@@ -1,8 +1,10 @@
 import { Ban, Printer, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
+import { stockOf } from '@/passkit/template/paper-sizes.ts';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import { channelReason } from '@/shared/copy/channels.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
+import { known } from '@/shared/copy/print-stock.ts';
 import { reprintConfirm, voidPrintConfirm } from '../../../lib/confirms.ts';
 import { formatDateTime } from '../../../lib/format.ts';
 import { useMode } from '../../../lib/mode.ts';
@@ -21,7 +23,6 @@ import {
   toast,
 } from '../../../ui/index.ts';
 import {
-  isCardSize,
   printPageUrl,
   printPdfUrl,
   usePassPaper,
@@ -138,7 +139,7 @@ export function PrintCard({
               >
                 {PRINT_COPY.print}
               </Button>
-              {isCardSize(size)
+              {known(size) && stockOf(size) === 'card'
                 ? (['front', 'back'] as const).map((face) => (
                     <Button
                       key={face}

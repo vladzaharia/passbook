@@ -1,3 +1,4 @@
+import { resolvePaper } from '../../../passkit/template/paper.ts';
 import type { MintedPrint, PassPrint, PrintVoidCause } from '../../../shared/contracts/prints.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { bump } from '../../platform/counters.ts';
@@ -143,6 +144,10 @@ export async function listPassPrints(
 ): Promise<{ prints: PassPrint[]; size?: string }> {
   const prints = await repo.listPrints(ctx.env.DB, pass.id);
   const active = prints.find((p) => p.status === 'active');
+  if (!active) {
+    const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
+    return { prints, size: resolvePaper(manifest?.paper).size };
+  }
   // A ticket that cannot be drawn (the template version is gone) is not stale: the list never fails for it.
   const ticket = await paperTicket(ctx, pass, 'staff').catch((error: unknown) => {
     ctx.log.error('prints.stale_unresolved', {
@@ -153,7 +158,6 @@ export async function listPassPrints(
   });
   if (!ticket) return { prints };
   const size = ticket.design.size;
-  if (!active) return { prints, size };
   const listed = await repo.listPrints(ctx.env.DB, pass.id, await paperHash(ticket));
   return { prints: listed.map((p) => (p.status === 'active' ? { ...p, size } : p)), size };
 }

@@ -193,12 +193,12 @@ export function PaperPreview({
     <div className="flex w-full flex-col items-center gap-3" data-testid="designer-paper">
       {inlineCss ? <style>{PAPER_CSS}</style> : null}
       {blocked && paper ? (
-        <EmptyState inline art="lock" title={channelReason('paper', blocked)} />
+        <EmptyState inline art="lock" title={channelReason('paper', blocked, saved.size)} />
       ) : (
         <>
           {paper && !paper.on && paper.reason ? (
             <Callout tone="info" className="w-full">
-              {channelReason('paper', paper.reason)}
+              {channelReason('paper', paper.reason, saved.size)}
             </Callout>
           ) : null}
           <FormField label={PRINT_COPY.sizeLabel}>

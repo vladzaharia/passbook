@@ -88,7 +88,7 @@ describe('query', () => {
 describe('staff PDF faces', () => {
   it('stores each face and turn under its own key and serves it', async () => {
     const { kit, printPass, mint } = await pdfKit();
-    const pass = await printPass({ size: 'cr80' });
+    const pass = await printPass({ schema: 1, size: 'cr80', barcode: 'qr' });
     const print = await mint(pass.id);
     const get = (q: string) =>
       kit.api(`/passes/${pass.id}/print/pdf${q}`, { headers: kit.auth.admin() });
@@ -103,5 +103,19 @@ describe('staff PDF faces', () => {
     const object = await bucket.get(back);
     const pages = await readPdf(new Uint8Array((await object?.arrayBuffer()) ?? []));
     expect(pages).toHaveLength(1);
+  });
+
+  it('keeps one stored copy for a size that ignores face and turn', async () => {
+    const { kit, printPass, mint } = await pdfKit();
+    const pass = await printPass({ schema: 1, size: 'a4', barcode: 'qr' });
+    const print = await mint(pass.id);
+    const get = (q: string) =>
+      kit.api(`/passes/${pass.id}/print/pdf${q}`, { headers: kit.auth.admin() });
+    expect((await get('?face=back&turn=180')).status).toBe(200);
+    const bucket = kit.env.BUCKET;
+    expect(await bucket.head(pdfKey(kit.org.id, pass.id, print.id, 'staff'))).not.toBeNull();
+    expect(
+      await bucket.head(pdfKey(kit.org.id, pass.id, print.id, 'staff', 'back', 180)),
+    ).toBeNull();
   });
 });

@@ -132280,7 +132280,8 @@
                       "voidCause": "refund",
                       "size": "a4"
                     }
-                  ]
+                  ],
+                  "size": "a4"
                 }
               }
             }

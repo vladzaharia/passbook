@@ -26,6 +26,7 @@ import {
   QR_TEXT,
   type QrSlot,
   SAFE_MM,
+  safeMarks,
 } from './calibration-layout.ts';
 
 /** The marked-content tag around each symbol, so a test can find them. */
@@ -87,8 +88,10 @@ function drawPage(pen: Pen, size: CalibrationSize): void {
     pen.line(0, y, EDGE_TICK_MM, y, BLACK, 0.15);
     pen.line(w, y, w - EDGE_TICK_MM, y, BLACK, 0.15);
   }
-  pen.strokeBox({ x: SAFE_MM, y: SAFE_MM, w: w - 2 * SAFE_MM, h: h - 2 * SAFE_MM }, BLACK, 0.15);
-  pen.strokeBox(layout.punch, BLACK, 0.15, 0, [1, 0.7]);
+  for (const [x1, y1, x2, y2] of safeMarks(layout.page)) pen.line(x1, y1, x2, y2, BLACK, 0.15);
+  // Inset by half the stroke so the dashes at the hanging edge stay on the page.
+  const { punch } = layout;
+  pen.strokeBox({ ...punch, y: punch.y + 0.1, h: punch.h - 0.1 }, BLACK, 0.15, 0, [1, 0.7]);
   pen.text('Lanyard', layout.punch.x + 1, layout.punch.y + SAFE_MM + 0.8, LABEL);
   for (const slot of layout.qr) drawQr(pen, slot);
   pen.fillBox(layout.black, '#000000');

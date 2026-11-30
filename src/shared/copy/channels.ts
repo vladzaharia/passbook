@@ -39,8 +39,8 @@ export const CHANNEL_REASON_COPY: Record<ChannelReason, string> = {
   pass_off: '{channel}: off for this pass',
 };
 
-export const channelReason = (channel: Channel, reason: ChannelReason): string =>
-  CHANNEL_REASON_COPY[reason].replace('{channel}', CHANNEL_LABEL[channel]);
+export const channelReason = (channel: Channel, reason: ChannelReason, size?: string): string =>
+  CHANNEL_REASON_COPY[reason].replace('{channel}', channelLabelFor(channel, size));
 
 /** The reason without the channel label, for a row that already shows it: "Organization not enrolled". */
 export const channelReasonText = (reason: ChannelReason): string => {

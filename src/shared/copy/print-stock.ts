@@ -5,7 +5,7 @@ export const STOCK_LABEL = { paper: 'Paper', card: 'Card' } as const;
 /** Where no single size is in context. */
 export const PRINT_ANY = 'Paper and card';
 
-const known = (size?: string): size is PaperSize => PAPER_SIZES.some((s) => s === size);
+export const known = (size?: string): size is PaperSize => PAPER_SIZES.some((s) => s === size);
 
 /** A size gives its stock's word; none, or an unknown one, gives `PRINT_ANY`. */
 export const printLabel = (size?: string): string =>

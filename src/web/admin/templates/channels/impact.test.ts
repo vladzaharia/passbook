@@ -21,3 +21,7 @@ it('counts overrides a Never clears, and singular passes', () => {
 it('says so when nothing changes', () => {
   expect(impactLines([i('apple', 0)])).toEqual(['No passes change.']);
 });
+
+it('names the paper channel by the size', () => {
+  expect(impactLines([i('paper', 1)], false, 'cr80')[0]).toBe('Turns off Card for 1 pass.');
+});

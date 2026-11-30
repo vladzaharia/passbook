@@ -108,6 +108,16 @@ describe('Template channels', () => {
     expect(within(group('Paper and card')).getByRole('radio', { name: 'Off' })).toBeEnabled();
   });
 
+  it("names the paper channel by the template's size", async () => {
+    renderTags(
+      <TemplateChannelsPanel templateId="t1" orgId="o1" canPublish canEdit paperSize="cr80" />,
+      handlers(0),
+    );
+    await screen.findByRole('radiogroup', { name: 'Apple Wallet' });
+    expect(group('Card')).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: 'Paper and card' })).toBeNull();
+  });
+
   it('lists no channel PassBook or the plan stops, and no PassBook or Plan chip', async () => {
     renderTags(<TemplateChannelsPanel templateId="t1" orgId="o1" canPublish canEdit />, {
       '/api/v1/templates/t1/channels': () =>
