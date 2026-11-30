@@ -7,6 +7,9 @@ CREATE TABLE oauth_flows (
   session_id TEXT NOT NULL,
   connection_id TEXT NOT NULL REFERENCES connections (id) ON DELETE CASCADE,
   connector_type TEXT NOT NULL,
+  -- The vendor URLs as they were at start; a later config edit cannot move where the secret goes.
+  token_url TEXT NOT NULL,
+  revoke_url TEXT,
   verifier_kek_version INTEGER,
   verifier_iv BLOB,
   verifier_wrapped_dek BLOB,
@@ -24,6 +27,8 @@ CREATE INDEX oauth_flows_org ON oauth_flows (org_id);
 CREATE TABLE connection_oauth (
   connection_id TEXT PRIMARY KEY REFERENCES connections (id) ON DELETE CASCADE,
   org_id TEXT NOT NULL REFERENCES orgs (id) ON DELETE CASCADE,
+  token_url TEXT NOT NULL,
+  revoke_url TEXT,
   version INTEGER NOT NULL DEFAULT 1,
   lease_owner TEXT,
   lease_until INTEGER NOT NULL DEFAULT 0,

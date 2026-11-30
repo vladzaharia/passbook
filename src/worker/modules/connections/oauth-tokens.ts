@@ -13,7 +13,7 @@ import { type AppEnv, baseUrl } from '../../platform/env.ts';
 import { createSafeFetch, platformHostsOf, type SafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
-import { type ConnectionRow, patchConnection } from './repo.ts';
+import type { ConnectionRow } from './repo.ts';
 import { getCredential } from './repo-credentials.ts';
 import {
   claimLease,
@@ -24,6 +24,8 @@ import {
 } from './repo-oauth.ts';
 
 const LEASE_MS = 30_000;
+/** Under the lease, so a slow vendor cannot outlive it and see a second caller spend the same refresh token. */
+const CALL_TIMEOUT_MS = 20_000;
 const REFRESH_SKEW_MS = 60_000;
 const HISTORY_KEEP_MS = 7 * 24 * 3_600_000;
 const WAIT_STEP_MS = 400;
@@ -81,10 +83,23 @@ function egress(ctx: ServiceContext, def: ConnectorDefinition): SafeFetch {
   const deps = getDeps();
   return createSafeFetch({
     platformHosts: platformHostsOf(ctx.env),
-    timeoutMs: def.defaults.timeoutMs,
+    timeoutMs: Math.min(def.defaults.timeoutMs, CALL_TIMEOUT_MS),
     ...(deps.resolver ? { resolver: deps.resolver } : {}),
     ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
   });
+}
+
+/** The platform client secret goes only to a host the connector declared; anything else is refused unsent. */
+export function oauthHostAllowed(def: ConnectorDefinition, url: string): boolean {
+  try {
+    const u = new URL(url);
+    return (
+      u.protocol === 'https:' &&
+      (def.oauth?.hosts ?? []).some((h) => h.toLowerCase() === u.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
 }
 
 function standardToken(
@@ -110,14 +125,15 @@ function standardToken(
 async function tokenCall(
   ctx: ServiceContext,
   def: ConnectorDefinition,
-  conn: ConnectionRow,
+  tokenUrl: string,
   form: Record<string, string>,
   previousRefresh: string | null,
 ): Promise<OAuthTokenEnvelope> {
   const oauth = def.oauth;
   const client = oauthClient(ctx.env, def.type);
-  if (!oauth || !client) throw new ConnectorError('CONFIG', { permanent: true });
-  const res = await egress(ctx, def)(oauth.tokenUrl(conn.config), {
+  if (!oauth || !client || !oauthHostAllowed(def, tokenUrl))
+    throw new ConnectorError('CONFIG', { permanent: true });
+  const res = await egress(ctx, def)(tokenUrl, {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
     body: new URLSearchParams({ ...form, client_id: client.id, client_secret: client.secret }),
@@ -139,14 +155,14 @@ async function tokenCall(
 export function exchangeCode(
   ctx: ServiceContext,
   def: ConnectorDefinition,
-  conn: ConnectionRow,
+  tokenUrl: string,
   code: string,
   verifier: string | null,
 ): Promise<OAuthTokenEnvelope> {
   return tokenCall(
     ctx,
     def,
-    conn,
+    tokenUrl,
     {
       grant_type: 'authorization_code',
       code,
@@ -172,12 +188,18 @@ export async function accessToken(
     if (tokens.expiresAt === null || tokens.expiresAt - REFRESH_SKEW_MS > ctx.clock.now())
       return tokens.access;
     if (!tokens.refresh) throw new ConnectorError('AUTH', { permanent: true });
-    const state = await getTokenState(ctx.env.DB, conn.id);
+    const state = await getTokenState(ctx.env.DB, conn.orgId, conn.id);
     if (!state) throw new ConnectorError('AUTH', { permanent: true });
     const owner = ctx.ids.id();
     const now = ctx.clock.now();
     if (
-      await claimLease(ctx.env.DB, { connectionId: conn.id, owner, now, until: now + LEASE_MS })
+      await claimLease(ctx.env.DB, {
+        connectionId: conn.id,
+        orgId: conn.orgId,
+        owner,
+        now,
+        until: now + LEASE_MS,
+      })
     ) {
       return refreshHeld(ctx, def, conn, owner);
     }
@@ -194,17 +216,17 @@ async function refreshHeld(
 ): Promise<string> {
   try {
     // Re-read under the lease: the holder before us may have just rotated.
-    const state = await getTokenState(ctx.env.DB, conn.id);
+    const state = await getTokenState(ctx.env.DB, conn.orgId, conn.id);
     const tokens = await openTokens(ctx, conn);
     if (!state || !tokens?.refresh) throw new ConnectorError('AUTH', { permanent: true });
     if (tokens.expiresAt === null || tokens.expiresAt - REFRESH_SKEW_MS > ctx.clock.now()) {
-      await releaseLease(ctx.env.DB, conn.id, owner);
+      await releaseLease(ctx.env.DB, { connectionId: conn.id, orgId: conn.orgId, owner });
       return tokens.access;
     }
     const next = await tokenCall(
       ctx,
       def,
-      conn,
+      state.tokenUrl,
       { grant_type: 'refresh_token', refresh_token: tokens.refresh },
       tokens.refresh,
     );
@@ -223,7 +245,7 @@ async function refreshHeld(
     if (!ok) throw new ConnectorError('UPSTREAM', { retryAfterMs: 2_000 });
     return next.access;
   } catch (error) {
-    await releaseLease(ctx.env.DB, conn.id, owner);
+    await releaseLease(ctx.env.DB, { connectionId: conn.id, orgId: conn.orgId, owner });
     if (error instanceof ConnectorError && error.permanent)
       ctx.log.warn('connection.oauth.refresh_refused', {
         connectionId: conn.id,
@@ -233,26 +255,29 @@ async function refreshHeld(
   }
 }
 
-/** Disconnect: best-effort revoke at the vendor, then the tokens are deleted whatever it answers. */
+/** Disconnect: best-effort revoke at the vendor (the URL pinned at connect), then the tokens are deleted whatever it answers. */
 export async function revokeOAuth(
   ctx: ServiceContext,
   def: ConnectorDefinition,
   conn: ConnectionRow,
 ): Promise<void> {
-  const revokeUrl = def.oauth?.revokeUrl?.(conn.config);
   const client = oauthClient(ctx.env, def.type);
   try {
-    const tokens = revokeUrl && client ? await openTokens(ctx, conn) : null;
-    if (tokens && revokeUrl && client) {
-      await egress(ctx, def)(revokeUrl, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          token: tokens.refresh ?? tokens.access,
-          client_id: client.id,
-          client_secret: client.secret,
-        }),
-      });
+    const state = await getTokenState(ctx.env.DB, conn.orgId, conn.id);
+    const revokeUrl = state?.revokeUrl;
+    if (revokeUrl && client && oauthHostAllowed(def, revokeUrl)) {
+      const tokens = await openTokens(ctx, conn);
+      if (tokens) {
+        await egress(ctx, def)(revokeUrl, {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            token: tokens.refresh ?? tokens.access,
+            client_id: client.id,
+            client_secret: client.secret,
+          }),
+        });
+      }
     }
   } catch {
     ctx.log.warn('connection.oauth.revoke_failed', {
@@ -260,7 +285,6 @@ export async function revokeOAuth(
       code: 'OAUTH_REVOKE_FAILED',
     });
   } finally {
-    await patchConnection(ctx, conn.id, { credentialId: null }, { actor: { orgId: conn.orgId } });
     await deleteTokens(ctx.env.DB, { connectionId: conn.id, orgId: conn.orgId });
   }
 }
