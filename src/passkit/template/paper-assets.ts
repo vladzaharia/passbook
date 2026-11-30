@@ -37,6 +37,10 @@ export const PRINT_ART_SLOTS = [
 ] as const;
 export type PrintArtSlot = (typeof PRINT_ART_SLOTS)[number];
 
+/** Print art is capped at 4 MP and 4 MB, above the 3.5 MP and 1 MB of the images a pass ships. */
+export const PRINT_ART_MAX_PIXELS = 4_000_000;
+export const PRINT_ART_MAX_BYTES = 4_000_000;
+
 /** The largest box in mm each slot fills: a CR80 face, a 40 x 16 logo, a 30 x 12 sponsor. */
 const PRINT_ART_BOX_MM: Record<PrintArtSlot, readonly [number, number]> = {
   'print-front': [85.6, 54],

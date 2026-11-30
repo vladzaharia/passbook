@@ -1,7 +1,12 @@
-import { printArtIssue } from '../../../../passkit/template/paper-assets.ts';
+import {
+  PRINT_ART_MAX_BYTES,
+  PRINT_ART_MAX_PIXELS,
+  printArtIssue,
+} from '../../../../passkit/template/paper-assets.ts';
 import type { AssetEntry, ValidationIssue } from '../../../../passkit/types.ts';
 import { crc32, sha1Hex } from './hash.ts';
 import { parsePng } from './png.ts';
+import { walletArtAssets } from './wallet-art.ts';
 
 /**
  * `print-*.png` art as version assets in the `source` slot: stored with the version, never shipped
@@ -15,9 +20,15 @@ export async function printArtAssets(
 ): Promise<Omit<AssetEntry, 'source'>[]> {
   const out: Omit<AssetEntry, 'source'>[] = [];
   for (const [path, bytes] of art) {
-    const png = parsePng(bytes);
+    const problem = (message: string) =>
+      push({ severity: 'error', code: 'IMAGE_INVALID', message: `${path}: ${message}`, path });
+    if (bytes.length > PRINT_ART_MAX_BYTES) {
+      problem('The image is over 4 MB.');
+      continue;
+    }
+    const png = parsePng(bytes, PRINT_ART_MAX_PIXELS);
     if ('error' in png) {
-      push({ severity: 'error', code: 'IMAGE_INVALID', message: png.error, path });
+      problem(png.error);
       continue;
     }
     const low = printArtIssue(path, png.width, png.height);
@@ -35,4 +46,17 @@ export async function printArtAssets(
     });
   }
   return out;
+}
+
+/** The `wallets/**` and `print-*` art of a package as `source` assets. */
+export async function sourceArtAssets(
+  wallet: ReadonlyMap<string, Uint8Array>,
+  print: ReadonlyMap<string, Uint8Array>,
+  files: Map<string, Uint8Array>,
+  push: (issue: ValidationIssue) => void,
+): Promise<Omit<AssetEntry, 'source'>[]> {
+  return [
+    ...(await walletArtAssets(wallet, files, push)),
+    ...(await printArtAssets(print, files, push)),
+  ];
 }

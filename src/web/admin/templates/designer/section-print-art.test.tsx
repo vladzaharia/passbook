@@ -36,8 +36,8 @@ function Harness() {
   );
 }
 
-function png(width: number, height: number): File {
-  const bytes = new Uint8Array(32);
+function png(width: number, height: number, size = 32): File {
+  const bytes = new Uint8Array(size);
   bytes.set([137, 80, 78, 71, 13, 10, 26, 10]);
   const view = new DataView(bytes.buffer);
   view.setUint32(12, 0x49484452);
@@ -49,11 +49,38 @@ function png(width: number, height: number): File {
 const show = () => renderTags(<Harness />, { '/api/v1/orgs/o1/pass-setup': () => json({}) });
 
 describe('Designer print images', () => {
-  it('lists the eight print slots with their pixel needs', async () => {
+  it('groups the print slots under Print, with sponsors folded until one is set', async () => {
     show();
     const list = await screen.findByRole('list', { name: 'Print images' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(8);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
     expect(within(list).getByText('1012 × 638 px', { selector: 'li:first-child *' })).toBeTruthy();
+    const print = screen.getByText('Print').closest('details') as HTMLDetailsElement;
+    const sponsors = screen.getByText('Sponsors').closest('details') as HTMLDetailsElement;
+    expect(print.open).toBe(true);
+    expect(sponsors.open).toBe(false);
+    expect(within(sponsors).getAllByRole('listitem')).toHaveLength(5);
+  });
+
+  it('takes 4 MB, not one byte more', async () => {
+    const user = userEvent.setup();
+    show();
+    const list = await screen.findByRole('list', { name: 'Print images' });
+    const row = within(list).getByText('Print front').closest('li') as HTMLElement;
+    const input = row.querySelector('input[type=file]') as HTMLInputElement;
+    await user.upload(input, png(1100, 700, 4_000_000));
+    await waitFor(() => expect(latest.assets.some((a) => a.name === 'print-front.png')).toBe(true));
+    await user.upload(input, png(1100, 700, 4_000_001));
+    expect(await within(row).findByText(/over 4 MB/)).toBeInTheDocument();
+  });
+
+  it('refuses an image over 4 MP', async () => {
+    const user = userEvent.setup();
+    show();
+    const list = await screen.findByRole('list', { name: 'Print images' });
+    const row = within(list).getByText('Print front').closest('li') as HTMLElement;
+    await user.upload(row.querySelector('input[type=file]') as HTMLInputElement, png(2000, 2001));
+    expect(await within(row).findByText(/over 4 MP/)).toBeInTheDocument();
+    expect(latest.assets.some((a) => a.name === 'print-front.png')).toBe(false);
   });
 
   it('adds a print image named by its slot, and warns when it is too small', async () => {

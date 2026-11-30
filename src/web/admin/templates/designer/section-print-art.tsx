@@ -1,6 +1,8 @@
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
+  PRINT_ART_MAX_BYTES,
+  PRINT_ART_MAX_PIXELS,
   PRINT_ART_SLOTS,
   type PrintArtSlot,
   printArtMinPx,
@@ -10,7 +12,6 @@ import { isSlotImage, previewAssetMap, readPng, toBase64 } from '@/shared/design
 import { IconButton } from '../../../ui/index.ts';
 import { ImageSlotRow } from '../../passes/detail/image-slot-row.tsx';
 import '../../passes/passes.css';
-import { MAX_ASSET_BYTES, TOO_BIG } from '../../passes/png.ts';
 import { useLoadedUrl } from './assets.ts';
 import { useDesigner } from './context.tsx';
 
@@ -25,6 +26,13 @@ const LABEL: Record<PrintArtSlot, string> = {
   'print-sponsor-5': 'Sponsor 5',
 };
 
+const TOO_BIG = 'The image is over 4 MB. Export a smaller PNG.';
+const TOO_MANY_PIXELS = 'The image is over 4 MP. Export a smaller PNG.';
+const SUMMARY =
+  'flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-sm text-sm font-medium text-fg hover:text-fg-strong pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden';
+const FIRST = PRINT_ART_SLOTS.filter((slot) => !slot.startsWith('print-sponsor'));
+const SPONSORS = PRINT_ART_SLOTS.filter((slot) => slot.startsWith('print-sponsor'));
+
 function PrintArtRow({ slot }: { slot: PrintArtSlot }) {
   const { doc, edit, assetBase, readOnly } = useDesigner();
   const [problem, setProblem] = useState<string>();
@@ -37,12 +45,16 @@ function PrintArtRow({ slot }: { slot: PrintArtSlot }) {
   const label = LABEL[slot];
 
   async function take(file: File) {
-    if (file.size > MAX_ASSET_BYTES) return setProblem(TOO_BIG);
+    if (file.size > PRINT_ART_MAX_BYTES) return setProblem(TOO_BIG);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const png = readPng(bytes);
     if (!png) {
       setSoft(undefined);
       return setProblem('Use a PNG file.');
+    }
+    if (png.width * png.height > PRINT_ART_MAX_PIXELS) {
+      setSoft(undefined);
+      return setProblem(TOO_MANY_PIXELS);
     }
     setProblem(undefined);
     setSoft(printArtResolution(slot, png.width, png.height) ?? undefined);
@@ -91,13 +103,26 @@ function PrintArtRow({ slot }: { slot: PrintArtSlot }) {
   );
 }
 
-/** Print-only art: kept with the template, never in the pass. */
+/** Print-only art: kept with the template, never in the pass. Sponsors stay folded until one is set. */
 export function PrintArtSection() {
+  const { doc } = useDesigner();
+  const sponsors = SPONSORS.some((slot) => doc.assets.some((a) => isSlotImage(a, slot)));
   return (
-    <ul className="grid gap-2" aria-label="Print images">
-      {PRINT_ART_SLOTS.map((slot) => (
-        <PrintArtRow key={slot} slot={slot} />
-      ))}
-    </ul>
+    <details open className="grid gap-2">
+      <summary className={SUMMARY}>Print</summary>
+      <ul className="grid gap-2" aria-label="Print images">
+        {FIRST.map((slot) => (
+          <PrintArtRow key={slot} slot={slot} />
+        ))}
+      </ul>
+      <details open={sponsors} className="grid gap-2">
+        <summary className={SUMMARY}>Sponsors</summary>
+        <ul className="grid gap-2" aria-label="Sponsor images">
+          {SPONSORS.map((slot) => (
+            <PrintArtRow key={slot} slot={slot} />
+          ))}
+        </ul>
+      </details>
+    </details>
   );
 }
