@@ -155,7 +155,12 @@
 
 /* From 640 up the tray is the dialog shell (sm, 384), centred; the bottom sheet is for phones. */
 @media (min-width: 640px) {
+  .scan-tray .scan-sheet-grab {
+    display: none;
+  }
+
   .scan-tray {
+    padding-block-start: 16px;
     inset-block: 0;
     inset-inline: 0;
     width: min(24rem, calc(100vw - 32px));
