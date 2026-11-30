@@ -14,6 +14,8 @@ export type SceneFace =
 export interface SceneRun {
   text: string;
   face: SceneFace;
+  /** On a row's first run, when the face could not draw it as given: the text before it became "?". */
+  src?: string;
 }
 
 export interface SceneBox {
@@ -136,4 +138,6 @@ export interface Scene<D = unknown> {
   pages: ScenePage<D>[];
   /** True when a character neither font has was set as "?" or its base letter. */
   lossy: boolean;
+  /** Slots the credential guard emptied (01 4.2). */
+  blanked?: string[];
 }

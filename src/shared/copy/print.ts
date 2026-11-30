@@ -112,7 +112,14 @@ export const PAPER_COPY = {
   fold: 'Fold',
 } as const;
 
-/** The print code in groups, easier to read and to type. */
+/** Labels a print design names by copy key (`label` on a text, lines or grid slot). */
+export const PRINT_LABELS: Readonly<Record<string, string>> = {
+  'pass-code': 'Pass code',
+  'at-print': 'At print',
+  reprint: 'A reprint cancels this copy.',
+};
+
+/** The print code in groups of 4, easier to read and to type: `PABC DEFG ... XYZ`. */
 export function groupPrintCode(code: string): string {
-  return code.match(/.{1,9}/g)?.join(' ') ?? code;
+  return code.match(/.{1,4}/g)?.join(' ') ?? code;
 }

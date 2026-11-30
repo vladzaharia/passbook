@@ -10224,7 +10224,7 @@ export type ReleaseResponse = {
     };
   };
   diff: Array<{
-    group: "colors" | "front" | "back" | "images" | "barcode";
+    group: "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -13791,7 +13791,7 @@ export type TemplateRollout = {
   running: boolean;
   stalled: boolean;
   changes: Array<{
-    group: "colors" | "front" | "back" | "images" | "barcode";
+    group: "colors" | "front" | "back" | "images" | "barcode" | "links" | "strings" | "other";
     rows: Array<{
       label: string;
       kind: "added" | "removed" | "changed";
@@ -14567,12 +14567,33 @@ export type TemplatesReleasesRetrieveImpactResponse = {
       from: string | null;
       to: string | null;
     }>;
+    links: Array<{
+      label: string;
+      kind: "added" | "removed" | "changed";
+      from: string | null;
+      to: string | null;
+    }>;
+    strings: Array<{
+      label: string;
+      kind: "added" | "removed" | "changed";
+      from: string | null;
+      to: string | null;
+    }>;
+    other: Array<{
+      label: string;
+      kind: "added" | "removed" | "changed";
+      from: string | null;
+      to: string | null;
+    }>;
   };
   more: {
     fields: number;
     images: number;
     barcode: number;
     colors: number;
+    links: number;
+    strings: number;
+    other: number;
   };
 };
 

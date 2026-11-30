@@ -79,12 +79,12 @@ const COMBOS: [PaperKind, PaperSize][] = [
 describe('paper ticket per class and size', () => {
   it.each(COMBOS)('draws %s on %s with the print code and nothing private', async (kind, size) => {
     const { html } = await sheet(kind, size);
-    expect(html).toContain('PABCDEFGH IJKLMNOPQ RSTUVWXYZ');
+    expect(html).toContain('PABC DEFG HIJK LMNO PQRS TUVW XYZ');
     expect(html).not.toContain(SCAN_CODE);
     expect(html).toContain(`data-size="${size}"`);
     expect(html).toMatch(/aria-label="(Ticket|Pass|Booking|Badge|Card) for /);
     expect(html).toMatch(
-      /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code PABCDEFGH, IJKLMNOPQ, RSTUVWXYZ"/,
+      /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code PABC, DEFG, HIJK, LMNO, PQRS, TUVW, XYZ"/,
     );
     // PassBook is a text line in the footer, once, and never a second code.
     expect(html.match(/PassBook/g)).toHaveLength(size === 'cr80' ? 1 : 1);

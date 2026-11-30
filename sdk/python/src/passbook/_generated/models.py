@@ -2261,6 +2261,9 @@ __all__ = [
     "TemplatesReleasesRetrieveImpactResponseDiffColorsItem",
     "TemplatesReleasesRetrieveImpactResponseDiffFieldsItem",
     "TemplatesReleasesRetrieveImpactResponseDiffImagesItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffLinksItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffOtherItem",
+    "TemplatesReleasesRetrieveImpactResponseDiffStringsItem",
     "TemplatesReleasesRetrieveImpactResponseMore",
     "TemplatesReleasesRetrieveImpactResponsePasses",
     "TemplatesReleasesRetrieveImpactResult",
@@ -12450,7 +12453,7 @@ class ReleaseResponse2(_Model):
     state: ReleaseResponse2State
 
 class ReleaseResponse2DiffItem(_Model):
-    group: _Literal["colors", "front", "back", "images", "barcode"] | str
+    group: _Literal["colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
     rows: _List[ReleaseResponse2DiffItemRowsItem]
     more: int
 
@@ -15311,7 +15314,7 @@ class TemplateRollout(_Model):
     tell: _Dict[str, _Any] | None
 
 class TemplateRolloutChangesItem(_Model):
-    group: _Literal["colors", "front", "back", "images", "barcode"] | str
+    group: _Literal["colors", "front", "back", "images", "barcode", "links", "strings", "other"] | str
     rows: _List[TemplateRolloutChangesItemRowsItem]
     more: int
 
@@ -16130,6 +16133,9 @@ class TemplatesReleasesRetrieveImpactResponseDiff(_Model):
     images: _List[TemplatesReleasesRetrieveImpactResponseDiffImagesItem]
     barcode: _List[TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem]
     colors: _List[TemplatesReleasesRetrieveImpactResponseDiffColorsItem]
+    links: _List[TemplatesReleasesRetrieveImpactResponseDiffLinksItem]
+    strings: _List[TemplatesReleasesRetrieveImpactResponseDiffStringsItem]
+    other: _List[TemplatesReleasesRetrieveImpactResponseDiffOtherItem]
 
 class TemplatesReleasesRetrieveImpactResponseDiffBarcodeItem(_Model):
     label: str
@@ -16155,11 +16161,32 @@ class TemplatesReleasesRetrieveImpactResponseDiffImagesItem(_Model):
     from_: str | None = _Field(alias="from")
     to: str | None
 
+class TemplatesReleasesRetrieveImpactResponseDiffLinksItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
+class TemplatesReleasesRetrieveImpactResponseDiffOtherItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
+class TemplatesReleasesRetrieveImpactResponseDiffStringsItem(_Model):
+    label: str
+    kind: _Literal["added", "removed", "changed"] | str
+    from_: str | None = _Field(alias="from")
+    to: str | None
+
 class TemplatesReleasesRetrieveImpactResponseMore(_Model):
     fields: int
     images: int
     barcode: int
     colors: int
+    links: int
+    strings: int
+    other: int
 
 class TemplatesReleasesRetrieveImpactResponsePasses(_Model):
     count: int

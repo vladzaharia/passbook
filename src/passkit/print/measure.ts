@@ -108,6 +108,7 @@ export function fontRuns(key: FontKey, text: string): { runs: SceneRun[]; lossy:
     if (last && last.face === face) last.text += c;
     else runs.push({ text: c, face });
   }
+  if (d.text !== text && runs[0]) runs[0].src = text;
   return { runs, lossy: d.lossy };
 }
 

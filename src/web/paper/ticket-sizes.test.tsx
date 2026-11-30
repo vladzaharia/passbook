@@ -31,7 +31,7 @@ describe('new sizes on the print page', () => {
       expect(out).toContain(`--w:${PAPER_SPECS[size].widthMm}`);
       expect(out).toContain('pp-strip');
       expect(out).toContain('Harbour Lights: Night Two');
-      expect(out).toContain('PK7QM3XRT WA2D5HJN6 BV4CEYLZG');
+      expect(out).toContain('PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG');
       expect(out).toContain('aria-label="QR code.');
     },
   );

@@ -27,6 +27,7 @@ import { groupedDiff } from './release-flow-diff.ts';
 import { type Prepared, pickCandidate } from './release-flow-pick.ts';
 import { COUNT_CAP } from './release-impact.ts';
 import { loadReleaseState } from './release-state-facts.ts';
+import { loadStrings } from './release-strings.ts';
 import { sealedDigest } from './releases-candidate.ts';
 import { changed, scopedTemplate, writable } from './releases-domain.ts';
 import { getVersion, listVersions } from './repo.ts';
@@ -255,7 +256,10 @@ export async function buildPlan(ctx: ServiceContext, p: Prepared): Promise<Relea
   return {
     version: p.version.version,
     modes: Object.fromEntries(p.modes.map((m, i) => [m, states[i]?.plan])),
-    diff: groupedDiff(fromRow, p.version),
+    diff: groupedDiff(fromRow && { ...fromRow, strings: await loadStrings(ctx, fromRow) }, {
+      ...p.version,
+      strings: await loadStrings(ctx, p.version),
+    }),
     fromVersion: from?.version ?? null,
     state: await loadReleaseState(ctx, p.auth, p.templateId, p.orgId, versions),
   };

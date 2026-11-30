@@ -203,8 +203,18 @@ export const HEADLINE: Record<string, unknown> = {
       images: [{ label: 'Logo', kind: 'changed', from: 'logo-v2.png', to: 'logo-v3.png' }],
       barcode: [],
       colors: [{ label: 'Background', kind: 'changed', from: '#0b2545', to: '#112a4a' }],
+      links: [
+        {
+          label: 'Website',
+          kind: 'changed',
+          from: 'https://example.com/members',
+          to: 'https://example.com/account',
+        },
+      ],
+      strings: [],
+      other: [],
     },
-    more: { fields: 0, images: 0, barcode: 0, colors: 0 },
+    more: { fields: 0, images: 0, barcode: 0, colors: 0, links: 0, strings: 0, other: 0 },
   },
   'nfc-keysets.postNfcKeysetsByIdImport request': {
     csv: 'uid,type,meta key,file key\n04A3B2C1D5E680,NTAG 424 DNA,00112233445566778899aabbccddeeff,ffeeddccbbaa99887766554433221100\n04A3B2C1D5E681,NTAG 424 DNA,00112233445566778899aabbccddee01,ffeeddccbbaa99887766554433221101\n04A3B2C1D5E682,NTAG 424 DNA,0123456789abcdef0123456789abcdef,ffeeddccbbaa99887766554433221102\n',
