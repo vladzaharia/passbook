@@ -32,6 +32,7 @@ import { addScannerPatchSessionSync } from './repo-scanner-configuration-sync.ts
 import { addScannerInsert, addScannerPatch, scannerSlot } from './repo-scanners.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { scanningSessionForDevice } from './repo-scanning-sessions.ts';
+import { ruleSaveChecks } from './rules-gate.ts';
 import { nameTaken } from './scanner-name.ts';
 import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
@@ -79,6 +80,7 @@ export async function createScanner(
       scannerSlot(),
       ...eventsOpen([accepts.eventId, settings.checkIn?.eventId]),
       ...templatesUsable(accepts.templateIds),
+      ...ruleSaveChecks(DEFAULT_SETTINGS, settings),
     ],
     SCANNER_CODES,
     id,
@@ -200,6 +202,7 @@ export async function updateScanner(
       ...(parent ? [sessionEpoch(parent.id, parent.config_epoch)] : []),
       ...eventsOpen([accepts?.eventId, input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], row.templateIds),
+      ...(settings ? ruleSaveChecks(requireScannerSettings(row.settings), settings) : []),
     ],
     SCANNER_CODES,
     id,

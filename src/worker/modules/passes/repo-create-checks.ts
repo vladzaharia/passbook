@@ -1,6 +1,7 @@
 import { type Check, rawCheck } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
-import { withinLimit } from '../../platform/entitlements.ts';
+import { entitled, withinLimit } from '../../platform/entitlements.ts';
+import { passJsonFeatures } from '../templates/version-features.ts';
 import type { NewPassRow } from './repo-write-types.ts';
 
 /** The mode's pass cap (`passes.live`, `passes.test`) over the passes the org holds: removed ones free their slot. */
@@ -44,5 +45,16 @@ export function notBlueprintCheck(templateId: string): Check {
     'release',
     'NOT EXISTS (SELECT 1 FROM templates t WHERE t.id = ? AND t.blueprint = 1)',
     [templateId],
+  );
+}
+
+/**
+ * The plan features the built pass uses (location and beacon relevance, a pass style), checked in the create
+ * batch. Test passes are waived on this route; an existing pass is never re-checked, so it keeps updating
+ * after a downgrade.
+ */
+export function passFeatureChecks(row: NewPassRow): Check[] {
+  return passJsonFeatures(JSON.parse(row.passJson)).map(({ key, want }) =>
+    entitled(key, want, { testWaived: true }),
   );
 }

@@ -1,7 +1,7 @@
 import type { PassStyle } from '../../../passkit/types.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant } from '../../platform/authority.ts';
-import { releaseHead } from '../../platform/authority-checks.ts';
+import { type Check, releaseHead } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { writePart } from '../../platform/authority-include.ts';
@@ -99,6 +99,7 @@ export async function writeCandidate(
   c: CandidateRow,
   hashes: VersionHashes,
   detail: Record<string, unknown>,
+  liveChecks: Check[] = [],
 ): Promise<void> {
   const g = templateGrant(ctx, authority, 'candidate', {
     target: c.id,
@@ -106,6 +107,7 @@ export async function writeCandidate(
     checks: [
       candidateTemplate(c.templateId, c.version, c.versionAuthorId),
       ...keyChecks(authority.kind, authority.kind === 'api_key' && authority.mode === 'live'),
+      ...liveChecks,
     ],
   });
   g.insertSelect(

@@ -12,6 +12,8 @@ export const JOIN_CODES = {
   config: 'JOIN_LIMIT',
   // The plan's card or pass cap: the visitor sees the same daily-limit answer, never the org's plan.
   limit: 'JOIN_LIMIT',
+  // A feature the link's template uses and the plan lacks (after a downgrade): closed, never the org's plan.
+  entitlement: 'JOIN_NOT_READY',
   lineage: 'JOIN_DUPLICATE',
   release: 'JOIN_NOT_READY',
   stale: 'CREATE_STALE',

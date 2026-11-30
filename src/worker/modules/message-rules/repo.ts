@@ -2,6 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first, run, type SqlValue, stmt } from '../../platform/db.ts';
 import { broadcastAuthority } from '../broadcasts/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { RULE_ROOM } from './repo-room.ts';
 
 export interface RuleRow {
   id: string;
@@ -73,8 +74,6 @@ const valuesOf = (v: RuleValues): SqlValue[] => [
   v.nextCheckAt,
 ];
 
-export const MAX_ACTIVE_RULES = 10;
-
 /** Inserts while the checked authority holds and the org and mode have room for another active rule. */
 export function insertRuleStmt(
   db: D1Database,
@@ -96,7 +95,7 @@ export function insertRuleStmt(
        clear_after, next_check_at, created_by_type, created_by_id, created_at, edited_at)
      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
      WHERE ? = ? AND ? = ? AND (${guard.sql})
-       AND (? <> 'on' OR (SELECT COUNT(*) FROM message_rules WHERE org_id = ? AND mode = ? AND state = 'on') < ?)`,
+       AND ${r.values.state === 'on' ? RULE_ROOM : '1 = 1'}`,
     [
       r.id,
       r.orgId,
@@ -111,10 +110,7 @@ export function insertRuleStmt(
       r.mode,
       authority.mode,
       ...guard.params,
-      r.values.state,
-      r.orgId,
-      r.mode,
-      MAX_ACTIVE_RULES,
+      ...(r.values.state === 'on' ? [r.orgId, r.mode, r.orgId] : []),
     ],
   );
 }
@@ -137,8 +133,7 @@ export function updateRuleStmt(
        send_at = ?, time_zone = ?, message = ?, clear_after = ?, next_check_at = ?,
        created_by_type = ?, created_by_id = ?, version = version + 1, edited_at = ?
      WHERE id = ? AND version = ? AND org_id = ? AND mode = ? AND (${guard.sql})
-       AND (? <> 'on' OR state = 'on'
-         OR (SELECT COUNT(*) FROM message_rules WHERE org_id = ? AND mode = ? AND state = 'on') < ?)`,
+       AND ${values.state === 'on' ? `(state = 'on' OR ${RULE_ROOM})` : '1 = 1'}`,
     [
       ...valuesOf(values),
       actor.type,
@@ -149,10 +144,7 @@ export function updateRuleStmt(
       authority.orgId,
       authority.mode,
       ...guard.params,
-      values.state,
-      authority.orgId,
-      authority.mode,
-      MAX_ACTIVE_RULES,
+      ...(values.state === 'on' ? [authority.orgId, authority.mode, authority.orgId] : []),
     ],
   );
 }

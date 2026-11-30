@@ -15,6 +15,7 @@ import {
 import { reissuePrincipalCheck, starterPrincipal } from './repo-bulk-principal.ts';
 import {
   notBlueprintCheck,
+  passFeatureChecks,
   passLimit,
   releaseOrgCheck,
   releaseSnapshotCheck,
@@ -59,6 +60,7 @@ export function createGrant(
     releaseSnapshotCheck(row),
     releaseOrgCheck(row.release),
     passLimit(row.mode),
+    ...passFeatureChecks(row),
   ];
   if (row.uniqueExternalId && row.externalId !== null)
     checks.push(externalIdFreeCheck(row.templateId, row.externalId));

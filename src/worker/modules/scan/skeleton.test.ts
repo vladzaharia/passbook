@@ -60,12 +60,17 @@ describe('scanner routers', () => {
 });
 
 describe('scan cron hooks', () => {
-  it('registers reconcile, backfill and occupancy each minute and retention daily', () => {
+  it('registers reconcile, backfill, occupancy and scan retention each minute and the platform purge daily', () => {
     const names = (cron: string) => (CRON_HOOKS[cron] ?? []).map((h) => h.name);
     expect(names(MINUTE_CRON)).toEqual(
-      expect.arrayContaining(['scan.reconcile', 'scan.backfill', 'scan.occupancy']),
+      expect.arrayContaining([
+        'scan.reconcile',
+        'scan.backfill',
+        'scan.occupancy',
+        'scan.retention',
+      ]),
     );
-    expect(names(DAILY_CRON)).toContain('scan.retention');
+    expect(names(DAILY_CRON)).toContain('scan.purge');
   });
 
   it('the hooks run inside the budget on an empty database', async () => {
