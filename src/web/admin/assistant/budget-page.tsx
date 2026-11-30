@@ -1,4 +1,4 @@
-import { Badge, Callout, ErrorState, PageHeader, SkeletonRows } from '@/web/ui/index.ts';
+import { Badge, Callout, PageHeader, QueryFailed, SkeletonRows } from '@/web/ui/index.ts';
 import { AlertsCard } from './alerts-card.tsx';
 import { assistantState, resetDate } from './budget-math.ts';
 import { BudgetMeter } from './budget-meter.tsx';
@@ -23,7 +23,7 @@ export function AssistantBudgetPage() {
       {query.isPending ? (
         <SkeletonRows rows={4} label="Loading assistant budget" />
       ) : budget === undefined ? (
-        <ErrorState
+        <QueryFailed
           subject="assistant budget"
           error={query.error}
           onRetry={() => query.refetch()}

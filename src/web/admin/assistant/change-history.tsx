@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
 import { AI_CHANGE } from '../../../shared/copy/assistant-ui.ts';
 import { formatDateTimeIn } from '../../lib/format.ts';
-import { Badge, Button, EmptyState, toast } from '../../ui/index.ts';
+import { Badge, Button, StateView, toast } from '../../ui/index.ts';
 import { versionNumber } from '../templates/versions.ts';
 import { useRestoreVersion, useTemplateHistory } from './change-api.ts';
 
@@ -24,7 +24,8 @@ export function ChangeHistory({
   const byVersion = new Map((history.data?.versions ?? []).map((h) => [h.version, h]));
   const rows = [...t.versions].sort((a, b) => b.createdAt - a.createdAt);
   const current = t.headVersion ?? rows[0]?.version ?? null;
-  if (rows.length === 0) return <EmptyState inline art="template" title={AI_CHANGE.empty} />;
+  if (rows.length === 0)
+    return <StateView size="inline" state="empty" art="template" title={AI_CHANGE.empty} />;
   return (
     <ol aria-label={AI_CHANGE.history} className="m-0 flex list-none flex-col gap-1 p-0">
       {rows.map((v) => {

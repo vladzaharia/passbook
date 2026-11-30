@@ -4,7 +4,7 @@ import {
   Card,
   CardBody,
   CardHeader,
-  ErrorState,
+  QueryFailed,
   SkeletonRows,
   Switch,
   toast,
@@ -26,7 +26,12 @@ export function AssistantCard({ orgId }: { orgId: string }) {
         {query.isPending ? (
           <SkeletonRows rows={1} label="Loading settings" />
         ) : query.isError ? (
-          <ErrorState subject="settings" error={query.error} onRetry={() => query.refetch()} />
+          <QueryFailed
+            compact
+            subject="settings"
+            error={query.error}
+            onRetry={() => query.refetch()}
+          />
         ) : (
           <div className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-2 text-sm text-fg">

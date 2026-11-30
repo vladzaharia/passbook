@@ -11,9 +11,9 @@ import {
   Button,
   ConfirmDialog,
   CreditChip,
-  EmptyState,
   PageHeader,
   SkeletonDetail,
+  StateView,
   toast,
   Wizard,
 } from '../../ui/index.ts';
@@ -77,7 +77,7 @@ export function DescribePage() {
     return (
       <>
         {header}
-        <EmptyState art="lock" title="Choose an authorized organization" />
+        <StateView state="no-access" art="lock" title="Choose an authorized organization" />
       </>
     );
   }
@@ -88,7 +88,7 @@ export function DescribePage() {
     return (
       <>
         {header}
-        <EmptyState art="lock" title="The assistant is off" />
+        <StateView state="empty" art="lock" title="The assistant is off" />
       </>
     );
   }
