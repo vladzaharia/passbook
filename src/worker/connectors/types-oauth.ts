@@ -17,6 +17,8 @@ export interface ConnectorOAuth<C> {
   tokenUrl(config: C): string;
   revokeUrl?(config: C): string;
   scopes(config: C): string[];
+  /** PKCE (S256) is on unless the vendor rejects it. */
+  pkce?: boolean;
   /** For a vendor whose token response is not the standard shape. */
   parseToken?(body: Json, now: number): OAuthTokenEnvelope;
 }

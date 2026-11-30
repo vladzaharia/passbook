@@ -1989,6 +1989,12 @@ type ConnectionsRetrieveSummaryResponseAttentionItem struct {
 
 type ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
 
+type ConnectionsRevokeOauthResponse struct {
+	Revoked bool `json:"revoked"`
+}
+
+type ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
+
 type ConnectionsRevokePreviousWebhookSecretResponse struct {
 	ID                     string                                                                `json:"id"`
 	OrgID                  string                                                                `json:"orgId"`
@@ -2260,6 +2266,12 @@ type ConnectionsSetupRetrieveResponseValues struct {
 }
 
 type ConnectionsSetupRetrieveResult = ConnectionsSetupRetrieveResponse
+
+type ConnectionsStartOauthResponse struct {
+	URL string `json:"url"`
+}
+
+type ConnectionsStartOauthResult = ConnectionsStartOauthResponse
 
 type ConnectionsSyncResponse struct {
 	RunID              string  `json:"runId"`

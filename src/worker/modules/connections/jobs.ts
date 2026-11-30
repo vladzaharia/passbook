@@ -13,6 +13,7 @@ import { quarantineLegacyWebhookEvents } from './legacy-quarantine.ts';
 import { runOps } from './ops.ts';
 import { getConnection } from './repo.ts';
 import { deleteOldOps } from './repo-ops-queue.ts';
+import { purgeFlows, purgeTokenHistory } from './repo-oauth.ts';
 import { type RefreshSnapshot, refreshSnapshotCurrent } from './repo-pass-refresh.ts';
 import { getPassById } from './repo-passes.ts';
 import { deleteIdleRefVersions } from './repo-ref-versions.ts';
@@ -171,6 +172,10 @@ export async function dailyConnections(ctx: ServiceContext): Promise<void> {
     'CONNECTION_OPS_RETENTION_FAILED',
   );
   const secrets = await step(ctx, 'previous_secrets', () => dropExpiredPreviousSecrets(ctx, now));
+  await step(ctx, 'oauth', async () => {
+    await purgeFlows(ctx.env.DB, now);
+    await purgeTokenHistory(ctx.env.DB, now);
+  });
   await step(ctx, 'prev_secret_counters', () =>
     prune(ctx.env.DB, 'webhook-prev-secret:%', now - DAY_MS),
   );

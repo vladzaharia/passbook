@@ -59461,6 +59461,32 @@
           "values"
         ]
       },
+      "ConnectionsStartOauthResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "ConnectionsRevokeOauthResponse": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "revoked"
+        ]
+      },
       "ConnectionsUploadsCreateParams": {
         "type": "object",
         "properties": {
@@ -145020,6 +145046,184 @@
         ]
       }
     },
+    "/api/v1/connections/{id}/oauth/start": {
+      "post": {
+        "summary": "Start a connection's OAuth sign-in; the redirect URI is fixed by the server",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsStartOauthResponse"
+                },
+                "example": {
+                  "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdOauthStart",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "startOauth"
+        },
+        "description": "Starts the vendor sign-in for a connection and returns the vendor's authorize URL. The redirect URI is fixed by the server, the state is single-use and expires in 10 minutes, and PKCE (S256) is used where the vendor supports it. Needs a signed-in person (not a key) with a recent sign-in. Needs connections:write.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/oauth/revoke": {
+      "post": {
+        "summary": "Disconnect: revoke at the vendor and delete the connection's tokens",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsRevokeOauthResponse"
+                },
+                "example": {
+                  "revoked": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdOauthRevoke",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "revokeOauth"
+        },
+        "description": "Disconnects a connection from its vendor: revokes the token at the vendor where it can and always deletes the stored tokens. Needs a recent sign-in. Needs connections:write.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "CONNECTION_NOT_FOUND",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STEP_UP_REQUIRED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/connections/uploads": {
       "post": {
         "summary": "Upload a file as a draft",
@@ -194860,6 +195064,97 @@
           "WALLET_PROJECTION_UNSUPPORTED",
           "WEBHOOK_PAYLOAD",
           "WEBHOOK_SIGNATURE"
+        ]
+      }
+    },
+    "/hooks/oauth/{type}/callback": {
+      "get": {
+        "summary": "OAuth redirect target (session and single-use state checked)",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            },
+            "required": true,
+            "name": "type",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "required": false,
+            "name": "code",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "error",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.getHooksOauthByTypeCallback",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "receiveOauthCallback",
+          "sdk": false,
+          "reason": "Browser redirect target for a vendor sign-in, authenticated by the session cookie and a single-use state, not an API key."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "LINEAGE_CHANGED",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNSAFE_URL",
+          "VALIDATION"
         ]
       }
     }

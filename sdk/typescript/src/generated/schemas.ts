@@ -1590,6 +1590,10 @@ export type ConnectionsRetrieveSummaryResponse = {
   }>;
 };
 
+export type ConnectionsRevokeOauthResponse = {
+  revoked: true;
+};
+
 export type ConnectionsRevokePreviousWebhookSecretResponse = {
   id: string;
   orgId: string;
@@ -1787,6 +1791,10 @@ export type ConnectionsSetupRetrieveResponse = {
     timestampHeader: string | null;
     hasSecret: boolean;
   };
+};
+
+export type ConnectionsStartOauthResponse = {
+  url: string;
 };
 
 export type ConnectionsSyncResponse = {

@@ -277,6 +277,8 @@ __all__ = [
     "ConnectionsRetrieveSummaryResponse",
     "ConnectionsRetrieveSummaryResponseAttentionItem",
     "ConnectionsRetrieveSummaryResult",
+    "ConnectionsRevokeOauthResponse",
+    "ConnectionsRevokeOauthResult",
     "ConnectionsRevokePreviousWebhookSecretResponse",
     "ConnectionsRevokePreviousWebhookSecretResponseMappingValue",
     "ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform",
@@ -308,6 +310,8 @@ __all__ = [
     "ConnectionsSetupRetrieveResponseTest",
     "ConnectionsSetupRetrieveResponseValues",
     "ConnectionsSetupRetrieveResult",
+    "ConnectionsStartOauthResponse",
+    "ConnectionsStartOauthResult",
     "ConnectionsSyncResponse",
     "ConnectionsSyncResult",
     "ConnectionsTestConfigBody",
@@ -4083,6 +4087,9 @@ class ConnectionsRetrieveSummaryResponseAttentionItem(_Model):
     lastErrorCode: str | None
     lastErrorAt: int | None
 
+class ConnectionsRevokeOauthResponse(_Model):
+    revoked: _Literal[True]
+
 class ConnectionsRevokePreviousWebhookSecretResponse(_Model):
     id: str
     orgId: str
@@ -4312,6 +4319,9 @@ class ConnectionsSetupRetrieveResponseValues(_Model):
     signatureHeader: str | None
     timestampHeader: str | None
     hasSecret: bool
+
+class ConnectionsStartOauthResponse(_Model):
+    url: str
 
 class ConnectionsSyncResponse(_Model):
     runId: str
@@ -17552,6 +17562,8 @@ ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 
 ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
 
+ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
+
 ConnectionsRevokePreviousWebhookSecretResult = ConnectionsRevokePreviousWebhookSecretResponse
 
 ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecretResponse
@@ -17559,6 +17571,8 @@ ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecretResponse
 ConnectionsRunsListResult = ConnectionsRunsListResponse
 
 ConnectionsSetupRetrieveResult = ConnectionsSetupRetrieveResponse
+
+ConnectionsStartOauthResult = ConnectionsStartOauthResponse
 
 ConnectionsSyncResult = ConnectionsSyncResponse
 

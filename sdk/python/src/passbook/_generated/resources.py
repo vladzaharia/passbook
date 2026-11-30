@@ -1698,6 +1698,14 @@ class ConnectionsResource:
         """Connection health summary `GET /api/v1/connections/summary`"""
         return self._core.request("GET", "/api/v1/connections/summary", result=m.ConnectionsRetrieveSummaryResult, **opts)
 
+    def revoke_oauth(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsRevokeOauthResult:
+        """Disconnect: revoke at the vendor and delete the connection's tokens `POST /api/v1/connections/{id}/oauth/revoke`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/oauth/revoke", result=m.ConnectionsRevokeOauthResult, **opts)
+
     def revoke_previous_webhook_secret(
         self,
         id: str,
@@ -1715,6 +1723,14 @@ class ConnectionsResource:
     ) -> m.ConnectionsRotateWebhookSecretResult:
         """Generate a new webhook secret (shown once) `POST /api/v1/connections/{id}/webhook-secret`"""
         return self._core.request("POST", f"/api/v1/connections/{_p(id)}/webhook-secret", query={"overlapSeconds": overlap_seconds}, result=m.ConnectionsRotateWebhookSecretResult, **opts)
+
+    def start_oauth(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsStartOauthResult:
+        """Start a connection's OAuth sign-in; the redirect URI is fixed by the server `POST /api/v1/connections/{id}/oauth/start`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/oauth/start", result=m.ConnectionsStartOauthResult, **opts)
 
     def sync(
         self,
