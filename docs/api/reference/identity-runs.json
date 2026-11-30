@@ -74,7 +74,8 @@
   },
   "identity-runs.postOrgsByOrgIdIdentitiesApple": {
     "request": {
-      "handle": "northwind"
+      "handle": "northwind",
+      "brandId": "0193a1b2-7c00-7000-8000-f2f8bb99af6b"
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-7e7ede679888",

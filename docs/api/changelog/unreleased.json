@@ -118,7 +118,7 @@
     "operationId": "identities.deleteIdentitiesByIdPushKey",
     "op": "DELETE /api/v1/identities/{id}/push-key",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "DELETE /api/v1/identities/{id}/push-key 200.handle: field added",
@@ -2462,7 +2462,7 @@
     "operationId": "identities.getIdentities",
     "op": "GET /api/v1/identities",
     "change": "200|0.items[].brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "GET /api/v1/identities 200|0.items[].handle: field added",
@@ -2518,7 +2518,7 @@
     "operationId": "identities.getIdentitiesById",
     "op": "GET /api/v1/identities/{id}",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "GET /api/v1/identities/{id} 200.handle: field added",
@@ -2582,7 +2582,7 @@
     "operationId": "identity-runs.getIdentityRuns",
     "op": "GET /api/v1/identity-runs",
     "change": "200.items[].brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "GET /api/v1/identity-runs 200.items[].targetType: enum value \"brand\" added",
@@ -2590,7 +2590,7 @@
     "operationId": "identity-runs.getIdentityRuns",
     "op": "GET /api/v1/identity-runs",
     "change": "200.items[].targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "GET /api/v1/identity-runs new operation",
@@ -2606,7 +2606,7 @@
     "operationId": "identity-runs.getIdentityRunsById",
     "op": "GET /api/v1/identity-runs/{id}",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "GET /api/v1/identity-runs/{id} 200.targetType: enum value \"brand\" added",
@@ -2614,7 +2614,7 @@
     "operationId": "identity-runs.getIdentityRunsById",
     "op": "GET /api/v1/identity-runs/{id}",
     "change": "200.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "GET /api/v1/identity-runs/{id} new operation",
@@ -3400,7 +3400,7 @@
     "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
     "op": "GET /api/v1/orgs/{orgId}/pass-setup",
     "change": "200.apple.identity.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.brandId: field added",
@@ -3408,7 +3408,7 @@
     "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
     "op": "GET /api/v1/orgs/{orgId}/pass-setup",
     "change": "200.apple.run.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.apple.run.targetType: enum value \"brand\" added",
@@ -3416,7 +3416,7 @@
     "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
     "op": "GET /api/v1/orgs/{orgId}/pass-setup",
     "change": "200.apple.run.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "GET /api/v1/orgs/{orgId}/pass-setup new operation",
@@ -3744,7 +3744,7 @@
     "operationId": "wallet-identities.getPlatformAppleIdentities",
     "op": "GET /api/v1/platform/apple/identities",
     "change": "200.items[].brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "GET /api/v1/platform/apple/identities 200.items[].readiness: field added",
@@ -5713,7 +5713,7 @@
     "operationId": "wallet-identities.getWalletIdentities",
     "op": "GET /api/v1/wallet-identities",
     "change": "200.items[].brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "GET /api/v1/wallet-identities new operation",
@@ -6448,7 +6448,7 @@
     "operationId": "identities.patchIdentitiesById",
     "op": "PATCH /api/v1/identities/{id}",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "PATCH /api/v1/identities/{id} 200.handle: field added",
@@ -6576,7 +6576,7 @@
     "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
     "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
     "change": "200.view.apple.identity.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.brandId: field added",
@@ -6584,7 +6584,7 @@
     "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
     "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
     "change": "200.view.apple.run.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.apple.run.targetType: enum value \"brand\" added",
@@ -6592,7 +6592,7 @@
     "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
     "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
     "change": "200.view.apple.run.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "PATCH /api/v1/orgs/{orgId}/pass-setup new operation",
@@ -9049,7 +9049,7 @@
     "operationId": "identities.postIdentities",
     "op": "POST /api/v1/identities",
     "change": "201.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "POST /api/v1/identities 201.handle: field added",
@@ -9105,7 +9105,7 @@
     "operationId": "identities.postIdentitiesByIdRenew",
     "op": "POST /api/v1/identities/{id}/renew",
     "change": "202.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "POST /api/v1/identities/{id}/renew 202.targetType: enum value \"brand\" added",
@@ -9113,7 +9113,7 @@
     "operationId": "identities.postIdentitiesByIdRenew",
     "op": "POST /api/v1/identities/{id}/renew",
     "change": "202.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "POST /api/v1/identities/{id}/renew new operation",
@@ -9129,7 +9129,7 @@
     "operationId": "identities.postIdentitiesByIdRevokeCertificate",
     "op": "POST /api/v1/identities/{id}/revoke-certificate",
     "change": "202.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "POST /api/v1/identities/{id}/revoke-certificate 202.targetType: enum value \"brand\" added",
@@ -9137,7 +9137,7 @@
     "operationId": "identities.postIdentitiesByIdRevokeCertificate",
     "op": "POST /api/v1/identities/{id}/revoke-certificate",
     "change": "202.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "POST /api/v1/identities/{id}/revoke-certificate new operation",
@@ -9153,7 +9153,7 @@
     "operationId": "identities.postIdentitiesByIdRotate",
     "op": "POST /api/v1/identities/{id}/rotate",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "POST /api/v1/identities/{id}/rotate 200.handle: field added",
@@ -9209,7 +9209,7 @@
     "operationId": "identity-runs.postIdentityRunsByIdCancel",
     "op": "POST /api/v1/identity-runs/{id}/cancel",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "POST /api/v1/identity-runs/{id}/cancel 200.targetType: enum value \"brand\" added",
@@ -9217,7 +9217,7 @@
     "operationId": "identity-runs.postIdentityRunsByIdCancel",
     "op": "POST /api/v1/identity-runs/{id}/cancel",
     "change": "200.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "POST /api/v1/identity-runs/{id}/cancel new operation",
@@ -9233,7 +9233,7 @@
     "operationId": "identity-runs.postIdentityRunsByIdRetry",
     "op": "POST /api/v1/identity-runs/{id}/retry",
     "change": "202.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "POST /api/v1/identity-runs/{id}/retry 202.targetType: enum value \"brand\" added",
@@ -9241,7 +9241,7 @@
     "operationId": "identity-runs.postIdentityRunsByIdRetry",
     "op": "POST /api/v1/identity-runs/{id}/retry",
     "change": "202.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "POST /api/v1/identity-runs/{id}/retry new operation",
@@ -9673,7 +9673,7 @@
     "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
     "op": "POST /api/v1/orgs/{orgId}/identities/apple",
     "change": "202.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/identities/apple 202.targetType: enum value \"brand\" added",
@@ -9681,7 +9681,7 @@
     "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
     "op": "POST /api/v1/orgs/{orgId}/identities/apple",
     "change": "202.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/identities/apple body.brandId: optional input field added",
@@ -9689,7 +9689,7 @@
     "operationId": "identity-runs.postOrgsByOrgIdIdentitiesApple",
     "op": "POST /api/v1/orgs/{orgId}/identities/apple",
     "change": "body.brandId: optional input field added",
-    "note": ""
+    "note": "Optional: start the Apple identity for one brand. Left out, it is for the organization itself."
   },
   {
     "key": "POST /api/v1/orgs/{orgId}/identities/apple new operation",
@@ -10169,7 +10169,7 @@
     "operationId": "wallet-identities.postPlatformAppleIdentities",
     "op": "POST /api/v1/platform/apple/identities",
     "change": "202.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "POST /api/v1/platform/apple/identities 202.targetType: enum value \"brand\" added",
@@ -10177,7 +10177,7 @@
     "operationId": "wallet-identities.postPlatformAppleIdentities",
     "op": "POST /api/v1/platform/apple/identities",
     "change": "202.targetType: enum value \"brand\" added",
-    "note": ""
+    "note": "A run for a brand has targetType brand and the brand id as targetId."
   },
   {
     "key": "POST /api/v1/platform/apple/identities new operation",
@@ -15289,7 +15289,7 @@
     "operationId": "identities.putIdentitiesByIdPushKey",
     "op": "PUT /api/v1/identities/{id}/push-key",
     "change": "200.brandId: field added",
-    "note": ""
+    "note": "The brand the identity or run belongs to; null for the organization itself."
   },
   {
     "key": "PUT /api/v1/identities/{id}/push-key 200.handle: field added",
