@@ -386,6 +386,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/apple/identities',
   'GET /api/v1/platform/apple/identity-moves',
   'GET /api/v1/platform/apple/identity-moves/preview',
+  'GET /api/v1/platform/catalog/versions',
+  'GET /api/v1/platform/catalog/versions/:id',
   'GET /api/v1/platform/closed-orgs',
   'GET /api/v1/platform/entitlement-presets',
   'GET /api/v1/platform/idp',

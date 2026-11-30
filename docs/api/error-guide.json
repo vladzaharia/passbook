@@ -557,6 +557,12 @@
     "fix": "Leave the url out, or create a URL endpoint instead.",
     "retryable": false
   },
+  "CATALOG_NOT_FOUND": {
+    "title": "Catalog version not found",
+    "when": "No catalog version has that number, or none is published yet.",
+    "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
+    "retryable": false
+  },
   "CERT_NOT_PENDING": {
     "title": "Certificate not pending",
     "when": "The certificate is no longer pending.",

@@ -26,6 +26,7 @@ export const PLATFORM_KEY_SCOPES = [
   'platform:status',
   'platform:templates',
   'platform:audit',
+  'platform:catalog',
 ] as const satisfies readonly z.infer<typeof ApiScopeSchema>[];
 
 /**
@@ -44,6 +45,7 @@ export const MINTABLE_PLATFORM_SCOPES = [
   'platform:audit',
   'platform:settings',
   'platform:wallet',
+  'platform:catalog',
 ] as const satisfies readonly (typeof PLATFORM_KEY_SCOPES)[number][];
 
 /**

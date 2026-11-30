@@ -241,6 +241,18 @@
     "resource": "bundles",
     "method": "sendEmail"
   },
+  "catalog.getCatalog": {
+    "resource": "catalog",
+    "method": "retrieve"
+  },
+  "catalog.getPlatformCatalogVersions": {
+    "resource": "platform.catalog",
+    "method": "listVersions"
+  },
+  "catalog.getPlatformCatalogVersionsById": {
+    "resource": "platform.catalog",
+    "method": "retrieveVersion"
+  },
   "connections.deleteConnectionsById": {
     "resource": "connections",
     "method": "delete"

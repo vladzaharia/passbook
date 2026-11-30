@@ -4,6 +4,7 @@ import { apiKeyMeRoutes } from './modules/api-keys/routes-me.ts';
 import { assistantRoutes } from './modules/assistant/routes.ts';
 import { auditRoutes } from './modules/audit/routes.ts';
 import { authRoutes, sessionRoutes } from './modules/auth/routes.ts';
+import { catalogPublicRoutes } from './modules/billing/routes-catalog.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
 import { connectionsRoutes, connectorsRoutes } from './modules/connections/routes.ts';
@@ -145,6 +146,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/settings', settingsRoutes],
     ['/api/v1/audit', auditRoutes],
     ['/api/v1/status', statusRoutes],
+    ['/api/v1/catalog', catalogPublicRoutes],
     ['/api/v1/metrics', metricsPlatformRoutes],
     ['/api/v1/metrics', metricsRoutes],
     ['/api/v1/scan', scanPairRoutes],

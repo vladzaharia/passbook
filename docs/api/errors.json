@@ -1110,6 +1110,15 @@
       ]
     },
     {
+      "code": "CATALOG_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CERT_NOT_PENDING",
       "statuses": [
         409
