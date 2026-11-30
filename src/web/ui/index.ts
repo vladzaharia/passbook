@@ -14,6 +14,7 @@ export * from './combobox.tsx';
 export * from './command-palette.tsx';
 export * from './copy-button.tsx';
 export * from './count-up.tsx';
+export * from './credit-chip.tsx';
 export * from './data-table.tsx';
 export * from './date-time-field.tsx';
 export * from './dependent-settings.tsx';
