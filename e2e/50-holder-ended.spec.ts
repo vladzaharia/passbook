@@ -52,7 +52,7 @@ test('a voided pass says when, and "Email me my passes" mails a holder sign-in l
   });
 });
 
-test('an ended pass offers one way on even when the org has a support link', async ({
+test('an ended pass adds Contact {org} beside the way on when the org has a support link', async ({
   playwright,
 }) => {
   const admin = await apiAs('admin');
@@ -65,7 +65,10 @@ test('an ended pass offers one way on even when the org has a support link', asy
   try {
     await withAgent(playwright, 'windows', async (page) => {
       await page.goto(target.path);
-      await expect(page.getByRole('link', { name: `Contact ${orgName()}` })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: `Contact ${orgName()}` })).toHaveAttribute(
+        'href',
+        'https://example.test/help',
+      );
       await expect(page.getByRole('button', { name: 'Email me my passes' })).toBeVisible();
       await shoot(page, 'ended-contact');
     });

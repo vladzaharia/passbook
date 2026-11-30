@@ -28,13 +28,9 @@
   --signal: var(--pk-info);
   --signal-on: var(--pk-info-on);
 }
-.cstage[data-signal="danger"] {
-  --signal: var(--pk-danger);
-  --signal-on: var(--pk-danger-on);
-}
-.cstage[data-signal="warning"] {
-  --signal: var(--pk-warning);
-  --signal-on: var(--pk-warning-on);
+.cstage[data-signal="slate"] {
+  --signal: var(--pk-tone-system);
+  --signal-on: var(--pk-slate-bg);
 }
 .cstage-brand {
   grid-column: 1 / -1;

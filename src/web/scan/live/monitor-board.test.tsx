@@ -100,4 +100,15 @@ describe('monitor board', () => {
     expect(screen.getAllByText(/last 15 min/i)).toHaveLength(1);
     expect(screen.getByText(/Not accepted · /)).toBeVisible();
   });
+  it('is the staff area: it names the person and the reason, which the public Screen never does', () => {
+    render(
+      <MonitorBoard
+        rows={[row('1', { kind: 'refused', label: 'Not accepted', reason: 'expired' })]}
+        places={[]}
+        now={NOW}
+      />,
+    );
+    expect(screen.getByText('Sam Rivera')).toBeVisible();
+    expect(screen.getByText(/Not accepted · /)).toBeVisible();
+  });
 });
