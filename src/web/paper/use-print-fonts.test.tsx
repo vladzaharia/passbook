@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PRINT_FACES } from './scene-fonts.ts';
 import { usePrintFonts } from './use-print-fonts.ts';
 
 afterEach(() => {
@@ -19,8 +20,10 @@ describe('usePrintFonts', () => {
     );
     Object.defineProperty(document, 'adoptedStyleSheets', { value: [], writable: true });
     let resolve = () => {};
+    const load = vi.fn(() => Promise.resolve([]));
     Object.defineProperty(document, 'fonts', {
       value: {
+        load,
         ready: new Promise<void>((r) => {
           resolve = r;
         }),
@@ -30,6 +33,8 @@ describe('usePrintFonts', () => {
     const { result, unmount } = renderHook(() => usePrintFonts());
     expect(result.current).toEqual({ ready: false, inline: false });
     expect(replaceSync).toHaveBeenCalledWith(expect.stringContaining('@font-face'));
+    expect(load).toHaveBeenCalledTimes(PRINT_FACES.length);
+    expect(load).toHaveBeenCalledWith('700 1em "PB Print Rubik"');
     resolve();
     await waitFor(() => expect(result.current.ready).toBe(true));
     unmount();

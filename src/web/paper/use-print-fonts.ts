@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PRINT_FONT_CSS } from './scene-fonts.ts';
+import { faceFamily, faceWeight, PRINT_FACES, PRINT_FONT_CSS } from './scene-fonts.ts';
 
 /**
  * Adopts the print `@font-face` rules (the app's CSP drops an inline `<style>`) and resolves
@@ -21,7 +21,16 @@ export function usePrintFonts(): { ready: boolean; inline: boolean } {
       sheet.replaceSync(PRINT_FONT_CSS);
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     }
-    if (document.fonts?.ready) document.fonts.ready.then(done, done);
+    // Adopting a sheet starts no load until the next style recalc, and `fonts.ready` is already
+    // resolved until then, so each face is asked for by name first.
+    if (document.fonts?.load) {
+      const loads = PRINT_FACES.map((f) =>
+        document.fonts.load(`${faceWeight(f)} 1em "${faceFamily(f)}"`),
+      );
+      Promise.all(loads)
+        .then(() => document.fonts.ready)
+        .then(done, done);
+    } else if (document.fonts?.ready) document.fonts.ready.then(done, done);
     else done();
     return () => {
       live = false;

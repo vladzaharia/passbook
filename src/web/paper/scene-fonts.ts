@@ -11,6 +11,8 @@ const FACES: Record<SceneFace, { family: string; weight: number }> = {
   'NotoSans-Bold': { family: 'Noto Sans', weight: 700 },
 };
 
+export const PRINT_FACES = Object.keys(FACES) as SceneFace[];
+
 /** Print-only family names, so they never meet the sheet's variable fonts. */
 export function faceFamily(face: SceneFace): string {
   return `PB Print ${FACES[face].family}`;

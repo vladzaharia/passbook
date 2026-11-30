@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Scene, SceneItem } from '../../passkit/print/scene.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { PRINT_FONT_CSS } from './scene-fonts.ts';
@@ -118,6 +118,56 @@ describe('SceneSvg', () => {
     expect(img?.getAttribute('filter')).toMatch(/^url\(#/);
     expect(img?.getAttribute('mask')).toMatch(/^url\(#/);
     expect(svg.querySelector('feColorMatrix')).not.toBeNull();
+  });
+
+  it('fades towards the named edge', () => {
+    const vec = (fade: 'top' | 'bottom' | 'left' | 'right') => {
+      const svg = draw(
+        [{ type: 'image', x: 0, y: 0, w: 10, h: 10, ref: 'a', fit: 'contain', fade }],
+        { a: 'data:image/png;base64,AA' },
+      );
+      const g = svg.querySelector('linearGradient');
+      const stops = [...svg.querySelectorAll('stop')].map((s) => s.getAttribute('stop-color'));
+      expect(stops).toEqual(['#fff', '#000']);
+      return ['x1', 'y1', 'x2', 'y2'].map((a) => g?.getAttribute(a));
+    };
+    expect(vec('bottom')).toEqual(['0', '0', '0', '1']);
+    expect(vec('top')).toEqual(['0', '1', '0', '0']);
+    expect(vec('left')).toEqual(['1', '0', '0', '0']);
+    expect(vec('right')).toEqual(['0', '0', '1', '0']);
+  });
+
+  it('crops a cover image at the exact focal fraction once its size is known', async () => {
+    class Img {
+      naturalWidth = 400;
+      naturalHeight = 100;
+      onload: (() => void) | undefined;
+      set src(_: string) {
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+    vi.stubGlobal('Image', Img);
+    const svg = draw(
+      [
+        {
+          type: 'image',
+          x: 1,
+          y: 2,
+          w: 20,
+          h: 10,
+          ref: 'a',
+          fit: 'cover',
+          focal: { x: 0.22, y: 0.5 },
+        },
+      ],
+      { a: 'data:image/png;base64,AA' },
+    );
+    await waitFor(() => expect(svg.querySelector('svg image')).not.toBeNull());
+    const img = svg.querySelector('svg image');
+    // scale 0.1: 40 x 10 mm, so x = (20 - 40) * 0.22
+    expect(Number(img?.getAttribute('x'))).toBeCloseTo(-4.4, 5);
+    expect(img?.getAttribute('width')).toBe('40');
+    vi.unstubAllGlobals();
   });
 
   it('skips an image with no resolved ref', () => {
