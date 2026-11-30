@@ -142,6 +142,44 @@ describe('customer live screen Buddy', () => {
     expect(container.querySelector('.cstage-brand-mark span')).toBeInTheDocument();
   });
 
+  it('never names the person or the reason on a public held or refused card', () => {
+    const base = sessionFixture();
+    const session = {
+      ...base,
+      scanner: base.scanner ? { ...base.scanner, deviceRole: 'customer' as const } : null,
+    };
+    const { container } = render(<LiveScreen session={session} refetch={vi.fn(async () => {})} />);
+    const refused = {
+      ...row('refused', `${ID.slice(0, -1)}5`),
+      holder: 'Sam Rivera',
+      reason: 'expired' as const,
+    };
+    act(() => LiveSocket.instances.at(-1)?.publish(refused));
+    const hero = container.querySelector('[data-testid="duo-customer-display"]');
+    expect(hero).toHaveAttribute('data-status', 'rejected');
+    expect(container.querySelector('h1')).toHaveTextContent('Please see staff');
+    expect(container.textContent).not.toMatch(/Sam Rivera|expired/i);
+    expect(container.querySelector('img')).toBeNull();
+    expect(hero?.querySelector('[aria-live="polite"]')).not.toBeNull();
+  });
+
+  it('shows Offline and Waiting for connection with no button after a drop', () => {
+    vi.useFakeTimers();
+    const base = sessionFixture();
+    const session = {
+      ...base,
+      scanner: base.scanner ? { ...base.scanner, deviceRole: 'customer' as const } : null,
+    };
+    const { container } = render(<LiveScreen session={session} refetch={vi.fn(async () => {})} />);
+    act(() => LiveSocket.instances.at(-1)?.snapshot());
+    act(() => LiveSocket.instances.at(-1)?.close());
+    const hero = container.querySelector('[data-testid="duo-customer-display"]');
+    expect(hero).toHaveAttribute('data-status', 'offline');
+    expect(container.querySelector('h1')).toHaveTextContent('Offline');
+    expect(container).toHaveTextContent('Waiting for connection');
+    expect(container.querySelector('button, img')).toBeNull();
+  });
+
   it('shows the session welcome when idle, the fixed copy otherwise', () => {
     vi.useFakeTimers();
     const base = sessionFixture();
