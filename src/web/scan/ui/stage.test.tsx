@@ -30,3 +30,16 @@ describe('Stage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Checking');
   });
 });
+
+describe('Stage tone', () => {
+  it('paused is amber and closed is slate, each with its own state', async () => {
+    const { rerender } = render(<Stage kind="paused" title="Paused" />);
+    const paused = await screen.findByTestId('state-view');
+    expect(paused).toHaveAttribute('data-state', 'paused');
+    expect(paused).toHaveAttribute('data-tone', 'amber');
+    rerender(<Stage kind="closed" title="Closed" />);
+    const closed = await screen.findByText('Closed');
+    expect(closed.closest('[data-testid="state-view"]')).toHaveAttribute('data-state', 'closed');
+    expect(closed.closest('[data-testid="state-view"]')).toHaveAttribute('data-tone', 'slate');
+  });
+});

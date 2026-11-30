@@ -28,7 +28,7 @@ export default function StageView({
   return (
     <StateView
       {...common}
-      state="no-access"
+      state={kind === 'closed' ? 'closed' : kind === 'paused' ? 'paused' : 'no-access'}
       mood="flat"
       action={action}
       {...(picture ? { picture, scene: 'beat' as const } : {})}
