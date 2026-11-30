@@ -284,6 +284,16 @@ export type AssistantRunsCancelResponse = {
     ops: Array<Record<string, unknown>>;
   } | null;
   resultTemplateId: string | null;
+  result: {
+    templateId: string;
+    testReleaseId: string | null;
+    testPassId: string | null;
+  } | null;
+  preview: Record<string, unknown> | null;
+  summary: Array<{
+    label: string;
+    value: string;
+  }> | null;
   startedAt: number;
   endedAt: number | null;
 };
@@ -307,6 +317,16 @@ export type AssistantRunsRetrieveResponse = {
     ops: Array<Record<string, unknown>>;
   } | null;
   resultTemplateId: string | null;
+  result: {
+    templateId: string;
+    testReleaseId: string | null;
+    testPassId: string | null;
+  } | null;
+  preview: Record<string, unknown> | null;
+  summary: Array<{
+    label: string;
+    value: string;
+  }> | null;
   startedAt: number;
   endedAt: number | null;
 };
@@ -327,6 +347,18 @@ export type AssistantRunsStartParams = {
 export type AssistantRunsStartResponse = {
   runId: string;
   operationId: string;
+};
+
+export type AssistantRunsUploadImageParams = {
+  orgId?: string;
+  data: string;
+};
+
+export type AssistantRunsUploadImageResponse = {
+  id: string;
+  width: number;
+  height: number;
+  size: number;
 };
 
 export type AssistantThreadsDeleteResponse = {

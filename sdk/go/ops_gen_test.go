@@ -88,6 +88,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"assistantRuns.uploadImage", "POST", "/api/v1/assistant/images", false,
+		`{"data":"x"}`, `{"id":"x","width":0,"height":0,"size":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b AssistantRunsUploadImageBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.AssistantRuns.UploadImage(ctx, &b)
+		},
+	},
+	{
 		"assistantRuns.start", "POST", "/api/v1/assistant/runs", false,
 		`{"target":{"kind":"new"},"message":"x"}`, `{"runId":"x","operationId":"x"}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -100,7 +111,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistantRuns.retrieve", "GET", "/api/v1/assistant/runs/id1", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"resultTemplateId":"x","startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Retrieve(ctx, "id1")
 		},
@@ -114,7 +125,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistantRuns.cancel", "POST", "/api/v1/assistant/runs/id1/cancel", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"resultTemplateId":"x","startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Cancel(ctx, "id1")
 		},

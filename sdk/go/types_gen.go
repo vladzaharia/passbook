@@ -345,19 +345,22 @@ type AssistantRunsApplyResponse struct {
 type AssistantRunsApplyResult = AssistantRunsApplyResponse
 
 type AssistantRunsCancelResponse struct {
-	ID               string                             `json:"id"`
-	ThreadID         string                             `json:"threadId"`
-	Kind             string                             `json:"kind"`
-	Status           string                             `json:"status"`
-	OperationID      *string                            `json:"operationId"`
-	Phase            *string                            `json:"phase"`
-	PhaseDetail      *string                            `json:"phaseDetail"`
-	Interim          *string                            `json:"interim"`
-	Credits          AssistantRunsCancelResponseCredits `json:"credits"`
-	Proposal         map[string]any                     `json:"proposal"`
-	ResultTemplateID *string                            `json:"resultTemplateId"`
-	StartedAt        int64                              `json:"startedAt"`
-	EndedAt          *int64                             `json:"endedAt"`
+	ID               string                                   `json:"id"`
+	ThreadID         string                                   `json:"threadId"`
+	Kind             string                                   `json:"kind"`
+	Status           string                                   `json:"status"`
+	OperationID      *string                                  `json:"operationId"`
+	Phase            *string                                  `json:"phase"`
+	PhaseDetail      *string                                  `json:"phaseDetail"`
+	Interim          *string                                  `json:"interim"`
+	Credits          AssistantRunsCancelResponseCredits       `json:"credits"`
+	Proposal         map[string]any                           `json:"proposal"`
+	ResultTemplateID *string                                  `json:"resultTemplateId"`
+	Result           map[string]any                           `json:"result"`
+	Preview          map[string]any                           `json:"preview"`
+	Summary          []AssistantRunsCancelResponseSummaryItem `json:"summary"`
+	StartedAt        int64                                    `json:"startedAt"`
+	EndedAt          *int64                                   `json:"endedAt"`
 }
 
 type AssistantRunsCancelResponseCredits struct {
@@ -365,27 +368,40 @@ type AssistantRunsCancelResponseCredits struct {
 	Charged  int64 `json:"charged"`
 }
 
+type AssistantRunsCancelResponseSummaryItem struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
+}
+
 type AssistantRunsCancelResult = AssistantRunsCancelResponse
 
 type AssistantRunsRetrieveResponse struct {
-	ID               string                               `json:"id"`
-	ThreadID         string                               `json:"threadId"`
-	Kind             string                               `json:"kind"`
-	Status           string                               `json:"status"`
-	OperationID      *string                              `json:"operationId"`
-	Phase            *string                              `json:"phase"`
-	PhaseDetail      *string                              `json:"phaseDetail"`
-	Interim          *string                              `json:"interim"`
-	Credits          AssistantRunsRetrieveResponseCredits `json:"credits"`
-	Proposal         map[string]any                       `json:"proposal"`
-	ResultTemplateID *string                              `json:"resultTemplateId"`
-	StartedAt        int64                                `json:"startedAt"`
-	EndedAt          *int64                               `json:"endedAt"`
+	ID               string                                     `json:"id"`
+	ThreadID         string                                     `json:"threadId"`
+	Kind             string                                     `json:"kind"`
+	Status           string                                     `json:"status"`
+	OperationID      *string                                    `json:"operationId"`
+	Phase            *string                                    `json:"phase"`
+	PhaseDetail      *string                                    `json:"phaseDetail"`
+	Interim          *string                                    `json:"interim"`
+	Credits          AssistantRunsRetrieveResponseCredits       `json:"credits"`
+	Proposal         map[string]any                             `json:"proposal"`
+	ResultTemplateID *string                                    `json:"resultTemplateId"`
+	Result           map[string]any                             `json:"result"`
+	Preview          map[string]any                             `json:"preview"`
+	Summary          []AssistantRunsRetrieveResponseSummaryItem `json:"summary"`
+	StartedAt        int64                                      `json:"startedAt"`
+	EndedAt          *int64                                     `json:"endedAt"`
 }
 
 type AssistantRunsRetrieveResponseCredits struct {
 	Reserved int64 `json:"reserved"`
 	Charged  int64 `json:"charged"`
+}
+
+type AssistantRunsRetrieveResponseSummaryItem struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
 }
 
 type AssistantRunsRetrieveResult = AssistantRunsRetrieveResponse
@@ -415,6 +431,22 @@ type AssistantRunsStartResponse struct {
 }
 
 type AssistantRunsStartResult = AssistantRunsStartResponse
+
+type AssistantRunsUploadImageBody = AssistantRunsUploadImageParams
+
+type AssistantRunsUploadImageParams struct {
+	OrgID *string `json:"orgId,omitempty"`
+	Data  string  `json:"data"`
+}
+
+type AssistantRunsUploadImageResponse struct {
+	ID     string `json:"id"`
+	Width  int64  `json:"width"`
+	Height int64  `json:"height"`
+	Size   int64  `json:"size"`
+}
+
+type AssistantRunsUploadImageResult = AssistantRunsUploadImageResponse
 
 type AssistantThreadsDeleteResponse struct {
 	Ok bool `json:"ok"`

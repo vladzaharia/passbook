@@ -50,9 +50,11 @@ __all__ = [
     "AssistantRunsApplyResult",
     "AssistantRunsCancelResponse",
     "AssistantRunsCancelResponseCredits",
+    "AssistantRunsCancelResponseSummaryItem",
     "AssistantRunsCancelResult",
     "AssistantRunsRetrieveResponse",
     "AssistantRunsRetrieveResponseCredits",
+    "AssistantRunsRetrieveResponseSummaryItem",
     "AssistantRunsRetrieveResult",
     "AssistantRunsStartBody",
     "AssistantRunsStartParams",
@@ -60,6 +62,10 @@ __all__ = [
     "AssistantRunsStartParamsTarget2",
     "AssistantRunsStartResponse",
     "AssistantRunsStartResult",
+    "AssistantRunsUploadImageBody",
+    "AssistantRunsUploadImageParams",
+    "AssistantRunsUploadImageResponse",
+    "AssistantRunsUploadImageResult",
     "AssistantThreadsDeleteResponse",
     "AssistantThreadsDeleteResult",
     "AssistantThreadsRetrieveResponse",
@@ -2779,12 +2785,19 @@ class AssistantRunsCancelResponse(_Model):
     credits: AssistantRunsCancelResponseCredits
     proposal: _Dict[str, _Any] | None
     resultTemplateId: str | None
+    result: _Dict[str, _Any] | None
+    preview: _Dict[str, _Any] | None
+    summary: _List[AssistantRunsCancelResponseSummaryItem] | None
     startedAt: int
     endedAt: int | None
 
 class AssistantRunsCancelResponseCredits(_Model):
     reserved: int
     charged: int
+
+class AssistantRunsCancelResponseSummaryItem(_Model):
+    label: str
+    value: str
 
 class AssistantRunsRetrieveResponse(_Model):
     id: str
@@ -2798,12 +2811,19 @@ class AssistantRunsRetrieveResponse(_Model):
     credits: AssistantRunsRetrieveResponseCredits
     proposal: _Dict[str, _Any] | None
     resultTemplateId: str | None
+    result: _Dict[str, _Any] | None
+    preview: _Dict[str, _Any] | None
+    summary: _List[AssistantRunsRetrieveResponseSummaryItem] | None
     startedAt: int
     endedAt: int | None
 
 class AssistantRunsRetrieveResponseCredits(_Model):
     reserved: int
     charged: int
+
+class AssistantRunsRetrieveResponseSummaryItem(_Model):
+    label: str
+    value: str
 
 class AssistantRunsStartParams(_Model):
     orgId: str | None = None
@@ -2822,6 +2842,16 @@ class AssistantRunsStartParamsTarget2(_Model):
 class AssistantRunsStartResponse(_Model):
     runId: str
     operationId: str
+
+class AssistantRunsUploadImageParams(_Model):
+    orgId: str | None = None
+    data: str
+
+class AssistantRunsUploadImageResponse(_Model):
+    id: str
+    width: int
+    height: int
+    size: int
 
 class AssistantThreadsDeleteResponse(_Model):
     ok: _Literal[True]
@@ -17126,6 +17156,10 @@ AssistantRunsRetrieveResult = AssistantRunsRetrieveResponse
 AssistantRunsStartBody = AssistantRunsStartParams
 
 AssistantRunsStartResult = AssistantRunsStartResponse
+
+AssistantRunsUploadImageBody = AssistantRunsUploadImageParams
+
+AssistantRunsUploadImageResult = AssistantRunsUploadImageResponse
 
 AssistantThreadsDeleteResult = AssistantThreadsDeleteResponse
 

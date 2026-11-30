@@ -56890,6 +56890,47 @@
           "banner"
         ]
       },
+      "AssistantRunsUploadImageParams": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000000
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AssistantRunsUploadImageResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "width",
+          "height",
+          "size"
+        ]
+      },
       "AssistantRunsStartParams": {
         "type": "object",
         "properties": {
@@ -142051,22 +142092,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "orgId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  },
-                  "data": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 3000000
-                  }
-                },
-                "required": [
-                  "data"
-                ]
+                "$ref": "#/components/schemas/AssistantRunsUploadImageParams"
               }
             }
           }
@@ -142077,27 +142103,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "width": {
-                      "type": "integer"
-                    },
-                    "height": {
-                      "type": "integer"
-                    },
-                    "size": {
-                      "type": "integer"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "width",
-                    "height",
-                    "size"
-                  ]
+                  "$ref": "#/components/schemas/AssistantRunsUploadImageResponse"
                 }
               }
             }
@@ -142114,6 +142120,10 @@
           }
         },
         "operationId": "assistant.postAssistantImages",
+        "x-sdk": {
+          "resource": "assistantRuns",
+          "method": "uploadImage"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "AI_KEY_SCOPE_MISSING",
