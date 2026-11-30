@@ -105,7 +105,7 @@ async function dispatch(ctx: ServiceContext, op: OpRow, tick: Tick): Promise<Out
   const attempt = op.attempts + 1;
   if (op.last_error_code === SETTLE_FAILED) return confirmSent(ctx, op, attempt, now);
   // Only a claimed op takes budget; one over budget gives its claim back, unsent and unspent.
-  let over: boolean;
+  let over: Awaited<ReturnType<typeof takeBudget>>;
   try {
     over = await takeBudget(db, budget, conn, def, now);
   } catch {
