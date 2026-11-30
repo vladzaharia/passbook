@@ -189,22 +189,6 @@ describe('sound', () => {
     expect(ctx.oscs).toHaveLength(1);
   });
 
-  it('taps through navigator.vibrate where present, and never throws where absent', () => {
-    const vibrate = vi.fn(() => true);
-    vi.stubGlobal('navigator', { vibrate });
-    const s = createPlayer();
-    expect(s.tap('refused')).toBe(true);
-    expect(vibrate).toHaveBeenLastCalledWith([...(HAPTIC.refused ?? [])]);
-    expect(s.tap('system')).toBe(false);
-    expect(s.tap('heads_up', true)).toBe(false);
-    expect(s.tap('ok', true)).toBe(true);
-    expect(vibrate).toHaveBeenCalledTimes(2);
-    vi.stubGlobal('navigator', {});
-    expect(s.tap('ok')).toBe(false);
-    vi.stubGlobal('navigator', undefined);
-    expect(() => s.tap('ok')).not.toThrow();
-  });
-
   it('garnishes land at the impact time minus the output latency, else the base latency', () => {
     const s = createPlayer();
     s.unlock();

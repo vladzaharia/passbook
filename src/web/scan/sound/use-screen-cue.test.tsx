@@ -1,41 +1,51 @@
 import { renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sound } from './player.ts';
 import { useScreenCue } from './use-screen-cue.ts';
 
 describe('useScreenCue', () => {
+  let vibrate: ReturnType<typeof vi.fn>;
   beforeEach(() => {
     vi.restoreAllMocks();
+    vibrate = vi.fn(() => true);
+    vi.stubGlobal('navigator', { vibrate });
   });
-  const spies = () => ({
-    play: vi.spyOn(sound, 'play').mockImplementation(() => undefined),
-    tap: vi.spyOn(sound, 'tap').mockReturnValue(true),
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  const play = () => vi.spyOn(sound, 'play').mockImplementation(() => undefined);
+
+  it('plays ok as a screen when the station sound is on, and never vibrates', () => {
+    const p = play();
+    renderHook(() => useScreenCue('accepted', 1, true));
+    expect(p).toHaveBeenCalledWith('ok', { screen: true });
+    expect(vibrate).not.toHaveBeenCalled();
   });
 
-  it('cues ok for an accepted scan, as a screen', () => {
-    const s = spies();
+  it('is silent by default, whatever the device preference says', () => {
+    const p = play();
     renderHook(() => useScreenCue('accepted', 1));
-    expect(s.play).toHaveBeenCalledWith('ok', { screen: true });
-    expect(s.tap).toHaveBeenCalledWith('ok', true);
+    expect(p).not.toHaveBeenCalled();
+    expect(vibrate).not.toHaveBeenCalled();
   });
 
   it('a refused scan on a Screen plays and buzzes nothing', () => {
-    vi.stubGlobal('navigator', { vibrate: vi.fn(() => true) });
-    renderHook(() => useScreenCue('rejected', 1));
-    renderHook(() => useScreenCue('failed', 2));
-    expect(navigator.vibrate).not.toHaveBeenCalled();
-    expect(sound.tap('refused', true)).toBe(false);
+    const p = play();
+    renderHook(() => useScreenCue('rejected', 1, true));
+    renderHook(() => useScreenCue('failed', 2, true));
+    expect(p).not.toHaveBeenCalled();
+    expect(vibrate).not.toHaveBeenCalled();
   });
 
   it('stays quiet for ready and checking, and cues again for a new revision', () => {
-    const s = spies();
-    const { rerender } = renderHook(({ st, r }) => useScreenCue(st, r), {
+    const p = play();
+    const { rerender } = renderHook(({ st, r }) => useScreenCue(st, r, true), {
       initialProps: { st: 'ready', r: 0 },
     });
     rerender({ st: 'checking', r: 1 });
-    expect(s.play).not.toHaveBeenCalled();
+    expect(p).not.toHaveBeenCalled();
     rerender({ st: 'accepted', r: 2 });
     rerender({ st: 'accepted', r: 3 });
-    expect(s.play).toHaveBeenCalledTimes(2);
+    expect(p).toHaveBeenCalledTimes(2);
   });
 });
