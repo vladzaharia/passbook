@@ -5,7 +5,7 @@ import { AI_CHANGE } from '../../../shared/copy/assistant-ui.ts';
 import { formatDateTimeIn } from '../../lib/format.ts';
 import { Badge, Button, EmptyState, toast } from '../../ui/index.ts';
 import { versionNumber } from '../templates/versions.ts';
-import { useRestoreVersion } from './change-api.ts';
+import { useRestoreVersion, useTemplateHistory } from './change-api.ts';
 
 type Template = z.infer<typeof TemplateDetailSchema>;
 
@@ -20,6 +20,8 @@ export function ChangeHistory({
   timeZone: string;
 }) {
   const restore = useRestoreVersion(t.id, orgId);
+  const history = useTemplateHistory(t.id, orgId);
+  const byVersion = new Map((history.data?.versions ?? []).map((h) => [h.version, h]));
   const rows = [...t.versions].sort((a, b) => b.createdAt - a.createdAt);
   const current = t.headVersion ?? rows[0]?.version ?? null;
   if (rows.length === 0) return <EmptyState inline art="template" title={AI_CHANGE.empty} />;
@@ -28,16 +30,24 @@ export function ChangeHistory({
       {rows.map((v) => {
         const n = versionNumber(t, v.version);
         const here = v.version === current;
+        const ai = byVersion.get(v.version);
         return (
           <li
             key={v.version}
-            className="flex min-h-12 items-center gap-3 rounded-md border border-border px-3 py-2"
+            className="flex min-h-12 items-start gap-3 rounded-md border border-border px-3 py-2"
           >
-            <History aria-hidden className="size-4 shrink-0 text-fg-muted" />
+            <History aria-hidden className="mt-1 size-4 shrink-0 text-fg-muted" />
             <div className="min-w-0 flex-1">
               <div className="font-mono text-sm font-medium text-fg-strong">v{n ?? '?'}</div>
-              <div className="text-xs text-fg-muted">{formatDateTimeIn(v.createdAt, timeZone)}</div>
+              <div className="text-xs text-fg-muted">
+                {formatDateTimeIn(ai?.appliedAt ?? v.createdAt, timeZone)}
+                {ai?.credits != null ? ` · ${AI_CHANGE.credits(ai.credits)}` : ''}
+              </div>
+              {ai?.prompt ? (
+                <p className="m-0 mt-1 break-words text-sm text-fg-strong">{ai.prompt}</p>
+              ) : null}
             </div>
+            {ai?.restored ? <Badge tone="neutral">{AI_CHANGE.restoredMark}</Badge> : null}
             {here ? (
               <Badge tone="accent">{AI_CHANGE.current}</Badge>
             ) : (

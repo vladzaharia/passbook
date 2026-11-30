@@ -22,6 +22,7 @@ const proposalRun = () =>
     summary: [{ label: 'Goal', value: '10' }],
     preview: previewFixture(),
     proposal: {
+      kind: 'template',
       templateId: 'tpl1',
       baseVersion: 'a1b2c3d4e5f6a7b8',
       ops: [{ op: 'stamps-goal', goal: 10 }],
@@ -102,5 +103,30 @@ describe('Change it on a template', () => {
     const list = await within(dialog).findByRole('list', { name: 'Versions' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
     expect(within(list).getAllByRole('button', { name: /Restore/ })).toHaveLength(1);
+  });
+
+  it('shows the prompt, credits and a Restored mark in History', async () => {
+    const { user } = await open(undefined, {
+      '/api/v1/assistant/templates/tpl1/history': () =>
+        json({
+          headVersion: 'ffeeddccbbaa9988',
+          versions: [
+            {
+              version: 'ffeeddccbbaa9988',
+              runId: 'run9',
+              prompt: 'Make it navy',
+              credits: 4,
+              restored: true,
+              appliedAt: 1_700_000_000_000,
+            },
+          ],
+        }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Change it' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('tab', { name: 'History' }));
+    expect(await within(dialog).findByText('Make it navy')).toBeInTheDocument();
+    expect(within(dialog).getByText(/4 credits/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Restored')).toBeInTheDocument();
   });
 });

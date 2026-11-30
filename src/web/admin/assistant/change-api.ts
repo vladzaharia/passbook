@@ -1,10 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ApplyRunResponseSchema, StartRunResponseSchema } from '@/shared/contracts/assistant.ts';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  ApplyRunResponseSchema,
+  AssistantTemplateHistorySchema,
+  StartRunResponseSchema,
+} from '@/shared/contracts/assistant.ts';
 import { SaveVersionResponseSchema } from '@/shared/contracts/template-versions.ts';
 import { TemplateVersionDetailSchema } from '@/shared/contracts/templates.ts';
 import { docOfVersion, versionBody } from '@/shared/designer-ops/version-doc.ts';
 import { api } from '../../lib/api.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
+import { passKeys } from '../passes/api.ts';
 import { templateKeys } from '../templates/keys.ts';
 import { useAssistantStatus } from './api.ts';
 
@@ -22,6 +27,46 @@ export function useChangeEntry(): { visible: boolean; orgId: string | undefined 
     status.data.reason === 'platform_off' ||
     status.data.reason === 'org_off';
   return { visible: canAuthor && !off, orgId };
+}
+
+/** Whether "Change it" is offered on a pass: passes:operate and the assistant not off. */
+export function usePassChangeEntry(): { visible: boolean; orgId: string | undefined } {
+  const { orgId, membership } = useOrgScope();
+  const can = membership?.capabilities.includes('passes:operate') ?? false;
+  const status = useAssistantStatus(can ? orgId : undefined);
+  const off =
+    !status.data ||
+    status.data.reason === 'no_key' ||
+    status.data.reason === 'platform_off' ||
+    status.data.reason === 'org_off';
+  return { visible: can && !off, orgId };
+}
+
+export function useStartPassChange(orgId: string | undefined, passId: string) {
+  return useMutation({
+    mutationFn: ({ message }: { message: string }) =>
+      api.post(
+        '/api/v1/assistant/runs',
+        StartRunResponseSchema,
+        { orgId, target: { kind: 'pass', id: passId }, message },
+        { headers: { 'Idempotency-Key': crypto.randomUUID() } },
+      ),
+  });
+}
+
+/** What the assistant did to each template version: the prompt, credits and restores. */
+export function useTemplateHistory(templateId: string, orgId: string | undefined) {
+  return useQuery({
+    queryKey: ['assistant', 'history', templateId, orgId],
+    queryFn: ({ signal }) =>
+      api.get(
+        `/api/v1/assistant/templates/${encodeURIComponent(templateId)}/history`,
+        AssistantTemplateHistorySchema,
+        { query: { orgId }, signal },
+      ),
+    enabled: Boolean(orgId),
+    retry: false,
+  });
 }
 
 export function useStartChange(orgId: string | undefined, templateId: string) {
@@ -54,7 +99,9 @@ export function useApplyChange(orgId: string | undefined) {
       ),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: templateKeys.all });
+      void qc.invalidateQueries({ queryKey: passKeys.all });
       void qc.invalidateQueries({ queryKey: ['assistant', 'status'] });
+      void qc.invalidateQueries({ queryKey: ['assistant', 'history'] });
     },
   });
 }
@@ -80,6 +127,9 @@ export function useRestoreVersion(templateId: string, orgId: string | undefined)
         { query: { orgId } },
       );
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: templateKeys.all }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: templateKeys.all });
+      void qc.invalidateQueries({ queryKey: ['assistant', 'history'] });
+    },
   });
 }

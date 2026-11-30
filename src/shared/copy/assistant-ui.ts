@@ -106,4 +106,17 @@ export const AI_CHANGE = {
   restored: (n: number) => `Restored v${n}`,
   restoreFailed: 'Could not restore',
   empty: 'No versions yet',
+  restoredMark: 'Restored',
+  credits: (n: number) => `${n} credits`,
+  pass: {
+    field: 'Field',
+    stale: { title: 'The pass changed', body: 'Nothing was applied. Start over.' },
+    startOver: 'Start over',
+    placeholder: 'Extend by a month and add 2 stamps',
+    chips: ['Extend expiry', 'Add stamps', 'Change a name'],
+    testOnly: 'Change it works on Test passes.',
+    notFound: 'This pass is no longer in Test',
+    startFailed: 'Could not start',
+    empty: 'Nothing',
+  },
 } as const;

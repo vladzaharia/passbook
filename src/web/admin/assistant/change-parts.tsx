@@ -114,13 +114,15 @@ export function ChangeOutcome({
   run,
   stale = false,
   empty = false,
+  staleCopy = AI_CHANGE.stale,
 }: {
   run: AssistantRun;
   stale?: boolean;
   empty?: boolean;
+  staleCopy?: { title: string; body: string };
 }) {
   const copy = stale
-    ? AI_CHANGE.stale
+    ? staleCopy
     : empty
       ? AI_CHANGE.noChanges
       : run.status === 'question'
