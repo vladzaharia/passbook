@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Eye } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
+import { resolvePaper } from '@/passkit/template/paper.ts';
 import type { PaperStock } from '@/passkit/template/paper-sizes.ts';
 import type { EffectiveChannels } from '@/shared/contracts/channels.ts';
 import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
@@ -128,6 +129,7 @@ export function ChannelStage({
       source={source}
       apple={apple}
       channels={channels}
+      paperSize={source ? resolvePaper(source.manifest.paper as never).size : undefined}
       lockedAction={lockedAction({
         orgId,
         channelsTab: lockTab ?? channelsTab,
