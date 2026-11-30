@@ -223,11 +223,12 @@ export function TrayVisual({ tray }: { tray: TrayCase }) {
         : {})}
     >
       <DemoSteps tray={tray} />
-      {tray === 'pin-your' || tray === 'pin-confirm' || tray === 'pin-approvers' ? (
+      {['pin-your', 'pin-confirm', 'pin-approvers', 'pin-wrong', 'pin-locked'].includes(tray) ? (
         <PinSheet
           mode={tray === 'pin-confirm' ? 'confirm' : tray === 'pin-your' ? 'your-pin' : 'manager'}
           line={tray === 'pin-confirm' ? 'Pause Kiosk 1.' : 'Approve: Let in Dana R. · Door 1'}
           managers={MANAGERS.slice(0, 1)}
+          note={approval.note}
           onApprove={() => undefined}
           onCancel={() => undefined}
           {...(tray === 'pin-approvers'
