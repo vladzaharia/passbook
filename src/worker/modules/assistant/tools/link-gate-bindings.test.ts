@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import genericStarter from '../../../../../templates/starter-generic/wallet.template.json';
+import posterStarter from '../../../../../templates/starter-poster-generic/wallet.template.json';
 import { introducedTargets } from './link-gate.ts';
 
 const none = { generic: {} };
@@ -214,5 +216,36 @@ describe('link gate: mailto recipients in a query or a template path', () => {
   });
   it('knows a mailto the base already had', () => {
     expect(pass('mailto:help@ok.example', 'mailto:help@ok.example')).toEqual([]);
+  });
+});
+
+describe('link gate: an address inside tel: and sms:', () => {
+  const anchor = (href: string) => ({
+    generic: {
+      backFields: [{ key: 'b', value: 'Text', attributedValue: `<a href="${href}">Text us</a>` }],
+    },
+  });
+  const pass = (href: string, base?: string) =>
+    introducedTargets(base ? anchor(base) : none, anchor(href), '');
+  it('catches an address where the base had a template path', () => {
+    expect(pass('sms:x@evil.com', 'sms:{{phone}}')).toEqual(['sms:x@evil.com']);
+  });
+  it('catches an address added to a known number', () => {
+    expect(pass('sms:+15550100@evil.com', 'sms:+15550100')).toEqual(['sms:+15550100@evil.com']);
+    expect(pass('sms:15550100,x@evil.com', 'sms:+15550100')).toEqual(['sms:15550100,x@evil.com']);
+  });
+  it('shows the address, not just the scheme', () => {
+    expect(pass('sms:x@evil.com')).toEqual(['sms:x@evil.com']);
+    expect(pass('sms:/open?addresses=x@evil.com')).toEqual(['sms:/open?addresses=x@evil.com']);
+  });
+  it('reads a template path with inner spaces', () => {
+    expect(pass('mailto:{{ a }}@evil.com')).toEqual(['mailto:x@evil.com']);
+  });
+  it('knows a number or template path the base already had', () => {
+    expect(pass('sms:{{ phone }}', 'sms:{{phone}}')).toEqual([]);
+    expect(pass('tel:+1-555-010-0199', 'tel:+15550100199')).toEqual([]);
+  });
+  it('leaves the shipped starters clean when kept', () => {
+    for (const m of [genericStarter, posterStarter]) expect(gate(m, m)).toEqual([]);
   });
 });
