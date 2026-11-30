@@ -5,32 +5,20 @@
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
-<<<<<<< HEAD
 import { drawChips } from './layout-chips.ts';
-||||||| 36918b873
-=======
 import { drawBarcode } from './layout-barcode.ts';
->>>>>>> wp/4E-drawn-primitives
 import { drawCode, drawTyped } from './layout-code.ts';
 import { drawFacts } from './layout-facts.ts';
 import { drawFold } from './layout-fold.ts';
 import { drawCredit, drawMeta } from './layout-foot.ts';
-<<<<<<< HEAD
 import { drawGrid } from './layout-grid.ts';
 import { drawList } from './layout-list.ts';
-||||||| 36918b873
-=======
 import { drawGauge } from './layout-gauge.ts';
->>>>>>> wp/4E-drawn-primitives
 import { drawArt, drawFill, drawLogo, drawPhoto } from './layout-media.ts';
-<<<<<<< HEAD
 import { drawPerf } from './layout-perf.ts';
 import { drawRule } from './layout-rule.ts';
 import { drawSeat } from './layout-seat.ts';
-||||||| 36918b873
-=======
 import { drawMotif } from './layout-motif.ts';
->>>>>>> wp/4E-drawn-primitives
 import { stackDraw } from './layout-stack.ts';
 import { drawLines, drawText } from './layout-text.ts';
 import type { Draw, Drawn, FaceCtx, LayoutInput } from './layout-types.ts';
