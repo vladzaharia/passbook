@@ -94,7 +94,7 @@ describe('POST /assistant/runs with a key', () => {
     expect(await first(kit.env.DB, 'SELECT id FROM ai_runs')).toBeNull();
   });
 
-  it('refuses at commit once the creator has lost templates:author', async () => {
+  it('refuses at commit once the creator has lost their membership', async () => {
     const { res, membership } = await keyStart();
     const { runId } = await body(res);
     const row = await first<{ principal: string }>(
@@ -103,7 +103,8 @@ describe('POST /assistant/runs with a key', () => {
       [runId],
     );
     const authority = runAuthorityOf(JSON.parse(row?.principal ?? '{}'));
-    await run(kit.env.DB, `UPDATE org_memberships SET roles = '["pass_operator"]' WHERE id = ?`, [
+    await run(kit.env.DB, 'UPDATE org_memberships SET revoked_at = ? WHERE id = ?', [
+      kit.clock.now(),
       membership,
     ]);
     const ctx = assistantRunContext(kit.env, { runId }, undefined, kit.clock);
