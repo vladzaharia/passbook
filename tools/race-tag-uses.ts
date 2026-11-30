@@ -46,6 +46,7 @@ export const TEST_HELPERS: ReadonlySet<string> = new Set([
   'racing',
   'hook',
   'scanWhile',
+  'beforeRun',
 ]);
 
 /** `sql.includes(RACE_X)` matches a tag when its receiver is a parameter of an enclosing function, or it sits inside an

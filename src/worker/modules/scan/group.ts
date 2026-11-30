@@ -16,6 +16,7 @@ import {
   recordGroup,
   scanPassId,
 } from './repo-group.ts';
+import { helpScan } from './repo-help.ts';
 import { scanByKey } from './repo-scans.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
@@ -264,14 +265,22 @@ export async function undoGroup(
   if (!ids.length) return undo(ctx, actor, scanId, req, maxAgeMs);
   let last: ScanEvaluation | null = null;
   let failure: unknown = null;
-  for (const id of ids.slice(0, GROUP_MAX)) {
+  const members = ids.slice(0, GROUP_MAX);
+  const head = req.redeem ? await helpScan(ctx.env.DB, actor.orgId, actor.mode, scanId) : null;
+  for (const [i, id] of members.entries()) {
     try {
       if (last) publishUndone(ctx, actor, last);
       last = await undo(
         ctx,
         actor,
         id,
-        { ...req, idempotencyKey: await derivedKey(req.idempotencyKey, id) },
+        {
+          ...req,
+          idempotencyKey: await derivedKey(req.idempotencyKey, id),
+          ...(head?.pass_id
+            ? { redeemGroup: { scanId, passId: head.pass_id, keep: i < members.length - 1 } }
+            : {}),
+        },
         maxAgeMs,
       );
     } catch (error) {

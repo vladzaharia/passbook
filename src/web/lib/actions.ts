@@ -189,6 +189,11 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scan_zone.update': a('Zone changed', I.edit, 'info'),
   'scan_zone.archive': a('Zone archived', Archive, 'neutral'),
   'scan_zone.restore': a('Zone restored', I.restore, 'success'),
+  'scan_agreement.create': a('Agreement created', ENTITY.scanner.icon, 'success'),
+  'scan_agreement.update': a('Agreement changed', I.edit, 'info'),
+  'scan_agreement.version_add': a('Agreement version added', I.edit, 'info'),
+  'scan_agreement.version_edit': a('Agreement version edited', I.edit, 'info'),
+  'scan_agreement.publish': a('Agreement version published', ENTITY.scanner.icon, 'success'),
   'scan_event.assign': a('Scanners assigned', ENTITY.scanner.icon, 'info'),
   'scanner.sample_pass': a('Sample pass created', ENTITY.pass.icon, 'success'),
   'scan.export': a('Scans exported', ENTITY.activity.icon, 'info'),
@@ -308,7 +313,6 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'wallet_provider.enrolment_source': a('Wallet provider credential changed', I.edit, 'info'),
   'wallet_provider.migration_resolve': a('Wallet account migration resolved', I.edit, 'info'),
 };
-
 export const humanize = (code: string) =>
   code
     .replace(/[._]+/g, ' ')

@@ -72,7 +72,7 @@ export interface ScanKit extends Kit {
   ) => ReturnType<typeof makeScanEvent>;
   post(headers: Hdrs, path: string, body: unknown, ec?: ExecutionContext): Promise<Response>;
   get(headers: Record<string, string>, path: string): Promise<Response>;
-  admin(): Record<string, string>;
+  admin(userId?: string): Record<string, string>;
 }
 
 let sequence = 0;
@@ -310,7 +310,7 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
     },
     get: (headers, path) =>
       Promise.resolve(app.request(`${ORIGIN}/api/v1/scan${path}`, { headers }, kit.env)),
-    admin: () => fake.admin(),
+    admin: (userId) => (userId ? fake.session({ userId, roles: ['user'] }) : fake.admin()),
   };
 }
 

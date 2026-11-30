@@ -261,6 +261,15 @@ export async function pendingScans(db: Db, olderThan: number, limit: number): Pr
 export const deleteNotesBefore = (db: Db, mode: Mode, before: number) =>
   deleteInBatches(db, 'pass_notes', 'mode = ? AND created_at < ?', [mode, before]);
 
+/** Answered help requests of one mode older than the cutoff: the test-mode window; live ones follow the retention plan. */
+export const deleteHelpBefore = (db: Db, mode: Mode, before: number) =>
+  deleteInBatches(
+    db,
+    'scan_help_requests',
+    "mode = ? AND state NOT IN ('open','claimed') AND raised_at < ?",
+    [mode, before],
+  );
+
 /** Deletes finished scans of one mode older than the cutoff (`scans_mode_at`), in batches. */
 export const deleteScansBefore = (db: Db, mode: Mode, before: number) =>
   deleteInBatches(db, 'scans', 'mode = ? AND at < ?', [mode, before]);

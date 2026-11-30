@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { scannerDto } from './dto-console.ts';
+import type { ConsoleScannerRow } from './repo-scanners.ts';
+import { STAFF_MAX_MS } from './staff-binding.ts';
+
+const H = 3_600_000;
+const T0 = 1_000_000_000_000;
+const row = (staffUntil: number | null, seen: number): ConsoleScannerRow =>
+  ({
+    id: 's1',
+    orgId: 'o',
+    mode: 'live',
+    kind: 'device',
+    deviceRole: 'scan',
+    name: 'Door',
+    eventId: null,
+    settings: '{}',
+    timeZone: 'UTC',
+    hasToken: true,
+    pairedAt: null,
+    pairedLabel: null,
+    expiresAt: null,
+    lastSeenAt: null,
+    revokedAt: null,
+    staffId: 'p1',
+    staffName: 'Sam',
+    staffSince: T0,
+    staffSeenAt: seen,
+    staffUntil,
+    pairExpiresAt: null,
+    hasPairCode: false,
+    templateIds: [],
+    createdAt: 0,
+    updatedAt: 0,
+    configEpoch: 0,
+    credentialEpoch: 0,
+  }) as ConsoleScannerRow;
+const who = (r: ConsoleScannerRow, now: number) => scannerDto(r, now, 0).staff;
+
+describe('console staff binding end', () => {
+  it('ends 12 h after sign-in with no staffUntil', () => {
+    expect(who(row(null, T0 + STAFF_MAX_MS - 1000), T0 + STAFF_MAX_MS)).not.toBeNull();
+    expect(who(row(null, T0 + STAFF_MAX_MS + 1000), T0 + STAFF_MAX_MS + 1001)).toBeNull();
+  });
+
+  it('honors an extended staffUntil past 12 h', () => {
+    const until = T0 + STAFF_MAX_MS + H;
+    const now = T0 + STAFF_MAX_MS + 30 * 60_000;
+    expect(who(row(until, now), now)).toEqual({ id: 'p1', name: 'Sam' });
+    expect(who(row(until, until + 1), until + 1)).toBeNull();
+  });
+
+  it('ends at an earlier staffUntil', () => {
+    expect(who(row(T0 + H, T0 + H + 1000), T0 + H + 1001)).toBeNull();
+  });
+});

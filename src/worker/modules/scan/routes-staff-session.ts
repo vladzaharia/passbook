@@ -1,6 +1,7 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { CursorQuerySchema } from '../../../shared/contracts/common.ts';
+import { ScanStaffExtendSchema } from '../../../shared/contracts/scan-help.ts';
 import {
   type ScanSession,
   ScanSessionSchema,
@@ -13,6 +14,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { scanActorOf } from './guard.ts';
+import { extendStaff } from './staff-extend.ts';
 import { setOwnPin } from './staff-self-pin.ts';
 import { searchStaff, signInStaff, signOutStaff } from './staff-session.ts';
 
@@ -73,6 +75,25 @@ export function registerScanStaffRoutes(scanRoutes: OpenAPIHono<AppBindings>): v
       c.header('cache-control', 'no-store');
       return c.json({ pin: done.pin, session: withCsrf(c.var.auth, done.session) });
     },
+  );
+
+  register(
+    scanRoutes,
+    'scan',
+    {
+      method: 'post',
+      path: '/staff/extend',
+      summary: 'Extend this shift by an hour',
+      body: ScanStaffExtendSchema,
+      response: ScanSessionSchema,
+    },
+    async (c) =>
+      c.json(
+        withCsrf(
+          c.var.auth,
+          await extendStaff(serviceContext(c), scanActorOf(c), c.req.valid('json').pin),
+        ),
+      ),
   );
 
   register(

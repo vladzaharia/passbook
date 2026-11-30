@@ -20,6 +20,8 @@ export interface Finalize {
   passVersion: number | null;
   overrideOf: string | null;
   approvedBy: string | null;
+  /** The approved help request this scan spent. */
+  helpRequestId?: string | null;
   direction?: 'in' | 'out';
   presenceScope?: string;
   eventId?: string;
@@ -49,6 +51,7 @@ export function finalizeScan(g: Grant, f: Finalize, when: GrantCond[] = []): Gra
       pass_version: f.passVersion,
       override_of: f.overrideOf,
       approved_by: f.approvedBy,
+      ...(f.helpRequestId ? { help_request_id: f.helpRequestId } : {}),
       direction: f.direction ?? null,
       presence_scope: f.presenceScope ?? null,
       ...(f.eventId ? { event_id: f.eventId } : {}),
