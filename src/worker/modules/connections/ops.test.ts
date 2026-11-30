@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConnectorError } from '../../connectors/types.ts';
+import { connectors } from '../../connectors/registry.ts';
+import { type AnyConnector, ConnectorError, type QueuedWriteOp } from '../../connectors/types.ts';
+import { countQueries } from '../../jobs/query-counter.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { runFeed, runFeeds } from './feed.ts';
-import { runOps } from './ops.ts';
+import { FEED_QUERY_SHARE, runFeed, runFeeds } from './feed.ts';
+import { OPS_QUERY_SHARE, runOps } from './ops.ts';
 import { applyInboundDelete } from './ops-inbound.ts';
 import {
   addEvent,
@@ -10,6 +12,7 @@ import {
   installWriter,
   outboundConnection,
   resetOps,
+  seedOps,
   type Upstream,
 } from './ops-test-fixtures.ts';
 import { getConnection } from './repo.ts';
@@ -174,4 +177,184 @@ describe('inbound delete of a linked object', () => {
       expect(link?.state).toBe('tombstoned');
     });
   }
+});
+
+describe('dispatch safety', () => {
+  it('sends a lane head once when two ticks overlap', async () => {
+    const { passIds } = await outboundConnection(kit);
+    await addEvent(kit, passIds[0] as string, 'pass.updated', 1);
+    await runFeeds(kit.sctx);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    upstream.gate = () => held;
+    const a = runOps(kit.sctx);
+    const b = runOps(kit.sctx);
+    await new Promise((r) => setTimeout(r, 50));
+    release();
+    await Promise.all([a, b]);
+    expect(upstream.writes).toHaveLength(1);
+    expect((await opRows()).map((o) => [o.state, o.attempts])).toEqual([['done', 1]]);
+  });
+
+  it('does not send the write again when link bookkeeping fails after it', async () => {
+    const { passIds } = await outboundConnection(kit);
+    await addEvent(kit, passIds[0] as string, 'pass.voided', 0);
+    await runFeeds(kit.sctx);
+    const codes: unknown[] = [];
+    const log = {
+      ...kit.sctx.log,
+      error: (_event: string, data?: Record<string, unknown>) => codes.push(data?.code),
+    };
+    await run(
+      kit.env.DB,
+      `CREATE TRIGGER fail_tombstone BEFORE UPDATE ON connection_links
+       BEGIN SELECT RAISE(ABORT, 'boom'); END`,
+    );
+    const sctx = { ...kit.sctx, log } as typeof kit.sctx;
+    await runOps(sctx);
+    await run(kit.env.DB, 'DROP TRIGGER fail_tombstone');
+    advance(kit, 3_600_000);
+    await runOps(sctx);
+    expect(upstream.writes).toHaveLength(1);
+    expect(codes).toContain('CONNECTION_OP_LINK_FAILED');
+    expect((await opRows()).map((o) => [o.state, o.last_error_code])).toEqual([
+      ['done', 'LINK_FAILED'],
+    ]);
+  });
+
+  it('kills the op and stops the connection on a permanent upstream error', async () => {
+    const { id, passIds } = await outboundConnection(kit, 2);
+    for (const p of passIds) await addEvent(kit, p, 'pass.updated', 1);
+    upstream.failure = new ConnectorError('FORBIDDEN', { permanent: true });
+    await tick();
+    expect(upstream.writes).toHaveLength(1);
+    expect((await opRows()).map((o) => o.state)).toEqual(['dead', 'pending']);
+    const conn = await getConnection(kit.env.DB, id);
+    expect(conn).toMatchObject({ enabled: false, lastErrorCode: 'FORBIDDEN' });
+    advance(kit, 3_600_000);
+    await runOps(kit.sctx);
+    expect(upstream.writes).toHaveLength(1);
+  });
+
+  it('closes the provider budget for the window on RATE_LIMITED', async () => {
+    const { passIds } = await outboundConnection(kit, 3);
+    for (const p of passIds) await addEvent(kit, p, 'pass.updated', 1);
+    upstream.failure = new ConnectorError('RATE_LIMITED', { retryAfterMs: 1_000 });
+    await tick();
+    upstream.failure = null;
+    await runOps(kit.sctx);
+    expect(upstream.writes).toHaveLength(1);
+    advance(kit, 60_000);
+    await runOps(kit.sctx);
+    expect(upstream.writes.length).toBeGreaterThan(1);
+  });
+});
+
+describe('shared provider budget and fairness', () => {
+  it('holds a connection to the connector cap however high its own setting is', async () => {
+    upstream = installWriter(2);
+    const { id, passIds } = await outboundConnection(kit, 3);
+    await run(kit.env.DB, 'UPDATE connections SET requests_per_minute = 6000 WHERE id = ?', [id]);
+    for (const [i, p] of passIds.entries()) await addEvent(kit, p, 'pass.updated', i + 1);
+    await tick();
+    expect(upstream.writes).toHaveLength(2);
+  });
+
+  it('enforces the connection limit under its own counter, not the provider budget', async () => {
+    upstream = installWriter(100);
+    const a = await outboundConnection(kit, 3);
+    await run(kit.env.DB, 'UPDATE connections SET requests_per_minute = 1 WHERE id = ?', [a.id]);
+    for (const [i, p] of a.passIds.entries()) await addEvent(kit, p, 'pass.updated', i + 1);
+    await tick();
+    expect(upstream.writes).toHaveLength(1);
+    const spent = await first<{ count: number }>(
+      kit.env.DB,
+      "SELECT count FROM counters WHERE key = 'cx:probe'",
+    );
+    expect(spent?.count).toBe(1);
+  });
+
+  it('keeps a paused connection with many lanes from stopping another connection', async () => {
+    const a = await outboundConnection(kit, 1);
+    const b = await outboundConnection(kit, 1);
+    await seedOps(kit, a.id, 250);
+    await run(kit.env.DB, 'UPDATE connections SET enabled = 0 WHERE id = ?', [a.id]);
+    await addEvent(kit, b.passIds[0] as string, 'pass.updated', 7);
+    await runFeeds(kit.sctx);
+    await runOps(kit.sctx);
+    expect(upstream.writes.map((w) => w.fields.version)).toEqual([7]);
+  });
+
+  it('keeps an AUTH-failing connection with many lanes from stopping another connection', async () => {
+    const a = await outboundConnection(kit, 1);
+    const b = await outboundConnection(kit, 1);
+    await seedOps(kit, a.id, 250);
+    upstream.failure = new ConnectorError('AUTH');
+    upstream.failureFor = a.id;
+    await addEvent(kit, b.passIds[0] as string, 'pass.updated', 7);
+    await runFeeds(kit.sctx);
+    await runOps(kit.sctx);
+    expect(upstream.writes.filter((w) => w.fields.version === 7)).toHaveLength(1);
+    expect(upstream.writes.length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('one tick fits the minute cron query share', () => {
+  it('stays within the ops share however many lanes are due', async () => {
+    for (let i = 0; i < 6; i++)
+      await seedOps(kit, (await outboundConnection(kit, 1)).id, 40, i * 40 + 1);
+    const counter = countQueries(kit.env);
+    await runOps({ ...kit.sctx, env: counter.env });
+    expect(upstream.writes.length).toBeGreaterThan(10);
+    expect(counter.count()).toBeLessThanOrEqual(OPS_QUERY_SHARE);
+  });
+
+  it('stays within the feed share however many connections have news', async () => {
+    for (let i = 0; i < 30; i++) {
+      const c = await outboundConnection(kit, 1);
+      await addEvent(kit, c.passIds[0] as string, 'pass.updated', i + 1);
+    }
+    const counter = countQueries(kit.env);
+    await runFeeds({ ...kit.sctx, env: counter.env });
+    expect(counter.count()).toBeLessThanOrEqual(FEED_QUERY_SHARE);
+    expect(await opRows()).not.toHaveLength(0);
+  });
+});
+
+describe('upstream object identity', () => {
+  it('sends a create and a later update of one pass to one upstream object', async () => {
+    const { passIds } = await outboundConnection(kit);
+    const [pass] = passIds as [string];
+    await run(kit.env.DB, 'DELETE FROM connection_links');
+    const seen: string[] = [];
+    const writer = upstream;
+    writer.writes = [];
+    const get = connectors.get.bind(connectors) as (t: string) => AnyConnector | undefined;
+    const base = get('demo') as AnyConnector;
+    vi.spyOn(connectors, 'get').mockImplementation((type) =>
+      type === 'demo'
+        ? ({
+            ...base,
+            mapEvent: (_cc: unknown, event: { data: Record<string, unknown> }) => [
+              {
+                object: 'member',
+                kind: event.data.version === 1 ? 'create' : 'update',
+                fields: { version: Number(event.data.version) },
+              },
+            ],
+            write: async (_cc: unknown, op: QueuedWriteOp) => {
+              writer.writes.push(op);
+              seen.push(op.externalId ?? 'none');
+              return { status: 'ok', externalId: 'obj-1' };
+            },
+          } as unknown as AnyConnector)
+        : get(type),
+    );
+    await addEvent(kit, pass, 'pass.updated', 1);
+    await addEvent(kit, pass, 'pass.updated', 2);
+    await tick();
+    expect(seen).toEqual(['none', 'obj-1']);
+  });
 });

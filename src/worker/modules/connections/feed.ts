@@ -2,6 +2,7 @@ import type { Json } from '../../../shared/contracts/common.ts';
 import { WEBHOOK_DATA_SCHEMAS } from '../../../shared/contracts/webhooks-events.ts';
 import { connectors } from '../../connectors/registry.ts';
 import type { ConnectorLink, OutboundEvent, OutboundEventKind } from '../../connectors/types.ts';
+import { countQueries } from '../../jobs/query-counter.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getConnection } from './repo.ts';
@@ -11,8 +12,7 @@ import {
   feedHasSeq,
   firstSeqAfter,
   jumpCursor,
-  linkForObject,
-  linkOfPass,
+  linksOfPasses,
   listFeedTargets,
   type NewOp,
   type OutboundRow,
@@ -76,11 +76,16 @@ export async function runFeed(
   const { cc } = await prepare(ctx, conn);
   const wanted = new Set<string>(caps.outbound.events);
   const ops: NewOp[] = [];
+  const links = await linksOfPasses(
+    db,
+    conn.id,
+    rows.flatMap((r) => (r.pass_id ? [r.pass_id] : [])),
+  );
   for (const row of rows) {
     if (!wanted.has(row.type)) continue;
     const event = eventOf(row);
     if (!event) continue;
-    const found = row.pass_id ? await linkOfPass(db, conn.id, row.pass_id) : null;
+    const found = row.pass_id ? links.get(row.pass_id) : undefined;
     const link: ConnectorLink | null = found
       ? {
           object: found.object_type,
@@ -94,7 +99,6 @@ export async function runFeed(
       const allowed = caps.write.objects[op.object];
       if (!allowed?.includes(op.kind) || seen.has(op.object)) continue;
       seen.add(op.object);
-      const own = row.pass_id ? await linkForObject(db, conn.id, row.pass_id, op.object) : null;
       ops.push({
         id: ctx.ids.id(),
         opKey: `op:${conn.id}:${row.seq}:${op.object}`,
@@ -102,7 +106,8 @@ export async function runFeed(
         passId: row.pass_id,
         object: op.object,
         kind: op.kind,
-        externalId: op.externalId ?? own?.external_id ?? null,
+        // The link is read when the op is sent: an earlier op of the lane may create it first.
+        externalId: op.externalId ?? null,
         fields: op.fields,
       });
     }
@@ -124,11 +129,24 @@ export async function runFeed(
   }
 }
 
-/** Minute step: every enabled outbound cursor takes one batch. One failing connection does not stop the rest. */
+/**
+ * D1 queries the feed step may spend per minute (ops get 250; the minute cron's ~30 hooks share
+ * 1,000), and the most one target needs: connection, gap check, feed read, secrets, links, commit.
+ */
+export const FEED_QUERY_SHARE = 100;
+export const FEED_TARGET_QUERIES = 14;
+
+/** Minute step: every enabled outbound cursor with news takes one batch. One failing connection does not stop the rest. */
 export async function runFeeds(ctx: ServiceContext): Promise<void> {
-  for (const target of await listFeedTargets(ctx.env.DB, TARGETS_PER_TICK)) {
+  const counter = countQueries(ctx.env);
+  const tickCtx: ServiceContext = { ...ctx, env: counter.env };
+  for (const target of await listFeedTargets(tickCtx.env.DB, TARGETS_PER_TICK)) {
+    if (counter.count() + FEED_TARGET_QUERIES > FEED_QUERY_SHARE) {
+      ctx.log.info('connection.feed_query_share', { queries: counter.count() });
+      return;
+    }
     try {
-      await runFeed(ctx, target);
+      await runFeed(tickCtx, target);
     } catch (error) {
       ctx.log.error('connection.feed_failed', {
         code: 'CONNECTION_FEED_FAILED',

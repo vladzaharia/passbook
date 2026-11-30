@@ -26,13 +26,23 @@ export interface Upstream {
   writes: QueuedWriteOp[];
   /** Thrown by the next writes while set. */
   failure: ConnectorError | null;
+  /** When set, only writes of this connection throw `failure`. */
+  failureFor: string | null;
+  /** Runs inside each write, before it answers: lets a test hold a write open. */
+  gate: (() => Promise<void>) | null;
   /** What a write returns when it does not throw. */
   result: 'ok' | 'not_found';
 }
 
 /** A demo connector that also writes `member` objects, installed in the registry for the test. */
 export function installWriter(requestsPerMinute = 600): Upstream {
-  const upstream: Upstream = { writes: [], failure: null, result: 'ok' };
+  const upstream: Upstream = {
+    writes: [],
+    failure: null,
+    failureFor: null,
+    gate: null,
+    result: 'ok',
+  };
   const writer = {
     ...demo,
     capabilities: declareCapabilities({
@@ -54,9 +64,11 @@ export function installWriter(requestsPerMinute = 600): Upstream {
         fields: { version: Number(event.data.version ?? 0) },
       },
     ],
-    write: async (_cc, op) => {
+    write: async (cc, op) => {
       upstream.writes.push(op);
-      if (upstream.failure) throw upstream.failure;
+      await upstream.gate?.();
+      if (upstream.failure && (!upstream.failureFor || upstream.failureFor === cc.connection.id))
+        throw upstream.failure;
       if (upstream.result === 'not_found') return { status: 'not_found' };
       return { status: 'ok', externalId: op.externalId ?? 'created-1' };
     },
@@ -103,3 +115,27 @@ export async function addEvent(
 }
 
 export const advance = (kit: Kit, ms: number) => kit.clock.set(kit.clock.now() + ms);
+
+/** `count` pending update ops on one connection, one lane each, at event seqs from `from`. */
+export async function seedOps(kit: Kit, connectionId: string, count: number, from = 1) {
+  const now = kit.clock.now();
+  const sql = `INSERT INTO connection_ops (id, org_id, connection_id, op_key, event_seq, pass_id, object, kind,
+       fields, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'member', 'update', '{"version":1}', ?, ?)`;
+  const statements = [];
+  for (let i = 0; i < count; i++) {
+    const seq = from + i;
+    statements.push(
+      kit.env.DB.prepare(sql).bind(
+        kit.ids.id(),
+        kit.org.id,
+        connectionId,
+        `seed:${connectionId}:${seq}`,
+        seq,
+        `seed-${connectionId}-${i}`,
+        now,
+        now,
+      ),
+    );
+  }
+  await kit.env.DB.batch(statements);
+}

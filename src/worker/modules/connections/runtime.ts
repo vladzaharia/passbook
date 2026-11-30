@@ -26,6 +26,8 @@ export interface Failure {
   code: ConnectorErrorCode | 'INTERNAL';
   httpStatus: number | null;
   retryAfterMs: number | null;
+  /** The connector said retrying cannot help. */
+  permanent?: boolean;
 }
 
 /** Maps anything thrown while talking to an upstream to a stable code. Never carries upstream text. */
@@ -35,14 +37,15 @@ export function classify(error: unknown): Failure {
       code: error.code,
       httpStatus: error.httpStatus ?? null,
       retryAfterMs: error.retryAfterMs ?? null,
+      permanent: error.permanent,
     };
   }
   if (error instanceof AppError) {
     const code =
       error.code === 'TIMEOUT' ? 'TIMEOUT' : error.code === 'UNSAFE_URL' ? 'CONFIG' : 'UPSTREAM';
-    return { code, httpStatus: null, retryAfterMs: null };
+    return { code, httpStatus: null, retryAfterMs: null, permanent: false };
   }
-  return { code: 'INTERNAL', httpStatus: null, retryAfterMs: null };
+  return { code: 'INTERNAL', httpStatus: null, retryAfterMs: null, permanent: false };
 }
 
 /** Decrypts secrets and builds the connector context. Throws ConnectorError('CONFIG') on bad stored data. */

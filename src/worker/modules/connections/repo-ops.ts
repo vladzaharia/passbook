@@ -90,12 +90,13 @@ export async function setOutbound(
   );
 }
 
-/** Enabled cursors whose connection is still enabled, oldest cursor first. */
+/** Enabled cursors whose connection is still enabled and whose org has newer events, oldest cursor first. */
 export const listFeedTargets = (db: D1Database, limit: number) =>
   all<OutboundRow>(
     db,
     `SELECT o.* FROM connection_outbound o
      WHERE o.enabled = 1 AND EXISTS (SELECT 1 FROM connections c WHERE c.id = o.connection_id AND c.enabled = 1)
+       AND EXISTS (SELECT 1 FROM event_feed f WHERE f.org_id = o.org_id AND f.mode = 'live' AND f.seq > o.cursor)
      ORDER BY o.cursor LIMIT ?`,
     [limit],
   );
@@ -130,14 +131,30 @@ export async function feedHasSeq(db: D1Database, orgId: string, seq: number): Pr
   return row !== null;
 }
 
-/** The link the mapper sees: the pass's primary link, else its newest. */
-export const linkOfPass = (db: D1Database, connectionId: string, passId: string) =>
-  first<LinkInfo>(
-    db,
-    `SELECT object_type, external_id, state, role FROM connection_links
-     WHERE connection_id = ? AND local_id = ? ORDER BY role = 'primary' DESC, created_at DESC LIMIT 1`,
-    [connectionId, passId],
-  );
+/** D1 allows 100 bound values per statement. */
+const IDS_PER_QUERY = 90;
+
+/** The link the mapper sees for each pass: its primary link, else its newest. One read per 90 passes. */
+export async function linksOfPasses(
+  db: D1Database,
+  connectionId: string,
+  passIds: readonly string[],
+): Promise<Map<string, LinkInfo>> {
+  const found = new Map<string, LinkInfo>();
+  const ids = [...new Set(passIds)];
+  for (let i = 0; i < ids.length; i += IDS_PER_QUERY) {
+    const chunk = ids.slice(i, i + IDS_PER_QUERY);
+    const rows = await all<LinkInfo & { local_id: string }>(
+      db,
+      `SELECT local_id, object_type, external_id, state, role FROM connection_links
+       WHERE connection_id = ? AND local_id IN (${chunk.map(() => '?').join(', ')})
+       ORDER BY role = 'primary' DESC, created_at DESC`,
+      [connectionId, ...chunk],
+    );
+    for (const row of rows) if (!found.has(row.local_id)) found.set(row.local_id, row);
+  }
+  return found;
+}
 
 export const linkForObject = (
   db: D1Database,
@@ -218,33 +235,75 @@ export async function jumpCursor(
 
 /**
  * Next due op of each lane (a lane is one link: object and pass), never past an op of the same lane
- * that is not done. Lowest event first.
+ * that is not done. Lowest event first. Only enabled connections count, and at most `perConnection`
+ * lanes of one connection, so one connection cannot hold the whole `limit`.
  */
-export const laneHeads = (db: D1Database, now: number, limit: number) =>
+export const laneHeads = (db: D1Database, now: number, limit: number, perConnection: number) =>
   all<OpRow>(
     db,
-    `SELECT o.* FROM connection_ops o
-     JOIN connection_outbound b ON b.connection_id = o.connection_id AND b.enabled = 1
-     WHERE o.state = 'pending' AND o.next_at <= ?
-       AND NOT EXISTS (SELECT 1 FROM connection_ops p
-         WHERE p.connection_id = o.connection_id AND p.object = o.object AND p.pass_id IS o.pass_id
-           AND p.event_seq < o.event_seq AND p.state <> 'done')
-     ORDER BY o.event_seq, o.id LIMIT ?`,
-    [now, limit],
+    `SELECT id, org_id, connection_id, op_key, event_seq, pass_id, object, kind, external_id, fields,
+       state, attempts, next_at, last_error_code
+     FROM (
+       SELECT o.*, ROW_NUMBER() OVER (PARTITION BY o.connection_id ORDER BY o.event_seq, o.id) AS rn
+       FROM connection_ops o
+       JOIN connection_outbound b ON b.connection_id = o.connection_id AND b.enabled = 1
+       JOIN connections c ON c.id = o.connection_id AND c.enabled = 1
+         AND (c.breaker_open_until IS NULL OR c.breaker_open_until <= ?1)
+       WHERE o.state = 'pending' AND o.next_at <= ?1
+         AND NOT EXISTS (SELECT 1 FROM connection_ops p
+           WHERE p.connection_id = o.connection_id AND p.object = o.object AND p.pass_id IS o.pass_id
+             AND p.event_seq < o.event_seq AND p.state <> 'done')
+     ) WHERE rn <= ?2 ORDER BY event_seq, id LIMIT ?3`,
+    [now, perConnection, limit],
   );
 
-/** Settles an op that is still pending at the attempt read; false when it moved meanwhile. */
-export async function settleOp(
+/**
+ * Takes an op before its vendor write: one runner moves `attempts` from the value it read, and the
+ * op is not due again until the hold ends. A second runner (an overlapping tick) loses and skips it.
+ */
+export async function claimOp(
   db: D1Database,
   op: Pick<OpRow, 'id' | 'attempts'>,
-  to: { state: OpState; nextAt: number; errorCode: string | null; attempts: number },
+  now: number,
+  holdMs: number,
+): Promise<boolean> {
+  const { changes } = await run(
+    db,
+    `UPDATE connection_ops SET attempts = attempts + 1, next_at = ?, updated_at = ?
+     WHERE id = ? AND state = 'pending' AND attempts = ?`,
+    [now + holdMs, now, op.id, op.attempts],
+  );
+  return changes === 1;
+}
+
+/** Leaves a connection's due ops alone until `until`, so it cannot hold the tick's row limit. */
+export async function deferConnection(
+  db: D1Database,
+  connectionId: string,
+  until: number,
+  now: number,
+): Promise<void> {
+  await run(
+    db,
+    `UPDATE connection_ops SET next_at = ?, updated_at = ?
+     WHERE connection_id = ? AND state = 'pending' AND next_at < ?`,
+    [until, now, connectionId, until],
+  );
+}
+
+/** Settles a claimed op (`attempt` is the value the claim set); false when it moved meanwhile. */
+export async function settleOp(
+  db: D1Database,
+  op: Pick<OpRow, 'id'>,
+  attempt: number,
+  to: { state: OpState; nextAt: number; errorCode: string | null },
   now: number,
 ): Promise<boolean> {
   const { changes } = await run(
     db,
-    `UPDATE connection_ops SET state = ?, next_at = ?, last_error_code = ?, attempts = ?, updated_at = ?
+    `UPDATE connection_ops SET state = ?, next_at = ?, last_error_code = ?, updated_at = ?
      WHERE id = ? AND state = 'pending' AND attempts = ?`,
-    [to.state, to.nextAt, to.errorCode, to.attempts, now, op.id, op.attempts],
+    [to.state, to.nextAt, to.errorCode, now, op.id, attempt],
   );
   return changes === 1;
 }
