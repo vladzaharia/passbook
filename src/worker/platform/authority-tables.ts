@@ -19,8 +19,8 @@ export interface TableScope {
   mode?: 'mode';
   /** Org-less child: reached only through these foreign keys (`g.joined`, `g.insertJoined`). The first is the default. */
   edges?: Edge[];
-  /** Org-less and parentless: only a platform grant writes it, and only `columns` may change. */
-  platform?: { columns: string[] };
+  /** Org-less and parentless: only a platform grant writes it, and only `columns` may change. `rows` also lets a restricted purpose insert and delete rows (catalog drafts). */
+  platform?: { columns: string[]; rows?: true };
   /** The fixed `ON CONFLICT` target of `g.upsert`. The builder adds the tenant guard to `DO UPDATE`. */
   conflict?: string[];
   /** The column naming a pass. A holder grant writes only tables that declare it, and only its own pass's rows. */

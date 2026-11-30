@@ -8,6 +8,7 @@ import type {
   CatalogPatchSchema,
   CatalogValidationSchema,
 } from '../../../shared/contracts/index.ts';
+import type { Actor } from '../../platform/actor.ts';
 import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
@@ -16,7 +17,7 @@ import {
   loadCatalog,
   type VersionRow,
 } from './repo-catalog.ts';
-import { draftVersionRow, insertDraft, maxVersion, patchStatements } from './repo-catalog-draft.ts';
+import { draftVersionRow, insertDraft, maxVersion, patchDraftRows } from './repo-catalog-draft.ts';
 import { versionDetail } from './service-catalog.ts';
 
 type Patch = z.infer<typeof CatalogPatchSchema>;
@@ -42,7 +43,7 @@ async function rowOf(ctx: ServiceContext, version: number): Promise<VersionRow> 
 }
 
 /** A new draft, a copy of the latest published version. One draft at a time. */
-export async function createDraft(ctx: ServiceContext): Promise<Draft> {
+export async function createDraft(ctx: ServiceContext, actor: Actor): Promise<Draft> {
   const current = await latestPublishedVersion(ctx.env.DB);
   if (!current) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const open = await draftVersionRow(ctx.env.DB);
@@ -52,7 +53,7 @@ export async function createDraft(ctx: ServiceContext): Promise<Draft> {
       'CATALOG_DRAFT_EXISTS',
     );
   const version = (await maxVersion(ctx.env.DB)) + 1;
-  await insertDraft(ctx.env.DB, version, current.version, ctx.clock.now());
+  await insertDraft(ctx, actor, version, current.version);
   ctx.log.info('catalog.draft_created', { version, from: current.version });
   return draftOf(ctx, await rowOf(ctx, version));
 }
@@ -84,6 +85,7 @@ function checkRefs(patch: Patch, detail: Awaited<ReturnType<typeof versionDetail
 /** Merge a patch into a draft. `ifMatch` is the etag of the version the editor saw. */
 export async function patchDraft(
   ctx: ServiceContext,
+  actor: Actor,
   version: number,
   ifMatch: string | undefined,
   patch: Patch,
@@ -98,10 +100,9 @@ export async function patchDraft(
     throw new ConflictError('The draft changed. Reload it and retry.', 'CATALOG_VERSION_CONFLICT');
   }
   checkRefs(patch, detail);
-  const statements = patchStatements(ctx.env.DB, version, patch);
-  if (statements.length) await ctx.env.DB.batch(statements);
-  ctx.log.info('catalog.draft_patched', { version, statements: statements.length });
-  return draftOf(ctx, row);
+  const statements = await patchDraftRows(ctx, actor, version, row.doc_json, patch, detail);
+  ctx.log.info('catalog.draft_patched', { version, statements });
+  return draftOf(ctx, await rowOf(ctx, version));
 }
 
 export async function validateVersion(

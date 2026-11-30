@@ -106,6 +106,22 @@ describe('catalog drafts', () => {
     etag = next.etag;
   });
 
+  it('lets one of two concurrent saves from the same etag land', async () => {
+    const save = (name: string) =>
+      send(
+        'PATCH',
+        `${BASE}/${version}`,
+        { ...admin.headers, 'if-match': etag },
+        { plans: { starter: { name } } },
+      );
+    const [a, b] = await Promise.all([save('Race A'), save('Race B')]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const lost = a.status === 409 ? a : b;
+    await expectProblem(lost, 409, 'CATALOG_VERSION_CONFLICT');
+    const won = a.status === 200 ? a : b;
+    etag = ((await won.json()) as { etag: string }).etag;
+  });
+
   it('answers 409 to a stale If-Match and 428 to none', async () => {
     const stale = await send(
       'PATCH',

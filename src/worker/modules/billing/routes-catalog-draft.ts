@@ -6,6 +6,7 @@ import {
   CatalogValidationSchema,
   CatalogVersionParamSchema,
 } from '../../../shared/contracts/index.ts';
+import { platformActorOf } from '../../platform/actor.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import {
@@ -33,7 +34,10 @@ register(
     codes: ['CATALOG_NOT_FOUND', 'CATALOG_DRAFT_EXISTS'],
   },
   async (c) => {
-    const draft = await createDraft(serviceContext(c));
+    const draft = await createDraft(
+      serviceContext(c),
+      platformActorOf(c, { scope: 'platform:catalog' }),
+    );
     c.header('etag', draft.etag);
     return c.json(draft, 201);
   },
@@ -61,6 +65,7 @@ register(
   async (c) => {
     const draft = await patchDraft(
       serviceContext(c),
+      platformActorOf(c, { scope: 'platform:catalog' }),
       c.req.valid('param').id,
       c.req.header('if-match'),
       c.req.valid('json'),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG_TABLES } from './authority-restricted/billing-catalog.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { GUARDED_TABLES } from './authority-tables.ts';
 
 const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
   (p) => `org_mode.nfc.keyset.${p}`,
@@ -37,5 +38,12 @@ describe('assembled restricted tables', () => {
         'platform.org.create_admin',
       ],
     });
+  });
+});
+
+describe('platform tables that take inserts and deletes', () => {
+  it('are all restricted to named purposes', () => {
+    for (const [table, t] of Object.entries(GUARDED_TABLES))
+      if (t.platform?.rows) expect(RESTRICTED_TABLES[table], table).toBeDefined();
   });
 });
