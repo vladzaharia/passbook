@@ -18,7 +18,7 @@ func main() {
 
 	var body passbook.ConnectionsOutboundSetBody
 	if err := json.Unmarshal([]byte(`{
-  "enabled": false
+  "enabled": true
 }`), &body); err != nil {
 		panic(err)
 	}

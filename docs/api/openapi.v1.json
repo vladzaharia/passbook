@@ -144239,6 +144239,25 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConnectionsOpsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-f1c9a45578b0",
+                      "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "object": "object",
+                      "kind": "create",
+                      "externalId": "booking_8841",
+                      "state": "done",
+                      "attempts": 1,
+                      "nextAt": 1795570500000,
+                      "lastErrorCode": null,
+                      "createdAt": 1794362400000,
+                      "updatedAt": 1795399200000
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
                 }
               }
             }
@@ -144259,6 +144278,7 @@
           "resource": "connections.ops",
           "method": "list"
         },
+        "description": "Lists the outbound operations of a connection by event order. Filter with status: pending, done or dead. An operation is dead after 9 attempts or a repeated record-level error. Needs connections:read.",
         "security": [
           {
             "apiKey": [
@@ -144322,6 +144342,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConnectionsOpsRetryResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-511d83d35162",
+                  "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "object": "object",
+                  "kind": "create",
+                  "externalId": "booking_8841",
+                  "state": "done",
+                  "attempts": 1,
+                  "nextAt": 1795570500000,
+                  "lastErrorCode": null,
+                  "createdAt": 1794362400000,
+                  "updatedAt": 1795399200000
                 }
               }
             }
@@ -144342,6 +144376,7 @@
           "resource": "connections.ops",
           "method": "retry"
         },
+        "description": "Puts a dead operation back in its lane with a fresh attempt count. A replay changes nothing; a finished operation is refused with 409. Needs connections:write.",
         "security": [
           {
             "apiKey": [
@@ -144396,6 +144431,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ConnectionsOutboundSetParams"
+              },
+              "example": {
+                "enabled": true
               }
             }
           }
@@ -144407,6 +144445,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConnectionsOutboundSetResponse"
+                },
+                "example": {
+                  "enabled": true,
+                  "pending": 7,
+                  "dead": 13
                 }
               }
             }
@@ -144427,6 +144470,7 @@
           "resource": "connections.outbound",
           "method": "set"
         },
+        "description": "Turns outbound sync on or off. Turning it on starts at the newest event; nothing earlier is sent. Returns the backlog: pending and dead operations. Needs connections:write.",
         "security": [
           {
             "apiKey": [
