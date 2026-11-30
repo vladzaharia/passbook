@@ -30,10 +30,25 @@ export interface SceneGradient {
   angle: number;
 }
 
+/** An outline. `role` is the palette role, already resolved to a colour by the engine. */
+export interface SceneStroke {
+  width: number;
+  role: string;
+}
+
 export interface SceneRect extends SceneBox {
   type: 'rect';
   fill: string | SceneGradient;
   radius?: number;
+  stroke?: SceneStroke;
+}
+
+/** SVG path data in the box's frame (mm from its top-left corner), for motifs and gauges. */
+export interface ScenePath extends SceneBox {
+  type: 'path';
+  d: string;
+  fill?: string;
+  stroke?: SceneStroke;
 }
 
 export interface SceneImage extends SceneBox {
@@ -67,6 +82,8 @@ export interface SceneCode<D = unknown> extends SceneBox {
   drawing: D;
   /** One module in mm. */
   module: number;
+  /** The door code or the second code. */
+  role: 'door' | 'second';
 }
 
 export interface SceneLine {
@@ -93,11 +110,14 @@ export interface SceneGroup {
   x: number;
   y: number;
   rotate?: number;
+  /** Draws the content n times, each moved by (dx, dy) mm from the last, as one PDF form XObject. */
+  repeat?: { n: number; dx: number; dy: number };
   items: SceneItem[];
 }
 
 export type SceneItem<D = unknown> =
   | SceneRect
+  | ScenePath
   | SceneImage
   | SceneText
   | SceneCode<D>
