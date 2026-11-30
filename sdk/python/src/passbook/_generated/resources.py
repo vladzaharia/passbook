@@ -2335,10 +2335,12 @@ class OrgsResource:
     def retrieve_pass_setup(
         self,
         org_id: str,
+        *,
+        brand_id: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.OrgsRetrievePassSetupResult:
         """Read an organization's brand, channels and accounts in the caller's mode `GET /api/v1/orgs/{orgId}/pass-setup`"""
-        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/pass-setup", result=m.OrgsRetrievePassSetupResult, **opts)
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/pass-setup", query={"brandId": brand_id}, result=m.OrgsRetrievePassSetupResult, **opts)
 
     def stage_brand_asset(
         self,
@@ -2354,11 +2356,12 @@ class OrgsResource:
         org_id: str,
         body: m.OrgsUpdatePassSetupBody | _Dict[str, _Any],
         *,
+        brand_id: str | None = None,
         dry_run: _Literal["true", "false"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.OrgsUpdatePassSetupResult:
         """Change an organization's brand and which channels it allows; dryRun answers with the impact (Idempotency-Key on an apply) `PATCH /api/v1/orgs/{orgId}/pass-setup`"""
-        return self._core.request("PATCH", f"/api/v1/orgs/{_p(org_id)}/pass-setup", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.OrgsUpdatePassSetupResult, **opts)
+        return self._core.request("PATCH", f"/api/v1/orgs/{_p(org_id)}/pass-setup", body=body, query={"brandId": brand_id, "dryRun": dry_run}, idempotent=True, result=m.OrgsUpdatePassSetupResult, **opts)
 
 
 class InvitationsResource:

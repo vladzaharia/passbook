@@ -6248,6 +6248,10 @@ type OrgsRetrieveLifecycleResponse struct {
 	CanReopen  bool   `json:"canReopen"`
 }
 
+type OrgsRetrievePassSetupQuery struct {
+	BrandID *string `json:"brandId,omitempty"`
+}
+
 type OrgsRetrievePassSetupResult = PassSetup
 
 type OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
@@ -6311,7 +6315,8 @@ type OrgsUpdatePassSetupParamsChannels struct {
 }
 
 type OrgsUpdatePassSetupQuery struct {
-	DryRun *string `json:"dryRun,omitempty"`
+	BrandID *string `json:"brandId,omitempty"`
+	DryRun  *string `json:"dryRun,omitempty"`
 }
 
 type OrgsUpdatePassSetupResult = PassSetupResult

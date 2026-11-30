@@ -2550,9 +2550,9 @@ func newOrgsResource(c *core) *OrgsResource {
 }
 
 // RetrievePassSetup Read an organization's brand, channels and accounts in the caller's mode `GET /api/v1/orgs/{orgId}/pass-setup`
-func (r *OrgsResource) RetrievePassSetup(ctx context.Context, orgId string, opts ...RequestOption) (*OrgsRetrievePassSetupResult, error) {
+func (r *OrgsResource) RetrievePassSetup(ctx context.Context, orgId string, query *OrgsRetrievePassSetupQuery, opts ...RequestOption) (*OrgsRetrievePassSetupResult, error) {
 	var out OrgsRetrievePassSetupResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/pass-setup"}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/pass-setup", query: queryValues(query)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

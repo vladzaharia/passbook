@@ -1858,10 +1858,11 @@
                       "passbook",
                       "plan",
                       "org",
+                      "brand",
                       "template",
                       "pass"
                     ],
-                    "description": "Who set it: passbook (default), org, template or pass."
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
                   }
                 },
                 "required": [
@@ -1904,10 +1905,11 @@
                       "passbook",
                       "plan",
                       "org",
+                      "brand",
                       "template",
                       "pass"
                     ],
-                    "description": "Who set it: passbook (default), org, template or pass."
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
                   },
                   "templatesOwn": {
                     "type": "integer",
@@ -1956,10 +1958,11 @@
                       "passbook",
                       "plan",
                       "org",
+                      "brand",
                       "template",
                       "pass"
                     ],
-                    "description": "Who set it: passbook (default), org, template or pass."
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
                   },
                   "templatesOwn": {
                     "type": "integer",
@@ -2008,10 +2011,11 @@
                       "passbook",
                       "plan",
                       "org",
+                      "brand",
                       "template",
                       "pass"
                     ],
-                    "description": "Who set it: passbook (default), org, template or pass."
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
                   },
                   "sameAsLogo": {
                     "type": "boolean",
@@ -2059,10 +2063,11 @@
                       "passbook",
                       "plan",
                       "org",
+                      "brand",
                       "template",
                       "pass"
                     ],
-                    "description": "Who set it: passbook (default), org, template or pass."
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
                   },
                   "templatesOwn": {
                     "type": "integer",
@@ -2092,10 +2097,11 @@
                       "passbook",
                       "plan",
                       "org",
+                      "brand",
                       "template",
                       "pass"
                     ],
-                    "description": "Who set it: passbook (default), org, template or pass."
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
                   }
                 },
                 "required": [
@@ -2120,10 +2126,11 @@
                       "passbook",
                       "plan",
                       "org",
+                      "brand",
                       "template",
                       "pass"
                     ],
-                    "description": "Who set it: passbook (default), org, template or pass."
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
                   }
                 },
                 "required": [
@@ -2188,10 +2195,11 @@
                           "passbook",
                           "plan",
                           "org",
+                          "brand",
                           "template",
                           "pass"
                         ],
-                        "description": "Who set it: passbook (default), org, template or pass."
+                        "description": "Who set it: passbook (default), org, brand, template or pass."
                       }
                     },
                     "required": [
@@ -2215,10 +2223,11 @@
                           "passbook",
                           "plan",
                           "org",
+                          "brand",
                           "template",
                           "pass"
                         ],
-                        "description": "Who set it: passbook (default), org, template or pass."
+                        "description": "Who set it: passbook (default), org, brand, template or pass."
                       }
                     },
                     "required": [
@@ -2251,10 +2260,11 @@
                           "passbook",
                           "plan",
                           "org",
+                          "brand",
                           "template",
                           "pass"
                         ],
-                        "description": "Who set it: passbook (default), org, template or pass."
+                        "description": "Who set it: passbook (default), org, brand, template or pass."
                       }
                     },
                     "required": [
@@ -2310,6 +2320,7 @@
                             "passbook",
                             "plan",
                             "org",
+                            "brand",
                             "template",
                             "pass"
                           ]
@@ -2559,6 +2570,7 @@
                             "passbook",
                             "plan",
                             "org",
+                            "brand",
                             "template",
                             "pass"
                           ]
@@ -2808,6 +2820,7 @@
                             "passbook",
                             "plan",
                             "org",
+                            "brand",
                             "template",
                             "pass"
                           ]
@@ -3057,6 +3070,7 @@
                             "passbook",
                             "plan",
                             "org",
+                            "brand",
                             "template",
                             "pass"
                           ]
@@ -3306,6 +3320,7 @@
                             "passbook",
                             "plan",
                             "org",
+                            "brand",
                             "template",
                             "pass"
                           ]
@@ -3555,6 +3570,7 @@
                             "passbook",
                             "plan",
                             "org",
+                            "brand",
                             "template",
                             "pass"
                           ]
@@ -38008,6 +38024,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -38061,6 +38078,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -38114,6 +38132,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -38167,6 +38186,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -38220,6 +38240,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -38273,6 +38294,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -38855,6 +38877,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -38908,6 +38931,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -38961,6 +38985,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -39014,6 +39039,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -39067,6 +39093,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -39120,6 +39147,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -45596,6 +45624,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -45649,6 +45678,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -45702,6 +45732,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -45755,6 +45786,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -45808,6 +45840,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -45861,6 +45894,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -46462,6 +46496,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -46515,6 +46550,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -46568,6 +46604,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -46621,6 +46658,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -46674,6 +46712,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -46727,6 +46766,7 @@
                         "passbook",
                         "plan",
                         "org",
+                        "brand",
                         "template",
                         "pass"
                       ]
@@ -105125,6 +105165,18 @@
             "required": true,
             "name": "orgId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Read this brand's setup; absent: the organization's."
+            },
+            "required": false,
+            "description": "Read this brand's setup; absent: the organization's.",
+            "name": "brandId",
+            "in": "query"
           }
         ],
         "responses": {
@@ -105550,6 +105602,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -105599,6 +105652,18 @@
             "required": true,
             "name": "orgId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Change this brand's own look (name, pass colors, accent, support); absent: the organization."
+            },
+            "required": false,
+            "description": "Change this brand's own look (name, pass colors, accent, support); absent: the organization.",
+            "name": "brandId",
+            "in": "query"
           },
           {
             "schema": {
@@ -106081,7 +106146,9 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BRAND_ASSET_NOT_FOUND",
+          "BRAND_CHANGED",
           "BRAND_MARK_NOT_ALLOWED",
+          "BRAND_NOT_FOUND",
           "CONFLICT",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -106102,6 +106169,7 @@
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "PASS_SETUP_BRAND_FIELD",
           "PASS_SETUP_CHANGED",
           "PASS_SETUP_EMPTY",
           "RATE_LIMITED",

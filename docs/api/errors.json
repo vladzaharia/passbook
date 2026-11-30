@@ -771,7 +771,8 @@
         404
       ],
       "modules": [
-        "brands"
+        "brands",
+        "orgs"
       ]
     },
     {
@@ -4635,6 +4636,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "PASS_SETUP_BRAND_FIELD",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
       ]
     },
     {

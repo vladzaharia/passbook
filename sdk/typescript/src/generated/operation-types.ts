@@ -891,6 +891,11 @@ export type BrandsUpdateResult = BrandsUpdateResponse;
 /** Response of `brands.archive`. */
 export type BrandsArchiveResult = BrandsArchiveResponse;
 
+/** Query of `orgs.retrievePassSetup`. */
+export type OrgsRetrievePassSetupQuery = {
+  brandId?: string;
+};
+
 /** Response of `orgs.retrievePassSetup`. */
 export type OrgsRetrievePassSetupResult = PassSetup;
 
@@ -899,6 +904,7 @@ export type OrgsUpdatePassSetupBody = OrgsUpdatePassSetupParams;
 
 /** Query of `orgs.updatePassSetup`. */
 export type OrgsUpdatePassSetupQuery = {
+  brandId?: string;
   dryRun?: "true" | "false";
 };
 
