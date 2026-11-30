@@ -106338,6 +106338,7 @@
           "resource": "brands",
           "method": "list"
         },
+        "description": "Returns the organization first (id null, default true), then its brands, and the identity.managed slots in use. Needs org:read or brand:manage.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -106473,6 +106474,7 @@
           "resource": "brands",
           "method": "create"
         },
+        "description": "Creates a brand. The organization holds one slot of identity.managed and each active brand another, so a limit of 3 allows 2 brands; past that it answers 403 FEATURE_LIMIT_REACHED. Needs brand:manage.",
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -106623,6 +106625,7 @@
           "resource": "brands",
           "method": "retrieve"
         },
+        "description": "Returns one brand of the organization; another organization brand is 404 BRAND_NOT_FOUND.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -106769,6 +106772,7 @@
           "resource": "brands",
           "method": "update"
         },
+        "description": "Changes the name or the look overrides. Send the revision you read as expectedRevision; a stale one answers 409 BRAND_CHANGED. Needs brand:manage.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -106898,6 +106902,7 @@
           "resource": "brands",
           "method": "archive"
         },
+        "description": "Archives the brand and frees its slot. Answers 409 BRAND_IN_USE while a template uses it. Needs brand:manage.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

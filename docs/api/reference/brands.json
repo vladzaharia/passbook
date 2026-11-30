@@ -1,5 +1,6 @@
 {
   "brands.getOrgsByOrgIdBrands": {
+    "description": "Returns the organization first (id null, default true), then its brands, and the identity.managed slots in use. Needs org:read or brand:manage.",
     "response": {
       "items": [
         {
@@ -59,6 +60,7 @@
     }
   },
   "brands.postOrgsByOrgIdBrands": {
+    "description": "Creates a brand. The organization holds one slot of identity.managed and each active brand another, so a limit of 3 allows 2 brands; past that it answers 403 FEATURE_LIMIT_REACHED. Needs brand:manage.",
     "request": {
       "name": "Northwind Kids",
       "branding": {
@@ -115,6 +117,7 @@
     }
   },
   "brands.getOrgsByOrgIdBrandsByBrandId": {
+    "description": "Returns one brand of the organization; another organization brand is 404 BRAND_NOT_FOUND.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0f9e850b232d",
       "default": true,
@@ -164,6 +167,7 @@
     }
   },
   "brands.patchOrgsByOrgIdBrandsByBrandId": {
+    "description": "Changes the name or the look overrides. Send the revision you read as expectedRevision; a stale one answers 409 BRAND_CHANGED. Needs brand:manage.",
     "request": {
       "name": "Northwind Kids",
       "branding": {
@@ -221,6 +225,7 @@
     }
   },
   "brands.deleteOrgsByOrgIdBrandsByBrandId": {
+    "description": "Archives the brand and frees its slot. Answers 409 BRAND_IN_USE while a template uses it. Needs brand:manage.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-32b12c9f6a47",
       "default": true,
