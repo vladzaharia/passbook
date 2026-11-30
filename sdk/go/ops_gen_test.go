@@ -1508,7 +1508,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"printJobs.retrieve", "GET", "/api/v1/passes/bulk-print/id1", false,
-		"", `{"state":"pending","count":0,"skipped":0,"lossy":false}`,
+		"", `{"state":"pending","count":0,"skipped":0,"lossy":false,"parts":[{"part":0,"label":"x","size":"x","face":"front","count":0,"pages":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PrintJobs.Retrieve(ctx, "id1")
 		},
@@ -1517,7 +1517,7 @@ var generatedOps = []opCase{
 		"printJobs.downloadPdf", "GET", "/api/v1/passes/bulk-print/id1/pdf", false,
 		"", "",
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return downloaded(c.PrintJobs.DownloadPDF(ctx, "id1"))
+			return downloaded(c.PrintJobs.DownloadPDF(ctx, "id1", nil))
 		},
 	},
 	{

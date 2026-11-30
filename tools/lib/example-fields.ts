@@ -30,6 +30,8 @@ const RULES: Rule[] = [
   [/^print-designs\./, /(^|\.)design$/, 'daypass-bold'],
   [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
   [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'starter-day-pass'],
+  // A bulk print part names its paper size by id (contracts/prints.ts).
+  [/^passes\.getPassesBulkPrintByJobId$/, /(^|\.)parts\[\d+\]\.size$/, 'cr80'],
   [/^print-designs\./, /(^|\.)blueprint$/, 'starter-day-pass'],
   [/^print-designs\./, /(^|\.)offers\[\d+\]$/, 'daypass-photo'],
   [/^print-designs\./, /(^|\.)options\[\d+\]\.values\[\d+\]$/, nth(['wide', 'thin'])],

@@ -1,20 +1,24 @@
+import { PAPER_SPECS, type PaperSize } from '../../../passkit/template/paper-sizes.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { progressOf } from '../operations/progress.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
+import { partFaces, partLabel, type StoredPart, splitByBudget } from './bulk-parts.ts';
+import { imagesOfTicket, renderPart, type Ticket } from './bulk-render.ts';
 import { readStoredBulk, writeBulkStatus } from './bulk-status.ts';
 import { printPageModel } from './page.ts';
-import { type ImageCache, loadImages, logImageProblem } from './pdf-images.ts';
-import { type PrintSheet, renderPdf } from './pdf-render.ts';
-import { sheetOf } from './pdf-service.ts';
-import { bulkKey, putPdf } from './pdf-store.ts';
+import { type ImageCache, loadImages } from './pdf-images.ts';
+import { specDesignOf } from './pdf-spec.ts';
+import { bulkPartKey, putPdf } from './pdf-store.ts';
 import { activePrintIds } from './repo.ts';
 
 /**
- * Renders the combined PDF of a bulk Print, one page per ticket. A pass whose print ended
- * meanwhile is left out and counted as skipped (a PDF made before such a void is removed by the drop hooks and sweep).
+ * Renders the PDFs of a bulk Print: a part for each size (a card's fronts and backs apart), cut
+ * where one PDF would pass the image budget. A pass whose print ended meanwhile is left out and
+ * counted as skipped (a PDF made before such a void is removed by the drop hooks and sweep).
  */
 export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceContext) {
   const bucket = ctx.env.BUCKET;
@@ -23,8 +27,8 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
   const progress = progressOf(ctx, job.operationId, job.attempt ?? 1);
   const pages = progress.step('pages');
   pages.total(job.passIds.length);
-  const sheets: PrintSheet[] = [];
-  const printIds: string[] = [];
+  const tickets: Ticket[] = [];
+  // The budget cuts the parts, so loading takes every distinct image instead of stopping at the cap.
   const imageCache: ImageCache = new Map();
   let skipped = 0;
   const skip = (passId: string, code: string) => {
@@ -47,11 +51,16 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
     try {
       const model = await printPageModel(ctx, pass, 'staff', brand);
       if (model.state === 'ready') {
-        sheets.push({
-          ...sheetOf(model),
-          images: await loadImages(ctx, pass, model.files, imageCache),
-        });
-        printIds.push(model.printId);
+        const images = await loadImages(
+          ctx,
+          pass,
+          model.files,
+          imageCache,
+          'staff',
+          Boolean(specDesignOf(model.design)),
+          Number.POSITIVE_INFINITY,
+        );
+        tickets.push({ pass, model, images });
       } else skip(passId, `PRINT_${model.state.toUpperCase()}`);
     } catch (error) {
       if (!(error instanceof AppError) || error.status >= 500) throw error;
@@ -61,7 +70,7 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
   await pages.count(job.passIds.length);
   await pages.done();
   const done = { ...stored, skipped };
-  if (sheets.length === 0) {
+  if (tickets.length === 0) {
     await writeBulkStatus(bucket, job.orgId, job.jobId, {
       ...done,
       state: 'failed',
@@ -72,23 +81,36 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
     return;
   }
   const render = progress.step('render');
+  const zone = await readOrgTimeZone(ctx.env.DB, job.orgId);
+  const parts: StoredPart[] = [];
   let lossy = false;
-  const bytes = await renderPdf(sheets, {
-    assets: ctx.env.ASSETS,
-    onLossy: () => {
-      lossy = true;
-      ctx.log.warn('prints.pdf_lossy_text', { code: 'PRINT_PDF_TEXT_LOSSY' });
-    },
-    onImageError: logImageProblem(ctx),
-  });
+  for (const group of groupsOf(tickets)) {
+    const runs = splitByBudget(group.tickets, imagesOfTicket);
+    for (const face of partFaces(job.face, group.faced)) {
+      for (const [k, run] of runs.entries()) {
+        const drawn = await renderPart(ctx, run, { face, zone });
+        lossy ||= drawn.lossy;
+        const part = parts.length + 1;
+        await putPdf(bucket, bulkPartKey(job.orgId, job.jobId, part), drawn.bytes);
+        parts.push({
+          part,
+          label: partLabel(group.size, face, { n: k + 1, of: runs.length }),
+          size: group.size,
+          face,
+          count: run.length,
+          pages: drawn.perTicket.reduce((a, b) => a + b, 0),
+          perTicket: drawn.perTicket,
+        });
+      }
+    }
+  }
   await render.done();
   const save = progress.step('save');
-  const key = bulkKey(job.orgId, job.jobId, 'pdf');
-  await putPdf(bucket, key, bytes);
   // A print voided while this rendered must not leave its code in a PDF the drop hooks never saw.
+  const printIds = tickets.map((t) => t.model.printId);
   const active = await activePrintIds(ctx.env.DB, printIds);
   if (printIds.some((id) => !active.has(id))) {
-    await bucket.delete(key);
+    await Promise.all(parts.map((p) => bucket.delete(bulkPartKey(job.orgId, job.jobId, p.part))));
     ctx.log.warn('prints.bulk_voided_mid_render', { code: 'PRINT_BULK_VOIDED_MID_RENDER' });
     await writeBulkStatus(bucket, job.orgId, job.jobId, {
       ...done,
@@ -102,9 +124,10 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
   await writeBulkStatus(bucket, job.orgId, job.jobId, {
     ...done,
     state: 'ready',
-    count: sheets.length,
+    count: tickets.length,
     engine: 'pdf-lib',
     lossy,
+    parts,
     at: ctx.clock.now(),
   });
   await save.done();
@@ -112,10 +135,30 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
     href: null,
     ids: {
       jobId: job.jobId,
-      count: String(sheets.length),
+      count: String(tickets.length),
       skipped: String(skipped),
       lossy: lossy ? '1' : '0',
+      parts: String(parts.length),
     },
   });
-  ctx.log.info('prints.bulk_done', { orgId: job.orgId, count: sheets.length, skipped });
+  ctx.log.info('prints.bulk_done', {
+    orgId: job.orgId,
+    count: tickets.length,
+    skipped,
+    parts: parts.length,
+  });
+}
+
+/** Tickets by size, in the order each size first appears; a card with no home sheet has faces. */
+function groupsOf(tickets: Ticket[]) {
+  const groups = new Map<string, { size: PaperSize; faced: boolean; tickets: Ticket[] }>();
+  for (const t of tickets) {
+    const { size, sheet } = t.model.design;
+    const faced = PAPER_SPECS[size].layout === 'card' && !sheet;
+    const key = `${size}:${faced}`;
+    const group = groups.get(key) ?? { size, faced, tickets: [] };
+    group.tickets.push(t);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
 }

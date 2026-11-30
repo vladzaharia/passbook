@@ -47068,6 +47068,15 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back",
+              "all"
+            ],
+            "default": "all"
           }
         },
         "required": [
@@ -47146,13 +47155,54 @@
           },
           "lossy": {
             "type": "boolean"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "part": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string",
+                  "enum": [
+                    "front",
+                    "back",
+                    "all"
+                  ]
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "pages": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "part",
+                "label",
+                "size",
+                "face",
+                "count",
+                "pages"
+              ]
+            }
           }
         },
         "required": [
           "state",
           "count",
           "skipped",
-          "lossy"
+          "lossy",
+          "parts"
         ]
       },
       "PassesPrintsCreateResponse": {
@@ -134704,7 +134754,7 @@
     },
     "/api/v1/passes/bulk-print": {
       "post": {
-        "summary": "Print up to 50 passes of one org into one PDF; a job renders it",
+        "summary": "Print up to 50 passes of one org into PDFs by size and face; a job renders them",
         "tags": [
           "passes"
         ],
@@ -134719,7 +134769,8 @@
                 "ids": [
                   "0193a1b2-7c00-7000-8000-7df1a6663d89"
                 ],
-                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "face": "front"
               }
             }
           }
@@ -134854,7 +134905,17 @@
                   "count": 12,
                   "skipped": 7,
                   "engine": "pdf-lib",
-                  "lossy": false
+                  "lossy": false,
+                  "parts": [
+                    {
+                      "part": 38,
+                      "label": "Day pass",
+                      "size": "cr80",
+                      "face": "front",
+                      "count": 12,
+                      "pages": 16
+                    }
+                  ]
                 }
               }
             }
@@ -134907,7 +134968,7 @@
             "session": []
           }
         ],
-        "summary": "The combined PDF of a finished bulk Print job",
+        "summary": "One part of a finished bulk Print job, as a PDF",
         "tags": [
           "passes"
         ],
@@ -134931,6 +134992,29 @@
             "name": "orgId",
             "in": "query",
             "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "part",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "same",
+                "reverse"
+              ],
+              "default": "same"
+            },
+            "required": false,
+            "name": "order",
+            "in": "query"
           }
         ],
         "responses": {
