@@ -625,6 +625,78 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].rateTier: enum value \"t6000\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeys",
@@ -663,6 +735,78 @@
     "op": "GET /api/v1/api-keys/{id}",
     "change": "200.origin: field added",
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.rateTier: enum value \"t6000\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"logs:read\" added",
@@ -1519,6 +1663,78 @@
     "op": "GET /api/v1/developer/rail",
     "change": "200.series: field added",
     "note": "The rail carries the last hour in five-minute buckets; callsLastHour leaves out the portal's own background reads."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.tier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.tier: enum value \"t6000\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/developer/resolve 200.id: field added",
@@ -2713,6 +2929,22 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"api.orgRate\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.orgRate\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdEntitlements",
@@ -2720,6 +2952,38 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"email.perMonth\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"email.perMonth\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -2794,12 +3058,44 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuedPerMonth\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuedPerMonth\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuePaused\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.locations\" added",
     "note": "Plan feature: locations on passes."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
@@ -2834,12 +3130,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdEntitlements",
     "op": "GET /api/v1/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdEntitlements",
+    "op": "GET /api/v1/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
@@ -2906,6 +3218,22 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"api.ipAllow\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"api.ipAllow\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"api.orgRate\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"api.orgRate\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getOrgsByIdPlan",
@@ -2913,6 +3241,38 @@
     "change": "200.limits[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"audit.export\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"audit.export\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"audit.retentionDays\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"audit.retentionDays\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"bundles\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"bundles\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"email.perMonth\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"email.perMonth\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"members.developers\" added",
@@ -2971,12 +3331,44 @@
     "note": "Plan feature: beacons on passes."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.issuedPerMonth\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"passes.issuedPerMonth\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.issuePaused\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"passes.issuePaused\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"passes.locations\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"passes.locations\" added",
     "note": "Plan feature: locations on passes."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"reports.full\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"reports.full\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"roles.advanced\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"roles.advanced\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.approvals\" added",
@@ -3011,12 +3403,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.selfCheckIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.limits[].key: enum value \"scanning.selfCheckIn\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"scanning.staff\" added",
@@ -3041,6 +3449,14 @@
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.limits[].key: enum value \"scans.retentionDays\" added",
     "note": "Days scans are kept: a plan limit, 30 to 3650."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/plan 200.rateTier: field removed",
+    "class": "breaking",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.rateTier: field removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan new operation",
@@ -3235,6 +3651,14 @@
     "note": "orgId=all lists every organization you can read passes in. A sign-in gets its memberships with passes:read; an All-organizations key gets all."
   },
   {
+    "key": "GET /api/v1/passes/{id} 200.email.outcome: enum value \"limited_month\" removed",
+    "class": "breaking",
+    "operationId": "passes.getPassesById",
+    "op": "GET /api/v1/passes/{id}",
+    "change": "200.email.outcome: enum value \"limited_month\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/passes/{id} 200.orgName: field added",
     "class": "additive",
     "operationId": "passes.getPassesById",
@@ -3329,6 +3753,14 @@
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.prints[].stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/versions/{version} 200.email.outcome: enum value \"limited_month\" removed",
+    "class": "breaking",
+    "operationId": "passes.getPassesByIdVersionsByVersion",
+    "op": "GET /api/v1/passes/{id}/versions/{version}",
+    "change": "200.email.outcome: enum value \"limited_month\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/passes/{id}/versions/{version} 200.orgName: field added",
@@ -3523,6 +3955,22 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.orgRate\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.orgRate\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
@@ -3530,6 +3978,38 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"email.perMonth\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"email.perMonth\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -3604,12 +4084,44 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuedPerMonth\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuedPerMonth\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuePaused\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.locations\" added",
     "note": "Plan feature: locations on passes."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
@@ -3644,12 +4156,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+    "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
@@ -5875,6 +6403,14 @@
     "note": "Change brand, support and allowed channels in one write; ?dryRun=true shows the diff. Needs org:write; brand:manage for the kit; wallet:write for accounts."
   },
   {
+    "key": "PATCH /api/v1/passes/{id} 200.email.outcome: enum value \"limited_month\" removed",
+    "class": "breaking",
+    "operationId": "passes.patchPassesById",
+    "op": "PATCH /api/v1/passes/{id}",
+    "change": "200.email.outcome: enum value \"limited_month\" removed",
+    "note": ""
+  },
+  {
     "key": "PATCH /api/v1/passes/{id} 200.orgName: field added",
     "class": "additive",
     "operationId": "passes.patchPassesById",
@@ -6795,6 +7331,78 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.rateTier: enum value \"t6000\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeys",
@@ -6849,6 +7457,14 @@
     "op": "POST /api/v1/api-keys",
     "change": "422: code API_KEY_SCOPE_TEST_ONLY added",
     "note": "A Live key is refused templates:review and templates:publish, named or through a role; they work with Test keys only, and a Live role key leaves them out."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.rateTier: input field removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.rateTier: input field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"logs:read\" added",
@@ -7019,6 +7635,78 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.rateTier: enum value \"t6000\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -7057,6 +7745,78 @@
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.origin: field added",
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.rateTier: enum value \"t6000\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
@@ -7099,6 +7859,78 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.rateTier: enum value \"t6000\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
@@ -7137,6 +7969,78 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|0.origin: field added",
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.rateTier: enum value \"t6000\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
@@ -7179,6 +8083,78 @@
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.rateTier: enum value \"t6000\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
@@ -7217,6 +8193,78 @@
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.origin: field added",
     "note": "Keys carry origin: cli for a key made by passbook login (pbcli_test_), app otherwise."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"bulk\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"bulk\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"high\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"high\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"standard\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"standard\" added",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t120\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t120\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t12000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t12000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t3000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t3000\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t60\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t60\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t600\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t600\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.rateTier: enum value \"t6000\" removed",
+    "class": "breaking",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.rateTier: enum value \"t6000\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
@@ -8764,6 +9812,14 @@
     "note": "Undoes an ended import for 24 hours: removes its unedited passes, restores the ones it updated, cancels held mail."
   },
   {
+    "key": "POST /api/v1/passes 201.email.outcome: enum value \"limited_month\" removed",
+    "class": "breaking",
+    "operationId": "passes.postPasses",
+    "op": "POST /api/v1/passes",
+    "change": "201.email.outcome: enum value \"limited_month\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/passes 201.orgName: field added",
     "class": "additive",
     "operationId": "passes.postPasses",
@@ -8876,6 +9932,14 @@
     "note": "Passes may carry orgName, templateName and timeZone. Only lists across organizations send them."
   },
   {
+    "key": "POST /api/v1/passes/{id}/renew 200.email.outcome: enum value \"limited_month\" removed",
+    "class": "breaking",
+    "operationId": "passes.postPassesByIdRenew",
+    "op": "POST /api/v1/passes/{id}/renew",
+    "change": "200.email.outcome: enum value \"limited_month\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/passes/{id}/renew 200.orgName: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdRenew",
@@ -8946,6 +10010,14 @@
     "op": "POST /api/v1/passes/{id}/simulate",
     "change": "new operation",
     "note": "Simulate sends a real Test event for a Test pass; its signed webhooks carry the returned requestId. Live passes answer 409 SIMULATE_TEST_ONLY."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/stamps 200.email.outcome: enum value \"limited_month\" removed",
+    "class": "breaking",
+    "operationId": "passes.postPassesByIdStamps",
+    "op": "POST /api/v1/passes/{id}/stamps",
+    "change": "200.email.outcome: enum value \"limited_month\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/passes/{id}/stamps 200.orgName: field added",
@@ -13308,6 +14380,14 @@
     "note": "Each channel carries levels: the chain PassBook, Plan, Organization, Template (and This pass on a pass), with the level that stops it."
   },
   {
+    "key": "PUT /api/v1/passes/{id}/connection 200.email.outcome: enum value \"limited_month\" removed",
+    "class": "breaking",
+    "operationId": "passes.putPassesByIdConnection",
+    "op": "PUT /api/v1/passes/{id}/connection",
+    "change": "200.email.outcome: enum value \"limited_month\" removed",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/passes/{id}/connection 200.orgName: field added",
     "class": "additive",
     "operationId": "passes.putPassesByIdConnection",
@@ -13372,6 +14452,22 @@
     "note": "Entitlement key ai.credits: monthly assistant credits for the organization."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.ipAllow\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.ipAllow\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"api.orgRate\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"api.orgRate\" removed",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"apps\" removed",
     "class": "breaking",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
@@ -13379,6 +14475,38 @@
     "change": "200.items[].key: enum value \"apps\" removed",
     "note": "The apps entitlement is gone; nothing read it and no organization used it. Unversioned: no API consumers before general availability.",
     "unversioned": true
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.export\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.export\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"audit.retentionDays\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"audit.retentionDays\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"bundles\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"bundles\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"email.perMonth\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"email.perMonth\" removed",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"identity.managed\" added",
@@ -13453,12 +14581,44 @@
     "note": "Change runs per day: its own plan cap, apart from broadcasts per day."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuedPerMonth\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuedPerMonth\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.issuePaused\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"passes.issuePaused\" removed",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"passes.locations\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"passes.locations\" added",
     "note": "Plan feature: locations on passes."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"reports.full\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"reports.full\" removed",
+    "note": ""
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"roles.advanced\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"roles.advanced\" removed",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.approvals\" added",
@@ -13493,12 +14653,28 @@
     "note": "Custom scan screens: a plan feature."
   },
   {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.kioskWalkIn\" removed",
+    "note": ""
+  },
+  {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.rules\" added",
     "class": "notable",
     "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
     "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scanning.rules\" added",
     "note": "Scan rules by level (basic, in and out, capacity): a plan feature."
+  },
+  {
+    "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "class": "breaking",
+    "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+    "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+    "change": "200.items[].key: enum value \"scanning.selfCheckIn\" removed",
+    "note": ""
   },
   {
     "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"scanning.staff\" added",
