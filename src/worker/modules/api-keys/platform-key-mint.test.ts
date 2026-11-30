@@ -1,4 +1,3 @@
-import { breakglassFingerprint, startBreakglassEpoch } from '../auth/breakglass-live.ts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { keyState } from '../../../../test/helpers/admin-key.ts';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
@@ -13,6 +12,7 @@ import { refusal } from '../../platform/authority-ext-fixtures.ts';
 import { setupGrant } from '../../platform/authority-test-fixtures.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
+import { breakglassFingerprint, startBreakglassEpoch } from '../auth/breakglass-live.ts';
 import { endAdminAccess } from '../auth/repo-sessions.ts';
 import { assertPlatformKey } from './platform-key.ts';
 import { auditPlatformKeyRefusal } from './refusal-audit.ts';
