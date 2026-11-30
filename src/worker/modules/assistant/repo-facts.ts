@@ -18,6 +18,21 @@ export async function platformMonthSums(db: D1Database, month: string): Promise<
   return { totalMicros: row?.total ?? 0, freeMicros: row?.free ?? 0 };
 }
 
+/** One org's draw in a platform month, counted like `platformMonthSums`. */
+export async function orgMonthMicros(
+  db: D1Database,
+  orgId: string,
+  month: string,
+): Promise<number> {
+  const row = await first<{ total: number }>(
+    db,
+    `SELECT COALESCE(SUM(CASE WHEN status IN ${OPEN} THEN MAX(reserved_credits * 10000, cost_micros)
+       ELSE cost_micros END), 0) AS total FROM ai_runs WHERE platform_month = ? AND org_id = ?`,
+    [month, orgId],
+  );
+  return row?.total ?? 0;
+}
+
 export interface OrgCredits {
   /** `ai.credits` of the plan; 0 when the key is missing or not a number (fails closed). */
   limit: number;

@@ -88,6 +88,9 @@ export interface ReserveInput {
   enabled: boolean;
   capMicros: number;
   freeCapMicros: number;
+  /** Platform spend past which only orgs whose own month draw is below `heavyMicros` may start a run. */
+  reserveMicros: number;
+  heavyMicros: number;
   concurrency: number;
   dailyMax: number;
   orgMonth: string;
@@ -96,10 +99,10 @@ export interface ReserveInput {
 }
 
 /** Platform spend of a month: open runs count their reservation (or more), closed ones their real cost. */
-const platformSum = (month: string, free: boolean, p: Bind): string =>
+const platformSum = (month: string, free: boolean, p: Bind, org?: string): string =>
   `(SELECT COALESCE(SUM(CASE WHEN r.status IN ${OPEN} THEN MAX(r.reserved_credits * 10000, r.cost_micros)
       ELSE r.cost_micros END), 0) FROM ai_runs r
-    WHERE r.platform_month = ${p(month)}${free ? ' AND r.free_bucket = 1' : ''})`;
+    WHERE r.platform_month = ${p(month)}${free ? ' AND r.free_bucket = 1' : ''}${org ? ` AND r.org_id = ${org}` : ''})`;
 
 type Bind = (value: string | number | null) => string;
 
@@ -123,6 +126,8 @@ export async function insertRunIfAllowed(db: D1Database, i: ReserveInput): Promi
     `(SELECT COALESCE(SUM(u.quantity), 0) FROM usage_daily u WHERE u.org_id = ${org} AND u.meter = 'ai_credits' AND ${day})`;
   const checks = [
     `${platformSum(i.platformMonth, false, p)} + ${need} <= ${p(i.capMicros)}`,
+    `(${platformSum(i.platformMonth, false, p)} + ${need} <= ${p(i.reserveMicros)}
+      OR ${platformSum(i.platformMonth, false, p, org)} < ${p(i.heavyMicros)})`,
     `(SELECT COUNT(*) FROM ai_runs r WHERE r.org_id = ${org} AND r.status IN ${OPEN}) < ${p(i.concurrency)}`,
     `${used(`u.local_day >= ${p(`${i.orgMonth}-01`)} AND u.local_day < ${p(`${i.orgMonth}-32`)}`)} + ${open} + ${credits}
       <= COALESCE((SELECT CASE json_type(v.value) WHEN 'integer' THEN CAST(v.value AS INTEGER) END

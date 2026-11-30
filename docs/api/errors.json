@@ -218,6 +218,15 @@
       ]
     },
     {
+      "code": "AI_SHARE_PAUSED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
       "code": "AI_THREAD_NOT_FOUND",
       "statuses": [
         404

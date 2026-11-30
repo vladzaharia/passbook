@@ -100,6 +100,10 @@ export const PlatformSettingsSchema = z.object({
   'ai.monthlyBudgetUsd': z.number().int().min(0).max(2000).default(190),
   /** Percent of the budget Stub and developer orgs may spend together. */
   'ai.freeShare': z.number().int().min(0).max(100).default(25),
+  /** Percent of the budget past which only orgs below `ai.heavyOrgPercent` of it may start a run. */
+  'ai.reservePercent': z.number().int().min(50).max(100).default(80),
+  /** Percent of the budget one org may draw in a month before the reserve is closed to it. */
+  'ai.heavyOrgPercent': z.number().int().min(1).max(100).default(5),
   /** Credits one org may spend per local day. */
   'ai.orgDailyMax': z.number().int().min(10).max(10000).default(500),
   /** Assistant runs one org may have open at once. */
