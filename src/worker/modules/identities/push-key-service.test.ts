@@ -141,6 +141,23 @@ describe('push key routes', () => {
     );
   });
 
+  it('asks for a recent sign-in to replace or remove the key', async () => {
+    const stale = fake.session({ roles: ['admin'], authTime: Date.now() - 3 * 3600_000 });
+    const a = await create('Step-up', 'pass.im.stepup', 'STEPUP0001');
+    const body = { keyId: KEY_ID, p8: (await makeP8()).pem };
+    await expectProblem(await putKey(a, body, stale), 403, 'STEP_UP_REQUIRED');
+    await expectProblem(
+      await request(`/api/v1/identities/${a}/push-key`, { method: 'DELETE', as: stale }),
+      403,
+      'STEP_UP_REQUIRED',
+    );
+    expect((await putKey(a, body)).status).toBe(200);
+    expect((await get(a)).pushKey?.keyId).toBe(KEY_ID);
+    const fresh = await request(`/api/v1/identities/${a}/push-key`, { method: 'DELETE' });
+    expect(fresh.status).toBe(200);
+    expect((await get(a)).pushKey).toBeNull();
+  });
+
   it('replaces the key in place and audits a rotation', async () => {
     clearPushKeyCache();
     const before = await loadPushKey(env, 'TEAMAAAAAA');

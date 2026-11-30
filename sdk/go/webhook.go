@@ -28,7 +28,7 @@ type Event struct {
 func (e *Event) Decode(v any) error { return json.Unmarshal(e.Raw, v) }
 
 // WebhookSignatureError is a delivery that failed verification. Reason is one of missing_header,
-// malformed, timestamp_out_of_range or mismatch.
+// malformed, timestamp_out_of_range, mismatch or no_secret.
 type WebhookSignatureError struct {
 	Reason  string
 	Message string
@@ -67,6 +67,15 @@ func VerifyWebhook(payload []byte, header http.Header, secret string, opts ...Ve
 	for _, f := range opts {
 		f(&o)
 	}
+	var secrets []string
+	for _, s := range o.secrets {
+		if s != "" {
+			secrets = append(secrets, s)
+		}
+	}
+	if len(secrets) == 0 {
+		return nil, &WebhookSignatureError{"no_secret", "a non-empty webhook secret is required"}
+	}
 	signature, timestamp := header.Get("X-Passbook-Signature"), header.Get("X-Passbook-Timestamp")
 	if signature == "" || timestamp == "" {
 		return nil, &WebhookSignatureError{"missing_header", "the x-passbook-signature and x-passbook-timestamp headers are required"}
@@ -90,7 +99,7 @@ func VerifyWebhook(payload []byte, header http.Header, secret string, opts ...Ve
 	}
 	message := append([]byte(timestamp+"."), payload...)
 	matched := false
-	for _, s := range o.secrets {
+	for _, s := range secrets {
 		mac := hmac.New(sha256.New, []byte(s))
 		mac.Write(message)
 		want := mac.Sum(nil)

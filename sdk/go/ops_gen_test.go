@@ -1971,46 +1971,10 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.groups.members.create", "POST", "/api/v1/platform/idp/groups/id1/members", false,
-		`{"userId":"x"}`, `{"id":"x","subject":"x","userId":"x","source":"manual","createdAt":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformGroupsMembersCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Groups.Members.Create(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.groups.members.delete", "DELETE", "/api/v1/platform/idp/groups/id1/members/id2", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Groups.Members.Delete(ctx, "id1", "id2")
-		},
-	},
-	{
 		"platform.groups.rules.list", "GET", "/api/v1/platform/idp/groups/id1/rules", false,
 		"", `{"items":[{"id":"x","orgId":"x","orgRoles":["org_admin"],"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Groups.Rules.List(ctx, "id1", nil).All(ctx)
-		},
-	},
-	{
-		"platform.groups.rules.create", "POST", "/api/v1/platform/idp/groups/id1/rules", false,
-		`{"orgId":"x"}`, `{"id":"x","orgId":"x","orgRoles":["org_admin"],"createdAt":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformGroupsRulesCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Groups.Rules.Create(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.groups.rules.delete", "DELETE", "/api/v1/platform/idp/groups/id1/rules/id2", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Groups.Rules.Delete(ctx, "id1", "id2")
 		},
 	},
 	{
@@ -2058,31 +2022,6 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
-		},
-	},
-	{
-		"platform.invitations.create", "POST", "/api/v1/platform/invitations", false,
-		`{"email":"x"}`, `{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformInvitationsCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Invitations.Create(ctx, &b)
-		},
-	},
-	{
-		"platform.invitations.revoke", "DELETE", "/api/v1/platform/invitations/id1", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Invitations.Revoke(ctx, "id1")
-		},
-	},
-	{
-		"platform.invitations.resend", "POST", "/api/v1/platform/invitations/id1/resend", false,
-		"", `{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Invitations.Resend(ctx, "id1")
 		},
 	},
 	{

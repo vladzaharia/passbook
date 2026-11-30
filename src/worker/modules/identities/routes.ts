@@ -220,7 +220,7 @@ register(
   {
     method: 'delete',
     path: '/{id}/push-key',
-    auth: { platform: 'platform:identities', key: true },
+    auth: { platform: 'platform:identities', key: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     summary: 'Remove the APNs push key of the identity team',
     params: IdParamSchema,
     response: IdentitySchema,
