@@ -7,8 +7,7 @@ import {
   ScanDeviceOverridesSchema,
   type UpdateScanningDeviceSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
-import { storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
+import { roleOfStoredSurface, storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -145,11 +144,10 @@ export async function updateScanningDevice(
       : null;
   const effective =
     input.surface === undefined ? device.effective_surface : storedSurfaceFor(surface, caps);
-  if (
-    input.surface !== undefined &&
-    device.kind === 'terminal' &&
-    !isStaffDeviceRole(device.device_role)
-  )
+  const effectiveRole = roleOfStoredSurface(effective);
+  if (effectiveRole === null)
+    throw new ValidationError('This layout is not supported.', [], 'SCAN_SURFACE_UNSUPPORTED');
+  if (input.surface !== undefined && device.kind === 'terminal' && effectiveRole !== 'scan')
     throw new ValidationError(
       'A terminal cannot be used as a display.',
       [],
@@ -165,7 +163,7 @@ export async function updateScanningDevice(
   const storedOverrides: ScanDeviceOverrides = storedParsed.success ? storedParsed.data : {};
   const overrides = resolveFollows(
     input.overrides ?? storedOverrides,
-    device.device_role,
+    effectiveRole,
     await scanningDeviceRows(ctx.env.DB, parent.org_id, parent.id),
     storedOverrides.follows ?? [],
   );
@@ -214,8 +212,7 @@ export async function updateScanningDevice(
     },
     now,
   );
-  if (input.surface !== undefined)
-    addLinkedDeviceRole(g, id, scanner.kind, device.device_role, now);
+  if (input.surface !== undefined) addLinkedDeviceRole(g, id, scanner.kind, effectiveRole, now);
   g.add(
     audited(g, ctx, {
       orgId: parent.org_id,
