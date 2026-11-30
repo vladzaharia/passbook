@@ -128,9 +128,9 @@
       ]
     },
     {
-      "code": "AI_IMAGES_UNSUPPORTED",
+      "code": "AI_IMAGE_NOT_FOUND",
       "statuses": [
-        422
+        404
       ],
       "modules": [
         "assistant"

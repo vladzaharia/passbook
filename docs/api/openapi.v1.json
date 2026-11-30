@@ -57089,6 +57089,62 @@
               "null"
             ]
           },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "templateId": {
+                "type": "string"
+              },
+              "testReleaseId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "testPassId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "templateId",
+              "testReleaseId",
+              "testPassId"
+            ]
+          },
+          "preview": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "summary": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
           "startedAt": {
             "type": "integer",
             "minimum": 0
@@ -57113,6 +57169,9 @@
           "credits",
           "proposal",
           "resultTemplateId",
+          "result",
+          "preview",
+          "summary",
           "startedAt",
           "endedAt"
         ]
@@ -57230,6 +57289,62 @@
               "null"
             ]
           },
+          "result": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "templateId": {
+                "type": "string"
+              },
+              "testReleaseId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "testPassId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "templateId",
+              "testReleaseId",
+              "testPassId"
+            ]
+          },
+          "preview": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {}
+          },
+          "summary": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
           "startedAt": {
             "type": "integer",
             "minimum": 0
@@ -57254,6 +57369,9 @@
           "credits",
           "proposal",
           "resultTemplateId",
+          "result",
+          "preview",
+          "summary",
           "startedAt",
           "endedAt"
         ]
@@ -141912,6 +142030,111 @@
         ]
       }
     },
+    "/api/v1/assistant/images": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Add a PNG (at most 2 MB) for a run to use; pass its id in imageAssetIds",
+        "tags": [
+          "assistant"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orgId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "data": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 3000000
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "width": {
+                      "type": "integer"
+                    },
+                    "height": {
+                      "type": "integer"
+                    },
+                    "size": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "width",
+                    "height",
+                    "size"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.postAssistantImages",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "AI_KEY_SCOPE_MISSING",
+          "AI_RUN_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KEY_TEST_ONLY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/assistant/runs": {
       "post": {
         "security": [
@@ -141985,7 +142208,7 @@
         "x-codes": [
           "AI_CREDITS_EXHAUSTED",
           "AI_DAILY_LIMIT",
-          "AI_IMAGES_UNSUPPORTED",
+          "AI_IMAGE_NOT_FOUND",
           "AI_KEY_SCOPE_MISSING",
           "AI_PRINCIPAL_UNSUPPORTED",
           "AI_RUN_ACTIVE",
@@ -142108,19 +142331,41 @@
         "description": "One run: its status, phase, credits, and the proposal or template it made. Only the member who started it can read it.",
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "AI_KEY_SCOPE_MISSING",
+          "AI_PRINCIPAL_REVOKED",
+          "AI_PRINCIPAL_UNSUPPORTED",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "KEY_TEST_ONLY",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "OPS_FAILED",
+          "OPS_INVALID",
+          "OP_FAILED",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
