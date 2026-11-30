@@ -29,10 +29,12 @@ export function payloadPart(
         WHERE pt.id = pass_credential_transfer_payloads.transfer_id AND pt.id = ? AND ${at.sql}) AND {grant}`,
       [transferId, ...at.params],
     );
+  // The transfer row it reads is org data, so a tenant grant also ties it by its own org and mode.
+  const own = g.principal.kind === 'holder' ? '' : 'pt.org_id = {org} AND pt.mode = {mode} AND ';
   return writePart(
     `INSERT INTO pass_credential_transfer_payloads (transfer_id,kek_version,iv,wrapped_dek,ciphertext)
       SELECT pt.id, ?, ?, ?, ? FROM pass_credential_transfers pt
-      WHERE pt.id = ? AND ${at.sql} AND {grant}`,
+      WHERE pt.id = ? AND ${own}${at.sql} AND {grant}`,
     [
       env?.kekVersion as never,
       env?.iv as never,

@@ -83,7 +83,7 @@ export function assertPlainParams(text: string, what: string): void {
 }
 
 /** The text with the inside of every parenthesis blanked, so only depth-0 tokens remain (same length). */
-function depthZero(text: string): string {
+export function depthZero(text: string): string {
   let depth = 0;
   let out = '';
   for (let i = 0; i < text.length; i++) {

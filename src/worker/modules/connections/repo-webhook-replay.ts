@@ -142,7 +142,8 @@ export async function reserveReplay(
          old_release_id, old_release_generation, old_release_version, old_block_code,
          new_release_id, new_release_generation, new_release_version, created_at)
        SELECT ?, r.id, r.connection_id, {org}, ?, ?, r.replay_generation, ?, ?, ?, ?, ?, ?, ?, ?
-       FROM connection_webhook_retention r WHERE r.id = ? AND r.last_replay_id = ? AND {grant}`,
+       FROM connection_webhook_retention r
+       WHERE r.id = ? AND r.org_id = {org} AND r.last_replay_id = ? AND {grant}`,
       [
         p.replayId,
         p.actorType,
