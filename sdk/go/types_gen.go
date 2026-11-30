@@ -339,9 +339,27 @@ type AssistantRetrieveStatusResponseCredits struct {
 
 type AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
 
+type AssistantRetrieveTemplateHistoryResponse struct {
+	HeadVersion *string                                                `json:"headVersion"`
+	Versions    []AssistantRetrieveTemplateHistoryResponseVersionsItem `json:"versions"`
+}
+
+type AssistantRetrieveTemplateHistoryResponseVersionsItem struct {
+	Version   string  `json:"version"`
+	RunID     *string `json:"runId"`
+	Prompt    *string `json:"prompt"`
+	Credits   *int64  `json:"credits"`
+	Restored  bool    `json:"restored"`
+	AppliedAt *int64  `json:"appliedAt"`
+}
+
+type AssistantRetrieveTemplateHistoryResult = AssistantRetrieveTemplateHistoryResponse
+
 type AssistantRunsApplyResponse struct {
-	TemplateID string `json:"templateId"`
-	Version    string `json:"version"`
+	TemplateID *string `json:"templateId,omitempty"`
+	Version    *string `json:"version,omitempty"`
+	PassID     *string `json:"passId,omitempty"`
+	Revision   *int64  `json:"revision,omitempty"`
 }
 
 type AssistantRunsApplyResult = AssistantRunsApplyResponse
@@ -425,6 +443,11 @@ type AssistantRunsStartParamsTarget1 struct {
 }
 
 type AssistantRunsStartParamsTarget2 struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type AssistantRunsStartParamsTarget3 struct {
 	Kind string `json:"kind"`
 	ID   string `json:"id"`
 }

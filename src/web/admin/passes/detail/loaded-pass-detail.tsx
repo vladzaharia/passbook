@@ -26,6 +26,7 @@ import {
 } from '../../../ui/index.ts';
 import { ModePill } from '../../../ui/layout/mode-pill.tsx';
 import { OpenInWorkbench } from '../../../ui/layout/open-in-workbench.tsx';
+import { PassChangeIt } from '../../assistant/pass-change-link.tsx';
 import { useDraftPreview, useTemplate } from '../../templates/api.ts';
 import { usePassActions } from '../api.ts';
 import { reportEmailError } from '../email-outcome.ts';
@@ -200,7 +201,12 @@ export function LoadedPassDetail({
           <HeaderActionsView
             runner={runner}
             lead={
-              p.mode === 'test' ? <OpenInWorkbench tool="passes" options={{ hash: p.id }} /> : null
+              p.mode === 'test' ? (
+                <>
+                  <PassChangeIt pass={p} />
+                  <OpenInWorkbench tool="passes" options={{ hash: p.id }} />
+                </>
+              ) : null
             }
           />
         }

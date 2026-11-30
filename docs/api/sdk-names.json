@@ -3078,5 +3078,9 @@
     "method": "create",
     "sdk": false,
     "reason": "Workbench: a signed-in person in a browser, not an integration."
+  },
+  "assistant.getAssistantTemplatesByIdHistory": {
+    "resource": "assistant",
+    "method": "retrieveTemplateHistory"
   }
 }

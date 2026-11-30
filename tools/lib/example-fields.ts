@@ -207,6 +207,7 @@ const RULES: Rule[] = [
   [/^templates\./, /\.warnings\[\d+\]\.path$/, 'strip.png'],
   [/^templates\./, /\.warnings\[\d+\]\.severity$/, 'warning'],
   [/^templates\./, /\.(warnings|issues)\[\d+\]\.(params|fix)$/, OMIT],
+  [/^assistant\./, /\.versions\[\d+\]\.prompt$/, 'Make the header copper'],
   // Setup checks: a pass-setup check carries its sentence (shared/copy/pass-setup.ts); a scanner setup check names a
   // copy key and its params (shared/scan-setup-checks.ts).
   [

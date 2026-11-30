@@ -57110,6 +57110,69 @@
           "banner"
         ]
       },
+      "AssistantRetrieveTemplateHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "headVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prompt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "credits": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "restored": {
+                  "type": "boolean"
+                },
+                "appliedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "version",
+                "runId",
+                "prompt",
+                "credits",
+                "restored",
+                "appliedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "headVersion",
+          "versions"
+        ]
+      },
       "AssistantRunsUploadImageParams": {
         "type": "object",
         "properties": {
@@ -57182,6 +57245,26 @@
                     "type": "string",
                     "enum": [
                       "template"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "pass"
                     ]
                   },
                   "id": {
@@ -57324,6 +57407,13 @@
               "null"
             ],
             "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "template",
+                  "pass"
+                ]
+              },
               "templateId": {
                 "type": "string"
               },
@@ -57336,12 +57426,32 @@
                   "type": "object",
                   "additionalProperties": {}
                 }
+              },
+              "passId": {
+                "type": "string"
+              },
+              "baseRevision": {
+                "type": "integer"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "before": {},
+                    "after": {}
+                  },
+                  "required": [
+                    "field"
+                  ]
+                }
               }
             },
             "required": [
-              "templateId",
-              "baseVersion",
-              "ops"
+              "kind"
             ]
           },
           "links": {
@@ -57531,6 +57641,13 @@
               "null"
             ],
             "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "template",
+                  "pass"
+                ]
+              },
               "templateId": {
                 "type": "string"
               },
@@ -57543,12 +57660,32 @@
                   "type": "object",
                   "additionalProperties": {}
                 }
+              },
+              "passId": {
+                "type": "string"
+              },
+              "baseRevision": {
+                "type": "integer"
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "before": {},
+                    "after": {}
+                  },
+                  "required": [
+                    "field"
+                  ]
+                }
               }
             },
             "required": [
-              "templateId",
-              "baseVersion",
-              "ops"
+              "kind"
             ]
           },
           "links": {
@@ -57659,12 +57796,14 @@
           },
           "version": {
             "type": "string"
+          },
+          "passId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
           }
-        },
-        "required": [
-          "templateId",
-          "version"
-        ]
+        }
       },
       "AssistantThreadsRetrieveResponse": {
         "type": "object",
@@ -142458,6 +142597,105 @@
         ]
       }
     },
+    "/api/v1/assistant/templates/{id}/history": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "The assistant runs that saved versions of a template, with credits and restores",
+        "tags": [
+          "assistant"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantRetrieveTemplateHistoryResponse"
+                },
+                "example": {
+                  "headVersion": "3",
+                  "versions": [
+                    {
+                      "version": "3",
+                      "runId": "0193a1b2-7c00-7000-8000-000000000023",
+                      "prompt": "Make the header copper",
+                      "credits": 17,
+                      "restored": false,
+                      "appliedAt": 1795570500000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "assistant.getAssistantTemplatesByIdHistory",
+        "x-sdk": {
+          "resource": "assistant",
+          "method": "retrieveTemplateHistory"
+        },
+        "description": "Per template version an assistant run saved: the run, credits spent, the caller's own prompt, and a restored mark when the head moved back onto an older version.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/assistant/images": {
       "post": {
         "security": [
@@ -142555,7 +142793,7 @@
             "session": []
           }
         ],
-        "summary": "Start an assistant run that creates a template or proposes edits to one (Idempotency-Key)",
+        "summary": "Start an assistant run that creates a template, or proposes edits to a template or a Test pass (Idempotency-Key)",
         "tags": [
           "assistant"
         ],
@@ -142636,6 +142874,7 @@
           "OPERATION_RUNNING",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "PASS_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
@@ -142705,11 +142944,21 @@
                     "charged": 3
                   },
                   "proposal": {
+                    "kind": "template",
                     "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                     "baseVersion": "3",
                     "ops": [
                       {
                         "tier": null
+                      }
+                    ],
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "baseRevision": 3,
+                    "changes": [
+                      {
+                        "field": "tier",
+                        "before": null,
+                        "after": null
                       }
                     ]
                   },
@@ -142858,11 +143107,21 @@
                     "charged": 3
                   },
                   "proposal": {
+                    "kind": "template",
                     "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
                     "baseVersion": "3",
                     "ops": [
                       {
                         "tier": null
+                      }
+                    ],
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "baseRevision": 3,
+                    "changes": [
+                      {
+                        "field": "tier",
+                        "before": null,
+                        "after": null
                       }
                     ]
                   },
@@ -142940,7 +143199,7 @@
             "session": []
           }
         ],
-        "summary": "Save the run's proposal to the template as the caller",
+        "summary": "Save the run's proposal to the template or Test pass as the caller",
         "tags": [
           "assistant"
         ],
@@ -142977,7 +143236,9 @@
                 },
                 "example": {
                   "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
-                  "version": "3"
+                  "version": "3",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "revision": 3
                 }
               }
             }
@@ -143009,7 +143270,13 @@
           "API_KEY_MISSING",
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "EXTERNAL_ID_TAKEN",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -143019,19 +143286,29 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "INVALID_INPUT",
           "KEY_CREATOR_GONE",
           "KEY_CREATOR_NOT_MEMBER",
           "KEY_TEST_ONLY",
           "LINEAGE_CHANGED",
           "MISSING_SCOPE",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
           "NOT_FOUND",
           "OPS_FAILED",
           "OPS_INVALID",
           "OP_FAILED",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "ORG_REQUIRED",
+          "PASS_CONFLICT",
+          "PASS_CONNECTION_MISMATCH",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PASS_TRANSFER_PENDING",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -143039,20 +143316,27 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_ARCHIVED",
           "TEMPLATE_ASSET_CONFLICT",
           "TEMPLATE_BAKED",
           "TEMPLATE_BASE_STALE",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
           "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
           "TEMPLATE_SLUG_CONFLICT",
           "TEMPLATE_VERSION_CONFLICT",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "VERSION_CONFLICT",
           "VERSION_INVALID",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
       }

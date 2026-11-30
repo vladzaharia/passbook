@@ -76,3 +76,47 @@ export const AI_ABOUT_CREATE = 15;
 /** The follow-up that confirms held links: they become the member's own words. */
 export const aiLinksReply = (links: readonly string[]) =>
   `${AI_UI.linksMessage}\n${links.join('\n')}`;
+
+/** Credits a change run is expected to cost (design 03, charging). */
+export const AI_ABOUT_CHANGE = 5;
+
+/** Words of the "Change it" sheet on a template. */
+export const AI_CHANGE = {
+  entry: 'Change it',
+  title: 'Change it',
+  tabs: { change: 'Change', history: 'History' },
+  label: 'What to change',
+  placeholder: 'Make it navy and add a member number',
+  chips: ['Change colours', 'Add a field', 'More stamps'],
+  change: 'Change',
+  changing: 'Changing your pass',
+  phases: { reading: 'Reading', drafting: 'Drafting', checking: 'Checking', ready: 'Ready' },
+  before: 'Before',
+  after: 'After',
+  changes: 'Changes',
+  apply: 'Apply',
+  discard: 'Discard',
+  applied: 'Change applied',
+  failed: { title: "Couldn't change it", body: 'Nothing was changed. No credits used.' },
+  stale: { title: 'The template changed', body: 'Nothing was applied. Try again.' },
+  noChanges: { title: 'Nothing to change', body: 'The assistant made no changes.' },
+  history: 'Versions',
+  current: 'Current',
+  restore: 'Restore',
+  restored: (n: number) => `Restored v${n}`,
+  restoreFailed: 'Could not restore',
+  empty: 'No versions yet',
+  restoredMark: 'Restored',
+  credits: (n: number) => `${n} credits`,
+  pass: {
+    field: 'Field',
+    stale: { title: 'The pass changed', body: 'Nothing was applied. Start over.' },
+    startOver: 'Start over',
+    placeholder: 'Extend by a month and add 2 stamps',
+    chips: ['Extend expiry', 'Add stamps', 'Change a name'],
+    testOnly: 'Change it works on Test passes.',
+    notFound: 'This pass is no longer in Test',
+    startFailed: 'Could not start',
+    empty: 'Nothing',
+  },
+} as const;
