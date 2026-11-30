@@ -4573,6 +4573,54 @@
     "note": "An org-bound key may omit orgId and acts in its own organization; a session still names one."
   },
   {
+    "key": "GET /api/v1/scan/devices 200.items[].coverage: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].coverage: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].deviceRole: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].deviceRole: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].lastScanAt: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].lastScanAt: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].openRequests: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].openRequests: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].paused: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].paused: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
+    "key": "GET /api/v1/scan/devices 200.items[].signedIn: field added",
+    "class": "additive",
+    "operationId": "scan.getScanDevices",
+    "op": "GET /api/v1/scan/devices",
+    "change": "200.items[].signedIn: field added",
+    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
+  },
+  {
     "key": "GET /api/v1/scan/devices 200.items[].surface: enum value \"customer\" removed",
     "class": "breaking",
     "operationId": "scan.getScanDevices",
@@ -11266,6 +11314,22 @@
     "note": "The desk and customer surface roles are replaced by deviceRole."
   },
   {
+    "key": "POST /api/v1/scan/devices/{id}/pause new operation",
+    "class": "additive",
+    "operationId": "scan.postScanDevicesByIdPause",
+    "op": "POST /api/v1/scan/devices/{id}/pause",
+    "change": "new operation",
+    "note": "A manager scanner device can pause a kiosk of its session; the kiosk shows it is paused."
+  },
+  {
+    "key": "POST /api/v1/scan/devices/{id}/resume new operation",
+    "class": "additive",
+    "operationId": "scan.postScanDevicesByIdResume",
+    "op": "POST /api/v1/scan/devices/{id}/resume",
+    "change": "new operation",
+    "note": "A manager scanner device can resume a paused kiosk of its session."
+  },
+  {
     "key": "POST /api/v1/scan/devices/{id}/sign-out new operation",
     "class": "additive",
     "operationId": "scan.postScanDevicesByIdSignOut",
@@ -15385,69 +15449,5 @@
     "op": "Workbench token",
     "change": "template file reads: own rate limit",
     "note": "A Workbench token's template file reads (GET .../assets/{name}) now have their own limit, 600 a minute per session."
-  },
-  {
-    "key": "GET /api/v1/scan/devices 200.items[].coverage: field added",
-    "class": "additive",
-    "operationId": "scan.getScanDevices",
-    "op": "GET /api/v1/scan/devices",
-    "change": "200.items[].coverage: field added",
-    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
-  },
-  {
-    "key": "GET /api/v1/scan/devices 200.items[].deviceRole: field added",
-    "class": "additive",
-    "operationId": "scan.getScanDevices",
-    "op": "GET /api/v1/scan/devices",
-    "change": "200.items[].deviceRole: field added",
-    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
-  },
-  {
-    "key": "GET /api/v1/scan/devices 200.items[].lastScanAt: field added",
-    "class": "additive",
-    "operationId": "scan.getScanDevices",
-    "op": "GET /api/v1/scan/devices",
-    "change": "200.items[].lastScanAt: field added",
-    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
-  },
-  {
-    "key": "GET /api/v1/scan/devices 200.items[].openRequests: field added",
-    "class": "additive",
-    "operationId": "scan.getScanDevices",
-    "op": "GET /api/v1/scan/devices",
-    "change": "200.items[].openRequests: field added",
-    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
-  },
-  {
-    "key": "GET /api/v1/scan/devices 200.items[].paused: field added",
-    "class": "additive",
-    "operationId": "scan.getScanDevices",
-    "op": "GET /api/v1/scan/devices",
-    "change": "200.items[].paused: field added",
-    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
-  },
-  {
-    "key": "GET /api/v1/scan/devices 200.items[].signedIn: field added",
-    "class": "additive",
-    "operationId": "scan.getScanDevices",
-    "op": "GET /api/v1/scan/devices",
-    "change": "200.items[].signedIn: field added",
-    "note": "Each device also lists its role, who is signed in, last scan, open requests, paused state and coverage."
-  },
-  {
-    "key": "POST /api/v1/scan/devices/{id}/pause new operation",
-    "class": "additive",
-    "operationId": "scan.postScanDevicesByIdPause",
-    "op": "POST /api/v1/scan/devices/{id}/pause",
-    "change": "new operation",
-    "note": "A manager scanner device can pause a kiosk of its session; the kiosk shows it is paused."
-  },
-  {
-    "key": "POST /api/v1/scan/devices/{id}/resume new operation",
-    "class": "additive",
-    "operationId": "scan.postScanDevicesByIdResume",
-    "op": "POST /api/v1/scan/devices/{id}/resume",
-    "change": "new operation",
-    "note": "A manager scanner device can resume a paused kiosk of its session."
   }
 ]

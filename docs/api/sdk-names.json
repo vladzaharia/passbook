@@ -3082,5 +3082,17 @@
     "method": "create",
     "sdk": false,
     "reason": "Workbench: a signed-in person in a browser, not an integration."
+  },
+  "scan.postScanDevicesByIdPause": {
+    "resource": "terminal.devices",
+    "method": "pause",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanDevicesByIdResume": {
+    "resource": "terminal.devices",
+    "method": "resume",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   }
 }
