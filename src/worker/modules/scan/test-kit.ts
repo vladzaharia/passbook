@@ -57,7 +57,6 @@ export interface ScanKit extends Kit {
       releaseModes?: readonly ('live' | 'test')[];
       /** The barcode message binding; the scan code by default. */
       barcode?: string;
-      /** The manifest's `paper` block. */
       paper?: Record<string, unknown>;
     },
   ): Promise<string>;
@@ -76,9 +75,7 @@ export interface ScanKit extends Kit {
   get(headers: Record<string, string>, path: string): Promise<Response>;
   admin(userId?: string): Record<string, string>;
 }
-
 let sequence = 0;
-
 /** Capture scanner and credential-keyset authority without retaining the raw CSRF secret. */
 export async function proofedScanActor(
   ctx: ServiceContext,

@@ -132,6 +132,15 @@ describe('claiming', () => {
     expect(event?.data ?? '').not.toContain(print.code);
   });
 
+  it('shows on the print list as claimedAt', async () => {
+    const { pass, print } = await printed();
+    expect((await claim(print.code)).status).toBe(200);
+    const list = (await (await admin('GET', `/passes/${pass.id}/prints`)).json()) as {
+      prints: { id: string; claimedAt: number | null }[];
+    };
+    expect(list.prints.find((p) => p.id === print.id)?.claimedAt).toBe(kit.clock.now());
+  });
+
   it('accepts a typed code, with spaces and lower case', async () => {
     const { print } = await printed();
     const typed = `${print.code.slice(0, 5)} ${print.code.slice(5).toLowerCase()}`;

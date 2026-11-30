@@ -34,6 +34,8 @@ export const PassPrintSchema = z.object({
   createdAt: TimestampSchema,
   voidedAt: TimestampSchema.nullable(),
   voidCause: z.string().nullable(),
+  /** When the print's add-to-phone code was used; null while unused. */
+  claimedAt: TimestampSchema.nullable(),
   /** The paper size of the active print's design (`cr80`, `a4`); only the list sets it. */
   size: z.string().optional(),
 });

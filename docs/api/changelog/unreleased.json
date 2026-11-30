@@ -654,7 +654,7 @@
     "operationId": "public.getA",
     "op": "GET /a",
     "change": "new operation",
-    "note": ""
+    "note": "The add-to-phone page a printed ticket's QR opens; the code stays in the link's fragment."
   },
   {
     "key": "GET /api/v1/api-keys 200.items[].origin: field added",
@@ -3897,7 +3897,7 @@
     "operationId": "passes.getPassesByIdEvents",
     "op": "GET /api/v1/passes/{id}/events",
     "change": "200.items[].kind: enum value \"print.claimed\" added",
-    "note": ""
+    "note": "The add-to-phone page a printed ticket's QR opens; the code stays in the link's fragment."
   },
   {
     "key": "GET /api/v1/passes/{id}/events 200.items[].kind: enum value \"wallet.messaged\" added",
@@ -3922,6 +3922,14 @@
     "op": "GET /api/v1/passes/{id}/print/pdf",
     "change": "optional parameter query:turn added",
     "note": "turn=180 turns the back page half a turn for card printers that feed it upside down (default 0)."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/prints 200.prints[].claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.prints[].claimedAt: field added",
+    "note": "The add-to-phone page a printed ticket's QR opens; the code stays in the link's fragment."
   },
   {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].passVersion: field added",
@@ -4458,7 +4466,7 @@
     "operationId": "public.getPublicPrintClaimsByGrantGoogle",
     "op": "GET /api/v1/public/print-claims/{grant}/google",
     "change": "new operation",
-    "note": ""
+    "note": "The add-to-phone page a printed ticket's QR opens; the code stays in the link's fragment."
   },
   {
     "key": "GET /api/v1/public/print-claims/{grant}/pass.pkpass new operation",
@@ -4466,7 +4474,7 @@
     "operationId": "public.getPublicPrintClaimsByGrantPassPkpass",
     "op": "GET /api/v1/public/print-claims/{grant}/pass.pkpass",
     "change": "new operation",
-    "note": ""
+    "note": "The add-to-phone page a printed ticket's QR opens; the code stays in the link's fragment."
   },
   {
     "key": "GET /api/v1/request-logs new operation",
@@ -10410,6 +10418,14 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/print/drawn 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintDrawn",
+    "op": "POST /api/v1/passes/{id}/print/drawn",
+    "change": "200.claimedAt: field added",
+    "note": "When a print has been used to add the pass to a phone, claimedAt is the time; null otherwise."
+  },
+  {
     "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -10424,6 +10440,14 @@
     "op": "POST /api/v1/passes/{id}/print/drawn",
     "change": "new operation",
     "note": "POST /passes/{id}/print/drawn records that the active print was drawn again from the pass as it is now, clearing stale."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrints",
+    "op": "POST /api/v1/passes/{id}/prints",
+    "change": "200.claimedAt: field added",
+    "note": "When a print has been used to add the pass to a phone, claimedAt is the time; null otherwise."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints 200.passVersion: field added",
@@ -10448,6 +10472,14 @@
     "op": "POST /api/v1/passes/{id}/prints",
     "change": "200.stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+    "change": "200.claimedAt: field added",
+    "note": "When a print has been used to add the pass to a phone, claimedAt is the time; null otherwise."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.passVersion: field added",
@@ -10959,7 +10991,7 @@
     "operationId": "public.postPublicPrintClaims",
     "op": "POST /api/v1/public/print-claims",
     "change": "new operation",
-    "note": ""
+    "note": "Trades a printed ticket's code for single-use wallet links; every refusal answers alike with PRINT_CLAIM_REFUSED."
   },
   {
     "key": "POST /api/v1/scan-agreements new operation",

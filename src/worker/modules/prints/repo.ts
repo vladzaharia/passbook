@@ -11,10 +11,11 @@ interface Row {
   created_at: number;
   voided_at: number | null;
   void_cause: string | null;
+  claimed_at: number | null;
 }
 
 const COLUMNS =
-  'id, pass_id, generation, status, pass_version, paper_hash, created_at, voided_at, void_cause';
+  'id, pass_id, generation, status, pass_version, paper_hash, created_at, voided_at, void_cause, claimed_at';
 
 /** Stale: active, made from a known drawing, and the pass now draws something else. `hash` is the current drawing's. */
 const toPrint = (r: Row, hash: string | null): PassPrint => ({
@@ -27,6 +28,7 @@ const toPrint = (r: Row, hash: string | null): PassPrint => ({
   createdAt: r.created_at,
   voidedAt: r.voided_at,
   voidCause: r.void_cause,
+  claimedAt: r.claimed_at,
 });
 
 /** A pass's prints, newest first. Never carries a code or its hash. */

@@ -9052,7 +9052,8 @@
    "stale": false,
    "createdAt": 0,
    "voidedAt": 0,
-   "voidCause": "x"
+   "voidCause": "x",
+   "claimedAt": 0
   }
  },
  {
@@ -9103,7 +9104,8 @@
      "stale": false,
      "createdAt": 0,
      "voidedAt": 0,
-     "voidCause": "x"
+     "voidCause": "x",
+     "claimedAt": 0
     }
    ]
   }
@@ -9136,6 +9138,7 @@
    "createdAt": 0,
    "voidedAt": 0,
    "voidCause": "x",
+   "claimedAt": 0,
    "code": "x"
   }
  },
@@ -9171,7 +9174,8 @@
    "stale": false,
    "createdAt": 0,
    "voidedAt": 0,
-   "voidCause": "x"
+   "voidCause": "x",
+   "claimedAt": 0
   }
  },
  {

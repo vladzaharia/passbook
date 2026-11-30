@@ -7177,7 +7177,7 @@ export type PassesActivityListResponse = {
     id: string;
     passId: string;
     mode: "live" | "test";
-    kind: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.link_rotated" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "pass.replaced" | "email.queued" | "email.sent" | "email.failed" | "email.captured" | "page.opened" | "pass.downloaded" | "bundle.opened" | "bundle.downloaded" | "device.registered" | "device.unregistered" | "device.fetched" | "device.log" | "wallet.saved" | "wallet.removed" | "wallet.messaged" | "push.queued" | "push.sent" | "push.failed" | "scan.checked_in" | "scan.redeemed" | "scan.adjusted" | "scan.rejected" | "scan.checked_out" | "scan.heads_up" | "scan.undone" | "message.applied" | "schedule.applied";
+    kind: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.link_rotated" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "print.claimed" | "pass.replaced" | "email.queued" | "email.sent" | "email.failed" | "email.captured" | "page.opened" | "pass.downloaded" | "bundle.opened" | "bundle.downloaded" | "device.registered" | "device.unregistered" | "device.fetched" | "device.log" | "wallet.saved" | "wallet.removed" | "wallet.messaged" | "push.queued" | "push.sent" | "push.failed" | "scan.checked_in" | "scan.redeemed" | "scan.adjusted" | "scan.rejected" | "scan.checked_out" | "scan.heads_up" | "scan.undone" | "message.applied" | "schedule.applied";
     device: string | null;
     actorType: "user" | "api_key" | "system" | "connection" | "device" | "holder" | "scanner" | null;
     actorId: string | null;
@@ -7728,6 +7728,7 @@ export type PassesPrintsCreateResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  claimedAt: number | null;
   size?: string;
   code: string;
 };
@@ -7743,6 +7744,7 @@ export type PassesPrintsListResponse = {
     createdAt: number;
     voidedAt: number | null;
     voidCause: string | null;
+    claimedAt: number | null;
     size?: string;
   }>;
   size?: string;
@@ -7758,6 +7760,7 @@ export type PassesPrintsMarkDrawnResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  claimedAt: number | null;
   size?: string;
 };
 
@@ -7771,6 +7774,7 @@ export type PassesPrintsVoidResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  claimedAt: number | null;
   size?: string;
 };
 

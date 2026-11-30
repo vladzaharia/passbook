@@ -47207,6 +47207,13 @@
               "null"
             ]
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "size": {
             "type": "string"
           },
@@ -47224,6 +47231,7 @@
           "createdAt",
           "voidedAt",
           "voidCause",
+          "claimedAt",
           "code"
         ]
       },
@@ -47284,6 +47292,13 @@
                     "null"
                   ]
                 },
+                "claimedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
                 "size": {
                   "type": "string"
                 }
@@ -47297,7 +47312,8 @@
                 "stale",
                 "createdAt",
                 "voidedAt",
-                "voidCause"
+                "voidCause",
+                "claimedAt"
               ]
             }
           },
@@ -47361,6 +47377,13 @@
               "null"
             ]
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "size": {
             "type": "string"
           }
@@ -47374,7 +47397,8 @@
           "stale",
           "createdAt",
           "voidedAt",
-          "voidCause"
+          "voidCause",
+          "claimedAt"
         ]
       },
       "PassesPrintsMarkDrawnResponse": {
@@ -47429,6 +47453,13 @@
               "null"
             ]
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "size": {
             "type": "string"
           }
@@ -47442,7 +47473,8 @@
           "stale",
           "createdAt",
           "voidedAt",
-          "voidCause"
+          "voidCause",
+          "claimedAt"
         ]
       },
       "PassesActivityListResponse": {
@@ -135014,6 +135046,7 @@
                   "createdAt": 1795572000000,
                   "voidedAt": null,
                   "voidCause": null,
+                  "claimedAt": 1795570500000,
                   "code": "P7QK2XJ4MZ3TBWHN5RVC6DLE4A"
                 }
               }
@@ -135110,6 +135143,7 @@
                       "createdAt": 1794362400000,
                       "voidedAt": null,
                       "voidCause": "refund",
+                      "claimedAt": 1795570500000,
                       "size": "a4"
                     }
                   ],
@@ -135212,7 +135246,8 @@
                   "stale": false,
                   "createdAt": 1795399200000,
                   "voidedAt": 1795572000000,
-                  "voidCause": "manual"
+                  "voidCause": "manual",
+                  "claimedAt": 1795570500000
                 }
               }
             }
@@ -135477,7 +135512,8 @@
                   "stale": false,
                   "createdAt": 1795399200000,
                   "voidedAt": null,
-                  "voidCause": null
+                  "voidCause": null,
+                  "claimedAt": 1795570500000
                 }
               }
             }
@@ -197457,6 +197493,12 @@
           }
         },
         "operationId": "public.getA",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "retrieveClaimPage",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
@@ -197487,6 +197529,9 @@
                   "code"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "code": "NW7K2Q"
               }
             }
           }
@@ -197531,6 +197576,15 @@
                     "buttons",
                     "expiresAt"
                   ]
+                },
+                "example": {
+                  "buttons": [
+                    {
+                      "provider": "apple",
+                      "href": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                    }
+                  ],
+                  "expiresAt": 1798790399999
                 }
               }
             }
@@ -197547,6 +197601,12 @@
           }
         },
         "operationId": "public.postPublicPrintClaims",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "createClaim",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
@@ -197599,6 +197659,12 @@
           }
         },
         "operationId": "public.getPublicPrintClaimsByGrantPassPkpass",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "downloadPass",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
@@ -197648,6 +197714,12 @@
           }
         },
         "operationId": "public.getPublicPrintClaimsByGrantGoogle",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "saveToGoogle",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [

@@ -1687,6 +1687,12 @@
     "resource": "printDesigns",
     "method": "downloadPreviewPdf"
   },
+  "public.getA": {
+    "resource": "public.printClaims",
+    "method": "retrieveClaimPage",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
   "public.getBByToken": {
     "resource": "public.bundles",
     "method": "retrievePage",
@@ -1794,6 +1800,24 @@
     "method": "downloadAsset",
     "sdk": false,
     "reason": "Public page or capability link; the signed link in the URL is the credential."
+  },
+  "public.getPublicPrintClaimsByGrantGoogle": {
+    "resource": "public.printClaims",
+    "method": "saveToGoogle",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
+  "public.getPublicPrintClaimsByGrantPassPkpass": {
+    "resource": "public.printClaims",
+    "method": "downloadPass",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
+  "public.postPublicPrintClaims": {
+    "resource": "public.printClaims",
+    "method": "createClaim",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
   },
   "public.getWIByFile": {
     "resource": "public.walletImages",
