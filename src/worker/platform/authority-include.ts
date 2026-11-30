@@ -7,6 +7,7 @@ import {
   PART_EDGES,
   PART_EXEMPT,
   PART_READ_ORG,
+  PART_SHARED_INSERTS,
   PLATFORM_PART_TABLES,
   PLATFORM_SHARED_TABLES,
 } from './authority-part-tables.ts';
@@ -165,7 +166,9 @@ function lintWrite(text: string, scope: GrantScope, holder: boolean): string {
   const { kind, table } = target;
   const platformOnly =
     scope !== 'platform' &&
-    (PLATFORM_PART_TABLES.includes(table) || PLATFORM_SHARED_TABLES.includes(table));
+    (PLATFORM_PART_TABLES.includes(table) ||
+      (PLATFORM_SHARED_TABLES.includes(table) &&
+        !(kind === 'insert' && table in PART_SHARED_INSERTS)));
   if (banned().has(table) || platformOnly)
     throw new AuthorityError(
       'GRANT_UNGUARDED_TABLE',
@@ -178,8 +181,9 @@ function lintWrite(text: string, scope: GrantScope, holder: boolean): string {
   if (!hasConjunct(text, /\{grant\}/g))
     throw override('A write part must carry {grant} as a conjunct.');
   // insertExpressions reads the first SELECT only, so a compound would hide later rows from the ties.
-  if (kind === 'insert' && /\b(?:UNION|INTERSECT|EXCEPT)\b/i.test(depthZero(text)))
-    throw override('An insert part selects from one SELECT: no UNION, INTERSECT or EXCEPT.');
+  // INTERSECT only narrows the first SELECT's rows.
+  if (kind === 'insert' && /\b(?:UNION|EXCEPT)\b/i.test(depthZero(text)))
+    throw override('An insert part selects from one SELECT: no UNION or EXCEPT.');
   const s = scopeOf(text);
   const c: TieContext = { s, scope, holder };
   const ins = kind === 'insert' ? insertExpressions(text) : null;

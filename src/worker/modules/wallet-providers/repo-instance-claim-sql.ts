@@ -33,5 +33,6 @@ export const PART_CURRENT_OPERATION = `scoped_operation AS MATERIALIZED (
     FROM scoped_operation scoped
     JOIN wallet_provider_instance_operations op ON op.id = scoped.id
     JOIN wallet_provider_instances i ON i.id = op.instance_id
+    WHERE i.org_id = {org} AND i.mode = {mode}
   )`;
 export const RETRY_DELAY = `MIN(300000, MAX(1000 * (1 << MIN(op.attempts - 1, 8)), ?))`;

@@ -170,6 +170,8 @@ export function isConjunct(
     if (from !== at) before = before.replace(/(?:\bEXISTS|[\w.{}]+\s+IN)\s*$/i, '');
     if (!LEAD.test(before) || !TRAIL.test(level.slice(to - open - 1))) return false;
     if (open < 0 || open === scope.level || (scope.condition && isSubquery(open))) return true;
+    // A term of one arm of `EXISTS (... UNION ...)` does not hold for the group.
+    if (isSubquery(open) && /\b(?:UNION|INTERSECT|EXCEPT)\b/i.test(level)) return false;
     from = open;
     to = close + 1;
   }

@@ -90,6 +90,26 @@ export const PLATFORM_SHARED_TABLES: readonly string[] = [
   'wallet_provider_releases',
 ];
 
+/** Platform singletons a tenant part may insert (never update or delete), each with the reason. */
+export const PART_SHARED_INSERTS: Readonly<Record<string, string>> = {
+  credential_ref_keyset:
+    'Insert-once and immutable by trigger (0042); the scan claim initializes it on its own grant.',
+};
+
+/**
+ * Platform-or-own rows a part may read (never write) through a tied row that references them, with the
+ * trigger that keeps the reference on the tenant's own rows or platform rows.
+ */
+export const PART_REFS: Readonly<Record<string, { from: string; column: string; reason: string }>> =
+  {
+    wallet_credentials: {
+      from: 'wallet_provider_accounts',
+      column: 'credential_source_id',
+      reason:
+        'wallet_enrolments_source_guard (0112): an own-org or platform source of the same mode.',
+    },
+  };
+
 /** Org-bearing tables no part writes (append-only or trigger-bound) that a part reads by their org. */
 export const PART_READ_ORG: Readonly<Record<string, { mode: boolean }>> = {
   audit_log: { mode: false },

@@ -173,6 +173,10 @@ export function equalities(s: PartScope, d: Def, column: string): { b: Def; c: s
   return out;
 }
 
+// A compound body (`... UNION SELECT ?`) yields rows its first SELECT does not tie.
+const compound = (s: PartScope, open: number) =>
+  /\b(?:UNION|INTERSECT|EXCEPT)\b/i.test(depthZero(s.text.slice(open + 1, closeOf(s.text, open))));
+
 /** `d.column IN (SELECT b.c FROM ...)` as a conjunct at `d`'s level, with `b` the first table of that SELECT. */
 export function memberships(s: PartScope, d: Def, column: string): { b: Def; c: string }[] {
   const re = new RegExp(
@@ -184,7 +188,8 @@ export function memberships(s: PartScope, d: Def, column: string): { b: Def; c: 
     const at = m.index ?? 0;
     const open = at + m[0].indexOf('(');
     const b = s.defs.find((x) => x.level === open);
-    if (!b || (m[2] && m[2].toLowerCase() !== b.alias) || !refersTo(s, d, m[1], at)) continue;
+    if (!b || compound(s, open) || (m[2] && m[2].toLowerCase() !== b.alias)) continue;
+    if (!refersTo(s, d, m[1], at)) continue;
     if (conjunct(s, d, at, closeOf(s.text, open) + 1))
       out.push({ b, c: (m[3] ?? '').toLowerCase() });
   }

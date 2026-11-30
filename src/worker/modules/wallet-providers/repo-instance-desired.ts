@@ -121,19 +121,18 @@ export async function grantDesiredOperation(
     ),
     writePart(
       `UPDATE wallet_provider_instance_operations SET state = 'superseded', completed_at = ?
-      WHERE instance_id = ? AND version < ? AND state IN ('pending', 'retry')
-        AND credential_keyset_commitment = ${pinnedKeysetSql}
-        AND EXISTS (SELECT 1 FROM wallet_provider_instances i WHERE i.id = ? AND i.desired_operation_id = ?
+      WHERE instance_id IN (SELECT i.id FROM wallet_provider_instances i WHERE i.id = ? AND i.desired_operation_id = ?
           AND i.org_id = {org} AND i.mode = {mode} AND i.credential_keyset_commitment = ${pinnedKeysetSql})
-        AND {grant}`,
-      [p.now, p.instanceId, next, p.instanceId, p.operationId],
+        AND version < ? AND state IN ('pending', 'retry')
+        AND credential_keyset_commitment = ${pinnedKeysetSql} AND {grant}`,
+      [p.now, p.instanceId, p.operationId, next],
     ),
     writePart(
       `INSERT INTO wallet_provider_instance_operations
         (id, instance_id, version, kind, request_hash, pass_version, pass_revision, lifecycle_generation,
          pass_credential_generation, issuing_release_id, projection_release_id, account_revision, adapter_revision, policy_revision,
          credential_keyset_commitment, created_at, credential_version_id, pass_row_version, account_epoch)
-      SELECT ?, i.id, ?, '${p.kind}', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${pinnedKeysetSql}, ?, ${sourcePinSql('i.account_id')}, ?, ?
+      SELECT ?, i.id, ?, '${p.kind}', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${pinnedKeysetSql}, ?, ${sourcePinSql('i.account_id', true)}, ?, ?
       FROM wallet_provider_instances i
       WHERE i.id = ? AND i.desired_operation_id = ? AND i.org_id = {org} AND i.mode = {mode}
         AND i.credential_keyset_commitment = ${pinnedKeysetSql} AND {grant}`,

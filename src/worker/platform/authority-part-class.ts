@@ -12,6 +12,7 @@ import {
   PART_EDGES,
   PART_EXEMPT,
   PART_READ_ORG,
+  PART_REFS,
   PLATFORM_PART_TABLES,
   PLATFORM_SHARED_TABLES,
 } from './authority-part-tables.ts';
@@ -88,10 +89,21 @@ export function defTied(c: TieContext, d: Def, strict = false, seen = new Set<De
   if (c.holder && holderPin(c, d, strict)) return true;
   if (cls.kind === 'org')
     return (
-      markerTied(c.s, d, cls.column, 'org', strict) &&
-      (c.scope !== 'org_mode' || !cls.mode || markerTied(c.s, d, 'mode', 'mode', strict))
+      (markerTied(c.s, d, cls.column, 'org', strict) &&
+        (c.scope !== 'org_mode' || !cls.mode || markerTied(c.s, d, 'mode', 'mode', strict))) ||
+      (!strict && refHeld(c, d, seen))
     );
   return edgesOf(d.table).some((e) => edgeHeld(c, d, e, strict, seen));
+}
+
+/** `d.id = b.column` for a tied `b` that PART_REFS lets reference `d`'s table. */
+function refHeld(c: TieContext, d: Def, seen: Set<Def>): boolean {
+  const ref = PART_REFS[d.table];
+  if (!ref || seen.has(d)) return false;
+  const next = new Set(seen).add(d);
+  return equalities(c.s, d, 'id').some(
+    (v) => v.b.table === ref.from && v.c === ref.column && defTied(c, v.b, false, next),
+  );
 }
 
 /**

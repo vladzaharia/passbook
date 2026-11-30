@@ -1,12 +1,15 @@
 // Shapes that once passed the part lints with no tenant tie, and real statements that must keep passing.
 import { describe, expect, it } from 'vitest';
+import { credentialRefKeysetInitializeStmt } from '../modules/passes/repo-credential-keyset.ts';
 import { payloadPart } from '../modules/passes/repo-credential-transfer-payload.ts';
 import { versionStatementSql } from '../modules/templates/repo.ts';
 import { versionHashesSql } from '../modules/templates/repo-version-hashes.ts';
+import { sourcePinSql } from '../modules/wallet-providers/repo-account-source.ts';
 import { codeOf } from './authority-ext-fixtures.ts';
 import { buildPart, type GrantPart, readPart, writePart } from './authority-include.ts';
 import type { GrantScope } from './authority-principal.ts';
 import type { SqlValue } from './db.ts';
+import { splitRaceTag } from './race-tag.ts';
 
 const OVERRIDE = 'GRANT_SCOPE_OVERRIDE';
 const params = (sql: string): SqlValue[] => [...sql.matchAll(/\?/g)].map((_, i) => `p${i}`);
@@ -40,6 +43,30 @@ describe('a write tie is on the target, at its own level', () => {
         'UPDATE registrations SET push_token = ? WHERE pass_id IN (SELECT p.id FROM passes p WHERE p.id = ? AND p.org_id = {org} AND p.mode = {mode}) AND {grant}',
       ),
     ).toBeNull();
+  });
+
+  const tied = 'p.org_id = {org} AND p.mode = {mode}';
+  it('accepts an EXISTS on a tied parent correlated to the target', () => {
+    expect(
+      write(
+        `UPDATE registrations AS r SET push_token = ? WHERE EXISTS (SELECT 1 FROM passes p WHERE p.id = r.pass_id AND ${tied}) AND {grant}`,
+      ),
+    ).toBeNull();
+  });
+
+  it('refuses an EXISTS that is negated, uncorrelated, untied or optional', () => {
+    const upd = 'UPDATE registrations AS r SET push_token = ? WHERE';
+    for (const sql of [
+      `${upd} NOT EXISTS (SELECT 1 FROM passes p WHERE p.id = r.pass_id AND ${tied}) AND {grant}`,
+      `${upd} EXISTS (SELECT 1 FROM passes p WHERE p.id = ? AND ${tied}) AND r.pass_id = ? AND {grant}`,
+      `${upd} EXISTS (SELECT 1 FROM passes p WHERE p.id = r.pass_id AND p.mode = {mode}) AND {grant}`,
+      `${upd} EXISTS (SELECT 1 FROM passes p WHERE p.id = r.pass_id OR ${tied}) AND {grant}`,
+      `${upd} (r.id = ? OR EXISTS (SELECT 1 FROM passes p WHERE p.id = r.pass_id AND ${tied})) AND {grant}`,
+      `${upd} EXISTS (SELECT 1 FROM passes p JOIN registrations r ON r.pass_id = p.id WHERE p.id = r.pass_id AND ${tied}) AND {grant}`,
+      `${upd} EXISTS (SELECT 1 FROM passes p WHERE p.id = r.pass_id AND ${tied} UNION SELECT 1) AND {grant}`,
+      `${upd} r.pass_id IN (SELECT p.id FROM passes p WHERE ${tied} UNION SELECT ?) AND {grant}`,
+    ])
+      expect(write(sql), sql).toBe(OVERRIDE);
   });
 });
 
@@ -146,6 +173,24 @@ describe('a write ties what it reads', () => {
     ).toBe(OVERRIDE);
   });
 
+  it('reads a platform-or-own credential only through a tied enrolment source', () => {
+    const insert = (pin: string) =>
+      write(
+        `INSERT INTO wallet_provider_instance_operations (id, instance_id, credential_version_id)
+         SELECT ?, i.id, ${pin} FROM wallet_provider_instances i
+         WHERE i.id = ? AND i.org_id = {org} AND i.mode = {mode} AND {grant}`,
+      );
+    expect(insert(sourcePinSql('i.account_id', true))).toBeNull();
+    expect(insert(sourcePinSql('i.account_id'))).toBe(OVERRIDE);
+    const via = (column: string, tie: string) =>
+      `(SELECT sc.current_version_id FROM wallet_provider_accounts sa JOIN wallet_credentials sc
+        ON sc.id = sa.${column} WHERE sa.id = i.account_id${tie})`;
+    expect(insert(via('credential_id', ' AND sa.org_id = {org} AND sa.mode = {mode}'))).toBe(
+      OVERRIDE,
+    );
+    expect(insert(via('credential_source_id', ' AND sa.mode = {mode}'))).toBe(OVERRIDE);
+  });
+
   it('accepts a source tied to the tenant', () => {
     expect(
       write(
@@ -201,5 +246,33 @@ describe('real template and transfer statements', () => {
       env,
     );
     expect(lint(holder, 'org_mode', true)).toBeNull();
+  });
+});
+
+describe('a platform singleton a tenant part may insert', () => {
+  it('accepts the keyset initialization the scan claim carries, and nothing else on it', () => {
+    let sql = '';
+    const prepare = (s: string) => {
+      sql = s;
+      return { bind: () => ({}) };
+    };
+    credentialRefKeysetInitializeStmt({ prepare } as never, 'a'.repeat(64), {
+      sql: '{grant}',
+      params: [],
+    });
+    expect(lint(writePart(splitRaceTag(sql).body, params(sql)))).toBeNull();
+    expect(write('UPDATE credential_ref_keyset SET commitment = ? WHERE id = 1 AND {grant}')).toBe(
+      'GRANT_UNGUARDED_TABLE',
+    );
+    expect(write('INSERT INTO nfc_tag_systems (id) SELECT ? WHERE {grant}')).toBe(
+      'GRANT_UNGUARDED_TABLE',
+    );
+  });
+
+  it('refuses an insert compound that can add rows', () => {
+    const src = `INSERT INTO broadcasts (id, org_id, mode) SELECT ?, {org}, {mode} WHERE {grant}`;
+    expect(write(src)).toBeNull();
+    expect(write(`${src} UNION SELECT ?, ?, ?`)).toBe(OVERRIDE);
+    expect(write(`${src} EXCEPT SELECT ?, ?, ? WHERE {grant}`)).toBe(OVERRIDE);
   });
 });
