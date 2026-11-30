@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ScanCard } from '../../../shared/contracts/scan.ts';
-import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
+import { scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import { Button } from '../../ui/button.tsx';
