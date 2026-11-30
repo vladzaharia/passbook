@@ -4414,5 +4414,23 @@
     "when": "The template got a newer version than the baseVersion the ops were written against.",
     "fix": "Fetch the newest version, rewrite the ops against it and send them again.",
     "retryable": false
+  },
+  "BRAND_NOT_FOUND": {
+    "title": "Brand not found",
+    "when": "No brand with this id exists in the organization.",
+    "fix": "List the brands with GET /api/v1/orgs/{orgId}/brands and use one of its ids.",
+    "retryable": false
+  },
+  "BRAND_CHANGED": {
+    "title": "Brand changed",
+    "when": "The brand was edited after you read it, so expectedRevision is stale.",
+    "fix": "Read the brand again, apply your change to the new revision and send it again.",
+    "retryable": false
+  },
+  "BRAND_IN_USE": {
+    "title": "Brand in use",
+    "when": "A template still uses the brand, so it cannot be archived.",
+    "fix": "Move its templates to another brand, then archive it.",
+    "retryable": false
   }
 }
