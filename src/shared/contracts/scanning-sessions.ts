@@ -148,6 +148,8 @@ export const ScanningSessionSchema = z.object({
   /** The hold in force, if any. */
   hold: SessionHoldSchema.nullable().optional(),
   window: SessionWindowSchema.optional(),
+  /** Devices may ask another device's staff to approve (`scanning.approvals`). Default on. */
+  remoteApprovals: z.boolean(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
   deviceCount: z.number().int(),
@@ -175,6 +177,7 @@ export const UpdateScanningSessionSchema = z.strictObject({
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
   status: ScanningSessionStatusSchema.optional(),
+  remoteApprovals: z.boolean().optional(),
   /** With status `ended`: revoke every device of the session in the same write. Default false. */
   removeDevices: z.boolean().optional(),
   revision: TimestampSchema.optional(),
