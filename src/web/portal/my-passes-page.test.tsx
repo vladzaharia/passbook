@@ -155,7 +155,7 @@ describe('my passes', () => {
   ])(
     'a %s pass in the URL shows the ended state, one way back, no Try again',
     async (_n, over, title) => {
-      // Wide: /passes/:id is My passes with that pass in front.
+      // Wide: the same pass page as on a phone.
       vi.spyOn(window, 'matchMedia').mockImplementation(
         (q) =>
           ({
@@ -174,7 +174,7 @@ describe('my passes', () => {
       expect(await screen.findByText(title)).toBeInTheDocument();
       expect(screen.getByRole('link', { name: HOLDER_COPY.goToMyPasses })).toHaveAttribute(
         'href',
-        '/',
+        '/passes',
       );
       expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     },

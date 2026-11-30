@@ -24,7 +24,6 @@ import {
 } from '../ui/index.ts';
 import { myPassesQuery } from './api.ts';
 import { browserDevice } from './device.ts';
-import { EndedCard } from './ended-card.tsx';
 import { MyPassesStack, type StackItem } from './my-passes-stack.tsx';
 import { PassDetailPage } from './pass-detail-page.tsx';
 import { PassNotices } from './pass-notices.tsx';
@@ -136,17 +135,13 @@ export function MyPassesPage({ selectedId }: { selectedId?: string }) {
     return <PassDetailPage passId={selectedId} />;
   }
 
-  // The URL selects a voided, expired or removed pass: the shared ended state, one way back.
-  if (selectedId && front?.pass.id === selectedId) {
-    const ended = holderState(front.pass, front.view);
-    if (ended !== 'active') {
-      return (
-        <>
-          <SelectedTitle actions={null} />
-          <EndedCard state={ended} orgName={front.pass.orgName} myPassesHref="/" />
-        </>
-      );
-    }
+  // The URL selects a voided, expired or removed pass: its own page (the ended state), at every width.
+  if (
+    selectedId &&
+    front?.pass.id === selectedId &&
+    holderState(front.pass, front.view) !== 'active'
+  ) {
+    return <PassDetailPage passId={selectedId} />;
   }
 
   const pick = (id: string) => {
