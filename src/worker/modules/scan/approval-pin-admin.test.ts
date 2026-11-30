@@ -28,12 +28,12 @@ describe('an admin joined to a device needs a recent step-up under every mode', 
       const stale = now - (STEP_UP_SECONDS + 5) * 1000;
       for (const t of [stale, null]) {
         await expect(
-          requireDecisionPin(kit.ctx, admin(t), 'undo', undefined),
+          requireDecisionPin(kit.ctx, admin(t), 'remote_undo', undefined),
         ).rejects.toMatchObject({
           code: 'STEP_UP_REQUIRED',
         });
       }
-      const fresh = await requireDecisionPin(kit.ctx, admin(now - 1000), 'undo', undefined);
+      const fresh = await requireDecisionPin(kit.ctx, admin(now - 1000), 'remote_undo', undefined);
       expect(fresh).toMatchObject({ pinEntered: false, stepUp: true });
     });
   }
