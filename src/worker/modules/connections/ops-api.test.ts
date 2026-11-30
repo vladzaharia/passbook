@@ -65,6 +65,7 @@ async function killOp(passId: string) {
     advance(kit, 25 * 3_600_000);
   }
   upstream.failure = null;
+  headers = (await makeSession(kit, { userId: kit.actor.id, roles: ['admin', 'user'] })).headers;
 }
 
 describe('ops api', () => {
@@ -86,7 +87,7 @@ describe('ops api', () => {
     );
     expect(rest.items.map((o) => o.id)).not.toContain(first2.items[0]?.id);
     expect(first2.items.length + rest.items.length).toBe(4);
-    expect((await call('GET', `/connections/${id}/ops?cursor=junk`)).status).toBe(400);
+    expect((await call('GET', `/connections/${id}/ops?cursor=junk`)).status).toBe(422);
   });
 
   it('retries a dead op once: replay changes nothing and the lane sends it once', async () => {
