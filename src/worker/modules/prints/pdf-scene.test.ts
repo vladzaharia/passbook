@@ -271,7 +271,9 @@ describe('renderScene', () => {
     );
     expect(forms).toHaveLength(1);
     const box = (
-      (forms[0] as [unknown, { dict: PDFDict }])[1].dict.lookup(PDFName.of('BBox')) as PDFArray
+      (forms[0] as unknown as [unknown, { dict: PDFDict }])[1].dict.lookup(
+        PDFName.of('BBox'),
+      ) as PDFArray
     )
       .asArray()
       .map((n) => (n as PDFNumber).asNumber());
