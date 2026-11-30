@@ -21,10 +21,13 @@ export function SignInFields({
   set,
   staff,
   errors,
+  onGated,
 }: {
   draft: AddDeviceDraft;
   set: (patch: Partial<AddDeviceDraft>) => void;
   staff: readonly StaffOption[];
+  /** Personal is below the plan: opens its Included from page. */
+  onGated?: (() => void) | undefined;
   errors: Record<string, string | undefined>;
 }) {
   return (
@@ -34,9 +37,10 @@ export function SignInFields({
           <Select
             {...p}
             value={draft.ownership}
-            onValueChange={(v) =>
-              set({ ownership: v as AddDeviceDraft['ownership'], personalStaffId: '' })
-            }
+            onValueChange={(v) => {
+              if (v === 'personal' && onGated) return onGated();
+              set({ ownership: v as AddDeviceDraft['ownership'], personalStaffId: '' });
+            }}
             options={opts(SCAN_HELP_COPY.ownership)}
           />
         )}
@@ -73,10 +77,13 @@ export function AlertFields({
   draft,
   set,
   zones,
+  onGated,
 }: {
   draft: AddDeviceDraft;
   set: (patch: Partial<AddDeviceDraft>) => void;
   zones: readonly ZoneOption[];
+  /** Ring and coverage are below the plan: opens their Included from page. */
+  onGated?: (() => void) | undefined;
 }) {
   const covered = draft.coverage;
   return (
@@ -86,7 +93,10 @@ export function AlertFields({
           <Select
             {...p}
             value={draft.alerts}
-            onValueChange={(v) => set({ alerts: v as AddDeviceDraft['alerts'] })}
+            onValueChange={(v) => {
+              if (v === 'ring' && onGated) return onGated();
+              set({ alerts: v as AddDeviceDraft['alerts'] });
+            }}
             options={[{ value: 'default', label: 'Default' }, ...opts(SCAN_HELP_COPY.alerts)]}
           />
         )}
@@ -97,7 +107,10 @@ export function AlertFields({
           <CheckboxField
             label="All zones"
             checked={covered === null}
-            onCheckedChange={(on) => set({ coverage: on === true ? null : zones.map((z) => z.id) })}
+            onCheckedChange={(on) => {
+              if (on !== true && onGated) return onGated();
+              set({ coverage: on === true ? null : zones.map((z) => z.id) });
+            }}
           />
           {zones.map((z) => (
             <CheckboxField
@@ -106,11 +119,13 @@ export function AlertFields({
               checked={covered === null || covered.includes(z.id)}
               disabled={covered === null}
               onCheckedChange={(on) =>
-                set({
-                  coverage: (covered ?? [])
-                    .filter((id) => id !== z.id)
-                    .concat(on === true ? z.id : []),
-                })
+                onGated
+                  ? onGated()
+                  : set({
+                      coverage: (covered ?? [])
+                        .filter((id) => id !== z.id)
+                        .concat(on === true ? z.id : []),
+                    })
               }
             />
           ))}

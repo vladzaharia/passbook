@@ -3,13 +3,13 @@ import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { ScanHelpAdminListSchema } from '@/shared/contracts/scan-help.ts';
 import { ScanDeviceSignOutSchema } from '@/shared/contracts/scan-session.ts';
+import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { startOfDay } from '@/shared/zoned.ts';
 import { api } from '@/web/lib/api.ts';
 import { formatTime, todayKey } from '@/web/lib/format.ts';
 import { Badge, Button, ConfirmDialog, toast } from '@/web/ui/index.ts';
 
 const KEY = ['admin', 'scanning', 'device-requests'] as const;
-const words = (v: string) => `${v.charAt(0).toUpperCase()}${v.slice(1).replaceAll('_', ' ')}`;
 
 /** What this staff device asked for or decided today, in the session's time zone. */
 export function useDeviceRequests(scannerId: string, timeZone: string) {
@@ -67,12 +67,12 @@ export function DeviceRequests({
               data-testid="device-request"
             >
               <span className="min-w-0 truncate">
-                {words(r.topic)}
+                {SCAN_HELP_COPY.topicLabel[r.topic]}
                 <span className="ml-2 text-xs text-fg-muted">
                   {formatTime(r.raisedAt, timeZone)}
                 </span>
               </span>
-              <Badge>{words(r.state)}</Badge>
+              <Badge>{SCAN_HELP_COPY.stateLabel[r.state]}</Badge>
             </li>
           ))}
         </ul>

@@ -3,7 +3,9 @@ import { useMemo, useState } from 'react';
 import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { isApiError } from '@/web/lib/errors.ts';
+import { IncludedGate } from '@/web/ui/included-gate.tsx';
 import {
+  Button,
   FormField,
   Input,
   QueryFailed,
@@ -14,6 +16,7 @@ import {
 } from '@/web/ui/index.ts';
 import { gatedFeature } from '@/web/ui/query-failure.ts';
 import { type Pairing, PairingFace } from '../pairing-face.tsx';
+import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { useZones } from '../zones/zones-api.ts';
 import {
   ADD_STEPS,
@@ -65,6 +68,9 @@ export function AddDeviceDialog({
   const [auto, setAuto] = useState(setup);
   const [made, setMade] = useState<{ id: string; name: string; pairing: Pairing | null }>();
   const [gated, setGated] = useState<unknown>();
+  const [upfront, setUpfront] = useState(false);
+  const entitled = useEntitled(session.orgId, APPROVALS_KEY);
+  const gateIf = entitled ? undefined : () => setUpfront(true);
   const add = useAddSessionDevice(session.id);
   const staff = useSessionStaff(session.orgId);
   const zoneList = useZones(session.orgId);
@@ -117,6 +123,15 @@ export function AddDeviceDialog({
     onFinish: submit,
   });
   const body = () => {
+    if (upfront)
+      return (
+        <div className="grid gap-4">
+          <IncludedGate feature={APPROVALS_KEY} orgId={session.orgId} />
+          <Button variant="ghost" className="justify-self-start" onClick={() => setUpfront(false)}>
+            Back
+          </Button>
+        </div>
+      );
     switch (w.id) {
       case 'kind':
         return <KindTiles value={draft.kind} onChange={(kind) => set({ kind })} />;
@@ -159,9 +174,11 @@ export function AddDeviceDialog({
           </div>
         );
       case 'signin':
-        return <SignInFields draft={draft} set={set} staff={people} errors={w.errors} />;
+        return (
+          <SignInFields draft={draft} set={set} staff={people} errors={w.errors} onGated={gateIf} />
+        );
       case 'alerts':
-        return <AlertFields draft={draft} set={set} zones={zones} />;
+        return <AlertFields draft={draft} set={set} zones={zones} onGated={gateIf} />;
       default:
         return <AddReview draft={draft} people={people} zones={zones} onEdit={w.go} />;
     }

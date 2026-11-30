@@ -4501,6 +4501,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "GET /api/v1/scan-setups 200.items[].ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "GET /api/v1/scan-setups 200.items[].personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetups",
+    "op": "GET /api/v1/scan-setups",
+    "change": "200.items[].personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
     "key": "GET /api/v1/scan-setups 200.items[].settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.getScanSetups",
@@ -4539,6 +4555,22 @@
     "op": "GET /api/v1/scan-setups/{id}",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "GET /api/v1/scan-setups/{id} 200.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanSetupsById",
+    "op": "GET /api/v1/scan-setups/{id}",
+    "change": "200.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
   },
   {
     "key": "GET /api/v1/scan-setups/{id} 200.settings.appearance: field added",
@@ -5061,6 +5093,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "GET /api/v1/scanners 200.items[].ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "GET /api/v1/scanners 200.items[].personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.getScanners",
+    "op": "GET /api/v1/scanners",
+    "change": "200.items[].personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
     "key": "GET /api/v1/scanners 200.items[].settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.getScanners",
@@ -5099,6 +5147,22 @@
     "op": "GET /api/v1/scanners/{id}",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "GET /api/v1/scanners/{id} 200.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.getScannersById",
+    "op": "GET /api/v1/scanners/{id}",
+    "change": "200.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
   },
   {
     "key": "GET /api/v1/scanners/{id} 200.settings.appearance: field added",
@@ -6836,6 +6900,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "PATCH /api/v1/scan-setups/{id} 200.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScanSetupsById",
+    "op": "PATCH /api/v1/scan-setups/{id}",
+    "change": "200.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
     "key": "PATCH /api/v1/scan-setups/{id} 200.settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.patchScanSetupsById",
@@ -6930,6 +7010,22 @@
     "op": "PATCH /api/v1/scanners/{id}",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} 200.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "PATCH /api/v1/scanners/{id} 200.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.patchScannersById",
+    "op": "PATCH /api/v1/scanners/{id}",
+    "change": "200.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
   },
   {
     "key": "PATCH /api/v1/scanners/{id} 200.settings.appearance: field added",
@@ -10946,6 +11042,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "POST /api/v1/scan-setups 201.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "POST /api/v1/scan-setups 201.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanSetups",
+    "op": "POST /api/v1/scan-setups",
+    "change": "201.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
     "key": "POST /api/v1/scan-setups 201.settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.postScanSetups",
@@ -13010,6 +13122,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "POST /api/v1/scanners 201.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "POST /api/v1/scanners 201.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.postScanners",
+    "op": "POST /api/v1/scanners",
+    "change": "201.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
     "key": "POST /api/v1/scanners 201.settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.postScanners",
@@ -13082,6 +13210,22 @@
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
   },
   {
+    "key": "POST /api/v1/scanners/{id}/mode 200.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/mode 200.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdMode",
+    "op": "POST /api/v1/scanners/{id}/mode",
+    "change": "200.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
     "key": "POST /api/v1/scanners/{id}/mode 200.settings.appearance: field added",
     "class": "additive",
     "operationId": "scanners.postScannersByIdMode",
@@ -13120,6 +13264,22 @@
     "op": "POST /api/v1/scanners/{id}/pair-here",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/pair-here 200.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdPairHere",
+    "op": "POST /api/v1/scanners/{id}/pair-here",
+    "change": "200.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
   },
   {
     "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.appearance: field added",
@@ -13176,6 +13336,22 @@
     "op": "POST /api/v1/scanners/{id}/revoke",
     "change": "200.deviceRole: enum value \"kiosk\" added",
     "note": "Scanning devices may now be kiosk, monitor, customer or scan by deviceRole."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.ownership: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.ownership: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+  },
+  {
+    "key": "POST /api/v1/scanners/{id}/revoke 200.personalStaffId: field added",
+    "class": "additive",
+    "operationId": "scanners.postScannersByIdRevoke",
+    "op": "POST /api/v1/scanners/{id}/revoke",
+    "change": "200.personalStaffId: field added",
+    "note": "Scanners now report ownership (shared or personal) and personalStaffId."
   },
   {
     "key": "POST /api/v1/scanners/{id}/revoke 200.settings.appearance: field added",

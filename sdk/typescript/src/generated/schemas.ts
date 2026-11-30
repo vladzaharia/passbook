@@ -2308,6 +2308,8 @@ export type CreatedScanner = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -12150,6 +12152,8 @@ export type ScanSetupsCreateResponse = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -12200,6 +12204,8 @@ export type ScanSetupsListResponse = {
     mode: "live" | "test";
     kind: "device" | "terminal" | "display";
     deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+    ownership?: "shared" | "personal";
+    personalStaffId?: string | null;
     name: string;
     accepts: {
       templateIds: Array<string>;
@@ -12246,6 +12252,8 @@ export type ScanSetupsRetrieveResponse = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -12342,6 +12350,8 @@ export type ScanSetupsUpdateResponse = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -12754,6 +12764,8 @@ export type Scanner = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;

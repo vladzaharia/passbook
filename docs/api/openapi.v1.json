@@ -19686,6 +19686,21 @@
               "kiosk"
             ]
           },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
           "name": {
             "type": "string"
           },
@@ -19886,6 +19901,21 @@
               "monitor",
               "kiosk"
             ]
+          },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
           },
           "name": {
             "type": "string"
@@ -78568,6 +78598,21 @@
                     "kiosk"
                   ]
                 },
+                "ownership": {
+                  "type": "string",
+                  "enum": [
+                    "shared",
+                    "personal"
+                  ]
+                },
+                "personalStaffId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
                 "name": {
                   "type": "string"
                 },
@@ -79220,6 +79265,21 @@
               "kiosk"
             ]
           },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
           "name": {
             "type": "string"
           },
@@ -79524,6 +79584,21 @@
               "monitor",
               "kiosk"
             ]
+          },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
           },
           "name": {
             "type": "string"
@@ -80133,6 +80208,21 @@
               "monitor",
               "kiosk"
             ]
+          },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
           },
           "name": {
             "type": "string"

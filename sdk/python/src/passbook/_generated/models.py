@@ -4905,6 +4905,8 @@ class CreatedScanner(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: CreatedScannerAccepts1 | CreatedScannerAccepts2 | CreatedScannerAccepts3 | None
     settings: ScannerSettings
@@ -13721,6 +13723,8 @@ class ScanSetupsCreateResponse(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsCreateResponseAccepts1 | ScanSetupsCreateResponseAccepts2 | ScanSetupsCreateResponseAccepts3 | None
     settings: ScannerSettings
@@ -13756,6 +13760,8 @@ class ScanSetupsListItem(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsListItemAccepts1 | ScanSetupsListItemAccepts2 | ScanSetupsListItemAccepts3 | None
     settings: ScannerSettings
@@ -13794,6 +13800,8 @@ class ScanSetupsListResponseItemsItem(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsListResponseItemsItemAccepts1 | ScanSetupsListResponseItemsItemAccepts2 | ScanSetupsListResponseItemsItemAccepts3 | None
     settings: ScannerSettings
@@ -13828,6 +13836,8 @@ class ScanSetupsRetrieveResponse(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsRetrieveResponseAccepts1 | ScanSetupsRetrieveResponseAccepts2 | ScanSetupsRetrieveResponseAccepts3 | None
     settings: ScannerSettings
@@ -13912,6 +13922,8 @@ class ScanSetupsUpdateResponse(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScanSetupsUpdateResponseAccepts1 | ScanSetupsUpdateResponseAccepts2 | ScanSetupsUpdateResponseAccepts3 | None
     settings: ScannerSettings
@@ -14301,6 +14313,8 @@ class Scanner(_Model):
     mode: _Literal["live", "test"] | str
     kind: _Literal["device", "terminal", "display"] | str
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
     name: str
     accepts: ScannerAccepts1 | ScannerAccepts2 | ScannerAccepts3 | None
     settings: ScannerSettings

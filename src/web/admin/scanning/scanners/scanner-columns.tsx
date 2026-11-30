@@ -23,6 +23,7 @@ export function scannerColumns(
   now: number,
   eventName: (id: string) => string | undefined,
   session: (id: string | undefined) => { id: string; name: string; orgId: string } | undefined,
+  staffName: (id: string) => string | undefined = () => undefined,
 ): DataColumnDef<ScannerDto, never>[] {
   return [
     {
@@ -50,6 +51,19 @@ export function scannerColumns(
       id: 'kind',
       meta: { hideBelow: 'lg', stackHidden: true, nowrap: true },
       cell: ({ row }) => SCAN_HELP_COPY.kind[row.original.deviceRole],
+    },
+    {
+      header: 'Owner',
+      id: 'owner',
+      meta: { hideBelow: 'lg', stackHidden: true, nowrap: true },
+      cell: ({ row }) => {
+        const s = row.original;
+        if (s.deviceRole !== 'scan' || s.kind !== 'device')
+          return <span className="text-fg-muted">—</span>;
+        return s.ownership === 'personal'
+          ? (staffName(s.personalStaffId ?? '') ?? 'Personal')
+          : 'Shared';
+      },
     },
     {
       header: 'Status',

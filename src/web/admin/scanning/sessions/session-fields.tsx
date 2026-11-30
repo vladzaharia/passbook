@@ -1,6 +1,8 @@
 import { zoneOptions } from '@/web/lib/timezones.ts';
+import { IncludedGate } from '@/web/ui/included-gate.tsx';
 import { FormField, Input, Select, SwitchRow } from '@/web/ui/index.ts';
 import { CheckInFields } from '../check-in-fields.tsx';
+import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { AdmitsPicker } from './admits-picker.tsx';
 import { AdmitsRules } from './admits-rules.tsx';
 import type { SessionDraft as ScannerDraft } from './draft.ts';
@@ -199,6 +201,21 @@ export function SessionFields({
     return (
       <SessionCustomerFields value={draft.customer} onChange={(customer) => set({ customer })} />
     );
-  if (step === 'requests') return <SessionRequestsFields draft={draft} set={set} />;
+  if (step === 'requests') return <RequestsStep draft={draft} set={set} />;
   return <SessionDefaults draft={draft} set={set} />;
+}
+
+function RequestsStep({
+  draft,
+  set,
+}: {
+  draft: ScannerDraft;
+  set: (patch: Partial<ScannerDraft>) => void;
+}) {
+  const entitled = useEntitled(draft.orgId, APPROVALS_KEY);
+  return entitled ? (
+    <SessionRequestsFields draft={draft} set={set} />
+  ) : (
+    <IncludedGate feature={APPROVALS_KEY} orgId={draft.orgId} />
+  );
 }
