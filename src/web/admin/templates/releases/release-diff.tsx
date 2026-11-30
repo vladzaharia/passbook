@@ -12,6 +12,7 @@ const GROUP = {
   back: 'Back',
   images: 'Images',
   barcode: 'Barcode',
+  brand: 'Brand',
 } as const;
 
 function Value({

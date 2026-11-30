@@ -47,6 +47,7 @@ export function anonBlueprint(b: BlueprintPreview): AnonBlueprint {
       blueprint: true,
       shared: false,
       icon: null,
+      brandId: null,
       group: null,
       aliases: [],
       fromBlueprint: null,
