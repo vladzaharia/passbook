@@ -149,6 +149,32 @@ describe('session store', () => {
     });
   });
 
+  it('refuses a Polaris ID row older than the shortened lifetimes despite its stored expiries', async () => {
+    const legacy = async (age: number, idle: number) => {
+      const user = await makeUser(fixtures(h.env));
+      const cookieValue = `legacy-${age}-${idle}`;
+      const now = clock.now();
+      await run(
+        h.env.DB,
+        `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at, idle_expires_at, expires_at)
+         VALUES (?, ?, 'oidc', ?, '["user"]', 'csrf', ?, ?, ?, ?)`,
+        [
+          await sha256Hex(cookieValue),
+          user.id,
+          now,
+          now - age,
+          now - idle,
+          now + 7 * DAY,
+          now + 30 * DAY,
+        ],
+      );
+      return createSessionStore(h.env, clock).resolve(cookieValue);
+    };
+    expect(await legacy(8 * DAY, HOUR)).toBeNull();
+    expect(await legacy(2 * DAY, 9 * HOUR)).toBeNull();
+    expect(await legacy(2 * DAY, HOUR)).not.toBeNull();
+  });
+
   it('throttles last_seen writes', async () => {
     const { session, store } = await open(['user']);
     const seen = async () =>

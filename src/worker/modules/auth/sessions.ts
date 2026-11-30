@@ -117,6 +117,12 @@ export async function resolveSessionByHash(
   const roles = parseRoles(row.roles);
   if (roles.length === 0) return null;
   const life = lifetimeFor(roles, row.amr);
+  // Rows made before the Polaris ID lifetimes shortened still carry the old stored expiries.
+  if (
+    row.amr === 'oidc' &&
+    (now >= row.created_at + life.absoluteMs || now >= row.last_seen_at + life.idleMs)
+  )
+    return null;
   if (touch && now - row.last_seen_at >= life.touchEveryMs) {
     await repo.touchSession(env.DB, idHash, now, life.idleMs);
   }
