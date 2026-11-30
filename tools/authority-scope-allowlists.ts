@@ -26,8 +26,8 @@ export interface RawWriteEntry {
 export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
   'src/worker/modules/prints/repo-claims.ts': {
     reason:
-      'the public add-to-phone claim by print code: the printed code is the bearer and no principal exists; it marks one unclaimed active print and undoes that mark when its grant cannot be written',
-    writes: ['pass_prints:3aa3895768c0', 'pass_prints:8e585890476c'],
+      'the public add-to-phone claim by print code: the printed code is the bearer and no principal exists; it marks one unclaimed active print in the same batch that writes its grant',
+    writes: ['pass_prints:3aa3895768c0'],
   },
   'src/worker/modules/orgs/repo-branding.ts': {
     reason:

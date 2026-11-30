@@ -1,24 +1,24 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { authTokenOf } from '../../../../test/helpers/index.ts';
 import { PrintClaimSchema } from '../../../shared/contracts/print-claims.ts';
-import { sha256Hex } from '../../platform/ids.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
+import { renderClaimPage } from '../../ssr/claim-page.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { codeOf, key, startScanCredentialTransfer } from '../scan/test-kit.ts';
-import { renderClaimPage } from '../../ssr/claim-page.ts';
 import { purgeClaimGrants } from './claims.ts';
 import {
   API,
   type ClaimKit,
-  claimKit,
   claimedAt,
+  claimKit,
   refusal,
   setPlatform,
 } from './print-claims-test-fixtures.ts';
 
 vi.mock('../../../generated/print-designs.ts', async (original) => ({
   ...(await original<typeof import('../../../generated/print-designs.ts')>()),
-  PRINT_DESIGNS: [await (await import('./print-claims-design.ts')).claimDesign()],
+  PRINT_DESIGNS: [await (await import('./print-claims-design-fixtures.ts')).claimDesign()],
 }));
 
 const TYPE = 'pass.im.plrs.wallet';
@@ -58,7 +58,7 @@ async function scanKind(printed: Printed['pass'], code: string) {
 }
 
 describe('a claimed copy ends with the print', () => {
-  async function ended(end: (p: Printed) => Promise<Response>) {
+  async function ended(end: (p: Printed) => Response | Promise<Response>) {
     const p = await ck.printed();
     const plain = await authTokenOf(kit.env, p.pass);
     expect((await walletGet(p.pass, plain)).status).toBe(200);
@@ -101,7 +101,12 @@ describe('a claimed copy ends with the print', () => {
 });
 
 describe('a grant is as live as the holder link', () => {
-  const staged = async (mutate: string, params: unknown[], restore: string, table = 'passes') => {
+  const staged = async (
+    mutate: string,
+    params: (string | number)[],
+    restore: string,
+    table = 'passes',
+  ) => {
     const p = await ck.printed();
     const href = await grantOf(p.print.code);
     const fresh = await ck.printed();

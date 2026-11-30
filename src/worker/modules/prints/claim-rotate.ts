@@ -3,8 +3,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { getHolderPass } from '../holders/repo.ts';
 import { startCredentialTransfer } from '../passes/credential-transfer.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { getPass } from '../passes/repo-read-pass.ts';
 import type { Pass } from '../passes/repo-map.ts';
+import { getPass } from '../passes/repo-read-pass.ts';
 import type { Actor } from '../passes/service.ts';
 import * as claims from './repo-claims.ts';
 
@@ -31,7 +31,10 @@ export async function rotateIfClaimed(
 ): Promise<Pass | null> {
   if (!(await claims.claimedActivePrintId(ctx.env.DB, pass.id))) return null;
   if (!rotation)
-    throw new ConflictError('This ticket was added to a phone. Ask for a new code.', 'PRINT_CLAIMED');
+    throw new ConflictError(
+      'This ticket was added to a phone. Ask for a new code.',
+      'PRINT_CLAIMED',
+    );
   const holder = await getHolderPass(ctx.env.DB, pass.id, null);
   if (!holder || holder.pendingTransferId) return null;
   await startCredentialTransfer(

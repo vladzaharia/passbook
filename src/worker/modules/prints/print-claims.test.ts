@@ -14,7 +14,7 @@ import {
 
 vi.mock('../../../generated/print-designs.ts', async (original) => ({
   ...(await original<typeof import('../../../generated/print-designs.ts')>()),
-  PRINT_DESIGNS: [await (await import('./print-claims-design.ts')).claimDesign()],
+  PRINT_DESIGNS: [await (await import('./print-claims-design-fixtures.ts')).claimDesign()],
 }));
 
 let ck: ClaimKit;

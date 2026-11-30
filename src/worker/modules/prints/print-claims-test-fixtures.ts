@@ -2,10 +2,10 @@ import { expect } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { first, run } from '../../platform/db.ts';
-import { CLAIM_DESIGN_ID } from './print-claims-design.ts';
 import { seedBundlePrincipal } from '../bundles/test-auth-fixtures.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { CLAIM_DESIGN_ID } from './print-claims-design-fixtures.ts';
 
 export const API = `${ORIGIN}/api/v1`;
 export const BLOCK = { schema: 1, size: 'cr80', barcode: 'qr', design: CLAIM_DESIGN_ID };
@@ -26,7 +26,11 @@ export interface ClaimKit {
   headers: Record<string, string>;
   admin: (method: string, path: string, body?: unknown) => Response | Promise<Response>;
   /** A public caller: no credentials, its own address so a test's limit is its own. */
-  claim: (code: string, ip?: string, extra?: Record<string, string>) => Response | Promise<Response>;
+  claim: (
+    code: string,
+    ip?: string,
+    extra?: Record<string, string>,
+  ) => Response | Promise<Response>;
   get: (href: string, method?: string) => Response | Promise<Response>;
   printed: (paper?: Record<string, unknown>) => Promise<{
     pass: Awaited<ReturnType<ScanKit['scanPass']>>;

@@ -1,5 +1,5 @@
-import { hasClaimCode } from '../../../passkit/template/paper-design-issues.ts';
 import { holderMayPrint, resolvePaper } from '../../../passkit/template/paper.ts';
+import { hasClaimCode } from '../../../passkit/template/paper-design-issues.ts';
 import type { PrintClaim } from '../../../shared/contracts/print-claims.ts';
 import { PRINT_CLAIM_COPY } from '../../../shared/copy/print-claims.ts';
 import { revealToken } from '../../platform/capability-token.ts';
@@ -12,8 +12,8 @@ import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { assertPassSnapshot, capturePassSnapshot, type PassSnapshot } from '../public/snapshot.ts';
 import { issueWalletOffer, listWalletOffers } from '../wallet-providers/offers.ts';
-import { printCodeGlobalRef } from './codes.ts';
 import { claimsEnabled } from './claims-switch.ts';
+import { printCodeGlobalRef } from './codes.ts';
 import { specDesignOf } from './pdf-spec.ts';
 import * as repo from './repo.ts';
 import * as claims from './repo-claims.ts';

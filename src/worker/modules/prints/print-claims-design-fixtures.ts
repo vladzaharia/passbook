@@ -24,4 +24,3 @@ export async function claimDesign(): Promise<PrintDesign> {
   };
   return { ...SIGNATURE, formats } as unknown as PrintDesign;
 }
-
