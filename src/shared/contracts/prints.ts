@@ -34,6 +34,8 @@ export const PassPrintSchema = z.object({
   createdAt: TimestampSchema,
   voidedAt: TimestampSchema.nullable(),
   voidCause: z.string().nullable(),
+  /** The paper size of the active print's design (`cr80`, `a4`); only the list sets it. */
+  size: z.string().optional(),
 });
 export type PassPrint = z.infer<typeof PassPrintSchema>;
 
@@ -77,3 +79,14 @@ export type BulkPrintStatus = z.infer<typeof BulkPrintStatusSchema>;
 export const BulkPrintParamSchema = z.object({ jobId: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/) });
 /** An org key leaves `orgId` out and reads its own org's jobs. */
 export const BulkPrintQuerySchema = z.object({ orgId: IdSchema.optional() });
+
+export const PRINT_FACES = ['front', 'back', 'all'] as const;
+export type PrintFace = (typeof PRINT_FACES)[number];
+export const PRINT_TURNS = ['0', '180'] as const;
+export type PrintTurn = 0 | 180;
+
+/** Card sizes print one face per PDF. Other sizes ignore both. */
+export const PrintPdfQuerySchema = z.object({
+  face: z.enum(PRINT_FACES).default('all'),
+  turn: z.enum(PRINT_TURNS).default('0'),
+});

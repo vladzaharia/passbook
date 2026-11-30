@@ -3069,8 +3069,8 @@ func (r *PassesPrintsResource) DownloadAsset(ctx context.Context, id string, nam
 }
 
 // DownloadPDF The PDF of the active print, for staff `GET /api/v1/passes/{id}/print/pdf`
-func (r *PassesPrintsResource) DownloadPDF(ctx context.Context, id string, opts ...RequestOption) (*http.Response, error) {
-	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/pdf"}, opts)
+func (r *PassesPrintsResource) DownloadPDF(ctx context.Context, id string, query *PassesPrintsDownloadPdfQuery, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/pdf", query: queryValues(query)}, opts)
 }
 
 // List A pass's prints, newest first; codes are never listed `GET /api/v1/passes/{id}/prints`

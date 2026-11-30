@@ -1149,6 +1149,12 @@ export type PassesRotateCodeResult = PassesRotateCodeResponse;
 /** Response of `passes.prints.markDrawn`. */
 export type PassesPrintsMarkDrawnResult = PassesPrintsMarkDrawnResponse;
 
+/** Query of `passes.prints.downloadPdf`. */
+export type PassesPrintsDownloadPdfQuery = {
+  face?: "front" | "back" | "all";
+  turn?: "0" | "180";
+};
+
 /** Response of `passes.prints.list`. */
 export type PassesPrintsListResult = PassesPrintsListResponse;
 

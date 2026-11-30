@@ -5,7 +5,9 @@
  */
 import {
   concatTransformationMatrix,
+  Duplex,
   PDFDocument,
+  PrintScaling,
   popGraphicsState,
   pushGraphicsState,
 } from 'pdf-lib';
@@ -13,7 +15,11 @@ import { PAPER_SPECS, type PaperDesign, sheetApplies } from '../../../passkit/te
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
 import { COUPON_BAND, halfFit, sheetLayout } from '../../../passkit/template/paper-geometry.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
-import { PRINT_BULK_MAX } from '../../../shared/contracts/prints.ts';
+import {
+  PRINT_BULK_MAX,
+  type PrintFace,
+  type PrintTurn,
+} from '../../../shared/contracts/prints.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { drawPaperCode } from '../../../web/paper/drawing.ts';
 import type { Issued } from '../../../web/paper/ticket-text.ts';
@@ -29,7 +35,7 @@ import { embedPixels, type PdfPicture, type PictureFit, readPng } from './pdf-pn
 import type { PdfImages, Sheet } from './pdf-sheet.ts';
 
 /** Part of every cache fingerprint: bump it when the drawing changes. */
-export const PDF_RENDER_VERSION = 'pt4-8';
+export const PDF_RENDER_VERSION = 'pt4-9';
 
 /** A PNG a sheet draws, with an id that names its content (an etag). */
 export interface ImageSource {
@@ -56,6 +62,10 @@ export interface RenderOptions {
   onLossy?: () => void;
   /** Called with the image id when a PNG is left out: `invalid` (not drawable) or `limit` (too many images). */
   onImageError?: (id: string, reason: 'invalid' | 'limit') => void;
+  /** Card sizes only: the faces to draw. Other sizes ignore it. Default `all`. */
+  face?: PrintFace;
+  /** Card sizes only: 180 turns every back page half a turn about the page centre. */
+  turn?: PrintTurn;
 }
 
 /** Member photos one PDF embeds: one per pass, so a bulk of badges holds as many as its cap. */
@@ -114,7 +124,14 @@ function drawOnSheet(doc: PDFDocument, fonts: PdfFonts, sheet: Sheet, state: { l
   if (layout.fold) sheetPen.line(...layout.fold, COLORS.rule, 0.25, [1.2, 0.8]);
 }
 
-function drawSheet(doc: PDFDocument, fonts: PdfFonts, sheet: Sheet, state: { lossy: boolean }) {
+function drawSheet(
+  doc: PDFDocument,
+  fonts: PdfFonts,
+  sheet: Sheet,
+  state: { lossy: boolean },
+  face: PrintFace,
+  turn: PrintTurn,
+) {
   const { content: c, design } = sheet;
   const spec = PAPER_SPECS[design.size];
   const mono = c.ink === 'mono';
@@ -122,8 +139,17 @@ function drawSheet(doc: PDFDocument, fonts: PdfFonts, sheet: Sheet, state: { los
   const pen = () => new Pen(page(), fonts, mono, state, spec.heightMm);
   if (design.sheet && sheetApplies(design.size)) drawOnSheet(doc, fonts, sheet, state);
   else if (spec.layout === 'card') {
-    drawCardFront(pen(), sheet);
-    drawCardBack(pen(), sheet);
+    if (face !== 'back') drawCardFront(pen(), sheet);
+    if (face !== 'front') {
+      const back = pen();
+      if (turn === 180)
+        back.ops(
+          pushGraphicsState(),
+          concatTransformationMatrix(-1, 0, 0, -1, spec.widthMm * PT, spec.heightMm * PT),
+        );
+      drawCardBack(back, sheet);
+      if (turn === 180) back.ops(popGraphicsState());
+    }
   } else if (spec.layout === 'strip') drawStrip(pen(), sheet);
   else if (c.kind === 'permit' || c.kind === 'coupon') {
     const draw = c.kind === 'permit' ? drawPermit : drawCoupon;
@@ -205,10 +231,17 @@ export async function renderPdf(
         images,
       },
       state,
+      options.face ?? 'all',
+      options.turn ?? 0,
     );
   }
   doc.setTitle(`${sheets[0]?.content.brand ?? 'PassBook'} ticket`);
   doc.setProducer('PassBook');
+  // Hints for a print dialog: draw at 100 %, choose the tray by page size, one side. Browsers may ignore them.
+  const prefs = doc.catalog.getOrCreateViewerPreferences();
+  prefs.setPrintScaling(PrintScaling.None);
+  prefs.setPickTrayByPDFSize(true);
+  prefs.setDuplex(Duplex.Simplex);
   if (state.lossy) options.onLossy?.();
   return doc.save();
 }

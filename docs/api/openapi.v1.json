@@ -46370,6 +46370,9 @@
               "null"
             ]
           },
+          "size": {
+            "type": "string"
+          },
           "code": {
             "type": "string"
           }
@@ -46443,6 +46446,9 @@
                     "string",
                     "null"
                   ]
+                },
+                "size": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -46514,6 +46520,9 @@
               "string",
               "null"
             ]
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -46579,6 +46588,9 @@
               "string",
               "null"
             ]
+          },
+          "size": {
+            "type": "string"
           }
         },
         "required": [
@@ -132262,7 +132274,8 @@
                       "stale": false,
                       "createdAt": 1794362400000,
                       "voidedAt": null,
-                      "voidCause": "refund"
+                      "voidCause": "refund",
+                      "size": "size"
                     }
                   ]
                 }
@@ -132506,6 +132519,33 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "front",
+                "back",
+                "all"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "face",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "180"
+              ],
+              "default": "0"
+            },
+            "required": false,
+            "name": "turn",
+            "in": "query"
           }
         ],
         "responses": {

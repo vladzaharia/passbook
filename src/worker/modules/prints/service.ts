@@ -150,7 +150,8 @@ export async function listPassPrints(ctx: ServiceContext, pass: Pass): Promise<P
     return null;
   });
   if (!ticket) return prints;
-  return repo.listPrints(ctx.env.DB, pass.id, await paperHash(ticket));
+  const listed = await repo.listPrints(ctx.env.DB, pass.id, await paperHash(ticket));
+  return listed.map((p) => (p.status === 'active' ? { ...p, size: ticket.design.size } : p));
 }
 
 /**

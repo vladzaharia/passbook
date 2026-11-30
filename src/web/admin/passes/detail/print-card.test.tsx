@@ -102,6 +102,37 @@ describe('Print card', () => {
     await waitFor(() => expect(calls(fetchMock, 'POST', '/passes/p1/prints')).toHaveLength(1));
   });
 
+  it.each(['cr80', 'cr80p'])('offers Front and Back PDFs for a %s print', async (size) => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const user = userEvent.setup();
+    renderTags(
+      <PrintCard pass={pass()} readOnly={false} />,
+      handlers(status(true), [print({ size })]),
+    );
+    await user.click(await screen.findByRole('button', { name: PRINT_COPY.front }));
+    expect(open).toHaveBeenLastCalledWith(
+      '/api/v1/passes/p1/print/pdf?face=front',
+      '_blank',
+      'noopener,noreferrer',
+    );
+    await user.click(screen.getByRole('button', { name: PRINT_COPY.backFace }));
+    expect(open).toHaveBeenLastCalledWith(
+      '/api/v1/passes/p1/print/pdf?face=back',
+      '_blank',
+      'noopener,noreferrer',
+    );
+  });
+
+  it('offers no face actions for paper', async () => {
+    renderTags(
+      <PrintCard pass={pass()} readOnly={false} />,
+      handlers(status(true), [print({ size: 'a4' })]),
+    );
+    await screen.findByText(PRINT_COPY.printed(2));
+    expect(screen.queryByRole('button', { name: PRINT_COPY.front })).toBeNull();
+    expect(screen.queryByRole('button', { name: PRINT_COPY.backFace })).toBeNull();
+  });
+
   it('says so when the pass changed since the print', async () => {
     renderTags(
       <PrintCard pass={pass()} readOnly={false} />,
