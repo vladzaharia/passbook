@@ -118,6 +118,7 @@ import { Route as AdminOOrgIdScanningSetupRouteImport } from './routes/admin/o/$
 import { Route as AdminOOrgIdSettingsIndexRouteImport } from './routes/admin/o/$orgId/settings/index'
 import { Route as AdminOOrgIdTemplatesIndexRouteImport } from './routes/admin/o/$orgId/templates/index'
 import { Route as AdminOOrgIdTemplatesTemplateIdRouteImport } from './routes/admin/o/$orgId/templates/$templateId'
+import { Route as AdminOOrgIdTemplatesDescribeRouteImport } from './routes/admin/o/$orgId/templates/describe'
 import { Route as AdminOOrgIdTemplatesNewRouteImport } from './routes/admin/o/$orgId/templates/new'
 import { Route as AdminOOrgIdTemplatesUploadRouteImport } from './routes/admin/o/$orgId/templates/upload'
 import { Route as AdminOOrgIdTestInboxIndexRouteImport } from './routes/admin/o/$orgId/test-inbox/index'
@@ -722,6 +723,12 @@ const AdminOOrgIdTemplatesTemplateIdRoute =
     path: '/templates/$templateId',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
+const AdminOOrgIdTemplatesDescribeRoute =
+  AdminOOrgIdTemplatesDescribeRouteImport.update({
+    id: '/templates/describe',
+    path: '/templates/describe',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 const AdminOOrgIdTemplatesNewRoute = AdminOOrgIdTemplatesNewRouteImport.update({
   id: '/templates/new',
   path: '/templates/new',
@@ -945,6 +952,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
+  '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
   '/admin/o/$orgId/templates/new': typeof AdminOOrgIdTemplatesNewRoute
   '/admin/o/$orgId/templates/upload': typeof AdminOOrgIdTemplatesUploadRoute
   '/workbench/o/$orgId/design/$templateId': typeof WorkbenchOOrgIdDesignTemplateIdRoute
@@ -1071,6 +1079,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
+  '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
   '/admin/o/$orgId/templates/new': typeof AdminOOrgIdTemplatesNewRoute
   '/admin/o/$orgId/templates/upload': typeof AdminOOrgIdTemplatesUploadRoute
   '/workbench/o/$orgId/design/$templateId': typeof WorkbenchOOrgIdDesignTemplateIdRoute
@@ -1204,6 +1213,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/passes/photos': typeof AdminOOrgIdPassesPhotosRoute
   '/admin/o/$orgId/scanning/setup': typeof AdminOOrgIdScanningSetupRoute
   '/admin/o/$orgId/templates/$templateId': typeof AdminOOrgIdTemplatesTemplateIdRoute
+  '/admin/o/$orgId/templates/describe': typeof AdminOOrgIdTemplatesDescribeRoute
   '/admin/o/$orgId/templates/new': typeof AdminOOrgIdTemplatesNewRoute
   '/admin/o/$orgId/templates/upload': typeof AdminOOrgIdTemplatesUploadRoute
   '/workbench/o/$orgId/design/$templateId': typeof WorkbenchOOrgIdDesignTemplateIdRoute
@@ -1338,6 +1348,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/photos'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
+    | '/admin/o/$orgId/templates/describe'
     | '/admin/o/$orgId/templates/new'
     | '/admin/o/$orgId/templates/upload'
     | '/workbench/o/$orgId/design/$templateId'
@@ -1464,6 +1475,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/photos'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
+    | '/admin/o/$orgId/templates/describe'
     | '/admin/o/$orgId/templates/new'
     | '/admin/o/$orgId/templates/upload'
     | '/workbench/o/$orgId/design/$templateId'
@@ -1596,6 +1608,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/photos'
     | '/admin/o/$orgId/scanning/setup'
     | '/admin/o/$orgId/templates/$templateId'
+    | '/admin/o/$orgId/templates/describe'
     | '/admin/o/$orgId/templates/new'
     | '/admin/o/$orgId/templates/upload'
     | '/workbench/o/$orgId/design/$templateId'
@@ -2407,6 +2420,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdTemplatesTemplateIdRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/templates/describe': {
+      id: '/admin/o/$orgId/templates/describe'
+      path: '/templates/describe'
+      fullPath: '/admin/o/$orgId/templates/describe'
+      preLoaderRoute: typeof AdminOOrgIdTemplatesDescribeRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
     '/admin/o/$orgId/templates/new': {
       id: '/admin/o/$orgId/templates/new'
       path: '/templates/new'
@@ -2624,6 +2644,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdPassesPhotosRoute: typeof AdminOOrgIdPassesPhotosRoute
   AdminOOrgIdScanningSetupRoute: typeof AdminOOrgIdScanningSetupRoute
   AdminOOrgIdTemplatesTemplateIdRoute: typeof AdminOOrgIdTemplatesTemplateIdRoute
+  AdminOOrgIdTemplatesDescribeRoute: typeof AdminOOrgIdTemplatesDescribeRoute
   AdminOOrgIdTemplatesNewRoute: typeof AdminOOrgIdTemplatesNewRoute
   AdminOOrgIdTemplatesUploadRoute: typeof AdminOOrgIdTemplatesUploadRoute
   AdminOOrgIdApiKeysIndexRoute: typeof AdminOOrgIdApiKeysIndexRoute
@@ -2672,6 +2693,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdPassesPhotosRoute: AdminOOrgIdPassesPhotosRoute,
   AdminOOrgIdScanningSetupRoute: AdminOOrgIdScanningSetupRoute,
   AdminOOrgIdTemplatesTemplateIdRoute: AdminOOrgIdTemplatesTemplateIdRoute,
+  AdminOOrgIdTemplatesDescribeRoute: AdminOOrgIdTemplatesDescribeRoute,
   AdminOOrgIdTemplatesNewRoute: AdminOOrgIdTemplatesNewRoute,
   AdminOOrgIdTemplatesUploadRoute: AdminOOrgIdTemplatesUploadRoute,
   AdminOOrgIdApiKeysIndexRoute: AdminOOrgIdApiKeysIndexRoute,

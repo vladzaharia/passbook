@@ -1,0 +1,78 @@
+/** Words of the pass assistant's create flow (admin). Terse: labels and one-line states. */
+export const AI_UI = {
+  entry: 'Describe it',
+  title: 'Describe it',
+  steps: { describe: 'Describe', build: 'Build', review: 'Review' },
+  heading: 'Describe your pass',
+  placeholder: 'A free-drink coupon',
+  addImage: 'Add logo or photo',
+  create: 'Create pass',
+  needText: 'Describe the pass.',
+  suggestions: [
+    'Concert ticket with seat and gate',
+    'Monthly gym membership',
+    '10-visit punch card',
+    'Free-drink coupon',
+    'Staff badge with photo',
+  ],
+  blueprint: 'Start from blueprint',
+  upgrade: 'Upgrade',
+  building: 'Building your pass',
+  stop: 'Stop',
+  preview: 'Preview',
+  phases: {
+    reading: 'Reading',
+    choosing: 'Choosing a blueprint',
+    drafting: 'Drafting',
+    checking: 'Checking',
+    making: 'Making a Test pass',
+    ready: 'Ready',
+  },
+  stopTitle: 'Stop this run?',
+  stopBody: 'Credits used so far are charged. Nothing is saved.',
+  keepBuilding: 'Keep building',
+  stopRun: 'Stop run',
+  ready: 'Pass is ready',
+  madeInTest: 'Made in Test',
+  openTestPass: 'Open Test pass',
+  summary: 'Summary',
+  release: 'Release',
+  startOver: 'Start over',
+  startOverTitle: 'Start over?',
+  startOverBody: 'Deletes this template and its Test pass. Credits used are not refunded.',
+  keepIt: 'Keep it',
+  useThis: 'Use this',
+  front: 'Front',
+  back: 'Back',
+  failed: { title: "Couldn't make the pass", body: 'Nothing was saved. No credits used.' },
+  tryAgain: 'Try again',
+  editDescription: 'Edit description',
+  refused: { title: "Can't make that pass", body: 'Describe a pass or event. No credits used.' },
+  killed: { title: 'Run stopped', body: 'PassBook paused the assistant. No credits used.' },
+  capped: { title: 'Stopped at its limit' },
+  stopped: { title: 'Stopped' },
+  question: { title: 'Asks a question' },
+  links: {
+    title: 'Add these links?',
+    line: 'Not in your description.',
+    add: 'Add these links',
+    label: 'Links to add',
+  },
+  linksMessage: 'Add these links:',
+  nothingSaved: 'Nothing was saved.',
+  loadFailed: 'Could not load the assistant',
+} as const;
+
+export const aiAbout = (n: number) => `About ${n} credits`;
+export const aiLeft = (n: number) => `${n} left`;
+export const aiUsed = (n: number) => `${n} credits used`;
+export const aiOutOfCredits = (date: string) => `Out of credits until ${date}.`;
+export const aiLow = (n: number, date: string) => `${n} credits left until ${date}.`;
+export const aiPaused = (date: string) => `Assistant is paused until ${date}.`;
+export const aiCapped = (n: number) => `It used ${n} credits and didn't finish. Nothing was saved.`;
+export const aiStoppedBody = (n: number) => `${n} credits used. Nothing was saved.`;
+/** Credits a create run is expected to cost (design 03, charging). */
+export const AI_ABOUT_CREATE = 15;
+/** The follow-up that confirms held links: they become the member's own words. */
+export const aiLinksReply = (links: readonly string[]) =>
+  `${AI_UI.linksMessage}\n${links.join('\n')}`;
