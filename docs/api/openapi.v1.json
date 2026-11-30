@@ -105284,6 +105284,7 @@
           "resource": "billing",
           "method": "retrieve"
         },
+        "description": "Returns the billing account, the active subscription and the standing purchases. Dates are in the organization time zone.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -114108,6 +114109,7 @@
           "resource": "platform.orgs.billing",
           "method": "setPlan"
         },
+        "description": "Ends the active subscription and starts the new one in one write. Needs platform:billing.money on a key, or a fresh sign-in on a session. Repeating the same plan changes nothing.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,

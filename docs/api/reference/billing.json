@@ -1,5 +1,6 @@
 {
   "billing.getOrgsByIdBilling": {
+    "description": "Returns the billing account, the active subscription and the standing purchases. Dates are in the organization time zone.",
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -33,6 +34,7 @@
     }
   },
   "billing.postPlatformOrgsByIdBillingPlan": {
+    "description": "Ends the active subscription and starts the new one in one write. Needs platform:billing.money on a key, or a fresh sign-in on a session. Repeating the same plan changes nothing.",
     "request": {
       "plan": "Day pass",
       "interval": "month",
