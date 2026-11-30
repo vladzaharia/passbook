@@ -2,7 +2,7 @@
 import { PRINT_LABELS } from '../../shared/copy/print.ts';
 import type { Rect } from './box.ts';
 import type { StockClass } from './check-types.ts';
-import type { Placed } from './frames.ts';
+import { above, type Placed } from './frames.ts';
 import { guard } from './guard.ts';
 import { ASCENT, type Draw, type FaceCtx, LEADING, PT } from './layout-types.ts';
 import { ellipsize, type FontKey, fitText, fontRuns, textWidth, wrapText } from './measure.ts';
@@ -108,7 +108,20 @@ export function setText(o: SetOptions): SetText | undefined {
 export const LABEL_PT: Record<StockClass, number> = { card: 6, strip: 7, half: 7, page: 8 };
 export const LABEL_GAP: Record<StockClass, number> = { card: 0.6, strip: 0.8, half: 0.8, page: 1 };
 
-/** A label: uppercase Rubik bold, +0.08 em, accent (ink under 7 pt and in mono). */
+/** The role a label takes: `fg` over a coloured fill, `accent` on paper (02 1.2). */
+function labelRole(ctx: FaceCtx, rect: Rect): 'fg' | 'accent' {
+  const x = rect.x + rect.w / 2;
+  const y = rect.y + rect.h / 2;
+  let under: Placed | undefined;
+  for (const p of ctx.slots.values()) {
+    const r = p.rect;
+    if (p.slot.type !== 'fill' || x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) continue;
+    if (!under || above(p, under)) under = p;
+  }
+  return under?.slot.type === 'fill' && under.slot.role !== 'paper' ? 'fg' : 'accent';
+}
+
+/** A label: uppercase Rubik bold, +0.08 em, accent on paper, fg on a fill (ink under 7 pt). */
 export function setLabel(
   ctx: FaceCtx,
   text: string,
@@ -116,6 +129,7 @@ export function setLabel(
   align: 'left' | 'center' = 'left',
 ): SetText | undefined {
   const pt = LABEL_PT[ctx.stock];
+  const role = labelRole(ctx, rect);
   return setText({
     key: 'bold',
     text: text.toUpperCase(),
@@ -124,7 +138,7 @@ export function setLabel(
     lines: 1,
     ls: 0.08,
     align,
-    colour: (p) => textColour(ctx.palette, 'accent', p),
+    colour: (p) => textColour(ctx.palette, role, p),
   });
 }
 
@@ -201,9 +215,14 @@ export const drawLines: Draw = (ctx, p: Placed) => {
     .map((e) => guarded(ctx, s.id, e.trim()))
     .filter((e): e is string => Boolean(e));
   if (entries.length === 0) return undefined;
+  // Entries that each pass can still spell a credential between them: the whole list goes.
+  if (entries.length > 1 && !guarded(ctx, s.id, entries.join(' '))) return undefined;
   const items: SceneItem[] = [];
   let y = p.rect.y;
-  const heading = guarded(ctx, s.id, copyOf(ctx, s.label));
+  const label = copyOf(ctx, s.label);
+  const heading = guarded(ctx, s.id, label);
+  // A refused heading blanks the slot: its entries would print under a missing label.
+  if (label?.trim() && !heading) return undefined;
   if (heading) {
     const set = setLabel(ctx, heading, { ...p.rect, y, h: p.rect.h });
     if (set) {

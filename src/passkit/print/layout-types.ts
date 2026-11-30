@@ -56,8 +56,6 @@ export interface FaceCtx<D = unknown> {
   twoSided: boolean;
   page: Rect;
   options: Readonly<Record<string, string>>;
-  /** Code tiles on this face, known before any slot is drawn. */
-  tiles: Rect[];
   /** The face's slots by id, for stacks. */
   slots: ReadonlyMap<string, Placed>;
   /** Records a slot the guard emptied. */

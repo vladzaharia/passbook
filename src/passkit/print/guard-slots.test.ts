@@ -30,7 +30,16 @@ const CASES: Case[] = [
     'details',
     'cr80',
     'both',
-    (s) => ({ content: { ...base.content, roles: { ...roles, details: [`Ref ${s}`] } } }),
+    (s) => ({ content: { ...base.content, roles: { ...roles, bring: [`Ref ${s}`] } } }),
+  ],
+  // The list's label, overridden by the org's copy.
+  ['details', 'half', 'both', (s) => ({ labels: { 'at-print': `Ref ${s}` } })],
+  // A field binding.
+  [
+    'section',
+    'half',
+    'both',
+    (s) => ({ content: { ...base.content, fields: { section: `Gate ${s}` } } }),
   ],
   [
     'typed',
@@ -76,7 +85,6 @@ const CASES: Case[] = [
   ['art', 'cr80', 'both', (s) => ({ images: { ...base.images, art: { 'print-front': s } } })],
 ];
 
-/** The secrets as the door reads them: case, spaces and hyphens ignored. */
 const SECRETS: [string, string][] = [
   ['lookup value', LOOKUP],
   ['capability URL', CAP_URL],
@@ -84,7 +92,22 @@ const SECRETS: [string, string][] = [
   ['serial', SERIAL],
 ];
 
-describe.each(SECRETS)('a %s', (_, secret) => {
+/** Fullwidth forms of printable ASCII. */
+const wide = (s: string) =>
+  s.replace(/[!-~]/g, (c) => String.fromCodePoint((c.codePointAt(0) ?? 0) + 0xfee0));
+
+/** The secret as a holder or admin might type it; the door ignores case, spaces and hyphens. */
+const FORMS: [string, (s: string) => string][] = [
+  ['as given', (s) => s],
+  ['in lower case', (s) => s.toLowerCase()],
+  ['spaced', (s) => [...s].join(' ')],
+  ['in fullwidth forms', wide],
+  ['with zero-width spaces', (s) => [...s].join('\u200B')],
+];
+
+describe.each(
+  SECRETS.flatMap(([name, secret]) => FORMS.map(([form, f]) => [name, form, f(secret)] as const)),
+)('a %s %s', (_, __, secret) => {
   it.each(CASES)('in %s is refused and blanked', (slot, size, faces, over) => {
     const input = inputFor(EVERY, size, { faces, ...over(secret) });
     const scene = layoutScene(input);
@@ -113,7 +136,7 @@ describe('the guard lets through', () => {
   it('one refused line, keeping the others', () => {
     const scene = layoutScene(
       inputFor(EVERY, 'cr80', {
-        content: { ...base.content, roles: { ...roles, details: ['Door 3', LOOKUP, 'Seat 12'] } },
+        content: { ...base.content, roles: { ...roles, bring: ['Door 3', LOOKUP, 'Seat 12'] } },
       }),
     );
     const json = JSON.stringify(scene);

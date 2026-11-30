@@ -8,11 +8,12 @@ import {
   doorDots,
   PAPER_SYMBOL_MM,
   QR_QUIET,
-  TEXT_RANGE,
+  type StockClass,
+  TYPED_PT,
 } from './check-types.ts';
 import type { Placed } from './frames.ts';
 import { guard } from './guard.ts';
-import { LABEL_GAP, setLabel } from './layout-text.ts';
+import { LABEL_GAP, LABEL_PT, setLabel } from './layout-text.ts';
 import { ASCENT, type Draw, type FaceCtx, PT } from './layout-types.ts';
 import { fontRuns, textWidth } from './measure.ts';
 import { INK, PAPER } from './palette.ts';
@@ -106,6 +107,16 @@ function typedFit(
   return undefined;
 }
 
+/** A print code's length: `P` plus 26 base32 characters (02 1.4). */
+const SAMPLE = `P${'A'.repeat(26)}`;
+
+/** The smallest box that holds the label and two rows (four groups, then the rest) at the floor. */
+export function typedNeed(stock: StockClass): { w: number; h: number } {
+  const mm = TYPED_PT[stock] * PT;
+  const [row = ''] = typedRows(groupPrintCode(SAMPLE).split(' '), 4);
+  return { w: rowWidth(row, mm), h: LABEL_PT[stock] * PT + LABEL_GAP[stock] + PITCH * mm + mm };
+}
+
 /** The rows at the floor when the planned split does not fit: as many groups per row as fit. */
 function greedy(groups: string[], w: number, mm: number): string[] {
   const rows: string[] = [];
@@ -119,8 +130,9 @@ function greedy(groups: string[], w: number, mm: number): string[] {
 }
 
 /**
- * The typed print code under its label `Pass code`: card and strip in two rows (4 groups, then the
- * rest); half and page in one row when the column is at least 72 mm.
+ * The typed print code under its label `Pass code`, never under the stock's size (02 1.1): card and
+ * strip in two rows (4 groups, then the rest); half and page in one row when the slot asks for one
+ * and it fits at the slot's size, otherwise two rows.
  */
 export const drawTyped: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'typed'>;
@@ -130,16 +142,19 @@ export const drawTyped: Draw = (ctx, p) => {
     return undefined;
   }
   const groups = groupPrintCode(value.replace(/\s+/g, '')).split(' ');
-  const wide = (ctx.stock === 'half' || ctx.stock === 'page') && p.rect.w >= 72 && s.lines === 1;
   // Locked (01 4.2): one word for the code on every print, so no override applies.
   const label = setLabel(ctx, PRINT_LABELS['pass-code'] ?? '', p.rect, 'center');
   const labelH = label ? label.h + LABEL_GAP[ctx.stock] : 0;
   const room = p.rect.h - labelH;
-  const floor = TEXT_RANGE[ctx.stock].min;
-  const fit = typedFit(groups, wide ? groups.length : 4, p.rect.w, room, s.size, floor) ?? {
-    pt: floor,
-    rows: greedy(groups, p.rect.w, floor * PT),
-  };
+  const floor = TYPED_PT[ctx.stock];
+  const size = Math.max(s.size, floor);
+  const wide = (ctx.stock === 'half' || ctx.stock === 'page') && s.lines === 1;
+  const one = wide ? typedFit(groups, groups.length, p.rect.w, room, size, size) : undefined;
+  const fit = one ??
+    typedFit(groups, 4, p.rect.w, room, size, floor) ?? {
+      pt: floor,
+      rows: greedy(groups, p.rect.w, floor * PT),
+    };
   const mm = fit.pt * PT;
   const blockH = labelH + (fit.rows.length - 1) * PITCH * mm + mm;
   const top = p.rect.y + Math.max(0, (p.rect.h - blockH) / 2);

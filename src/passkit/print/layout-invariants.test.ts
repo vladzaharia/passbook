@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { luminance } from '../template/paper-ink.ts';
-import { inside, overlaps, type Rect } from './box.ts';
+import { inset, inside, overlaps, type Rect } from './box.ts';
+import { DOT_MM, SAFE_MARGIN_MM, stockClass, TEXT_RANGE, TYPED_PT } from './check-types.ts';
 import { layoutFaces, layoutScene } from './layout.ts';
 import { ALTERNATE, EVERY, inputFor, SIGNATURE } from './layout-fixtures.ts';
 import type { LayoutInput } from './layout-types.ts';
 import { CARD_BLACK, INK } from './palette.ts';
 import type { SceneItem } from './scene.ts';
+import { formatOf } from './schema-base.ts';
 
 const PT = 25.4 / 72;
 const EPS = 1e-6;
@@ -49,6 +51,26 @@ function tiles(items: SceneItem[], dx = 0, dy = 0): Rect[] {
       : [];
   });
 }
+
+/** Every rect fill on a page, inside groups and clips too. */
+function fills(items: SceneItem[]): string[] {
+  return items.flatMap((i) => {
+    if (i.type === 'group' || i.type === 'clip') return fills(i.items);
+    if (i.type !== 'rect' || i.fill === undefined) return [];
+    return typeof i.fill === 'string' ? [i.fill] : [i.fill.from, i.fill.to];
+  });
+}
+
+/** Code symbols with their page offsets. */
+function codes(items: SceneItem[], dx = 0, dy = 0): { x: number; y: number; module: number }[] {
+  return items.flatMap((i) => {
+    if (i.type === 'group') return codes(i.items, dx + i.x, dy + i.y);
+    if (i.type === 'clip') return codes(i.items, dx, dy);
+    return i.type === 'code' ? [{ x: dx + i.x, y: dy + i.y, module: i.module }] : [];
+  });
+}
+
+const onGrid = (mm: number) => Math.abs(mm / DOT_MM - Math.round(mm / DOT_MM)) < 1e-6;
 
 const pale = { pass: { bg: '#fff8dc', fg: '#fffacd', label: '#fff0f5' } };
 const dark = { pass: { bg: '#000000', fg: '#050505', label: '#000000' } };
@@ -115,14 +137,39 @@ describe.each(CASES)('%s', (_, input) => {
         }
   });
 
-  it('never fills pure black on card stock', () => {
-    if (!input.size.startsWith('cr80')) return;
-    const fills = scene.pages.flatMap((p) =>
-      p.items.flatMap((i) =>
-        i.type === 'rect' ? (typeof i.fill === 'string' ? [i.fill] : [i.fill.from, i.fill.to]) : [],
-      ),
-    );
-    for (const f of fills) {
+  const stock = stockClass(formatOf(input.size));
+
+  it('keeps every text and code tile inside the safe zone', () => {
+    for (const page of scene.pages) {
+      const safe = inset({ x: 0, y: 0, w: page.wMm, h: page.hMm }, SAFE_MARGIN_MM[stock]);
+      for (const b of [...textBoxes(page.items), ...tiles(page.items)])
+        expect(inside(b, safe, 0.01), JSON.stringify(b)).toBe(true);
+    }
+  });
+
+  it('puts every code on the 1/300 inch dot grid', () => {
+    const all = scene.pages.flatMap((p) => codes(p.items));
+    expect(all.length).toBeGreaterThan(0);
+    for (const c of all) {
+      expect(onGrid(c.x)).toBe(true);
+      expect(onGrid(c.y)).toBe(true);
+      expect(onGrid(c.module)).toBe(true);
+    }
+  });
+
+  it('sets no text under the stock floor, and the typed code at its stock size', () => {
+    for (const face of faces)
+      for (const { placed, drawn } of face.slots)
+        for (const t of texts([...drawn.items, ...(drawn.top ?? [])])) {
+          expect(t.size).toBeGreaterThanOrEqual(TEXT_RANGE[stock].min * PT - EPS);
+          if (placed.slot.type === 'typed' && t.runs[0]?.face.startsWith('JetBrains'))
+            expect(t.size).toBeGreaterThanOrEqual(TYPED_PT[stock] * PT - EPS);
+        }
+  });
+
+  it('never fills pure black on card stock, at any depth', () => {
+    if (!input.size.startsWith('cr80') || input.mode === 'mono') return;
+    for (const f of scene.pages.flatMap((p) => fills(p.items))) {
       expect(f).not.toBe(INK);
       expect(luminance(f)).toBeGreaterThanOrEqual(luminance(CARD_BLACK) - EPS);
     }

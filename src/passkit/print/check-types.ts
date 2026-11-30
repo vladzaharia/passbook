@@ -61,6 +61,8 @@ export const TEXT_RANGE: Record<StockClass, { min: number; max: number }> = {
   half: { min: 7, max: 140 },
   page: { min: 7, max: 140 },
 };
+/** The typed code's size per stock, and its floor (02 1.1): it never sets smaller. */
+export const TYPED_PT: Record<StockClass, number> = { card: 8, strip: 10, half: 10, page: 10 };
 /** The permit zone may reach 200 pt on a half sheet. */
 export const HERO_ZONE_ROLE = 'permitZone';
 export const HERO_ZONE_MAX = 200;

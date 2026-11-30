@@ -1,44 +1,92 @@
 /** Fills, art, the logo plate and the holder photo, with the derived mono rules (02 1.7). */
-import { centred, inset, type Rect } from './box.ts';
+import { centred, inset, overlaps, type Rect } from './box.ts';
 import type { Placed } from './frames.ts';
 import { guarded, setText } from './layout-text.ts';
 import { type Draw, type FaceCtx, PT } from './layout-types.ts';
 import { cardFill, INK, PAPER, textColour } from './palette.ts';
 import type { SceneItem } from './scene.ts';
 import { STEPS } from './schema-base.ts';
-import type { SlotOf } from './schema-slots.ts';
+import type { SlotOf, SlotType } from './schema-slots.ts';
 
-/** Mono drawn by the engine: fills turn white with an ink outline, art drops, photos go grey. */
+/** Mono drawn by the engine: fills turn white with an ink outline, photos go grey. */
 export const derivedMono = (ctx: FaceCtx): boolean =>
   ctx.mono && ctx.input.design.mono !== 'native';
 
 const OUTLINE = 0.4;
 const PHOTO_OUTLINE = 0.3;
 
+/** A fill whose edges are the page's: its outline would only trace the card's own edge. */
+function fullFace(r: Rect, page: Rect): boolean {
+  const e = 1e-6;
+  return (
+    r.x <= page.x + e &&
+    r.y <= page.y + e &&
+    r.x + r.w >= page.x + page.w - e &&
+    r.y + r.h >= page.y + page.h - e
+  );
+}
+
+/** Card fills keep off pure black, except in mono, where ink is K only and must stay #000000. */
+const fillOf = (ctx: FaceCtx, colour: string) => cardFill(colour, ctx.card && !ctx.mono);
+
 export const drawFill: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'fill'>;
   const radius = s.radius !== undefined ? { radius: s.radius } : {};
   if (derivedMono(ctx)) {
-    const stroke = s.bleed ? {} : { stroke: { width: OUTLINE, role: INK } };
+    const edge = !s.bleed && s.role !== 'paper' && !fullFace(p.rect, ctx.page);
+    const stroke = edge ? { stroke: { width: OUTLINE, role: INK } } : {};
     return { items: [{ type: 'rect', ...p.rect, fill: PAPER, ...radius, ...stroke }], h: p.rect.h };
   }
-  const from = cardFill(ctx.palette[s.role], ctx.card);
-  const fill = s.gradient
-    ? { from, to: cardFill(ctx.palette[s.gradient.to], ctx.card), angle: s.gradient.angle }
-    : from;
+  const from = fillOf(ctx, ctx.palette[s.role]);
+  // A K-only ribbon dithers any blend, so mono draws a gradient as its start colour.
+  const fill =
+    s.gradient && !ctx.mono
+      ? { from, to: fillOf(ctx, ctx.palette[s.gradient.to]), angle: s.gradient.angle }
+      : from;
   const stroke = s.stroke
     ? { stroke: { width: s.stroke.width, role: ctx.palette[s.stroke.role] } }
     : {};
   return { items: [{ type: 'rect', ...p.rect, fill, ...radius, ...stroke }], h: p.rect.h };
 };
 
-/** Template art by slot name; absent is the face's print art. A missing image draws nothing yet. */
+/** Slots that set text: art under them is protected. */
+const TEXT_SLOTS = new Set<SlotType>(['text', 'lines', 'stack', 'meta', 'credit', 'typed']);
+
+/**
+ * The edge the protect fade runs to (02 Art): where the text over the art sits, along the art's short
+ * side (a wide band fades top or bottom). No text over the art, no fade.
+ */
+function protectSide(ctx: FaceCtx, art: Rect): 'top' | 'bottom' | 'left' | 'right' | undefined {
+  let area = 0;
+  let cx = 0;
+  let cy = 0;
+  for (const p of ctx.slots.values()) {
+    if (!TEXT_SLOTS.has(p.slot.type) || !overlaps(p.rect, art)) continue;
+    const x0 = Math.max(p.rect.x, art.x);
+    const x1 = Math.min(p.rect.x + p.rect.w, art.x + art.w);
+    const y0 = Math.max(p.rect.y, art.y);
+    const y1 = Math.min(p.rect.y + p.rect.h, art.y + art.h);
+    const a = (x1 - x0) * (y1 - y0);
+    area += a;
+    cx += (a * (x0 + x1)) / 2;
+    cy += (a * (y0 + y1)) / 2;
+  }
+  if (area <= 0) return undefined;
+  if (art.w >= art.h) return cy / area < art.y + art.h / 2 ? 'top' : 'bottom';
+  return cx / area < art.x + art.w / 2 ? 'left' : 'right';
+}
+
+/**
+ * Template art by slot name; absent is the face's print art. A missing image draws nothing yet. Mono
+ * drops art: on a K-only ribbon it would dither.
+ */
 export const drawArt: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'art'>;
-  if (derivedMono(ctx)) return undefined;
+  if (ctx.mono) return undefined;
   const name = s.slot ?? `print-${ctx.face === 'back' ? 'back' : 'front'}`;
   const ref = guarded(ctx, s.id, ctx.input.images?.art?.[name]);
   if (!ref) return undefined;
+  const fade = s.protect ? protectSide(ctx, p.rect) : undefined;
   const item: SceneItem = {
     type: 'image',
     ...p.rect,
@@ -46,7 +94,7 @@ export const drawArt: Draw = (ctx, p) => {
     fit: 'cover',
     ...(s.focal ? { focal: { x: s.focal[0], y: s.focal[1] } } : {}),
     ...(s.opacity !== undefined ? { opacity: s.opacity } : {}),
-    ...(s.protect ? { fade: 'bottom' as const } : {}),
+    ...(fade ? { fade } : {}),
   };
   return { items: [item], h: p.rect.h };
 };
@@ -67,7 +115,7 @@ export const drawLogo: Draw = (ctx, p) => {
   const plate: Rect = s.plate ? centred(p.rect, side, side) : p.rect;
   const items: SceneItem[] = [];
   if (s.plate) {
-    const fill = mono ? PAPER : cardFill(ctx.palette[s.plate], ctx.card);
+    const fill = mono ? PAPER : fillOf(ctx, ctx.palette[s.plate]);
     items.push({
       type: 'rect',
       ...plate,

@@ -57,10 +57,14 @@ describe('typed print code', () => {
     expect(typed('strip', 'atb', 120, 1).rows).toEqual(['PK7Q M3XR TWA2 D5HJ', 'N6BV 4CEY LZG']);
   });
 
-  it('prints one row on half and page when the column is 72 mm or wider', () => {
+  it('prints one row on half and page only when it fits at the slot size', () => {
     const one = ['PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG'];
     expect(typed('half', 'half', 80, 1).rows).toEqual(one);
-    expect(typed('page', 'a4', 72, 1).rows).toEqual(one);
+    expect(typed('page', 'a4', 100, 1).rows).toEqual(one);
+    // Seven groups at 10 pt need about 74.5 mm: a 72 mm column takes two rows at 10 pt.
+    const { rows, texts } = typed('page', 'a4', 72, 1);
+    expect(rows).toEqual(['PK7Q M3XR TWA2 D5HJ', 'N6BV 4CEY LZG']);
+    for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(10 * PT, 6);
   });
 
   it('breaks after four groups on paper below 72 mm or when the slot asks for two lines', () => {
@@ -69,12 +73,17 @@ describe('typed print code', () => {
     expect(typed('page', 'a4', 100, 2).rows).toEqual(two);
   });
 
-  it('steps down to the stock floor, then breaks between groups, never mid-group or with an ellipsis', () => {
+  it('steps down to the typed floor, then breaks between groups, never mid-group or with an ellipsis', () => {
     const { rows, texts } = typed('card-landscape', 'cr80', 16, 2, 10, 30);
     expect(rows.join(' ')).toBe('PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG');
     expect(rows.length).toBeGreaterThan(2);
     for (const r of rows) expect(r).not.toContain('…');
-    for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(6 * PT, 6);
+    for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(8 * PT, 6);
+  });
+
+  it('never sets under the stock size, whatever the slot asks', () => {
+    const { texts } = typed('card-landscape', 'cr80', 40, 2, 7);
+    for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(8 * PT, 6);
   });
 
   it('is set in exact ink and centred in the slot', () => {

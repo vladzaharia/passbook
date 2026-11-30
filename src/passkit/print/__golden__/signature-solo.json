@@ -30,8 +30,8 @@
         },
         {
           "type": "text",
-          "x": 59.805,
-          "baseline": 42.901,
+          "x": 56.805,
+          "baseline": 42.089,
           "width": 13.589,
           "size": 2.117,
           "color": "#000000",
@@ -45,12 +45,12 @@
         },
         {
           "type": "text",
-          "x": 53.731,
-          "baseline": 45.618,
-          "width": 25.739,
-          "size": 2.117,
+          "x": 46.441,
+          "baseline": 45.371,
+          "width": 34.318,
+          "size": 2.822,
           "color": "#000000",
-          "letterSpacing": 0.085,
+          "letterSpacing": 0.113,
           "runs": [
             {
               "text": "PK7Q M3XR TWA2 D5HJ",
@@ -60,12 +60,12 @@
         },
         {
           "type": "text",
-          "x": 57.795,
-          "baseline": 48.369,
-          "width": 17.611,
-          "size": 2.117,
+          "x": 51.86,
+          "baseline": 49.039,
+          "width": 23.481,
+          "size": 2.822,
           "color": "#000000",
-          "letterSpacing": 0.085,
+          "letterSpacing": 0.113,
           "runs": [
             {
               "text": "N6BV 4CEY LZG",

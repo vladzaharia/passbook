@@ -61,6 +61,13 @@ describe('K rules', () => {
     expect(cardFill('#000000', false)).toBe('#000000');
   });
 
+  it('raises each channel to 0x14 and keeps the hue of a dark colour', () => {
+    expect(cardFill('#000033', true)).toBe('#141433');
+    expect(cardFill('#2a0040', true)).toBe('#2a1440');
+    expect(cardFill('#000000', true)).toBe('#141414');
+    expect(cardFill('#1d3557', true)).toBe('#1d3557');
+  });
+
   it('sets text under 7 pt in ink', () => {
     const p = derivePalette({}, pass('#1a2b3c', '#ffffff'));
     expect(textColour(p, 'fg', 6)).toBe(INK);

@@ -18,7 +18,7 @@
           "x": 0,
           "y": 0,
           "w": 85.6,
-          "h": 20,
+          "h": 14,
           "ref": "art-front",
           "fit": "cover",
           "focal": {
@@ -78,22 +78,22 @@
         },
         {
           "type": "group",
-          "x": 84.6,
-          "y": 4,
+          "x": 82.6,
+          "y": 16,
           "rotate": 90,
           "items": [
             {
               "type": "text",
               "x": 0,
               "baseline": 1.976,
-              "width": 19.872,
+              "width": 20.652,
               "size": 2.469,
               "color": "#ffffff",
               "letterSpacing": 0,
               "runs": [
                 {
                   "text": "Pier 4, Wellington",
-                  "face": "Rubik-Regular"
+                  "face": "Rubik-Medium"
                 }
               ]
             }
@@ -146,7 +146,7 @@
         },
         {
           "type": "rect",
-          "x": 45.805,
+          "x": 43.857,
           "y": 16.256,
           "w": 33.528,
           "h": 33.528,
@@ -154,7 +154,7 @@
         },
         {
           "type": "code",
-          "x": 49.869,
+          "x": 47.921,
           "y": 20.32,
           "w": 25.4,
           "h": 25.4,

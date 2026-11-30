@@ -138,8 +138,23 @@
         },
         {
           "type": "text",
+          "x": 100,
+          "baseline": 36.822,
+          "width": 12.22,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Block C",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
           "x": 152.073,
-          "baseline": 130.577,
+          "baseline": 118.577,
           "width": 15.854,
           "size": 2.469,
           "color": "#000000",
@@ -154,7 +169,7 @@
         {
           "type": "text",
           "x": 122.747,
-          "baseline": 134.693,
+          "baseline": 122.693,
           "width": 74.507,
           "size": 3.528,
           "color": "#000000",
@@ -169,7 +184,7 @@
         {
           "type": "text",
           "x": 10,
-          "baseline": 143.506,
+          "baseline": 139.506,
           "width": 82.798,
           "size": 2.469,
           "color": "#000000",
@@ -184,7 +199,7 @@
         {
           "type": "text",
           "x": 176.34,
-          "baseline": 143.506,
+          "baseline": 139.506,
           "width": 23.66,
           "size": 2.469,
           "color": "#000000",
@@ -199,7 +214,7 @@
         {
           "type": "rect",
           "x": 157.057,
-          "y": 79.079,
+          "y": 67.056,
           "w": 41.91,
           "h": 41.91,
           "fill": "#ffffff"
@@ -207,7 +222,7 @@
         {
           "type": "code",
           "x": 162.137,
-          "y": 84.159,
+          "y": 72.136,
           "w": 31.75,
           "h": 31.75,
           "drawing": "qr",

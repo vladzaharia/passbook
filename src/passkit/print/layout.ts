@@ -4,7 +4,8 @@
  */
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
-import { codeGeometry, drawCode, drawTyped } from './layout-code.ts';
+import { sceneSafe } from './guard-scene.ts';
+import { drawCode, drawTyped } from './layout-code.ts';
 import { drawCredit, drawMeta } from './layout-foot.ts';
 import { drawArt, drawFill, drawLogo, drawPhoto } from './layout-media.ts';
 import { stackDraw } from './layout-stack.ts';
@@ -21,7 +22,16 @@ export type { LayoutContent, LayoutInput } from './layout-types.ts';
 /** Drawn by later packages (data, drawn primitives, back and sheet composition): nothing yet. */
 const later: Draw = () => undefined;
 
-const drawSlot: Draw = (ctx, p) => DRAW[p.slot.type](ctx, p);
+/**
+ * Every slot, stack members included, leaves through the scene guard: a slot whose drawn text names a
+ * credential is blanked whole, so no drawer or new slot type can skip the guard.
+ */
+const drawSlot: Draw = (ctx, p) => {
+  const drawn = DRAW[p.slot.type](ctx, p);
+  if (!drawn || sceneSafe(drawn, p.slot.type, ctx.input.credentials)) return drawn;
+  ctx.blank(p.slot.id);
+  return undefined;
+};
 
 const DRAW: Record<SlotType, Draw> = {
   fill: drawFill,
@@ -95,7 +105,11 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     drawings.set(sym, hit);
     return hit;
   };
-  const input: LayoutInput<D> = { ...raw, code: { ...raw.code, draw } };
+  const input: LayoutInput<D> = {
+    ...raw,
+    code: { ...raw.code, draw },
+    credentials: { ...raw.credentials, printCode: raw.credentials.printCode ?? raw.code.value },
+  };
   const format = formatOf(input.size);
   const stock = stockClass(format);
   const card = isCard(format);
@@ -129,18 +143,12 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       twoSided,
       page,
       options,
-      tiles: [],
       slots: new Map(shown.map((p) => [p.slot.id, p])),
       blank: (id) => blanked.add(id),
       lossy: (flag) => {
         lossy ||= flag;
       },
     };
-    for (const p of ordered)
-      if (p.slot.type === 'code')
-        ctx.tiles.push(
-          codeGeometry(ctx as FaceCtx, p, input.code.draw(p.slot.symbology).modules).tile,
-        );
     const slots: SlotOut[] = [];
     const items: SceneItem[] = [];
     const top: SceneItem[] = [];

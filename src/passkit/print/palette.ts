@@ -1,6 +1,6 @@
 /** The palette roles (01 2.8, 02 1.9) and the card K rules (01 5). Pure. */
 import { parseColor } from '../schema/image-pixels.ts';
-import { greyContrast, luminance } from '../template/paper-ink.ts';
+import { greyContrast } from '../template/paper-ink.ts';
 import type { PrintDesign } from './schema.ts';
 import type { Colour } from './schema-base.ts';
 
@@ -24,6 +24,7 @@ export const INK = '#000000';
 export const PAPER = '#ffffff';
 /** No fill on card stock is darker than this; pure black is for K items only. */
 export const CARD_BLACK = '#141414';
+const CARD_FLOOR = 0x14;
 const MIN_CONTRAST = 4.5;
 /** Fractional darkening per step when an accent is too pale to read on paper. */
 const DARKEN_STEP = 0.05;
@@ -74,10 +75,13 @@ export function derivePalette(
   return { bg, fg, accent, ink: INK, paper };
 }
 
-/** A fill colour as card stock prints it: nothing darker than #141414. */
+/**
+ * A fill colour as card stock prints it: each channel raised to at least 0x14, so a black fill is
+ * #141414 and a dark navy or purple keeps its hue (#000033 prints #141433). Pure black is for K only.
+ */
 export function cardFill(colour: string, card: boolean): string {
-  if (!card) return colour;
-  return luminance(colour) < luminance(CARD_BLACK) ? CARD_BLACK : colour;
+  const rgb = card ? parseColor(colour) : undefined;
+  return rgb ? hex(rgb.map((c) => Math.max(c, CARD_FLOOR))) : colour;
 }
 
 /** Text under 7 pt is always ink (02 1.1). */

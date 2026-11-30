@@ -1,5 +1,5 @@
 /** `checkDesign`: every static rule of 01 2.7 over every face of a resolved design, at every size. */
-import { checkDoorCode, checkSecondCode, type DoorCode } from './check-code.ts';
+import { checkDoorCode, checkSecondCode, checkTyped, type DoorCode } from './check-code.ts';
 import { type CheckContext, checkKeys, checkOptionIds, checkRefs } from './check-refs.ts';
 import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkText, checkZones } from './check-zones.ts';
@@ -82,6 +82,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     for (const p of face.placed)
       if (p.slot.type === 'barcode')
         checkSecondCode(face, p, door && { code: door, sameFace }, issues);
+      else if (p.slot.type === 'typed') checkTyped(face, p, issues);
     checkZones(face, issues);
     checkText(face, issues);
     checkRefs(face, ctx, issues);

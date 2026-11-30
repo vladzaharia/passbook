@@ -24,7 +24,7 @@ describe('guard', () => {
     expect(guard(claim, creds, 'claim')).toBe(claim);
     expect(guard(claim, creds, 'text')).toBeUndefined();
     expect(guard(`https://x.example/${CODE}/a#${CODE}`, creds, 'claim')).toBeUndefined();
-    expect(guard('https://x.example/p/abcdefgh12', creds, 'claim')).toBeUndefined();
+    expect(guard('https://x.example/p/abcdefghabcdefgh12', creds, 'claim')).toBeUndefined();
   });
 
   it('drops empty strings', () => {
@@ -42,9 +42,10 @@ describe('guard', () => {
     ['the lookup value spaced', 'm 48213'],
     ['a capability URL given', 'Manage: https://wallet.example/p/tok_abcdef123456'],
     ['a token', 'tok_join_9988776655'],
-    ['a holder link path', 'wallet.example/p/AbCdEf1234'],
-    ['a bundle link', 'https://x.example/b/zzzzzzzz'],
-    ['a join link', 'https://x.example/j/abcdefgh'],
+    ['a holder link path', 'wallet.example/p/AbCdEf1234AbCdEf1234AbCd'],
+    ['a bundle link', 'https://x.example/b/zzzzzzzzzzzzzzzzzzzzzz'],
+    ['a join link', 'https://x.example/j/abcdefghabcdefghabcdef'],
+    ['an invite link', 'https://x.example/invite/abcdefghabcdefghabcdef'],
     ['the wallet web service', 'https://x.example/wallet/v1/passes/x'],
     ['a claim link', 'https://x.example/a#PK7QM3XRTWA'],
     ['the print code in text', `Code ${CODE}`],
@@ -62,6 +63,50 @@ describe('guard', () => {
   it('never lets another credential into the code slot', () => {
     expect(guard('SCAN-9f8e7d6c', creds, 'code')).toBeUndefined();
     expect(guard('M-48213', creds, 'typed')).toBeUndefined();
+  });
+
+  it.each([
+    ['fullwidth digits', 'Member M-\uFF14\uFF18\uFF12\uFF11\uFF13'],
+    ['a zero-width space', 'Member M-482\u200B13'],
+    ['a soft hyphen', 'Member M\u00AD48213'],
+    ['a Unicode hyphen', 'Member M\u201048213'],
+    ['an en dash', 'Member M\u201348213'],
+    ['an accent', 'Member M\u0301-48213'],
+    ['fullwidth letters', 'Code \uFF33\uFF23\uFF21\uFF2E-9f8e7d6c'],
+  ])('refuses a credential written with %s', (_, value) => {
+    expect(guard(value, creds)).toBeUndefined();
+  });
+
+  it('matches an all-digit credential between digit boundaries only', () => {
+    const digits = { lookup: '10234' };
+    expect(guard('Call 555-102-3412', digits)).toBe('Call 555-102-3412');
+    expect(guard('Room 210234', digits)).toBe('Room 210234');
+    expect(guard('Member 10234', digits)).toBeUndefined();
+    expect(guard('Member 10 234', digits)).toBeUndefined();
+    expect(guard('No.10234A', digits)).toBeUndefined();
+  });
+
+  it('compares credentials to the code by equality in code and typed', () => {
+    const short = { lookup: 'TWA2', printCode: CODE };
+    expect(guard(CODE, short, 'code')).toBe(CODE);
+    expect(guard('PK7Q M3XR TWA2 D5HJ', short, 'typed')).toBeDefined();
+    expect(guard('twa-2', short, 'code')).toBeUndefined();
+    expect(guard('TWA2', short, 'typed')).toBeUndefined();
+  });
+
+  it('takes a capability path only in the real route shapes', () => {
+    for (const ok of ['Hall A/B/Center Stage', 'Gate D/Terrace', 'Area T/Mezzanine-North', 'P/Pre'])
+      expect(guard(ok, {})).toBe(ok);
+    for (const bad of [
+      '/p/AbCdEf1234AbCdEf1234AbCd',
+      'x.example/t/abcdefghabcdefghabcdef',
+      'x.example/d/abcdefghabcdefghabcdef/pass',
+      'x.example/preview/abcdefghabcdefghabcdef',
+      'x.example/w/i/abc',
+      'x.example/wallet/v1/passes',
+      'x.example\uFF0Fp\uFF0FAbCdEf1234AbCdEf1234AbCd',
+    ])
+      expect(guard(bad, {}), bad).toBeUndefined();
   });
 
   it('matches a short credential as a whole token only', () => {
