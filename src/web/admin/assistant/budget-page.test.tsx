@@ -54,7 +54,9 @@ describe('assistant budget page', () => {
 
   it('shows the paused callout with the reset date', async () => {
     await setup(budget({ spentUsd: 190, paused: true, thresholds: [50, 80, 100] }));
-    expect(await screen.findByText('Assistant is paused until Tue, Dec 1, 2026.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Assistant is paused until Tue, Dec 1, 2026.'),
+    ).toBeInTheDocument();
   });
 
   it('shows the off state with Turn on, which sends ai.enabled true', async () => {
@@ -82,6 +84,22 @@ describe('assistant budget page', () => {
     await user.click(screen.getAllByRole('button', { name: 'Turn off' }).at(-1) as HTMLElement);
     await waitFor(() =>
       expect(body).toMatchObject({ scope: 'platform', values: { 'ai.enabled': false } }),
+    );
+  });
+
+  it('saves the cap as ai.monthlyBudgetUsd', async () => {
+    let body: unknown;
+    await setup(budget(), (b) => {
+      body = b;
+    });
+    const user = userEvent.setup();
+    const input = await screen.findByLabelText('Cap in dollars');
+    expect(screen.getByRole('button', { name: 'Save cap' })).toBeDisabled();
+    await user.clear(input);
+    await user.type(input, '250');
+    await user.click(screen.getByRole('button', { name: 'Save cap' }));
+    await waitFor(() =>
+      expect(body).toMatchObject({ scope: 'platform', values: { 'ai.monthlyBudgetUsd': 250 } }),
     );
   });
 });

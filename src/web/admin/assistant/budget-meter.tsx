@@ -24,6 +24,7 @@ export function BudgetMeter({ budget }: { budget: AssistantBudget }) {
           <span className="text-sm text-fg-muted">of {cap}</span>
         </p>
         <div className="pb-6">
+          {/* biome-ignore lint/a11y/useSemanticElements: segmented bar with ticks */}
           <div
             role="meter"
             aria-label="Spend against the monthly cap"
@@ -47,7 +48,14 @@ export function BudgetMeter({ budget }: { budget: AssistantBudget }) {
                 style={{ left: `${t.at}%`, translate: t.at === 100 ? '-100%' : '-50%' }}
               >
                 <i className="block h-full w-px bg-border-strong" />
-                <span className="mt-1 text-xs text-fg-muted">{t.label}</span>
+                <span
+                  className={cn(
+                    'absolute top-full mt-1 text-xs text-fg-muted',
+                    t.at === 100 && 'right-0',
+                  )}
+                >
+                  {t.label}
+                </span>
               </span>
             ))}
           </div>

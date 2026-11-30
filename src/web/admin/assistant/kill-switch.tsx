@@ -1,7 +1,7 @@
 import { Power } from 'lucide-react';
 import { useState } from 'react';
 import { useSaveSettings } from '@/web/admin/settings/queries.ts';
-import { Button, toast, TypedConfirmDialog } from '@/web/ui/index.ts';
+import { Button, TypedConfirmDialog, toast } from '@/web/ui/index.ts';
 
 /** The platform `ai.enabled` setting: typed confirm to turn off, one click to turn on. */
 export function KillSwitch({ on }: { on: boolean }) {

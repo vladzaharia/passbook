@@ -1,6 +1,6 @@
 import type { AssistantBudget } from '@/shared/contracts/assistant.ts';
-import { Badge, Card, CardHeader, DataTable } from '@/web/ui/index.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
+import { Badge, Card, CardHeader, DataTable } from '@/web/ui/index.ts';
 import { ALERTS } from './budget-math.ts';
 
 type Row = (typeof ALERTS)[number] & { fired: boolean };

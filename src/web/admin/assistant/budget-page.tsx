@@ -1,32 +1,10 @@
-import type { SettingField } from '@/web/admin/settings/fields.ts';
-import { SettingsForm } from '@/web/admin/settings/settings-form.tsx';
-import {
-  Badge,
-  Callout,
-  Card,
-  CardBody,
-  CardHeader,
-  ErrorState,
-  PageHeader,
-  SkeletonRows,
-} from '@/web/ui/index.ts';
-import { PlatformSettingsSchema } from '@/shared/contracts/settings.ts';
+import { Badge, Callout, ErrorState, PageHeader, SkeletonRows } from '@/web/ui/index.ts';
 import { AlertsCard } from './alerts-card.tsx';
 import { assistantState, resetDate } from './budget-math.ts';
 import { BudgetMeter } from './budget-meter.tsx';
+import { CapCard } from './cap-card.tsx';
 import { KillSwitch } from './kill-switch.tsx';
 import { useAssistantBudget } from './queries.ts';
-
-const CAP_FIELDS: readonly SettingField[] = [
-  {
-    key: 'ai.monthlyBudgetUsd',
-    label: 'Cap in dollars',
-    kind: 'int',
-    range: [0, 2000],
-    suffix: '$',
-    schema: PlatformSettingsSchema.shape['ai.monthlyBudgetUsd'],
-  },
-];
 
 const STATE_BADGE = {
   on: <Badge tone="success">On</Badge>,
@@ -64,12 +42,7 @@ export function AssistantBudgetPage() {
           ) : null}
           <KillSwitch on={!budget.killed} />
           <BudgetMeter budget={budget} />
-          <Card>
-            <CardHeader title="Monthly cap" />
-            <CardBody>
-              <SettingsForm scope="platform" fields={CAP_FIELDS} />
-            </CardBody>
-          </Card>
+          <CapCard budgetUsd={budget.budgetUsd} />
           <AlertsCard budget={budget} />
         </div>
       )}
