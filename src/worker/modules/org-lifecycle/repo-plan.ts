@@ -193,15 +193,6 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 
 /** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
-  catalog_versions: 'platform price catalog, no org',
-  catalog_plans: 'platform price catalog, no org',
-  catalog_plan_values: 'platform price catalog, no org',
-  catalog_meters: 'platform price catalog, no org',
-  catalog_addons: 'platform price catalog, no org',
-  catalog_addon_plans: 'platform price catalog, no org',
-  catalog_event_passes: 'platform price catalog, no org',
-  catalog_rows: 'platform price catalog, no org',
-  catalog_switches: 'platform price catalog, no org',
   apns_keys: 'platform push key',
   catalog_versions: 'platform billing catalog, no org',
   catalog_plans: 'platform billing catalog, no org',
