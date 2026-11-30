@@ -6,7 +6,7 @@ import type { Placed } from './frames.ts';
 import type { Credentials } from './guard.ts';
 import type { Palette, PaletteSource } from './palette.ts';
 import type { SceneItem } from './scene.ts';
-import type { Face, PrintDesign, PrintPart } from './schema.ts';
+import type { Face, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
 
 /** Display strings, already formatted by the content builder. */
 export interface LayoutContent {
@@ -16,6 +16,8 @@ export interface LayoutContent {
   states?: Readonly<Record<string, readonly string[] | undefined>>;
   /** The org name: logo initials. */
   brand: string;
+  /** Time roles as epoch ms, for gauges (the display strings in `roles` cannot be subtracted). */
+  times?: Readonly<Record<string, number>>;
 }
 
 export interface CodeDrawing<D> {
@@ -44,6 +46,14 @@ export interface LayoutInput<D = unknown> {
   credit?: string;
   credentials: Credentials;
   parts?: ReadonlyMap<string, PrintPart>;
+  /** Motif drawings by id; `glyph:blueprint` is the template's `display.icon`, resolved by the caller. */
+  motifs?: ReadonlyMap<string, PrintMotif>;
+  /** Secondary codes (`barcode`): the symbol of any value; undefined when the symbology cannot carry it. */
+  second?: {
+    draw: (symbology: 'qr' | 'code39' | 'code128', value: string) => CodeDrawing<D> | undefined;
+  };
+  /** Public origins for `link` barcodes: the org's site, and where the claim page `/a` lives. */
+  links?: { orgSite?: string; claimBase?: string };
   /** Copy overrides by key; the rest come from `PRINT_LABELS`. */
   labels?: Readonly<Record<string, string>>;
 }
