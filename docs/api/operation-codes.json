@@ -854,6 +854,7 @@
     "STALE",
     "TEMPLATE_RELEASE_CHANGED",
     "UNAUTHENTICATED",
+    "UNSAFE_URL",
     "WORKBENCH_TEST_ONLY"
   ],
   "connections delete /{id}/files/{fileId}": [
