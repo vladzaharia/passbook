@@ -1,0 +1,152 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
+import {
+  credentialAad,
+  decryptSecretText,
+  type Envelope,
+  encryptSecret,
+  type KekRing,
+} from '../../platform/crypto.ts';
+import { all, first, run } from '../../platform/db.ts';
+import { fromBase64, toBase64 } from '../../platform/ids.ts';
+import type { PushKeys } from './push-webpush.ts';
+
+const KIND = 'scan_push';
+
+interface Sealed {
+  k: number;
+  i: string;
+  w: string;
+  c: string;
+}
+
+export async function seal(ring: KekRing, id: string, orgId: string, text: string) {
+  const e = await encryptSecret(ring, text, credentialAad(id, orgId, KIND));
+  const s: Sealed = {
+    k: e.kekVersion,
+    i: toBase64(e.iv),
+    w: toBase64(e.wrappedDek),
+    c: toBase64(e.ciphertext),
+  };
+  return JSON.stringify(s);
+}
+
+export async function open(ring: KekRing, id: string, orgId: string, json: string) {
+  const s = JSON.parse(json) as Sealed;
+  const e: Envelope = {
+    kekVersion: s.k,
+    iv: fromBase64(s.i),
+    wrappedDek: fromBase64(s.w),
+    ciphertext: fromBase64(s.c),
+  };
+  return decryptSecretText(ring, e, credentialAad(id, orgId, KIND));
+}
+
+export interface PushRow {
+  id: string;
+  org_id: string;
+  scanner_id: string;
+  endpoint_enc: string;
+  keys_enc: string;
+  failures: number;
+}
+
+export type { PushKeys };
+
+export async function upsertSubscription(
+  db: D1Database,
+  row: {
+    id: string;
+    orgId: string;
+    mode: Mode;
+    scannerId: string;
+    staffId: string;
+    endpointEnc: string;
+    keysEnc: string;
+    now: number;
+  },
+): Promise<void> {
+  await run(
+    db,
+    `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, endpoint_enc, keys_enc, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+     ON CONFLICT (scanner_id, staff_id) DO UPDATE SET endpoint_enc = ?6, keys_enc = ?7, failures = 0, last_ok_at = NULL`,
+    [
+      row.id,
+      row.orgId,
+      row.mode,
+      row.scannerId,
+      row.staffId,
+      row.endpointEnc,
+      row.keysEnc,
+      row.now,
+    ],
+  );
+}
+
+export const hasSubscription = async (
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+  staffId: string,
+): Promise<boolean> =>
+  !!(await first(
+    db,
+    'SELECT 1 AS x FROM scan_push_subscriptions WHERE org_id = ?1 AND scanner_id = ?2 AND staff_id = ?3',
+    [orgId, scannerId, staffId],
+  ));
+
+export const deleteSubscription = async (
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+  staffId: string,
+): Promise<void> => {
+  await run(
+    db,
+    'DELETE FROM scan_push_subscriptions WHERE org_id = ?1 AND scanner_id = ?2 AND staff_id = ?3',
+    [orgId, scannerId, staffId],
+  );
+};
+
+export const deleteById = async (db: D1Database, orgId: string, id: string): Promise<void> => {
+  await run(db, 'DELETE FROM scan_push_subscriptions WHERE org_id = ?1 AND id = ?2', [orgId, id]);
+};
+
+/**
+ * The subscriptions that may be told: the scanner is still paired, in this session, signed in as the
+ * subscribed person, who is enabled and can answer (desk or manager), and has not turned alerts off.
+ */
+export const responderSubscriptions = (
+  db: D1Database,
+  at: { orgId: string; mode: Mode; sessionId: string; excludeScannerId: string },
+): Promise<PushRow[]> =>
+  all<PushRow>(
+    db,
+    `SELECT p.id, p.org_id, p.scanner_id, p.endpoint_enc, p.keys_enc, p.failures
+       FROM scan_push_subscriptions p
+       JOIN scanners s ON s.id = p.scanner_id AND s.org_id = p.org_id AND s.mode = p.mode
+       JOIN scanning_devices d ON d.scanner_id = s.id AND d.org_id = s.org_id
+       JOIN scan_staff st ON st.id = p.staff_id AND st.org_id = p.org_id
+      WHERE p.org_id = ?1 AND p.mode = ?2 AND d.session_id = ?3 AND p.scanner_id <> ?4
+        AND s.revoked_at IS NULL AND s.token_hash IS NOT NULL AND s.staff_id = p.staff_id
+        AND s.device_role = 'scan' AND (s.alerts IS NULL OR s.alerts <> 'off')
+        AND st.disabled_at IS NULL AND st.role IN ('desk', 'manager')`,
+    [at.orgId, at.mode, at.sessionId, at.excludeScannerId],
+  );
+
+export const markOk = async (db: D1Database, id: string, now: number): Promise<void> => {
+  await run(db, 'UPDATE scan_push_subscriptions SET last_ok_at = ?2, failures = 0 WHERE id = ?1', [
+    id,
+    now,
+  ]);
+};
+
+/** Returns the failure count after this one. */
+export const markFailed = async (db: D1Database, id: string): Promise<number> =>
+  (
+    await first<{ failures: number }>(
+      db,
+      'UPDATE scan_push_subscriptions SET failures = failures + 1 WHERE id = ?1 RETURNING failures',
+      [id],
+    )
+  )?.failures ?? 0;

@@ -481,6 +481,10 @@ const FIELD: Record<string, Maker> = {
   requestBody: t('{"limit":25}'),
   responseBody: t('{"items":[],"nextCursor":null}'),
   orgSlug: t(ORG_SLUG),
+  publicKey: t(
+    'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',
+  ),
+  endpoint: t('https://push.example.net/send/northwind-device'),
   confirm: t(ORG_SLUG),
   nameInput: t(ORG),
   revision: t('4'),

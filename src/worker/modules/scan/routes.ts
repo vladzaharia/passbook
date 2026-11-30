@@ -45,6 +45,7 @@ import { registerScanHistoryRoutes } from './routes-history.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
 import { registerScanOfflineRoutes } from './routes-offline.ts';
 import { limitScanBodies, registerScanPhotoRoute } from './routes-photo.ts';
+import { registerScanPushRoutes } from './routes-push.ts';
 import { registerScanRoleRoutes } from './routes-role.ts';
 import { registerScanSessionHoursRoutes } from './routes-session-hours.ts';
 import { registerScanSignOutRoute } from './routes-sign-out.ts';
@@ -111,6 +112,7 @@ registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
+registerScanPushRoutes(scanRoutes);
 
 register(
   scanRoutes,

@@ -273,6 +273,14 @@
     "note": "DELETE /scan/draft takes keep=ready to clear only the draft and leave the ready card."
   },
   {
+    "key": "DELETE /api/v1/scan/push new operation",
+    "class": "additive",
+    "operationId": "scan.deleteScanPush",
+    "op": "DELETE /api/v1/scan/push",
+    "change": "new operation",
+    "note": "Remove this device's Web Push subscription."
+  },
+  {
     "key": "DELETE /api/v1/scan/staff 200.scanner.deviceRole: enum value \"kiosk\" added",
     "class": "notable",
     "operationId": "scan.deleteScanStaff",
@@ -3962,6 +3970,14 @@
     "op": "GET /api/v1/scan/live",
     "change": "200.rows[].reason: field removed",
     "note": "Rows no longer carry reason; read the refusal from the outcome."
+  },
+  {
+    "key": "GET /api/v1/scan/push new operation",
+    "class": "additive",
+    "operationId": "scan.getScanPush",
+    "op": "GET /api/v1/scan/push",
+    "change": "new operation",
+    "note": "Read whether this device has a Web Push subscription and the VAPID public key (null: push is off)."
   },
   {
     "key": "GET /api/v1/scan/roster 200.entries[].g: field added",
@@ -13643,6 +13659,14 @@
     "op": "PUT /api/v1/scan/draft",
     "change": "new operation",
     "note": "New: shows a money take or add under review on the customer screens that follow the scanner. Paired scanner devices only."
+  },
+  {
+    "key": "PUT /api/v1/scan/push new operation",
+    "class": "additive",
+    "operationId": "scan.putScanPush",
+    "op": "PUT /api/v1/scan/push",
+    "change": "new operation",
+    "note": "Save the signed-in person's Web Push subscription on this device."
   },
   {
     "key": "PUT /api/v1/settings 200.oidc.consoleGroupRequired: field added",
