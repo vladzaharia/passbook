@@ -10,6 +10,10 @@
         "resetsAt": 1795570500000,
         "timeZone": "America/Los_Angeles"
       },
+      "nextPlan": {
+        "id": "0193a1b2-7c00-7000-8000-2ce0077fc9e8",
+        "name": "Always open"
+      },
       "paused": false,
       "banner": "budget_low"
     }
@@ -22,7 +26,28 @@
       "budgetUsd": 190,
       "thresholds": [50, 80],
       "killed": false,
-      "paused": false
+      "paused": false,
+      "topOrgs": [
+        {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "credits": 17,
+          "usd": 21
+        }
+      ],
+      "daily": [
+        {
+          "day": "day",
+          "usd": 21
+        }
+      ],
+      "forecastUsd": 32,
+      "runs": 24,
+      "credits": 17,
+      "turnedOff": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
+      }
     }
   },
   "assistant.postAssistantRuns": {
