@@ -52,8 +52,8 @@ test('the template page and the designer hide withheld channels and keep templat
   ] as const) {
     await page.goto(url);
     const tabs = tabsOf(scope);
-    await expect(tabs).toHaveText(['Apple', 'Mobile', /^Paper and card/]);
-    const paper = tabs.filter({ hasText: 'Paper and card' });
+    await expect(tabs).toHaveText(['Apple', 'Mobile', 'Card']);
+    const paper = tabs.filter({ hasText: 'Card' });
     await paper.click();
     await expect(paper).toBeChecked();
     if (off) {

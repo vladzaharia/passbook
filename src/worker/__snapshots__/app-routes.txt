@@ -1036,6 +1036,7 @@ GET /api/v1/passes/:id/print
 GET /api/v1/passes/:id/print
 GET /api/v1/passes/:id/print/pdf
 GET /api/v1/passes/:id/print/pdf
+GET /api/v1/passes/:id/print/pdf
 POST /api/v1/passes/:id/print/drawn
 POST /api/v1/passes/:id/print/drawn
 GET /api/v1/passes/:id/print/assets/:name
@@ -1055,6 +1056,10 @@ POST /api/v1/passes/:id/simulate
 POST /api/v1/passes/:id/simulate
 POST /api/v1/passes/:id/simulate
 POST /api/v1/passes/:id/simulate
+ALL /api/v1/print-designs/*
+GET /api/v1/print-designs/calibration.pdf
+GET /api/v1/print-designs/calibration.pdf
+GET /api/v1/print-designs/calibration.pdf
 ALL /api/v1/pass-imports/*
 ALL /api/v1/pass-imports
 ALL /api/v1/pass-imports/*
