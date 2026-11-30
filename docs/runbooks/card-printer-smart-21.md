@@ -22,11 +22,11 @@ printer SMART-21 is idle.  enabled since ...
 
 ## 2. Print the calibration card
 
-Download it signed in as a person (an API key is refused). Open in the browser, save the PDF, open it in Acrobat or Preview, not the browser print view.
+Download it signed in as an admin or staff member who can print passes for your organisation (or with a key holding `passes:write`). Replace `<orgId>` with your organisation id. Open in the browser, save the PDF, open it in Acrobat or Preview, not the browser print view.
 
 ```text norun
-https://passbook.mobile/api/v1/print-designs/calibration.pdf?size=cr80
-https://passbook.mobile/api/v1/print-designs/calibration.pdf?size=cr80p
+https://passbook.mobile/api/v1/orgs/<orgId>/print-designs/calibration.pdf?size=cr80
+https://passbook.mobile/api/v1/orgs/<orgId>/print-designs/calibration.pdf?size=cr80p
 ```
 
 `cr80` is landscape (85.6 x 54 mm), `cr80p` is portrait (54 x 85.6 mm). Print both sizes once.

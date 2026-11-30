@@ -1,5 +1,7 @@
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import { makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { run } from '../../platform/db.ts';
 import { PT } from '../prints/pdf-kit.ts';
 import { readPdf } from '../prints/pdf-read.ts';
 import { pdfKit } from '../prints/pdf-test-fixtures.ts';
@@ -22,25 +24,62 @@ const contentOf = async (bytes: Uint8Array): Promise<string> =>
 const bytesOf = async (res: Response) => new Uint8Array(await res.arrayBuffer());
 
 describe('calibration card', () => {
-  it('needs a platform admin', async () => {
+  it('is for whoever may print passes for the org', async () => {
     const { kit } = await pdfKit();
-    expect((await kit.api(`${URL_}?size=cr80`)).status).toBe(401);
-    expect((await kit.api(`${URL_}?size=cr80`, { headers: kit.auth.user() })).status).toBe(403);
-    const key = await kit.auth.apiKey({ scopes: ['passes:read'] });
-    expect((await kit.api(`${URL_}?size=cr80`, { headers: key })).status).toBe(403);
+    const url = `/orgs/${kit.org.id}${URL_}?size=cr80`;
+    const ask = (headers?: Record<string, string>) =>
+      kit.api(url, headers ? { headers } : undefined);
+    expect((await ask()).status).toBe(401);
+    // An org admin (also how a platform admin reaches it, through their own org).
+    expect((await ask(kit.auth.admin())).status).toBe(200);
+    // A member without the print right, a person outside the org, and a holder's email session.
+    const reader = await makeUser(kit.fx);
+    const invitation = kit.fx.ids.id();
+    const now = kit.clock.now();
+    await run(
+      kit.env.DB,
+      `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+       VALUES (?, ?, ?, '["read_only"]', ?, ?, ?, ?)`,
+      [invitation, kit.org.id, reader.primaryEmail, kit.fx.ids.token(), now, now + 3600_000, now],
+    );
+    await run(
+      kit.env.DB,
+      `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
+       VALUES (?, ?, ?, ?, '["read_only"]', ?)`,
+      [kit.fx.ids.id(), kit.org.id, reader.id, invitation, now],
+    );
+    const member = await makeSession(kit.fx, { userId: reader.id });
+    expect((await ask({ ...member.headers, origin: 'https://wallet.test' })).status).toBe(403);
+    expect((await ask(kit.auth.user())).status).toBe(403);
+    const holder = await makeSession(kit.fx, { userId: 'admin-1', amr: 'magic_link' });
+    expect((await ask({ ...holder.headers, origin: 'https://wallet.test' })).status).toBe(403);
+    // Keys follow the pass print routes: passes:write of the same org.
+    const key = await kit.auth.apiKey({ orgId: kit.org.id, scopes: ['passes:write'] });
+    expect((await ask(key)).status).toBe(200);
+    const readKey = await kit.auth.apiKey({ orgId: kit.org.id, scopes: ['passes:read'] });
+    expect((await ask(readKey)).status).toBe(403);
+    const other = await kit.auth.apiKey({
+      orgId: (await makeOrg(kit.fx)).id,
+      scopes: ['passes:write'],
+    });
+    expect((await ask(other)).status).toBe(403);
   });
 
   it('refuses a missing or unknown size', async () => {
     const { kit } = await pdfKit();
     for (const q of ['', '?size=a4', '?size=cr80x'])
-      expect((await kit.api(`${URL_}${q}`, { headers: kit.auth.admin() })).status).toBe(422);
+      expect(
+        (await kit.api(`/orgs/${kit.org.id}${URL_}${q}`, { headers: kit.auth.admin() })).status,
+      ).toBe(422);
   });
 
   it.each(['cr80', 'cr80p'] as const)(
     'draws %s at the card size with its viewer preferences',
     async (size) => {
       const { kit } = await pdfKit();
-      const res = await kit.api(`${URL_}?size=${size}`, { headers: kit.auth.admin() });
+      const res = await kit.api(`/orgs/${kit.org.id}${URL_}?size=${size}`, {
+        headers: kit.auth.admin(),
+      });
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toBe('application/pdf');
       expect(res.headers.get('cache-control')).toBe('private, no-store');
@@ -62,7 +101,9 @@ describe('calibration card', () => {
     async (size) => {
       const { kit } = await pdfKit();
       const text = await contentOf(
-        await bytesOf(await kit.api(`${URL_}?size=${size}`, { headers: kit.auth.admin() })),
+        await bytesOf(
+          await kit.api(`/orgs/${kit.org.id}${URL_}?size=${size}`, { headers: kit.auth.admin() }),
+        ),
       );
       expect(text.match(new RegExp(`/${CAL_QR_TAG}\\s+BMC`, 'g'))).toHaveLength(3);
       expect(text).toMatch(/\b0 g\b/);
@@ -77,7 +118,9 @@ describe('calibration symbols', () => {
     async (size) => {
       const { kit } = await pdfKit();
       const content = await contentOf(
-        await bytesOf(await kit.api(`${URL_}?size=${size}`, { headers: kit.auth.admin() })),
+        await bytesOf(
+          await kit.api(`/orgs/${kit.org.id}${URL_}?size=${size}`, { headers: kit.auth.admin() }),
+        ),
       );
       const blocks = [...content.matchAll(new RegExp(`/${CAL_QR_TAG}\\s+BMC([\\s\\S]*?)EMC`, 'g'))];
       expect(blocks).toHaveLength(3);

@@ -170,6 +170,7 @@ export function HolderPassView(props: HolderPassViewProps) {
               message={props.removalMessage}
               myPassesHref={props.myPassesHref}
               signin={props.signin}
+              support={support}
             />
           </div>
         )}

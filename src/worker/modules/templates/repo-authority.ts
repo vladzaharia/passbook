@@ -9,6 +9,7 @@ import {
 } from '../passes/repo-authority.ts';
 import type { TemplateAuthority } from './access.ts';
 import { creatorGrantsParams, creatorGrantsSql } from './repo-key-creator.ts';
+import { keyRunSql } from './repo-key-run.ts';
 
 /** Bind a captured grant to the actual row and recheck it at the D1 statement. */
 export function templateAuthorityPredicate(
@@ -17,7 +18,7 @@ export function templateAuthorityPredicate(
   now: number,
   deferred = false,
 ): { sql: string; params: SqlValue[] } {
-  if (deferred || authority.kind === 'deferred') return deferredPredicate(authority, orgSql);
+  if (deferred || authority.kind === 'deferred') return deferredPredicate(authority, orgSql, now);
   if (authority.kind === 'api_key')
     return {
       sql: `(${orgSql}) = ? AND (${tenantPassAuthoritySql(authority)}) AND ${creatorGrantsSql}`,
@@ -62,9 +63,21 @@ export function templateAuthorityPredicate(
 function deferredPredicate(
   authority: TemplateAuthority,
   orgSql: string,
+  now: number,
 ): { sql: string; params: SqlValue[] } {
-  // Queued work outlives a key's request and is never a key's to start.
+  // Queued work outlives a key's request and is never a key's to start; the pass assistant's run is the one
+  // exception, and it is a deferred member authority carrying its key.
   if (authority.kind === 'api_key') return { sql: `((${orgSql}) IS NULL AND 0)`, params: [] };
+  if (authority.kind === 'deferred' && authority.key) {
+    const proof = keyRunSql(
+      authority.orgId,
+      authority.orgAccessRevision,
+      authority.key,
+      authority,
+      now,
+    );
+    return { sql: `(${orgSql}) = ? AND ${proof.sql}`, params: [authority.orgId, ...proof.params] };
+  }
   if (authority.kind === 'platform')
     return {
       sql: `(${orgSql}) IS NULL AND EXISTS (SELECT 1 FROM users u WHERE u.id = ? AND u.status = 'active'

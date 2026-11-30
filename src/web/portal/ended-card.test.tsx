@@ -41,6 +41,20 @@ describe('EndedCard', () => {
     expect(button.closest('form')).toHaveAttribute('action', '/p/t/sign-in');
   });
 
+  it('Contact {org} beside the way on when the org has a contact', () => {
+    card({ myPassesHref: '/passes', support: { email: 'a@gym.test', url: 'https://gym.test' } });
+    expect(screen.getByRole('link', { name: 'Contact Gym' })).toHaveAttribute(
+      'href',
+      'mailto:a@gym.test',
+    );
+    expect(screen.getByRole('link', { name: HOLDER_COPY.goToMyPasses })).toBeVisible();
+  });
+
+  it('no contact, or only the platform fallback: no Contact link', () => {
+    card({ support: { email: 'p@passbook.test', url: null, platform: true } });
+    expect(screen.queryByRole('link', { name: /Contact/ })).toBeNull();
+  });
+
   it('removed: the org note stays', () => {
     card({ state: 'removed', message: 'Season ended.', signin });
     expect(screen.getByRole('status')).toHaveTextContent('Season ended.');

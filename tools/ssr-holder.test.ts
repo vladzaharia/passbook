@@ -114,7 +114,7 @@ describe('generated /p CSS (tools/build-ssr-holder.ts)', () => {
       const body = html.slice(html.indexOf('<body>'));
       const classes = new Set(
         [...body.matchAll(/class="([^"]*)"/g)].flatMap((m) =>
-          (m[1] ?? '').replaceAll('&amp;', '&').split(' '),
+          (m[1] ?? '').replaceAll('&amp;', '&').replaceAll('&gt;', '>').split(' '),
         ),
       );
       for (const cls of classes) {

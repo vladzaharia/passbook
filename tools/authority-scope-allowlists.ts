@@ -327,6 +327,8 @@ export const DYNAMIC_WRITE_ALLOWLIST: Record<string, string> = {
     'the org purge (platform job, no principal) deletes the tables of PURGE_STEPS; every delete repeats the closed, in-purge and no-hold test, and a schema test proves each table is a step, a cascade of one, kept or not tenant data',
   'src/worker/modules/passes/repo-credential-transfer.ts':
     'deviceRows builds a writePart: buildPart lints the expanded target at runtime (one target, no guarded table, tenant and pass ties)',
+  'src/worker/platform/repo-capability-token.ts':
+    'the target is one of the four seal tables in the constant SEALS, keyed by purpose; sealPart builds writeParts that buildPart lints at runtime, and sealStatement writes the seal of the owner row it selects, under that row’s org',
 };
 
 /**

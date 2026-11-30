@@ -33,6 +33,7 @@ export function memberAuthority(
     orgAccessRevision: a.orgAccessRevision,
     capability,
     mode: a.mode,
+    ...(a.key ? { key: a.key } : {}),
   };
 }
 
