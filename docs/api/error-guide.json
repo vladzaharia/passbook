@@ -4414,5 +4414,17 @@
     "when": "The template got a newer version than the baseVersion the ops were written against.",
     "fix": "Fetch the newest version, rewrite the ops against it and send them again.",
     "retryable": false
+  },
+  "BREAK_GLASS_USER": {
+    "title": "Break-glass account",
+    "when": "The request tried to disable the break-glass account.",
+    "fix": "Leave this account enabled. To stop break-glass sign-in, turn the feature off.",
+    "retryable": false
+  },
+  "LAST_PLATFORM_ADMIN": {
+    "title": "Last platform admin",
+    "when": "The request would disable the last enabled platform admin.",
+    "fix": "Enable another platform admin first, then send the request again.",
+    "retryable": false
   }
 }

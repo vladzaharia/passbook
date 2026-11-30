@@ -620,24 +620,6 @@ func newPlatformGroupsRulesResource(c *core) *PlatformGroupsRulesResource {
 	}
 }
 
-// Create Add an org rule: members of the org join the group `POST /api/v1/platform/idp/groups/{key}/rules`
-func (r *PlatformGroupsRulesResource) Create(ctx context.Context, key string, body *PlatformGroupsRulesCreateBody, opts ...RequestOption) (*PlatformGroupsRulesCreateResult, error) {
-	var out PlatformGroupsRulesCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/rules", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Delete End an org rule `DELETE /api/v1/platform/idp/groups/{key}/rules/{id}`
-func (r *PlatformGroupsRulesResource) Delete(ctx context.Context, key string, id string, opts ...RequestOption) (*PlatformGroupsRulesDeleteResult, error) {
-	var out PlatformGroupsRulesDeleteResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/rules/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // List List a group's org rules `GET /api/v1/platform/idp/groups/{key}/rules`
 func (r *PlatformGroupsRulesResource) List(ctx context.Context, key string, query *PlatformGroupsRulesListQuery, opts ...RequestOption) *Pager[PlatformGroupsRulesListItem] {
 	return newPager[PlatformGroupsRulesListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/rules", query: queryValues(query)}, "cursor", opts)
@@ -713,15 +695,6 @@ func newPlatformInvitationsResource(c *core) *PlatformInvitationsResource {
 // List List platform invitations `GET /api/v1/platform/invitations`
 func (r *PlatformInvitationsResource) List(ctx context.Context, query *PlatformInvitationsListQuery, opts ...RequestOption) *Pager[PlatformInvitationsListItem] {
 	return newPager[PlatformInvitationsListItem](r.c, call{method: "GET", path: "/api/v1/platform/invitations", query: queryValues(query)}, "cursor", opts)
-}
-
-// Revoke Revoke a platform invitation `DELETE /api/v1/platform/invitations/{id}`
-func (r *PlatformInvitationsResource) Revoke(ctx context.Context, id string, opts ...RequestOption) (*PlatformInvitationsRevokeResult, error) {
-	var out PlatformInvitationsRevokeResult
-	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/platform/invitations/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 type PlatformWalletAccountsGoogleManagedResource struct {

@@ -1,7 +1,7 @@
-import { run } from '../../platform/db.ts';
 import { envString } from '../../platform/env.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { readSystemValue, writeSystemValue } from '../settings/repo.ts';
+import { revokeBreakglassSessions } from './repo-sessions.ts';
 
 const KEY = 'auth.breakglass_epoch';
 const HASH = /^[0-9a-f]{64}$/;
@@ -33,19 +33,6 @@ export async function startBreakglassEpoch(
     await writeSystemValue(env.DB, KEY, { fp, since: now }, now);
     await revokeBreakglassSessions(env.DB, now, now);
   }
-}
-
-/** Ends break-glass session rows (created before `before`, or all), so SQL-side liveness checks and Workbench tokens end with them. */
-async function revokeBreakglassSessions(
-  db: D1Database,
-  now: number,
-  before = Number.MAX_SAFE_INTEGER,
-): Promise<void> {
-  await run(
-    db,
-    "UPDATE sessions SET revoked_at = ? WHERE amr = 'breakglass' AND revoked_at IS NULL AND created_at < ?",
-    [now, before],
-  );
 }
 
 /** Cron: notices a feature switched off or a token rotated without waiting for a request, and ends the sessions. */

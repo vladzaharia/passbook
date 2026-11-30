@@ -206,7 +206,8 @@ describe('staff: who may call', () => {
     t.fixture.kit.clock.advance(2000);
     for (const k of [keys.revoked, keys.expired])
       await expectProblem(await create(k.headers), 401, 'INVALID_API_KEY');
-    expect([await staffCount(), await t.auditCount()]).toEqual(before);
+    // Each dead key leaves one api_key.refused row and nothing else.
+    expect([await staffCount(), await t.auditCount()]).toEqual([before[0], before[1] + 2]);
   });
 
   it('stops at 100 secrets a day, shared with the setup', async () => {

@@ -11,7 +11,7 @@ const HOSTILE = [
   'a\nb; id',
   '1);require("child_process").execSync("id")//',
   '$(x)\';"`',
-  String.raw`$` + '{process.exit()}',
+  '$' + '{process.exit()}',
   '{__import__("os")}',
 ];
 const SDKS = { typescript: true, python: true, go: true };

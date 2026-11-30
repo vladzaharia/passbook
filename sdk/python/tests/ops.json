@@ -9817,63 +9817,6 @@
   }
  },
  {
-  "id": "polaris-groups.postPlatformIdpGroupsByKeyRules",
-  "call": "platform.groups.rules.create",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/idp/groups/{key}/rules",
-  "pathParams": [
-   {
-    "name": "key",
-    "py": "key",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "body": {
-   "orgId": "x"
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "orgId": "x",
-   "orgRoles": [
-    "org_admin"
-   ],
-   "createdAt": 0
-  }
- },
- {
-  "id": "polaris-groups.deletePlatformIdpGroupsByKeyRulesById",
-  "call": "platform.groups.rules.delete",
-  "published": false,
-  "http": "DELETE",
-  "path": "/api/v1/platform/idp/groups/{key}/rules/{id}",
-  "pathParams": [
-   {
-    "name": "key",
-    "py": "key",
-    "integer": false
-   },
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "ok": true
-  }
- },
- {
   "id": "polaris-operations.postPlatformIdpReconcile",
   "call": "platform.idp.check",
   "published": false,
@@ -10133,28 +10076,6 @@
     }
    ],
    "nextCursor": null
-  }
- },
- {
-  "id": "platform-invitations.deletePlatformInvitationsById",
-  "call": "platform.invitations.revoke",
-  "published": false,
-  "http": "DELETE",
-  "path": "/api/v1/platform/invitations/{id}",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "ok": true
   }
  },
  {

@@ -1978,24 +1978,6 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.groups.rules.create", "POST", "/api/v1/platform/idp/groups/id1/rules", false,
-		`{"orgId":"x"}`, `{"id":"x","orgId":"x","orgRoles":["org_admin"],"createdAt":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformGroupsRulesCreateBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Groups.Rules.Create(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.groups.rules.delete", "DELETE", "/api/v1/platform/idp/groups/id1/rules/id2", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Groups.Rules.Delete(ctx, "id1", "id2")
-		},
-	},
-	{
 		"platform.idp.check", "POST", "/api/v1/platform/idp/reconcile", false,
 		`{}`, `{"operation":{"id":"x","kind":"x","status":"queued","title":"x","text":"x","orgId":"x","mode":"live","target":{"type":"x","id":"x"},"step":"x","steps":[{"key":"x","label":"x","state":"pending","done":0,"total":0,"detail":"x","until":0,"waitingReason":"blocked","group":"x","startedAt":0,"finishedAt":0}],"attempt":0,"cancelable":false,"cancelRequested":false,"startedBy":{"type":"user","id":"x"},"createdAt":0,"startedAt":0,"updatedAt":0,"finishedAt":0,"error":{"code":"x","message":"x","step":"x","retryable":false},"result":{"href":"x","ids":{}},"revision":0,"pollAfterMs":0}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -2040,13 +2022,6 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","email":"x","groups":["x"],"developer":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
-		},
-	},
-	{
-		"platform.invitations.revoke", "DELETE", "/api/v1/platform/invitations/id1", false,
-		"", `{"ok":true}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Invitations.Revoke(ctx, "id1")
 		},
 	},
 	{

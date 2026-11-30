@@ -9629,8 +9629,6 @@ type PlatformGroupsMembersListResponseItemsItem struct {
 	CreatedAt int64   `json:"createdAt"`
 }
 
-type PlatformGroupsRulesCreateBody = PlatformGroupsRulesCreateParams
-
 type PlatformGroupsRulesCreateParams struct {
 	OrgID    string   `json:"orgId"`
 	OrgRoles []string `json:"orgRoles,omitempty"`
@@ -9643,13 +9641,9 @@ type PlatformGroupsRulesCreateResponse struct {
 	CreatedAt int64    `json:"createdAt"`
 }
 
-type PlatformGroupsRulesCreateResult = PlatformGroupsRulesCreateResponse
-
 type PlatformGroupsRulesDeleteResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformGroupsRulesDeleteResult = PlatformGroupsRulesDeleteResponse
 
 type PlatformGroupsRulesListItem struct {
 	ID        string   `json:"id"`
@@ -10096,8 +10090,6 @@ type PlatformInvitationsResendResponseCreatedBy struct {
 type PlatformInvitationsRevokeResponse struct {
 	Ok bool `json:"ok"`
 }
-
-type PlatformInvitationsRevokeResult = PlatformInvitationsRevokeResponse
 
 type PlatformMetricsRetrieveDeveloperResponse struct {
 	WindowDays  int64    `json:"windowDays"`

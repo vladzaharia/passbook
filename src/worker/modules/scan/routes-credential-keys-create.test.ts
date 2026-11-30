@@ -128,7 +128,8 @@ describe('create a scanner by key', () => {
     t.fixture.kit.clock.advance(2000);
     for (const k of [keys.revoked, keys.expired])
       await expectProblem(await create(k.headers), 401, 'INVALID_API_KEY');
-    expect([await count('scanners'), await t.auditCount()]).toEqual(before);
+    // Each dead key leaves one api_key.refused row and nothing else.
+    expect([await count('scanners'), await t.auditCount()]).toEqual([before[0], before[1] + 2]);
   });
 
   it('stops at 100 secrets a day, shared with the setup', async () => {
@@ -213,7 +214,8 @@ describe('add a device to a session by key', () => {
     t.fixture.kit.clock.advance(2000);
     for (const k of [keys.revoked, keys.expired])
       await expectProblem(await add(k.headers), 401, 'INVALID_API_KEY');
-    expect([await count('scanners'), await t.auditCount()]).toEqual(before);
+    // Each dead key leaves one api_key.refused row and nothing else.
+    expect([await count('scanners'), await t.auditCount()]).toEqual([before[0], before[1] + 2]);
   });
 
   it('refuses a forced test-mode admin key adding a device to a test session, and an oversized body', async () => {
