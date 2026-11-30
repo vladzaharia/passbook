@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { makeHelpSession } from './help-raise-test-fixtures.ts';
 import { codeOf, key } from './test-kit.ts';
@@ -63,6 +63,27 @@ describe('remoteUndo (D27)', () => {
     });
   });
 
+  it('rolls the undo back when its audit row cannot be written', async () => {
+    const w = await world();
+    await run(
+      kit.env.DB,
+      `CREATE TRIGGER fail_remote_undo_audit BEFORE INSERT ON audit_log WHEN NEW.action = 'scan.undo.remote'
+       BEGIN SELECT RAISE(ABORT, 'audit down'); END`,
+    );
+    try {
+      const res = await w.undo(w.s.first.headers);
+      expect(res.status).toBeGreaterThanOrEqual(400);
+    } finally {
+      await run(kit.env.DB, 'DROP TRIGGER fail_remote_undo_audit');
+    }
+    const row = await first<{ undone_by: string | null }>(
+      kit.env.DB,
+      'SELECT undone_by FROM scans WHERE id = ?',
+      [w.scanId],
+    );
+    expect(row?.undone_by).toBeNull();
+  });
+
   it('refuses a Desk, with SCAN_UNDO_FORBIDDEN', async () => {
     const w = await world('desk');
     const res = await w.undo(w.s.first.headers);
@@ -121,6 +142,23 @@ describe('remote sign-out (D28)', () => {
       [w.s.first.id],
     );
     expect(own?.staff_id).toBe(w.s.staff.id);
+  });
+
+  it('drops the target’s push subscription', async () => {
+    const w = await world();
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_push_subscriptions (id, org_id, mode, scanner_id, staff_id, endpoint_enc, keys_enc, created_at)
+       SELECT 'sub-' || id, org_id, mode, id, staff_id, '{}', '{}', 1 FROM scanners WHERE id = ?`,
+      [w.a.id],
+    );
+    expect((await w.signOut(w.s.first.headers, w.a.id)).status).toBe(200);
+    const left = await all(
+      kit.env.DB,
+      'SELECT id FROM scan_push_subscriptions WHERE scanner_id = ?',
+      [w.a.id],
+    );
+    expect(left).toEqual([]);
   });
 
   it('shows the notice on the target’s next session read, until someone signs in', async () => {

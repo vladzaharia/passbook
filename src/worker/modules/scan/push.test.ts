@@ -312,3 +312,14 @@ describe('push rows', () => {
     expect((await rowOf(bad.id))?.failures).toBe(1);
   });
 });
+
+describe('push and sign-out', () => {
+  it('drops the subscription when the person signs out of the device', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const desk = await deskIn(s);
+    expect(await rowOf(desk.id)).not.toBeNull();
+    const res = await send('DELETE', desk.headers as Hdrs, '/staff');
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(await rowOf(desk.id)).toBeNull();
+  });
+});
