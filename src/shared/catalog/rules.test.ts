@@ -123,7 +123,6 @@ describe('catalog rules', () => {
   it('excludes developer seats from the pack rule on Admit One only', () => {
     expect(broken((c) => delete addon(c, 'developer-seat').plans.business)).toEqual([
       'packs-on-paid-plans',
-      'addons-map-up',
     ]);
   });
 

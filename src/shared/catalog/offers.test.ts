@@ -122,7 +122,7 @@ describe('includedOnPlan', () => {
     expect(includedOnPlan(c, 'starter', 'standard', addon('nfc-tags-50'))).toBe(true);
     const many = [{ id: 'nfc-tags-50', quantity: 30 }];
     expect(includedOnPlan(c, 'starter', 'standard', addon('nfc-tags-50'), many)).toBe(false);
-    expect(addonSaving(c, 'starter', many)).toBe(30 * 500 - 500 * 10);
+    expect(addonSaving(c, 'starter', many)).toBe(30 * 500 - 2500); // 1,500 held vs 1,000 on Season Pass: one 1,000 pack there
   });
 });
 
