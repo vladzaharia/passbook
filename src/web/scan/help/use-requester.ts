@@ -6,6 +6,7 @@ import { scanId } from '../platform/id.ts';
 import { createRingCadence, type RingMode } from '../sound/chime.ts';
 import { sound } from '../sound/player.ts';
 import type { RedeemResult } from './auto-redeem.ts';
+import { useHelpDeepLink } from './deep-link.ts';
 import { type RequesterHelp, stageOf } from './requester.ts';
 import { useHelp } from './use-help.ts';
 
@@ -49,6 +50,8 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
     },
     () => alerts.current,
   );
+  // A request opened from a notification is another device's: viewed, never cancelled by us.
+  const viewed = useRef(false);
   const { store, snapshot } = useHelp({
     api: o.api,
     hub: o.hub,
@@ -58,18 +61,28 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
     onRedeemed: (_id, result) => setRedeem(result),
   });
   useEffect(() => () => ring.current?.stopAll(), []);
-  const request = snapshot.mine.find((r) => r.id === askId) ?? null;
+  useHelpDeepLink((id) => {
+    viewed.current = !store.getSnapshot().mine.some((r) => r.id === id);
+    setAskId(id);
+    void store.refreshOne(id);
+  });
+  const request =
+    snapshot.mine.find((r) => r.id === askId) ?? snapshot.open.find((r) => r.id === askId) ?? null;
   const stage = stageOf(request, redeem, rang);
 
   // A new scan or an idle reset ends the ask; nothing of it carries over.
   const live = useRef<{ id: string | null; open: boolean }>({ id: null, open: false });
-  live.current = { id: askId, open: stage.s === 'waiting' || stage.s === 'claimed' };
+  live.current = {
+    id: askId,
+    open: !viewed.current && (stage.s === 'waiting' || stage.s === 'claimed'),
+  };
   // biome-ignore lint/correctness/useExhaustiveDependencies: holdKey is the trigger, not a read
   useEffect(() => {
     return () => {
       const { id, open } = live.current;
       if (id && open) void store.cancel(id).catch(() => undefined);
       setAskId(null);
+      viewed.current = false;
       setRedeem(null);
       setRang(null);
     };
@@ -92,6 +105,7 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
     store
       .raise({ ...body, idempotencyKey: scanId() })
       .then((r) => {
+        viewed.current = false;
         setAskId(r.id);
         setRang(store.getSnapshot().lastResponders);
       })
