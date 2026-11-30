@@ -1836,9 +1836,11 @@
           "stale": false,
           "createdAt": 1794362400000,
           "voidedAt": null,
-          "voidCause": "refund"
+          "voidCause": "refund",
+          "size": "a4"
         }
-      ]
+      ],
+      "size": "a4"
     }
   },
   "passes.postPassesByIdPrintsByPrintIdVoid": {

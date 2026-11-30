@@ -209,6 +209,11 @@ POST /api/v1/orgs/:orgId/wallet-health/:provider/recheck
 POST /api/v1/orgs/:orgId/wallet-health/:provider/recheck
 POST /api/v1/orgs/:orgId/wallet-health/:provider/recheck
 ALL /api/v1/orgs/*
+GET /api/v1/orgs/:orgId/print-designs/calibration.pdf
+GET /api/v1/orgs/:orgId/print-designs/calibration.pdf
+GET /api/v1/orgs/:orgId/print-designs/calibration.pdf
+GET /api/v1/orgs/:orgId/print-designs/calibration.pdf
+ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/developer-invitations
 ALL /api/v1/orgs/:id/developer-invitations/*
 ALL /api/v1/orgs/:id/developers
@@ -1038,6 +1043,7 @@ POST /api/v1/passes/:id/prints/:printId/void
 POST /api/v1/passes/:id/prints/:printId/void
 GET /api/v1/passes/:id/print
 GET /api/v1/passes/:id/print
+GET /api/v1/passes/:id/print/pdf
 GET /api/v1/passes/:id/print/pdf
 GET /api/v1/passes/:id/print/pdf
 POST /api/v1/passes/:id/print/drawn

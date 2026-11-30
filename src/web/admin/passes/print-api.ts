@@ -23,6 +23,10 @@ const keys = {
 export const printPageUrl = (passId: string, mode = 'live') =>
   `${base(passId)}/print${mode === 'test' ? '?mode=test' : ''}`;
 
+/** The URL of one face's PDF; a Test pass carries its mode in the URL. */
+export const printPdfUrl = (passId: string, face: 'front' | 'back', mode = 'live') =>
+  `${base(passId)}/print/pdf?face=${face}${mode === 'test' ? '&mode=test' : ''}`;
+
 /** The pass's effective channels; the Print card reads `paper` from it. */
 export function usePassPaper(passId: string) {
   const mode = useMode();

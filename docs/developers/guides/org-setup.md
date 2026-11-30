@@ -50,7 +50,7 @@ To use it, add `"logo": { "sha": "<sha>" }` under `brand`.
 
 ## Block a channel
 
-`channels` sets the organization's Allowed switch per channel: `mobile` (the PassBook app), `apple`, `google`, `samsung`, `paper` or `nfc`. Each is `allowed` or `blocked`. Blocking stops new copies; copies already in wallets keep working. The preview counts what stops. Outside a sandbox it needs a live key.
+`channels` sets the organization's Allowed switch per channel: `mobile` (the PassBook app), `apple`, `google`, `samsung`, `paper` (printed paper and cards) or `nfc`. Each is `allowed` or `blocked`. Blocking stops new copies; copies already in wallets keep working. The preview counts what stops. Outside a sandbox it needs a live key.
 
 {{show pass-setup-block}}
 
