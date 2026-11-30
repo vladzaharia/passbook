@@ -84,6 +84,7 @@ export async function renderPart(
     const brand = await brandColours(ctx, pass.orgId, model.design, model.content.colors);
     const sheet = {
       ...sheetOf(model),
+      mode: model.mode,
       images,
       secrets: await doorSecrets(ctx, pass),
       ...(brand ? { brand } : {}),

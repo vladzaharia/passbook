@@ -3913,7 +3913,7 @@
     "operationId": "passes.getPassesByIdPrints",
     "op": "GET /api/v1/passes/{id}/prints",
     "change": "200.prints[].claimedAt: field added",
-    "note": ""
+    "note": "Prints report claimedAt, when the add-to-phone claim was used (absent until then)."
   },
   {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].passVersion: field added",
@@ -10415,7 +10415,7 @@
     "operationId": "passes.postPassesByIdPrintDrawn",
     "op": "POST /api/v1/passes/{id}/print/drawn",
     "change": "200.claimedAt: field added",
-    "note": ""
+    "note": "Prints report claimedAt, when the add-to-phone claim was used (absent until then)."
   },
   {
     "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
@@ -10439,7 +10439,7 @@
     "operationId": "passes.postPassesByIdPrints",
     "op": "POST /api/v1/passes/{id}/prints",
     "change": "200.claimedAt: field added",
-    "note": ""
+    "note": "Prints report claimedAt, when the add-to-phone claim was used (absent until then)."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints 200.passVersion: field added",
@@ -10471,7 +10471,7 @@
     "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
     "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
     "change": "200.claimedAt: field added",
-    "note": ""
+    "note": "Prints report claimedAt, when the add-to-phone claim was used (absent until then)."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.passVersion: field added",

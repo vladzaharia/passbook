@@ -169,7 +169,7 @@ export async function bulkPrintPdf(
   }
   const doc = await PDFDocument.create({ updateMetadata: false });
   for (const [i, o] of objects.entries()) {
-    let bytes = new Uint8Array(await (o as R2ObjectBody).arrayBuffer());
+    let bytes: Uint8Array = new Uint8Array(await (o as R2ObjectBody).arrayBuffer());
     const perTicket = wanted[i]?.perTicket ?? [];
     if (pick.order === 'reverse') bytes = await reverseTickets(bytes, perTicket);
     const src = await PDFDocument.load(bytes, { updateMetadata: false });
