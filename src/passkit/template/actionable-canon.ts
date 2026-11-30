@@ -5,7 +5,7 @@ const WWW_URL =
 const EMAIL = /[\p{L}\p{N}_.+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/giu;
 /** A schemeless domain with an alphabetic TLD: Wallet's data detectors link these in text. */
 const DOMAIN =
-  /(?<![\p{L}\p{N}_./@:{-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}(?![\p{L}\p{N}_}-])(?::\d+)?(?:[/?#][^\s<>"'`]*)?/giu;
+  /(?<![\p{L}\p{N}.@{-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:xn--[a-z0-9-]+|\p{L}{2,})(?![\p{L}\p{N}_}-])(?::\d+)?(?:[/?#][^\s<>"'`]*)?/giu;
 const PHONE = /(?<![\w@./-])\+?\d(?:[\d\s().-]{5,}\d)/g;
 const TRAILING = /[.,;:!?)\]}]+$/;
 const BARE_DOMAIN = /^[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?::\d+)?(?:[/?#]\S*)?$/iu;
@@ -16,8 +16,12 @@ export const UNSAFE = 'unsafe:';
 /** Marks a barcode payload with a scheme the other forms do not read (`WIFI:`, `javascript:`). Raw text. */
 export const OPAQUE = 'opaque:';
 
-/** Full-width and compatibility forms fold to ASCII, ideographic full stops to `.`. */
-const fold = (s: string) => s.normalize('NFKC').replace(/[\u3002\uff0e\uff61]/g, '.');
+/** Invisible characters drop; full-width and compatibility forms fold to ASCII, ideographic stops to `.`. */
+const fold = (s: string) =>
+  s
+    .replace(/\p{Default_Ignorable_Code_Point}/gu, '')
+    .normalize('NFKC')
+    .replace(/[\u3002\uff0e\uff61]/g, '.');
 
 export type Slot = 'text' | 'barcode' | 'action';
 /**
