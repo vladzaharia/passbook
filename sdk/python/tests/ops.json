@@ -6395,6 +6395,8 @@
      "default": false,
      "name": "x",
      "branding": {},
+     "logoUrl": "x",
+     "iconUrl": "x",
      "status": "active",
      "apple": {
       "identityId": "x",
@@ -6447,6 +6449,8 @@
    "default": false,
    "name": "x",
    "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
    "status": "active",
    "apple": {
     "identityId": "x",
@@ -6492,6 +6496,8 @@
    "default": false,
    "name": "x",
    "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
    "status": "active",
    "apple": {
     "identityId": "x",
@@ -6540,6 +6546,8 @@
    "default": false,
    "name": "x",
    "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
    "status": "active",
    "apple": {
     "identityId": "x",
@@ -6585,6 +6593,8 @@
    "default": false,
    "name": "x",
    "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
    "status": "active",
    "apple": {
     "identityId": "x",
@@ -6601,6 +6611,147 @@
    "updatedAt": 0,
    "revision": 0
   }
+ },
+ {
+  "id": "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+  "call": "brands.images.upload",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   },
+   {
+    "name": "slot",
+    "py": "slot",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "x3": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+  "call": "brands.images.delete",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   },
+   {
+    "name": "slot",
+    "py": "slot",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "default": false,
+   "name": "x",
+   "branding": {},
+   "logoUrl": "x",
+   "iconUrl": "x",
+   "status": "active",
+   "apple": {
+    "identityId": "x",
+    "passTypeIdentifier": "x",
+    "status": "x"
+   },
+   "google": {
+    "issuerId": "x",
+    "status": "x"
+   },
+   "templates": 0,
+   "passes": 0,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "revision": 0
+  }
+ },
+ {
+  "id": "brands.getOrgsByOrgIdBrandsByBrandIdBrandingBySlotByScale",
+  "call": "brands.images.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale}",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   },
+   {
+    "name": "brandId",
+    "py": "brand_id",
+    "integer": false
+   },
+   {
+    "name": "slot",
+    "py": "slot",
+    "integer": false
+   },
+   {
+    "name": "scale",
+    "py": "scale",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
  },
  {
   "id": "identity-runs.postOrgsByOrgIdIdentitiesApple",

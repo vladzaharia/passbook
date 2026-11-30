@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, PageQuerySchema, PlainLineSchema, TimestampSchema } from './common.ts';
-import { OrgBrandingSchema } from './orgs.ts';
+import { BrandingSlotSchema, OrgBrandingSchema } from './orgs.ts';
 
 /** The look a brand overrides. Images are set by their own upload endpoints, so they are not accepted here. */
 export const BrandBrandingInputSchema = OrgBrandingSchema.pick({
@@ -28,6 +28,9 @@ export const BrandSchema = z.object({
   default: z.boolean(),
   name: z.string(),
   branding: OrgBrandingSchema,
+  /** Download paths of the brand's own logo and icon (@3x; `/2x` for the small one); null when unset. */
+  logoUrl: z.string().nullable(),
+  iconUrl: z.string().nullable(),
   status: BrandStatusSchema,
   apple: BrandAppleSchema.nullable(),
   google: BrandGoogleSchema.nullable(),
@@ -69,3 +72,7 @@ export const UpdateBrandSchema = z.object({
 });
 
 export const BrandParamSchema = z.object({ orgId: IdSchema, brandId: IdSchema });
+export const BrandImageParamSchema = BrandParamSchema.extend({ slot: BrandingSlotSchema });
+export const BrandImageDownloadParamSchema = BrandImageParamSchema.extend({
+  scale: z.enum(['2x', '3x']),
+});

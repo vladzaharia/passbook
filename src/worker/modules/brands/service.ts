@@ -30,12 +30,20 @@ function parseBranding(text: string): Brand['branding'] {
   return parsed.success ? parsed.data : {};
 }
 
+const assetUrl = (base: string, slot: 'logo' | 'icon', branding: Brand['branding']) => {
+  const image = branding[slot];
+  return image ? `${base}/${slot}/3x?v=${image.sha}` : null;
+};
+
 function toDto(row: BrandRow): Brand {
+  const branding = parseBranding(row.branding);
   return {
     id: row.id,
     default: false,
     name: row.name,
-    branding: parseBranding(row.branding),
+    branding,
+    logoUrl: assetUrl(`/api/v1/orgs/${row.org_id}/brands/${row.id}/branding`, 'logo', branding),
+    iconUrl: assetUrl(`/api/v1/orgs/${row.org_id}/brands/${row.id}/branding`, 'icon', branding),
     status: row.status,
     apple: null,
     google: null,
@@ -45,6 +53,10 @@ function toDto(row: BrandRow): Brand {
     updatedAt: row.updated_at,
     revision: row.revision,
   };
+}
+
+function pickImages({ logo, icon }: Brand['branding']) {
+  return { ...(logo && { logo }), ...(icon && { icon }) };
 }
 
 async function limitOf(ctx: ServiceContext, orgId: string): Promise<number | null> {
@@ -79,6 +91,8 @@ export async function listOrgBrands(
     default: true,
     name: org.name,
     branding: parseBranding(org.branding),
+    logoUrl: assetUrl(`/api/v1/orgs/${orgId}/branding`, 'logo', parseBranding(org.branding)),
+    iconUrl: assetUrl(`/api/v1/orgs/${orgId}/branding`, 'icon', parseBranding(org.branding)),
     status: 'active',
     apple: null,
     google: null,
@@ -155,7 +169,10 @@ export async function patchBrand(
     id,
     orgId,
     name,
-    branding: input.branding ? JSON.stringify(input.branding) : row.branding,
+    // The look is set here; the images have their own endpoints and survive an edit.
+    branding: input.branding
+      ? JSON.stringify({ ...input.branding, ...pickImages(parseBranding(row.branding)) })
+      : row.branding,
     revision: row.revision,
     now: ctx.clock.now(),
     audit: {

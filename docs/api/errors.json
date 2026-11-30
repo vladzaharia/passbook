@@ -3229,6 +3229,7 @@
         404
       ],
       "modules": [
+        "brands",
         "orgs",
         "scan"
       ]

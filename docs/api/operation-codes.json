@@ -601,6 +601,16 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "brands delete /{orgId}/brands/{brandId}/branding/{slot}": [
+    "BRAND_CHANGED",
+    "BRAND_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "brands get /{orgId}/brands": [
     "FORBIDDEN",
     "NOT_FOUND",
@@ -613,6 +623,16 @@
   "brands get /{orgId}/brands/{brandId}": [
     "BRAND_NOT_FOUND",
     "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "brands get /{orgId}/brands/{brandId}/branding/{slot}/{scale}": [
+    "BRAND_NOT_FOUND",
+    "FORBIDDEN",
+    "IMAGE_NOT_FOUND",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "SANDBOX_TEST_ONLY",
@@ -650,6 +670,20 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "TEMPLATE_RELEASE_CHANGED",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "brands put /{orgId}/brands/{brandId}/branding/{slot}": [
+    "BRAND_CHANGED",
+    "BRAND_NOT_FOUND",
+    "FORBIDDEN",
+    "IMAGE_BYTES",
+    "IMAGE_INVALID",
+    "IMAGE_SCALE",
+    "IMAGE_SIZE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
