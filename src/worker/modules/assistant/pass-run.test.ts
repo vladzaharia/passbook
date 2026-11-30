@@ -161,7 +161,7 @@ describe('pass run to proposal, apply and stale', () => {
     });
   });
 
-  it('applies through the passes service, audits it, then is 409 once the pass moved', async () => {
+  it('applies through the passes service, audits it', async () => {
     const { pass, runId } = await proposeRename();
     const res = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
     expect(res.status).toBe(200);
@@ -182,9 +182,27 @@ describe('pass run to proposal, apply and stale', () => {
     expect(audits).toHaveLength(1);
     expect(audits[0]).toMatchObject({ target_type: 'pass', target_id: pass.id });
     expect(audits[0]?.detail).not.toContain('Sam Rivera');
+  });
+
+  it('returns the same result for a retried apply and writes nothing twice', async () => {
+    const { pass, runId } = await proposeRename();
+    const first1 = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
     const again = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
-    expect(again.status).toBe(409);
-    expect((await json(again)).code).toBe('AI_PROPOSAL_STALE');
+    expect(again.status).toBe(200);
+    const firstBody = await json(first1);
+    expect(await json(again)).toEqual(firstBody);
+    const audits = await all<{ id: string }>(
+      kit.env.DB,
+      "SELECT id FROM audit_log WHERE action = 'assistant.apply' AND target_id = ?",
+      [pass.id],
+    );
+    expect(audits).toHaveLength(1);
+    const row = await first<{ version: number }>(
+      kit.env.DB,
+      'SELECT version FROM passes WHERE id = ?',
+      [pass.id],
+    );
+    expect(row?.version).toBe(firstBody.revision);
   });
 
   it('is 409 when the pass changed after the run read it', async () => {

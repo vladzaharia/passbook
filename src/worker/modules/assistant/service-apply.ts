@@ -105,6 +105,10 @@ async function applyPassProposal(
   proposal: Extract<NonNullable<ReturnType<typeof proposalOf>>, { kind: 'pass' }>,
 ): Promise<ApplyRunResponse> {
   if (auth.kind !== 'session') throw new ForbiddenError();
+  const done = (await loadDraft(ctx.env.DB, orgId, runId))?.applied;
+  if (done?.passId === proposal.passId && done.revision !== undefined)
+    return { passId: proposal.passId, revision: done.revision };
+  // `principal: 'api_key'` is deliberate: it puts the Test-mode filter in SQL, so a Live pass is 404, not MODE_MISMATCH.
   const { pass, authority, scope } = await tenantPassForWrite(ctx, auth, proposal.passId, {
     orgId,
     mode: 'test',
@@ -134,6 +138,15 @@ async function applyPassProposal(
       targetId: pass.id,
       detail: { runId, revision: detail.version, fields: proposal.changes.map((c) => c.field) },
     });
+    const draft = await loadDraft(ctx.env.DB, orgId, runId);
+    if (draft)
+      await saveDraft(
+        ctx.env.DB,
+        orgId,
+        runId,
+        { ...draft, applied: { ...draft.applied, passId: pass.id, revision: detail.version } },
+        ctx.clock.now(),
+      );
     return { passId: pass.id, revision: detail.version };
   } catch (error) {
     if (error instanceof PreconditionFailedError) throw new AiProposalStaleError();

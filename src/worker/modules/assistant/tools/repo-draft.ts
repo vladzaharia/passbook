@@ -33,6 +33,8 @@ export interface StoredDraft {
     releaseId?: string;
     releaseGeneration?: number;
     passId?: string | null;
+    /** A pass proposal's committed revision: a retried apply returns it instead of reporting stale. */
+    revision?: number;
   };
 }
 
