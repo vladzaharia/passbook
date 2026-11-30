@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { connectors } from '../../connectors/registry.ts';
 import { all, run } from '../../platform/db.ts';
@@ -182,6 +182,7 @@ describe('retention plan', () => {
   });
 
   describe('feed rows an outbound connection has not consumed', () => {
+    afterEach(() => vi.restoreAllMocks());
     const outbound = (types: string[]) =>
       vi
         .spyOn(connectors, 'list')
