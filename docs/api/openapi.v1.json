@@ -153856,6 +153856,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConnectionsConflictsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-8fa9905fb2be",
+                      "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "objectType": "invoice",
+                      "field": "tier",
+                      "platformValue": null,
+                      "externalValue": null,
+                      "winner": "platform",
+                      "rule": "master",
+                      "state": "open",
+                      "kept": "platform",
+                      "createdAt": 1794362400000,
+                      "resolvedAt": 1795570500000
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
                 }
               }
             }
@@ -153876,6 +153896,7 @@
           "resource": "connections.conflicts",
           "method": "list"
         },
+        "description": "Lists the field conflicts of a connection, newest first. A conflict is a field both sides changed, or one under a manual lock; the winner is applied and the other value is kept here. Filter with status: open or resolved. Needs connections:read.",
         "security": [
           {
             "apiKey": [
@@ -153938,6 +153959,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ConnectionsConflictsResolveParams"
+              },
+              "example": {
+                "keep": "platform"
               }
             }
           }
@@ -153949,6 +153973,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConnectionsConflictsResolveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-4f21f8a41b68",
+                  "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "objectType": "invoice",
+                  "field": "tier",
+                  "platformValue": null,
+                  "externalValue": null,
+                  "winner": "platform",
+                  "rule": "master",
+                  "state": "open",
+                  "kept": "platform",
+                  "createdAt": 1794362400000,
+                  "resolvedAt": 1795570500000
                 }
               }
             }
@@ -153969,6 +154008,7 @@
           "resource": "connections.conflicts",
           "method": "resolve"
         },
+        "description": "Resolves a conflict by naming the side to keep. platform locks the field on our side; external lifts any lock so the next sync applies the other value. A replay with the same side changes nothing; the other side is refused with 409. Needs connections:write.",
         "security": [
           {
             "apiKey": [

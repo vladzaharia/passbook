@@ -6133,12 +6133,84 @@
     "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
   },
   {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.diff.links: field removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.diff.links: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.diff.other: field removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.diff.other: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.diff.strings: field removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.diff.strings: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.more.links: field removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.more.links: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.more.other: field removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.more.other: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.more.strings: field removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.more.strings: field removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/templates/{id}/releases/impact 200.passes: count meaning changed",
     "class": "notable",
     "operationId": "templates.getTemplatesByIdReleasesImpact",
     "op": "GET /api/v1/templates/{id}/releases/impact",
     "change": "200.passes: count meaning changed",
     "note": "passes.count is now the active passes the rollout would move (another version, different build), not every pass on another version."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"links\" removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdRollout",
+    "op": "GET /api/v1/templates/{id}/rollout",
+    "change": "200.changes[].group: enum value \"links\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"other\" removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdRollout",
+    "op": "GET /api/v1/templates/{id}/rollout",
+    "change": "200.changes[].group: enum value \"other\" removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"strings\" removed",
+    "class": "breaking",
+    "operationId": "templates.getTemplatesByIdRollout",
+    "op": "GET /api/v1/templates/{id}/rollout",
+    "change": "200.changes[].group: enum value \"strings\" removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/templates/{id}/rollout new operation",
@@ -15794,6 +15866,30 @@
     "note": "A member who does not name an organization now gets 422 ORG_REQUIRED, not 403. Send orgId."
   },
   {
+    "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"links\" removed",
+    "class": "breaking",
+    "operationId": "templates.postTemplatesByIdRelease",
+    "op": "POST /api/v1/templates/{id}/release",
+    "change": "200|1.diff[].group: enum value \"links\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"other\" removed",
+    "class": "breaking",
+    "operationId": "templates.postTemplatesByIdRelease",
+    "op": "POST /api/v1/templates/{id}/release",
+    "change": "200|1.diff[].group: enum value \"other\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"strings\" removed",
+    "class": "breaking",
+    "operationId": "templates.postTemplatesByIdRelease",
+    "op": "POST /api/v1/templates/{id}/release",
+    "change": "200|1.diff[].group: enum value \"strings\" removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/templates/{id}/release new operation",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdRelease",
@@ -15864,6 +15960,30 @@
     "op": "POST /api/v1/templates/{id}/review",
     "change": "new operation",
     "note": "Approves a requested version in Test and Live; release: true also releases it. Test keys approve Test only. An author may approve own Test work with alone."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"links\" removed",
+    "class": "breaking",
+    "operationId": "templates.postTemplatesByIdReviewRequests",
+    "op": "POST /api/v1/templates/{id}/review-requests",
+    "change": "200|1.diff[].group: enum value \"links\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"other\" removed",
+    "class": "breaking",
+    "operationId": "templates.postTemplatesByIdReviewRequests",
+    "op": "POST /api/v1/templates/{id}/review-requests",
+    "change": "200|1.diff[].group: enum value \"other\" removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"strings\" removed",
+    "class": "breaking",
+    "operationId": "templates.postTemplatesByIdReviewRequests",
+    "op": "POST /api/v1/templates/{id}/review-requests",
+    "change": "200|1.diff[].group: enum value \"strings\" removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/templates/{id}/review-requests new operation",
