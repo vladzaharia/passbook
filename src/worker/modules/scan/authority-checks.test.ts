@@ -281,6 +281,23 @@ describe('scan actor authority: epochs and grant checks', () => {
       expect(await authority(actor)).toBe(true);
     });
 
+    it('the read fence admits a staffed actor and refuses a staffless one while the binding is valid', async () => {
+      const staff = await makeScanStaff(f, { orgId, role: 'desk' });
+      const s = await makeScanner(f, { orgId, settings: { staffSignIn: true }, staffId: staff.id });
+      const { actor, scannerId } = await act(s.headers);
+      expect(actor.staff?.id).toBe(staff.id);
+      expect(await authority(actor)).toBe(true);
+      const noStaff = { ...actor, staff: null, role: null };
+      expect(scanEpochsOf(noStaff)).toBe(scanEpochsOf(actor));
+      expect(await authority(noStaff)).toBe(false);
+      await runOne(env.DB, 'UPDATE scanners SET staff_seen_at = ? WHERE id = ?', [
+        clock.now() - 16 * 60_000,
+        scannerId,
+      ]);
+      expect(await authority(noStaff)).toBe(true);
+      expect(await authority(actor)).toBe(false);
+    });
+
     it('an actor derived without staff passes while the device has no valid binding', async () => {
       const staff = await makeScanStaff(f, { orgId, role: 'desk' });
       const s = await makeScanner(f, { orgId, settings: { staffSignIn: true }, staffId: staff.id });
