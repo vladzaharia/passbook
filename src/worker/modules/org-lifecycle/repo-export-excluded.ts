@@ -23,8 +23,11 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   dlq_outcomes: BOOKKEEPING,
   org_entitlement_grants: 'derived from billing_purchases, which are exported',
   entitlement_value_ranks: 'platform rank table, no org_id',
+  connection_conflicts: 'open sync conflicts of a connection: detected again on the next sync',
+  connection_field_locks: 'field locks of a connection: lock the fields again after a restore',
   connection_files:
     'uploaded files of a connection, stored in R2: upload them again after a restore',
+  connection_hook_registrations: 'upstream hook registrations: registered again after a restore',
   connection_inbox: BOOKKEEPING,
   connection_links:
     'upstream links of a connection: the primary ones mirror the passes, link again after a restore',

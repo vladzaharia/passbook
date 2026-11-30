@@ -1375,6 +1375,12 @@ GET /api/v1/connections/summary
 GET /api/v1/connections/summary
 GET /api/v1/connections/:id/setup
 GET /api/v1/connections/:id/setup
+POST /api/v1/connections/:id/backfill
+POST /api/v1/connections/:id/backfill
+POST /api/v1/connections/:id/backfill
+POST /api/v1/connections/:id/backfill
+POST /api/v1/connections/:id/hooks/:action
+POST /api/v1/connections/:id/hooks/:action
 ALL /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/revoke
@@ -1424,6 +1430,13 @@ PUT /api/v1/connections/:id/outbound
 PUT /api/v1/connections/:id/outbound
 PUT /api/v1/connections/:id/outbound
 PUT /api/v1/connections/:id/outbound
+GET /api/v1/connections/:id/conflicts
+GET /api/v1/connections/:id/conflicts
+GET /api/v1/connections/:id/conflicts
+POST /api/v1/connections/:id/conflicts/:cid/resolve
+POST /api/v1/connections/:id/conflicts/:cid/resolve
+POST /api/v1/connections/:id/conflicts/:cid/resolve
+POST /api/v1/connections/:id/conflicts/:cid/resolve
 POST /api/v1/connections/:id/probe
 POST /api/v1/connections/probe
 POST /api/v1/connections/probe

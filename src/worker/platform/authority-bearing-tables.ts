@@ -73,6 +73,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   // Conflicts and field locks (0269): per org; the connection's own mode (Live) gates every write.
   'connection_conflicts',
   'connection_field_locks',
+  // Hook registrations (0271): per org; the connection's own mode gates every write.
+  'connection_hook_registrations',
   // Org lifecycle (0136): a closed org's admins request exports, so no member grant exists to write it.
   'org_exports',
   'scan_group_members',

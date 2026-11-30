@@ -5,6 +5,8 @@ import {
   Building2,
   Cable,
   CalendarCheck,
+  CalendarClock,
+  CreditCard,
   DoorOpen,
   DraftingCompass,
   FileBadge,
@@ -24,9 +26,12 @@ import {
   ScrollText,
   SearchX,
   Send,
+  ShoppingBag,
+  ShoppingCart,
   Smartphone,
   Sparkles,
   Ticket,
+  TicketCheck,
   User,
   UsersRound,
   Webhook,
@@ -95,6 +100,11 @@ export const CONNECTOR_ICON: Record<string, LucideIcon> = {
   'webhook-push': Webhook,
   'csv-url': FileSpreadsheet,
   'file-upload': FileUp,
+  calcom: CalendarClock,
+  stripe: CreditCard,
+  shopify: ShoppingBag,
+  tickettailor: TicketCheck,
+  woocommerce: ShoppingCart,
 };
 export const connectorIcon = (id: string): LucideIcon => CONNECTOR_ICON[id] ?? Cable;
 
