@@ -54,6 +54,7 @@ const GROUPS: Record<string, (typeof GROUP_ORDER)[number]> = {
   invitations: 'Organization',
   walletHealth: 'Organization',
   usage: 'Organization',
+  billing: 'Organization',
   assistant: 'Organization',
 };
 

@@ -335,6 +335,12 @@
     "fix": "Use a key with the scope the operation lists, or ask an org admin.",
     "retryable": false
   },
+  "BILLING_CHANGED": {
+    "title": "Billing changed",
+    "when": "The org's plan or billing account changed between the request starting and its write.",
+    "fix": "Read the org's billing with GET /api/v1/orgs/{id}/billing, then send the request again.",
+    "retryable": true
+  },
   "BLOCK_NOT_FOUND": {
     "title": "Block not found",
     "when": "No block with this id exists for the holder.",
@@ -795,6 +801,12 @@
     "title": "externalId in use",
     "when": "Another pass of this template has that externalId.",
     "fix": "Send a new externalId, or PATCH the existing pass.",
+    "retryable": false
+  },
+  "MONEY_SCOPE_REQUIRED": {
+    "title": "Money scope required",
+    "when": "The route moves money and the key lacks the scope for it: platform:billing.money on a Platform key, billing:write on an org key.",
+    "fix": "Mint a key that names the scope, then send the request again.",
     "retryable": false
   },
   "OVERAGE_CAP_REACHED": {
@@ -1887,6 +1899,12 @@
     "title": "Manager required",
     "when": "The action needs a manager and none was chosen.",
     "fix": "Name a manager in the request.",
+    "retryable": false
+  },
+  "PLAN_NOT_FOUND": {
+    "title": "Plan not found",
+    "when": "The plan is not in the current catalog, or is not billable.",
+    "fix": "List plans with GET /api/v1/catalog and send one of their ids.",
     "retryable": false
   },
   "PRESET_MOVING": {

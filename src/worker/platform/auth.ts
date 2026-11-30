@@ -45,13 +45,13 @@ import {
   assertStepUp,
   assertTenantMoney,
   declareOidcOnly,
-  declarePlatformKey,
   declarePlatformKeysOwn,
   declareSignIn,
   declareStepUpAndMoney,
   hasConsoleAccess,
   signInUrlFor,
 } from './sign-in-guard.ts';
+
 export * from './auth-types.ts';
 export { SCANNER_COOKIE, SCANNER_TOKEN, type ScannerAuth } from './scanner-auth.ts';
 
@@ -297,12 +297,6 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
   declareStepUpAndMoney(guard, auth);
   if (oidcOnly) declareOidcOnly(guard);
   if (platformKeysOwn) declarePlatformKeysOwn(guard);
-  if (platformDecl)
-    declarePlatformKey(
-      guard,
-      !platformDecl.key ? 'person' : platformDecl.key === true ? 'key' : 'conditional',
-      platformDecl.platform,
-    );
   return declareSignIn(guard, level);
 }
 

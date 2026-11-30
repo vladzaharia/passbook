@@ -16,6 +16,7 @@ import { IdentitiesResource } from './resources/identities.ts';
 import { MessageRulesResource } from './resources/message-rules.ts';
 import { NfcResource } from './resources/nfc.ts';
 import { OperationsResource } from './resources/operations.ts';
+import { BillingResource } from './resources/billing.ts';
 import { DeveloperInvitationsResource } from './resources/developer-invitations.ts';
 import { DevelopersResource } from './resources/developers.ts';
 import { OrgsResource } from './resources/orgs.ts';
@@ -63,6 +64,7 @@ export class Resources {
   readonly messageRules: MessageRulesResource;
   readonly nfc: NfcResource;
   readonly operations: OperationsResource;
+  readonly billing: BillingResource;
   readonly developerInvitations: DeveloperInvitationsResource;
   readonly developers: DevelopersResource;
   readonly orgs: OrgsResource;
@@ -108,6 +110,7 @@ export class Resources {
     this.messageRules = new MessageRulesResource(core);
     this.nfc = new NfcResource(core);
     this.operations = new OperationsResource(core);
+    this.billing = new BillingResource(core);
     this.developerInvitations = new DeveloperInvitationsResource(core);
     this.developers = new DevelopersResource(core);
     this.orgs = new OrgsResource(core);

@@ -168,13 +168,19 @@ export async function assertTenantMoney(
   throw new MoneyScopeRequiredError(MONEY_TENANT_SCOPE);
 }
 
-/** Declares the step-up and money flag a guard enforces. */
+/** Declares the step-up, money flag and Platform key mode a guard enforces. */
 export function declareStepUpAndMoney(guard: object, auth: RouteAuth): void {
   const stepUp = stepUpOfAuth(auth);
   if (stepUp)
     declareStepUp(guard, { maxAgeSec: stepUp.maxAgeSec, conditional: stepUp.when !== undefined });
   const money = 'money' in auth ? auth.money : undefined;
   if (money) declareMoney(guard, { conditional: money !== true });
+  if ('platform' in auth)
+    declarePlatformKey(
+      guard,
+      !auth.key ? 'person' : auth.key === true ? 'key' : 'conditional',
+      auth.platform,
+    );
 }
 export const moneyOf = (guard: object): { conditional: boolean } | undefined =>
   moneyGuards.get(innerOf(guard));

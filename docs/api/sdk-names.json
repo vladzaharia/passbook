@@ -241,6 +241,14 @@
     "resource": "bundles",
     "method": "sendEmail"
   },
+  "billing.getOrgsByIdBilling": {
+    "resource": "billing",
+    "method": "retrieve"
+  },
+  "billing.postPlatformOrgsByIdBillingPlan": {
+    "resource": "platform.orgs.billing",
+    "method": "setPlan"
+  },
   "catalog.getCatalog": {
     "resource": "catalog",
     "method": "retrieve"
