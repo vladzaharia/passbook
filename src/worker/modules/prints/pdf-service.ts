@@ -3,10 +3,12 @@ import type { PrintFace, PrintTurn } from '../../../shared/contracts/prints.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
+import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { type PrintAudience, type PrintPageModel, printPageModel } from './page.ts';
 import { pdfFingerprint } from './pdf-cache.ts';
 import { imageIds, loadImages, logImageProblem } from './pdf-images.ts';
 import { type PrintSheet, renderPdf } from './pdf-render.ts';
+import { designVersion, renderSpecPdf, specDesignOf } from './pdf-spec.ts';
 import { cachedPdf, pdfKey, putPdf } from './pdf-store.ts';
 import { type PrintWriter, writeRefresh } from './repo-write.ts';
 
@@ -50,24 +52,52 @@ export async function ticketPdf(
   const face = faced ? (options.face ?? 'all') : 'all';
   const turn = faced ? (options.turn ?? 0) : 0;
   await writeRefresh(ctx, writer, pass.id, model.printId, pass.version, model.paperHash);
-  const key = pdfKey(pass.orgId, pass.id, model.printId, audience, face, turn);
+  const spec = specDesignOf(model.design);
+  const version = spec ? await designVersion(spec) : undefined;
+  const named = spec && version ? { id: spec.id, version } : undefined;
+  const key = pdfKey(pass.orgId, pass.id, model.printId, audience, face, turn, named);
   const fingerprint = await pdfFingerprint({
     sheet: sheetOf(model),
     images: await imageIds(ctx, pass, model.files, audience),
     template: [pass.templateId, pass.templateVersion],
     face,
     turn,
+    spec: named,
   });
   const hit = await cachedPdf(ctx.env.BUCKET, key, pass.version, fingerprint);
   if (hit) return hit.body;
   const images = await loadImages(ctx, pass, model.files, undefined, audience);
-  const bytes = await renderPdf([{ ...sheetOf(model), images }], {
+  const bytes =
+    (spec &&
+      (await renderSpecPdf(
+        ctx,
+        pass,
+        spec,
+        { ...sheetOf(model), images },
+        {
+          assets: ctx.env.ASSETS,
+          zone: await readOrgTimeZone(ctx.env.DB, pass.orgId),
+          face,
+          turn,
+        },
+      ))) ||
+    (await renderLegacy(ctx, model, images, face, turn));
+  await putPdf(ctx.env.BUCKET, key, bytes, { passVersion: pass.version, fingerprint });
+  return bytes;
+}
+
+async function renderLegacy(
+  ctx: ServiceContext,
+  model: Ready,
+  images: Awaited<ReturnType<typeof loadImages>>,
+  face: PrintFace,
+  turn: PrintTurn,
+): Promise<Uint8Array> {
+  return renderPdf([{ ...sheetOf(model), images }], {
     assets: ctx.env.ASSETS,
     onLossy: () => ctx.log.warn('prints.pdf_lossy_text', { code: 'PRINT_PDF_TEXT_LOSSY' }),
     onImageError: logImageProblem(ctx),
     face,
     turn,
   });
-  await putPdf(ctx.env.BUCKET, key, bytes, { passVersion: pass.version, fingerprint });
-  return bytes;
 }
