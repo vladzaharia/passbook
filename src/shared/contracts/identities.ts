@@ -230,6 +230,8 @@ export const WalletIdentitySchema = z.object({
   provider: z.literal('apple'),
   orgId: IdSchema.nullable(),
   brandId: IdSchema.nullable().default(null),
+  /** The brand's name; null for the organization's own and platform rows. */
+  brandName: z.string().nullable().default(null),
   label: z.string(),
   identifier: z.string(),
   kind: IdentityKindSchema,
