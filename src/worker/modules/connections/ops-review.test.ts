@@ -20,7 +20,7 @@ import { tombstoneLink } from './repo-ops-links.ts';
 import { claimOp, settleOp } from './repo-ops-queue.ts';
 import { prepare } from './runtime.ts';
 import { applyChanges } from './sync-apply.ts';
-import { createDemo, type Kit, linkedPass, makeKit } from './test-kit.ts';
+import { createDemo, type Kit, linkedPass, makeKit, withWorkflow } from './test-kit.ts';
 
 let kit: Kit;
 let upstream: Upstream;
@@ -286,8 +286,10 @@ describe('history and step codes', () => {
   it('gives feed and ops step failures their own codes', async () => {
     await run(kit.env.DB, 'ALTER TABLE connection_outbound RENAME TO connection_outbound_x');
     const codes: unknown[] = [];
+    // Earlier cases leave due connections; the schedule step must record launches, not start real workflows.
+    const { sctx } = withWorkflow(kit);
     try {
-      await reconcileConnections(logWith(codes, 'error'));
+      await reconcileConnections({ ...sctx, log: logWith(codes, 'error').log });
     } finally {
       await run(kit.env.DB, 'ALTER TABLE connection_outbound_x RENAME TO connection_outbound');
     }
