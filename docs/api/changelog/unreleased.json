@@ -3465,7 +3465,7 @@
     "operationId": "entitlements.getOrgsByIdPlan",
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "200.meters: field added",
-    "note": ""
+    "note": "Limits counted per usage period, with use and period. limits also count staff, zones, NFC tags, rules, developers and managed identities."
   },
   {
     "key": "GET /api/v1/orgs/{id}/plan 200.rateTier: added",
