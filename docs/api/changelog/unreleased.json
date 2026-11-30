@@ -5661,12 +5661,84 @@
     "note": "A Google release carries googleReview: waiting, rejected or approved, the review of the classes it wrote."
   },
   {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.diff.links: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.diff.links: field added",
+    "note": "The release diff lists link and binding changes: diff.links and more.links on the impact response."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.diff.other: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.diff.other: field added",
+    "note": "The release diff lists other changed values: diff.other and more.other on the impact response."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.diff.strings: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.diff.strings: field added",
+    "note": "The release diff lists localized string changes: diff.strings and more.strings on the impact response."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.more.links: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.more.links: field added",
+    "note": "The release diff lists link and binding changes: diff.links and more.links on the impact response."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.more.other: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.more.other: field added",
+    "note": "The release diff lists other changed values: diff.other and more.other on the impact response."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/releases/impact 200.more.strings: field added",
+    "class": "additive",
+    "operationId": "templates.getTemplatesByIdReleasesImpact",
+    "op": "GET /api/v1/templates/{id}/releases/impact",
+    "change": "200.more.strings: field added",
+    "note": "The release diff lists localized string changes: diff.strings and more.strings on the impact response."
+  },
+  {
     "key": "GET /api/v1/templates/{id}/releases/impact 200.passes: count meaning changed",
     "class": "notable",
     "operationId": "templates.getTemplatesByIdReleasesImpact",
     "op": "GET /api/v1/templates/{id}/releases/impact",
     "change": "200.passes: count meaning changed",
     "note": "passes.count is now the active passes the rollout would move (another version, different build), not every pass on another version."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"links\" added",
+    "class": "notable",
+    "operationId": "templates.getTemplatesByIdRollout",
+    "op": "GET /api/v1/templates/{id}/rollout",
+    "change": "200.changes[].group: enum value \"links\" added",
+    "note": "A release diff group may be links (link and binding changes)."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"other\" added",
+    "class": "notable",
+    "operationId": "templates.getTemplatesByIdRollout",
+    "op": "GET /api/v1/templates/{id}/rollout",
+    "change": "200.changes[].group: enum value \"other\" added",
+    "note": "A release diff group may be other (other changed values)."
+  },
+  {
+    "key": "GET /api/v1/templates/{id}/rollout 200.changes[].group: enum value \"strings\" added",
+    "class": "notable",
+    "operationId": "templates.getTemplatesByIdRollout",
+    "op": "GET /api/v1/templates/{id}/rollout",
+    "change": "200.changes[].group: enum value \"strings\" added",
+    "note": "A release diff group may be strings (localized string changes)."
   },
   {
     "key": "GET /api/v1/templates/{id}/rollout new operation",
@@ -14394,6 +14466,30 @@
     "note": "A member who does not name an organization now gets 422 ORG_REQUIRED, not 403. Send orgId."
   },
   {
+    "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"links\" added",
+    "class": "notable",
+    "operationId": "templates.postTemplatesByIdRelease",
+    "op": "POST /api/v1/templates/{id}/release",
+    "change": "200|1.diff[].group: enum value \"links\" added",
+    "note": "A release diff group may be links (link and binding changes)."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"other\" added",
+    "class": "notable",
+    "operationId": "templates.postTemplatesByIdRelease",
+    "op": "POST /api/v1/templates/{id}/release",
+    "change": "200|1.diff[].group: enum value \"other\" added",
+    "note": "A release diff group may be other (other changed values)."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/release 200|1.diff[].group: enum value \"strings\" added",
+    "class": "notable",
+    "operationId": "templates.postTemplatesByIdRelease",
+    "op": "POST /api/v1/templates/{id}/release",
+    "change": "200|1.diff[].group: enum value \"strings\" added",
+    "note": "A release diff group may be strings (localized string changes)."
+  },
+  {
     "key": "POST /api/v1/templates/{id}/release new operation",
     "class": "additive",
     "operationId": "templates.postTemplatesByIdRelease",
@@ -14464,6 +14560,30 @@
     "op": "POST /api/v1/templates/{id}/review",
     "change": "new operation",
     "note": "Approves a requested version in Test and Live; release: true also releases it. Test keys approve Test only. An author may approve own Test work with alone."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"links\" added",
+    "class": "notable",
+    "operationId": "templates.postTemplatesByIdReviewRequests",
+    "op": "POST /api/v1/templates/{id}/review-requests",
+    "change": "200|1.diff[].group: enum value \"links\" added",
+    "note": "A release diff group may be links (link and binding changes)."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"other\" added",
+    "class": "notable",
+    "operationId": "templates.postTemplatesByIdReviewRequests",
+    "op": "POST /api/v1/templates/{id}/review-requests",
+    "change": "200|1.diff[].group: enum value \"other\" added",
+    "note": "A release diff group may be other (other changed values)."
+  },
+  {
+    "key": "POST /api/v1/templates/{id}/review-requests 200|1.diff[].group: enum value \"strings\" added",
+    "class": "notable",
+    "operationId": "templates.postTemplatesByIdReviewRequests",
+    "op": "POST /api/v1/templates/{id}/review-requests",
+    "change": "200|1.diff[].group: enum value \"strings\" added",
+    "note": "A release diff group may be strings (localized string changes)."
   },
   {
     "key": "POST /api/v1/templates/{id}/review-requests new operation",
