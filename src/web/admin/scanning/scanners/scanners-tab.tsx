@@ -7,6 +7,7 @@ import { Button, DataTable, EmptyState, ErrorState, LoadMore } from '@/web/ui/in
 import { useNow } from '../../../ui/rel-time.tsx';
 import { useScannerPages } from '../queries.ts';
 import { useScanEvents } from '../scanner-api.ts';
+import { useStaffOptions } from '../scans/staff-options.ts';
 import { useScanningSessions } from '../sessions/api.ts';
 import { scannerColumns } from './scanner-columns.tsx';
 
@@ -37,9 +38,14 @@ export function ScannersTab({ live, newButton }: { live: Pages; newButton: React
     );
     return (id: string) => names.get(id);
   }, [events.data, orgId]);
+  const staff = useStaffOptions(orgId);
+  const staffName = useMemo(() => {
+    const names = new Map((staff.data?.items ?? []).map((p) => [p.id, p.name]));
+    return (id: string) => names.get(id);
+  }, [staff.data]);
   const columns = useMemo(
-    () => scannerColumns(now, eventName, sessionOf),
-    [now, eventName, sessionOf],
+    () => scannerColumns(now, eventName, sessionOf, staffName),
+    [now, eventName, sessionOf, staffName],
   );
 
   const liveRows = flatScanners(live).filter((s) => s.orgId === orgId && s.status !== 'revoked');
