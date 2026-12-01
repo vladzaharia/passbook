@@ -84,6 +84,13 @@ function designText(v: V): string {
   ];
   return parts.join(', ');
 }
+/** A block merges per field only while its kind agrees on every side; otherwise it is atomic. */
+const blockFields = mapOf();
+const kindOf = (v: V) => (isObj(v) ? v.kind : undefined);
+const blockItem: Rule = (cx, path, b, o, t) =>
+  kindOf(o) === kindOf(t) && (b === undefined || kindOf(b) === kindOf(o))
+    ? blockFields(cx, path, b, o, t)
+    : leaf(cx, path, b, o, t);
 /** Paper: the field list is a set; size, barcode, terms and holder move per key. */
 MANIFEST.paper = part(
   'paper',
@@ -98,7 +105,7 @@ MANIFEST.paper = part(
             regions: c(
               mapOf(
                 {},
-                c(mapOf({ blocks: c(listOf(byId, mapOf()), []), removed: set, base: leaf })),
+                c(mapOf({ blocks: c(listOf(byId, blockItem), []), removed: set, base: leaf })),
               ),
             ),
           }),
