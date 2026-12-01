@@ -226,6 +226,7 @@ describe('API key scopes', () => {
       'platform:claims',
       'platform:groups',
       'brand:manage',
+      'identities:write',
     ]);
   });
 });

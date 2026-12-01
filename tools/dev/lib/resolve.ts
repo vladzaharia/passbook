@@ -95,6 +95,16 @@ const SOURCES: Record<string, (ctx: Ctx) => Promise<string | undefined>> = {
   platformKeyId: async (c) =>
     id((await list(await c.platform(), '/api/v1/api-keys?orgId=null&limit=1'))[0]),
   endpointId: (c) => firstInOrgs(c, '/api/v1/webhook-endpoints'),
+  agreementId: (c) => firstInOrgs(c, '/api/v1/scan-agreements'),
+  brandId: async (c) => {
+    const org = await c.org();
+    for (const o of await list(await c.platform(), '/api/v1/orgs')) {
+      const rows = await list(org, `/api/v1/orgs/${o.id}/brands`);
+      const brand = rows.find((r) => id(r) !== String(o.id)) ?? rows[0];
+      if (id(brand)) return id(brand);
+    }
+    return undefined;
+  },
   northwindId: (c) => orgBySlug(c, 'northwind'),
   harborId: (c) => orgBySlug(c, 'harbor-lights'),
   frontDoorId: named('/api/v1/scanning-sessions', 'Front door'),
