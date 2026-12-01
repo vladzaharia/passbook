@@ -1,18 +1,19 @@
 // Fails when a migration that exists on the base ref was edited or deleted. Production applies each
 // migration once by name, so an in-place edit never reaches it. Run in `npm run check:rules`.
-// Base: $MIGRATIONS_BASE, else $OPENAPI_BASE, else origin/main. Without that ref (shallow clone) it is skipped.
+// Base: $MIGRATIONS_BASE, else $OPENAPI_BASE, else origin/main. Without that ref it is skipped locally and fails in CI.
 // Also fails when the wallet release the migrations leave differs from RELEASE (release.ts); that check needs no ref.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { RELEASE } from '../src/worker/modules/wallet-providers/release.ts';
+import { missingBaseVerdict, normalizeRef } from './lib/destructive-failures.ts';
 import { showAt } from './lib/git-show.ts';
 import { migrationNumberProblems } from './lib/migration-numbers.ts';
 import { frozenFailures } from './lib/migrations-frozen.ts';
 import { releaseMirrorProblems } from './lib/wallet-release-sql.ts';
 
 const root = resolve(import.meta.dirname, '..');
-const ref = process.env.MIGRATIONS_BASE ?? process.env.OPENAPI_BASE ?? 'origin/main';
+const ref = normalizeRef(process.env.MIGRATIONS_BASE ?? process.env.OPENAPI_BASE ?? 'origin/main');
 
 const numbers = migrationNumberProblems(
   readdirSync(resolve(root, 'migrations')).filter((name) => name.endsWith('.sql')),
@@ -55,6 +56,10 @@ function baseFiles(): string[] | null {
 
 const files = baseFiles();
 if (files === null) {
+  if (missingBaseVerdict(process.env) === 'fail') {
+    console.error(`check-migrations: base ref ${ref} not available in CI (fetch the history)`);
+    process.exit(1);
+  }
   console.log(`check-migrations: ${ref} not available, skipped`);
 } else {
   const base = new Map<string, string>();
