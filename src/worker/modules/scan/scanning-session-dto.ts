@@ -219,7 +219,25 @@ export function projectedDeviceSettings(
 
 /** A digest of what an admin edits (name, surface, overrides): a device's own writes (staff sign-in, heartbeat) never move it. */
 export const deviceConfigRevision = (row: ScanningDeviceRow): number =>
-  hash53(JSON.stringify([row.name, row.surface, row.overrides, row.input_mode]));
+  hash53(
+    JSON.stringify([
+      row.name,
+      row.surface,
+      row.overrides,
+      row.input_mode,
+      ...(row.device_role === 'kiosk' ? [kioskOf(row)] : []),
+    ]),
+  );
+
+/** A kiosk's stored `settings.kiosk`, as stored; null when it has none. */
+const kioskOf = (row: ScanningDeviceRow): Record<string, unknown> | null => {
+  try {
+    const stored = (JSON.parse(row.settings) as { kiosk?: Record<string, unknown> }).kiosk;
+    return stored ?? null;
+  } catch {
+    return null;
+  }
+};
 
 export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: ScannerSettings) =>
   ScanningDeviceSchema.parse({
@@ -232,6 +250,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     input: isStaffDeviceRole(row.device_role) ? row.input_mode : null,
     overrides: JSON.parse(row.overrides),
     settings: settings ?? parseSettings(row.settings),
+    ...(row.device_role === 'kiosk' ? { kiosk: kioskOf(row) } : {}),
     capabilities: readStoredCapabilities(row.capabilities),
     reportedAt: row.reported_at,
     paired: !!row.token_hash || !!row.admin_user_id,
