@@ -17,6 +17,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { authorizeTemplateWrite } from './access.ts';
+import { pruneForDesign } from './ops-paper-prune.ts';
 import { staleBase } from './persist.ts';
 import { createTemplateRegistry } from './registry.ts';
 import { getVersion } from './repo.ts';
@@ -160,7 +161,9 @@ export function applyAll(
   let next = doc;
   ops.forEach((op, index) => {
     try {
+      const before = next;
       next = applyOp(next, op);
+      if (op.op === 'paper') next = pruneForDesign(before, next);
     } catch (error) {
       log?.warn('templates.ops_failed', { code: 'OPS_FAILED', op: op.op, index, error });
       throw new ValidationError(

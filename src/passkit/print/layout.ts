@@ -5,9 +5,24 @@
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
+import { drawBack } from './layout-back.ts';
+import { drawBarcode } from './layout-barcode.ts';
+import { drawBuddy } from './layout-buddy.ts';
+import { drawChips } from './layout-chips.ts';
 import { drawCode, drawTyped } from './layout-code.ts';
+import { applyEdits, editLabels } from './layout-edits.ts';
+import { drawFacts } from './layout-facts.ts';
+import { drawFold } from './layout-fold.ts';
 import { drawCredit, drawMeta } from './layout-foot.ts';
+import { drawGauge } from './layout-gauge.ts';
+import { drawGrid } from './layout-grid.ts';
+import { drawList } from './layout-list.ts';
+import { testWatermark } from './layout-mark.ts';
 import { drawArt, drawFill, drawLogo, drawPhoto } from './layout-media.ts';
+import { drawMotif } from './layout-motif.ts';
+import { drawPerf } from './layout-perf.ts';
+import { drawRule } from './layout-rule.ts';
+import { drawSeat } from './layout-seat.ts';
 import { stackDraw } from './layout-stack.ts';
 import { drawLines, drawText } from './layout-text.ts';
 import type { Draw, Drawn, FaceCtx, LayoutInput } from './layout-types.ts';
@@ -19,9 +34,6 @@ import type { SlotType } from './schema-slots.ts';
 
 export type { LayoutContent, LayoutInput } from './layout-types.ts';
 
-/** Drawn by later packages (data, drawn primitives, back and sheet composition): nothing yet. */
-const later: Draw = () => undefined;
-
 /**
  * Every slot, stack members included, leaves through the scene guard: a slot whose drawn text names a
  * credential is blanked whole, so no drawer or new slot type can skip the guard.
@@ -32,6 +44,9 @@ const drawSlot: Draw = (ctx, p) => {
   ctx.blank(p.slot.id);
   return undefined;
 };
+
+/** A slot type with no drawer yet; the scene reports it as undrawn so a caller can refuse. */
+const later: Draw = () => undefined;
 
 const DRAW: Record<SlotType, Draw> = {
   fill: drawFill,
@@ -45,19 +60,19 @@ const DRAW: Record<SlotType, Draw> = {
   typed: drawTyped,
   credit: drawCredit,
   meta: drawMeta,
-  facts: later,
-  seat: later,
-  list: later,
-  grid: later,
-  chips: later,
-  back: later,
-  rule: later,
-  perf: later,
-  fold: later,
-  buddy: later,
-  motif: later,
-  gauge: later,
-  barcode: later,
+  facts: drawFacts,
+  seat: drawSeat,
+  list: drawList,
+  grid: drawGrid,
+  chips: drawChips,
+  back: drawBack,
+  rule: drawRule,
+  perf: drawPerf,
+  fold: drawFold,
+  buddy: drawBuddy,
+  motif: drawMotif,
+  gauge: drawGauge,
+  barcode: drawBarcode,
 };
 
 /** One slot's output on a face, for tests and the designer's hit boxes. */
@@ -76,6 +91,7 @@ interface Faces<D> {
   faces: FaceOut<D>[];
   lossy: boolean;
   blanked: string[];
+  undrawn: string[];
 }
 
 function facesToDraw(input: LayoutInput): { face: Face; twoSided: boolean }[] {
@@ -109,24 +125,30 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     ...raw,
     code: { ...raw.code, draw },
     credentials: { ...raw.credentials, printCode: raw.credentials.printCode ?? raw.code.value },
+    labels: { ...raw.labels, ...editLabels(raw.edits) },
   };
   const format = formatOf(input.size);
   const stock = stockClass(format);
   const card = isCard(format);
-  const mono = input.mode === 'mono';
-  const palette = derivePalette(input.design, input.colours, input.mode);
+  const mono = input.ink === 'mono';
+  const palette = derivePalette(input.design, input.colours, input.ink);
   const options = optionValues(input);
   const page = pageRect(input.size);
   const blanked = new Set<string>();
+  const undrawn = new Set<string>();
   let lossy = false;
   const faces: FaceOut<D>[] = [];
   for (const { face, twoSided } of facesToDraw(input)) {
     const frame = frameFor(input.design, input.size, face);
     if (!frame) continue;
-    const { placed } = placeSlots(frame, page, input.parts ?? new Map());
+    const placed = applyEdits(
+      placeSlots(frame, page, input.parts ?? new Map()).placed,
+      input.edits,
+    );
     const shown = placed.filter(
       (p) => !p.slot.when || p.slot.when.in.includes(options[p.slot.when.option] ?? ''),
     );
+    for (const p of shown) if (DRAW[p.slot.type] === later) undrawn.add(p.slot.type);
     const stacked = new Set(
       shown.flatMap((p) => (p.slot.type === 'stack' ? p.slot.items.map((i) => i.slot) : [])),
     );
@@ -145,6 +167,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       options,
       slots: new Map(shown.map((p) => [p.slot.id, p])),
       blank: (id) => blanked.add(id),
+      undraw: (what) => undrawn.add(what),
       lossy: (flag) => {
         lossy ||= flag;
       },
@@ -161,19 +184,29 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     }
     faces.push({
       face,
-      page: { wMm: page.w, hMm: page.h, face, items: [...items, ...top] as SceneItem<D>[] },
+      page: {
+        wMm: page.w,
+        hMm: page.h,
+        face,
+        items: [
+          ...items,
+          ...(input.mode === 'test' ? testWatermark(page, mono) : []),
+          ...top,
+        ] as SceneItem<D>[],
+      },
       slots,
     });
   }
-  return { faces, lossy, blanked: [...blanked] };
+  return { faces, lossy, blanked: [...blanked], undrawn: [...undrawn] };
 }
 
 /** The Scene for one print: card `both` is front then back; card `front` and paper are one page. */
 export function layoutScene<D>(input: LayoutInput<D>): Scene<D> {
-  const { faces, lossy, blanked } = layoutFaces(input);
+  const { faces, lossy, blanked, undrawn } = layoutFaces(input);
   return {
     pages: faces.map((f) => f.page),
     lossy,
     ...(blanked.length ? { blanked } : {}),
+    ...(undrawn.length ? { undrawn } : {}),
   };
 }

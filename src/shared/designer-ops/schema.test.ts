@@ -58,7 +58,9 @@ const EXAMPLES: Record<Op['op'], Op> = {
   },
   'scan-lookup': { op: 'scan-lookup', input: 'tier' },
   list: { op: 'list', key: 'locations', items: [{ latitude: 1, longitude: 2 }] },
-  paper: { op: 'paper', patch: { size: 'a4', barcode: 'qr' } },
+  paper: { op: 'paper', patch: { size: 'a4', barcode: 'qr', design: 'ledger', punch: null } },
+  'paper-slot': { op: 'paper-slot', slot: 'venue', edit: { hide: true } },
+  'paper-back': { op: 'paper-back', blocks: [{ text: 'No refunds.' }] },
   image: { op: 'image', slot: 'icon', asset },
   brand: { op: 'brand', part: 'logo', own: true },
   'stamps-add': { op: 'stamps-add', art: { filled: asset } },
@@ -139,7 +141,7 @@ describe('designer ops schemas', () => {
 
   it('keeps the full schema stable (hash only; the model sees AssistantOpSchema)', () => {
     const json = JSON.stringify(z.toJSONSchema(OpSchema));
-    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('756ef9b155515ce2');
+    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('1353074f0559ffd7');
   });
 
   it('stays pure: no web imports, DOM or window', () => {

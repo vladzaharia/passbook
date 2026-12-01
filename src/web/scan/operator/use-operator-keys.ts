@@ -37,7 +37,13 @@ export interface KeysOptions {
   clock?: GateClock;
   /** A key's time. The event's own stamp by default, so a long task cannot split a burst. */
   timeOf?: (e: KeyboardEvent) => number;
+  /** A key only a hardware keyboard sends: never a wedge's burst, never a key typed into a field. */
+  onHardware?: () => void;
 }
+
+const ARROWS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const hardwareOnly = (k: KeyInput): boolean =>
+  k.ctrl || k.meta || k.alt || ARROWS.has(k.key) || k.key === 'Escape' || k.key === 'Tab';
 
 /**
  * One keydown listener for the whole workspace. It runs after the wedge source's capture
@@ -51,16 +57,18 @@ export function useOperatorKeys(
   run: (command: Command) => void,
   options: KeysOptions = {},
 ): void {
-  const latest = useRef({ facts, run });
-  latest.current = { facts, run };
-  const { clock = realClock, timeOf = stamp } = options;
+  const { clock = realClock, timeOf = stamp, onHardware } = options;
+  const latest = useRef({ facts, run, onHardware });
+  latest.current = { facts, run, onHardware };
   useEffect(() => {
     // The replay waits for the wedge's idle flush, which ends a scan sent without a terminator.
     const gate = new QuietGate(clock, WEDGE_STANDARD.maxGapMs, WEDGE_STANDARD.idleAcceptMs + 50);
     const platform = detectPlatform();
     const replay = (text: string) => {
-      if (zoneOf(document.activeElement) === 'record' && !dialogOpen())
+      if (zoneOf(document.activeElement) === 'record' && !dialogOpen()) {
+        latest.current.onHardware?.();
         latest.current.run({ c: 'type', ch: text });
+      }
     };
     const onScan = () => gate.scanSeen();
     const onKeyDown = (e: KeyboardEvent) => {
@@ -82,6 +90,8 @@ export function useOperatorKeys(
           return;
         }
       } else if (e.key === 'Enter' && zone === 'record' && gate.terminates(t)) return;
+      // A wedge's Tab suffix lands inside the gap of its burst, even a slow reader's: a scanner, not a keyboard.
+      if (hardwareOnly(input) && quietBefore > WEDGE_SLOW.maxGapMs) latest.current.onHardware?.();
       if (e.defaultPrevented || dialogOpen()) return;
       if (e.repeat && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       const resolved = resolveKey(input, {
@@ -103,11 +113,17 @@ export function useOperatorKeys(
         return;
       if (resolved.prevent) e.preventDefault();
       const { command } = resolved;
+      // A letter outside a field that the gate lets through is a person at a keyboard.
+      const typed = isPrintable(input) && zone === 'record';
       if (resolved.deferred) {
         gate.hold(input.key, replay);
-        gate.defer(() => latest.current.run(command));
+        gate.defer(() => {
+          if (typed) latest.current.onHardware?.();
+          latest.current.run(command);
+        });
       } else {
         gate.drop();
+        if (typed) latest.current.onHardware?.();
         latest.current.run(command);
       }
     };

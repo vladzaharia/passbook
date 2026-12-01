@@ -1,0 +1,27 @@
+{
+  "id": "towers",
+  "paths": [
+    {
+      "id": "skyline",
+      "d": "M4 50 H14 V96 H4 ZM15.5 26 H25.5 V96 H15.5 ZM27 58 H37 V96 H27 ZM38.5 8 H48.5 V96 H38.5 ZM50 38 H60 V96 H50 ZM61.5 20 H71.5 V96 H61.5 ZM73 54 H83 V96 H73 ZM84.5 32 H94.5 V96 H84.5 Z",
+      "role": "fg"
+    },
+    {
+      "id": "beacon",
+      "d": "M38.5 6 H48.5 V12 H38.5 Z",
+      "role": "accent"
+    },
+    {
+      "d": "M2 96 H98",
+      "role": "ink",
+      "fill": false,
+      "stroke": 1.5
+    },
+    {
+      "d": "M7 56 V60 M11 56 V60M18.5 32 V36 M22.5 32 V36M30 64 V68 M34 64 V68M41.5 14 V18 M45.5 14 V18M53 44 V48 M57 44 V48M64.5 26 V30 M68.5 26 V30M76 60 V64 M80 60 V64M87.5 38 V42 M91.5 38 V42",
+      "role": "paper",
+      "fill": false,
+      "stroke": 1.2
+    }
+  ]
+}
