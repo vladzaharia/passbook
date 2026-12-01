@@ -191,8 +191,14 @@ export function specInput(
       },
     },
     motifs: MOTIFS,
-    // No `claimBase`: a claim link stays undrawn (and the print falls back) until the claim page exists.
-    ...(sheet.orgSite ? { links: { orgSite: sheet.orgSite } } : {}),
+    ...(sheet.orgSite || sheet.claimBase
+      ? {
+          links: {
+            ...(sheet.orgSite ? { orgSite: sheet.orgSite } : {}),
+            ...(sheet.claimBase ? { claimBase: sheet.claimBase } : {}),
+          },
+        }
+      : {}),
     ...(sheet.issued?.at
       ? { issued: { n: sheet.issued.generation, at: sheet.issued.at, zone } }
       : {}),
@@ -207,7 +213,6 @@ export function specInput(
       barcodeMessages: sheet.secrets?.barcodeMessages ?? [],
       lookup: sheet.secrets?.lookup,
     },
-    ...(sheet.claimBase ? { links: { claimBase: sheet.claimBase } } : {}),
     parts: printContext().parts,
   };
 }

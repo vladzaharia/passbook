@@ -22,5 +22,9 @@ export async function claimDesign(): Promise<PrintDesign> {
       back: { ...frames.back, slots: [...frames.back.slots, slot] },
     },
   };
-  return { ...SIGNATURE, formats } as unknown as PrintDesign;
+  // The test org has no site, so the signature's org-site code would send the whole design to the legacy drawing.
+  const bare = JSON.parse(JSON.stringify({ ...SIGNATURE, formats }), (_k, v) =>
+    Array.isArray(v) ? v.filter((s) => s?.link !== 'org-site') : v,
+  );
+  return bare as PrintDesign;
 }
