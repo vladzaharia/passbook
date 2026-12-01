@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">PassBook Reader</string>
-    <string name="settings">Settings</string>
-    <string name="pause_nfc">Pause NFC</string>
     <string name="reload">Reload</string>
+    <string name="shortcut_settings">Reader settings</string>
 </resources>

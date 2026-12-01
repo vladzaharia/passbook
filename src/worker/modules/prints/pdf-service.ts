@@ -4,14 +4,12 @@ import type { PrintFace, PrintTurn } from '../../../shared/contracts/prints.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { type PrintAudience, type PrintPageModel, printPageModel } from './page.ts';
 import { pdfFingerprint } from './pdf-cache.ts';
 import { imageIds, loadImages, logImageProblem } from './pdf-images.ts';
 import { type PrintSheet, renderPdf } from './pdf-render.ts';
 import { designHash, renderSpecPdf, specDesignOf } from './pdf-spec.ts';
-import { brandColours, orgSiteOf } from './pdf-spec-brand.ts';
-import { doorSecrets } from './pdf-spec-secrets.ts';
+import { specContext, specSheetFor } from './pdf-spec-sheet.ts';
 import { cachedPdf, pdfKey, putPdf } from './pdf-store.ts';
 import { type PrintWriter, writeRefresh } from './repo-write.ts';
 
@@ -58,17 +56,15 @@ export async function ticketPdf(
   const spec = specDesignOf(model.design);
   const hash = spec ? await designHash(spec) : undefined;
   const named = spec && hash ? { id: spec.id, version: hash.slice(0, 8) } : undefined;
-  const zone = spec ? await readOrgTimeZone(ctx.env.DB, pass.orgId) : '';
+  const known = spec ? await specContext(ctx, pass, model.design, model.content.colors) : undefined;
+  const zone = known?.zone ?? '';
   const key = pdfKey(pass.orgId, pass.id, model.printId, audience, face, turn, named);
-  const brand = spec
-    ? await brandColours(ctx, pass.orgId, model.design, model.content.colors)
-    : undefined;
-  const orgSite = spec ? await orgSiteOf(ctx, pass.orgId) : undefined;
   const fingerprint = await pdfFingerprint({
+    claimBase: known?.claimBase,
     sheet: sheetOf(model),
     images: await imageIds(ctx, pass, model.files, audience, Boolean(spec)),
-    brand,
-    orgSite,
+    brand: known?.brand,
+    orgSite: known?.orgSite,
     template: [pass.templateId, pass.templateVersion],
     face,
     turn,
@@ -77,22 +73,17 @@ export async function ticketPdf(
   const hit = await cachedPdf(ctx.env.BUCKET, key, pass.version, fingerprint);
   if (hit) return hit.body;
   const images = await loadImages(ctx, pass, model.files, undefined, audience, Boolean(spec));
-  const drawn = spec
-    ? await renderSpecPdf(
-        ctx,
-        pass,
-        spec,
-        {
-          ...sheetOf(model),
-          mode: model.mode,
-          images,
-          secrets: await doorSecrets(ctx, pass),
-          ...(brand ? { brand } : {}),
-          ...(orgSite ? { orgSite } : {}),
-        },
-        { assets: ctx.env.ASSETS, zone, face, turn },
-      )
-    : undefined;
+  const drawn =
+    spec && known
+      ? await renderSpecPdf(
+          ctx,
+          pass,
+          spec,
+          (await specSheetFor(ctx, pass, { ...sheetOf(model), mode: model.mode }, images, known))
+            .sheet,
+          { assets: ctx.env.ASSETS, zone, face, turn },
+        )
+      : undefined;
   if (drawn instanceof Uint8Array) {
     await putPdf(ctx.env.BUCKET, key, drawn, { passVersion: pass.version, fingerprint });
     return drawn;

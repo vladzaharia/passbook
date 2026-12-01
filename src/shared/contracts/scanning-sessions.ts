@@ -207,6 +207,8 @@ export const ScanningDeviceSchema = z.object({
   /** A Staff device's layout choice and what it resolved to; null on every other kind. */
   surface: ScanSurfaceChoiceSchema.nullable(),
   effectiveSurface: ScanSurfaceSchema.nullable(),
+  /** Layouts the plan allows; input to the arrangement resolver (§9.3), not the arrangement. */
+  allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
   settings: ScannerSettingsSchema,

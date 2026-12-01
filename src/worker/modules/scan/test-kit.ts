@@ -57,6 +57,7 @@ export interface ScanKit extends Kit {
       releaseModes?: readonly ('live' | 'test')[];
       /** The barcode message binding; the scan code by default. */
       barcode?: string;
+      paper?: Record<string, unknown>;
     },
   ): Promise<string>;
   /** A real pass through the service (scan code, barcode hash and pass.json all written). */
@@ -74,9 +75,7 @@ export interface ScanKit extends Kit {
   get(headers: Record<string, string>, path: string): Promise<Response>;
   admin(userId?: string): Record<string, string>;
 }
-
 let sequence = 0;
-
 /** Capture scanner and credential-keyset authority without retaining the raw CSRF secret. */
 export async function proofedScanActor(
   ctx: ServiceContext,
@@ -258,7 +257,8 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
           { to: { barcode: 0, prop: 'message' }, value: options.barcode ?? '{{pass.scanCode}}' },
         ],
         scan,
-      };
+        ...(options.paper ? { paper: options.paper } : {}),
+      } as TemplateManifest;
       const resolved = kit.registry.add({
         id,
         orgId: options.orgId ?? kit.org.id,

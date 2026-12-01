@@ -30,7 +30,11 @@ export async function pdfKit() {
       headers: { ...headers, ...json },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-  const printPass = async (paper?: unknown, holderEmail = 'holder@example.com') => {
+  const printPass = async (
+    paper?: unknown,
+    holderEmail = 'holder@example.com',
+    extraAssets: Record<string, Uint8Array> = {},
+  ) => {
     const resolved = kit.registry.add({
       id: `tpl-pdf-${kit.fx.ids.token(4)}`,
       version: 'v1',
@@ -39,7 +43,7 @@ export async function pdfKit() {
         ...(paper === undefined ? {} : { paper }),
       } as TemplateManifest,
       passJson: EVENT_PASS as PassJson,
-      assets: { 'icon.png': TINY_PNG },
+      assets: { 'icon.png': TINY_PNG, ...extraAssets },
     });
     await persistTemplate(kit.fx, resolved, { registry: kit.registry });
     const release = await approveAppleRelease(kit, {
