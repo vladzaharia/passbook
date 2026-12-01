@@ -84,12 +84,14 @@ export async function createKioskDevice(
     SETUP_CODES,
     plan.id,
   );
-  const made = scanningDeviceStatements(g, ctx, { ...plan, settings: stored }, capture);
-  g.update('scanners', {
-    set: { device_role: 'kiosk' },
-    where: { id: plan.id },
-    require: 'one',
-  });
+  // The role goes into the insert: a `require: 'one'` update of a row made in the same batch fails
+  // its lineage check, which a grant runs before any of the batch's writes.
+  const made = scanningDeviceStatements(
+    g,
+    ctx,
+    { ...plan, settings: stored, input: { ...plan.input, deviceRole: 'kiosk' } },
+    capture,
+  );
   g.add(
     audited(g, ctx, {
       orgId: parent.org_id,
