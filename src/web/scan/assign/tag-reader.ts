@@ -3,7 +3,6 @@
  * `continuous` readers (Android app, Chrome Android after a tap) read without being asked,
  * `sheet` readers (iPhone, iPad) open the system sheet per read, `wedge` is a USB reader that types.
  */
-import { TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import type { NativeScannerCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 
 export type TagReaderKind = 'continuous' | 'sheet' | 'webnfc' | 'wedge' | 'none';
@@ -31,10 +30,8 @@ export function tagReaderOf(
   return { kind: 'none', needsStart: false };
 }
 
-/** A hex UID typed by a wedge reader (4, 7, 8 or 10 bytes). */
-export const WEDGE_UID = {
-  test: (value: string): boolean => TagUidSchema.safeParse(value).success,
-};
+/** A hex UID typed by a wedge reader (4, 7 or 10 bytes). */
+export const WEDGE_UID = /^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$/;
 
 /** iPhone and iPad read at the desk only; Door gets Tap to read when the device has tag reading. */
 export const canTapToRead = (reader: TagReader): boolean => reader.kind === 'sheet';
