@@ -125,7 +125,7 @@ class AssistantRunsResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.AssistantRunsApplyResult:
-        """Save the run's proposal to the template as the caller `POST /api/v1/assistant/runs/{id}/apply`"""
+        """Save the run's proposal to the template or Test pass as the caller `POST /api/v1/assistant/runs/{id}/apply`"""
         return self._core.request("POST", f"/api/v1/assistant/runs/{_p(id)}/apply", result=m.AssistantRunsApplyResult, **opts)
 
     def cancel(
@@ -149,7 +149,7 @@ class AssistantRunsResource:
         body: m.AssistantRunsStartBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.AssistantRunsStartResult:
-        """Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs`"""
+        """Start an assistant run that creates a template, or proposes edits to a template or a Test pass (Idempotency-Key) `POST /api/v1/assistant/runs`"""
         return self._core.request("POST", "/api/v1/assistant/runs", body=body, result=m.AssistantRunsStartResult, **opts)
 
     def upload_image(
@@ -171,6 +171,14 @@ class AssistantResource:
     ) -> m.AssistantRetrieveStatusResult:
         """Whether the pass assistant is available to the organization, and its credits `GET /api/v1/assistant/status`"""
         return self._core.request("GET", "/api/v1/assistant/status", result=m.AssistantRetrieveStatusResult, **opts)
+
+    def retrieve_template_history(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRetrieveTemplateHistoryResult:
+        """The assistant runs that saved versions of a template, with credits and restores `GET /api/v1/assistant/templates/{id}/history`"""
+        return self._core.request("GET", f"/api/v1/assistant/templates/{_p(id)}/history", result=m.AssistantRetrieveTemplateHistoryResult, **opts)
 
 
 class AssistantThreadsResource:

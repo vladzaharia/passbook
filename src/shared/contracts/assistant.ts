@@ -34,6 +34,8 @@ export type AssistantStatus = z.infer<typeof AssistantStatusSchema>;
 export const AssistantTargetSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('new') }),
   z.object({ kind: z.literal('template'), id: z.string().min(1).max(100) }),
+  /** A Test pass: the run proposes changes to its input. A Live pass is not found. */
+  z.object({ kind: z.literal('pass'), id: z.string().min(1).max(100) }),
 ]);
 
 export const StartRunSchema = z.object({
@@ -95,12 +97,23 @@ export const AssistantRunSchema = z.object({
   /** The model's latest short sentence, plain text. */
   interim: z.string().nullable(),
   credits: z.object({ reserved: z.number().int(), charged: z.number().int() }),
-  /** A modify run's proposal: the template version it was made on and the ops it would save. */
+  /**
+   * A modify run's proposal. A template's: the version it was made on and the ops it would save. A Test pass's:
+   * the revision it was made on and the input fields it would change, each with its value now and after.
+   */
   proposal: z
     .object({
-      templateId: z.string(),
-      baseVersion: z.string(),
-      ops: z.array(z.record(z.string(), z.unknown())),
+      kind: z.enum(['template', 'pass']),
+      /** Template proposal. */
+      templateId: z.string().optional(),
+      baseVersion: z.string().optional(),
+      ops: z.array(z.record(z.string(), z.unknown())).optional(),
+      /** Pass proposal. */
+      passId: z.string().optional(),
+      baseRevision: z.number().int().optional(),
+      changes: z
+        .array(z.object({ field: z.string(), before: z.unknown(), after: z.unknown() }))
+        .optional(),
     })
     .nullable(),
   /** A `question` run's links the member did not write; replying with them confirms them. */
@@ -122,11 +135,23 @@ export const AssistantRunSchema = z.object({
   startedAt: TimestampSchema,
   endedAt: TimestampSchema.nullable(),
 });
-export type AssistantRun = z.infer<typeof AssistantRunSchema>;
+type RunWire = z.infer<typeof AssistantRunSchema>;
+export type AssistantProposal =
+  | { kind: 'template'; templateId: string; baseVersion: string; ops: Record<string, unknown>[] }
+  | {
+      kind: 'pass';
+      passId: string;
+      baseRevision: number;
+      changes: { field: string; before?: unknown; after?: unknown }[];
+    };
+export type AssistantRun = Omit<RunWire, 'proposal'> & { proposal: AssistantProposal | null };
 
+/** A template proposal saves a version; a pass proposal moves the pass to a new revision. */
 export const ApplyRunResponseSchema = z.object({
-  templateId: z.string(),
-  version: z.string(),
+  templateId: z.string().optional(),
+  version: z.string().optional(),
+  passId: z.string().optional(),
+  revision: z.number().int().optional(),
 });
 
 export const AssistantThreadSchema = z.object({
@@ -143,7 +168,9 @@ export const AssistantThreadSchema = z.object({
   ),
 });
 export type AssistantThread = z.infer<typeof AssistantThreadSchema>;
-export type ApplyRunResponse = z.infer<typeof ApplyRunResponseSchema>;
+export type ApplyRunResponse =
+  | { templateId: string; version: string }
+  | { passId: string; revision: number };
 export const AI_BUDGET_THRESHOLDS = [50, 80, 95, 100] as const;
 
 export const AssistantBudgetSchema = z.object({
@@ -176,3 +203,30 @@ export const AssistantBudgetSchema = z.object({
   turnedOff: z.object({ by: z.string().nullable(), at: TimestampSchema }).nullable(),
 });
 export type AssistantBudget = z.infer<typeof AssistantBudgetSchema>;
+
+export const TemplateIdParamSchema = z.object({ id: z.string().min(1).max(100) });
+
+/**
+ * `GET /assistant/templates/{id}/history`: what the assistant did to a template's versions. A client joins it
+ * to the versions list by `version`. Only versions an assistant run saved, and the head when it was moved back
+ * to an older version, are listed. Run ids and prompts come from the run's draft and thread text, which are
+ * purged after 30 days: a version older than that is no longer listed, though its template version stays.
+ */
+export const AssistantTemplateHistorySchema = z.object({
+  headVersion: z.string().nullable(),
+  versions: z.array(
+    z.object({
+      version: z.string(),
+      /** The run that saved this version; null for a restored head no run made, and for another member's run unless the caller manages the org. */
+      runId: z.string().nullable(),
+      /** The run's first member message; null when the thread text was purged. */
+      prompt: z.string().nullable(),
+      /** Credits the run was charged; null for another member's run unless the caller manages the org. */
+      credits: z.number().int().nonnegative().nullable(),
+      /** The head was moved back onto this older version (a restore). */
+      restored: z.boolean(),
+      appliedAt: TimestampSchema.nullable(),
+    }),
+  ),
+});
+export type AssistantTemplateHistory = z.infer<typeof AssistantTemplateHistorySchema>;

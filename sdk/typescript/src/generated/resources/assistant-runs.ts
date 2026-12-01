@@ -8,7 +8,7 @@ export class AssistantRunsResource {
     this.core = core;
   }
 
-  /** Save the run's proposal to the template as the caller `POST /api/v1/assistant/runs/{id}/apply` */
+  /** Save the run's proposal to the template or Test pass as the caller `POST /api/v1/assistant/runs/{id}/apply` */
   apply(id: string, options?: RequestOptions): Promise<AssistantRunsApplyResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/assistant/runs/${encodeURIComponent(id)}/apply` }, options);
   }
@@ -23,7 +23,7 @@ export class AssistantRunsResource {
     return this.core.request({ method: 'GET', path: `/api/v1/assistant/runs/${encodeURIComponent(id)}` }, options);
   }
 
-  /** Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs` */
+  /** Start an assistant run that creates a template, or proposes edits to a template or a Test pass (Idempotency-Key) `POST /api/v1/assistant/runs` */
   start(body: AssistantRunsStartBody, options?: RequestOptions): Promise<AssistantRunsStartResult> {
     return this.core.request({ method: 'POST', path: '/api/v1/assistant/runs', body }, options);
   }
