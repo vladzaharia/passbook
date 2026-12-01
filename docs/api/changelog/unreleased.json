@@ -193,6 +193,14 @@
     "note": "Callable with an org-bound key holding nfc:write; the audit log names the key. Limited keys: pass-scope bindings of their own passes."
   },
   {
+    "key": "DELETE /api/v1/orgs/{id}/billing/scheduled-change new operation",
+    "class": "additive",
+    "operationId": "billing.deleteOrgsByIdBillingScheduledChange",
+    "op": "DELETE /api/v1/orgs/{id}/billing/scheduled-change",
+    "change": "new operation",
+    "note": ""
+  },
+  {
     "key": "DELETE /api/v1/orgs/{id}/branding/{slot} 200.kind: field added",
     "class": "additive",
     "operationId": "orgs.deleteOrgsByIdBrandingBySlot",
@@ -1119,6 +1127,38 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseRevision: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.baseRevision: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.changes: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.changes: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.kind: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.kind: field removed",
+    "note": ""
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.passId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.passId: field removed",
+    "note": ""
+  },
+  {
     "key": "GET /api/v1/assistant/runs/{id} new operation",
     "class": "additive",
     "operationId": "assistant.getAssistantRunsById",
@@ -1157,6 +1197,14 @@
     "op": "GET /api/v1/assistant/status",
     "change": "new operation",
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
+  },
+  {
+    "key": "GET /api/v1/assistant/templates/{id}/history operation removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantTemplatesByIdHistory",
+    "op": "GET /api/v1/assistant/templates/{id}/history",
+    "change": "operation removed",
+    "note": ""
   },
   {
     "key": "GET /api/v1/assistant/threads/{id} new operation",
@@ -3384,6 +3432,14 @@
     "op": "GET /api/v1/orgs/{id}/billing",
     "change": "new operation",
     "note": "Reads the org billing account, active subscription and purchases, with dates in the org time zone."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/billing/plan-change/preview new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBillingPlanChangePreview",
+    "op": "GET /api/v1/orgs/{id}/billing/plan-change/preview",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "GET /api/v1/orgs/{id}/developer-invitations new operation",
@@ -10097,12 +10153,60 @@
     "note": "Starts a pass assistant run that creates a template or proposes edits. imageAssetIds takes up to two images added with POST /assistant/images."
   },
   {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.passId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.passId: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.revision: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.revision: field removed",
+    "note": ""
+  },
+  {
     "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
     "class": "additive",
     "operationId": "assistant.postAssistantRunsByIdApply",
     "op": "POST /api/v1/assistant/runs/{id}/apply",
     "change": "new operation",
     "note": "Saves a run's proposal as a version, as the member or the key that started it; never a release or pass. 409 AI_PROPOSAL_STALE if the template moved."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseRevision: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.baseRevision: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.changes: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.changes: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.kind: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.kind: field removed",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.passId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.passId: field removed",
+    "note": ""
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
@@ -11472,6 +11576,30 @@
     "op": "POST /api/v1/orgs",
     "change": "unknown default identity: now 404",
     "note": "An unknown defaultIdentityId is now 404 IDENTITY_NOT_FOUND, not 422. The problem body keeps the field in issues."
+  },
+  {
+    "key": "POST /api/v1/orgs/{id}/billing/close new operation",
+    "class": "additive",
+    "operationId": "billing.postOrgsByIdBillingClose",
+    "op": "POST /api/v1/orgs/{id}/billing/close",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/orgs/{id}/billing/plan-change new operation",
+    "class": "additive",
+    "operationId": "billing.postOrgsByIdBillingPlanChange",
+    "op": "POST /api/v1/orgs/{id}/billing/plan-change",
+    "change": "new operation",
+    "note": ""
+  },
+  {
+    "key": "POST /api/v1/orgs/{id}/billing/plan-change/undo new operation",
+    "class": "additive",
+    "operationId": "billing.postOrgsByIdBillingPlanChangeUndo",
+    "op": "POST /api/v1/orgs/{id}/billing/plan-change/undo",
+    "change": "new operation",
+    "note": ""
   },
   {
     "key": "POST /api/v1/orgs/{id}/developer-invitations 403.code: DEVELOPER_INVITE_ROLE_NEEDS_SESSION added",

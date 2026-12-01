@@ -539,12 +539,41 @@
     "TURNSTILE_FAILED"
   ],
   "auth post /magic/resend": [],
+  "billing delete /{id}/billing/scheduled-change": [
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "billing get /{id}/billing": [
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "ORG_NOT_FOUND",
     "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "billing get /{id}/billing/plan-change/preview": [
+    "ADDON_NOT_KEEPABLE",
+    "ADDON_REQUIRED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "OVER_NEW_LIMIT",
+    "PLAN_HOLD",
+    "PLAN_NOT_AVAILABLE",
+    "PLAN_NOT_CHANGEABLE",
+    "PLAN_UNCHANGED",
+    "SANDBOX_TEST_ONLY",
+    "STUB_TOO_MANY_LIVE",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -558,6 +587,48 @@
     "PLAN_NOT_FOUND",
     "PLAN_ORG_KIND_MISMATCH",
     "UNAUTHENTICATED"
+  ],
+  "billing post /{id}/billing/close": [
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "billing post /{id}/billing/plan-change": [
+    "ADDON_NOT_KEEPABLE",
+    "ADDON_REQUIRED",
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "OVER_NEW_LIMIT",
+    "PLAN_HOLD",
+    "PLAN_NOT_AVAILABLE",
+    "PLAN_NOT_CHANGEABLE",
+    "PLAN_UNCHANGED",
+    "SANDBOX_TEST_ONLY",
+    "STUB_TOO_MANY_LIVE",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "billing post /{id}/billing/plan-change/undo": [
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "UNDO_NOT_ALLOWED",
+    "WORKBENCH_TEST_ONLY"
   ],
   "brand delete /web-logo": [
     "FORBIDDEN",
@@ -4030,6 +4101,8 @@
     "UNAUTHENTICATED"
   ],
   "org-lifecycle post /{orgId}/close": [
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_CONFLICT",
@@ -4175,6 +4248,8 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "orgs delete /{id}": [
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
     "FORBIDDEN",
     "ORG_CONFLICT",
     "ORG_HELD",

@@ -71,5 +71,144 @@
         }
       ]
     }
+  },
+  "billing.getOrgsByIdBillingPlanChangePreview": {
+    "response": {
+      "kind": "upgrade",
+      "plan": "Day pass",
+      "interval": "month",
+      "effectiveAt": 1795570500000,
+      "effectiveOn": "2026-12-01",
+      "timeZone": "America/Los_Angeles",
+      "lines": [
+        {
+          "kind": "kind",
+          "amountMinor": 8,
+          "plan": "Day pass",
+          "to": "ada@example.com",
+          "addonId": "0193a1b2-7c00-7000-8000-eb3e1fb3aa9f",
+          "meter": "meter",
+          "quantity": 13
+        }
+      ],
+      "totalMinor": 128,
+      "deltaMinor": 21,
+      "prorationMinor": 5,
+      "ends": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-0f01d9b399fb",
+          "creditMinor": 3
+        }
+      ],
+      "keep": [
+        {
+          "addonId": "0193a1b2-7c00-7000-8000-e9f2db772499",
+          "inUse": 30,
+          "priceMinor": 30,
+          "requires": ["require"],
+          "ticked": false
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "meter",
+          "from": 1795485600000,
+          "to": 1795572000000
+        }
+      ],
+      "holdEnds": "2026-12-01",
+      "annualCreditMinor": 2
+    }
+  },
+  "billing.postOrgsByIdBillingPlanChange": {
+    "request": {
+      "plan": "Day pass",
+      "interval": "month",
+      "keepAddonIds": ["0193a1b2-7c00-7000-8000-4b9c8343121f"]
+    },
+    "response": {
+      "kind": "upgrade",
+      "state": "applied",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-74be93f80797",
+      "effectiveAt": 1795570500000,
+      "effectiveOn": "2026-12-01",
+      "preview": {
+        "kind": "upgrade",
+        "plan": "Day pass",
+        "interval": "month",
+        "effectiveAt": 1795570500000,
+        "effectiveOn": "2026-12-01",
+        "timeZone": "America/Los_Angeles",
+        "lines": [
+          {
+            "kind": "kind",
+            "amountMinor": 8,
+            "plan": "Day pass",
+            "to": "ada@example.com",
+            "addonId": "0193a1b2-7c00-7000-8000-ee0f0316cca9",
+            "meter": "meter",
+            "quantity": 13
+          }
+        ],
+        "totalMinor": 128,
+        "deltaMinor": 21,
+        "prorationMinor": 5,
+        "ends": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-ffc529a50d0c",
+            "creditMinor": 3
+          }
+        ],
+        "keep": [
+          {
+            "addonId": "0193a1b2-7c00-7000-8000-3ffab075f60c",
+            "inUse": 30,
+            "priceMinor": 30,
+            "requires": ["require"],
+            "ticked": false
+          }
+        ],
+        "allowances": [
+          {
+            "meter": "meter",
+            "from": 1795485600000,
+            "to": 1795572000000
+          }
+        ],
+        "holdEnds": "2026-12-01",
+        "annualCreditMinor": 2
+      }
+    }
+  },
+  "billing.postOrgsByIdBillingPlanChangeUndo": {
+    "response": {
+      "subscriptionId": "0193a1b2-7c00-7000-8000-edd3bbd42bb2",
+      "restoredAddonIds": ["0193a1b2-7c00-7000-8000-791802c4a0c6"]
+    }
+  },
+  "billing.deleteOrgsByIdBillingScheduledChange": {
+    "response": {
+      "removed": false
+    }
+  },
+  "billing.postOrgsByIdBillingClose": {
+    "response": {
+      "closedAt": 1795570500000,
+      "finalStatement": {
+        "lines": [
+          {
+            "kind": "kind",
+            "amountMinor": 8,
+            "plan": "Day pass",
+            "to": "ada@example.com",
+            "addonId": "0193a1b2-7c00-7000-8000-e0d3b73aa6b9",
+            "meter": "meter",
+            "quantity": 13
+          }
+        ],
+        "totalMinor": 128,
+        "period": "2026-11"
+      }
+    }
   }
 }
