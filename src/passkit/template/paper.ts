@@ -21,6 +21,7 @@ export {
   type PaperSpec,
   pageSizeOf,
   sheetApplies,
+  sheetFits,
   supportsCode128,
 } from './paper-sizes.ts';
 

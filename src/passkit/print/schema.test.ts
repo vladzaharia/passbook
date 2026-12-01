@@ -144,6 +144,7 @@ describe('PrintDesignSchema', () => {
       {
         type: 'gauge',
         shape: 'ring',
+        scale: 'clock',
         from: 'validFrom',
         to: 'validUntil',
         ticks: 12,

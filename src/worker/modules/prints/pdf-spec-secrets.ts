@@ -4,13 +4,10 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
+import type { DoorSecrets } from './pdf-spec-input.ts';
 import * as repo from './repo.ts';
 
-/** What the door reads beyond the scan code: barcode messages and a non-public lookup (01 4.2). */
-export interface DoorSecrets {
-  barcodeMessages: string[];
-  lookup?: string;
-}
+export type { DoorSecrets };
 
 export async function doorSecrets(ctx: ServiceContext, pass: Pass): Promise<DoorSecrets> {
   const [manifest, raw] = await Promise.all([

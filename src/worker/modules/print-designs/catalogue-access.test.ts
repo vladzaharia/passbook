@@ -141,6 +141,23 @@ describe('print design access', () => {
     expect(res.status).toBe(409);
     expect(((await res.json()) as { code: string }).code).toBe('PRINTING_OFF');
   });
+
+  it('answers PRINT_SLOT_LOCKED for an edit to the code or the typed form', async () => {
+    const { kit } = await pdfKit();
+    for (const id of ['code', 'typed']) {
+      const res = await kit.api(`${base(kit.org.id)}/preview`, {
+        method: 'POST',
+        headers: { ...kit.auth.admin(), ...json },
+        body: JSON.stringify({
+          design: SIGNATURE.id,
+          size: 'cr80',
+          edits: { [id]: { hide: true } },
+        }),
+      });
+      expect(res.status).toBe(422);
+      expect(((await res.json()) as { code: string }).code).toBe('PRINT_SLOT_LOCKED');
+    }
+  });
 });
 
 describe('print design list', () => {
