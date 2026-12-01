@@ -48,7 +48,6 @@ export async function accessView(ctx: ServiceContext, userId: string): Promise<A
     ...sponsorships.map((s) => s.org_id),
   ]);
   const org = (id: string) => ({ org: { id, name: names.get(id)?.name ?? '' } });
-  // `personal` stays off the card until P4 and P6 land (GRANTABLE_ROLES).
   const roles = WRITABLE_ROLES.filter(
     (r) => r === 'console' || (GRANTABLE_ROLES as readonly string[]).includes(r),
   ).map((role) => {

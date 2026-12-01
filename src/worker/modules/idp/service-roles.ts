@@ -24,7 +24,7 @@ async function nonAdmin(ctx: ServiceContext, userId: string) {
 }
 
 /**
- * Grants or revokes a platform role (developer, support). The change marks the user for the drain, which adds or
+ * Grants or revokes a platform role (developer, support, personal). The change marks the user for the drain, which adds or
  * removes the group; repeating it changes nothing.
  */
 export async function setPlatformRole(

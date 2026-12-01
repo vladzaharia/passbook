@@ -30,13 +30,20 @@ async function target() {
     grantedBy: p.id,
     now,
   });
+  await insertGrant(rig.h.env.DB, {
+    id: f().ids.id(),
+    userId: p.id,
+    role: 'personal',
+    grantedBy: p.id,
+    now,
+  });
   const key = await makeApiKey(f(), { orgId: null, kind: 'platform' });
   await withoutTrigger(rig.h.env.DB, 'api_keys_identity_immutable', () =>
     run(rig.h.env.DB, 'UPDATE api_keys SET created_by = ? WHERE id = ?', [p.id, key.id]),
   );
   const session = await makeSession(f(), { userId: p.id, roles: ['user'] });
-  rig.idp.addAccount(p.subject, { class: 'linked', roles: ['console', 'developer', 'support'] });
-  for (const role of ['console', 'developer', 'support'] as const)
+  rig.idp.addAccount(p.subject, { class: 'linked', roles: ['console', 'developer', 'support', 'personal'] });
+  for (const role of ['console', 'developer', 'support', 'personal'] as const)
     await recordApplied(rig.h.env.DB, {
       subject: p.subject,
       target: role,
@@ -45,7 +52,7 @@ async function target() {
       presence: 'passbook',
       now,
     });
-  for (const role of ['console', 'developer', 'support'] as const)
+  for (const role of ['console', 'developer', 'support', 'personal'] as const)
     rig.idp.accounts.get(p.subject)?.grants.add(role);
   return { org, p, membershipId, sponsorId, key, session };
 }
@@ -62,10 +69,10 @@ describe('offboard', () => {
       userId: t.p.id,
       memberships: [{ membershipId: t.membershipId, org: { id: t.org.id } }],
       sponsorships: [{ org: { id: t.org.id } }],
-      grants: ['support'],
+      grants: ['personal', 'support'],
       platformKeys: [t.key.id],
       sessions: 1,
-      removes: ['console', 'developer', 'support'],
+      removes: ['console', 'developer', 'support', 'personal'],
       external: [],
       blockers: [],
     });
@@ -170,7 +177,7 @@ describe('offboard', () => {
     const dry = OffboardStartedSchema.parse(
       await (await start(offboard(t.p.id), 'POST', a.headers, { dryRun: true })).json(),
     );
-    expect(dry.plan).toMatchObject({ removes: ['console', 'support'], external: ['developer'] });
+    expect(dry.plan).toMatchObject({ removes: ['console', 'support', 'personal'], external: ['developer'] });
     const op = await opOf(await start(offboard(t.p.id), 'POST', a.headers, {}));
     await runNext(op);
     const done = await read(op.id, a.headers);

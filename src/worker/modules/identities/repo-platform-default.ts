@@ -17,10 +17,14 @@ function readySql(legacy: boolean): string {
     AND ${DEVICE_TEST}`;
 }
 
-/** The owner's device test: a registration of a pass in a platform admin's personal org, signed by the row. */
+/**
+ * The owner's device test: a registration of a pass in a platform admin's personal org, signed by the row. A
+ * `personal` holder who is not an admin has a personal org too; theirs does not count.
+ */
 const DEVICE_TEST = `EXISTS (SELECT 1 FROM registrations r JOIN passes p ON p.id = r.pass_id
-    JOIN orgs o ON o.id = p.org_id
-    WHERE r.identity_id = signing_identities.id AND o.personal_user_id IS NOT NULL)`;
+    JOIN orgs o ON o.id = p.org_id JOIN users u ON u.id = o.personal_user_id
+    WHERE r.identity_id = signing_identities.id
+      AND EXISTS (SELECT 1 FROM json_each(u.last_roles) lr WHERE lr.type = 'text' AND lr.value = 'admin'))`;
 
 /** True while any device still registers a pass signed by this identity. */
 export async function hasRegistrations(db: D1Database, identityId: string): Promise<boolean> {

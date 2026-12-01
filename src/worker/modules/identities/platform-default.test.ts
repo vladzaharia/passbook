@@ -59,8 +59,10 @@ async function slotRow(
 }
 
 /** A platform admin's personal org, which holds the passes of the owner's device test. */
-async function personalOrg(): Promise<string> {
+async function personalOrg(admin = true): Promise<string> {
   const user = await makeUser(kit.fx);
+  if (admin)
+    await run(kit.env.DB, `UPDATE users SET last_roles = '["admin"]' WHERE id = ?`, [user.id]);
   return (await makeOrg(kit.fx, { personalUserId: user.id })).id;
 }
 
@@ -158,6 +160,13 @@ describe('setPlatformDefault', () => {
   it("refuses a device test made in an ordinary org, not a platform admin's personal one (L6)", async () => {
     const id = await slotRow();
     await deviceTest(id, { orgId: kit.org.id });
+    await expect(setPlatformDefault(kit.ctx, actor, id)).rejects.toMatchObject(notReady);
+    expect(await flags('platform')).toEqual({ is_default: 1, issuing: 1 });
+  });
+
+  it("refuses a device test made in a personal org of a holder who is not an admin", async () => {
+    const id = await slotRow();
+    await deviceTest(id, { orgId: await personalOrg(false) });
     await expect(setPlatformDefault(kit.ctx, actor, id)).rejects.toMatchObject(notReady);
     expect(await flags('platform')).toEqual({ is_default: 1, issuing: 1 });
   });
