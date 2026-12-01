@@ -10851,6 +10851,11 @@ export type PlatformSettingsRetrieveResponse = {
     google: boolean;
     samsung: boolean;
   };
+  warnings?: Array<{
+    key: string;
+    code: "BADGES_ON" | "LEVEL_LOWERED_TO_LOW";
+    message: string;
+  }>;
 };
 
 export type PlatformSettingsUpdateParams = {
@@ -10886,6 +10891,11 @@ export type PlatformSettingsUpdateResponse = {
     google: boolean;
     samsung: boolean;
   };
+  warnings?: Array<{
+    key: string;
+    code: "BADGES_ON" | "LEVEL_LOWERED_TO_LOW";
+    message: string;
+  }>;
 };
 
 export type PlatformStatusListIncidentsResponse = {
@@ -15835,6 +15845,11 @@ export type SettingsRetrieveResponse = {
     google: boolean;
     samsung: boolean;
   };
+  warnings?: Array<{
+    key: string;
+    code: "BADGES_ON" | "LEVEL_LOWERED_TO_LOW";
+    message: string;
+  }>;
 };
 
 export type SettingsUpdateParams = {
@@ -15871,6 +15886,11 @@ export type SettingsUpdateResponse = {
     google: boolean;
     samsung: boolean;
   };
+  warnings?: Array<{
+    key: string;
+    code: "BADGES_ON" | "LEVEL_LOWERED_TO_LOW";
+    message: string;
+  }>;
 };
 
 export type StagedBrandAsset = {

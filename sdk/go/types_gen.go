@@ -13025,10 +13025,11 @@ type PlatformSettingsRetrieveImpactResponse struct {
 }
 
 type PlatformSettingsRetrieveResponse struct {
-	Items          []PlatformSettingsRetrieveResponseItemsItem `json:"items"`
-	ConfigRevision *int64                                      `json:"configRevision,omitempty"`
-	Oidc           *PlatformSettingsRetrieveResponseOidc       `json:"oidc,omitempty"`
-	Released       *PlatformSettingsRetrieveResponseReleased   `json:"released,omitempty"`
+	Items          []PlatformSettingsRetrieveResponseItemsItem    `json:"items"`
+	ConfigRevision *int64                                         `json:"configRevision,omitempty"`
+	Oidc           *PlatformSettingsRetrieveResponseOidc          `json:"oidc,omitempty"`
+	Released       *PlatformSettingsRetrieveResponseReleased      `json:"released,omitempty"`
+	Warnings       []PlatformSettingsRetrieveResponseWarningsItem `json:"warnings,omitempty"`
 }
 
 type PlatformSettingsRetrieveResponseItemsItem struct {
@@ -13060,6 +13061,12 @@ type PlatformSettingsRetrieveResponseReleased struct {
 	Samsung bool `json:"samsung"`
 }
 
+type PlatformSettingsRetrieveResponseWarningsItem struct {
+	Key     string `json:"key"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 type PlatformSettingsRetrieveResult = PlatformSettingsRetrieveResponse
 
 type PlatformSettingsUpdateBody = PlatformSettingsUpdateParams
@@ -13070,10 +13077,11 @@ type PlatformSettingsUpdateParams struct {
 }
 
 type PlatformSettingsUpdateResponse struct {
-	Items          []PlatformSettingsUpdateResponseItemsItem `json:"items"`
-	ConfigRevision *int64                                    `json:"configRevision,omitempty"`
-	Oidc           *PlatformSettingsUpdateResponseOidc       `json:"oidc,omitempty"`
-	Released       *PlatformSettingsUpdateResponseReleased   `json:"released,omitempty"`
+	Items          []PlatformSettingsUpdateResponseItemsItem    `json:"items"`
+	ConfigRevision *int64                                       `json:"configRevision,omitempty"`
+	Oidc           *PlatformSettingsUpdateResponseOidc          `json:"oidc,omitempty"`
+	Released       *PlatformSettingsUpdateResponseReleased      `json:"released,omitempty"`
+	Warnings       []PlatformSettingsUpdateResponseWarningsItem `json:"warnings,omitempty"`
 }
 
 type PlatformSettingsUpdateResponseItemsItem struct {
@@ -13103,6 +13111,12 @@ type PlatformSettingsUpdateResponseOidc struct {
 type PlatformSettingsUpdateResponseReleased struct {
 	Google  bool `json:"google"`
 	Samsung bool `json:"samsung"`
+}
+
+type PlatformSettingsUpdateResponseWarningsItem struct {
+	Key     string `json:"key"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
 }
 
 type PlatformSettingsUpdateResult = PlatformSettingsUpdateResponse
@@ -18255,10 +18269,11 @@ type SettingsReplyToRetrieveResponse struct {
 }
 
 type SettingsRetrieveResponse struct {
-	Items          []SettingsRetrieveResponseItemsItem `json:"items"`
-	ConfigRevision *int64                              `json:"configRevision,omitempty"`
-	Oidc           *SettingsRetrieveResponseOidc       `json:"oidc,omitempty"`
-	Released       *SettingsRetrieveResponseReleased   `json:"released,omitempty"`
+	Items          []SettingsRetrieveResponseItemsItem    `json:"items"`
+	ConfigRevision *int64                                 `json:"configRevision,omitempty"`
+	Oidc           *SettingsRetrieveResponseOidc          `json:"oidc,omitempty"`
+	Released       *SettingsRetrieveResponseReleased      `json:"released,omitempty"`
+	Warnings       []SettingsRetrieveResponseWarningsItem `json:"warnings,omitempty"`
 }
 
 type SettingsRetrieveResponseItemsItem struct {
@@ -18290,6 +18305,12 @@ type SettingsRetrieveResponseReleased struct {
 	Samsung bool `json:"samsung"`
 }
 
+type SettingsRetrieveResponseWarningsItem struct {
+	Key     string `json:"key"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
 type SettingsUpdateParams struct {
 	Scope          *string        `json:"scope,omitempty"`
 	Values         map[string]any `json:"values"`
@@ -18297,10 +18318,11 @@ type SettingsUpdateParams struct {
 }
 
 type SettingsUpdateResponse struct {
-	Items          []SettingsUpdateResponseItemsItem `json:"items"`
-	ConfigRevision *int64                            `json:"configRevision,omitempty"`
-	Oidc           *SettingsUpdateResponseOidc       `json:"oidc,omitempty"`
-	Released       *SettingsUpdateResponseReleased   `json:"released,omitempty"`
+	Items          []SettingsUpdateResponseItemsItem    `json:"items"`
+	ConfigRevision *int64                               `json:"configRevision,omitempty"`
+	Oidc           *SettingsUpdateResponseOidc          `json:"oidc,omitempty"`
+	Released       *SettingsUpdateResponseReleased      `json:"released,omitempty"`
+	Warnings       []SettingsUpdateResponseWarningsItem `json:"warnings,omitempty"`
 }
 
 type SettingsUpdateResponseItemsItem struct {
@@ -18330,6 +18352,12 @@ type SettingsUpdateResponseOidc struct {
 type SettingsUpdateResponseReleased struct {
 	Google  bool `json:"google"`
 	Samsung bool `json:"samsung"`
+}
+
+type SettingsUpdateResponseWarningsItem struct {
+	Key     string `json:"key"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
 }
 
 type StagedBrandAsset struct {
