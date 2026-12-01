@@ -147,4 +147,22 @@ final class ScannerAudioTests: XCTestCase {
         ScannerAudio(session: fake).deactivate()
         XCTAssertEqual(fake.calls, ["active:false:\(AVAudioSession.SetActiveOptions.notifyOthersOnDeactivation.rawValue)"])
     }
+
+    func testAudioEventDecisions() {
+        XCTAssertFalse(AudioEvent.interruptionBegan.shouldReactivate)
+        XCTAssertTrue(AudioEvent.interruptionEnded(shouldResume: true).shouldReactivate)
+        XCTAssertFalse(AudioEvent.interruptionEnded(shouldResume: false).shouldReactivate)
+        XCTAssertTrue(AudioEvent.routeChange(.oldDeviceUnavailable).shouldReactivate)
+        XCTAssertTrue(AudioEvent.routeChange(.categoryChange).shouldReactivate)
+        XCTAssertFalse(AudioEvent.routeChange(.wakeFromSleep).shouldReactivate)
+    }
+
+    func testHttpsUpgrade() {
+        XCTAssertEqual(NavigationPolicy.httpsUpgrade(of: URL(string: "http://passbook.mobile/scan?a=1"))?.absoluteString, "https://passbook.mobile/scan?a=1")
+        XCTAssertEqual(NavigationPolicy.httpsUpgrade(of: URL(string: "http://wallet.plrs.im:80/x"))?.absoluteString, "https://wallet.plrs.im/x")
+        XCTAssertNil(NavigationPolicy.httpsUpgrade(of: URL(string: "http://example.com/")))
+        XCTAssertNil(NavigationPolicy.httpsUpgrade(of: URL(string: "http://passbook.mobile:8080/")))
+        XCTAssertNil(NavigationPolicy.httpsUpgrade(of: URL(string: "https://passbook.mobile/")))
+        XCTAssertNil(NavigationPolicy.httpsUpgrade(of: nil))
+    }
 }

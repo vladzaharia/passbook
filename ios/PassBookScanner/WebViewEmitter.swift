@@ -11,6 +11,9 @@ final class WebViewEmitter: BridgeEmitter {
 
     func emit(_ fields: [String: Any]) {
         guard let webView, NavigationPolicy.isBridgeURL(webView.url) else { return }
+        #if DEBUG
+        Log.bridge.debug("tx event=\((fields["event"] as? String) ?? (fields["type"] as? String) ?? "?", privacy: .public)")
+        #endif
         var event = fields
         event["version"] = state.handshake.wireVersion
         guard let data = try? JSONSerialization.data(withJSONObject: event),

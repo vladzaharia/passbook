@@ -77,8 +77,8 @@ Unit tests need no device:
 ## Navigation, user agent, cold start
 
 - The web view's user agent ends with `PassBookStaff/<CFBundleShortVersionString> (ios)`; the server parses it with `parseNativeUserAgent`.
-- Main frame: `passbook.mobile`, its subdomains and `wallet.plrs.im` (so its 308 is followed in place) load in the app, also for `target=_blank` and `window.open`. Other https links open in the system browser; non-https to PassBook hosts is refused. The bridge still answers only `https://passbook.mobile`.
-- App-Bound Domains: `WKAppBoundDomains` lists both hosts, but `limitsNavigationsToAppBoundDomains` stays off. Turnstile's frame on `challenges.cloudflare.com` and the debug origin are not app-bound, and the flag cannot be checked against them without a device.
+- Main frame: `passbook.mobile`, its subdomains and `wallet.plrs.im` (so its 308 is followed in place) load in the app, also for `target=_blank` and `window.open`. Other https links open in the system browser; `http://` to a PassBook host is upgraded to https. The bridge still answers only `https://passbook.mobile`.
+- App-Bound Domains: not used. `WKAppBoundDomains` and `limitsNavigationsToAppBoundDomains` are deferred to a package that verifies them on a device. Release builds ship neither it nor any ATS exception; `scripts/check-release-plist.sh` builds Release for the simulator unsigned and fails if the built Info.plist has `WKAppBoundDomains` or `NSAppTransportSecurity`.
 - Audio: `AVAudioSession` playback (no mixing) is active while the scanner runs, so sounds play with the ringer switch off.
 - Cold start: the app colour and mark cover the web view until the page says hello or finishes loading. A non-2xx main-frame response shows Reload scanner.
 
@@ -86,9 +86,9 @@ Unit tests need no device:
 
 Run the dev Worker with `PUBLIC_BASE_URL` set to the origin (else it answers 421 `HOST_UNKNOWN`), pair a device in a dev org, then:
 
-    SIMCTL_CHILD_PASSBOOK_DEBUG_START_URL=http://localhost:5391 xcrun simctl launch booted mobile.passbook.scanner
+    SIMCTL_CHILD_PASSBOOK_DEBUG_START_URL=http://127.0.0.1:5391 xcrun simctl launch booted mobile.passbook.scanner
 
-A launch argument works too: `-PASSBOOK_DEBUG_START_URL http://localhost:5391`. Only `localhost`, `127.0.0.1` and `::1` are accepted, and only that one origin is allowed through navigation and the bridge. Release builds ignore it.
+A launch argument works too: `-PASSBOOK_DEBUG_START_URL http://127.0.0.1:5391`. Only `localhost`, `127.0.0.1` and `::1` are accepted, and only that one origin is allowed through navigation and the bridge. Release builds ignore it.
 
 ## Bridge behaviour
 

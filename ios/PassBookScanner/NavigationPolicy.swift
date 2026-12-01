@@ -56,6 +56,16 @@ enum NavigationPolicy {
         return decide(url: url, isMainFrame: false, isTargetFrameNil: true, isLinkTap: isLinkTap, debugOrigin: debugOrigin)
     }
 
+    /// `http://` to a PassBook host: the same address on https.
+    static func httpsUpgrade(of url: URL?) -> URL? {
+        guard let url, url.scheme?.lowercased() == "http", url.user == nil, url.password == nil,
+              [nil, 80].contains(url.port), let host = url.host?.lowercased(), isAppHost(host),
+              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        parts.scheme = "https"
+        parts.port = nil
+        return parts.url
+    }
+
     private static func isInApp(_ url: URL, debugOrigin: WebOrigin?) -> Bool {
         if let debugOrigin, debugOrigin.matches(url) { return true }
         guard url.scheme?.lowercased() == "https", url.user == nil, url.password == nil,

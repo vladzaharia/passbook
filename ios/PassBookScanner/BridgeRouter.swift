@@ -120,6 +120,9 @@ final class BridgeRouter {
         guard let version = request["version"] as? Int, version == 1 || version == 2,
               let op = request["op"] as? String,
               state.handshake.accepts(version: version, op: op) else { return }
+        #if DEBUG
+        Log.bridge.debug("rx op=\(op, privacy: .public)")
+        #endif
         if op == "hello" {
             state.handshake.hello(version: version, versions: request["versions"] as? [Int],
                                   features: request["features"] as? [String])

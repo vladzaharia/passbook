@@ -20,6 +20,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private var capabilities: CapabilitiesHandler { kit.capabilities }
     private var loadErrorView: UIView?
     private var launchCover: UIView?
+    private var coverTimeout: Task<Void, Never>?
     private let audio = ScannerAudio()
     private nonisolated(unsafe) var pathMonitor: NWPathMonitor?
     private nonisolated(unsafe) var activeObservers: [NSObjectProtocol] = []
@@ -78,10 +79,22 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         view.backgroundColor = .systemBackground
         customerDisplay.registerAccessory(on: self)
         launchCover = LaunchCover.install(in: view)
+        coverTimeout = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(LaunchCover.timeoutSeconds))
+            guard !Task.isCancelled, self?.launchCover != nil else { return }
+            Log.bridge.error("load.timeout")
+            self?.showLoadError()
+        }
         kit.ready.onReady = { [weak self] in self?.removeLaunchCover() }
         audio.activate()
         let center = NotificationCenter.default
+        let audioReactivate: (Notification) -> Void = { [weak self] note in
+            guard AudioEvent(note)?.shouldReactivate == true else { return }
+            Task { @MainActor in self?.audio.activate() }
+        }
         activeObservers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main, using: audioReactivate),
+            center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main, using: audioReactivate),
             center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     self?.router.didBecomeActive()
@@ -129,6 +142,8 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private func removeLaunchCover() {
         guard let cover = launchCover else { return }
         launchCover = nil
+        coverTimeout?.cancel()
+        coverTimeout = nil
         LaunchCover.remove(cover)
     }
 
@@ -208,6 +223,11 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         case .cancel:
             Log.bridge.info("nav.blocked")
             decisionHandler(.cancel)
+            if isMainFrame, let secure = NavigationPolicy.httpsUpgrade(of: url) {
+                webView.load(URLRequest(url: secure))
+            } else if isMainFrame, launchCover != nil {
+                showLoadError()
+            }
         case .openExternally:
             decisionHandler(.cancel)
             if let url { UIApplication.shared.open(url) }
@@ -303,6 +323,7 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         pathMonitor = monitor
     }
     private func showLoadError(message: String = "Could not load the scanner. Check your connection.") {
+        removeLaunchCover()
         guard loadErrorView == nil else { return }
         autoReloaded = false
         loadErrorView = LoadErrorOverlay.install(in: view, message: message) { [weak self] in

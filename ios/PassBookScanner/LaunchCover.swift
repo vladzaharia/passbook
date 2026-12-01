@@ -2,6 +2,9 @@ import UIKit
 
 /// Native loading state from launch until the page is up: the app colour and mark, no text.
 enum LaunchCover {
+    /// Past this with no page load and no hello, the Reload overlay replaces the cover.
+    static let timeoutSeconds = 20
+
     @MainActor
     static func install(in view: UIView) -> UIView {
         let cover = UIView()
