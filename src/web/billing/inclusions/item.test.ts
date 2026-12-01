@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { span, valueText } from './item.ts';
+import { connectorDefinitions } from '@/generated/connectors.ts';
+import { CONNECTOR_LABEL, span, valueText } from './item.ts';
 
 describe('valueText', () => {
   it('reads day-count limits as spans', () => {
@@ -14,5 +15,36 @@ describe('valueText', () => {
     expect(valueText('scans.retentionDays', 0)).toBe('Off');
     expect(valueText('api.keys', 5)).toBe('5');
     expect(span(1)).toBe('1 day');
+  });
+});
+
+describe('span', () => {
+  it.each([
+    [30, '1 month'],
+    [31, '31 days'],
+    [45, '45 days'],
+    [60, '2 months'],
+    [183, '6 months'],
+    [365, '1 year'],
+    [400, '400 days'],
+    [730, '2 years'],
+  ])('%i days reads %s', (days, text) => {
+    expect(span(days)).toBe(text);
+  });
+});
+
+describe('connector labels', () => {
+  it('shows labels, falls back to the id, keeps All and None', () => {
+    expect(valueText('connectors', ['csv-url', 'file-upload', 'demo'])).toBe(
+      'CSV sheet link, File upload, Demo',
+    );
+    expect(valueText('connectors', ['mystery'])).toBe('mystery');
+    expect(valueText('connectors', ['*'])).toBe('Any');
+    expect(valueText('connectors', [])).toBe('None');
+  });
+  it('matches the connector definitions', () => {
+    expect(CONNECTOR_LABEL).toEqual(
+      Object.fromEntries(connectorDefinitions.map((c) => [c.type, c.displayName])),
+    );
   });
 });

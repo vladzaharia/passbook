@@ -338,7 +338,11 @@ describe('Plan tab', () => {
       'members',
     ]);
 
-    server.current = state('trial', { print: { value: 1, expiresAt: past } }, 9);
+    server.current = state(
+      'trial',
+      { print: { value: 1, expiresAt: past }, 'api.keys': { value: 5 } },
+      9,
+    );
     await user.click(await screen.findByRole('button', { name: 'Change plan' }));
     const dialog = await screen.findByRole('dialog', { name: 'Change plan' });
     await user.click(within(dialog).getByRole('radio', { name: /Season Pass/ }));
@@ -347,7 +351,38 @@ describe('Plan tab', () => {
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Apply' }),
     );
     await waitFor(() => expect(server.puts).toHaveLength(2));
-    expect(server.puts[1]).toMatchObject({ preset: 'standard', overrides: {} });
+    expect(server.puts[1]).toEqual({
+      expectedRevision: 4,
+      preset: 'standard',
+      overrides: {
+        'api.keys': { value: 5, note: null, expiresAt: null },
+        members: { value: 2, note: null, expiresAt: null },
+      },
+    });
+  });
+
+  it('resets with an expired override present and sends only the live ones', async () => {
+    const user = userEvent.setup();
+    const past = Date.now() - 60_000;
+    const server: Server = {
+      current: state('trial', {
+        print: { value: 1 },
+        'api.keys': { value: 5 },
+        members: { value: 2, expiresAt: past },
+      }),
+      puts: [],
+    };
+    await open(server);
+    await user.click(await screen.findByRole('button', { name: 'Reset Paper and card' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Reset' }),
+    );
+    await waitFor(() => expect(server.puts).toHaveLength(1));
+    expect(server.puts[0]).toEqual({
+      expectedRevision: 3,
+      preset: 'trial',
+      overrides: { 'api.keys': { value: 5, note: null, expiresAt: null } },
+    });
   });
 
   it('opens the override form from Edit on the Changed card', async () => {

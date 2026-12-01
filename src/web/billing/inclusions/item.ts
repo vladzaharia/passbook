@@ -51,14 +51,24 @@ export const isKnownKey = (key: string): key is EntitlementKey => KNOWN.has(key)
 export const labelOf = (key: string): string =>
   isKnownKey(key) ? (ENTITLEMENT_LABEL[key] ?? key) : key;
 
-/** A span of days in the largest plain unit: "6 months", "1 year". */
+/** A span of days in a whole unit: years for multiples of 365, months for multiples of 30, else days. */
 export const span = (days: number): string => {
   if (days >= 365 && days % 365 === 0) return `${days / 365} year${days === 365 ? '' : 's'}`;
-  if (days >= 30) {
-    const months = Math.round(days / 30.4);
+  if (days === 183) return '6 months';
+  if (days >= 30 && days % 30 === 0) {
+    const months = days / 30;
     return `${months} month${months === 1 ? '' : 's'}`;
   }
   return `${days} day${days === 1 ? '' : 's'}`;
+};
+
+/** Connector ids as people read them; keep in step with `connectorDefinitions` (item.test.ts checks). */
+export const CONNECTOR_LABEL: Record<string, string> = {
+  'csv-url': 'CSV sheet link',
+  demo: 'Demo',
+  'file-upload': 'File upload',
+  'http-json': 'REST API',
+  'webhook-push': 'Webhook push',
 };
 
 /** The value as text; day-count limits read as spans. An unknown key shows its raw value rather than throwing. */
@@ -71,6 +81,10 @@ export const valueText = (key: string, value: EntitlementValue | undefined): str
     value > 0
   )
     return span(value);
+  if (key === 'connectors' && Array.isArray(value))
+    return value.length === 0 || value.includes('*')
+      ? formatValue(key, value)
+      : value.map((id) => CONNECTOR_LABEL[id] ?? id).join(', ');
   return formatValue(key, value);
 };
 
