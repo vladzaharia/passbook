@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeScanner, makeScanStaff } from '../../../../test/helpers/index.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { adminGrant } from './repo-admin-grant.ts';
 import { getScanner } from './repo-device.ts';
-import { bumpStaffAuthEpoch, getStaff } from './repo-staff.ts';
+import { getStaff } from './repo-staff.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 import { boundStaff } from './staff-binding.ts';
-import { STAFF_CODES } from './staff-statements.ts';
 
 const kit = setupStaffAdminTestKit();
 let env: typeof kit.env;
@@ -63,24 +61,10 @@ describe('the admin write paths end a signed-in device on its next request', () 
     expect(await stillBound(scanner.id, staff.id)).toBe(true);
   });
 
-  it('bumpStaffAuthEpoch alone does, and leaves another person bound', async () => {
-    const { staff, scanner } = await signedInDevice();
+  it('a role change leaves another person bound', async () => {
+    const { staff } = await signedInDevice();
     const other = await signedInDevice();
-    const ctx = createServiceContext(env, { clock: kit.clock });
-    const { authority } = await kit.serviceAuthority(ctx);
-    const g = adminGrant(
-      ctx,
-      'org.scan.staff.update',
-      kit.userId,
-      authority,
-      orgId,
-      [],
-      STAFF_CODES,
-      staff.id,
-    );
-    bumpStaffAuthEpoch(g, staff.id, ctx.clock.now());
-    await g.commit();
-    expect(await stillBound(scanner.id, staff.id)).toBe(false);
+    expect((await kit.send('PATCH', kit.itemPath(staff.id), { role: 'manager' })).status).toBe(200);
     expect(await stillBound(other.scanner.id, other.staff.id)).toBe(true);
   });
 });

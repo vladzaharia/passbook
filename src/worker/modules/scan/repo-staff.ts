@@ -21,6 +21,8 @@ export interface ScanStaffRow {
   updatedAt: number;
   /** Trigger-owned; read in the same row as the PIN hash and role (non-enumerable). */
   authEpoch?: number;
+  /** Trigger input: a badge unlink or forced sign-out moves it (non-enumerable). */
+  authBump?: number;
 }
 
 export interface StaffRaw {
@@ -34,10 +36,11 @@ export interface StaffRaw {
   disabled_at: number | null;
   updated_at: number;
   auth_epoch: number;
+  auth_bump?: number;
 }
 
 export const toStaff = (r: StaffRaw): ScanStaffRow =>
-  Object.defineProperty(
+  Object.defineProperties(
     {
       id: r.id,
       orgId: r.org_id,
@@ -49,12 +52,14 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
       updatedAt: r.updated_at,
       disabledAt: r.disabled_at,
     } satisfies ScanStaffRow,
-    'authEpoch',
-    { value: r.auth_epoch, enumerable: false },
+    {
+      authEpoch: { value: r.auth_epoch, enumerable: false },
+      authBump: { value: r.auth_bump ?? 0, enumerable: false },
+    },
   ) as ScanStaffRow;
 
 const COLUMNS =
-  'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, auth_epoch';
+  'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, auth_epoch, auth_bump';
 
 export const staffStatement = (db: Db, orgId: string, id: string, tag = ''): D1PreparedStatement =>
   stmt(db, `${tag}SELECT ${COLUMNS} FROM scan_staff WHERE id = ? AND org_id = ?`, [id, orgId]);
@@ -211,24 +216,18 @@ export const addStaffPinRotate = (
     require: 'one',
   });
 
-/**
- * End every sign-in of this person, wherever they are, without changing their role, PIN or
- * disabled flag (a badge link or unlink): the epoch trigger moves `auth_epoch`, and each binding
- * stores the epoch it was made under. Role, PIN and disabled changes already bump it; no caller
- * adds this beside them.
- */
-export const bumpStaffAuthEpoch = (g: Grant, id: string, now: number): GrantedStatement =>
-  g.update('scan_staff', {
-    set: { updated_at: maxNow(now) },
-    inc: ['auth_bump'],
-    where: { id },
-    require: 'one',
-  });
-
 /** A staff account spans modes, so disabling or rotating ends every same-org binding in the batch. */
 export const addUnbindStaffEverywhere = (g: Grant, id: string, now: number): GrantedStatement =>
   g.update('scanners', {
-    set: { staff_id: null, staff_since: null, staff_seen_at: null, updated_at: maxNow(now) },
+    set: {
+      staff_id: null,
+      staff_since: null,
+      staff_seen_at: null,
+      staff_auth_epoch: 0,
+      staff_confirmed_at: null,
+      staff_until: null,
+      updated_at: maxNow(now),
+    },
     where: { staff_id: id },
   });
 
