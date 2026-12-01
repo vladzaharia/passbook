@@ -81,7 +81,23 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     staffSignOut: vi.fn(async () => undefined),
     staffNewPin: vi.fn(),
   };
-  const api = createKioskApi({ request, ...staff } as never);
+  const listed = (method: string, path: string) => {
+    if (!KIOSK_ALLOWED_ENDPOINTS.some((e) => e.method === method && e.path === path))
+      throw new Error(`Not on the kiosk allowlist: ${method} ${path}`);
+    calls.push({ method, path, body: undefined });
+  };
+  const api = createKioskApi({
+    request,
+    staffSignIn: (body: unknown) => {
+      listed('POST', '/staff');
+      return staff.staffSignIn(body);
+    },
+    staffSignOut: () => {
+      listed('DELETE', '/staff');
+      return staff.staffSignOut();
+    },
+    staffNewPin: staff.staffNewPin,
+  } as never);
   return {
     api,
     calls,

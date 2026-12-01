@@ -1,4 +1,5 @@
 import type { KioskConfig } from '../../../shared/contracts/scan-kiosk.ts';
+import { ScanApiError } from '../api/scan-api.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanInput } from '../machine/types.ts';
 import { scanId } from '../platform/id.ts';
@@ -24,6 +25,10 @@ export interface KioskDeps {
   onExit?: () => void;
 }
 
+/** Only a dead connection means offline; a 4xx or 5xx answer proves the network is up. */
+const unreachable = (error: unknown): boolean =>
+  !(error instanceof ScanApiError) || error.status === 0;
+
 /**
  * The kiosk's headless core: the reducer, one deadline timer, the heartbeat, the hub poll and the
  * offline list. State is memory only and is rebuilt by a reload; screens read it through
@@ -36,6 +41,7 @@ export function createKioskController(deps: KioskDeps) {
   let listFresh = false;
   let cursor: string | null = null;
   let stopped = false;
+  let lastScanId: string | null = null;
   let deadline: unknown = null;
   let beat: unknown = null;
   let poll: unknown = null;
@@ -47,6 +53,9 @@ export function createKioskController(deps: KioskDeps) {
     dispatch: (e) => dispatch(e),
     state: () => state,
     newId,
+    scanSent: (id) => {
+      lastScanId = id;
+    },
     report: (code, error) => deps.report?.(code, error),
     async offlineScan(epoch, code, method) {
       const key = newId();
@@ -129,7 +138,7 @@ export function createKioskController(deps: KioskDeps) {
       if (res.configEpoch !== state.config?.configEpoch) await loadConfig();
     } catch (error) {
       deps.report?.('kiosk.heartbeat_failed', error);
-      setOnline(false);
+      if (unreachable(error)) setOnline(false);
     }
     if (!stopped) beat = clock.setTimeout(() => void heartbeat(), T.HEARTBEAT);
   }
@@ -150,7 +159,7 @@ export function createKioskController(deps: KioskDeps) {
         dispatch({ type: 'helpView', epoch: state.epoch, view: await api.help(sc.requestId) });
     } catch (error) {
       deps.report?.('kiosk.poll_failed', error);
-      setOnline(false);
+      if (unreachable(error)) setOnline(false);
     }
     if (!stopped) poll = clock.setTimeout(() => void pollOnce(), T.POLL);
   }
@@ -179,6 +188,12 @@ export function createKioskController(deps: KioskDeps) {
       void offline.start();
       void heartbeat();
       poll = clock.setTimeout(() => void pollOnce(), T.POLL);
+    },
+    /** Raises the last refused pass scan to staff; false when there is none. */
+    askAdmit() {
+      if (!lastScanId) return false;
+      dispatch({ type: 'open', to: 'admit', scanId: lastScanId });
+      return true;
     },
     hosts: () => api.hosts(),
     staff: {

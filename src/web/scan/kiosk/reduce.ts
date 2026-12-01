@@ -64,7 +64,7 @@ const idleApplies = (screen: KioskScreen): boolean => {
     case 'view':
       return screen.via !== 'offline' && holdOf(screen.view) === null;
     case 'help':
-      return screen.topic === 'kiosk_admit';
+      return screen.topic === 'kiosk_admit' || screen.phase === 'unstaffed';
     case 'staff':
       return screen.phase === 'pin';
     default:
@@ -76,8 +76,8 @@ const idleApplies = (screen: KioskScreen): boolean => {
 export function tick(state: KioskState, now: number): Step {
   let s: KioskState = { ...state, now };
   if (s.lock.until !== null && now >= s.lock.until) s = { ...s, lock: { misses: 0, until: null } };
-  if (s.halt) return { state: s, effects: [] };
   const sc = s.screen;
+  if (s.halt && sc.s !== 'staff') return { state: s, effects: [] };
   if (sc.s === 'checking' && !sc.visible && now - sc.since >= T.CHECKING_DELAY)
     return { state: { ...s, screen: { ...sc, visible: true } }, effects: [] };
   if (sc.s === 'view') {
@@ -103,7 +103,7 @@ export function nextDeadline(state: KioskState): number | null {
   if (state.lock.until !== null) at.push(state.lock.until);
   if (!state.net.online && now < state.net.since + T.OFFLINE_AFTER)
     at.push(state.net.since + T.OFFLINE_AFTER);
-  if (!state.halt) {
+  if (!state.halt || sc.s === 'staff') {
     if (sc.s === 'checking' && !sc.visible) at.push(sc.since + T.CHECKING_DELAY);
     if (sc.s === 'view') {
       const hold = holdOf(sc.view);

@@ -8,6 +8,8 @@ export interface EffectEnv {
   dispatch(e: KioskInput): void;
   state(): KioskState;
   newId(): string;
+  /** The id a pass scan was sent under, for raising its refusal to staff. */
+  scanSent(id: string): void;
   /** Decides a pass scan from the list, with no connection. Answers through `dispatch`. */
   offlineScan(epoch: number, code: string, method: 'camera' | 'hid' | 'nfc'): Promise<void>;
   /** A call that failed and has no screen to tell: classified by `code`, never silent. */
@@ -43,11 +45,13 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
   switch (fx.t) {
     case 'scan':
       try {
+        const id = env.newId();
+        env.scanSent(id);
         dispatch({
           type: 'view',
           epoch: fx.epoch,
           source: 'pass',
-          view: await api.scan({ code: fx.code, method: fx.method }),
+          view: await api.scan({ code: fx.code, method: fx.method, scanId: id }),
         });
       } catch (error) {
         const f = classify(error);

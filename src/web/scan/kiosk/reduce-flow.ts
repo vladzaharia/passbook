@@ -36,25 +36,19 @@ function onView(s: KioskState, e: Ev<'view'>): Step {
         ? { misses, until: e.now + T.LOOKUP_LOCK }
         : { misses, until: lock.until };
   }
-  const next = { ...s, lock };
+  const next = { ...s, lock, halt: s.halt === 'closed' ? null : s.halt };
   if (e.view.screen === 'paused' || e.view.screen === 'closed')
     return { state: { ...next, halt: e.view.screen, screen: HOME }, effects: [] };
   return to(next, { s: 'view', view: e.view, since: e.now, picked: [], via: e.source });
 }
 
-function onFail(s: KioskState, e: Ev<'fail'>): Step {
+function onFail(s0: KioskState, e: Ev<'fail'>): Step {
+  let s = s0;
   if (e.epoch !== s.epoch) return { state: s, effects: [] };
-  if (e.kind === 'rate') {
-    const home = toHome(s, e.now);
-    return {
-      ...home,
-      state: {
-        ...home.state,
-        lock: { misses: 0, until: e.now + (e.retryAfterMs ?? T.LOOKUP_CAP_LOCK) },
-      },
-    };
-  }
   const sc = s.screen;
+  const capped = e.kind === 'rate' && (e.source === 'lookup' || e.source === 'code');
+  if (capped)
+    s = { ...s, lock: { misses: 0, until: e.now + (e.retryAfterMs ?? T.LOOKUP_CAP_LOCK) } };
   const net = e.kind === 'network' && s.net.online ? { online: false, since: e.now } : s.net;
   if (e.kind === 'server' && (sc.s === 'lookup' || sc.s === 'code' || sc.s === 'walkin')) {
     if (sc.s === 'walkin') return to({ ...s, net }, { ...sc, step: 'form', failed: true });
@@ -180,6 +174,7 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
     case 'halt': {
       if (e.halt === s.halt) return { state: s, effects: [] };
       if (!e.halt) return { state: { ...s, halt: null }, effects: [] };
+      if (sc.s === 'staff') return { state: { ...s, halt: e.halt }, effects: [] };
       const home = toHome(s, e.now);
       return { ...home, state: { ...home.state, halt: e.halt } };
     }
@@ -224,7 +219,7 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
     case 'done':
       return sc.s === 'home' ? keep : toHome(s, e.now);
     case 'scan': {
-      if (s.halt || !s.config?.entries.pass) return keep;
+      if (s.halt === 'paused' || !s.config?.entries.pass) return keep;
       const { state: home, effects } = toHome(s, e.now);
       const checking: KioskScreen = { s: 'checking', source: 'pass', since: e.now, visible: false };
       if (!s.net.online) {
@@ -256,7 +251,7 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
       };
     }
     case 'open': {
-      if (s.halt) return keep;
+      if (s.halt && e.to !== 'staff' && e.to !== 'help') return keep;
       const { state: home, effects } = toHome(s, e.now);
       const next = onOpen(home, e);
       return { state: next.state, effects: [...effects, ...next.effects] };

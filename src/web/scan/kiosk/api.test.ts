@@ -50,6 +50,8 @@ describe('kiosk api', () => {
     await a.revokeHandoff('ho1');
     await a.roster();
     await a.live('c1');
+    await a.staffSignIn({ pin: '123456' });
+    await a.staffSignOut();
     await a.staffLookup({ q: 'ad' });
     await a.staffAdmit({ lastRefusal: true });
     await a.staffPause();
@@ -59,8 +61,8 @@ describe('kiosk api', () => {
     await a.cancelHelp('h1');
     await a.help('h1');
     const seen = s.calls.map((c) => `${c.method} ${c.path}`);
-    // The staff PIN session (sign in, new PIN, sign out) is the shared staff client's own call.
-    const device = KIOSK_ALLOWED_ENDPOINTS.filter((e) => !e.path.startsWith('/staff'));
+    // The new-PIN step is not a kiosk call: the kiosk never sets a PIN.
+    const device = KIOSK_ALLOWED_ENDPOINTS.filter((e) => e.path !== '/staff/pin');
     for (const e of device)
       expect(
         seen.some((p) => new RegExp(`^${e.method} ${e.path.replace('{id}', '[^/]+')}$`).test(p)),

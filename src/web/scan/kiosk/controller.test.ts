@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ScanApiError } from '../api/scan-api.ts';
 import { rosterHash } from '../offline/hash.ts';
 import { createKioskController } from './controller.ts';
 import { CONFIG } from './fixtures.ts';
@@ -268,6 +269,50 @@ describe('hub events', () => {
     controller.dispatch({ type: 'done' });
     await clock.advance(10);
     expect(server.called('POST', '/scan/kiosk/handoff/ho1/revoke')).toHaveLength(1);
+    controller.stop();
+  });
+});
+
+describe('failures that are not a dead connection', () => {
+  it('keeps the kiosk online on a 401 or 5xx heartbeat, and reports it', async () => {
+    let status = 401;
+    const fail = () => {
+      throw new ScanApiError({ status, code: 'x', detail: 'no' });
+    };
+    const { clock, controller, reported } = setup({
+      'POST /scan/kiosk/heartbeat': fail,
+      'GET /scan/kiosk/live': fail,
+    });
+    await controller.start();
+    await clock.advance(0);
+    expect(controller.getState().net.online).toBe(true);
+    status = 0;
+    await clock.advance(30_000);
+    expect(controller.getState().net.online).toBe(false);
+    expect(reported).toContain('kiosk.heartbeat_failed');
+    controller.stop();
+  });
+});
+
+describe('admit from afar', () => {
+  it('sends the scan under an id and raises that id as kiosk_admit', async () => {
+    const { clock, server, controller } = setup({
+      'POST /scan': () => ({ screen: 'see_desk' }),
+      'POST /scan/help': () => ({ id: 'h1', state: 'open', expiresAt: T0 + 9e6, onTheWay: false }),
+    });
+    await controller.start();
+    expect(controller.askAdmit()).toBe(false);
+    controller.read('CODE', 'camera');
+    await clock.advance(10);
+    const sent = (server.called('POST', '/scan')[0]?.body as { scanId: string } | undefined)
+      ?.scanId;
+    expect(sent).toBeTruthy();
+    expect(controller.askAdmit()).toBe(true);
+    await clock.advance(10);
+    expect(server.called('POST', '/scan/help')[0]?.body).toMatchObject({
+      topic: 'kiosk_admit',
+      scanId: sent,
+    });
     controller.stop();
   });
 });

@@ -210,7 +210,18 @@ describe('find me lock', () => {
       [T0 + 5, { type: 'fail', epoch: base.epoch, source: 'lookup', kind: 'rate' }],
     ]).state;
     expect(a.lock.until).toBe(T0 + 5 + T.LOOKUP_CAP_LOCK);
-    expect(a.screen.s).toBe('home');
+    expect(a.screen).toMatchObject({ s: 'view', view: { screen: 'see_desk' } });
+  });
+});
+
+describe('429 on other requests', () => {
+  it('does not lock find me for a rate-limited pass scan, and shows see desk', () => {
+    const s = run(fresh(), [
+      [T0, scan],
+      [T0 + 5, { type: 'fail', epoch: 1, source: 'pass', kind: 'rate' }],
+    ]).state;
+    expect(s.lock.until).toBeNull();
+    expect(s.screen).toMatchObject({ s: 'view', view: { screen: 'see_desk' } });
   });
 });
 
@@ -264,6 +275,54 @@ describe('halt and heartbeat screen', () => {
     ]).state;
     expect(heartbeatScreen(s)).toBe('welcome');
     expect(heartbeatScreen(run(fresh(), [[T0, { type: 'open', to: 'code' }]]).state)).toBe('home');
+  });
+});
+
+describe('closed and paused kiosks', () => {
+  const closed = { screen: 'closed' } as never;
+  const shut = () =>
+    run(fresh(), [
+      [T0, scan],
+      [T0 + 1, { type: 'view', epoch: 1, source: 'pass', view: closed }],
+    ]).state;
+
+  it('answers a pass scan while closed, and a later answer clears closed', () => {
+    const s = shut();
+    expect(s.halt).toBe('closed');
+    const again = run(s, [[T0 + 2, scan]]);
+    expect(again.effects).toEqual([
+      { t: 'scan', epoch: again.state.epoch, code: 'ABC', method: 'camera' },
+    ]);
+    const open = run(again.state, [
+      [T0 + 3, { type: 'view', epoch: again.state.epoch, source: 'pass', view: welcome }],
+    ]).state;
+    expect(open.halt).toBeNull();
+  });
+
+  it('opens the PIN pad and Get help while paused, and keeps the staff menu', () => {
+    const paused = run(fresh(), [[T0, { type: 'halt', halt: 'paused' }]]).state;
+    expect(
+      run(paused, [[T0 + 1, { type: 'open', to: 'lookup', kind: 'email' }]]).state.screen.s,
+    ).toBe('home');
+    expect(run(paused, [[T0 + 1, { type: 'open', to: 'help' }]]).state.screen.s).toBe('help');
+    const pin = run(paused, [[T0 + 1, { type: 'open', to: 'staff' }]]).state;
+    expect(pin.screen.s).toBe('staff');
+    const menu = run(pin, [
+      [T0 + 2, { type: 'staffIn', epoch: pin.epoch, who: { name: 'Sam', role: 'desk' } }],
+    ]).state;
+    const again = run(menu, [[T0 + 3, { type: 'halt', halt: 'paused' }]]);
+    expect(again.state.screen).toMatchObject({ s: 'staff', phase: 'menu' });
+    const resumed = run(menu, [[T0 + 3, { type: 'halt', halt: null }]]).state;
+    expect(resumed.screen.s).toBe('staff');
+    expect(run(menu, [[T0 + 20_002, { type: 'tick' }]]).state.screen.s).toBe('home');
+  });
+});
+
+describe('unstaffed help', () => {
+  it('times out like any other non-home screen', () => {
+    const help = run(fresh(), [[T0, { type: 'open', to: 'help' }]]).state;
+    const un = run(help, [[T0 + 1, { type: 'helpFailed', epoch: help.epoch }]]).state;
+    expect(run(un, [[T0 + 30_100, { type: 'tick' }]]).state.screen.s).toBe('home');
   });
 });
 
