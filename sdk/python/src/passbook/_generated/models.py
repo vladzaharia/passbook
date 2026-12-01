@@ -4546,9 +4546,9 @@ class ConnectionsRetrieveResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
-    voidHold: _Dict[str, _Any] | None
     runs: _List[ConnectionsRetrieveResponseRunsItem]
     metrics: ConnectionsRetrieveResponseMetrics
+    voidHold: _Dict[str, _Any] | None
 
 class ConnectionsRetrieveResponseMappingValue(_Model):
     from_: str = _Field(alias="from")
@@ -5573,6 +5573,7 @@ class CreatedScanningDevice(_Model):
     signIn: _Literal["paired", "admin"] | str
     adminName: str | None
     pairing: _Dict[str, _Any] | None
+    input: _Literal["auto", "touch", "keys", None] | str = None
 
 class CreatedScanningDeviceOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
@@ -16223,6 +16224,7 @@ class ScanningDevice(_Model):
     configRevision: int
     signIn: _Literal["paired", "admin"] | str
     adminName: str | None
+    input: _Literal["auto", "touch", "keys", None] | str = None
 
 class ScanningDeviceOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
@@ -16489,6 +16491,7 @@ class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
     deviceRole: _Literal["scan", "customer", "monitor"] | str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
+    input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -16509,6 +16512,7 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
 class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
     surface: _Literal["auto", "phone", "operator"] | str | None = None
+    input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None

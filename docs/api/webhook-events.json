@@ -4727,7 +4727,8 @@
                   "pin",
                   "auto",
                   "admin",
-                  "requester"
+                  "requester",
+                  "on_device"
                 ]
               }
             },

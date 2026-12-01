@@ -2294,9 +2294,9 @@ type ConnectionsRetrieveResponse struct {
 	WebhookURL             *string                                            `json:"webhookUrl"`
 	CreatedAt              int64                                              `json:"createdAt"`
 	UpdatedAt              int64                                              `json:"updatedAt"`
-	VoidHold               map[string]any                                     `json:"voidHold"`
 	Runs                   []ConnectionsRetrieveResponseRunsItem              `json:"runs"`
 	Metrics                ConnectionsRetrieveResponseMetrics                 `json:"metrics"`
+	VoidHold               map[string]any                                     `json:"voidHold"`
 }
 
 type ConnectionsRetrieveResponseMappingValue struct {
@@ -3532,6 +3532,7 @@ type CreatedScanningDevice struct {
 	SignIn           string                         `json:"signIn"`
 	AdminName        *string                        `json:"adminName"`
 	Pairing          map[string]any                 `json:"pairing"`
+	Input            *string                        `json:"input,omitempty"`
 }
 
 type CreatedScanningDeviceOverrides struct {
@@ -16625,6 +16626,7 @@ type ScanningDevice struct {
 	ConfigRevision   int64                   `json:"configRevision"`
 	SignIn           string                  `json:"signIn"`
 	AdminName        *string                 `json:"adminName"`
+	Input            *string                 `json:"input,omitempty"`
 }
 
 type ScanningDeviceOverrides struct {
@@ -16922,6 +16924,7 @@ type ScanningSessionsDevicesCreateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	DeviceRole      *string                                       `json:"deviceRole,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
+	Input           *string                                       `json:"input,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -16948,6 +16951,7 @@ type ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 type ScanningSessionsDevicesUpdateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
+	Input           *string                                       `json:"input,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`

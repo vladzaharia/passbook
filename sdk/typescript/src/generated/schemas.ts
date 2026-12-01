@@ -1890,11 +1890,6 @@ export type ConnectionsRetrieveResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
-  voidHold: {
-    heldAt: number;
-    planned: number;
-    live: number;
-  } | null;
   runs: Array<{
     id: string;
     trigger: "schedule" | "webhook" | "admin" | "user" | "test" | "backfill";
@@ -1920,6 +1915,11 @@ export type ConnectionsRetrieveResponse = {
     errorRate: number | null;
     passCount: number;
   };
+  voidHold: {
+    heldAt: number;
+    planned: number;
+    live: number;
+  } | null;
 };
 
 export type ConnectionsRetrieveSummaryResponse = {
@@ -2746,6 +2746,7 @@ export type CreatedScanningDevice = {
     url: string;
     expiresAt: number;
   } | null;
+  input?: "auto" | "touch" | "keys" | null;
 };
 
 export type CurrentBulkRun = {
@@ -13865,6 +13866,7 @@ export type ScanWorkspace = {
     configRevision: number;
     signIn: "paired" | "admin";
     adminName: string | null;
+    input?: "auto" | "touch" | "keys" | null;
   };
 } | null;
 
@@ -14361,6 +14363,7 @@ export type ScanningDevice = {
   configRevision: number;
   signIn: "paired" | "admin";
   adminName: string | null;
+  input?: "auto" | "touch" | "keys" | null;
 };
 
 export type ScanningSession = {
@@ -14630,6 +14633,7 @@ export type ScanningSessionsDevicesCreateParams = {
   name?: string;
   deviceRole?: "scan" | "customer" | "monitor";
   surface?: "auto" | "phone" | "operator";
+  input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14650,6 +14654,7 @@ export type ScanningSessionsDevicesCreateParams = {
 export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
   surface?: "auto" | "phone" | "operator";
+  input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
