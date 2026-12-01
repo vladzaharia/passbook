@@ -83,7 +83,7 @@ Rotate the key: [Apple Provisioner Key Rotation](runbooks/apple-provisioner-key-
 
 ## Polaris ID binding
 
-`workers/polaris-binding` is a separate Worker that holds the Polaris ID API key and is the only place PassBook writes to Polaris ID. The main Worker will reach it only through an `IDP` service binding (entrypoint `PolarisBinding`); it has no route and no `workers.dev` host, and `fetch` answers 404. Its D1 (`polaris-binding`) holds the signup tokens it minted (id and SHA-256, never the value), the accounts it knows (`idp_subjects`: created, linked, external), the grants that say which roles it added and may take back (`idp_grants`), a 10-minute health cache, per-run breaker counts, freezes (`idp_freezes`) and the append-only call ledger (`idp_calls`). The migration is `migrations/0001_binding.sql`.
+`workers/polaris-binding` is a separate Worker that holds the Polaris ID API key and is the only place PassBook writes to Polaris ID. The main Worker reaches it only through an `IDP` service binding (entrypoint `PolarisBinding`); it has no route and no `workers.dev` host, and `fetch` answers 404. Its D1 (`polaris-binding`) holds the signup tokens it minted (id and SHA-256, never the value), the accounts it knows (`idp_subjects`: created, linked, external), the grants that say which roles it added and may take back (`idp_grants`), a 10-minute health cache, per-run breaker counts, freezes (`idp_freezes`) and the append-only call ledger (`idp_calls`). The migration is `migrations/0001_binding.sql`.
 
 On Polaris ID v2.19.3 an API key carries no scopes: it is a full admin key of the user that made it. So the key lives only here, and the Worker enforces its own policy:
 

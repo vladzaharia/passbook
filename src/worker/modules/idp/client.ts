@@ -3,7 +3,7 @@ import type { Logger } from '../../platform/log.ts';
 import { IDP_UNAVAILABLE_MESSAGE, mapIdpError } from './errors.ts';
 import type { IdpRpc } from './types.ts';
 
-// The `IDP` service binding is not in the generated env until PB-T adds it to wrangler.jsonc, so callers pass any env.
+// Callers pass any env (tests build partial ones), so the `IDP` binding is read structurally rather than from the generated type.
 const bindingOf = (env: object): IdpRpc | undefined => (env as { IDP?: IdpRpc }).IDP;
 
 /** True when the binding exists. Before the binding is deployed it does not, and the feature stays hidden. */

@@ -162,7 +162,8 @@
   ],
 
   "services": [
-    { "binding": "APPLE", "service": "apple-provisioner", "entrypoint": "AppleProvisioner" }
+    { "binding": "APPLE", "service": "apple-provisioner", "entrypoint": "AppleProvisioner" },
+    { "binding": "IDP", "service": "polaris-binding", "entrypoint": "PolarisBinding" }
   ],
 
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["delivery@passbook.mobile"] }],

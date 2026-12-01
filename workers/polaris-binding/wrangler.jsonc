@@ -32,8 +32,8 @@
     {
       "binding": "DB",
       "database_name": "polaris-binding",
-      // Placeholder until `wrangler d1 create polaris-binding` (docs/operations.md, Polaris ID binding).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Created with `wrangler d1 create polaris-binding` (docs/operations.md, Polaris ID binding).
+      "database_id": "2f45d954-834e-4ba1-baf0-164655b9b98c",
       "migrations_dir": "migrations"
     }
   ],
