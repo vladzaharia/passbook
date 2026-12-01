@@ -86,6 +86,7 @@ import { Route as AdminTemplatesTemplateIdDesignRouteImport } from './routes/adm
 import { Route as AdminTemplatesTemplateIdJoinSignRouteImport } from './routes/admin/templates/$templateId_.join-sign'
 import { Route as WorkbenchOOrgIdIndexRouteImport } from './routes/workbench/o/$orgId/index'
 import { Route as WorkbenchOOrgIdActivityRouteImport } from './routes/workbench/o/$orgId/activity'
+import { Route as WorkbenchOOrgIdConnectionsRouteImport } from './routes/workbench/o/$orgId/connections'
 import { Route as WorkbenchOOrgIdConsoleRouteImport } from './routes/workbench/o/$orgId/console'
 import { Route as WorkbenchOOrgIdEventsRouteImport } from './routes/workbench/o/$orgId/events'
 import { Route as WorkbenchOOrgIdInboxRouteImport } from './routes/workbench/o/$orgId/inbox'
@@ -548,6 +549,12 @@ const WorkbenchOOrgIdActivityRoute = WorkbenchOOrgIdActivityRouteImport.update({
   path: '/activity',
   getParentRoute: () => WorkbenchOOrgIdRouteRoute,
 } as any)
+const WorkbenchOOrgIdConnectionsRoute =
+  WorkbenchOOrgIdConnectionsRouteImport.update({
+    id: '/connections',
+    path: '/connections',
+    getParentRoute: () => WorkbenchOOrgIdRouteRoute,
+  } as any)
 const WorkbenchOOrgIdConsoleRoute = WorkbenchOOrgIdConsoleRouteImport.update({
   id: '/console',
   path: '/console',
@@ -912,6 +919,7 @@ export interface FileRoutesByFullPath {
   '/admin/templates/$templateId/design': typeof AdminTemplatesTemplateIdDesignRoute
   '/admin/templates/$templateId/join-sign': typeof AdminTemplatesTemplateIdJoinSignRoute
   '/workbench/o/$orgId/activity': typeof WorkbenchOOrgIdActivityRoute
+  '/workbench/o/$orgId/connections': typeof WorkbenchOOrgIdConnectionsRoute
   '/workbench/o/$orgId/console': typeof WorkbenchOOrgIdConsoleRoute
   '/workbench/o/$orgId/events': typeof WorkbenchOOrgIdEventsRoute
   '/workbench/o/$orgId/inbox': typeof WorkbenchOOrgIdInboxRoute
@@ -1038,6 +1046,7 @@ export interface FileRoutesByTo {
   '/admin/templates/$templateId/design': typeof AdminTemplatesTemplateIdDesignRoute
   '/admin/templates/$templateId/join-sign': typeof AdminTemplatesTemplateIdJoinSignRoute
   '/workbench/o/$orgId/activity': typeof WorkbenchOOrgIdActivityRoute
+  '/workbench/o/$orgId/connections': typeof WorkbenchOOrgIdConnectionsRoute
   '/workbench/o/$orgId/console': typeof WorkbenchOOrgIdConsoleRoute
   '/workbench/o/$orgId/events': typeof WorkbenchOOrgIdEventsRoute
   '/workbench/o/$orgId/inbox': typeof WorkbenchOOrgIdInboxRoute
@@ -1171,6 +1180,7 @@ export interface FileRoutesById {
   '/admin/templates/$templateId_/design': typeof AdminTemplatesTemplateIdDesignRoute
   '/admin/templates/$templateId_/join-sign': typeof AdminTemplatesTemplateIdJoinSignRoute
   '/workbench/o/$orgId/activity': typeof WorkbenchOOrgIdActivityRoute
+  '/workbench/o/$orgId/connections': typeof WorkbenchOOrgIdConnectionsRoute
   '/workbench/o/$orgId/console': typeof WorkbenchOOrgIdConsoleRoute
   '/workbench/o/$orgId/events': typeof WorkbenchOOrgIdEventsRoute
   '/workbench/o/$orgId/inbox': typeof WorkbenchOOrgIdInboxRoute
@@ -1305,6 +1315,7 @@ export interface FileRouteTypes {
     | '/admin/templates/$templateId/design'
     | '/admin/templates/$templateId/join-sign'
     | '/workbench/o/$orgId/activity'
+    | '/workbench/o/$orgId/connections'
     | '/workbench/o/$orgId/console'
     | '/workbench/o/$orgId/events'
     | '/workbench/o/$orgId/inbox'
@@ -1431,6 +1442,7 @@ export interface FileRouteTypes {
     | '/admin/templates/$templateId/design'
     | '/admin/templates/$templateId/join-sign'
     | '/workbench/o/$orgId/activity'
+    | '/workbench/o/$orgId/connections'
     | '/workbench/o/$orgId/console'
     | '/workbench/o/$orgId/events'
     | '/workbench/o/$orgId/inbox'
@@ -1563,6 +1575,7 @@ export interface FileRouteTypes {
     | '/admin/templates/$templateId_/design'
     | '/admin/templates/$templateId_/join-sign'
     | '/workbench/o/$orgId/activity'
+    | '/workbench/o/$orgId/connections'
     | '/workbench/o/$orgId/console'
     | '/workbench/o/$orgId/events'
     | '/workbench/o/$orgId/inbox'
@@ -2181,6 +2194,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/workbench/o/$orgId/activity'
       preLoaderRoute: typeof WorkbenchOOrgIdActivityRouteImport
+      parentRoute: typeof WorkbenchOOrgIdRouteRoute
+    }
+    '/workbench/o/$orgId/connections': {
+      id: '/workbench/o/$orgId/connections'
+      path: '/connections'
+      fullPath: '/workbench/o/$orgId/connections'
+      preLoaderRoute: typeof WorkbenchOOrgIdConnectionsRouteImport
       parentRoute: typeof WorkbenchOOrgIdRouteRoute
     }
     '/workbench/o/$orgId/console': {
@@ -2823,6 +2843,7 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 
 interface WorkbenchOOrgIdRouteRouteChildren {
   WorkbenchOOrgIdActivityRoute: typeof WorkbenchOOrgIdActivityRoute
+  WorkbenchOOrgIdConnectionsRoute: typeof WorkbenchOOrgIdConnectionsRoute
   WorkbenchOOrgIdConsoleRoute: typeof WorkbenchOOrgIdConsoleRoute
   WorkbenchOOrgIdEventsRoute: typeof WorkbenchOOrgIdEventsRoute
   WorkbenchOOrgIdInboxRoute: typeof WorkbenchOOrgIdInboxRoute
@@ -2837,6 +2858,7 @@ interface WorkbenchOOrgIdRouteRouteChildren {
 
 const WorkbenchOOrgIdRouteRouteChildren: WorkbenchOOrgIdRouteRouteChildren = {
   WorkbenchOOrgIdActivityRoute: WorkbenchOOrgIdActivityRoute,
+  WorkbenchOOrgIdConnectionsRoute: WorkbenchOOrgIdConnectionsRoute,
   WorkbenchOOrgIdConsoleRoute: WorkbenchOOrgIdConsoleRoute,
   WorkbenchOOrgIdEventsRoute: WorkbenchOOrgIdEventsRoute,
   WorkbenchOOrgIdInboxRoute: WorkbenchOOrgIdInboxRoute,
