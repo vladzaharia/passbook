@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
+import { type2WriteOk, updateBinaryOk } from './reader-allow-write.ts';
 
 /**
  * The `nfcReaders` bridge feature (wire v2, additive like `tagProgram`): external NFC readers as reader
@@ -12,7 +13,7 @@ export const NFC_READERS_FEATURE = 'nfcReaders';
 export const READERS_MAX = 4;
 /** The app ends a card session this long after the last page message. */
 export const READER_SESSION_MS = 10_000;
-/** `program` arming is refused when `expiresAt` is further ahead than this, or already past. */
+/** `write` and `program` arming are refused when `expiresAt` is further ahead than this, or already past. */
 export const READER_PROGRAM_MAX_AHEAD_MS = 5 * 60_000;
 
 const Hex = z
@@ -66,7 +67,10 @@ export const ReaderStateSchema = z.object({
     'needs-permission',
     'error',
   ]),
-  /** The one reader cards are read from. */
+  /**
+   * Armed for a `write` or `program` (at most one reader at a time, D12). Every ready reader reads, built-in
+   * NFC included: readers are peers, and `readerCard` arrives for each. Default arm: the reader that last saw a tag.
+   */
   active: z.boolean(),
   mode: z.enum(['app', 'keyboard', 'unknown']),
   pinned: z.boolean(),
@@ -104,9 +108,20 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
     reader: Id,
     mode: z.enum(['app', 'keyboard']),
   }),
-  /** Names the active reader and the allow-list for its next card sessions. Resets after every `hello`. */
+  /**
+   * Names the allow-list for a reader's next card sessions; `read` is every ready reader's default. At most one
+   * reader is armed `write` or `program`; arming another disarms it. Resets after every `hello`.
+   */
   z.discriminatedUnion('intent', [
     z.object({ op: z.literal('readerArm'), reader: Id, intent: z.literal('read') }),
+    z.object({
+      op: z.literal('readerArm'),
+      reader: Id,
+      intent: z.literal('write'),
+      /** The server's tag write id (`POST /scan/tags/writes`). */
+      hold: Id,
+      expiresAt: TimestampSchema,
+    }),
     z.object({
       op: z.literal('readerArm'),
       reader: Id,
@@ -162,7 +177,7 @@ export const ReaderEventSchema = z.discriminatedUnion('event', [
 ]);
 export type ReaderEvent = z.infer<typeof ReaderEventSchema>;
 
-/** The program hold window: not past, and no more than five minutes ahead. */
+/** The write or program hold window: not past, and no more than five minutes ahead. */
 export const programArmWindowOk = (expiresAt: number, nowMs: number): boolean =>
   expiresAt > nowMs && expiresAt - nowMs <= READER_PROGRAM_MAX_AHEAD_MS;
 
@@ -176,7 +191,22 @@ export const PROGRAM_NATIVE_INS = [0x71, 0xaf, 0x60, 0x64, 0xf5, 0x5f, 0xc4, 0x8
 export const PASS_THROUGH_LC = { 48: 2, 58: 3, 96: 1, 60: 2 } as const;
 export const PASS_THROUGH_NATIVE = Object.keys(PASS_THROUGH_LC).map(Number);
 
-export type ReaderIntent = 'read' | 'program';
+export type ReaderIntent = 'read' | 'write' | 'program';
+
+/** Transports a Secure tag may be programmed over (relay check, NX9a). `bluetooth` joins when gate G3 passes. Never `web-bluetooth` or keyboard. */
+export const PROGRAM_TRANSPORTS = ['builtin', 'usb'] as const;
+/** Transports a Basic tag may be written over. Web Bluetooth and keyboard stay read-only in v1. */
+export const WRITE_TRANSPORTS = ['builtin', 'usb', 'bluetooth'] as const;
+export const transportAllows = (intent: ReaderIntent, transport: string): boolean =>
+  intent === 'read' ||
+  (intent === 'write' ? WRITE_TRANSPORTS : PROGRAM_TRANSPORTS).some((t) => t === transport);
+
+/** Raw Type 2 frames for the built-in `tagCommand` op: the `read` commands plus the `write` ones. */
+export function isType2FrameAllowed(hex: string): boolean {
+  const b = toBytes(hex);
+  if (!b) return false;
+  return (PASS_THROUGH_LC as Record<number, number>)[b[0] ?? -1] === b.length || type2WriteOk(b);
+}
 const toBytes = (hex: string): number[] | null =>
   /^(?:[0-9a-fA-F]{2})+$/.test(hex) && hex.length <= 520
     ? (hex.match(/../g) ?? []).map((b) => Number.parseInt(b, 16))
@@ -194,7 +224,7 @@ function bodyWellFormed(b: number[]): boolean {
  * The APDU allow-list as data plus one matcher; Java and Swift copy it with the shared vectors.
  * `read`: UID and ATS reads (`FF CA`), `FF B0` read binary, `FF 00 00 00` pass-through with a read
  * command (only when `passThrough`), ISO `00 A4` select and `00 B0` read binary. `program` adds the NTAG 424
- * native wraps. Escapes (`6B`), key loads, MIFARE auth, storage writes and every other `FF` are never relayed.
+ * native wraps; `write` adds Type 2 writes and update binary (`reader-allow-write.ts`). Escapes (`6B`), key loads, MIFARE auth, storage writes and every other `FF` are never relayed.
  */
 export function isApduAllowed(
   hex: string,
@@ -210,11 +240,15 @@ export function isApduAllowed(
     if (ins === 0xb0) return b.length === 5 && p1 === 0x00;
     if (ins === 0x00 && p1 === 0x00 && p2 === 0x00 && options.passThrough) {
       const want = (PASS_THROUGH_LC as Record<number, number>)[b[5] ?? -1];
-      return want !== undefined && b[4] === want && b.length === 5 + want;
+      if (want !== undefined && b[4] === want && b.length === 5 + want) return true;
+      return intent === 'write' && b[4] === b.length - 5 && type2WriteOk(b.slice(5));
     }
-    return false;
+    return intent === 'write' && ins === 0xd6 && updateBinaryOk(b);
   }
-  if (cla === 0x00) return (ins === 0xa4 || ins === 0xb0) && bodyWellFormed(b);
+  if (cla === 0x00) {
+    if (intent === 'write' && ins === 0xd6) return updateBinaryOk(b);
+    return (ins === 0xa4 || ins === 0xb0) && bodyWellFormed(b);
+  }
   if (intent === 'program' && cla === 0x90 && p1 === 0x00 && p2 === 0x00)
     return (PROGRAM_NATIVE_INS as readonly number[]).includes(ins) && bodyWellFormed(b);
   return false;

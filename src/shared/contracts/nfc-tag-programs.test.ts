@@ -154,7 +154,15 @@ describe('tagProgram bridge shapes', () => {
   it('names the feature and shapes the three ops and three events', () => {
     expect(TAG_PROGRAM_FEATURE).toBe('tagProgram');
     const ops: TagProgramOp[] = [
-      { op: 'tagSession', id: 'tp-1', prompt: 'Hold a blank tag.', timeoutMs: 60_000 },
+      {
+        op: 'tagSession',
+        id: 'tp-1',
+        prompt: 'Hold a blank tag.',
+        timeoutMs: 60_000,
+        intent: 'program',
+        hold: 'h-1',
+        expiresAt: 5,
+      },
       { op: 'apdu', id: 'a-1', session: 's-1', apdus: ['00a4040c07d2760000850101'] },
       { op: 'tagSessionEnd', session: 's-1', message: 'Tag ready.' },
     ];
@@ -163,7 +171,12 @@ describe('tagProgram bridge shapes', () => {
       TagProgramOpSchema.safeParse({ op: 'apdu', id: 'a', session: 's', apdus: [] }).success,
     ).toBe(false);
     const events: TagProgramEvent[] = [
-      { event: 'tagSession', id: 'tp-1', session: 's-1', uid: '04518dfaa96180' },
+      {
+        event: 'tagSession',
+        id: 'tp-1',
+        session: 's-1',
+        tag: { uid: '04518dfaa96180', tech: 'isodep', source: 'native' },
+      },
       { event: 'apdu', id: 'a-1', session: 's-1', responses: ['9000'], refused: 'APDU_REFUSED' },
       { event: 'tagLost', session: 's-1' },
     ];

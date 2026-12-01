@@ -30,5 +30,7 @@ export const TAG_ERROR_CODES = [
   'TAG_TYPE_SCOPE',
   'TAG_TYPED_OFF',
   'TAG_TYPE_CHOOSE',
+  /** A Basic tag's UID and its `ref` are bound to different tags: the tag was copied. */
+  'TAG_MISMATCH',
 ] as const;
 export const TagErrorCodeSchema = z.enum(TAG_ERROR_CODES);

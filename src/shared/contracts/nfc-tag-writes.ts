@@ -1,0 +1,98 @@
+import { z } from 'zod';
+import { IdSchema, TimestampSchema } from './common.ts';
+import { TagProgramBindRefusalSchema } from './nfc-tag-programs.ts';
+import { TagReadSchema } from './nfc-tag-read.ts';
+import { TagBindingSchema, TagScopeSchema } from './nfc-tags.ts';
+
+/**
+ * Linking or writing a Basic tag (design `native-apps/design.md` §1.4). The source holds the tag and reports
+ * a full `TagRead`; the server decides the tier from the read, the org policy, the plan and the keysets;
+ * the source writes, reads back and locks; `complete` verifies the read-back and binds. No key crosses the
+ * wire: a password lock sends the per-tag PWD and PACK to the device that writes them, over TLS, and they
+ * are stored sealed.
+ *
+ * Routes: `POST /scan/tags/writes` (start), `POST /scan/tags/writes/{id}/complete`, `.../abort`, and
+ * `POST /passes/{id}/tag-writes` (admin and API key: the start body without `bind`, the pass in the path).
+ */
+
+/** `secure` continues into `POST /scan/tag-programs`; `basic` writes the link; `link` binds by ID only. */
+export const TagWriteTierSchema = z.enum(['secure', 'basic', 'link']);
+export type TagWriteTier = z.infer<typeof TagWriteTierSchema>;
+/** `password` is the reversible NTAG21x write-protect; `permanent` sets lock bits and is Manager only. */
+export const TagLockSchema = z.enum(['none', 'password', 'permanent']);
+export type TagLock = z.infer<typeof TagLockSchema>;
+export const TagWriteStateSchema = z.enum(['started', 'completed', 'aborted', 'expired']);
+
+/** Stable codes of the write service, beside the shared `TAG_*` ones (`TAG_MISMATCH`, `TAG_LOST`). */
+export const TAG_WRITE_ERROR_CODES = [
+  'TAG_READ_ONLY',
+  'TAG_TOO_SMALL',
+  'TAG_UNSUPPORTED',
+  'TAG_READBACK_MISMATCH',
+  'TAG_WRITE_BUSY',
+  'TAG_WRITE_EXPIRED',
+  'TAG_LOCK_FORBIDDEN',
+] as const;
+export const TagWriteErrorCodeSchema = z.enum(TAG_WRITE_ERROR_CODES);
+export type TagWriteErrorCode = z.infer<typeof TagWriteErrorCodeSchema>;
+
+const Hex = (bytes: number) => z.string().regex(new RegExp(`^[0-9a-fA-F]{${bytes * 2}}$`));
+
+/** What the pass or person gets the tag: the same target as a program's `bind`. */
+export const TagWriteBindSchema = z.strictObject({ passId: IdSchema, scope: TagScopeSchema });
+
+/** `POST /passes/{id}/tag-writes`: the read, the lock the operator chose and an idempotency key. */
+export const TagWriteByPassSchema = z.strictObject({
+  tag: TagReadSchema,
+  /** `permanent` is refused unless the caller is a Manager or an admin. */
+  lock: TagLockSchema.default('none'),
+  scope: TagScopeSchema.default('pass'),
+  typeId: IdSchema.optional(),
+  idem: z.string().min(8).max(100),
+});
+export type TagWriteByPass = z.infer<typeof TagWriteByPassSchema>;
+
+/** `POST /scan/tags/writes`. */
+export const TagWriteStartSchema = TagWriteByPassSchema.omit({ scope: true }).extend({
+  bind: TagWriteBindSchema,
+});
+export type TagWriteStart = z.infer<typeof TagWriteStartSchema>;
+
+/** What the server decided. `payload` and `lock` are what the source writes; both are null for `secure` and `link`. */
+export const TagWriteStartedSchema = z.object({
+  /** The write id: the `hold` of a `write` session or `readerArm`. */
+  id: IdSchema,
+  tier: TagWriteTierSchema,
+  expiresAt: TimestampSchema,
+  /** One NDEF URI record, `https://passbook.mobile/t/<ref>`; never the pass's capability link. */
+  payload: z.strictObject({ type: z.literal('U'), value: z.string().max(200) }).nullable(),
+  lock: TagLockSchema,
+  /** For `lock: 'password'`: 4-byte PWD and 2-byte PACK, hex. Sealed at rest; never logged. */
+  password: z.strictObject({ pwd: Hex(4), pack: Hex(2) }).nullable(),
+});
+export type TagWriteStarted = z.infer<typeof TagWriteStartedSchema>;
+
+/** `POST /scan/tags/writes/{id}/complete`: the tag read back after the write and lock. */
+export const TagWriteCompleteSchema = z.strictObject({
+  readback: TagReadSchema,
+  /** The lock the source applied, which may be weaker than planned when the chip refused it. */
+  lockApplied: TagLockSchema,
+});
+export type TagWriteComplete = z.infer<typeof TagWriteCompleteSchema>;
+
+export const TagWriteDoneSchema = z.object({
+  state: TagWriteStateSchema,
+  tier: TagWriteTierSchema,
+  tag: z.object({ id: IdSchema, hint: z.string().regex(/^[0-9A-F]{4}$/) }).nullable(),
+  binding: TagBindingSchema.nullable(),
+  /** Why the tag was written but not assigned. */
+  refusal: TagProgramBindRefusalSchema.nullable(),
+});
+export type TagWriteDone = z.infer<typeof TagWriteDoneSchema>;
+
+/** `POST /scan/tags/writes/{id}/abort`. */
+export const TagWriteAbortSchema = z.strictObject({
+  reason: z.enum(['moved', 'cancelled', 'failed']),
+  code: TagWriteErrorCodeSchema.optional(),
+});
+export type TagWriteAbort = z.infer<typeof TagWriteAbortSchema>;
