@@ -3,6 +3,7 @@ import type { WalletProvider } from '../../../shared/contracts/wallet-providers.
 import { revealToken } from '../../platform/capability-token.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { holderChannelsMany } from '../channels/gate.ts';
 import type { Pass } from '../passes/repo.ts';
 import { GoogleWalletError } from '../wallet-providers/google-errors.ts';
 import {
@@ -39,6 +40,17 @@ export async function bundleWalletProviders(
 ): Promise<WalletProvider[]> {
   if (pass.status !== 'active' || pass.removedAt !== null) return [];
   return (await listWalletOffers(ctx, pass.id, channels)).map((offer) => offer.provider);
+}
+
+/** The same for every member, with the channels of all of them read once. */
+export async function bundleWalletProvidersMany(
+  ctx: ServiceContext,
+  passes: readonly Pass[],
+): Promise<WalletProvider[][]> {
+  const known = await holderChannelsMany(ctx, passes);
+  return Promise.all(
+    passes.map((pass) => bundleWalletProviders(ctx, pass, known.get(pass.id)?.effective)),
+  );
 }
 
 /** The provider's save location for one member: the same offer a pass link would issue. */
@@ -78,9 +90,9 @@ export async function bundleGoogleLocation(
   part: number,
 ): Promise<string> {
   const members = await bundleMembers(ctx, bundle);
-  const offered: Pass[] = [];
-  for (const { pass } of members)
-    if ((await bundleWalletProviders(ctx, pass)).includes('google')) offered.push(pass);
+  const passes = members.map(({ pass }) => pass);
+  const providers = await bundleWalletProvidersMany(ctx, passes);
+  const offered = passes.filter((_, i) => providers[i]?.includes('google'));
   if (part >= googleBundleParts(offered.length)) throw notFound();
   const chunk = offered.slice(part * GOOGLE_BUNDLE_LINK_SIZE, (part + 1) * GOOGLE_BUNDLE_LINK_SIZE);
   const issued = await Promise.allSettled(

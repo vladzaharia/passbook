@@ -47,7 +47,11 @@ import {
 } from './public-service.ts';
 import { registerBundleGoogleRoute } from './public-wallet.ts';
 import { bundleSwRoutes } from './routes-sw.ts';
-import { bundleWalletLocation, bundleWalletProviders, googleBundleParts } from './wallet-links.ts';
+import {
+  bundleWalletLocation,
+  bundleWalletProvidersMany,
+  googleBundleParts,
+} from './wallet-links.ts';
 
 /** /b: bearer-link bundle page, its .pkpasses and per-pass files. No sign-in. */
 export const bundlePublicRoutes = createRouter();
@@ -91,8 +95,9 @@ register(
       const lang = langOf(c.req.header('accept-language'));
       const zone = await holderZone(ctx, bundle.org_id);
       const now = new Date(ctx.clock.now());
-      const wallets = await Promise.all(
-        members.map(({ pass }) => bundleWalletProviders(ctx, pass)),
+      const wallets = await bundleWalletProvidersMany(
+        ctx,
+        members.map(({ pass }) => pass),
       );
       const items = bundleItems(token, members, wallets, { lang, now, zone });
       const org = members[0]?.model.orgName ?? '';
