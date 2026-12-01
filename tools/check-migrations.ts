@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { RELEASE } from '../src/worker/modules/wallet-providers/release.ts';
 import { showAt } from './lib/git-show.ts';
 import { migrationNumberProblems } from './lib/migration-numbers.ts';
-import { frozenFailures } from './lib/migrations-frozen.ts';
+import { baseMigrationFiles, frozenFailures } from './lib/migrations-frozen.ts';
 import { releaseMirrorProblems } from './lib/wallet-release-sql.ts';
 
 const root = resolve(import.meta.dirname, '..');
@@ -37,9 +37,9 @@ if (mirror.length > 0) {
   process.exit(1);
 }
 
-function baseFiles(): string[] | null {
+function baseFiles(dir: string): string[] | null {
   try {
-    const out = execFileSync('git', ['ls-tree', '--name-only', `${ref}:migrations`], {
+    const out = execFileSync('git', ['ls-tree', '--name-only', `${ref}:${dir}`], {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -47,13 +47,27 @@ function baseFiles(): string[] | null {
     return out
       .split('\n')
       .filter((f) => f.endsWith('.sql'))
-      .map((f) => `migrations/${f}`);
+      .map((f) => `${dir}/${f}`);
   } catch {
     return null;
   }
 }
 
-const files = baseFiles();
+const workerDirs = readdirSync(resolve(root, 'workers'), { withFileTypes: true })
+  .filter((d) => d.isDirectory() && existsSync(resolve(root, 'workers', d.name, 'migrations')))
+  .map((d) => `workers/${d.name}/migrations`);
+const refExists = (() => {
+  try {
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
+      cwd: root,
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+const files = refExists ? baseMigrationFiles(['migrations', ...workerDirs], baseFiles) : null;
 if (files === null) {
   console.log(`check-migrations: ${ref} not available, skipped`);
 } else {

@@ -4,6 +4,7 @@ export const IDP_COPY = {
     console: 'Console',
     developer: 'Developer',
     support: 'Support',
+    personal: 'Personal org',
   },
   account: {
     created: 'Created by PassBook',

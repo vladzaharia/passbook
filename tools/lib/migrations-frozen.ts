@@ -20,3 +20,11 @@ export function frozenFailures({ base, read }: FrozenInput): string[] {
   }
   return out.sort();
 }
+
+/** Migration files of every folder on the base ref; a folder that is not there yet (new on this branch) holds none. */
+export function baseMigrationFiles(
+  dirs: string[],
+  list: (dir: string) => string[] | null,
+): string[] {
+  return dirs.flatMap((dir) => list(dir) ?? []);
+}

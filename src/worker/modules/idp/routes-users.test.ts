@@ -149,6 +149,22 @@ describe('grant and revoke a platform role', () => {
     expect(off.roles.find((r) => r.role === 'developer')).toMatchObject({ wanted: false });
   });
 
+  it('refuses the personal role and leaves it off the access card', async () => {
+    const p = await linked();
+    const a = await admin();
+    const res = await start(roles(p.id), 'POST', a.headers, { role: 'personal', grant: true });
+    expect(res.status).toBe(422);
+    const ok = await start(roles(p.id), 'POST', a.headers, { role: 'support', grant: true });
+    const view = AccessViewSchema.parse(await ok.json());
+    expect(view.roles.map((r) => r.role)).toEqual(['console', 'developer', 'support']);
+    const rows = await all<{ role: string }>(
+      rig.h.env.DB,
+      'SELECT role FROM platform_role_grants WHERE user_id = ?',
+      [p.id],
+    );
+    expect(rows).toEqual([{ role: 'support' }]);
+  });
+
   it('answers a repeated Idempotency-Key from the first call', async () => {
     const p = await linked();
     const a = await admin();
