@@ -14,6 +14,12 @@ export type ScanSurface = z.infer<typeof ScanSurfaceSchema>;
 /** `auto` picks among the layouts the plan allows (`surfaceFor`). */
 export const ScanSurfaceChoiceSchema = z.enum(['auto', ...ScanSurfaceSchema.options]);
 export type ScanSurfaceChoice = z.infer<typeof ScanSurfaceChoiceSchema>;
+/**
+ * How a Console's input mode is fixed: `touch` or `keys` pins it, `auto` follows the signals. Only
+ * a Staff device has one.
+ */
+export const ScanInputPinSchema = z.enum(['auto', 'touch', 'keys']);
+export type ScanInputPin = z.infer<typeof ScanInputPinSchema>;
 /** The kinds a create takes. A kiosk is made by the kiosk wizard once its storage lands (K0). */
 export const CreatableDeviceRoleSchema = z.enum(['scan', 'customer', 'monitor']);
 export const NativeScannerCapabilitiesSchema = z.strictObject({

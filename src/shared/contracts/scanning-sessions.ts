@@ -21,6 +21,7 @@ import {
   CreatableDeviceRoleSchema,
   ReportedScanDeviceCapabilitiesSchema,
   ScanDeviceCapabilitiesSchema,
+  ScanInputPinSchema,
   ScanSurfaceChoiceSchema,
   ScanSurfaceSchema,
   StaffDeviceFieldsSchema,
@@ -36,6 +37,8 @@ export {
   ReportedScanDeviceCapabilitiesSchema,
   type ScanDeviceCapabilities,
   ScanDeviceCapabilitiesSchema,
+  type ScanInputPin,
+  ScanInputPinSchema,
   type ScanSurface,
   type ScanSurfaceChoice,
   ScanSurfaceChoiceSchema,
@@ -206,6 +209,8 @@ export const ScanningDeviceSchema = z.object({
   /** A Staff device's layout choice and what it resolved to; null on every other kind. */
   surface: ScanSurfaceChoiceSchema.nullable(),
   effectiveSurface: ScanSurfaceSchema.nullable(),
+  /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
+  input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
   settings: ScannerSettingsSchema,
@@ -277,6 +282,8 @@ export const UpdateScanningDeviceSchema = z
   .strictObject({
     name: PlainLineSchema(40).optional(),
     surface: ScanSurfaceChoiceSchema.optional(),
+    /** A Staff device only. Absent: unchanged. */
+    input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesSchema.optional(),
     revision: TimestampSchema.optional(),

@@ -54,6 +54,7 @@ export const SCAN_HELP_COPY = {
   },
   kind: { scan: 'Staff device', customer: 'Customer screen', monitor: 'Monitor', kiosk: 'Kiosk' },
   layout: { auto: 'Automatic', phone: 'Handheld', operator: 'Console' },
+  input: { label: 'Input', auto: 'Automatic', touch: 'Touch', keys: 'Keyboard' },
   ownership: { shared: 'Shared', personal: 'Personal' },
   ceiling: { door: 'Door', desk: 'Desk', manager: 'Manager' },
   alerts: { ring: 'Ring', badge: 'Badge', off: 'Off' },

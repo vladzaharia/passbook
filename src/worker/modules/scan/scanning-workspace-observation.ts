@@ -117,6 +117,7 @@ const observedSessionSchema = z.object({
     surface: StoredSurfaceSchema,
     effective_surface: StoredEffectiveSurfaceSchema,
     overrides: z.string(),
+    input_mode: z.enum(['auto', 'touch', 'keys']).default('auto'),
     capabilities: z.string().nullable(),
     reported_at: TimestampSchema.nullable(),
     admin_user_id: IdSchema.nullable(),

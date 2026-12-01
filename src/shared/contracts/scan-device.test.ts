@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { surfaceFor } from '../scan-surfaces.ts';
-import { CreateScanningDeviceSchema } from './scanning-sessions.ts';
+import { ScanInputPinSchema } from './scan-device.ts';
+import {
+  CreateScanningDeviceSchema,
+  ScanningDeviceSchema,
+  UpdateScanningDeviceSchema,
+} from './scanning-sessions.ts';
 
 const caps = { width: 1200, preferred: 'operator' } as never;
 
@@ -37,5 +42,19 @@ describe('Staff device contract', () => {
     expect(surfaceFor('auto', caps)).toBe('operator');
     expect(surfaceFor('auto', caps, ['phone'])).toBe('phone');
     expect(surfaceFor('phone', caps)).toBe('phone');
+  });
+
+  it('takes an input pin on an edit, optional and never invalid', () => {
+    expect(UpdateScanningDeviceSchema.safeParse({ name: 'Door' }).success).toBe(true);
+    for (const input of ScanInputPinSchema.options)
+      expect(UpdateScanningDeviceSchema.safeParse({ input }).data?.input).toBe(input);
+    expect(UpdateScanningDeviceSchema.safeParse({ input: 'mouse' }).success).toBe(false);
+    expect(CreateScanningDeviceSchema.safeParse({ input: 'touch' }).success).toBe(false);
+  });
+
+  it('reads a device row from an older server, with no input', () => {
+    expect(ScanningDeviceSchema.shape.input.safeParse(undefined).success).toBe(true);
+    expect(ScanningDeviceSchema.shape.input.safeParse(null).success).toBe(true);
+    expect(ScanningDeviceSchema.shape.input.safeParse('touch').success).toBe(true);
   });
 });
