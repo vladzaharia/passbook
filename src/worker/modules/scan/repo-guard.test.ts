@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { all } from '../../platform/db.ts';
 import { guardStatementsSql, readGuard } from './repo-guard.ts';
-import { CHECK_IN, kit, sessionWithDevice, setupScanningAuthorityFixture } from './scanning-authority-test-fixtures.ts';
+import {
+  CHECK_IN,
+  kit,
+  sessionWithDevice,
+  setupScanningAuthorityFixture,
+} from './scanning-authority-test-fixtures.ts';
 
 let ids: { session: string; free: string; eventId: string; templateId: string };
 
