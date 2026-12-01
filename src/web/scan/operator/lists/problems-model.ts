@@ -27,6 +27,15 @@ export interface ResolvedProblem {
   how: 'let_in' | 'seen';
 }
 
+/** The problems page and the newest scans overlap; a problem settled by a later check-in needs both. */
+export function mergeActivity(
+  problemItems: readonly ActivityItem[],
+  items: readonly ActivityItem[],
+): ActivityItem[] {
+  const byId = new Map([...problemItems, ...items].map((item) => [item.id, item]));
+  return [...byId.values()].sort((a, b) => b.at - a.at);
+}
+
 const isProblem = (item: ActivityItem) => item.outcome === 'refused' || item.outcome === 'heads_up';
 
 export function problemsOf(

@@ -1,4 +1,3 @@
-import { ArrowLeft } from 'lucide-react';
 import { type ReactNode, useMemo, useRef } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../../../shared/contracts/scan-session.ts';
@@ -22,16 +21,17 @@ import { RESULT_LIST_ID } from '../lists/search-results.tsx';
 import { canCheckInRow, searching } from '../operator-model.ts';
 import { useOperator } from '../use-operator.ts';
 import { useCamera } from './camera-dock.tsx';
-import { Kbd, OperatorField } from './command-field.tsx';
+import { OperatorField } from './command-field.tsx';
 import { useConsoleTier } from './console-tier.ts';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
 import { InputModeContext } from './input-mode.ts';
 import { ListBody, searchLine } from './list-body.tsx';
 import { recordContext } from './record-context.ts';
-import { RecordSlot } from './record-slot.tsx';
+import { RecordNav, RecordSlot } from './record-slot.tsx';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
 import { TopBar, undoOf } from './top-bar.tsx';
+import { useTierFocus } from './use-tier-focus.ts';
 import { useWedgeReadiness } from './use-wedge-readiness.ts';
 import { useWorkspaceInput } from './use-workspace-input.ts';
 import { panelId, tabId, ViewTabs } from './view-tabs.tsx';
@@ -78,6 +78,9 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const hub = useHub(props.live ?? true);
   const appRef = useRef<HTMLDivElement>(null);
   const input = useWorkspaceInput(session, appRef);
+  const tier = useConsoleTier(appRef);
+  const wide = tier === 'wide';
+  const compact = tier === 'compact';
   const op = useOperator({
     api,
     runtime,
@@ -85,13 +88,11 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     views,
     poll: { kick: hub.pulses, hubUp: hub.up },
     input,
+    compact,
   });
   const { dispatch: machine, now, view: scanView } = useScanMachine();
   const { state, ui } = op;
   const view = ui.view;
-  const tier = useConsoleTier(appRef);
-  const wide = tier === 'wide';
-  const compact = tier === 'compact';
   const floor = useFloor({
     api,
     runtime,
@@ -113,9 +114,13 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const scanCard = hideCard ? null : props.scanCard;
   // A boot or blocked card is a record too: on one column it must show over the list.
   const recordOpen = op.recordOpen || Boolean(scanCard);
-  // One pane at a time: the camera is hosted by the record pane, so it comes to the front.
-  const front = recordOpen || (compact && camera.open);
+  // One pane at a time in compact: the model says which, and the camera (hosted by the record pane)
+  // or a boot card brings it forward. From 1024 px both panes are live and `ui.front` is ignored.
+  const front = compact
+    ? (ui.front === 'record' && recordOpen) || camera.open || Boolean(scanCard)
+    : recordOpen;
   const covered = compact && front;
+  useTierFocus(tier, front ? 'record' : 'list');
   // One polite region (design 12): a refusal must not interrupt a busy desk. The verdict word comes first.
   const polite = useMemo(
     () => (props.announcement ? { ...props.announcement, polite: true } : null),
@@ -126,6 +131,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     rollCall: call !== null,
     views: views.length,
     walkIn: false,
+    compact,
   });
   const { person, mark } = useRollMarks(op, floor);
   const list = (
@@ -233,25 +239,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             inert={compact && !front}
           >
             {recordOpen && !scanCard ? (
-              <>
-                <button
-                  type="button"
-                  className="op-back"
-                  onClick={op.close}
-                  aria-keyshortcuts="Escape"
-                >
-                  <ArrowLeft aria-hidden /> Back
-                  {input.mode === 'keys' ? <Kbd>Esc</Kbd> : null}
-                </button>
-                <button
-                  type="button"
-                  className="op-close"
-                  onClick={op.close}
-                  aria-keyshortcuts="Escape"
-                >
-                  Close <Kbd>Esc</Kbd>
-                </button>
-              </>
+              <RecordNav onClose={op.close} keys={input.mode === 'keys'} />
             ) : null}
             {record}
           </main>
@@ -273,6 +261,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           facts={{
             searching: isSearching,
             record: recordOpen,
+            compact,
+            front: front ? 'record' : 'list',
             undoable: op.undoable,
             views: views.length,
             rollCall: call !== null,

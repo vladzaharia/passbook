@@ -118,4 +118,55 @@ describe('useKeyboardInset', () => {
     const { el } = setup();
     expect(el().style.getPropertyValue('--kb')).toBe('0px');
   });
+
+  describe('data-kb="short"', () => {
+    const keyboardUp = (clientHeight: number, inset: number) => {
+      const vv = Object.assign(new EventTarget(), { height: 820, offsetTop: 0, scale: 1 });
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+      vi.stubGlobal('innerHeight', 820);
+      stubFrames();
+      const { el } = setup();
+      Object.defineProperty(el(), 'clientHeight', { value: clientHeight, configurable: true });
+      vv.height = 820 - inset;
+      vv.dispatchEvent(new Event('resize'));
+      flush();
+      return el;
+    };
+
+    it('is set when less than 300 px is left above the keyboard', () => {
+      expect(keyboardUp(500, 250)().getAttribute('data-kb')).toBe('short');
+    });
+
+    it('is absent with room, and with no keyboard', () => {
+      expect(keyboardUp(700, 250)().hasAttribute('data-kb')).toBe(false);
+      expect(keyboardUp(200, 0)().hasAttribute('data-kb')).toBe(false);
+    });
+
+    it('is re-read when the region resizes under the same keyboard', () => {
+      const watchers: Array<() => void> = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(cb: () => void) {
+            watchers.push(cb);
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      const vv = Object.assign(new EventTarget(), { height: 570, offsetTop: 0, scale: 1 });
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+      vi.stubGlobal('innerHeight', 820);
+      stubFrames();
+      const { el } = setup();
+      vv.dispatchEvent(new Event('resize'));
+      flush();
+      Object.defineProperty(el(), 'clientHeight', { value: 700, configurable: true });
+      for (const w of watchers) w();
+      expect(el().hasAttribute('data-kb')).toBe(false);
+      Object.defineProperty(el(), 'clientHeight', { value: 500, configurable: true });
+      for (const w of watchers) w();
+      expect(el().getAttribute('data-kb')).toBe('short');
+    });
+  });
 });

@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
@@ -13,9 +14,25 @@ import type { useRollMarks } from '../floor/use-roll-marks.ts';
 import { passIdOf, type RecordContext, RecordPass, RecordScan } from '../record/record.tsx';
 import { RecordPreview } from '../record/record-preview.tsx';
 import type { useOperator } from '../use-operator.ts';
+import { Kbd } from './command-field.tsx';
 import { useLearnedKeys } from './idle-keys.tsx';
 import { IdleView } from './idle-view.tsx';
 import { inNowOf, type SessionChip } from './session-state.ts';
+
+/** Back (compact, where the list is behind the record) and Close (split and wide): one Esc. */
+export function RecordNav({ onClose, keys }: { onClose: () => void; keys: boolean }) {
+  return (
+    <>
+      <button type="button" className="op-back" onClick={onClose} aria-keyshortcuts="Escape">
+        <ArrowLeft aria-hidden /> {OPERATOR_COPY.nav.back}
+        {keys ? <Kbd>Esc</Kbd> : null}
+      </button>
+      <button type="button" className="op-close" onClick={onClose} aria-keyshortcuts="Escape">
+        {OPERATOR_COPY.record.close} <Kbd>Esc</Kbd>
+      </button>
+    </>
+  );
+}
 
 type Marks = ReturnType<typeof useRollMarks>;
 

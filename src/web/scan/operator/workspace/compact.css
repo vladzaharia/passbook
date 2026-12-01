@@ -43,6 +43,10 @@
     transform: none;
     visibility: visible;
   }
+  /* Keyboard short: less than 300 px above the keyboard. A record whose text form has focus takes row 1 too. */
+  .op-app[data-kb="short"][data-record="open"] .op-record-pane:has(:is(input, textarea):focus) {
+    grid-row-start: 1;
+  }
   .op-app:not([data-record="open"]) .op-idle {
     display: none;
   }

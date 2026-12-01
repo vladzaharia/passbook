@@ -3,7 +3,7 @@ import type { ScanEvent } from '../machine/types.ts';
 import type { OperatorEvent, OperatorState } from './operator-model.ts';
 import type { From, OpenOptions } from './operator-open.ts';
 import type { useCheckInRun } from './use-check-in-run.ts';
-import { focusAfterClose, focusHeading, rowKeyOfFocus } from './workspace/focus.ts';
+import { focusAfterBack, focusAfterClose, focusHeading, rowKeyOfFocus } from './workspace/focus.ts';
 
 /** Open a pass or close the record, and keep the one-tap run in step with both. */
 export function useOpenRecord({
@@ -11,6 +11,7 @@ export function useOpenRecord({
   latest,
   opener,
   touchRef,
+  compactRef,
   send,
   machine,
 }: {
@@ -18,6 +19,8 @@ export function useOpenRecord({
   latest: MutableRefObject<{ busy: boolean; ui: OperatorState }>;
   opener: MutableRefObject<string | null>;
   touchRef: { current: boolean };
+  /** Under 1024 px closing is Back: the list comes forward and focus returns to the opener. */
+  compactRef: { current: boolean };
   send: Dispatch<OperatorEvent>;
   machine: Dispatch<ScanEvent>;
 }) {
@@ -54,7 +57,8 @@ export function useOpenRecord({
     cancel();
     send({ t: 'close', resetHighlight: touchRef.current });
     machine({ type: 'dismiss' });
-    requestAnimationFrame(() => focusAfterClose(from, touchRef.current));
-  }, [machine, cancel, opener, touchRef, send]);
+    const after = compactRef.current ? focusAfterBack : focusAfterClose;
+    requestAnimationFrame(() => after(from, touchRef.current));
+  }, [machine, cancel, opener, touchRef, compactRef, send]);
   return { open, close };
 }
