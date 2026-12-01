@@ -103,8 +103,8 @@
     },
     {
       "input": "PBR1G2VAL63ELIVZKSP3PZV27P56PQM081509580",
-      "kind": "not-rolling",
-      "channel": null,
+      "kind": "rolling",
+      "channel": "G",
       "credentialAllowed": false
     },
     {

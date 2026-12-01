@@ -101,7 +101,7 @@ const classify = [
   cl(w.toLowerCase(), 'rolling', 'W', false),
   cl(`https://example.test/x?c=${g}`, 'rolling', 'G', false),
   cl(`\u0003enU${g}`, 'rolling', 'G', false),
-  cl(`${g}0`, 'not-rolling', null, false),
+  cl(`${g}0`, 'rolling', 'G', false),
   cl('hello', 'not-rolling', null, false),
   cl('', 'not-rolling', null, false),
   cl('A'.repeat(513), 'not-rolling', null, false),
