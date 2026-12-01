@@ -13,10 +13,11 @@ import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
 import { dailyFixture, planFixture, usageFixture } from '@/web/admin/plan/plan-fixtures.ts';
 import { dismissStepUp, pendingStepUp } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
+import { catalogHandlers } from './catalog-fixtures.ts';
 
 const PLATFORM = '/api/v1/platform/orgs/o1';
 
-const state = (preset: EntitlementPreset, revision = 3): OrgEntitlementsDto => {
+const state = (preset: EntitlementPreset, revision = 3, mark?: string): OrgEntitlementsDto => {
   const base = presetValues(preset);
   return {
     orgId: 'o1',
@@ -26,9 +27,9 @@ const state = (preset: EntitlementPreset, revision = 3): OrgEntitlementsDto => {
     updatedAt: 1_700_000_000_000,
     items: ENTITLEMENT_KEYS.map((key) => ({
       key,
-      value: key === 'api.keys' ? 5 : base[key],
+      value: key === 'api.keys' ? 5 : key === 'brand.mark' && mark ? mark : base[key],
       presetValue: base[key],
-      source: key === 'api.keys' ? 'override' : 'preset',
+      source: key === 'api.keys' || (key === 'brand.mark' && mark) ? 'override' : 'preset',
       note: null,
       expiresAt: null,
     })),
@@ -56,9 +57,19 @@ interface Calls {
   planReads: number;
 }
 
-function open(opts: { plan?: OrgPlanDto; refuse?: Response } = {}): Calls {
+function open(
+  opts: {
+    plan?: Promise<OrgPlanDto> | OrgPlanDto;
+    refuse?: Response;
+    mark?: string;
+    put?: (body: { preset: EntitlementPreset }) => Response | undefined;
+    conflictEqual?: boolean;
+    from?: EntitlementPreset;
+  } = {},
+): Calls {
   const calls: Calls = { posts: [], puts: [], planReads: 0 };
-  let current = state('trial');
+  let current = state(opts.from ?? 'trial', 3, opts.mark);
+  let refuse = opts.refuse;
   const plan = opts.plan ?? planFixture();
   void renderApp('/admin/platform/orgs/o1?tab=plan', {
     session: 'admin',
@@ -75,19 +86,26 @@ function open(opts: { plan?: OrgPlanDto; refuse?: Response } = {}): Calls {
         }),
       [`${PLATFORM}/plan`]: () => {
         calls.planReads += 1;
-        return json(plan);
+        return (async () => json(await plan))();
       },
       [`${PLATFORM}/usage`]: () => json(usageFixture()),
       [`${PLATFORM}/usage/daily`]: () => json(dailyFixture()),
       [`${PLATFORM}/billing/plan`]: (_url, init) => {
         calls.posts.push(JSON.parse(String(init?.body)));
-        return opts.refuse ?? json(billing);
+        const out = refuse ?? json(billing);
+        refuse = undefined;
+        return out;
       },
+      ...catalogHandlers(),
       [`${PLATFORM}/entitlements`]: (_url, init) => {
         if (init?.method !== 'PUT') return json(current);
         const body = JSON.parse(String(init.body)) as { preset: EntitlementPreset };
         calls.puts.push(body);
+        const failed = opts.put?.(body);
+        if (failed) return failed;
         current = state(body.preset, current.revision + 1);
+        if (opts.conflictEqual)
+          return problem(409, 'ENTITLEMENTS_CHANGED', 'The features changed. Reload and retry.');
         return json(current);
       },
     },
@@ -155,5 +173,132 @@ describe('Change plan', () => {
     await user.click(confirm.getByRole('button', { name: 'Apply' }));
     expect(await screen.findByText('The plan changed. Reload and retry.')).toBeVisible();
     expect(calls.puts).toHaveLength(0);
+  });
+
+  it('says what billing does above the feature changes', async () => {
+    const user = userEvent.setup();
+    open();
+    const confirm = await apply(user, /Season Pass/, 'Apply Season Pass');
+    expect(
+      confirm.getByText('Billing moves to Season Pass, $149.00/month, from today.'),
+    ).toBeVisible();
+  });
+
+  it('says billing stops for an unbilled plan and posts it', async () => {
+    const user = userEvent.setup();
+    const calls = open({ from: 'standard' });
+    const confirm = await apply(user, /Stub/, 'Apply Stub');
+    expect(confirm.getByText('Billing stops.')).toBeVisible();
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(calls.puts).toHaveLength(1));
+    expect(calls.posts).toEqual([{ plan: 'trial', interval: 'month' }]);
+  });
+
+  it('says nothing about billing when there is no subscription', async () => {
+    const user = userEvent.setup();
+    open({ plan: planFixture({ subscription: null }) });
+    const confirm = await apply(user, /Season Pass/, 'Apply Season Pass');
+    expect(confirm.queryByText(/Billing/)).toBeNull();
+  });
+
+  it('uses the other interval when the target has no price for the current one', async () => {
+    const user = userEvent.setup();
+    const sub = planFixture().subscription;
+    const calls = open({
+      plan: planFixture({ subscription: sub && { ...sub, interval: 'year' } }),
+    });
+    const confirm = await apply(user, /Admit One/, 'Apply Admit One');
+    expect(
+      confirm.getByText('Billing moves to Admit One, $49.00/month, from today.'),
+    ).toBeVisible();
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(calls.puts).toHaveLength(1));
+    expect(calls.posts).toEqual([{ plan: 'starter', interval: 'month' }]);
+  });
+
+  it('refuses a plan priced by quote before any write', async () => {
+    const user = userEvent.setup();
+    const calls = open();
+    const confirm = await apply(user, /Enterprise/, 'Apply Enterprise');
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    expect(await confirm.findByRole('alert')).toHaveTextContent(
+      'Enterprise is priced by quote. Send a quote first.',
+    );
+    expect(calls.posts).toHaveLength(0);
+    expect(calls.puts).toHaveLength(0);
+  });
+
+  it('refuses Admit One with the footer off before any write', async () => {
+    const user = userEvent.setup();
+    const calls = open({ mark: 'none' });
+    const confirm = await apply(user, /Admit One/, 'Apply Admit One');
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    expect(await confirm.findByRole('alert')).toHaveTextContent(
+      'Admit One keeps the PassBook footer. Remove the PassBook footer override first.',
+    );
+    expect(calls.posts).toHaveLength(0);
+    expect(calls.puts).toHaveLength(0);
+  });
+
+  it('says the subscription moved when the features are refused, and retries the features only', async () => {
+    const user = userEvent.setup();
+    let fail = true;
+    const calls = open({
+      put: () => {
+        if (!fail) return undefined;
+        fail = false;
+        return problem(422, 'VALIDATION_FAILED', 'That value is not allowed.');
+      },
+    });
+    const confirm = await apply(user, /Season Pass/, 'Apply Season Pass');
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    expect(await confirm.findByRole('alert')).toHaveTextContent(
+      'Subscription moved to Season Pass. Features not saved: That value is not allowed.',
+    );
+    await user.click(confirm.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(calls.puts).toHaveLength(2));
+    expect(calls.posts).toHaveLength(1);
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  });
+
+  it('counts a conflict that left the target plan in place as done', async () => {
+    const user = userEvent.setup();
+    const calls = open({ conflictEqual: true });
+    const confirm = await apply(user, /Season Pass/, 'Apply Season Pass');
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(calls.puts).toHaveLength(1);
+  });
+
+  it.each([
+    ['ORG_PERSONAL', 'A personal organization stays on its plan.'],
+    [
+      'PLAN_ORG_KIND_MISMATCH',
+      'That plan does not fit this organization type. Choose another plan.',
+    ],
+  ])('shows the %s refusal and writes no features', async (code, sentence) => {
+    const user = userEvent.setup();
+    const calls = open({ refuse: problem(409, code, sentence) });
+    const confirm = await apply(user, /Season Pass/, 'Apply Season Pass');
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    expect(await confirm.findByRole('alert')).toHaveTextContent(sentence);
+    expect(calls.puts).toHaveLength(0);
+  });
+
+  it('moves billing on the second try after a step-up, then saves the features', async () => {
+    const user = userEvent.setup();
+    const calls = open({ refuse: problem(403, 'STEP_UP_REQUIRED', 'Sign in again to continue.') });
+    const confirm = await apply(user, /Season Pass/, 'Apply Season Pass');
+    await user.click(confirm.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(pendingStepUp()).not.toBeNull());
+    dismissStepUp();
+    await user.click(await confirm.findByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(calls.puts).toHaveLength(1));
+    expect(calls.posts).toHaveLength(2);
+  });
+
+  it('keeps Change plan unavailable while the plan loads', async () => {
+    open({ plan: new Promise<OrgPlanDto>(() => {}) });
+    expect(await screen.findByRole('button', { name: 'Change plan' })).toBeDisabled();
   });
 });

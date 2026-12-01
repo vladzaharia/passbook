@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { OrgPlanSchema } from '@/shared/contracts/org-plan.ts';
 import { UsageDailySchema, type UsageMeterName, UsageSchema } from '@/shared/contracts/usage.ts';
 import { api } from '@/web/lib/api.ts';
+import { useCatalogVersion, useCatalogVersions } from '../../platform/catalog/queries.ts';
 
 const base = (orgId: string) => `/api/v1/platform/orgs/${encodeURIComponent(orgId)}`;
 
@@ -30,4 +31,11 @@ export function usePlatformOrgUsageDaily(orgId: string, meter: UsageMeterName, e
       api.get(`${base(orgId)}/usage/daily?meter=${meter}`, UsageDailySchema, { signal }),
     staleTime: 60_000,
   });
+}
+
+/** The plans of the newest published catalog version: what the billing route sells from. */
+export function usePublishedCatalogPlans() {
+  const versions = useCatalogVersions();
+  const published = versions.data?.items.find((v) => v.status === 'published');
+  return useCatalogVersion(published?.version).data?.plans;
 }
