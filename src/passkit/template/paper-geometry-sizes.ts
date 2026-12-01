@@ -3,6 +3,7 @@
  * A6, DL), the cards and the home sheet that carries them, and the half-letter fit of the half-sheet
  * designs. Millimetres from the sheet's top-left corner; the page CSS and the PDF both read these.
  */
+import { PRINT_CODE_C128_MODULES } from '../../shared/print-code-layout.ts';
 import { PAPER_SPECS, type PaperSheet, type PaperSize, type PaperSpec } from './paper.ts';
 
 export interface Box {
@@ -57,9 +58,12 @@ export function codeSize(
     const whole = (spec.qrMm * (modules + 2 * QR_QUIET_MODULES)) / modules;
     return { w: whole, h: whole };
   }
-  // 332 modules plus a 10-module quiet zone each side. A size with no Code 128 width never draws at 0 mm.
+  // The code's modules plus a 10-module quiet zone each side. A size with no Code 128 width never draws at 0 mm.
   const bar = codeSymbolMm(spec, 'code128');
-  return { w: (bar * (332 + 20)) / 332, h: Math.max(13, bar * 0.22) };
+  return {
+    w: (bar * (PRINT_CODE_C128_MODULES + 20)) / PRINT_CODE_C128_MODULES,
+    h: Math.max(13, bar * 0.22),
+  };
 }
 
 /** Strip margins: the stub and the ATB are die-cut stock, the rest keep the 8 mm printer margin. */
