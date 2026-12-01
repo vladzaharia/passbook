@@ -42,7 +42,7 @@ async function org(plan: string) {
     'UPDATE billing_subscriptions SET plan_id = ?, starts_at = ? WHERE org_id = ?',
     [plan, START - 86_400_000, o.orgId],
   );
-  const template = makeTemplate({ orgId: o.orgId });
+  const template = makeTemplate({ orgId: o.orgId, id: `tpl-${o.orgId}` });
   await persistTemplate(rk.kit.fx, template.resolved);
   return {
     orgId: o.orgId,
@@ -105,6 +105,6 @@ describe('event passes', () => {
     const o = await org('starter');
     const days = Array.from({ length: 11 }, (_, i) => `2030-02-${String(i + 1).padStart(2, '0')}`);
     const res = await create(o, { ...pass(o), onSaleFrom: '2030-01-05', doorDays: days }, 'e3');
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
   });
 });

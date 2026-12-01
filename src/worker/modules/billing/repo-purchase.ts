@@ -37,13 +37,6 @@ export const standingPurchaseRows = (db: D1Database, orgId: string) =>
     [orgId],
   );
 
-export const purchaseRowById = (db: D1Database, orgId: string, id: string) =>
-  first<PurchaseRowFull>(
-    db,
-    `SELECT ${COLUMNS} FROM billing_purchases WHERE org_id = ? AND id = ?`,
-    [orgId, id],
-  );
-
 /** The rows a call with this key made: the purchase and the add-ons it required. */
 export const purchaseRowsByKey = (db: D1Database, orgId: string, key: string) =>
   all<PurchaseRowFull>(

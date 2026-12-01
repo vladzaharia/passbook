@@ -48,9 +48,6 @@ export async function listPurchases(
   return { purchases: p.rows.map((r) => dto(r, p.zone)) };
 }
 
-export const changed = () =>
-  new ConflictError('The plan changed. Reload and retry.', 'BILLING_CHANGED');
-
 /**
  * Buys an add-on and the add-ons it requires, priced together. The customer's accepted total must still be the
  * preview's. With AutoUp on and the trigger tipped the call is the move, which only `autoUp: true` takes (C14).
