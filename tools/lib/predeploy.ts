@@ -1,4 +1,5 @@
 import { strictEmail } from '../../src/shared/email.ts';
+import { ANDROID_FINGERPRINT, IOS_APP_ID } from '../../src/worker/modules/app-links/documents.ts';
 import { macKeyProblems } from '../../src/worker/platform/mac-key-config.ts';
 
 interface WranglerConfig {
@@ -52,6 +53,7 @@ export function predeployProblems(
     );
   problems.push(
     ...cimdProblems(config.vars ?? {}),
+    ...appLinkProblems(config.vars ?? {}),
     ...domainProblems(config),
     ...macKeyProblems(
       { pin: config.vars?.MAC_KEY_VERSION, previous: config.vars?.MAC_KEY_VERSION_PREVIOUS },
@@ -81,6 +83,23 @@ function cimdProblems(vars: Record<string, unknown>): string[] {
   return id === `${base}${CIMD_PATH}`
     ? []
     : [`vars.OIDC_CLIENT_ID must be ${base}${CIMD_PATH} to use a client metadata document.`];
+}
+
+/** The app association files: every listed iOS app id and Android fingerprint must be well formed (empty is allowed: the file is then not served). */
+function appLinkProblems(vars: Record<string, unknown>): string[] {
+  const entries = (v: unknown) =>
+    String(v ?? '')
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+  return [
+    ...entries(vars.APP_LINK_IOS_APP_IDS)
+      .filter((id) => !IOS_APP_ID.test(id))
+      .map((id) => `vars.APP_LINK_IOS_APP_IDS: ${id} is not <TEAMID>.<bundle id>.`),
+    ...entries(vars.APP_LINK_ANDROID)
+      .filter((print) => !ANDROID_FINGERPRINT.test(print))
+      .map((print) => `vars.APP_LINK_ANDROID: ${print} is not a SHA-256 fingerprint (AA:BB:...).`),
+  ];
 }
 
 /**

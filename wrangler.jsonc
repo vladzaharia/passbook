@@ -73,6 +73,10 @@
     "OIDC_USER_GROUP": "wallet_users,passbook_users",
     // The ID token's `amr` must contain this (a passkey). Empty turns the check off, for a mock provider.
     "OIDC_REQUIRE_AMR": "",
+    // Native staff apps: iOS app ids (comma list) for /.well-known/apple-app-site-association, and the Android
+    // signing SHA-256 fingerprints (comma list; release and Play) for /.well-known/assetlinks.json. Empty: 404.
+    "APP_LINK_IOS_APP_IDS": "48H7CLBV8Y.mobile.passbook.scanner",
+    "APP_LINK_ANDROID": "",
     "PLATFORM_PASS_TYPE_ID": "pass.im.plrs.wallet",
     "PLATFORM_TEAM_ID": "48H7CLBV8Y",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFujM8ev6K0ns9wy",

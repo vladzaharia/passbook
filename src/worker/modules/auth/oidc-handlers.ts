@@ -19,6 +19,7 @@ import {
 } from './cookies.ts';
 import { landingFor } from './landing.ts';
 import { MAGIC_TTL_MS } from './magic-service.ts';
+import { finishNativeCallback } from './native-callback.ts';
 import { safeNext } from './next.ts';
 import { OIDC_SCOPE, oidcRedirectUri, usesCimd } from './oidc-cimd.ts';
 import {
@@ -73,10 +74,10 @@ export function noAccess(c: Context<AppBindings>) {
   return c.html(noAccessPage(c.var.nonce, safeNext(c.req.query('next')), requestTheme(c)));
 }
 
-type Discovered = Awaited<ReturnType<typeof discover>>;
+export type Discovered = Awaited<ReturnType<typeof discover>>;
 
 /** Saves a flow and sends the browser to the provider. `retried` marks the one restart for a missing passkey. */
-async function beginFlow(
+export async function beginFlow(
   c: Context<AppBindings>,
   rp: RelyingParty,
   discovered: Discovered,
@@ -86,6 +87,8 @@ async function beginFlow(
     maxAge?: 0;
     retried?: boolean;
     stepUpStartedAt?: number;
+    /** The native app flow this round trip belongs to (kept across the passkey retry). */
+    nativeId?: string;
   },
 ) {
   const ctx = serviceContext(c);
@@ -100,6 +103,7 @@ async function beginFlow(
     expiresAt: ctx.clock.now() + FLOW_TTL_MS,
     ...(input.retried ? { retried: true } : {}),
     ...(input.stepUpStartedAt === undefined ? {} : { stepUpStartedAt: input.stepUpStartedAt }),
+    ...(input.nativeId ? { nativeId: input.nativeId } : {}),
   });
   setBindingCookie(c, OIDC_COOKIE, binding, FLOW_TTL_MS / 1000);
   return c.redirect(
@@ -197,6 +201,7 @@ export async function callbackOidc(c: Context<AppBindings>) {
         next,
         prompt: 'login',
         retried: true,
+        ...(flow.native_id ? { nativeId: flow.native_id } : {}),
         ...(flow.step_up_started_at === null
           ? {}
           : { maxAge: 0 as const, stepUpStartedAt: ctx.clock.now() }),
@@ -219,6 +224,16 @@ export async function callbackOidc(c: Context<AppBindings>) {
   const groups = Array.isArray(claims.groups)
     ? claims.groups.filter((g): g is string => typeof g === 'string')
     : [];
+  if (flow.native_id) {
+    return finishNativeCallback(c, ctx, flow.native_id, Boolean(needed), {
+      sub: String(claims.sub),
+      email: typeof claims.email === 'string' ? claims.email : undefined,
+      name: typeof claims.name === 'string' ? claims.name : undefined,
+      emailVerified: claims.email_verified === true,
+      groups,
+      ...(typeof claims.auth_time === 'number' ? { authTime: claims.auth_time * 1000 } : {}),
+    });
+  }
   const proofBinding = ctx.ids.token(32);
   try {
     const result = await signInOidc(

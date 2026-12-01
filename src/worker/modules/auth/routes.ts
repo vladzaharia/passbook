@@ -1,16 +1,20 @@
 import {
   LogoutQuerySchema,
   MagicLinkRequestSchema,
+  NativeReturnQuerySchema,
+  NativeStartQuerySchema,
   OidcStartQuerySchema,
   OkSchema,
   SessionResponseSchema,
 } from '../../../shared/contracts/index.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { sameOriginOnly } from '../../platform/csrf.ts';
+import { BadRequestError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { breakglassForm, breakglassSignIn } from './breakglass-handlers.ts';
 import { confirmMagic, consumeMagic, requestMagic } from './magic-handlers.ts';
 import { resendMagic } from './magic-resend.ts';
+import { exchangeNative, returnNative, startNative } from './native-handlers.ts';
 import { clientMetadataDocument } from './oidc-cimd.ts';
 import { callbackOidc, noAccess, startOidc } from './oidc-handlers.ts';
 import { getSession, logout } from './session-handlers.ts';
@@ -22,6 +26,8 @@ authRoutes.use('/logout', sameOriginOnly);
 authRoutes.use('/magic/*', limitBody(16 * 1024));
 authRoutes.use('/breakglass', sameOriginOnly);
 authRoutes.use('/breakglass', limitBody(4 * 1024));
+// Not same-origin: the app's own load has no Origin. The handler's guards take its place.
+authRoutes.use('/native/exchange', limitBody(2 * 1024));
 register(
   authRoutes,
   'auth',
@@ -49,6 +55,48 @@ register(
     summary: 'Client ID Metadata Document for Polaris ID (when OIDC_CLIENT_ID is its URL)',
   },
   clientMetadataDocument,
+);
+const invalidNative = () =>
+  new BadRequestError('Invalid sign-in request.', 'NATIVE_REQUEST_INVALID');
+register(
+  authRoutes,
+  'auth',
+  {
+    method: 'get',
+    path: '/native/start',
+    summary: 'Start Polaris ID sign-in for the native staff app',
+    query: NativeStartQuerySchema,
+    status: 302,
+    public: true,
+    invalid: invalidNative,
+  },
+  startNative,
+);
+register(
+  authRoutes,
+  'auth',
+  {
+    method: 'get',
+    path: '/native/return',
+    summary: 'Hand the sign-in code to the native staff app (HTML)',
+    query: NativeReturnQuerySchema,
+    public: true,
+    invalid: invalidNative,
+  },
+  returnNative,
+);
+// No `body` in the spec: the app posts a form from its WebView.
+register(
+  authRoutes,
+  'auth',
+  {
+    method: 'post',
+    path: '/native/exchange',
+    summary: 'Trade a native sign-in code for a session',
+    status: 302,
+    public: true,
+  },
+  exchangeNative,
 );
 register(
   authRoutes,

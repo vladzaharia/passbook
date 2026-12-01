@@ -47,6 +47,7 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'ai_budget_alerts',
   'apns_keys',
   'auth_identities',
+  'auth_native_flows',
   'authority_grant_leaks',
   'console_email_grace',
   'device_pass_blocks',

@@ -267,6 +267,7 @@ export async function purgeExpired(db: Db, now: number): Promise<Record<string, 
   return {
     magicLinks: await del('magic_links', 'expires_at < ?', now - DAY),
     oidcFlows: await del('oidc_flows', 'expires_at < ?', now),
+    nativeFlows: await del('auth_native_flows', 'expires_at < ?', now),
     sessions: await del(
       'sessions',
       'expires_at < ? OR idle_expires_at < ? OR (revoked_at IS NOT NULL AND revoked_at < ?)',
@@ -277,54 +278,3 @@ export async function purgeExpired(db: Db, now: number): Promise<Record<string, 
     counters: await pruneCounters(db, now - 2 * DAY),
   };
 }
-
-// OIDC flow state
-
-export interface FlowRow {
-  nonce: string;
-  code_verifier: string;
-  redirect_path: string | null;
-  /** 1: this flow already restarted once with prompt=login because the first came back without a passkey. */
-  retried: number;
-  /** When a step-up flow started (ms); null for an ordinary sign-in. */
-  step_up_started_at: number | null;
-}
-
-export async function insertFlow(
-  db: Db,
-  flow: {
-    stateHash: string;
-    nonce: string;
-    verifier: string;
-    redirectPath: string | null;
-    bindingHash: string;
-    expiresAt: number;
-    retried?: boolean;
-    stepUpStartedAt?: number;
-  },
-): Promise<void> {
-  await run(
-    db,
-    `INSERT INTO oidc_flows (state_hash, nonce, code_verifier, redirect_path, browser_binding_hash, expires_at, retried, step_up_started_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      flow.stateHash,
-      flow.nonce,
-      flow.verifier,
-      flow.redirectPath,
-      flow.bindingHash,
-      flow.expiresAt,
-      flow.retried ? 1 : 0,
-      flow.stepUpStartedAt ?? null,
-    ],
-  );
-}
-
-/** Single use: the row is gone once returned. A wrong browser binding consumes nothing. */
-export const consumeFlow = (db: Db, stateHash: string, bindingHash: string, now: number) =>
-  first<FlowRow>(
-    db,
-    `DELETE FROM oidc_flows WHERE state_hash = ? AND browser_binding_hash = ? AND expires_at > ?
-     RETURNING nonce, code_verifier, redirect_path, retried, step_up_started_at`,
-    [stateHash, bindingHash, now],
-  );
