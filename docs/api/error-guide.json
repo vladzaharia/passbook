@@ -5,36 +5,6 @@
     "fix": "Check the key's scopes and organization with GET /api/v1/api-keys/me, then send the request again.",
     "retryable": false
   },
-  "ADDON_INCLUDED": {
-    "title": "Add-on included",
-    "when": "The plan already includes this add-on.",
-    "fix": "Skip the purchase.",
-    "retryable": false
-  },
-  "ADDON_NOT_FOUND": {
-    "title": "Add-on not found",
-    "when": "The add-on id is not in the catalog.",
-    "fix": "List add-ons and use an id from the list.",
-    "retryable": false
-  },
-  "ADDON_NOT_KEEPABLE": {
-    "title": "Add-on cannot be kept",
-    "when": "A keepAddonIds entry is not an add-on the lower plan sells, or it is not in use.",
-    "fix": "Send only add-on ids that the preview lists under keep.",
-    "retryable": false
-  },
-  "ADDON_NOT_SOLD": {
-    "title": "Add-on not sold",
-    "when": "The current plan does not sell this add-on.",
-    "fix": "Pick an add-on the plan sells, or change plan.",
-    "retryable": false
-  },
-  "ADDON_REQUIRED": {
-    "title": "Add-on needs another",
-    "when": "A kept add-on needs a parent add-on that is not kept.",
-    "fix": "Keep the add-on it requires too, or untick this one, then send the request again.",
-    "retryable": false
-  },
   "ADMITS_TOO_MANY": {
     "title": "Too many admitted pass types",
     "when": "The scanner's admits list names more pass types than allowed, counting each event's.",
@@ -233,12 +203,6 @@
     "fix": "Leave apnsBinding out of the request.",
     "retryable": false
   },
-  "APPLE_PROVISIONER_UNAVAILABLE": {
-    "title": "Apple provisioner unavailable",
-    "when": "The service that creates Apple identities cannot be reached right now.",
-    "fix": "Wait a few minutes, then send the request again.",
-    "retryable": true
-  },
   "APPROVAL_GRANT_INVALID": {
     "title": "Approval no longer valid",
     "when": "The approval grant on the request was used, expired or changed before the action ran.",
@@ -371,30 +335,6 @@
     "fix": "Use a key with the scope the operation lists, or ask an org admin.",
     "retryable": false
   },
-  "AUTOUP_INSTEAD": {
-    "title": "Plan move is cheaper",
-    "when": "A higher plan costs less than this purchase, and AutoUp would move to it.",
-    "fix": "Confirm the move or turn AutoUp off.",
-    "retryable": false
-  },
-  "AUTOUP_UNAVAILABLE": {
-    "title": "AutoUp unavailable",
-    "when": "AutoUp cannot move this org right now.",
-    "fix": "Buy the add-on, or change plan from the plan page.",
-    "retryable": false
-  },
-  "BACKFILL_UNSUPPORTED": {
-    "title": "Backfill not supported",
-    "when": "The connector cannot list records, so there is nothing to backfill.",
-    "fix": "Use a connector that reads records, or sync normally.",
-    "retryable": false
-  },
-  "BACKFILL_WINDOW": {
-    "title": "Backfill window not allowed",
-    "when": "The window is longer than a year or ends in the future.",
-    "fix": "Send a from and to that span at most a year and have begun.",
-    "retryable": false
-  },
   "BILLING_CHANGED": {
     "title": "Billing changed",
     "when": "The org's plan or billing account changed between the request starting and its write.",
@@ -419,40 +359,16 @@
     "fix": "Stage the PNG again with POST /api/v1/orgs/{orgId}/brand-assets and name the new sha.",
     "retryable": false
   },
-  "BRAND_CHANGED": {
-    "title": "Brand changed",
-    "when": "The brand was edited after you read it, so expectedRevision is stale.",
-    "fix": "Read the brand again, apply your change to the new revision and send it again.",
-    "retryable": false
-  },
-  "BRAND_ID_RETIRED": {
-    "title": "Brand identity retired",
-    "when": "This brand's identity of that provider was retired, and a retirement is final.",
-    "fix": "Create a new brand and start the identity there.",
-    "retryable": false
-  },
   "BRAND_IMAGE_NOT_FOUND": {
     "title": "Brand image not found",
     "when": "The organization has no stored image for this slot or hash.",
     "fix": "Upload the image with PUT /api/v1/orgs/{id}/branding/{slot} and use the URL it returns.",
     "retryable": false
   },
-  "BRAND_IN_USE": {
-    "title": "Brand in use",
-    "when": "A template, a Live release or a Live pass still uses the brand, so it cannot be archived.",
-    "fix": "Move its templates and passes to another brand, then archive it.",
-    "retryable": false
-  },
   "BRAND_MARK_NOT_ALLOWED": {
     "title": "Brand mark not on plan",
     "when": "The organization's plan does not include this branding setting.",
     "fix": "Remove the setting, or ask the platform owner to enable it for the organization.",
-    "retryable": false
-  },
-  "BRAND_NOT_FOUND": {
-    "title": "Brand not found",
-    "when": "No brand with this id exists in the organization.",
-    "fix": "List the brands with GET /api/v1/orgs/{orgId}/brands and use one of its ids.",
     "retryable": false
   },
   "BROADCAST_EMPTY": {
@@ -581,12 +497,6 @@
     "fix": "Wait for the running job to finish, then start the new one.",
     "retryable": false
   },
-  "BUNDLE_BRAND_MIXED": {
-    "title": "Bundle mixes brands",
-    "when": "The bundle lists passes that belong to different brands.",
-    "fix": "Keep one brand per bundle: remove the passes of the other brands or make a bundle for each.",
-    "retryable": false
-  },
   "BUNDLE_DUPLICATE_PASS": {
     "title": "Duplicate pass in bundle",
     "when": "The same pass id appears twice in the bundle.",
@@ -653,22 +563,10 @@
     "fix": "Leave the url out, or create a URL endpoint instead.",
     "retryable": false
   },
-  "CATALOG_CURRENT": {
-    "title": "Current version",
-    "when": "The newest published version cannot be retired.",
-    "fix": "Publish a newer version first, then retire this one.",
-    "retryable": false
-  },
   "CATALOG_DRAFT_EXISTS": {
     "title": "Draft already open",
     "when": "A catalog draft is open; only one at a time.",
     "fix": "Edit or publish the open draft, shown in the message.",
-    "retryable": false
-  },
-  "CATALOG_INVALID": {
-    "title": "Draft breaks catalog rules",
-    "when": "The draft has errors, so it cannot be published.",
-    "fix": "Read the violations in the response, fix them in the draft and publish again.",
     "retryable": false
   },
   "CATALOG_NOT_DRAFT": {
@@ -683,12 +581,6 @@
     "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
     "retryable": false
   },
-  "CATALOG_NOT_PUBLISHED": {
-    "title": "Version not published",
-    "when": "Only a published version can be retired.",
-    "fix": "Publish the draft, or delete it instead.",
-    "retryable": false
-  },
   "CATALOG_PATCH_INVALID": {
     "title": "Invalid entitlement value",
     "when": "A draft edit names an entitlement key that does not exist, a value that does not fit the key's kind (null is only valid for a limit), or sets and removes the same key.",
@@ -699,24 +591,6 @@
     "title": "Unknown plan, add-on, meter or row",
     "when": "The edit names a plan, add-on, meter or row the draft does not have.",
     "fix": "Read the draft, then name only what it holds.",
-    "retryable": false
-  },
-  "CATALOG_PUBLISH_RUNNING": {
-    "title": "Publish running",
-    "when": "Another publish or retire of the catalog is still running.",
-    "fix": "Read its progress with GET /api/v1/platform/catalog/versions/{id}/publish-status and retry when it ends.",
-    "retryable": true
-  },
-  "CATALOG_RETIRED": {
-    "title": "Version retired",
-    "when": "This version was already retired.",
-    "fix": "Nothing to do.",
-    "retryable": false
-  },
-  "CATALOG_RUN_NOT_FOUND": {
-    "title": "No publish run",
-    "when": "This version has no publish or retire run.",
-    "fix": "Publish the version to start one.",
     "retryable": false
   },
   "CATALOG_VERSION_CONFLICT": {
@@ -772,18 +646,6 @@
     "when": "Another request changed the connection while yours was running.",
     "fix": "Fetch it with GET /api/v1/connections/{id} and send the change again.",
     "retryable": true
-  },
-  "CONNECTION_CONFLICT_NOT_FOUND": {
-    "title": "Conflict not found",
-    "when": "No conflict with that id exists on this connection.",
-    "fix": "List the conflicts with GET /api/v1/connections/{id}/conflicts and use an id from the list.",
-    "retryable": false
-  },
-  "CONNECTION_CONFLICT_RESOLVED": {
-    "title": "Conflict resolved",
-    "when": "The conflict was already resolved with the other side.",
-    "fix": "Read the conflict to see which side was kept; a resolved conflict does not reopen.",
-    "retryable": false
   },
   "CONNECTION_DISABLED": {
     "title": "Connection disabled",
@@ -947,30 +809,6 @@
     "fix": "Check the id with GET /api/v1/scan/events.",
     "retryable": false
   },
-  "EVENT_PASS_CHANGED": {
-    "title": "Event pass changed",
-    "when": "The event pass changed since the preview.",
-    "fix": "Read it again and retry.",
-    "retryable": false
-  },
-  "EVENT_PASS_NOT_FOUND": {
-    "title": "Event pass not found",
-    "when": "The event pass id does not belong to this org.",
-    "fix": "Check the id.",
-    "retryable": false
-  },
-  "EVENT_PASS_NOT_SOLD": {
-    "title": "Event pass not sold",
-    "when": "The catalog does not sell this event pass.",
-    "fix": "Pick a pass the catalog sells.",
-    "retryable": false
-  },
-  "EVENT_PASS_STARTED": {
-    "title": "Event pass started",
-    "when": "The event pass has already started and cannot change.",
-    "fix": "Buy another pass for the new dates.",
-    "retryable": false
-  },
   "EVENT_TEMPLATE_NO_CHECK_IN": {
     "title": "Template has no check-in",
     "when": "The event's template has no check-in action.",
@@ -999,48 +837,6 @@
     "title": "externalId in use",
     "when": "Another pass of this template has that externalId.",
     "fix": "Send a new externalId, or PATCH the existing pass.",
-    "retryable": false
-  },
-  "HOOKS_NEEDS_WEBHOOK_MODE": {
-    "title": "Webhook mode required",
-    "when": "The connection is not in webhook mode, so it has no callback URL to register.",
-    "fix": "Set the connection to webhook mode, then register the hooks again.",
-    "retryable": false
-  },
-  "HOOKS_UNSUPPORTED": {
-    "title": "Hooks not supported",
-    "when": "The connector does not manage vendor webhooks.",
-    "fix": "Register the webhook in the vendor's own settings instead.",
-    "retryable": false
-  },
-  "IDENTITY_BRAND_MISMATCH": {
-    "title": "Identity belongs to another brand",
-    "when": "The signing identity named for a pass belongs to a different brand.",
-    "fix": "Use the brand's own identity, the organization's, or leave identityId out.",
-    "retryable": false
-  },
-  "IDENTITY_BRAND_OWNED": {
-    "title": "Identity belongs to a brand",
-    "when": "The identity set as the organization default belongs to a brand.",
-    "fix": "Choose an organization identity, or give the identity to the brand's own passes instead.",
-    "retryable": false
-  },
-  "IDENTITY_IN_USE": {
-    "title": "Identity in use",
-    "when": "Passes or templates still use this identity, so it cannot be removed.",
-    "fix": "Move them to another identity with PATCH /api/v1/identities/{id}, then send the request again.",
-    "retryable": false
-  },
-  "IDENTITY_KEY_UNREADABLE": {
-    "title": "Signing key unreadable",
-    "when": "The identity's signing key cannot be decrypted.",
-    "fix": "Wait a few minutes, then send the request again. If it persists, contact support.",
-    "retryable": true
-  },
-  "IDENTITY_RETIRE_CONFIRM": {
-    "title": "Name does not match",
-    "when": "confirm is not the brand's name, or the organization's name for its own identity.",
-    "fix": "Send the exact name in confirm, then retry the retire.",
     "retryable": false
   },
   "OAUTH_HOST_REFUSED": {
@@ -2027,12 +1823,6 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
-  "OVER_NEW_LIMIT": {
-    "title": "Over the new plan's limit",
-    "when": "The organization has more objects than the new plan allows.",
-    "fix": "Archive or remove the objects listed in the error, then send the request again.",
-    "retryable": false
-  },
   "PAIRING_INVALID": {
     "title": "Pairing code invalid",
     "when": "The pairing code is wrong, used or expired.",
@@ -2111,12 +1901,6 @@
     "fix": "Use the replacement pass id from the message, then send the request again. API writes by the old id to a replaced pass are forwarded; connector syncs are refused.",
     "retryable": false
   },
-  "PASS_SETUP_BRAND_FIELD": {
-    "title": "Not a brand setting",
-    "when": "A pass-setup change with brandId names channels or a field only the organization sets.",
-    "fix": "Send name, passColors, logoHasName, accent or support; change the rest without brandId.",
-    "retryable": false
-  },
   "PASS_SETUP_CHANGED": {
     "title": "Setup changed",
     "when": "Another request changed the organization's setup, or its wallet account, after your read.",
@@ -2177,40 +1961,10 @@
     "fix": "Name a manager in the request.",
     "retryable": false
   },
-  "PLAN_HOLD": {
-    "title": "Plan on hold",
-    "when": "A downgrade is not allowed until the 3-month hold of the last change ends.",
-    "fix": "Retry after the holdEnds date in the preview.",
-    "retryable": false
-  },
-  "PLAN_NOT_AVAILABLE": {
-    "title": "Plan not available",
-    "when": "The plan is not in the catalog for this organization.",
-    "fix": "List the plans with GET /api/v1/catalog and pick one of them.",
-    "retryable": false
-  },
-  "PLAN_NOT_CHANGEABLE": {
-    "title": "Plan cannot be changed here",
-    "when": "The organization's plan is not changed by this route, for example an enterprise or platform-set plan.",
-    "fix": "Ask the platform admin to change the plan.",
-    "retryable": false
-  },
   "PLAN_NOT_FOUND": {
     "title": "Plan not found",
     "when": "The plan is not in the current catalog, or is not billable.",
     "fix": "List plans with GET /api/v1/catalog and send one of their ids.",
-    "retryable": false
-  },
-  "PLAN_ORG_KIND_MISMATCH": {
-    "title": "Plan does not fit organization",
-    "when": "The developer plan is for developer organizations only, and they take no other plan.",
-    "fix": "Choose a plan for this organization type.",
-    "retryable": false
-  },
-  "PLAN_UNCHANGED": {
-    "title": "Plan unchanged",
-    "when": "The organization is already on this plan and interval.",
-    "fix": "Choose a different plan or interval.",
     "retryable": false
   },
   "PRESET_MOVING": {
@@ -2223,12 +1977,6 @@
     "title": "Preset not found",
     "when": "No preset with this name exists.",
     "fix": "Read the names with GET /api/v1/platform/entitlement-presets.",
-    "retryable": false
-  },
-  "PREVIEW_CHANGED": {
-    "title": "Price changed",
-    "when": "The total no longer matches the preview.",
-    "fix": "Preview again and send the new total.",
     "retryable": false
   },
   "PRINTING_OFF": {
@@ -2303,22 +2051,10 @@
     "fix": "List the prints and use an id from the list.",
     "retryable": false
   },
-  "PURCHASE_NOT_FOUND": {
-    "title": "Purchase not found",
-    "when": "The purchase id does not belong to this org.",
-    "fix": "List purchases and use an id from the list.",
-    "retryable": false
-  },
   "PUSH_KEY_NONE": {
     "title": "No push key",
     "when": "The identity team has no push key to remove.",
     "fix": "Upload one with PUT /api/v1/identities/{id}/push-key if you need one.",
-    "retryable": false
-  },
-  "PUSH_KEY_UNREADABLE": {
-    "title": "Push key unreadable",
-    "when": "The identity's push key cannot be decrypted.",
-    "fix": "Replace the push key, then send the request again.",
     "retryable": false
   },
   "RATE_LIMITED": {
@@ -3203,12 +2939,6 @@
     "fix": "Open signInUrl to sign in with Polaris ID again, then repeat the action.",
     "retryable": true
   },
-  "STUB_TOO_MANY_LIVE": {
-    "title": "Too many live passes for Stub",
-    "when": "Stub holds fewer live passes than the organization has.",
-    "fix": "Remove or archive passes, then send the request again.",
-    "retryable": false
-  },
   "TAGS_OFF": {
     "title": "Tags off",
     "when": "NFC tags are not turned on for the organization.",
@@ -3743,12 +3473,6 @@
     "fix": "Send Authorization: Bearer $PASSBOOK_KEY.",
     "retryable": false
   },
-  "UNDO_NOT_ALLOWED": {
-    "title": "Undo not allowed",
-    "when": "The change is older than 7 days, the period has closed, or it was not a manual upgrade.",
-    "fix": "Change the plan again instead.",
-    "retryable": false
-  },
   "UNDO_SUPERSEDED": {
     "title": "Undo superseded",
     "when": "A later scan replaced this one.",
@@ -3982,18 +3706,6 @@
     "when": "The template uses wallet features the provider's native format cannot show.",
     "fix": "Remove the unsupported features or release without this provider.",
     "retryable": false
-  },
-  "WALLET_PROVIDER_DISABLED": {
-    "title": "Wallet not released",
-    "when": "The wallet provider named in the request is not released for this platform yet.",
-    "fix": "Use a released provider, then send the request again.",
-    "retryable": false
-  },
-  "WALLET_REISSUE_KEYSET": {
-    "title": "Credentials unavailable",
-    "when": "The reissue could not read its signing credentials.",
-    "fix": "Wait a few minutes, then start the reissue again.",
-    "retryable": true
   },
   "WALLET_RUN_BUSY": {
     "title": "Run busy",
@@ -4619,18 +4331,6 @@
     "fix": "Stay in Test, or do it in admin or from your server with a key.",
     "retryable": false
   },
-  "APP_SESSION_STEP_UP": {
-    "title": "Fresh sign-in needed in the app",
-    "when": "A session started in the PassBook app called a route that needs a fresh sign-in, and its last sign-in is older than ten minutes.",
-    "fix": "Sign in to the app again, then retry.",
-    "retryable": false
-  },
-  "APP_SESSION_SCOPE": {
-    "title": "Not available in the app",
-    "when": "A session started in the PassBook app called a route outside the scanning allowlist.",
-    "fix": "Use the web console for this.",
-    "retryable": false
-  },
   "SIMULATE_DEVICE_NOT_FOUND": {
     "title": "Simulated device not found",
     "when": "The deviceId is not a simulated device of this pass.",
@@ -4959,6 +4659,384 @@
     "title": "Passes not allowed",
     "when": "The member who started the run cannot change passes in this organization.",
     "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
+    "retryable": false
+  },
+  "CONNECTION_CONFLICT_NOT_FOUND": {
+    "title": "Conflict not found",
+    "when": "No conflict with that id exists on this connection.",
+    "fix": "List the conflicts with GET /api/v1/connections/{id}/conflicts and use an id from the list.",
+    "retryable": false
+  },
+  "CONNECTION_CONFLICT_RESOLVED": {
+    "title": "Conflict resolved",
+    "when": "The conflict was already resolved with the other side.",
+    "fix": "Read the conflict to see which side was kept; a resolved conflict does not reopen.",
+    "retryable": false
+  },
+  "BACKFILL_UNSUPPORTED": {
+    "title": "Backfill not supported",
+    "when": "The connector cannot list records, so there is nothing to backfill.",
+    "fix": "Use a connector that reads records, or sync normally.",
+    "retryable": false
+  },
+  "BACKFILL_WINDOW": {
+    "title": "Backfill window not allowed",
+    "when": "The window is longer than a year or ends in the future.",
+    "fix": "Send a from and to that span at most a year and have begun.",
+    "retryable": false
+  },
+  "HOOKS_NEEDS_WEBHOOK_MODE": {
+    "title": "Webhook mode required",
+    "when": "The connection is not in webhook mode, so it has no callback URL to register.",
+    "fix": "Set the connection to webhook mode, then register the hooks again.",
+    "retryable": false
+  },
+  "HOOKS_UNSUPPORTED": {
+    "title": "Hooks not supported",
+    "when": "The connector does not manage vendor webhooks.",
+    "fix": "Register the webhook in the vendor's own settings instead.",
+    "retryable": false
+  },
+  "PLAN_ORG_KIND_MISMATCH": {
+    "title": "Plan does not fit organization",
+    "when": "The developer plan is for developer organizations only, and they take no other plan.",
+    "fix": "Choose a plan for this organization type.",
+    "retryable": false
+  },
+  "CATALOG_INVALID": {
+    "title": "Draft breaks catalog rules",
+    "when": "The draft has errors, so it cannot be published.",
+    "fix": "Read the violations in the response, fix them in the draft and publish again.",
+    "retryable": false
+  },
+  "CATALOG_PUBLISH_RUNNING": {
+    "title": "Publish running",
+    "when": "Another publish or retire of the catalog is still running.",
+    "fix": "Read its progress with GET /api/v1/platform/catalog/versions/{id}/publish-status and retry when it ends.",
+    "retryable": true
+  },
+  "CATALOG_CURRENT": {
+    "title": "Current version",
+    "when": "The newest published version cannot be retired.",
+    "fix": "Publish a newer version first, then retire this one.",
+    "retryable": false
+  },
+  "CATALOG_NOT_PUBLISHED": {
+    "title": "Version not published",
+    "when": "Only a published version can be retired.",
+    "fix": "Publish the draft, or delete it instead.",
+    "retryable": false
+  },
+  "CATALOG_RETIRED": {
+    "title": "Version retired",
+    "when": "This version was already retired.",
+    "fix": "Nothing to do.",
+    "retryable": false
+  },
+  "CATALOG_RUN_NOT_FOUND": {
+    "title": "No publish run",
+    "when": "This version has no publish or retire run.",
+    "fix": "Publish the version to start one.",
+    "retryable": false
+  },
+  "ADDON_NOT_KEEPABLE": {
+    "title": "Add-on cannot be kept",
+    "when": "A keepAddonIds entry is not an add-on the lower plan sells, or it is not in use.",
+    "fix": "Send only add-on ids that the preview lists under keep.",
+    "retryable": false
+  },
+  "ADDON_REQUIRED": {
+    "title": "Add-on needs another",
+    "when": "A kept add-on needs a parent add-on that is not kept.",
+    "fix": "Keep the add-on it requires too, or untick this one, then send the request again.",
+    "retryable": false
+  },
+  "OVER_NEW_LIMIT": {
+    "title": "Over the new plan's limit",
+    "when": "The organization has more objects than the new plan allows.",
+    "fix": "Archive or remove the objects listed in the error, then send the request again.",
+    "retryable": false
+  },
+  "PLAN_HOLD": {
+    "title": "Plan on hold",
+    "when": "A downgrade is not allowed until the 3-month hold of the last change ends.",
+    "fix": "Retry after the holdEnds date in the preview.",
+    "retryable": false
+  },
+  "PLAN_NOT_AVAILABLE": {
+    "title": "Plan not available",
+    "when": "The plan is not in the catalog for this organization.",
+    "fix": "List the plans with GET /api/v1/catalog and pick one of them.",
+    "retryable": false
+  },
+  "PLAN_NOT_CHANGEABLE": {
+    "title": "Plan cannot be changed here",
+    "when": "The organization's plan is not changed by this route, for example an enterprise or platform-set plan.",
+    "fix": "Ask the platform admin to change the plan.",
+    "retryable": false
+  },
+  "PLAN_UNCHANGED": {
+    "title": "Plan unchanged",
+    "when": "The organization is already on this plan and interval.",
+    "fix": "Choose a different plan or interval.",
+    "retryable": false
+  },
+  "STUB_TOO_MANY_LIVE": {
+    "title": "Too many live passes for Stub",
+    "when": "Stub holds fewer live passes than the organization has.",
+    "fix": "Remove or archive passes, then send the request again.",
+    "retryable": false
+  },
+  "UNDO_NOT_ALLOWED": {
+    "title": "Undo not allowed",
+    "when": "The change is older than 7 days, the period has closed, or it was not a manual upgrade.",
+    "fix": "Change the plan again instead.",
+    "retryable": false
+  },
+  "ADDON_INCLUDED": {
+    "title": "Add-on included",
+    "when": "The plan already includes this add-on.",
+    "fix": "Skip the purchase.",
+    "retryable": false
+  },
+  "ADDON_NOT_FOUND": {
+    "title": "Add-on not found",
+    "when": "The add-on id is not in the catalog.",
+    "fix": "List add-ons and use an id from the list.",
+    "retryable": false
+  },
+  "ADDON_NOT_SOLD": {
+    "title": "Add-on not sold",
+    "when": "The current plan does not sell this add-on.",
+    "fix": "Pick an add-on the plan sells, or change plan.",
+    "retryable": false
+  },
+  "AUTOUP_INSTEAD": {
+    "title": "Plan move is cheaper",
+    "when": "A higher plan costs less than this purchase, and AutoUp would move to it.",
+    "fix": "Confirm the move or turn AutoUp off.",
+    "retryable": false
+  },
+  "AUTOUP_UNAVAILABLE": {
+    "title": "AutoUp unavailable",
+    "when": "AutoUp cannot move this org right now.",
+    "fix": "Buy the add-on, or change plan from the plan page.",
+    "retryable": false
+  },
+  "PREVIEW_CHANGED": {
+    "title": "Price changed",
+    "when": "The total no longer matches the preview.",
+    "fix": "Preview again and send the new total.",
+    "retryable": false
+  },
+  "PURCHASE_NOT_FOUND": {
+    "title": "Purchase not found",
+    "when": "The purchase id does not belong to this org.",
+    "fix": "List purchases and use an id from the list.",
+    "retryable": false
+  },
+  "EVENT_PASS_NOT_FOUND": {
+    "title": "Event pass not found",
+    "when": "The event pass id does not belong to this org.",
+    "fix": "Check the id.",
+    "retryable": false
+  },
+  "EVENT_PASS_NOT_SOLD": {
+    "title": "Event pass not sold",
+    "when": "The catalog does not sell this event pass.",
+    "fix": "Pick a pass the catalog sells.",
+    "retryable": false
+  },
+  "EVENT_PASS_CHANGED": {
+    "title": "Event pass changed",
+    "when": "The event pass changed since the preview.",
+    "fix": "Read it again and retry.",
+    "retryable": false
+  },
+  "EVENT_PASS_STARTED": {
+    "title": "Event pass started",
+    "when": "The event pass has already started and cannot change.",
+    "fix": "Buy another pass for the new dates.",
+    "retryable": false
+  },
+  "GUEST_CODE_EXHAUSTED": {
+    "title": "No free guest code",
+    "when": "Eight random codes in a row were already taken.",
+    "fix": "Retry the request.",
+    "retryable": true
+  },
+  "GUEST_CODE_NOT_ENABLED": {
+    "title": "No guest code on this pass",
+    "when": "The pass is not on a guest plan, or its template has no guest code field.",
+    "fix": "Use a pass on a guest plan whose template names a guest code field.",
+    "retryable": false
+  },
+  "HOST_NOT_FOUND": {
+    "title": "Host not found",
+    "when": "No host with this id exists in this org and mode.",
+    "fix": "List the hosts and use one of their ids.",
+    "retryable": false
+  },
+  "KIOSK_NOT_FOUND": {
+    "title": "Kiosk not found",
+    "when": "The device id is not a kiosk in this session.",
+    "fix": "List the session's devices and use a kiosk's id.",
+    "retryable": false
+  },
+  "KIOSK_FIELDS_UNAVAILABLE": {
+    "title": "Not for a kiosk",
+    "when": "The update sets a field a kiosk does not have, such as a surface or staff input.",
+    "fix": "Remove the field, or change the kiosk's settings under kiosk.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_INVALID": {
+    "title": "Kiosk settings invalid",
+    "when": "The kiosk's stored settings no longer pass validation, so it cannot be controlled.",
+    "fix": "Send corrected settings under kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_NOT_KIOSK": {
+    "title": "Not a kiosk",
+    "when": "The request sends kiosk settings for a device whose role is not kiosk.",
+    "fix": "Create the device with deviceRole kiosk, or leave kiosk out.",
+    "retryable": false
+  },
+  "REACH_CONFIRM_REQUIRED": {
+    "title": "Confirm your PIN",
+    "when": "The action needs a staff PIN entered in the last 2 minutes.",
+    "fix": "Enter the PIN again, then repeat the request.",
+    "retryable": false
+  },
+  "REACH_FORBIDDEN": {
+    "title": "Not allowed for this staff member",
+    "when": "The signed-in staff member's role cannot do this on this device.",
+    "fix": "Ask a manager, or sign in with a role that can.",
+    "retryable": false
+  },
+  "SCAN_UNCONFIRMED": {
+    "title": "Scan not confirmed",
+    "when": "The scan result could not be confirmed.",
+    "fix": "Scan again.",
+    "retryable": true
+  },
+  "STAFF_EXTEND_LIMIT": {
+    "title": "Shift at its longest",
+    "when": "The staff sign-in cannot be extended any further.",
+    "fix": "Sign in again.",
+    "retryable": false
+  },
+  "STAFF_EXTEND_NOT_YET": {
+    "title": "Too early to extend",
+    "when": "Extending opens in the last 10 minutes of a staff sign-in.",
+    "fix": "Try again closer to the end of the sign-in.",
+    "retryable": false
+  },
+  "STAFF_NOT_BOUND": {
+    "title": "Nobody signed in",
+    "when": "No staff member is signed in on that device.",
+    "fix": "Sign in on the device first.",
+    "retryable": false
+  },
+  "APPLE_PROVISIONER_UNAVAILABLE": {
+    "title": "Apple provisioner unavailable",
+    "when": "The service that creates Apple identities cannot be reached right now.",
+    "fix": "Wait a few minutes, then send the request again.",
+    "retryable": true
+  },
+  "BRAND_CHANGED": {
+    "title": "Brand changed",
+    "when": "The brand was edited after you read it, so expectedRevision is stale.",
+    "fix": "Read the brand again, apply your change to the new revision and send it again.",
+    "retryable": false
+  },
+  "BRAND_ID_RETIRED": {
+    "title": "Brand identity retired",
+    "when": "This brand's identity of that provider was retired, and a retirement is final.",
+    "fix": "Create a new brand and start the identity there.",
+    "retryable": false
+  },
+  "BRAND_IN_USE": {
+    "title": "Brand in use",
+    "when": "A template, a Live release or a Live pass still uses the brand, so it cannot be archived.",
+    "fix": "Move its templates and passes to another brand, then archive it.",
+    "retryable": false
+  },
+  "BRAND_NOT_FOUND": {
+    "title": "Brand not found",
+    "when": "No brand with this id exists in the organization.",
+    "fix": "List the brands with GET /api/v1/orgs/{orgId}/brands and use one of its ids.",
+    "retryable": false
+  },
+  "BUNDLE_BRAND_MIXED": {
+    "title": "Bundle mixes brands",
+    "when": "The bundle lists passes that belong to different brands.",
+    "fix": "Keep one brand per bundle: remove the passes of the other brands or make a bundle for each.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_MISMATCH": {
+    "title": "Identity belongs to another brand",
+    "when": "The signing identity named for a pass belongs to a different brand.",
+    "fix": "Use the brand's own identity, the organization's, or leave identityId out.",
+    "retryable": false
+  },
+  "IDENTITY_BRAND_OWNED": {
+    "title": "Identity belongs to a brand",
+    "when": "The identity set as the organization default belongs to a brand.",
+    "fix": "Choose an organization identity, or give the identity to the brand's own passes instead.",
+    "retryable": false
+  },
+  "IDENTITY_IN_USE": {
+    "title": "Identity in use",
+    "when": "Passes or templates still use this identity, so it cannot be removed.",
+    "fix": "Move them to another identity with PATCH /api/v1/identities/{id}, then send the request again.",
+    "retryable": false
+  },
+  "IDENTITY_KEY_UNREADABLE": {
+    "title": "Signing key unreadable",
+    "when": "The identity's signing key cannot be decrypted.",
+    "fix": "Wait a few minutes, then send the request again. If it persists, contact support.",
+    "retryable": true
+  },
+  "IDENTITY_RETIRE_CONFIRM": {
+    "title": "Name does not match",
+    "when": "confirm is not the brand's name, or the organization's name for its own identity.",
+    "fix": "Send the exact name in confirm, then retry the retire.",
+    "retryable": false
+  },
+  "PASS_SETUP_BRAND_FIELD": {
+    "title": "Not a brand setting",
+    "when": "A pass-setup change with brandId names channels or a field only the organization sets.",
+    "fix": "Send name, passColors, logoHasName, accent or support; change the rest without brandId.",
+    "retryable": false
+  },
+  "PUSH_KEY_UNREADABLE": {
+    "title": "Push key unreadable",
+    "when": "The identity's push key cannot be decrypted.",
+    "fix": "Replace the push key, then send the request again.",
+    "retryable": false
+  },
+  "WALLET_PROVIDER_DISABLED": {
+    "title": "Wallet not released",
+    "when": "The wallet provider named in the request is not released for this platform yet.",
+    "fix": "Use a released provider, then send the request again.",
+    "retryable": false
+  },
+  "WALLET_REISSUE_KEYSET": {
+    "title": "Credentials unavailable",
+    "when": "The reissue could not read its signing credentials.",
+    "fix": "Wait a few minutes, then start the reissue again.",
+    "retryable": true
+  },
+  "APP_SESSION_STEP_UP": {
+    "title": "Fresh sign-in needed in the app",
+    "when": "A session started in the PassBook app called a route that needs a fresh sign-in, and its last sign-in is older than ten minutes.",
+    "fix": "Sign in to the app again, then retry.",
+    "retryable": false
+  },
+  "APP_SESSION_SCOPE": {
+    "title": "Not available in the app",
+    "when": "A session started in the PassBook app called a route outside the scanning allowlist.",
+    "fix": "Use the web console for this.",
     "retryable": false
   }
 }
