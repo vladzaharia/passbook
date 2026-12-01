@@ -13,7 +13,7 @@ export const stubSlotTaken = () =>
 
 /**
  * The guards below read first so the refusal can say why, but a read does not hold against a concurrent write. The
- * atomic guard is the set of triggers in migration 0383, which abort the writing batch itself. Wrap each write that can
+ * atomic guard is the set of triggers in migration 0384, which abort the writing batch itself. Wrap each write that can
  * make an org admin of a Stub org in this, so that abort answers `STUB_ONE_PER_ADMIN`.
  */
 export async function withStubSlot<T>(write: () => Promise<T>): Promise<T> {
