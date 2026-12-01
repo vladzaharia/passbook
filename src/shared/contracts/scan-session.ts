@@ -18,6 +18,7 @@ import {
   UuidV7Schema,
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
+import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
 import { ScanBatchTagSchema, ScanRosterTagShape, TAG_BATCH_CODE_RE } from './tag-records.ts';
@@ -69,6 +70,7 @@ export const ScanSessionSchema = z.object({
       orgName: z.string(),
       timeZone: z.string(),
       settings: ScannerSettingsSchema,
+      ...DeviceTypeStateSchema.shape,
     })
     .nullable(),
   admin: z

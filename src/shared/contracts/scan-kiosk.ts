@@ -8,6 +8,7 @@ import {
 } from './nfc-reader.ts';
 import { ScanPinSchema, ScanRoleSchema } from './scan.ts';
 import { AgreementAcceptanceInputSchema, KioskAgreementTextSchema } from './scan-agreements.ts';
+import { AppliedTypeSchema, DeviceTypeStateSchema } from './scan-device-type.ts';
 import { KioskHostSchema } from './scan-hosts.ts';
 import { SessionHoursSchema } from './scanning-sessions.ts';
 
@@ -191,6 +192,7 @@ export const KioskConfigSchema = z.strictObject({
   nfcReader: NfcReaderSettingsSchema,
   /** Higher than the device's stored one: forget the pinned reader. */
   readerEpoch: z.number().int().min(0),
+  ...DeviceTypeStateSchema.shape,
 });
 export type KioskConfig = z.infer<typeof KioskConfigSchema>;
 
@@ -204,10 +206,12 @@ export const KioskHeartbeatSchema = z.strictObject({
   camera: KioskCameraSchema,
   /** The reader's state; the server stamps `reportedAt` and stores it in `scan_kiosk_status.nfc_reader`. */
   nfcReader: NfcReaderStatusSchema.omit({ reportedAt: true }).optional(),
+  applied: AppliedTypeSchema.optional(),
 });
 export const KioskHeartbeatResultSchema = z.strictObject({
   configEpoch: z.number().int().min(0),
   paused: z.boolean(),
+  ...DeviceTypeStateSchema.shape,
 });
 
 /** Bodies, each answered with a `KioskView` padded to a 400 ms floor. */

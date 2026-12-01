@@ -15,3 +15,38 @@ export const isKioskRole = (role: unknown): role is 'kiosk' => role === 'kiosk';
 export const isCustomerRole = (role: unknown): role is 'customer' => role === 'customer';
 /** The staff-facing watch screen. */
 export const isMonitorRole = (role: unknown): role is 'monitor' => role === 'monitor';
+
+/** The admin-set device type: a view on one paired credential. Trust stays `device_role`. */
+export const DEVICE_TYPES = ['scanner', 'operator', 'customer', 'kiosk', 'monitor'] as const;
+export type DeviceType = (typeof DEVICE_TYPES)[number];
+export const isDeviceType = (value: unknown): value is DeviceType =>
+  (DEVICE_TYPES as readonly unknown[]).includes(value);
+
+export interface DeviceTypeColumns {
+  deviceRole: 'scan' | 'customer' | 'monitor' | 'kiosk';
+  surface: 'phone' | 'operator' | 'customer' | 'desk';
+}
+
+// A Kiosk ignores `surface`; `phone` means a row whose role is ever changed alone reads as the lesser Scanner.
+const COLUMNS: Record<DeviceType, DeviceTypeColumns> = {
+  scanner: { deviceRole: 'scan', surface: 'phone' },
+  operator: { deviceRole: 'scan', surface: 'operator' },
+  customer: { deviceRole: 'customer', surface: 'customer' },
+  monitor: { deviceRole: 'monitor', surface: 'desk' },
+  kiosk: { deviceRole: 'kiosk', surface: 'phone' },
+};
+
+/** What a switch writes to `scanners.device_role` and `scanning_devices.surface`. */
+export const columnsOf = (type: DeviceType): DeviceTypeColumns => COLUMNS[type];
+
+/**
+ * The type a stored row reads as. A Staff device's `auto` reads as Operator; any other layout is
+ * Scanner. Null for a missing or unknown role: fail closed.
+ */
+export function typeOf(role: unknown, surface: unknown): DeviceType | null {
+  if (isKioskRole(role)) return 'kiosk';
+  if (isCustomerRole(role)) return 'customer';
+  if (isMonitorRole(role)) return 'monitor';
+  if (!isStaffDeviceRole(role)) return null;
+  return surface === 'operator' || surface === 'auto' ? 'operator' : 'scanner';
+}
