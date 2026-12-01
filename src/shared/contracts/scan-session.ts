@@ -19,7 +19,7 @@ import {
 import { ScanTypeCountSchema } from './scan-admit.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
-import { ScanBatchTagSchema, ScanRosterTagShape } from './tag-records.ts';
+import { ScanBatchTagSchema, ScanRosterTagShape, TAG_BATCH_CODE_RE } from './tag-records.ts';
 
 /** The device API's session, pairing, staff, lookup, recent, summary and offline shapes (SA 4.2). */
 
@@ -275,19 +275,25 @@ export const ScanRosterStampSchema = z.object({
 export const ScanBatchRequestSchema = z.object({
   items: z
     .array(
-      z.object({
-        idempotencyKey: UuidV7Schema,
-        code: z.string().min(1).max(1024),
-        method: ScanMethodSchema,
-        clientTs: TimestampSchema,
-        direction: ScanDirectionSchema.optional(),
-        /** An offline heads-up never reached the server, so a queued override carries this, not `overrideOf`. */
-        override: z.boolean().optional(),
-        /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */
-        door: z.enum(['listed', 'unverified', 'refused']).optional(),
-        /** An offline tag read: sealed evidence and the chosen pass entry. */
-        tag: ScanBatchTagSchema.optional(),
-      }),
+      z
+        .object({
+          idempotencyKey: UuidV7Schema,
+          /** For an item with `tag`: `t:<recordId>` of the record read, or `t:-` when it carried none. */
+          code: z.string().min(1).max(1024),
+          method: ScanMethodSchema,
+          clientTs: TimestampSchema,
+          direction: ScanDirectionSchema.optional(),
+          /** An offline heads-up never reached the server, so a queued override carries this, not `overrideOf`. */
+          override: z.boolean().optional(),
+          /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */
+          door: z.enum(['listed', 'unverified', 'refused']).optional(),
+          /** An offline tag read: sealed evidence and the chosen pass entry. */
+          tag: ScanBatchTagSchema.optional(),
+        })
+        .refine((i) => i.tag === undefined || TAG_BATCH_CODE_RE.test(i.code), {
+          path: ['code'],
+          message: "A tag item's code is t:<recordId> or t:-.",
+        }),
     )
     .min(1)
     .max(50),

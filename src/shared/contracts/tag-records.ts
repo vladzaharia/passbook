@@ -31,13 +31,22 @@ export type TagRecordState = z.infer<typeof TagRecordStateSchema>;
 /** `sign` keys verify records; `seal` keys encrypt queue evidence. Neither signs or seals anything else. */
 export const TagRecordKeyUseSchema = z.enum(['sign', 'seal']);
 
+/** Most subjects (and ended subjects) one roster carries; it bounds the roster's memory on the device. */
+export const TAG_ROSTER_MAX = 50_000;
+
 /** A public key in the roster. `x` is the raw uncompressed P-256 point (65 bytes), base64url. */
 export const RosterKeySchema = z.strictObject({
   kid: z.number().int().min(0).max(255),
   use: TagRecordKeyUseSchema,
-  /** 1 = ECDSA P-256 / SHA-256 (the only one implemented), 2 = Ed25519 (reserved). */
+  /** For `sign` keys: 1 = ECDSA P-256 / SHA-256 (the only one implemented), 2 = Ed25519 (reserved). For `seal` keys it is the key's curve, 1 = P-256 ECDH. */
   alg: z.number().int().min(1).max(2),
-  x: z.string().regex(/^[A-Za-z0-9_-]{87}$/, 'A P-256 public key is 65 bytes of base64url.'),
+  /** First character `B` (byte 0x04), last character one whose low 2 bits are zero (65 bytes leave 2 spare bits). */
+  x: z
+    .string()
+    .regex(
+      /^B[A-Za-z0-9_-]{85}[AEIMQUYcgkosw048]$/,
+      'A P-256 public key is 65 bytes of base64url, starting 04.',
+    ),
 });
 export type RosterKey = z.infer<typeof RosterKeySchema>;
 
@@ -58,15 +67,23 @@ export type RosterSubject = z.infer<typeof RosterSubjectSchema>;
 /** Roster additions (`ScanRosterSchema`): verifiable keys, subject entries and the keys of ended ones. */
 export const ScanRosterTagShape = {
   keys: z.array(RosterKeySchema).max(64).optional(),
-  subjects: z.array(RosterSubjectSchema).optional(),
-  subjectsEnded: z.array(Hex(16)).optional(),
+  subjects: z.array(RosterSubjectSchema).max(TAG_ROSTER_MAX).optional(),
+  subjectsEnded: z.array(Hex(16)).max(TAG_ROSTER_MAX).optional(),
 };
 
-/** Queue evidence of an offline tag read: sealed (ECDH, HKDF, AES-GCM) to the org's `seal` key; `entryHash` is the chosen pass entry. */
+/**
+ * Queue evidence of an offline tag read. `sealed` is base64url of `0x01 (version) || sealKid (1 byte) ||
+ * epk (65) || iv (12) || ciphertext`: ECDH, HKDF and AES-GCM to the org's `seal` key `sealKid`. The batch
+ * item's `code` is `t:<recordId>` for a read with a record, else `t:-`. `entryHash` is the chosen pass entry;
+ * null for a `record.bad` refusal and a staff `unverified` decision, which have no chosen entry but keep
+ * their evidence.
+ */
 export const ScanBatchTagSchema = z.strictObject({
   sealed: z.string().min(1).max(4096),
-  entryHash: Hex(16),
+  entryHash: Hex(16).nullable(),
 });
+/** The batch item `code` of a tag read (see `ScanBatchTagSchema`). */
+export const TAG_BATCH_CODE_RE = /^t:(?:[0-9a-f]{32}|-)$/;
 
 /** The strength a tag decision was made at. An offline Secure tag is `basic`; it is never raised later. */
 export const DecidedLevelSchema = z.enum(['basic', 'secure']);
@@ -95,13 +112,47 @@ export const ScanChooseSchema = z.strictObject({
 });
 export type ScanChoose = z.infer<typeof ScanChooseSchema>;
 
-/** The follow-up names the `choose` scan and one candidate index; auto-commit sends `choice: 0`. */
+/**
+ * A `choose` outcome is a non-overridable `heads_up` with no action, so a client that does not know `choose`
+ * shows a refusal, never `ok`. Candidates are indexed 0..n-1 in order. Used by `ScanOutcomeSchema`.
+ */
+export function refineChooseOutcome(
+  o: {
+    kind: string;
+    overridable: boolean;
+    action?: unknown;
+    reason?: unknown;
+    choose?: { candidates: { index: number }[] } | null;
+  },
+  ctx: { addIssue: (issue: { code: 'custom'; message: string; path?: string[] }) => void },
+): void {
+  if (o.choose == null) return;
+  if (o.kind !== 'heads_up' || o.overridable || o.action != null || !o.reason)
+    ctx.addIssue({
+      code: 'custom',
+      path: ['choose'],
+      message: 'A choose outcome is a non-overridable heads_up with a reason and no action.',
+    });
+  if (!o.choose.candidates.every((c, i) => c.index === i))
+    ctx.addIssue({
+      code: 'custom',
+      path: ['choose', 'candidates'],
+      message: 'Candidates are indexed 0..n-1 in order.',
+    });
+}
+
+/** The follow-up names the `choose` scan and one candidate index; auto-commit sends `choice: 0`. It never carries `passId`. */
 export const ScanChooseFollowShape = {
   chooseOf: IdSchema.optional(),
   choice: z.number().int().min(0).max(7).optional(),
 };
-export const chooseFollowComplete = (v: { chooseOf?: unknown; choice?: unknown }): boolean =>
-  (v.chooseOf === undefined) === (v.choice === undefined);
+export const chooseFollowComplete = (v: {
+  chooseOf?: unknown;
+  choice?: unknown;
+  passId?: unknown;
+}): boolean =>
+  (v.chooseOf === undefined) === (v.choice === undefined) &&
+  (v.chooseOf === undefined || v.passId === undefined);
 
 /** Seconds before the first candidate commits; `0` keeps the first-pass pick with no chooser. Absent: 5. */
 export const TagChooseSecondsSchema = z.union([

@@ -17,7 +17,12 @@ import { ScanDisplayReadSchema } from './scan-display.ts';
 import { ScanOccupancySchema, ScanPlaceCountSchema } from './scan-occupancy.ts';
 import { ScanReasonSchema } from './scan-reasons.ts';
 import { ScanValueSchema } from './scan-value.ts';
-import { chooseFollowComplete, ScanChooseFollowShape, ScanChooseSchema } from './tag-records.ts';
+import {
+  chooseFollowComplete,
+  refineChooseOutcome,
+  ScanChooseFollowShape,
+  ScanChooseSchema,
+} from './tag-records.ts';
 
 export { type ScanAccess, ScanAccessSchema } from './scan-access.ts';
 export { type ScanActionInput, ScanActionInputSchema } from './scan-action-input.ts';
@@ -107,7 +112,7 @@ export const ScanInputSchema = z.union([
       /** The follow-up to a `choose` outcome: the first scan's id and the candidate index. */
       ...ScanChooseFollowShape,
     })
-    .refine(chooseFollowComplete, 'Send chooseOf and choice together.'),
+    .refine(chooseFollowComplete, 'Send chooseOf and choice together, without passId.'),
 ]);
 export type ScanInput = z.infer<typeof ScanInputSchema>;
 /** What the code and pass-id paths take: a tag read arrives as its pass by NFC (worker only). */
@@ -244,7 +249,7 @@ export const ScanCountsSchema = z.object({
   configRev: z.number().int(),
 });
 export const ScanMilestoneSchema = z.enum(['count', 'all_in', 'reward']);
-export const ScanOutcomeSchema = z.object({
+export const ScanOutcomeBaseSchema = z.object({
   checkIn: CheckInStateSchema.optional(),
   scanId: IdSchema.nullable(),
   kind: ScanOutcomeKindSchema,
@@ -297,6 +302,8 @@ export const ScanOutcomeSchema = z.object({
   /** The outcome's screen. Null for system screens and unknown passes, so refusals stay byte-equal across orgs. */
   display: ScanDisplayReadSchema.nullable(),
 });
+/** A `choose` outcome is pinned to a non-overridable `heads_up`, so an older client cannot show it as `ok`. */
+export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome);
 export type ScanOutcome = z.infer<typeof ScanOutcomeSchema>;
 export type ScanCard = z.infer<typeof ScanCardSchema>;
 export type ScanCounts = z.infer<typeof ScanCountsSchema>;

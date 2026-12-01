@@ -15,6 +15,8 @@ import { TagRecordBytesSchema } from './tag-records.ts';
  */
 export const TAG_PROGRAM_FEATURE = 'tagProgram';
 export const TAG_WRITE_FEATURE = 'tagWrite';
+/** The shell can write a `B` record. The page sends `B` only when the shell lists this in `features`; an older shell gets the link alone. */
+export const TAG_WRITE_RECORD_FEATURE = 'tagWriteRecord';
 
 const Hex = z
   .string()
