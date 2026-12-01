@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionableValues, canonicalTargets } from './actionable.ts';
+import { actionableValues, canonicalTargets, slotTargets } from './actionable.ts';
 
 describe('canonicalTargets', () => {
   it('lowercases scheme and host, keeps the path, drops a trailing slash', () => {
@@ -52,6 +52,22 @@ describe('actionableValues', () => {
   it('is empty for a pass with none', () => {
     expect(actionableValues({ generic: { backFields: [{ key: 'k', value: 'Hello' }] } })).toEqual(
       [],
+    );
+  });
+});
+
+describe('URL-like keys', () => {
+  it('counts a top-level URL key as an action slot', () => {
+    expect(actionableValues({ directionsInformationURL: 'https://Acme.example/map/' })).toEqual([
+      'https://acme.example/map',
+    ]);
+    expect(
+      slotTargets({ generic: { appLaunchURL: 'acme.example/open' } }).map((s) => s.slot),
+    ).toEqual(['action']);
+  });
+  it('keeps a lookalike suffix apart from the literal host', () => {
+    expect(actionableValues({ directionsInformationURL: 'https://acme.example.evil.com/m' })).not.toEqual(
+      actionableValues({ directionsInformationURL: 'https://acme.example/m' }),
     );
   });
 });

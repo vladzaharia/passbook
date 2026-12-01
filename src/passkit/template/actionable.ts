@@ -16,6 +16,9 @@ export {
   UNSAFE,
 } from './actionable-canon.ts';
 
+/** A key that holds a link outside the named slots (`directionsInformationURL`, `appLaunchURL`): an action. */
+const URL_KEY = /(url|uri)$/i;
+
 function walk(node: unknown, out: SlotTarget[]): void {
   if (Array.isArray(node)) {
     for (const n of node) walk(n, out);
@@ -33,7 +36,8 @@ function walk(node: unknown, out: SlotTarget[]): void {
         push(strictTargets(isRec(b) ? b.message : null), 'barcode');
     } else if (k === 'featuredActions' && Array.isArray(v)) {
       for (const a of v) push(strictTargets(isRec(a) ? a.url : null), 'action');
-    } else walk(v, out);
+    } else if (URL_KEY.test(k) && typeof v === 'string') push(strictTargets(v), 'action');
+    else walk(v, out);
   }
 }
 
