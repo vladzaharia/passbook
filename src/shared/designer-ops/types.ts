@@ -12,6 +12,7 @@ import type { WalletsOp } from '@/shared/designer-ops/apply-wallets.ts';
 import type { Source } from '@/shared/designer-ops/bindings.ts';
 import type { DraftAsset, GroupId, Target } from '@/shared/designer-ops/doc.ts';
 import type { InputSpec } from '@/shared/designer-ops/inputs.ts';
+import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 
 /** Every edit the designer makes. Plain data, so the history can replay and tests can read it. */
 export type Op =
@@ -51,6 +52,7 @@ export type Op =
   | { op: 'stamps-set'; patch: { tilt?: boolean; keepReady?: boolean; maximum?: number } }
   | { op: 'stamps-art'; slot: ArtSlot; asset: DraftAsset | null }
   | { op: 'stamps-input'; input: string }
+  | PaperBlockOp
   | CounterOp
   | ScanOp
   | ActionsOp

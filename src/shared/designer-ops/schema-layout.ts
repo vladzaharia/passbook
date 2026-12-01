@@ -10,6 +10,7 @@ import {
   SourceSchema,
   TargetSchema,
 } from '@/shared/designer-ops/schema-common.ts';
+import { PaperBlockSchemas } from '@/shared/designer-ops/schema-paper-blocks.ts';
 
 export const LayoutSchemas = {
   meta: z.strictObject({
@@ -47,6 +48,7 @@ export const LayoutSchemas = {
   paper: z.strictObject({ op: z.literal('paper'), patch: PaperPatchSchema }),
   'paper-slot': PaperSlotSchema,
   'paper-back': PaperBackSchema,
+  ...PaperBlockSchemas,
   image: z.strictObject({
     op: z.literal('image'),
     slot: z.string(),
