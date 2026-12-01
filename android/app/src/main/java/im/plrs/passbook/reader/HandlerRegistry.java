@@ -14,7 +14,7 @@ final class HandlerRegistry {
     final CameraHandler camera;
     final InsetsHandler insets;
     final LinkRouter links;
-    private final SignInHandler signIn;
+    final SignInHandler signIn;
     private final HandshakeHandler handshake;
     private final ReaderContext ctx;
 

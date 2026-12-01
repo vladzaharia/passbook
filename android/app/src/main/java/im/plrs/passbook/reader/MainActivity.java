@@ -171,9 +171,18 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         web.load(ctx.config);
     }
 
-    @Override public void external(android.net.Uri url) {
-        try { startActivity(new Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE)); }
-        catch (android.content.ActivityNotFoundException none) { notice("No browser to open that link."); }
+    @Override public void external(android.net.Uri url) { handlers.links.openInBrowser(url.toString()); }
+
+    /** The web login link: native sign-in answers it with the id "shell"; the web OIDC flow never runs here. */
+    @Override public void signIn(android.net.Uri url) {
+        ctx.handler.post(() -> handlers.signIn.startFromShell(NavigationPolicy.signInRequest(url.toString())));
+    }
+
+    /** An issuer page never loads here. The end-session redirect of a logout lands on its post-logout page instead. */
+    @Override public void issuer(android.net.Uri url) {
+        String target = NavigationPolicy.logoutTarget(url.toString(), ctx.config.origin());
+        if (target == null) { notice("Sign-in page blocked."); return; }
+        ctx.handler.post(() -> web.view.loadUrl(target));
     }
     @Override public void camera(PermissionRequest request) { handlers.camera.request(request); }
     @Override public void cameraCancelled(PermissionRequest request) { handlers.camera.cancel(request); }

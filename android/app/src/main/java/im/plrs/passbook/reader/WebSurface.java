@@ -33,6 +33,10 @@ public final class WebSurface implements BridgeEmitter {
         void camera(PermissionRequest request);
         /** A link tap to somewhere other than PassBook: hand it to the browser. */
         default void external(Uri url) {}
+        /** The page went to the web OIDC start: native sign-in answers it, the WebView never loads it. */
+        default void signIn(Uri url) {}
+        /** The page went to the identity provider: it never loads here or in the shared browser. */
+        default void issuer(Uri url) {}
         /** The WebView's renderer process died. The surface is unusable: build a new one. */
         default void rendererGone(boolean crashed) {}
         default void cameraCancelled(PermissionRequest request) {}
@@ -103,6 +107,14 @@ public final class WebSurface implements BridgeEmitter {
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(activity)).build();
         view.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView web, WebResourceRequest request) {
+                // shouldOverrideUrlLoading does not see form POSTs: a main-frame request that would leave the app
+                // is answered "no content" (the page stays) and routed like a link.
+                if (request.isForMainFrame() && NavigationPolicy.decide(request.getUrl().toString(), origin()) != NavigationPolicy.Decision.IN_APP) {
+                    Uri url = request.getUrl();
+                    view.post(() -> allow(url));
+                    return new WebResourceResponse("text/plain", "utf-8", 204, "No Content", java.util.Map.of(),
+                        new java.io.ByteArrayInputStream(new byte[0]));
+                }
                 return assets.shouldInterceptRequest(request.getUrl());
             }
             @Override public void onPageStarted(WebView web, String url, android.graphics.Bitmap icon) {
@@ -114,13 +126,8 @@ public final class WebSurface implements BridgeEmitter {
             @Override public boolean shouldOverrideUrlLoading(WebView web, WebResourceRequest request) {
                 // Only the configured origin and PassBook hosts load here, and only the configured origin gets
                 // the native bridge or camera. A link elsewhere opens in the browser; blocked frames just stop.
-                NavigationPolicy.Decision decision = NavigationPolicy.decide(request.getUrl().toString(), config == null ? "" : config.origin());
-                if (decision == NavigationPolicy.Decision.IN_APP) return false;
-                if (request.isForMainFrame()) {
-                    if (decision == NavigationPolicy.Decision.EXTERNAL) listener.external(request.getUrl());
-                    else listener.notice("Only HTTPS navigation is supported.");
-                }
-                return true;
+                if (request.isForMainFrame()) return !allow(request.getUrl());
+                return NavigationPolicy.decide(request.getUrl().toString(), origin()) != NavigationPolicy.Decision.IN_APP;
             }
             @Override public boolean onRenderProcessGone(WebView web, android.webkit.RenderProcessGoneDetail detail) {
                 listener.rendererGone(detail.didCrash());
@@ -173,8 +180,23 @@ public final class WebSurface implements BridgeEmitter {
 
     /** Autoplay without a tap only for pages the navigation policy keeps in the app, which are the only main-frame pages. */
     private void allowAutoplay(String url) {
-        view.getSettings().setMediaPlaybackRequiresUserGesture(
-            NavigationPolicy.decide(url, config == null ? "" : config.origin()) != NavigationPolicy.Decision.IN_APP);
+        view.getSettings().setMediaPlaybackRequiresUserGesture(NavigationPolicy.decide(url, origin()) != NavigationPolicy.Decision.IN_APP);
+    }
+
+    private String origin() { return config == null ? "" : config.origin(); }
+
+    /**
+     * Routes a main-frame navigation the page asked for (link, redirect, form or new window). True: load it here.
+     * False: the shell took it over (browser, native sign-in, issuer stop) or refused it.
+     */
+    public boolean allow(Uri url) {
+        return switch (NavigationPolicy.decide(url.toString(), origin())) {
+            case IN_APP -> true;
+            case SIGN_IN -> { listener.signIn(url); yield false; }
+            case ISSUER -> { listener.issuer(url); yield false; }
+            case EXTERNAL -> { listener.external(url); yield false; }
+            case REFUSE -> { listener.notice("Only HTTPS navigation is supported."); yield false; }
+        };
     }
 
     public void load(ReaderConfig next) { load(next, null); }
@@ -194,9 +216,10 @@ public final class WebSurface implements BridgeEmitter {
                 if (data == null || data.length() > 8192) return;
                 try {
                     JSONObject json = new JSONObject(data);
-                    int sent = json.optInt("version");
+                    boolean hello = json.optString("op").equals("hello");
+                    int sent = versionOf(json, hello, version);
                     if (sent != 1 && sent != 2) return;
-                    if (json.optString("op").equals("hello")) {
+                    if (hello) {
                         reply = proxy;
                         ready = true;
                         version = negotiate(sent, json.optJSONArray("versions"));
@@ -207,7 +230,10 @@ public final class WebSurface implements BridgeEmitter {
                     listener.notice("Verifier sent an invalid reader message.");
                 }
             });
-            view.loadUrl(first != null ? first : next.url());
+            // Native loads skip shouldOverrideUrlLoading: only an in-app page may be the first one.
+            String target = first != null ? first : next.url();
+            if (NavigationPolicy.decide(target, next.origin()) == NavigationPolicy.Decision.IN_APP) view.loadUrl(target);
+            else listener.loadFailed("Verifier unavailable. Check the URL and reload.");
         } else listener.loadFailed("Update Android System WebView to connect the reader.");
     }
 
@@ -218,6 +244,11 @@ public final class WebSurface implements BridgeEmitter {
             return true;
         }
         return false;
+    }
+
+    /** The contract makes {@code version} optional: a message without one speaks the negotiated version (v1 for a hello). */
+    static int versionOf(JSONObject json, boolean hello, int negotiated) {
+        return json.has("version") ? json.optInt("version") : (hello ? 1 : negotiated);
     }
 
     /** The highest version both sides speak: 2 only when the web offered it; a v1 hello stays v1. */

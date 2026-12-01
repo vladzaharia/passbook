@@ -27,6 +27,8 @@ import org.json.JSONObject;
 final class SignInHandler implements BridgeHandler {
     static final String FEATURE = "nativeSignIn";
     static final String RETURN_PATH = "/auth/native/return";
+    /** The id of a sign-in the shell started for a web login link. */
+    static final String SHELL_ID = "shell";
     /** The server's flow lifetime; a sign-in that has not come back by then is over. */
     static final long TIMEOUT_MS = 10 * 60 * 1000;
     /** After the activity returns from a closed Custom Tab, the App Link may still be on its way. */
@@ -113,7 +115,18 @@ final class SignInHandler implements BridgeHandler {
         if (!reply.feature(FEATURE)) return;
         String id = message.optString("id");
         if (id.isEmpty() || id.length() > 100) return;
-        String next = message.optString("next");
+        start(id, message.optString("next"), message.optBoolean("stepUp"), "login".equals(message.optString("prompt")));
+    }
+
+    /**
+     * The page followed a web login link (the OIDC start) and the shell cancelled it: the same sign-in, started here.
+     * The page has no id to wait on, so the outcome event carries {@link #SHELL_ID}.
+     */
+    void startFromShell(NavigationPolicy.SignInRequest request) {
+        start(SHELL_ID, request.next(), request.stepUp(), request.promptLogin());
+    }
+
+    private void start(String id, String next, boolean stepUp, boolean promptLogin) {
         if (!validNext(next)) { end(id, "failed", null); return; }
         Flow pending = store.current;
         // A Custom Tab that was shown and closed has no result signal of its own: a new request replaces it.
@@ -128,8 +141,7 @@ final class SignInHandler implements BridgeHandler {
         String verifier = token(32), state = token(18), binding = token(32);
         String url = origin + START_PATH + "?challenge=" + sha256(verifier) + "&state=" + state
             + "&platform=android&bind=" + sha256(binding) + "&next=" + encode(next)
-            + (message.optBoolean("stepUp") ? "&step_up=1" : "")
-            + ("login".equals(message.optString("prompt")) ? "&prompt=login" : "");
+            + (stepUp ? "&step_up=1" : "") + (promptLogin ? "&prompt=login" : "");
         Flow flow = new Flow(id, verifier, state, binding, origin, platform.now() + TIMEOUT_MS, !authTab);
         platform.setBinding(origin, binding);
         store.tabShown = false;

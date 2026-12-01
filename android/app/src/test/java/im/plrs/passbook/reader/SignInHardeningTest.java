@@ -142,6 +142,27 @@ public final class SignInHardeningTest extends SignInFixture {
         assertEquals(List.of(), handler.features());
     }
 
+    @Test public void aWebLoginLinkStartsTheSameSignInUnderTheShellId() {
+        handler.startFromShell(new NavigationPolicy.SignInRequest("/admin", true, true));
+        assertEquals(1, fake.launches);
+        assertEquals(SignInHandler.SHELL_ID, store.current.id());
+        assertEquals("%2Fadmin", query().get("next"));
+        assertEquals("1", query().get("step_up"));
+        assertEquals("login", query().get("prompt"));
+        handler.onAuthTab(SignInPlatform.Ended.CANCELLED, null);
+        assertEquals(SignInHandler.SHELL_ID, last().optString("id"));
+        assertEquals("cancelled", last().optString("outcome"));
+    }
+
+    @Test public void aWebLoginLinkOnAnUntrustedOriginReportsUnavailable() {
+        ctx.config = new ReaderConfig("https://wallet.plrs.im/scan", List.of("pass.im.plrs.wallet"), "", "");
+        handler.startFromShell(new NavigationPolicy.SignInRequest("/scan", false, false));
+        assertEquals(SignInHandler.SHELL_ID, last().optString("id"));
+        assertEquals("unavailable", last().optString("outcome"));
+        assertEquals(0, fake.launches);
+        assertNull(store.current);
+    }
+
     @Test public void theTrustedOriginRules() {
         assertTrue(TrustedOrigin.isTrusted("https://passbook.mobile", ""));
         assertFalse(TrustedOrigin.isTrusted("https://10.0.2.2:8443", ""));
