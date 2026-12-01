@@ -2173,6 +2173,125 @@ class IdentitiesResource:
         return self._core.request("PATCH", f"/api/v1/identities/{_p(id)}", body=body, result=m.IdentitiesUpdateResult, **opts)
 
 
+class ScanningSessionsDevicesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        id: str,
+        body: m.ScanningSessionsDevicesCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesCreateResult:
+        """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
+
+    def kiosk_status(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesKioskStatusResult:
+        """A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`"""
+        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/kiosk-status", result=m.ScanningSessionsDevicesKioskStatusResult, **opts)
+
+    def pause(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesPauseResult:
+        """Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/pause", result=m.ScanningSessionsDevicesPauseResult, **opts)
+
+    def reload(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesReloadResult:
+        """Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/reload", result=m.ScanningSessionsDevicesReloadResult, **opts)
+
+    def resume(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesResumeResult:
+        """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        device_id: str,
+        body: m.ScanningSessionsDevicesUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesUpdateResult:
+        """Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`"""
+        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}", body=body, result=m.ScanningSessionsDevicesUpdateResult, **opts)
+
+
+class ScanningSessionsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.devices = ScanningSessionsDevicesResource(core)
+
+    def kiosk_presets(
+        self,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsKioskPresetsResult:
+        """Kiosk presets `GET /api/v1/kiosk-presets`"""
+        return self._core.request("GET", "/api/v1/kiosk-presets", result=m.ScanningSessionsKioskPresetsResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.ScanningSession]:
+        """Scanning sessions `GET /api/v1/scanning-sessions`"""
+        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
+
+    def override_hours(
+        self,
+        id: str,
+        body: m.ScanningSessionsOverrideHoursBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsOverrideHoursResult:
+        """Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/hold", body=body, result=m.ScanningSessionsOverrideHoursResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsRetrieveResult:
+        """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
+        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
+
+    def setup(
+        self,
+        body: m.ScanningSessionsSetupBody | _Dict[str, _Any],
+        *,
+        dry_run: _Literal["true", "false"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsSetupResult:
+        """Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`"""
+        return self._core.request("POST", "/api/v1/scanning-sessions/setup", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.ScanningSessionsSetupResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.ScanningSessionsUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsUpdateResult:
+        """Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}", body=body, result=m.ScanningSessionsUpdateResult, **opts)
+
+
 class MessageRulesRunsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4218,82 +4337,6 @@ class ScannersResource:
         return self._core.request("PATCH", f"/api/v1/scanners/{_p(id)}", body=body, result=m.ScannersUpdateResult, **opts)
 
 
-class ScanningSessionsDevicesResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def create(
-        self,
-        id: str,
-        body: m.ScanningSessionsDevicesCreateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsDevicesCreateResult:
-        """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
-        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
-
-    def update(
-        self,
-        id: str,
-        device_id: str,
-        body: m.ScanningSessionsDevicesUpdateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsDevicesUpdateResult:
-        """Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`"""
-        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}", body=body, result=m.ScanningSessionsDevicesUpdateResult, **opts)
-
-
-class ScanningSessionsResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-        self.devices = ScanningSessionsDevicesResource(core)
-
-    def list(
-        self,
-        *,
-        cursor: str | None = None,
-        limit: int | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> Page[m.ScanningSession]:
-        """Scanning sessions `GET /api/v1/scanning-sessions`"""
-        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
-
-    def override_hours(
-        self,
-        id: str,
-        body: m.ScanningSessionsOverrideHoursBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsOverrideHoursResult:
-        """Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`"""
-        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/hold", body=body, result=m.ScanningSessionsOverrideHoursResult, **opts)
-
-    def retrieve(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsRetrieveResult:
-        """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
-        return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
-
-    def setup(
-        self,
-        body: m.ScanningSessionsSetupBody | _Dict[str, _Any],
-        *,
-        dry_run: _Literal["true", "false"] | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsSetupResult:
-        """Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`"""
-        return self._core.request("POST", "/api/v1/scanning-sessions/setup", body=body, query={"dryRun": dry_run}, idempotent=True, result=m.ScanningSessionsSetupResult, **opts)
-
-    def update(
-        self,
-        id: str,
-        body: m.ScanningSessionsUpdateBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsUpdateResult:
-        """Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`"""
-        return self._core.request("PATCH", f"/api/v1/scanning-sessions/{_p(id)}", body=body, result=m.ScanningSessionsUpdateResult, **opts)
-
-
 class ScansResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -4892,6 +4935,7 @@ class Resources:
         self.events = EventsResource(core)
         self.holders = HoldersResource(core)
         self.identities = IdentitiesResource(core)
+        self.scanning_sessions = ScanningSessionsResource(core)
         self.message_rules = MessageRulesResource(core)
         self.nfc = NfcResource(core)
         self.operations = OperationsResource(core)
@@ -4920,7 +4964,6 @@ class Resources:
         self.scan_zones = ScanZonesResource(core)
         self.terminal = TerminalResource(core)
         self.scanners = ScannersResource(core)
-        self.scanning_sessions = ScanningSessionsResource(core)
         self.scans = ScansResource(core)
         self.templates = TemplatesResource(core)
         self.template_imports = TemplateImportsResource(core)

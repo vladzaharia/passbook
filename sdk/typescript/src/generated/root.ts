@@ -15,6 +15,7 @@ import { DeliveriesResource } from './resources/deliveries.ts';
 import { EventsResource } from './resources/events.ts';
 import { HoldersResource } from './resources/holders.ts';
 import { IdentitiesResource } from './resources/identities.ts';
+import { ScanningSessionsResource } from './resources/scanning-sessions.ts';
 import { MessageRulesResource } from './resources/message-rules.ts';
 import { NfcResource } from './resources/nfc.ts';
 import { OperationsResource } from './resources/operations.ts';
@@ -43,7 +44,6 @@ import { ScanStaffResource } from './resources/scan-staff.ts';
 import { ScanZonesResource } from './resources/scan-zones.ts';
 import { TerminalResource } from './resources/terminal.ts';
 import { ScannersResource } from './resources/scanners.ts';
-import { ScanningSessionsResource } from './resources/scanning-sessions.ts';
 import { ScansResource } from './resources/scans.ts';
 import { TemplatesResource } from './resources/templates.ts';
 import { TemplateImportsResource } from './resources/template-imports.ts';
@@ -68,6 +68,7 @@ export class Resources {
   readonly events: EventsResource;
   readonly holders: HoldersResource;
   readonly identities: IdentitiesResource;
+  readonly scanningSessions: ScanningSessionsResource;
   readonly messageRules: MessageRulesResource;
   readonly nfc: NfcResource;
   readonly operations: OperationsResource;
@@ -96,7 +97,6 @@ export class Resources {
   readonly scanZones: ScanZonesResource;
   readonly terminal: TerminalResource;
   readonly scanners: ScannersResource;
-  readonly scanningSessions: ScanningSessionsResource;
   readonly scans: ScansResource;
   readonly templates: TemplatesResource;
   readonly templateImports: TemplateImportsResource;
@@ -119,6 +119,7 @@ export class Resources {
     this.events = new EventsResource(core);
     this.holders = new HoldersResource(core);
     this.identities = new IdentitiesResource(core);
+    this.scanningSessions = new ScanningSessionsResource(core);
     this.messageRules = new MessageRulesResource(core);
     this.nfc = new NfcResource(core);
     this.operations = new OperationsResource(core);
@@ -147,7 +148,6 @@ export class Resources {
     this.scanZones = new ScanZonesResource(core);
     this.terminal = new TerminalResource(core);
     this.scanners = new ScannersResource(core);
-    this.scanningSessions = new ScanningSessionsResource(core);
     this.scans = new ScansResource(core);
     this.templates = new TemplatesResource(core);
     this.templateImports = new TemplateImportsResource(core);

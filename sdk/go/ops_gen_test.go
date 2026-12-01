@@ -906,6 +906,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.kioskPresets", "GET", "/api/v1/kiosk-presets", false,
+		"", `{"items":[{"id":"gym_front_door","label":"x","settings":{"entries":{"pass":false,"findMe":false,"code":false,"walkIn":false,"leaving":false},"findMeKinds":["name_phone"],"direction":"in","hours":{},"staffedHours":{},"idle":{"warnS":0,"resetS":0},"help":{"unstaffedText":"x"},"kioskExitRole":"door","kioskOverrideRole":"door","network":{"cidrs":["x"]},"signatureRetentionDays":0,"walkIn":{"fields":[{"key":"firstName","required":false}],"emailHost":false,"handoff":"qr"}}}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.KioskPresets(ctx)
+		},
+	},
+	{
 		"connections.links.search", "GET", "/api/v1/links", false,
 		"", `{"items":[{"id":"x","connectionId":"x","objectType":"x","externalId":"x","localId":"x","role":"primary","state":"active","createdAt":0,"updatedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3159,6 +3166,34 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.ScanningSessions.Devices.Update(ctx, "id1", "id2", &b)
+		},
+	},
+	{
+		"scanningSessions.devices.kioskStatus", "GET", "/api/v1/scanning-sessions/id1/devices/id2/kiosk-status", false,
+		"", `{"screen":"welcome","at":0,"battery":{"pct":0,"charging":false},"camera":"unknown","nfcReader":{"state":"none","model":"acr1555u","transport":"usb","pinned":false,"pinnedBy":"device","label":"x","firmware":"x","battery":{"percent":0,"low":false,"charging":false},"code":"READER_NOT_FOUND","reportedAt":0},"today":{"pass":0,"findMe":0,"code":0,"walkIn":0,"group":0,"leaving":0},"help":{"opened":0,"medianAnswerS":0},"misses":{"today":0,"locked":false}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.KioskStatus(ctx, "id1", "id2")
+		},
+	},
+	{
+		"scanningSessions.devices.pause", "POST", "/api/v1/scanning-sessions/id1/devices/id2/pause", false,
+		"", `{"scannerId":"x","paused":false,"at":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.Pause(ctx, "id1", "id2")
+		},
+	},
+	{
+		"scanningSessions.devices.reload", "POST", "/api/v1/scanning-sessions/id1/devices/id2/reload", false,
+		"", `{"scannerId":"x","paused":false,"at":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.Reload(ctx, "id1", "id2")
+		},
+	},
+	{
+		"scanningSessions.devices.resume", "POST", "/api/v1/scanning-sessions/id1/devices/id2/resume", false,
+		"", `{"scannerId":"x","paused":false,"at":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.Resume(ctx, "id1", "id2")
 		},
 	},
 	{

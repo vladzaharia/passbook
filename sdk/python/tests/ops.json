@@ -4236,6 +4236,67 @@
   }
  },
  {
+  "id": "scanners.getKioskPresets",
+  "call": "scanning_sessions.kiosk_presets",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/kiosk-presets",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "gym_front_door",
+     "label": "x",
+     "settings": {
+      "entries": {
+       "pass": false,
+       "findMe": false,
+       "code": false,
+       "walkIn": false,
+       "leaving": false
+      },
+      "findMeKinds": [
+       "name_phone"
+      ],
+      "direction": "in",
+      "hours": {},
+      "staffedHours": {},
+      "idle": {
+       "warnS": 0,
+       "resetS": 0
+      },
+      "help": {
+       "unstaffedText": "x"
+      },
+      "kioskExitRole": "door",
+      "kioskOverrideRole": "door",
+      "network": {
+       "cidrs": [
+        "x"
+       ]
+      },
+      "signatureRetentionDays": 0,
+      "walkIn": {
+       "fields": [
+        {
+         "key": "firstName",
+         "required": false
+        }
+       ],
+       "emailHost": false,
+       "handoff": "qr"
+      }
+     }
+    }
+   ]
+  }
+ },
+ {
   "id": "connections.getLinks",
   "call": "connections.links.search",
   "published": true,
@@ -16525,6 +16586,158 @@
    "configRevision": 0,
    "signIn": "paired",
    "adminName": "x"
+  }
+ },
+ {
+  "id": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
+  "call": "scanning_sessions.devices.kiosk_status",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "screen": "welcome",
+   "at": 0,
+   "battery": {
+    "pct": 0,
+    "charging": false
+   },
+   "camera": "unknown",
+   "nfcReader": {
+    "state": "none",
+    "model": "acr1555u",
+    "transport": "usb",
+    "pinned": false,
+    "pinnedBy": "device",
+    "label": "x",
+    "firmware": "x",
+    "battery": {
+     "percent": 0,
+     "low": false,
+     "charging": false
+    },
+    "code": "READER_NOT_FOUND",
+    "reportedAt": 0
+   },
+   "today": {
+    "pass": 0,
+    "findMe": 0,
+    "code": 0,
+    "walkIn": 0,
+    "group": 0,
+    "leaving": 0
+   },
+   "help": {
+    "opened": 0,
+    "medianAnswerS": 0
+   },
+   "misses": {
+    "today": 0,
+    "locked": false
+   }
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdPause",
+  "call": "scanning_sessions.devices.pause",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/pause",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "scannerId": "x",
+   "paused": false,
+   "at": 0
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdReload",
+  "call": "scanning_sessions.devices.reload",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/reload",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "scannerId": "x",
+   "paused": false,
+   "at": 0
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdResume",
+  "call": "scanning_sessions.devices.resume",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/resume",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "scannerId": "x",
+   "paused": false,
+   "at": 0
   }
  },
  {

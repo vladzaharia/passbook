@@ -217,6 +217,8 @@ export const ScanningDeviceSchema = z.object({
   ...StaffDeviceFieldsSchema.shape,
   overrides: ScanDeviceOverridesSchema,
   settings: ScannerSettingsSchema,
+  /** A kiosk's own settings (`KioskDeviceSettingsSchema`, scan-kiosk.ts); absent on every other device. */
+  kiosk: z.record(z.string(), z.unknown()).nullable().optional(),
   capabilities: ScanDeviceCapabilitiesSchema.nullable(),
   /** The external NFC reader setting and its last report (NR8 fills them); absent until the server sends them. */
   nfcReader: NfcReaderSettingsSchema.optional(),

@@ -2402,6 +2402,130 @@ func (r *IdentitiesResource) Update(ctx context.Context, id string, body *Identi
 	return &out, nil
 }
 
+type ScanningSessionsDevicesResource struct {
+	c *core
+}
+
+func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResource {
+	return &ScanningSessionsDevicesResource{
+		c: c,
+	}
+}
+
+// Create Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`
+func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string, body *ScanningSessionsDevicesCreateBody, opts ...RequestOption) (*ScanningSessionsDevicesCreateResult, error) {
+	var out ScanningSessionsDevicesCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// KioskStatus A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
+func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesKioskStatusResult, error) {
+	var out ScanningSessionsDevicesKioskStatusResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/kiosk-status"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Pause Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`
+func (r *ScanningSessionsDevicesResource) Pause(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesPauseResult, error) {
+	var out ScanningSessionsDevicesPauseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/pause"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Reload Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`
+func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesReloadResult, error) {
+	var out ScanningSessionsDevicesReloadResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/reload"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Resume Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`
+func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesResumeResult, error) {
+	var out ScanningSessionsDevicesResumeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/resume"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`
+func (r *ScanningSessionsDevicesResource) Update(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesUpdateBody, opts ...RequestOption) (*ScanningSessionsDevicesUpdateResult, error) {
+	var out ScanningSessionsDevicesUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScanningSessionsResource struct {
+	c       *core
+	Devices *ScanningSessionsDevicesResource
+}
+
+func newScanningSessionsResource(c *core) *ScanningSessionsResource {
+	return &ScanningSessionsResource{
+		c:       c,
+		Devices: newScanningSessionsDevicesResource(c),
+	}
+}
+
+// KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
+func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
+	var out ScanningSessionsKioskPresetsResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/kiosk-presets"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List Scanning sessions `GET /api/v1/scanning-sessions`
+func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSessionsListQuery, opts ...RequestOption) *Pager[ScanningSession] {
+	return newPager[ScanningSession](r.c, call{method: "GET", path: "/api/v1/scanning-sessions", query: queryValues(query)}, "cursor", opts)
+}
+
+// OverrideHours Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`
+func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
+	var out ScanningSessionsOverrideHoursResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Session rules and devices `GET /api/v1/scanning-sessions/{id}`
+func (r *ScanningSessionsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRetrieveResult, error) {
+	var out ScanningSessionsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Setup Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`
+func (r *ScanningSessionsResource) Setup(ctx context.Context, body *ScanningSessionsSetupBody, query *ScanningSessionsSetupQuery, opts ...RequestOption) (ScanningSessionsSetupResult, error) {
+	var out ScanningSessionsSetupResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/setup", query: queryValues(query), body: body, idempotent: true}, &out, opts)
+	return out, err
+}
+
+// Update Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`
+func (r *ScanningSessionsResource) Update(ctx context.Context, id string, body *ScanningSessionsUpdateBody, opts ...RequestOption) (*ScanningSessionsUpdateResult, error) {
+	var out ScanningSessionsUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanning-sessions/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type MessageRulesRunsResource struct {
 	c *core
 }
@@ -4560,85 +4684,6 @@ func (r *ScannersResource) Update(ctx context.Context, id string, body *Scanners
 	return &out, nil
 }
 
-type ScanningSessionsDevicesResource struct {
-	c *core
-}
-
-func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResource {
-	return &ScanningSessionsDevicesResource{
-		c: c,
-	}
-}
-
-// Create Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`
-func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string, body *ScanningSessionsDevicesCreateBody, opts ...RequestOption) (*ScanningSessionsDevicesCreateResult, error) {
-	var out ScanningSessionsDevicesCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Update Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`
-func (r *ScanningSessionsDevicesResource) Update(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesUpdateBody, opts ...RequestOption) (*ScanningSessionsDevicesUpdateResult, error) {
-	var out ScanningSessionsDevicesUpdateResult
-	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId), body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-type ScanningSessionsResource struct {
-	c       *core
-	Devices *ScanningSessionsDevicesResource
-}
-
-func newScanningSessionsResource(c *core) *ScanningSessionsResource {
-	return &ScanningSessionsResource{
-		c:       c,
-		Devices: newScanningSessionsDevicesResource(c),
-	}
-}
-
-// List Scanning sessions `GET /api/v1/scanning-sessions`
-func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSessionsListQuery, opts ...RequestOption) *Pager[ScanningSession] {
-	return newPager[ScanningSession](r.c, call{method: "GET", path: "/api/v1/scanning-sessions", query: queryValues(query)}, "cursor", opts)
-}
-
-// OverrideHours Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`
-func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
-	var out ScanningSessionsOverrideHoursResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Retrieve Session rules and devices `GET /api/v1/scanning-sessions/{id}`
-func (r *ScanningSessionsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRetrieveResult, error) {
-	var out ScanningSessionsRetrieveResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Setup Set up scanning in one call (Idempotency-Key supported) `POST /api/v1/scanning-sessions/setup`
-func (r *ScanningSessionsResource) Setup(ctx context.Context, body *ScanningSessionsSetupBody, query *ScanningSessionsSetupQuery, opts ...RequestOption) (ScanningSessionsSetupResult, error) {
-	var out ScanningSessionsSetupResult
-	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/setup", query: queryValues(query), body: body, idempotent: true}, &out, opts)
-	return out, err
-}
-
-// Update Update shared session rules `PATCH /api/v1/scanning-sessions/{id}`
-func (r *ScanningSessionsResource) Update(ctx context.Context, id string, body *ScanningSessionsUpdateBody, opts ...RequestOption) (*ScanningSessionsUpdateResult, error) {
-	var out ScanningSessionsUpdateResult
-	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanning-sessions/" + pathEscape(id), body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 type ScansResource struct {
 	c *core
 }
@@ -5210,6 +5255,7 @@ type Resources struct {
 	Events               *EventsResource
 	Holders              *HoldersResource
 	Identities           *IdentitiesResource
+	ScanningSessions     *ScanningSessionsResource
 	MessageRules         *MessageRulesResource
 	NFC                  *NfcResource
 	Operations           *OperationsResource
@@ -5238,7 +5284,6 @@ type Resources struct {
 	ScanZones            *ScanZonesResource
 	Terminal             *TerminalResource
 	Scanners             *ScannersResource
-	ScanningSessions     *ScanningSessionsResource
 	Scans                *ScansResource
 	Templates            *TemplatesResource
 	TemplateImports      *TemplateImportsResource
@@ -5264,6 +5309,7 @@ func newResources(c *core) Resources {
 		Events:               newEventsResource(c),
 		Holders:              newHoldersResource(c),
 		Identities:           newIdentitiesResource(c),
+		ScanningSessions:     newScanningSessionsResource(c),
 		MessageRules:         newMessageRulesResource(c),
 		NFC:                  newNfcResource(c),
 		Operations:           newOperationsResource(c),
@@ -5292,7 +5338,6 @@ func newResources(c *core) Resources {
 		ScanZones:            newScanZonesResource(c),
 		Terminal:             newTerminalResource(c),
 		Scanners:             newScannersResource(c),
-		ScanningSessions:     newScanningSessionsResource(c),
 		Scans:                newScansResource(c),
 		Templates:            newTemplatesResource(c),
 		TemplateImports:      newTemplateImportsResource(c),
