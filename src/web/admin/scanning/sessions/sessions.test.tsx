@@ -366,9 +366,11 @@ describe('session administration', () => {
       handlers,
     });
     const dialog = await screen.findByRole('dialog', { name: 'Add device' });
-    expect(within(dialog).getByRole('button', { name: /^Handheld/ })).toBeEnabled();
-    expect(within(dialog).getByRole('button', { name: /^Console/ })).toBeEnabled();
-    expect(within(dialog).getByRole('button', { name: /^Customer screen/ })).toBeEnabled();
-    expect(within(dialog).queryByRole('button', { name: /Desk display/ })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: /^Staff device/ })).toBeEnabled();
+    expect(within(dialog).getByRole('radio', { name: /^Screen/ })).toBeEnabled();
+    expect(within(dialog).getByRole('radio', { name: /^Kiosk/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });

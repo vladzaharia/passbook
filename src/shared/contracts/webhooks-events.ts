@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ChannelSchema, ChannelSourceSchema } from './channels.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
+import { SCAN_HELP_WEBHOOK_DATA } from './scan-help-events.ts';
 
 /** Closed list: a new type is added here, with its data schema, label and group. */
 export const WEBHOOK_EVENT_TYPES = [
@@ -25,6 +26,11 @@ export const WEBHOOK_EVENT_TYPES = [
   'connection.health_changed',
   'connection.conflict',
   'connection.op_failed',
+  'help_request.opened',
+  'help_request.escalated',
+  'help_request.resolved',
+  'help_request.expired',
+  'scanner.status_changed',
   'webhook.test',
 ] as const;
 export const WebhookEventTypeSchema = z.enum(WEBHOOK_EVENT_TYPES);
@@ -41,12 +47,18 @@ export const SubscribableEventTypeSchema = z.enum(
   ],
 );
 
-/** What a connector may send upstream: a connection event never loops back (a failed op would raise an event, which would raise an op). */
+/** What a connector may send upstream: a connection event never loops back (a failed op would raise an event, which would raise an op), and a help or scanner event describes no pass. */
+type Upstream = Exclude<
+  WebhookEventType,
+  'webhook.test' | `connection.${string}` | `help_request.${string}` | 'scanner.status_changed'
+>;
 export const OutboundEventTypeSchema = z.enum(
-  SUBSCRIBABLE_EVENT_TYPES.filter((t) => !t.startsWith('connection.')) as [
-    Exclude<WebhookEventType, 'webhook.test' | `connection.${string}`>,
-    ...Exclude<WebhookEventType, 'webhook.test' | `connection.${string}`>[],
-  ],
+  SUBSCRIBABLE_EVENT_TYPES.filter(
+    (t) =>
+      !t.startsWith('connection.') &&
+      !t.startsWith('help_request.') &&
+      t !== 'scanner.status_changed',
+  ) as [Upstream, ...Upstream[]],
 );
 
 /** Additive changes need no new version; a rename, removal or change of meaning does. */
@@ -182,6 +194,7 @@ export const WEBHOOK_DATA_SCHEMAS = {
     code: Str.nullable().optional(),
     passId: Str.nullable().optional(),
   }),
+  ...SCAN_HELP_WEBHOOK_DATA,
   'webhook.test': z.object({}),
 } as const satisfies Record<WebhookEventType, z.ZodType>;
 
@@ -192,6 +205,7 @@ export const WebhookPassRefSchema = z.object({
 });
 
 export const WebhookConnectionRefSchema = z.object({ id: IdSchema, connectorType: Str });
+export const WebhookHelpRequestRefSchema = z.object({ id: IdSchema });
 
 /** A link of the pass to an object in a connected system, as active when the event was built. */
 export const WebhookLinkSchema = z.object({
@@ -214,6 +228,8 @@ const envelope = <T extends WebhookEventType, P extends z.ZodType>(type: T, pass
     links: z.array(WebhookLinkSchema).max(WEBHOOK_MAX_LINKS).optional(),
     /** Only on a `connection.*` event. */
     connection: WebhookConnectionRefSchema.optional(),
+    /** Only on a `help_request.*` event. */
+    helpRequest: WebhookHelpRequestRefSchema.optional(),
     data: WEBHOOK_DATA_SCHEMAS[type],
     /** The id of the API request that caused the event (the `x-request-id` it answered with); absent when no request did. */
     requestId: z.string().optional(),
@@ -224,7 +240,7 @@ const envelope = <T extends WebhookEventType, P extends z.ZodType>(type: T, pass
   });
 
 const P = WebhookPassRefSchema;
-/** `pass` is null for `webhook.test` and the `connection.*` events, which carry `connection` instead. */
+/** `pass` is null for `webhook.test`, the `connection.*` events (which carry `connection`) and the help and scanner events (`help_request.*` carries `helpRequest`). */
 export const WebhookEventSchema = z.discriminatedUnion('type', [
   envelope('pass.issued', P),
   envelope('pass.updated', P),
@@ -247,6 +263,11 @@ export const WebhookEventSchema = z.discriminatedUnion('type', [
   envelope('connection.health_changed', z.null()),
   envelope('connection.conflict', z.null()),
   envelope('connection.op_failed', z.null()),
+  envelope('help_request.opened', z.null()),
+  envelope('help_request.escalated', z.null()),
+  envelope('help_request.resolved', z.null()),
+  envelope('help_request.expired', z.null()),
+  envelope('scanner.status_changed', z.null()),
   envelope('webhook.test', z.null()),
 ]);
 export type WebhookEvent = z.infer<typeof WebhookEventSchema>;

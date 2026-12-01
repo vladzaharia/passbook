@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { gotoVisual } from './helpers/visual.ts';
 
 /**
  * The assign card keeps to the room above the on-screen keyboard (`--assign-room`). The cap lost
@@ -12,7 +13,7 @@ for (const [width, height] of [
   test(`the assign card honours --assign-room at ${width}x${height}`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize({ width, height });
-    await page.goto('/scan?visual=1&surface=tags&case=assign-pass-pin');
+    await gotoVisual(page, '/scan?visual=1&surface=tags&case=assign-pass-pin');
     const card = page.getByTestId('scan-assign');
     await card.waitFor({ timeout: 90_000 });
     const free = await card.evaluate((el) => el.getBoundingClientRect().height);

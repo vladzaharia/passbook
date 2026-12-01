@@ -15,7 +15,7 @@
           "blueprints": ["starter-day-pass"],
           "only": false,
           "needs": ["photo"],
-          "sizes": ["a4"],
+          "sizes": ["letter"],
           "offers": ["daypass-photo"],
           "options": [
             {
@@ -35,7 +35,7 @@
     "description": "A sample print of a design as a PDF: made-up content and a made-up code, nothing from a pass. Card sizes give the front then the back unless `face` picks one.",
     "request": {
       "design": "daypass-bold",
-      "size": "a4",
+      "size": "letter",
       "faces": "both",
       "face": "all",
       "options": {
@@ -54,7 +54,7 @@
       "blueprints": ["starter-day-pass"],
       "only": false,
       "needs": ["photo"],
-      "sizes": ["a4"],
+      "sizes": ["letter"],
       "offers": ["daypass-photo"],
       "options": [
         {

@@ -1,7 +1,8 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scopeSessionId } from './actor.ts';
+import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
 import type { ScanActor } from './guard.ts';
-import { requireFreshReach } from './reach-fresh.ts';
 import type { audited } from './repo-admin-grant.ts';
 import { isSessionDevice } from './repo-device-staff.ts';
 import type { ScanRow } from './repo-scans.ts';
@@ -23,18 +24,29 @@ export async function inActorSession(
  */
 export const isRemoteUndo = (actor: ScanActor, target: Pick<ScanRow, 'scannerId'>): boolean =>
   !!actor.scanner &&
-  actor.scanner.deviceRole === 'scan' &&
+  isStaffDeviceRole(actor.scanner.deviceRole) &&
   target.scannerId !== null &&
   target.scannerId !== actor.scanner.id;
 
-export const requireFreshRemoteUndo = (ctx: ServiceContext, actor: ScanActor): void =>
-  requireFreshReach(ctx, actor, 'remote_undo');
+/** The mode's PIN rule for a remote undo: the PIN rides in the request's `approval`, and only the signed-in Manager's own counts. */
+export const requireRemoteUndoPin = (
+  ctx: ServiceContext,
+  actor: ScanActor,
+  approval: { pin?: string } | { requestId: string } | { approveAs: string } | undefined,
+): Promise<PinDecision> =>
+  requireDecisionPin(
+    ctx,
+    actor,
+    'remote_undo',
+    approval && 'pin' in approval ? approval.pin : undefined,
+  );
 
 /** The audit row of a remote undo: both devices, both people, ids only. It joins the undo's own grant. */
 export const remoteUndoAudit = (
   actor: ScanActor,
   target: Pick<ScanRow, 'id' | 'scannerId' | 'staffId'>,
   undoId: string,
+  decision: PinDecision | null = null,
 ): Parameters<typeof audited>[2] => ({
   orgId: actor.orgId,
   actorType: actor.actor.type,
@@ -48,5 +60,6 @@ export const remoteUndoAudit = (
     actorStaffId: actor.staff?.id ?? null,
     targetScannerId: target.scannerId,
     targetStaffId: target.staffId,
+    ...decision,
   },
 });

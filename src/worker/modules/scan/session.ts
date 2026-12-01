@@ -2,6 +2,7 @@ import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type AppError,
   ConflictError,
@@ -52,14 +53,14 @@ function stateOf(ctx: ServiceContext, actor: ScanActor): ScanSession['state'] {
   if (actor.invalidScannerScope) return 'unassigned';
   const now = ctx.clock.now();
   if (
-    actor.scanner?.deviceRole === 'scan' &&
+    isStaffDeviceRole(actor.scanner?.deviceRole) &&
     actor.principal === 'scanner' &&
     actor.settings.staffSignIn &&
     actor.role === null
   )
     return 'staff_required';
   if (
-    actor.scanner?.deviceRole === 'scan' &&
+    isStaffDeviceRole(actor.scanner?.deviceRole) &&
     actor.templateIds.length === 0 &&
     !actor.settings.acceptAllTemplates
   )
@@ -100,7 +101,7 @@ async function sessionFor(
     };
   } else if (scopedTemplates.legacy.length > 0 && actor.settings.acceptAllTemplates)
     actor = { ...actor, settings: { ...actor.settings, acceptAllTemplates: false } };
-  const screen = actor.scanner && actor.scanner.deviceRole !== 'scan';
+  const screen = actor.scanner && !isStaffDeviceRole(actor.scanner.deviceRole);
   if (screen) actor = { ...actor, event: null, templateIds: [], staff: null };
   const templates = screen ? [] : (scopedTemplates?.templates ?? []);
   const db = ctx.env.DB;
@@ -124,7 +125,7 @@ async function sessionFor(
         );
   const listStaff =
     scopedTemplates !== null &&
-    actor.scanner?.deviceRole === 'scan' &&
+    isStaffDeviceRole(actor.scanner?.deviceRole) &&
     actor.principal === 'scanner' &&
     actor.settings.staffSignIn;
   const peopleStmt =

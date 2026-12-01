@@ -1,48 +1,22 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
+import { TagAssuranceSchema, TagReadSchema } from './nfc-tag-read.ts';
 import { UuidV7Schema } from './scan-base.ts';
 
 /** Tags are third-party NFC tags bound to one pass or one user. `nfc.ts` is the Wallet VAS contract. */
 
-const NDEF_MAX_BYTES = 1024;
-const utf8Bytes = (value: string): number => new TextEncoder().encode(value).length;
+export {
+  TagAssuranceSchema,
+  type TagRead,
+  TagReadSchema,
+  TagSourceSchema,
+  TagTechSchema,
+  type TagTier,
+  TagTierSchema,
+  TagTypeSchema,
+  TagUidSchema,
+} from './nfc-tag-read.ts';
 
-/** A UID is 4, 7 or 10 bytes, as hex. */
-export const TagUidSchema = z
-  .string()
-  .regex(/^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{20})$/, 'A tag ID has 4, 7 or 10 bytes.');
-export const TagTechSchema = z.enum(['a', 'b', 'isodep', 'unknown']);
-/**
- * Where a read came from: informational and untrusted, and the server ignores it. `reader` is an external
- * reader's full read; `keyboard` is a UID typed by a keyboard-mode reader, so it never carries `ndef`.
- */
-export const TagSourceSchema = z.enum(['native', 'webnfc', 'reader', 'keyboard']);
-
-/** One tag read from a reader. `uid` or `ndef` is required; the server never trusts `uidRandom` alone. */
-export const TagReadSchema = z
-  .strictObject({
-    uid: TagUidSchema.optional(),
-    uidRandom: z.boolean().optional(),
-    tech: TagTechSchema,
-    ndef: z
-      .strictObject({
-        type: z.enum(['U', 'T']),
-        value: z
-          .string()
-          .min(1)
-          .refine((v) => utf8Bytes(v) <= NDEF_MAX_BYTES, 'The NDEF record is over 1024 bytes.'),
-      })
-      .optional(),
-    source: TagSourceSchema,
-  })
-  .refine((read) => read.uid !== undefined || read.ndef !== undefined, 'The read has no tag data.')
-  .refine(
-    (read) => read.source !== 'keyboard' || read.ndef === undefined,
-    'A typed UID has no NDEF.',
-  );
-export type TagRead = z.infer<typeof TagReadSchema>;
-
-export const TagAssuranceSchema = z.enum(['basic', 'secure']);
 /** How a tag proves itself: `uid` is Basic, `sun` is Secure. */
 export const TagSystemSchema = z.enum(['uid', 'sun']);
 /** One release alias of `TagSystemSchema`; `Tag.kind` equals `Tag.system`. */

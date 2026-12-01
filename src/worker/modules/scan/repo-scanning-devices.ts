@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { StoredEffectiveSurface, StoredSurface } from '../../../shared/scan-surfaces.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
@@ -12,9 +13,11 @@ export interface ScanningDeviceRow {
   mode: 'live' | 'test';
   name: string;
   kind: 'device' | 'terminal' | 'display';
+  device_role: 'scan' | 'customer' | 'monitor' | 'kiosk';
   surface: StoredSurface;
   effective_surface: StoredEffectiveSurface;
   overrides: string;
+  input_mode: 'auto' | 'touch' | 'keys';
   capabilities: string | null;
   reported_at: number | null;
   admin_user_id: string | null;
@@ -32,7 +35,7 @@ export interface ScanningDeviceRow {
   /** A JSON array of zone ids; null: every zone. */
   coverage: string | null;
 }
-const SELECT = `SELECT d.*,s.name,s.kind,s.token_hash,s.last_seen_at,s.revoked_at,s.settings,s.updated_at,
+const SELECT = `SELECT d.*,s.name,s.kind,s.device_role,s.token_hash,s.last_seen_at,s.revoked_at,s.settings,s.updated_at,
   s.ownership,s.personal_staff_id,s.sign_in_ceiling,s.alerts,s.coverage,
   COALESCE(u.name,'Administrator') AS admin_name FROM scanning_devices d
   JOIN scanning_sessions p ON p.id=d.session_id AND p.org_id=d.org_id AND p.mode=d.mode
@@ -67,6 +70,7 @@ export const addScanningDeviceInsert = (
     surface: string;
     effectiveSurface: string;
     overrides: unknown;
+    inputMode?: string | undefined;
     adminUserId?: string | undefined;
     deviceKey?: string | undefined;
   },
@@ -79,6 +83,7 @@ export const addScanningDeviceInsert = (
       'surface',
       'effective_surface',
       'overrides',
+      'input_mode',
       'admin_user_id',
       'device_key',
     ],
@@ -88,6 +93,7 @@ export const addScanningDeviceInsert = (
       input.surface,
       input.effectiveSurface,
       JSON.stringify(input.overrides),
+      input.inputMode ?? 'auto',
       input.adminUserId ?? null,
       input.deviceKey ?? null,
     ],
@@ -98,9 +104,15 @@ export const addScanningDeviceUpdate = (
   surface: string,
   effective: string,
   overrides: unknown,
+  inputMode?: string,
 ): GrantedStatement =>
   g.update('scanning_devices', {
-    set: { surface, effective_surface: effective, overrides: JSON.stringify(overrides) },
+    set: {
+      surface,
+      effective_surface: effective,
+      overrides: JSON.stringify(overrides),
+      ...(inputMode === undefined ? {} : { input_mode: inputMode }),
+    },
     where: { scanner_id: scannerId },
     require: 'one',
   });
@@ -145,7 +157,7 @@ export const addLinkedDeviceRole = (
   g.update('scanners', {
     set: {
       device_role: role,
-      kind: kind === 'display' && role === 'scan' ? 'device' : kind,
+      kind: kind === 'display' && isStaffDeviceRole(role) ? 'device' : kind,
       updated_at: maxNow(now),
     },
     where: { id: scannerId },

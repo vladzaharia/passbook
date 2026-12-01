@@ -1,7 +1,10 @@
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
+import { sessionCsrfToken } from '../lib/api.ts';
 import { errorMessage } from '../lib/errors.ts';
+import { endSession, leaveSignedOut } from '../lib/session.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import type { useTagUi } from './assign/use-tag-ui.tsx';
+import { usePlatformSession } from './boot/use-platform-session.ts';
 import { ScanHardware } from './hardware/hardware-control.tsx';
 import type { MachineEvent } from './machine/access-events.ts';
 import type { ScanState } from './machine/types.ts';
@@ -10,6 +13,7 @@ import { canBuzz } from './platform/haptics.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { usePush } from './push/use-push.ts';
 import { dropPush } from './push/web-push.ts';
+import { menuAccess } from './ui/menu-access.ts';
 import { type CameraChoice, ScanMenu } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 
@@ -37,6 +41,12 @@ export function LoopMenu(p: {
     dispatch({ type: 'prefs', prefs: { [key]: value } });
   };
   const push = usePush(api, session.principal === 'scanner' && Boolean(session.staff));
+  const platform = usePlatformSession();
+  const access = menuAccess({
+    principal: session.principal,
+    staffRole: session.staff?.role,
+    hasPolarisSession: Boolean(platform),
+  });
   const menu = (
     <ScanMenu
       sound={s.prefs.sound}
@@ -76,6 +86,20 @@ export function LoopMenu(p: {
       onReaderTips={() => p.showPanel('tips')}
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
+      onManage={access.manage ? () => window.location.assign(access.manageHref) : undefined}
+      onPolarisSignOut={
+        access.polarisSignOut
+          ? () =>
+              void sessionCsrfToken()
+                .then((token) => endSession(token, { next: '/scan' }))
+                // The server's target is the sign-in page or the IdP's end-session, which returns
+                // there. The session is revoked either way, so the scanner reloads itself.
+                .then(
+                  () => leaveSignedOut('/scan', '/scan'),
+                  (error) => p.setCameraError(errorMessage(error)),
+                )
+          : undefined
+      }
       leave={session.principal === 'admin' ? 'stop-admin' : 'unpair'}
       onLeave={p.leave}
     />

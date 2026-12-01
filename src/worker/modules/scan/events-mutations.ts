@@ -5,11 +5,13 @@ import type {
   ScanEventAssignSchema,
   UpdateScanEventSchema,
 } from '../../../shared/contracts/index.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { admitsJson } from './admits.ts';
+import { ruleChanges } from './audit-changes.ts';
 import {
   checkTemplates,
   checkWindow,
@@ -151,7 +153,29 @@ export async function updateEvent(
       action: archive ? 'scan_event.archive' : 'scan_event.update',
       targetType: 'scan_event',
       targetId: id,
-      detail: { fields: Object.keys(fields), ...(restore ? { restored: true } : {}) },
+      detail: {
+        fields: Object.keys(fields),
+        ...(restore ? { restored: true } : {}),
+        changes: ruleChanges({
+          ...(input.match === undefined
+            ? {}
+            : {
+                accepts: [
+                  row.matchInput ? { input: row.matchInput, values: row.matchValues } : null,
+                  match,
+                ],
+              }),
+          ...(input.templateIds ? { templates: [row.templateIds, templateIds] } : {}),
+          ...(input.capacity === undefined ? {} : { capacity: [row.capacity, capacity] }),
+          ...(hardLimit === row.hardLimit ? {} : { hardLimit: [row.hardLimit, hardLimit] }),
+          ...(input.reentry === undefined ? {} : { reentry: [row.reentry, input.reentry] }),
+          ...(input.opensAt === undefined ? {} : { opensAt: [row.opensAt, opensAt] }),
+          ...(input.closesAt === undefined ? {} : { closesAt: [row.closesAt, closesAt] }),
+          ...(input.timeZone === undefined ? {} : { timeZone: [row.timeZone, input.timeZone] }),
+          ...(archive ? { status: ['active', 'archived'] } : {}),
+          ...(restore ? { status: ['archived', 'active'] } : {}),
+        }),
+      },
     }),
   );
   const committed = await commitEvent(ctx, g, id, row.orgId);
@@ -194,7 +218,10 @@ export async function archiveEvent(
         action: 'scan_event.archive',
         targetType: 'scan_event',
         targetId: id,
-        detail: { detached: row.scanners },
+        detail: {
+          detached: row.scanners,
+          changes: { status: ['active', 'archived'] },
+        },
       }),
     );
   } else {
@@ -224,7 +251,7 @@ export async function assignScanners(
   // Another mode's scanner is as good as unknown: no existence oracle within the org.
   if (found.some((s) => s.mode !== row.mode))
     throw new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND');
-  if (found.some((s) => s.deviceRole !== 'scan'))
+  if (found.some((s) => !isStaffDeviceRole(s.deviceRole)))
     throw new ValidationError('Only scanning devices take an event.', [], 'SCANNER_CANNOT_SCAN');
   await Promise.all(ids.map((scannerId) => assertStandaloneSession(ctx, row.orgId, scannerId)));
   const stamps =
@@ -263,7 +290,12 @@ export async function assignScanners(
         action: 'scan_event.assign',
         targetType: 'scan_event',
         targetId: id,
-        detail: { scanners: ids.length },
+        // The scanners' earlier accepts are not read here; the after value is the event's own rule.
+        detail: {
+          scanners: ids.length,
+          scannerIds: ids,
+          changes: { accepts: [null, { eventIds: [id] }] },
+        },
       }),
     );
   } else {

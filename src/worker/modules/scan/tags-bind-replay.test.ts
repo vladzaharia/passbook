@@ -27,6 +27,7 @@ describe('a retried bind', () => {
   });
 
   it('refuses the same key for another request', async () => {
+    f.kit.clock.set(Date.UTC(2026, 5, 1, 12)); // before the sunset of 2026-11-22
     const s = await f.desk();
     const { card } = await f.pass();
     const k = key();
@@ -45,6 +46,22 @@ describe('a retried bind', () => {
     const other = await f.bind(pinned, { idempotencyKey: k, card, tag: f.read() });
     expect(other.status).toBe(422);
     expect(await json(other)).toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+  });
+
+  it('answers 422 with no header once the sunset of 2026-11-22 has passed', async () => {
+    const before = f.kit.clock.now();
+    try {
+      f.kit.clock.set(Date.parse('2026-12-23T08:00:00Z'));
+      const s = await f.desk();
+      const { card } = await f.pass();
+      const k = key();
+      await f.bind(s, { idempotencyKey: k, card, tag: f.read() });
+      const other = await f.bind(s, { idempotencyKey: k, card, tag: f.read() });
+      expect(other.status).toBe(422);
+      expect(other.headers.get('sunset')).toBeNull();
+    } finally {
+      f.kit.clock.set(before);
+    }
   });
 });
 

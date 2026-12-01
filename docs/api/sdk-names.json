@@ -135,6 +135,18 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthNativeReturn": {
+    "resource": "auth.native",
+    "method": "callback",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.getAuthNativeStart": {
+    "resource": "auth.native",
+    "method": "start",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthNoAccess": {
     "resource": "auth",
     "method": "retrieveNoAccessPage",
@@ -186,6 +198,12 @@
   "auth.postAuthMagicResend": {
     "resource": "auth.magicLinks",
     "method": "resend",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.postAuthNativeExchange": {
+    "resource": "auth.native",
+    "method": "create",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -477,6 +495,10 @@
     "resource": "connections.webhookFailures",
     "method": "resolve"
   },
+  "connections.postConnectionsByIdVoidHold": {
+    "resource": "connections",
+    "method": "resolveVoidHold"
+  },
   "connections.postConnectionsByIdWebhookSecret": {
     "resource": "connections",
     "method": "rotateWebhookSecret"
@@ -679,6 +701,10 @@
   },
   "entitlements.getPlatformOrgsByIdEntitlements": {
     "resource": "platform.orgs.entitlements",
+    "method": "retrieve"
+  },
+  "entitlements.getPlatformOrgsByIdPlan": {
+    "resource": "platform.orgs.plan",
     "method": "retrieve"
   },
   "entitlements.putPlatformEntitlementPresets": {
@@ -1443,6 +1469,10 @@
     "resource": "passes.prints",
     "method": "retrievePage"
   },
+  "passes.getPassesByIdPrintArtByName": {
+    "resource": "passes.prints",
+    "method": "downloadArt"
+  },
   "passes.getPassesByIdPrintAssetsByName": {
     "resource": "passes.prints",
     "method": "downloadAsset"
@@ -1749,6 +1779,12 @@
     "resource": "printDesigns",
     "method": "downloadPreviewPdf"
   },
+  "public.getA": {
+    "resource": "public.printClaims",
+    "method": "retrieveClaimPage",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
   "public.getBByToken": {
     "resource": "public.bundles",
     "method": "retrievePage",
@@ -1851,11 +1887,35 @@
     "sdk": false,
     "reason": "Public page of a sandbox pass; the signed link in the URL is the credential."
   },
+  "public.getPreviewByTokenArtByName": {
+    "resource": "public.testPreviews",
+    "method": "downloadArt",
+    "sdk": false,
+    "reason": "Public page or capability link; the signed link in the URL is the credential."
+  },
   "public.getPreviewByTokenAssetsByName": {
     "resource": "public.testPreviews",
     "method": "downloadAsset",
     "sdk": false,
     "reason": "Public page or capability link; the signed link in the URL is the credential."
+  },
+  "public.getPublicPrintClaimsByGrantGoogle": {
+    "resource": "public.printClaims",
+    "method": "saveToGoogle",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
+  "public.getPublicPrintClaimsByGrantPassPkpass": {
+    "resource": "public.printClaims",
+    "method": "downloadPass",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+  },
+  "public.postPublicPrintClaims": {
+    "resource": "public.printClaims",
+    "method": "createClaim",
+    "sdk": false,
+    "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
   },
   "public.getWIByFile": {
     "resource": "public.walletImages",
@@ -2120,6 +2180,12 @@
   "scan.getScanBrandingLogo": {
     "resource": "terminal",
     "method": "downloadLogo",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanApprovers": {
+    "resource": "terminal.approvers",
+    "method": "list",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },

@@ -39,7 +39,7 @@ describe('admin navigation per scope', () => {
       ['Overview'],
       ['Organizations', 'Users'],
       ['Status', 'Audit log', 'Retention'],
-      ['Wallet accounts', 'API keys', 'Assistant', 'Settings'],
+      ['Plans', 'Wallet accounts', 'API keys', 'Assistant', 'Settings'],
     ]);
     expect(groups.flat().every((item) => item.to.startsWith('/admin/platform'))).toBe(true);
   });

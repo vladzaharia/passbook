@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import type { ScannerSetup as ScannerDto } from '@/shared/contracts/scan-setups.ts';
+import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { Badge, RowLink, StatusPill } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
@@ -22,6 +23,7 @@ export function scannerColumns(
   now: number,
   eventName: (id: string) => string | undefined,
   session: (id: string | undefined) => { id: string; name: string; orgId: string } | undefined,
+  staffName: (id: string) => string | undefined = () => undefined,
 ): DataColumnDef<ScannerDto, never>[] {
   return [
     {
@@ -42,6 +44,25 @@ export function scannerColumns(
             <span className="block truncate text-xs text-fg-muted">{deviceLine(s)}</span>
           </div>
         );
+      },
+    },
+    {
+      header: 'Kind',
+      id: 'kind',
+      meta: { hideBelow: 'md', stackHidden: true, nowrap: true },
+      cell: ({ row }) => SCAN_HELP_COPY.kind[row.original.deviceRole],
+    },
+    {
+      header: 'Owner',
+      id: 'owner',
+      meta: { hideBelow: 'md', stackHidden: true, nowrap: true },
+      cell: ({ row }) => {
+        const s = row.original;
+        if (s.deviceRole !== 'scan' || s.kind !== 'device')
+          return <span className="text-fg-muted">—</span>;
+        return s.ownership === 'personal'
+          ? (staffName(s.personalStaffId ?? '') ?? 'Personal')
+          : 'Shared';
       },
     },
     {

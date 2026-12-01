@@ -42,6 +42,7 @@ const print = (over: Record<string, unknown> = {}) => ({
   createdAt: 1_800_000_000_000,
   voidedAt: null,
   voidCause: null,
+  claimedAt: null,
   ...over,
 });
 const handlers = (paper: ReturnType<typeof status>, prints: unknown[]) => ({

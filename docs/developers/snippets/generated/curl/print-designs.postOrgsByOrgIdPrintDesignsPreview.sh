@@ -3,7 +3,7 @@ curl -X POST "https://passbook.mobile/api/v1/orgs/0193a1b2-7c00-7000-8000-000000
   -H "Content-Type: application/json" \
   -d '{
   "design": "daypass-bold",
-  "size": "a4",
+  "size": "letter",
   "faces": "both",
   "face": "all",
   "options": {

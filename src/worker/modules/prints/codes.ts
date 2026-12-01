@@ -47,6 +47,12 @@ export async function printCodeRef(
   return code === null ? null : toHex(await mac(env, 'pass-print-ref-v1', [orgId, mode, code]));
 }
 
+/** The global reference a claim looks a print up by: an HMAC of the code alone, since the code names no org. */
+export async function printCodeGlobalRef(env: object, clean: string): Promise<string | null> {
+  const code = printCodeKeyOf(clean);
+  return code === null ? null : toHex(await mac(env, 'pass-print-global-v1', [code]));
+}
+
 /** First 128 bits of SHA-256 of the code: the offline roster's hash of a scan code (`rosterHash`). */
 export async function printRosterHash(code: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', encoder.encode(code.trim()));

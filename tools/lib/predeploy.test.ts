@@ -34,6 +34,22 @@ describe('predeployProblems', () => {
     ]);
   });
 
+  it('validates the app link env shapes', () => {
+    const withVars = (extra: Record<string, string>) =>
+      predeployProblems({ ...ready, vars: { ...ready.vars, ...extra } });
+    const print = Array.from({ length: 32 }, () => 'AB').join(':');
+    expect(withVars({ APP_LINK_IOS_APP_IDS: '', APP_LINK_ANDROID: '' })).toEqual([]);
+    expect(
+      withVars({ APP_LINK_IOS_APP_IDS: 'ABCDE12345.im.plrs.x', APP_LINK_ANDROID: print }),
+    ).toEqual([]);
+    expect(withVars({ APP_LINK_IOS_APP_IDS: 'bad' })).toEqual([
+      'vars.APP_LINK_IOS_APP_IDS: bad is not <TEAMID>.<bundle id>.',
+    ]);
+    expect(withVars({ APP_LINK_ANDROID: 'AA:BB' })).toEqual([
+      'vars.APP_LINK_ANDROID: AA:BB is not a SHA-256 fingerprint (AA:BB:...).',
+    ]);
+  });
+
   it('refuses a changed PLATFORM_PASS_TYPE_ID, or none (the legacy row keeps signing)', () => {
     const withType = (value: string | undefined) => {
       const { PLATFORM_PASS_TYPE_ID: _drop, ...rest } = ready.vars;

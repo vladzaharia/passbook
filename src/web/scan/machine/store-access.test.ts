@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SCAN_TIMING } from '../timing.ts';
 import { accessBeat } from './access-events.ts';
 import { grant, heldIn } from './access-fixtures.test-support.ts';
 import { createDirectionPin } from './direction-pin.ts';
@@ -71,13 +70,11 @@ describe('the direction a scan sends', () => {
 });
 
 describe('the buddy', () => {
-  it('a grant plays gate after the usual 150 ms', async () => {
-    const { store, api, clock } = boot();
+  it('a grant plays gate with the verdict', async () => {
+    const { store, api } = boot();
     api.act.mockResolvedValueOnce(grant());
     store.dispatch(read('11'));
     await flush();
-    expect(store.getSnapshot().view.buddy.beat).not.toBe(accessBeat('gate'));
-    clock.advance(SCAN_TIMING.BEAT_DELAY);
     expect(store.getSnapshot().view.buddy.beat).toBe(accessBeat('gate'));
   });
   it('relent starts at once: its first 150 ms is the oh', async () => {

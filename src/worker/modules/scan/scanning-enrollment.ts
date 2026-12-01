@@ -1,6 +1,7 @@
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import { type AdmitsInput, admitsOf } from '../../../shared/contracts/scanners.ts';
 import type { ScanDeviceOverrides } from '../../../shared/contracts/scanning-sessions.ts';
+import { isCustomerRole, isMonitorRole } from '../../../shared/scan-roles.ts';
 import type { StoredSurface } from '../../../shared/scan-surfaces.ts';
 import type { Grant } from '../../platform/authority.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -12,6 +13,7 @@ export interface DeviceEnrollment {
   sessionId: string;
   surface: StoredSurface;
   overrides: ScanDeviceOverrides;
+  input?: 'auto' | 'touch' | 'keys';
   deviceKey?: string;
 }
 
@@ -34,9 +36,9 @@ export function addEnrollment(
   const now = ctx.clock.now();
   const surface =
     enrollment?.surface ??
-    (input.deviceRole === 'customer'
+    (isCustomerRole(input.deviceRole)
       ? 'customer'
-      : input.deviceRole === 'monitor'
+      : isMonitorRole(input.deviceRole)
         ? 'desk'
         : 'phone');
   if (!enrollment)
@@ -62,6 +64,7 @@ export function addEnrollment(
     surface,
     effectiveSurface: surface === 'auto' ? 'phone' : surface,
     overrides: enrollment?.overrides ?? {},
+    inputMode: enrollment?.input,
     adminUserId: input.adminUserId,
     deviceKey: enrollment?.deviceKey ?? (input.adminUserId ? id : undefined),
   });

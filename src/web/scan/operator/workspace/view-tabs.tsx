@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useRef } from 'react';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import type { OperatorView } from '../keys.ts';
+import { useCurrentInputMode } from './input-mode.ts';
 
 export const tabId = (view: OperatorView) => `op-tab-${view}`;
 export const panelId = 'op-panel';
@@ -11,12 +12,16 @@ export function ViewTabs({
   view,
   counts,
   onChange,
+  status = null,
 }: {
   views: readonly OperatorView[];
   view: OperatorView;
   counts: Partial<Record<OperatorView, number>>;
   onChange: (view: OperatorView) => void;
+  /** Touch: the search's count, in this row. */
+  status?: string | null;
 }) {
+  const touch = useCurrentInputMode() === 'touch';
   const root = useRef<HTMLDivElement>(null);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -28,7 +33,7 @@ export function ViewTabs({
     onChange(next);
     root.current?.querySelector<HTMLElement>(`#${tabId(next)}`)?.focus();
   };
-  return (
+  const tabs = (
     <div
       ref={root}
       role="tablist"
@@ -62,5 +67,15 @@ export function ViewTabs({
         );
       })}
     </div>
+  );
+  return touch ? (
+    <div className="op-tabs-row">
+      {tabs}
+      <span className="op-tabs-status" aria-hidden>
+        {status}
+      </span>
+    </div>
+  ) : (
+    tabs
   );
 }

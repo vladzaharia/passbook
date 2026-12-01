@@ -36,12 +36,14 @@ export function SignedInUserMenu({
   const scope = useOrgScope();
   const ready = !scope.isLoading && !scope.isError;
   const orgMember = ready && scope.memberships.length > 0;
+  const personalOrgMember = ready && scope.memberships.some((m) => m.personal);
   const current = spaceOf(pathname);
   const spaces: SpaceEntry[] = SPACES.filter((space) =>
     canUseSpace(space, {
       amr: authed.amr,
       roles: authed.roles,
       orgMember,
+      personalOrgMember,
       consoleUntil: authed.consoleUntil,
       consoleGroupRequired: authed.consoleGroupRequired,
     }),

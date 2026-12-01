@@ -73,3 +73,17 @@ describe('0261 api rate', () => {
     expect(cols[0]?.sql).not.toContain("'bulk'");
   });
 });
+
+describe('0349 previous_values', () => {
+  it('leaves no preset whose previous_values the entitlement parser rejects', async () => {
+    const rows = await all<{ preset: string; previous_values: string }>(
+      env.DB,
+      'SELECT preset, previous_values FROM entitlement_preset_meta WHERE previous_values IS NOT NULL',
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      const tier = (JSON.parse(r.previous_values) as Record<string, unknown>)['api.rateTier'];
+      expect(['t60', 't120', 't600', 't3000', 't6000', 't12000'], r.preset).toContain(tier);
+    }
+  });
+});

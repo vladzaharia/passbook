@@ -19,6 +19,8 @@ export interface LayoutContent {
   brand: string;
   /** Time roles as epoch ms, for gauges (the display strings in `roles` cannot be subtracted). */
   times?: Readonly<Record<string, number>>;
+  /** The org's time zone: the wall clock and the calendar a gauge reads `times` in. */
+  zone?: string;
 }
 
 export interface CodeDrawing<D> {

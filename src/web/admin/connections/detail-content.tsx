@@ -258,6 +258,7 @@ export function ConnectionDetail({
             <HealthPanel
               connection={c}
               canSync={canManage && canSync && c.enabled}
+              canManage={canManage}
               pushOnly={!canSync}
               onWebhookTab={showWebhook ? () => setTab('webhook') : undefined}
               retrying={actions.sync.isPending}

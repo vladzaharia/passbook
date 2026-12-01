@@ -2,11 +2,12 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { UpdateScannerSetupSchema } from '../../../shared/contracts/scan-setups.ts';
-import { roleOfStoredSurface } from '../../../shared/scan-surfaces.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { admitsJson } from './admits.ts';
+import { ruleChanges, settingsChanges, sortedIds } from './audit-changes.ts';
 import { assertStandaloneSession } from './legacy-session.ts';
 import { kickScreen } from './live.ts';
 import {
@@ -92,11 +93,7 @@ export async function updateSetup(
       'SCANNER_CHANGED',
     );
   const role = input.deviceRole ?? row.deviceRole;
-  if (
-    device &&
-    input.deviceRole !== undefined &&
-    input.deviceRole !== roleOfStoredSurface(device.surface)
-  )
+  if (device && input.deviceRole !== undefined && input.deviceRole !== device.device_role)
     throw new ValidationError('The kind of device cannot change.', [], 'DEVICE_KIND_FIXED');
   const changingWatch = input.deviceRole !== undefined || input.watch !== undefined;
   const meta = changingWatch ? await setupMeta(ctx.env.DB, row.orgId, id) : null;
@@ -153,7 +150,7 @@ export async function updateSetup(
   if (input.deviceRole !== undefined) addDeviceRole(g, id, row.deviceRole, role, now);
   if (input.accepts === null) addSetupAcceptsClear(g, id, now);
   if (input.accepts !== undefined) replaceScannerTemplates(g, id, accepts?.templateIds ?? []);
-  if (changingWatch) addSetupWatch(g, id, role === 'scan' ? null : watch);
+  if (changingWatch) addSetupWatch(g, id, isStaffDeviceRole(role) ? null : watch);
   if (parent)
     addScannerPatchSessionSync(
       g,
@@ -175,7 +172,20 @@ export async function updateSetup(
       action: 'scanner.setup_update',
       targetType: 'scanner',
       targetId: id,
-      detail: { deviceRole: role },
+      detail: {
+        deviceRole: role,
+        changes: ruleChanges({
+          ...(input.deviceRole === undefined ? {} : { deviceRole: [row.deviceRole, role] }),
+          ...settingsChanges(
+            requireScannerSettings(row.settings),
+            settings,
+            Object.keys(input.settings ?? {}),
+          ),
+          ...(accepts
+            ? { accepts: [sortedIds(row.templateIds), sortedIds(accepts.templateIds)] }
+            : {}),
+        }),
+      },
     }),
   );
   try {

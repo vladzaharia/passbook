@@ -8,6 +8,7 @@ import { WorkbenchSummarySchema } from '../../../shared/contracts/workbench-read
 import { pollEvery } from '../../lib/poll-backoff.ts';
 import { pacer } from '../../lib/poll-hold.ts';
 import type { WorkbenchApi } from '../host/api.ts';
+import { useKeyRevision } from '../host/key-revision.ts';
 
 /** Home reads only through the host's token client: Test is the token's own mode. */
 const P = {
@@ -113,6 +114,14 @@ export function useRecentEvents(api: WorkbenchApi): RecentEvents {
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const cursor = useRef<string | undefined>(undefined);
+  const failed = useRef(false);
+  failed.current = error !== null;
+  const revision = useKeyRevision();
+  // A key was made after the read failed on the 409: read again with it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `revision` is the trigger
+  useEffect(() => {
+    if (failed.current) retry();
+  }, [revision, retry]);
 
   useEffect(() => {
     void attempt;

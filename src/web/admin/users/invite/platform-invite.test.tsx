@@ -70,6 +70,7 @@ describe('platform Invite wizard', () => {
                 email: 'new@example.com',
                 groups: ['staff'],
                 developer: false,
+                personal: false,
                 state: 'pending',
                 createdAt: 1,
                 expiresAt: 2,
@@ -111,5 +112,43 @@ describe('platform Invite wizard', () => {
     expect(
       await within(dialog).findByText('Choose a group or developer access.'),
     ).toBeInTheDocument();
+  });
+
+  it('sends personal org only with developer access, and shows it in the review', async () => {
+    const bodies: unknown[] = [];
+    await renderApp(
+      '/admin/users',
+      handlers(true, {
+        handlers: {
+          '/api/v1/platform/invitations': (_u: URL, init?: RequestInit) => {
+            bodies.push(JSON.parse(String(init?.body)));
+            return json({ link: 'https://wallet.test/invite#p_secret' }, 201);
+          },
+        },
+      }),
+    );
+    const ui = userEvent.setup();
+    await ui.click(await screen.findByRole('button', { name: 'Invite' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Invite to Polaris ID' });
+    await ui.type(within(dialog).getByLabelText('Emails'), 'new@example.com,');
+    await ui.click(within(dialog).getByRole('button', { name: 'Next' }));
+    const personal = await within(dialog).findByRole('checkbox', { name: 'Personal org' });
+    expect(personal).toBeDisabled();
+    await ui.click(within(dialog).getByRole('checkbox', { name: 'Developer access' }));
+    expect(personal).toBeEnabled();
+    await ui.click(personal);
+    await ui.click(within(dialog).getByRole('checkbox', { name: 'Developer access' }));
+    expect(personal).toBeDisabled();
+    expect(personal).not.toBeChecked();
+    await ui.click(within(dialog).getByRole('checkbox', { name: 'Developer access' }));
+    await ui.click(personal);
+    await ui.click(within(dialog).getByRole('button', { name: 'Next' }));
+    expect(await within(dialog).findByText('Personal org')).toBeInTheDocument();
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    await waitFor(() =>
+      expect(bodies).toEqual([
+        { email: 'new@example.com', groups: [], developer: true, personal: true },
+      ]),
+    );
   });
 });

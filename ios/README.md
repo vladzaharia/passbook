@@ -4,7 +4,7 @@ Native iPhone/iPad shell for the shared `/scan` web application. Camera decoding
 
 ## Build and run
 
-Requires current Xcode and XcodeGen. The app targets iOS 17; iOS 27.1+ is required for iPhone Duo reserved-region and camera-capture accessory APIs.
+Requires current Xcode and XcodeGen. The app targets iOS 17.4; iOS 27.1+ is required for iPhone Duo reserved-region and camera-capture accessory APIs.
 
 ```sh
 cd ios
@@ -16,7 +16,7 @@ xcodebuild -project PassBookScanner.xcodeproj -scheme PassBookScanner \
 
 Signed device builds need provisioning for `mobile.passbook.scanner` and your Apple Developer team. Run on physical iPhone/iPad devices to validate camera, NFC and keyboard behavior. Validate Duo folding, hinge-safe layout and outside customer display on iPhone Duo; the outside display is system-managed and only appears when it is available during active camera capture. Simulator has no camera and cannot verify this flow.
 
-If the startup network load fails, tap **Retry**; the error overlay clears after the scanner page loads.
+If the startup network load fails, the app reloads when connectivity returns, or tap **Reload scanner**; the overlay clears after the page loads. If camera access is denied, a dismissible card offers **Open Settings**; the scanner stays usable, and granting access in Settings reloads it.
 
 ## TestFlight
 
@@ -49,9 +49,9 @@ Scripts in `ios/scripts/` (no fastlane): `build.sh` (xcodegen, archive, export),
 
 - Camera: WKWebView uses the existing `getUserMedia` scanner. Native code grants capture only to the trusted `https://passbook.mobile` main frame while foregrounded.
 - Reader: USB/Bluetooth HID keyboard wedges are handled by iOS and received by the web scanner. iOS reports a hardware keyboard through GameController (`GCKeyboard`) but no other HID presence; this app does not claim generic USB serial, Bluetooth SPP, or ExternalAccessory access.
-- Tags (bridge wire v2): the desk **Tap to read** button sends `tagRead`. The app opens one `NFCTagReaderSession` (ISO 14443) and reports UID, tech, `uidRandom` and the first NDEF text or URI record as an `nfc-tag` scan. One sheet per read, at most 60 s, no continuous reading: iPhone and iPad are desk readers, not door readers. MIFARE and ISO 7816 tags only. See `android/BRIDGE.md`.
+- Tags (bridge wire v2): the desk **Tap to read** button sends `tagRead`. The app opens one `NFCTagReaderSession` (ISO 14443, ISO 15693, FeliCa system codes 12FC and FE00) and reports UID, tech, `uidRandom` and the first NDEF text or URI record as an `nfc-tag` scan. One sheet per read, at most 60 s, no continuous reading: iPhone and iPad are desk readers, not door readers. ISO 15693 and FeliCa tags: NDEF records only, no tag ID (their 8 byte IDs are outside the UID contract); tech is `unknown`, and a tag with no NDEF record is refused as unsupported. See `android/BRIDGE.md`.
 - NFC: Core NFC reads user-started NDEF text/URI tags, `nfcRead` reads one NDEF text or URI record, and this does not read Apple Wallet passes. Apple documents Wallet VAS reading through ProximityReader/Tap to Pay with the required entitlement and PSP token; server-side verification is also needed before accepting a pass.
-- iPhone Duo: UIKit preserves active and inactive reserved-region geometry. The inside keeps the camera and actionable Operator pane separate. The outside camera-capture accessory loads `/scan?customer-display=1` and shows the shared Buddy, generic status, and display-only org name/accent/logo hash. Only display branding and status cross the customer-display bridge; pass/person data and credentials do not. The logo uses the authenticated scan endpoint and falls back to the org initial if unavailable.
+- iPhone Duo: UIKit preserves active and inactive reserved-region geometry. The inside keeps the camera and actionable Operator pane separate. The outside camera-capture accessory loads `/scan?customer-display=1` and shows the shared Buddy, generic status, and display-only org name/accent/logo hash. Only display branding, status and the Screen's Sound flag cross the customer-display bridge; pass/person data and credentials do not. The logo uses the authenticated scan endpoint and falls back to the org initial if unavailable.
 
 See `PassBookScanner/PassBookScanner.entitlements` and `PassBookScanner/Info.plist` for the NDEF entitlement and privacy descriptions. Wallet VAS support remains blocked on Apple reader entitlement, PSP integration, and server-side verification.
 
@@ -73,6 +73,22 @@ Unit tests need no device:
 
     xcodebuild test -project PassBookScanner.xcodeproj -scheme PassBookScanner \
       -destination 'platform=iOS Simulator,name=iPhone 18 Pro' CODE_SIGNING_ALLOWED=NO
+
+## Navigation, user agent, cold start
+
+- The web view's user agent ends with `PassBookStaff/<CFBundleShortVersionString> (ios)`; the server parses it with `parseNativeUserAgent`.
+- Main frame: `passbook.mobile`, its subdomains and `wallet.plrs.im` (so its 308 is followed in place) load in the app, also for `target=_blank` and `window.open`. Other https links open in the system browser; `http://` to a PassBook host is upgraded to https. The bridge still answers only `https://passbook.mobile`.
+- App-Bound Domains: not used. `WKAppBoundDomains` and `limitsNavigationsToAppBoundDomains` are deferred to a package that verifies them on a device. Release builds ship neither it nor any ATS exception; `scripts/check-release-plist.sh` builds Release for the simulator unsigned and fails if the built Info.plist has `WKAppBoundDomains` or `NSAppTransportSecurity`.
+- Audio: `AVAudioSession` playback (no mixing) is active while the scanner runs, so sounds play with the ringer switch off.
+- Cold start: the app colour and mark cover the web view until the page says hello or finishes loading. A non-2xx main-frame response shows Reload scanner.
+
+### Local origin (DEBUG builds only)
+
+Run the dev Worker with `PUBLIC_BASE_URL` set to the origin (else it answers 421 `HOST_UNKNOWN`), pair a device in a dev org, then:
+
+    SIMCTL_CHILD_PASSBOOK_DEBUG_START_URL=http://127.0.0.1:5391 xcrun simctl launch booted mobile.passbook.scanner
+
+A launch argument works too: `-PASSBOOK_DEBUG_START_URL http://127.0.0.1:5391`. Only `localhost`, `127.0.0.1` and `::1` are accepted, and only that one origin is allowed through navigation and the bridge. Release builds ignore it.
 
 ## Bridge behaviour
 

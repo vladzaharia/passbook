@@ -79,10 +79,10 @@ describe('scan fixtures', () => {
 describe('SCAN_TIMING', () => {
   it('holds the card layer constants', () => {
     expect(SCAN_TIMING).toMatchObject({
-      BEAT_DELAY: 150,
+      BEAT_DELAY: 0,
       BEAT_MAX: 550,
       NEXT_SCAN_AFTER_VERDICT: 350,
-      CARD_RISE: 380,
+      CARD_RISE: 120,
       CARD_TUCK: 180,
       CARD_SWAP_TUCK: 150,
       DESK_DIM: 200,

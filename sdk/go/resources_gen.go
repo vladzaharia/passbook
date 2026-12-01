@@ -353,6 +353,25 @@ func (r *PlatformOrgsEntitlementsResource) Update(ctx context.Context, id string
 	return &out, nil
 }
 
+type PlatformOrgsPlanResource struct {
+	c *core
+}
+
+func newPlatformOrgsPlanResource(c *core) *PlatformOrgsPlanResource {
+	return &PlatformOrgsPlanResource{
+		c: c,
+	}
+}
+
+// Retrieve Read an organization's plan as its own admins see it, with the subscription's terms `GET /api/v1/platform/orgs/{id}/plan`
+func (r *PlatformOrgsPlanResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformOrgsPlanRetrieveResult, error) {
+	var out PlatformOrgsPlanRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/plan"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsUsageResource struct {
 	c *core
 }
@@ -448,6 +467,7 @@ type PlatformOrgsResource struct {
 	c                 *core
 	Billing           *PlatformOrgsBillingResource
 	Entitlements      *PlatformOrgsEntitlementsResource
+	Plan              *PlatformOrgsPlanResource
 	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
 	RetentionReceipts *PlatformOrgsRetentionReceiptsResource
@@ -459,6 +479,7 @@ func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 		c:                 c,
 		Billing:           newPlatformOrgsBillingResource(c),
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
+		Plan:              newPlatformOrgsPlanResource(c),
 		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
 		RetentionReceipts: newPlatformOrgsRetentionReceiptsResource(c),
@@ -1971,6 +1992,15 @@ func (r *ConnectionsResource) ProbeConfig(ctx context.Context, body *Connections
 	return &out, nil
 }
 
+// ResolveVoidHold Confirm or discard a sync held for voiding too many passes `POST /api/v1/connections/{id}/void-hold`
+func (r *ConnectionsResource) ResolveVoidHold(ctx context.Context, id string, body *ConnectionsResolveVoidHoldBody, opts ...RequestOption) (*ConnectionsResolveVoidHoldResult, error) {
+	var out ConnectionsResolveVoidHoldResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/void-hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Retrieve Connection with runs and metrics `GET /api/v1/connections/{id}`
 func (r *ConnectionsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRetrieveResult, error) {
 	var out ConnectionsRetrieveResult
@@ -3412,6 +3442,11 @@ func (r *PassesPrintsResource) Create(ctx context.Context, id string, opts ...Re
 	return &out, nil
 }
 
+// DownloadArt A print-art image of the print page, for staff `GET /api/v1/passes/{id}/print/art/{name}`
+func (r *PassesPrintsResource) DownloadArt(ctx context.Context, id string, name string, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/art/" + pathEscape(name)}, opts)
+}
+
 // DownloadAsset A template image of the print page, for staff `GET /api/v1/passes/{id}/print/assets/{name}`
 func (r *PassesPrintsResource) DownloadAsset(ctx context.Context, id string, name string, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/assets/" + pathEscape(name)}, opts)
@@ -3698,7 +3733,7 @@ func newPrintJobsResource(c *core) *PrintJobsResource {
 	}
 }
 
-// Create Print up to 50 passes of one org into one PDF; a job renders it `POST /api/v1/passes/bulk-print`
+// Create Print up to 50 passes of one org into PDFs by size and face; a job renders them `POST /api/v1/passes/bulk-print`
 func (r *PrintJobsResource) Create(ctx context.Context, body *PrintJobsCreateBody, opts ...RequestOption) (*PrintJobsCreateResult, error) {
 	var out PrintJobsCreateResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/bulk-print", body: body}, &out, opts); err != nil {
@@ -3707,9 +3742,9 @@ func (r *PrintJobsResource) Create(ctx context.Context, body *PrintJobsCreateBod
 	return &out, nil
 }
 
-// DownloadPDF The combined PDF of a finished bulk Print job `GET /api/v1/passes/bulk-print/{jobId}/pdf`
-func (r *PrintJobsResource) DownloadPDF(ctx context.Context, jobId string, opts ...RequestOption) (*http.Response, error) {
-	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/bulk-print/" + pathEscape(jobId) + "/pdf"}, opts)
+// DownloadPDF A finished bulk Print job as a PDF: one part, or every part when `part` is left out `GET /api/v1/passes/bulk-print/{jobId}/pdf`
+func (r *PrintJobsResource) DownloadPDF(ctx context.Context, jobId string, query *PrintJobsDownloadPdfQuery, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/bulk-print/" + pathEscape(jobId) + "/pdf", query: queryValues(query)}, opts)
 }
 
 // Retrieve State of a bulk Print job `GET /api/v1/passes/bulk-print/{jobId}`

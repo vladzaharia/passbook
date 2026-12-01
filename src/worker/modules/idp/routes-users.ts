@@ -24,7 +24,11 @@ const READ = { platform: 'platform:users', key: true } as const;
 /** Changes to who holds a role in Polaris ID: a platform admin signed in with Polaris ID recently. */
 const WRITE = {
   platform: 'platform:users',
-  key: true,
+  // The personal role entitles a non-admin to an org: a person grants it, never a key (personal-group design).
+  key: {
+    unless: (_c: unknown, body: Record<string, unknown> | null) =>
+      body?.role !== 'developer' && body?.role !== 'support',
+  },
   signIn: 'oidc',
   stepUp: { maxAgeSec: STEP_UP_SECONDS },
 } as const;

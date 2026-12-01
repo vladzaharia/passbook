@@ -1,5 +1,6 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { ConflictError, ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -59,7 +60,7 @@ export async function staffSession(ctx: ServiceContext, actor: ScanActor): Promi
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
     if (scanner.mode !== actor.mode)
       throw new ConflictError('Configuration changed. Reload and retry.', 'SCAN_CONFIG_CHANGED');
-    if (scanner.deviceRole !== 'scan')
+    if (!isStaffDeviceRole(scanner.deviceRole))
       throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
     if (!scanner.csrfSecret || !actor.scannerCsrfProof)
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');

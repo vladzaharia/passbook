@@ -163,6 +163,10 @@
   max-height: 170px;
   margin-bottom: 16px;
 }
+.op-app[data-input="touch"] .op-tiles {
+  flex: none;
+  max-height: none;
+}
 .op-tile {
   display: flex;
   flex-direction: column;

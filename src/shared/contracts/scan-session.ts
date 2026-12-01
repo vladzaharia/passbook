@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SessionLevelsSchema, StaffAssuranceSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
 import {
@@ -34,6 +35,8 @@ const SessionStaffSchema = z.object({ id: IdSchema, name: z.string(), role: Scan
 /** The signed-in person; `pinResetRequired` while their PIN must be replaced before they go on. */
 const SignedInStaffSchema = SessionStaffSchema.extend({
   pinResetRequired: z.literal(true).optional(),
+  /** Level, how they signed in and any step-up: from the server's facts, never the client's. */
+  assurance: StaffAssuranceSchema.optional(),
 });
 
 /** `GET /scan/staff?q=`: people matching a name, when the sign-in roster was cut. */
@@ -86,6 +89,9 @@ export const ScanSessionSchema = z.object({
   templates: z.array(SessionTemplateSchema),
   formats: z.array(CodeFormatSchema),
   staff: SignedInStaffSchema.nullable(),
+  /** The org's minimums; with `badges`, whether staff badges are on. */
+  levels: SessionLevelsSchema.optional(),
+  badges: z.boolean().optional(),
   /** Set while nobody is signed in after a remote sign-out: the first name of who ended it, and when. */
   staffEnded: z.object({ by: z.string(), at: TimestampSchema }).nullable().optional(),
   /** Only when staff sign-in is on. */

@@ -77,6 +77,10 @@ const REASON_SUB = {
   still_inside: "Your last exit wasn't recorded.",
   not_inside: null,
   choose: null,
+  code_expired: null,
+  code_used: null,
+  level_too_low: null,
+  rolling_failed: null,
 } as const satisfies Record<ScanReason, string | null>;
 
 export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = REASON_SUB;

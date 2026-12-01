@@ -1,6 +1,7 @@
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
+import { isStaffDeviceRole } from '../../../../shared/scan-roles.ts';
 import { formatDay, formatWeekdayTime } from '../../../lib/format.ts';
 import type { ScanOutcome } from '../../machine/types.ts';
 import { sessionTime } from '../../ui/session-time.ts';
@@ -12,7 +13,7 @@ import { sessionTime } from '../../ui/session-time.ts';
 export function canNote(session: ScanSession, role: 'door' | 'desk' | 'manager' | null): boolean {
   const scanner = session.scanner;
   if (session.principal !== 'scanner' || !scanner) return false;
-  if (scanner.kind === 'terminal' || scanner.deviceRole !== 'scan') return false;
+  if (scanner.kind === 'terminal' || !isStaffDeviceRole(scanner.deviceRole)) return false;
   const live = session.workspace?.session;
   if (live && (live.status !== 'active' || !live.window?.open)) return false;
   return role === 'desk' || role === 'manager';
@@ -83,4 +84,10 @@ export function membersOf(bundle: unknown): BundleMember[] | null {
 export function markOutPlace(o: ScanOutcome): string | null {
   const occ = o.occupancy ?? o.card?.occupancy;
   return occ?.state === 'in' ? `${occ.place.kind}:${occ.place.id}` : null;
+}
+
+/** At most three beside the primary; Mark out is last and is never the one cut. */
+export function barOthers<T extends { id: string }>(acts: T[]): T[] {
+  const out = acts.filter((a) => a.id === 'out');
+  return [...acts.filter((a) => a.id !== 'out').slice(0, 3 - out.length), ...out];
 }

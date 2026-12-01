@@ -1607,7 +1607,12 @@
      "lastErrorAt": 0,
      "webhookUrl": "x",
      "createdAt": 0,
-     "updatedAt": 0
+     "updatedAt": 0,
+     "voidHold": {
+      "heldAt": 0,
+      "planned": 0,
+      "live": 0
+     }
     }
    ],
    "nextCursor": null
@@ -2092,6 +2097,11 @@
    "webhookUrl": "x",
    "createdAt": 0,
    "updatedAt": 0,
+   "voidHold": {
+    "heldAt": 0,
+    "planned": 0,
+    "live": 0
+   },
    "runs": [
     {
      "id": "x",
@@ -3000,6 +3010,31 @@
   "result": {
    "ok": false,
    "durationMs": 0
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdVoidHold",
+  "call": "connections.resolve_void_hold",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/void-hold",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "action": "confirm"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
   }
  },
  {
@@ -6540,7 +6575,15 @@
     }
    ],
    "footer": "full",
-   "rateTier": "t60"
+   "rateTier": "t60",
+   "subscription": {
+    "planId": "x",
+    "interval": "month",
+    "catalogVersion": 0,
+    "startsOn": "x",
+    "priceMinor": 0,
+    "meters": {}
+   }
   }
  },
  {
@@ -7068,7 +7111,7 @@
       "photo"
      ],
      "sizes": [
-      "a4"
+      "letter"
      ],
      "offers": [
       "x"
@@ -7130,7 +7173,7 @@
   "query": [],
   "body": {
    "design": "x",
-   "size": "a4"
+   "size": "letter"
   },
   "binary": false,
   "idempotent": false,
@@ -7178,7 +7221,7 @@
     "photo"
    ],
    "sizes": [
-    "a4"
+    "letter"
    ],
    "offers": [
     "x"
@@ -8269,7 +8312,17 @@
    "state": "pending",
    "count": 0,
    "skipped": 0,
-   "lossy": false
+   "lossy": false,
+   "parts": [
+    {
+     "part": 0,
+     "label": "x",
+     "size": "x",
+     "face": "front",
+     "count": 0,
+     "pages": 0
+    }
+   ]
   }
  },
  {
@@ -9356,6 +9409,30 @@
   "cursor": null
  },
  {
+  "id": "passes.getPassesByIdPrintArtByName",
+  "call": "passes.prints.download_art",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/passes/{id}/print/art/{name}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "name",
+    "py": "name",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
+ },
+ {
   "id": "passes.getPassesByIdPrintAssetsByName",
   "call": "passes.prints.download_asset",
   "published": true,
@@ -9406,7 +9483,8 @@
    "stale": false,
    "createdAt": 0,
    "voidedAt": 0,
-   "voidCause": "x"
+   "voidCause": "x",
+   "claimedAt": 0
   }
  },
  {
@@ -9457,7 +9535,8 @@
      "stale": false,
      "createdAt": 0,
      "voidedAt": 0,
-     "voidCause": "x"
+     "voidCause": "x",
+     "claimedAt": 0
     }
    ]
   }
@@ -9490,6 +9569,7 @@
    "createdAt": 0,
    "voidedAt": 0,
    "voidCause": "x",
+   "claimedAt": 0,
    "code": "x"
   }
  },
@@ -9525,7 +9605,8 @@
    "stale": false,
    "createdAt": 0,
    "voidedAt": 0,
-   "voidCause": "x"
+   "voidCause": "x",
+   "claimedAt": 0
   }
  },
  {
@@ -11299,6 +11380,7 @@
       "x"
      ],
      "developer": false,
+     "personal": false,
      "state": "pending",
      "createdAt": 0,
      "expiresAt": 0,
@@ -11459,6 +11541,63 @@
      "values": {}
     }
    ]
+  }
+ },
+ {
+  "id": "entitlements.getPlatformOrgsByIdPlan",
+  "call": "platform.orgs.plan.retrieve",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/orgs/{id}/plan",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "preset": "x",
+   "label": "x",
+   "limits": [
+    {
+     "key": "templates",
+     "limit": 0,
+     "used": 0
+    }
+   ],
+   "meters": [
+    {
+     "key": "templates",
+     "meter": "passes_issued",
+     "limit": 0,
+     "used": 0,
+     "period": "x",
+     "resetsAt": 0
+    }
+   ],
+   "features": [
+    {
+     "key": "apple",
+     "level": "x"
+    }
+   ],
+   "footer": "full",
+   "rateTier": "t60",
+   "subscription": {
+    "planId": "x",
+    "interval": "month",
+    "catalogVersion": 0,
+    "startsOn": "x",
+    "priceMinor": 0,
+    "meters": {}
+   }
   }
  },
  {

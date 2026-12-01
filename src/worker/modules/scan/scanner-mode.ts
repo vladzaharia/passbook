@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { type ScannerModeSchema, ScannerSettingsSchema } from '../../../shared/contracts/index.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -17,7 +18,7 @@ import {
 import { usesCustomScreen } from './repo-custom-screens.ts';
 import { assertAdminConfigurationAuthority } from './repo-scanner-configuration-authority.ts';
 import { addScannerPatchSessionSync } from './repo-scanner-configuration-sync.ts';
-import { addScannerMode } from './repo-scanners.ts';
+import { addScannerMode } from './repo-scanner-state.ts';
 import { addDeviceModeSync, scanningDeviceRow } from './repo-scanning-devices.ts';
 import { scanningSessionForDevice } from './repo-scanning-sessions.ts';
 import {
@@ -66,7 +67,7 @@ export async function changeMode(
     );
   const watch = watchOf(meta);
   if (
-    row.deviceRole !== 'scan' &&
+    !isStaffDeviceRole(row.deviceRole) &&
     watch &&
     !watch.allOrg &&
     ((await watchedScanners(db, row.orgId, input.mode, watch.scannerIds)).length !==
@@ -150,6 +151,6 @@ export async function changeMode(
   } catch (error) {
     nameTaken(error);
   }
-  if (row.deviceRole !== 'scan') await kickScreen(ctx, row.orgId, row.mode, id);
+  if (!isStaffDeviceRole(row.deviceRole)) await kickScreen(ctx, row.orgId, row.mode, id);
   return scannerView(ctx, id);
 }

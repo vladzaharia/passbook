@@ -30,6 +30,8 @@ const RULES: Rule[] = [
   [/^print-designs\./, /(^|\.)design$/, 'daypass-bold'],
   [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
   [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'starter-day-pass'],
+  // A bulk print part names its paper size by id (contracts/prints.ts).
+  [/^passes\.getPassesBulkPrintByJobId$/, /(^|\.)parts\[\d+\]\.size$/, 'cr80'],
   [/^print-designs\./, /(^|\.)blueprint$/, 'starter-day-pass'],
   [/^print-designs\./, /(^|\.)offers\[\d+\]$/, 'daypass-photo'],
   [/^print-designs\./, /(^|\.)options\[\d+\]\.values\[\d+\]$/, nth(['wide', 'thin'])],
@@ -119,7 +121,7 @@ const RULES: Rule[] = [
   // A print that is not voided has no void cause.
   [/Prints/, /(^|\.items\[\d+\])\.voidCause$/, null],
   // The paper size of the pass's design.
-  [/Prints/, /^(\.prints\[\d+\])?\.size$/, 'a4'],
+  [/Prints/, /^(\.prints\[\d+\])?\.size$/, 'letter'],
   // A tag bound to a pass is the pass's, not a person's; its type is the member wristband.
   [/^(nfc-tags|scan)\./, /\.binding\.userId$/, null],
   [/^(nfc-tags|scan)\./, /\.type\.name$/, TAG_TYPE.name],

@@ -16,6 +16,7 @@ import {
   Rocket,
   ScanLine,
   ShoppingCart,
+  Sparkles,
   Wand2,
   Webhook,
 } from 'lucide-react';
@@ -31,6 +32,7 @@ export const GUIDE_ICONS: Record<string, LucideIcon> = {
   'update-a-pass': PenLine,
   'change-many-passes': Layers,
   'pass-lifecycle': Archive,
+  'use-the-assistant': Sparkles,
   'scan-setup': ScanLine,
   'check-in-at-the-door': DoorOpen,
   nfc: Nfc,

@@ -166,6 +166,9 @@
   text-align: start;
   cursor: pointer;
 }
+.scan-in-static {
+  cursor: default;
+}
 .scan-in-open:focus-visible {
   outline: 3px solid var(--sd-accent);
   outline-offset: 2px;

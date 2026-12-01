@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { fixtureCard, fixtureOutcome } from '../../machine/fixture-data.test-support.ts';
 import type { ScanOutcome } from '../../machine/types.ts';
-import { canNote, factsOf, markOutPlace, membersOf, nextStepOf } from './record-facts.ts';
+import {
+  barOthers,
+  canNote,
+  factsOf,
+  markOutPlace,
+  membersOf,
+  nextStepOf,
+} from './record-facts.ts';
 import {
   type ActionFacts,
   actionsOf,
@@ -137,14 +144,19 @@ describe('primary action', () => {
       actionsOf(fixtureOutcome('refused', 'guest_visits_used'), facts()).primary?.run.t,
     ).not.toBe('override');
   });
-  it('lists Mark out, Note and Photo after the primary, each with its key', () => {
+  it('lists Note, Photo and then Mark out after the primary, each with its key', () => {
     const o = fixtureOutcome('ok', null, { bundle });
     const a = actionsOf(o, facts({ markOut: true, addPhoto: true }));
     expect(a.others.map((x) => [x.id, x.key])).toEqual([
-      ['out', 'O'],
       ['note', 'N'],
       ['photo', 'P'],
+      ['out', 'O'],
     ]);
+  });
+  it('keeps Mark out last and uncut when the card has many actions', () => {
+    const acts = ['a', 'b', 'c', 'd', 'out'].map((id) => ({ id }));
+    expect(barOthers(acts).map((x) => x.id)).toEqual(['a', 'b', 'out']);
+    expect(barOthers(acts.slice(0, 4)).map((x) => x.id)).toEqual(['a', 'b', 'c']);
   });
   it('offers a note only where the rights say so and with a pass', () => {
     const o = fixtureOutcome('ok', null, { bundle });

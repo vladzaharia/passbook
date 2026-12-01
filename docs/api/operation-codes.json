@@ -2,6 +2,7 @@
   "api-keys delete /{id}": [
     "API_KEY_CHANGED",
     "API_KEY_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -12,6 +13,7 @@
   ],
   "api-keys get /": [
     "API_KEY_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -22,6 +24,7 @@
   ],
   "api-keys get /{id}": [
     "API_KEY_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -32,6 +35,7 @@
   ],
   "api-keys get /{id}/activity": [
     "API_KEY_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -58,6 +62,7 @@
     "API_KEY_SCOPE_EXCEEDS_SANDBOX",
     "API_KEY_TERMINALS_REQUIRED",
     "API_KEY_TERMINALS_UNUSED",
+    "CONSOLE_ACCESS_REQUIRED",
     "EXPIRY_PAST",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
@@ -81,6 +86,7 @@
     "API_KEY_REQUIRED",
     "API_KEY_SCOPE_EXCEEDS_CREATOR",
     "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -96,6 +102,7 @@
     "API_KEY_CHANGED",
     "API_KEY_NOT_FOUND",
     "API_KEY_RETIRE_SET",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -113,6 +120,7 @@
     "API_KEY_NOT_ROTATABLE",
     "API_KEY_SCOPE_EXCEEDS_CREATOR",
     "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -210,6 +218,7 @@
     "AI_RUN_ACTIVE",
     "AI_RUN_NOT_FOUND",
     "AI_THREAD_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_TEST_ONLY",
     "NOT_FOUND",
@@ -228,6 +237,7 @@
     "AI_RUN_NOT_FOUND",
     "ASSET_NOT_FOUND",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -255,6 +265,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "assistant get /status": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -264,6 +275,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "assistant get /templates/{id}/history": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -277,6 +289,7 @@
     "AI_KEY_SCOPE_MISSING",
     "AI_RUN_NOT_FOUND",
     "AI_THREAD_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_TEST_ONLY",
     "NOT_FOUND",
@@ -289,6 +302,7 @@
   "assistant post /images": [
     "AI_KEY_SCOPE_MISSING",
     "AI_RUN_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_TEST_ONLY",
     "NOT_FOUND",
@@ -308,6 +322,7 @@
     "AI_PRINCIPAL_UNSUPPORTED",
     "AI_RUN_ACTIVE",
     "AI_THREAD_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -338,6 +353,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -405,6 +421,7 @@
   "assistant post /runs/{id}/cancel": [
     "AI_KEY_SCOPE_MISSING",
     "AI_RUN_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_TEST_ONLY",
     "NOT_FOUND",
@@ -418,6 +435,7 @@
     "AUDIT_LIMIT_TOO_HIGH",
     "AUDIT_WINDOW_REQUIRED",
     "AUDIT_WINDOW_TOO_WIDE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_CURSOR",
     "NOT_FOUND",
@@ -433,6 +451,7 @@
     "AUDIT_WINDOW_REQUIRED",
     "AUDIT_WINDOW_TOO_WIDE",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -463,6 +482,8 @@
     "NOT_FOUND"
   ],
   "auth get /magic": [],
+  "auth get /native/return": [],
+  "auth get /native/start": [],
   "auth get /no-access": [],
   "auth get /oidc/callback": [
     "ACCOUNT_DISABLED",
@@ -486,6 +507,7 @@
     "INVALID_INPUT",
     "LINEAGE_CHANGED",
     "MODE_MISMATCH",
+    "NATIVE_LINK_FIRST",
     "NOT_FOUND",
     "NO_ACCESS",
     "NO_EMAIL",
@@ -577,7 +599,11 @@
     "TURNSTILE_FAILED"
   ],
   "auth post /magic/resend": [],
+  "auth post /native/exchange": [
+    "NATIVE_CODE_INVALID"
+  ],
   "billing get /{id}/billing": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -597,6 +623,7 @@
     "UNAUTHENTICATED"
   ],
   "brand delete /web-logo": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
     "NOT_FOUND",
@@ -609,6 +636,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "brand get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -620,6 +648,7 @@
   ],
   "brand patch /": [
     "BRAND_MARK_NOT_ALLOWED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
     "NOT_FOUND",
@@ -632,6 +661,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "brand put /web-logo": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
     "NOT_FOUND",
@@ -644,6 +674,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "broadcasts get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -654,6 +685,7 @@
   ],
   "broadcasts get /{id}": [
     "BROADCAST_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -663,6 +695,7 @@
   ],
   "broadcasts get /{id}/items": [
     "BROADCAST_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -685,6 +718,7 @@
     "BROADCAST_UNKNOWN_INPUT",
     "BROADCAST_UNKNOWN_TOKEN",
     "BROADCAST_UNSUPPORTED_FILTER",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -723,6 +757,7 @@
     "BROADCAST_UNKNOWN_INPUT",
     "BROADCAST_UNKNOWN_TOKEN",
     "BROADCAST_UNSUPPORTED_FILTER",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -759,6 +794,7 @@
     "BROADCAST_NO_RELEASE",
     "BROADCAST_TOO_MANY_TEMPLATES",
     "BROADCAST_UNSUPPORTED_FILTER",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -785,6 +821,7 @@
   "broadcasts post /{id}/cancel": [
     "BROADCAST_NOT_CANCELLABLE",
     "BROADCAST_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "MODE_MISMATCH",
@@ -806,6 +843,7 @@
     "BROADCAST_TOO_MANY_TEMPLATES",
     "BROADCAST_UNKNOWN_INPUT",
     "BROADCAST_UNKNOWN_TOKEN",
+    "CONSOLE_ACCESS_REQUIRED",
     "EXPECT_COUNT_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
@@ -838,6 +876,7 @@
     "BROADCAST_NOT_FOUND",
     "BROADCAST_PAST",
     "BROADCAST_TOO_FAR",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "MODE_MISMATCH",
@@ -866,6 +905,7 @@
   ],
   "bundles delete /{id}": [
     "BUNDLE_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_MISMATCH",
     "NOT_FOUND",
@@ -875,6 +915,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "bundles get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -886,6 +927,7 @@
   ],
   "bundles get /{id}": [
     "BUNDLE_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -901,6 +943,7 @@
     "BUNDLE_MODE_MISMATCH",
     "BUNDLE_NOT_FOUND",
     "BUNDLE_TOO_MANY",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -928,6 +971,7 @@
   ],
   "bundles post /{id}/rotate-link": [
     "BUNDLE_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_MISMATCH",
     "NOT_FOUND",
@@ -941,6 +985,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "BUNDLE_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -1056,6 +1101,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_NOT_FOUND",
@@ -1080,6 +1126,7 @@
     "AUTHORITY_DENIED",
     "CONNECTION_CONFLICT",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1104,6 +1151,7 @@
     "AUTHORITY_DENIED",
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_NOT_FOUND",
@@ -1129,6 +1177,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1154,6 +1203,7 @@
     "AUTHORITY_DENIED",
     "CONNECTION_CONFLICT",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1174,6 +1224,7 @@
   ],
   "connections get /": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1186,6 +1237,7 @@
   "connections get /oauth/{type}/callback": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1206,6 +1258,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "connections get /summary": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1217,6 +1270,7 @@
   ],
   "connections get /uploads/{fileId}": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FILE_EXPIRED",
     "FILE_NOT_FOUND",
     "FORBIDDEN",
@@ -1229,6 +1283,7 @@
   ],
   "connections get /{id}": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1240,6 +1295,7 @@
   "connections get /{id}/files": [
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FILE_NOT_FOUND",
     "FORBIDDEN",
     "MISSING_SCOPE",
@@ -1252,6 +1308,7 @@
   ],
   "connections get /{id}/links": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1262,6 +1319,7 @@
   ],
   "connections get /{id}/ops": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1273,6 +1331,7 @@
   ],
   "connections get /{id}/runs": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1284,6 +1343,7 @@
   "connections get /{id}/setup": [
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1294,6 +1354,7 @@
   ],
   "connections get /{id}/webhook-arrivals": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1304,6 +1365,7 @@
   ],
   "connections get /{id}/webhook-failures": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1316,6 +1378,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_CELL_TOO_LONG",
@@ -1344,6 +1407,7 @@
     "CONNECTION_CONFLICT",
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1375,6 +1439,7 @@
     "AUTHORITY_DENIED",
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_CELL_TOO_LONG",
@@ -1436,6 +1501,7 @@
   "connections post /probe": [
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FILE_CELL_TOO_LONG",
     "FILE_DAMAGED",
     "FORBIDDEN",
@@ -1453,6 +1519,7 @@
   "connections post /test-config": [
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FILE_CELL_TOO_LONG",
     "FILE_DAMAGED",
     "FORBIDDEN",
@@ -1475,6 +1542,7 @@
   "connections post /uploads": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_CELL_TOO_LONG",
@@ -1508,6 +1576,7 @@
     "CONNECTION_DISABLED",
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_CELL_TOO_LONG",
@@ -1546,6 +1615,7 @@
     "CONNECTION_DISABLED",
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_EXPIRED",
@@ -1576,6 +1646,7 @@
     "AUTHORITY_DENIED",
     "CONNECTION_CONFLICT",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1598,6 +1669,7 @@
   ],
   "connections post /{id}/oauth/revoke": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1610,6 +1682,7 @@
   ],
   "connections post /{id}/oauth/start": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1625,6 +1698,7 @@
     "CONNECTION_NOT_FOUND",
     "CONNECTION_OP_DONE",
     "CONNECTION_OP_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1637,6 +1711,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_CELL_TOO_LONG",
@@ -1669,6 +1744,7 @@
   "connections post /{id}/probe": [
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FILE_CELL_TOO_LONG",
     "FILE_DAMAGED",
     "FORBIDDEN",
@@ -1689,6 +1765,7 @@
     "CONNECTION_CONFLICT",
     "CONNECTION_DISABLED",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1715,6 +1792,7 @@
     "AUTHORITY_DENIED",
     "CONNECTION_CONFLICT",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FILE_CELL_TOO_LONG",
@@ -1737,11 +1815,24 @@
     "UNSAFE_URL",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections post /{id}/void-hold": [
+    "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VOID_HOLD_NOT_FOUND",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "connections post /{id}/webhook-failures/{retentionId}/replay": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CONFLICT",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1777,6 +1868,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1807,6 +1899,7 @@
     "CONNECTION_CONFLICT",
     "CONNECTION_NOT_FOUND",
     "CONNECTOR_UNKNOWN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -1828,6 +1921,7 @@
   ],
   "connections put /{id}/outbound": [
     "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1837,6 +1931,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "connectors get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1848,6 +1943,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "connectors get /webhook-push/recipes/{recipe}/setup": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1860,6 +1956,7 @@
   ],
   "connectors get /{type}": [
     "CONNECTOR_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -1871,6 +1968,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "delivery get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -1935,6 +2033,7 @@
     "UNAUTHENTICATED"
   ],
   "developer invitations delete /{id}/developer-invitations/{invitationId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "DEVELOPER_INVITE_CONFLICT",
     "FORBIDDEN",
     "IDP_BUDGET",
@@ -1952,6 +2051,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "developer invitations delete /{id}/developers/{userId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "DEVELOPER_INVITE_ROLE_NEEDS_SESSION",
     "FORBIDDEN",
     "LAST_ORG_ADMIN",
@@ -1962,6 +2062,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "developer invitations get /{id}/developer-invitations": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -1970,6 +2071,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "developer invitations get /{id}/developers": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDP_BUDGET",
     "IDP_CLIENT",
@@ -1986,6 +2088,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "developer invitations post /{id}/developer-invitations": [
+    "CONSOLE_ACCESS_REQUIRED",
     "DEVELOPER_INVITE_PENDING",
     "DEVELOPER_INVITE_ROLE_NEEDS_SESSION",
     "FORBIDDEN",
@@ -2031,6 +2134,7 @@
     "ASSET_NOT_FOUND",
     "AUTHORITY_DENIED",
     "CAPTURE_DEVELOPER_ONLY",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -2124,6 +2228,7 @@
     "API_KEY_SCOPE_EXCEEDS_SANDBOX",
     "API_KEY_TERMINALS_REQUIRED",
     "API_KEY_TERMINALS_UNUSED",
+    "CONSOLE_ACCESS_REQUIRED",
     "EXPIRY_PAST",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -2144,6 +2249,7 @@
     "ASSET_NOT_FOUND",
     "AUTHORITY_DENIED",
     "CAPTURE_DEVELOPER_ONLY",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -2233,6 +2339,7 @@
     "API_KEY_SCOPE_EXCEEDS_SANDBOX",
     "API_KEY_TERMINALS_REQUIRED",
     "API_KEY_TERMINALS_UNUSED",
+    "CONSOLE_ACCESS_REQUIRED",
     "EXPIRY_PAST",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -2251,6 +2358,7 @@
   "developer post /sandbox/reset": [
     "ASSETS_INVALID",
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_INVALID",
     "IDEMPOTENCY_KEY_REUSED",
@@ -2349,7 +2457,15 @@
     "ORG_PERSONAL",
     "UNAUTHENTICATED"
   ],
+  "entitlements get /orgs/{id}/plan": [
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "UNAUTHENTICATED"
+  ],
   "entitlements get /{id}/entitlements": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -2359,6 +2475,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "entitlements get /{id}/plan": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -2386,6 +2503,7 @@
     "VALIDATION"
   ],
   "events get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_CURSOR",
     "NOT_FOUND",
@@ -2396,6 +2514,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "events get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -2406,6 +2525,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "events get /{id}/deliveries": [
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -2421,6 +2541,7 @@
     "VALIDATION"
   ],
   "holders get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -2430,6 +2551,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "holders get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -2443,6 +2565,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -2492,6 +2615,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -2542,6 +2666,7 @@
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
     "BLOCK_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -2589,6 +2714,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -2637,6 +2763,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -2691,6 +2818,7 @@
     "VALIDATION"
   ],
   "identities get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -2704,6 +2832,7 @@
     "VALIDATION"
   ],
   "identities get /{id}/certificates": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_NOT_FOUND",
     "NOT_FOUND",
@@ -2771,6 +2900,7 @@
     "VALIDATION"
   ],
   "identity runs get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -2781,6 +2911,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "identity runs get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_RUN_NOT_FOUND",
     "NOT_FOUND",
@@ -2798,6 +2929,7 @@
   "identity runs post /{id}/retry": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -2825,6 +2957,7 @@
   "identity runs post /{orgId}/identities/apple": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -3025,6 +3158,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "join-links post /{templateId}/rotate": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -3047,6 +3181,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "join-links put /{templateId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -3235,6 +3370,7 @@
     "UNAUTHENTICATED"
   ],
   "message-rules delete /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3244,6 +3380,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "message-rules get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3253,6 +3390,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "message-rules get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3262,6 +3400,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "message-rules get /{id}/runs": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3271,6 +3410,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "message-rules post /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -3295,6 +3435,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "message-rules post /preview": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -3317,6 +3458,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "message-rules post /{id}/pause": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3327,6 +3469,7 @@
   ],
   "message-rules post /{id}/test": [
     "BROADCAST_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -3351,6 +3494,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "message-rules put /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -3409,6 +3553,7 @@
   ],
   "nfc get /{slug}": [],
   "nfc-keysets get /keysets": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3420,6 +3565,7 @@
   ],
   "nfc-keysets post /keysets": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -3439,6 +3585,7 @@
   ],
   "nfc-keysets post /keysets/{id}/disable": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEYSET_CHANGED",
     "KEYSET_NOT_FOUND",
@@ -3451,6 +3598,7 @@
   ],
   "nfc-keysets post /keysets/{id}/import": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMPORT_EMPTY",
     "IMPORT_HEADER",
@@ -3465,6 +3613,7 @@
   ],
   "nfc-keysets post /keysets/{id}/keys/{version}/retire": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEYSET_CHANGED",
     "KEYSET_KEY_NOT_FOUND",
@@ -3477,6 +3626,7 @@
   ],
   "nfc-keysets post /keysets/{id}/keys/{version}/revoke": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEYSET_CHANGED",
     "KEYSET_KEY_NOT_FOUND",
@@ -3490,6 +3640,7 @@
   ],
   "nfc-keysets post /keysets/{id}/reenrol": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEYSET_CHANGED",
     "KEYSET_NOT_FOUND",
@@ -3502,6 +3653,7 @@
   ],
   "nfc-keysets post /keysets/{id}/rotate": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -3519,6 +3671,7 @@
   ],
   "nfc-tags delete /bindings/{bindingId}": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3532,6 +3685,7 @@
   ],
   "nfc-tags delete /passes/{passId}/enrollments/{id}": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "ENROLLMENT_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -3543,6 +3697,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "nfc-tags get /passes/{passId}/enrollments/{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "ENROLLMENT_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -3553,6 +3708,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "nfc-tags get /passes/{passId}/tags": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3562,6 +3718,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "nfc-tags get /scanners": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3571,6 +3728,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "nfc-tags get /tag-types": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3580,6 +3738,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "nfc-tags get /tags": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3592,6 +3751,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "nfc-tags get /tags/{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3601,6 +3761,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "nfc-tags get /tags/{id}/history": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3610,6 +3771,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "nfc-tags get /users/{userId}/tags": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3620,6 +3782,7 @@
   ],
   "nfc-tags patch /bindings/{bindingId}": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3648,6 +3811,7 @@
   "nfc-tags patch /tag-types/{id}": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -3677,6 +3841,7 @@
   ],
   "nfc-tags patch /tags/{id}": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3690,6 +3855,7 @@
   ],
   "nfc-tags post /passes/{passId}/enrollments": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "ENROLLMENT_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -3710,6 +3876,7 @@
   ],
   "nfc-tags post /passes/{passId}/tags": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3738,6 +3905,7 @@
   ],
   "nfc-tags post /passes/{passId}/tags/assign": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3768,6 +3936,7 @@
   "nfc-tags post /tag-types": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -3798,6 +3967,7 @@
   "nfc-tags post /tag-types/{id}/archive": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -3824,6 +3994,7 @@
   ],
   "nfc-tags post /tags/{id}/lost": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3850,6 +4021,7 @@
   ],
   "nfc-tags post /tags/{id}/restore": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3876,6 +4048,7 @@
   ],
   "nfc-tags post /tags/{id}/retire": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -3891,6 +4064,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -3940,6 +4114,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "operations get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_CURSOR",
     "NOT_FOUND",
@@ -3947,6 +4122,7 @@
     "UNAUTHENTICATED"
   ],
   "operations get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "OPERATION_NOT_FOUND",
@@ -3954,6 +4130,7 @@
     "UNAUTHENTICATED"
   ],
   "operations post /{id}/cancel": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "OPERATION_NOT_CANCELABLE",
@@ -3963,6 +4140,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "operations post /{id}/retry": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_INVALID",
     "NOT_FOUND",
@@ -3988,6 +4166,7 @@
     "UNAUTHENTICATED"
   ],
   "org-lifecycle post /{orgId}/close": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_CONFLICT",
@@ -4023,6 +4202,7 @@
     "UNAUTHENTICATED"
   ],
   "organization memberships delete /{id}/invitations/{invitationId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDP_BUDGET",
     "IDP_CLIENT",
@@ -4040,6 +4220,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "organization memberships delete /{id}/memberships/{membershipId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CANNOT_ADMINISTER",
     "LAST_ORG_ADMIN",
@@ -4058,6 +4239,7 @@
   ],
   "organization memberships get /{id}/invitations": [
     "API_KEY_RESTRICTED_ROUTE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4067,6 +4249,7 @@
   ],
   "organization memberships get /{id}/memberships": [
     "API_KEY_RESTRICTED_ROUTE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4075,6 +4258,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "organization memberships patch /{id}/memberships/{membershipId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CANNOT_ADMINISTER",
     "LAST_ORG_ADMIN",
@@ -4109,6 +4293,7 @@
     "INVITATION_INVALID"
   ],
   "organization memberships post /{id}/invitations": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVITATION_PENDING",
     "KEY_CANNOT_ADMINISTER",
@@ -4121,6 +4306,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "organization memberships post /{id}/invitations/{invitationId}/resend": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVITATION_PENDING",
     "KEY_CANNOT_ADMINISTER",
@@ -4142,6 +4328,7 @@
     "VALIDATION"
   ],
   "orgs delete /{id}/branding/{slot}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4161,6 +4348,7 @@
     "UNAUTHENTICATED"
   ],
   "orgs get /{id}/branding/{slot}/{scale}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMAGE_NOT_FOUND",
     "NOT_FOUND",
@@ -4172,6 +4360,7 @@
   ],
   "orgs get /{id}/email-preview": [
     "ASSET_SLOT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4187,6 +4376,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "orgs get /{id}/workspace": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4197,6 +4387,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "orgs patch /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_NOT_FOUND",
     "NOT_FOUND",
@@ -4230,6 +4421,7 @@
     "UNAUTHENTICATED"
   ],
   "orgs put /{id}/branding/{slot}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMAGE_BYTES",
     "IMAGE_INVALID",
@@ -4244,6 +4436,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass setup get /{orgId}/pass-setup": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4256,6 +4449,7 @@
     "BRAND_ASSET_NOT_FOUND",
     "BRAND_MARK_NOT_ALLOWED",
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -4284,6 +4478,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass setup post /{orgId}/brand-assets": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMAGE_BYTES",
     "IMAGE_INVALID",
@@ -4298,6 +4493,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports delete /mappings": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
     "NOT_FOUND",
@@ -4308,6 +4504,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports delete /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMPORT_BUSY",
     "IMPORT_NOT_FOUND",
@@ -4320,6 +4517,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMPORT_HEADER_TOO_LONG",
     "NOT_FOUND",
@@ -4331,6 +4529,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports get /mappings": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4340,6 +4539,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4365,6 +4565,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports get /{id}/errors.csv": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMPORT_FILE_GONE",
     "IMPORT_HEADER_TOO_LONG",
@@ -4378,6 +4579,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports get /{id}/results.csv": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMPORT_NOT_FOUND",
     "IMPORT_STATE",
@@ -4390,6 +4592,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports get /{id}/rows": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4405,6 +4608,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports post /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -4436,6 +4640,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports post /{id}/check": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4466,6 +4671,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports post /{id}/commit": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -4488,6 +4694,7 @@
   "pass-imports post /{id}/email-rest": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -4524,6 +4731,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -4575,6 +4783,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports post /{id}/undo": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMPORT_BUSY",
     "IMPORT_NOT_FOUND",
@@ -4588,6 +4797,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass-imports put /mappings": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMPORT_MAPPINGS_FULL",
     "MODE_LIVE_REQUIRED",
@@ -4603,6 +4813,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -4651,6 +4862,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -4699,6 +4911,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -4745,6 +4958,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MATCH_AMBIGUOUS_FIELD",
     "MATCH_NEEDS_TEMPLATE",
@@ -4757,6 +4971,7 @@
     "VALIDATION"
   ],
   "passes get /bulk-print/{jobId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4767,6 +4982,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes get /bulk-print/{jobId}/pdf": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4777,6 +4993,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes get /bulk-runs/current": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4786,6 +5003,7 @@
   ],
   "passes get /bulk-runs/{id}": [
     "BULK_RUN_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4794,6 +5012,7 @@
     "UNAUTHENTICATED"
   ],
   "passes get /views": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4803,6 +5022,7 @@
   ],
   "passes get /{id}": [
     "ASSET_SLOT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4820,6 +5040,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes get /{id}/assets": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4828,6 +5049,7 @@
     "UNAUTHENTICATED"
   ],
   "passes get /{id}/channels": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4836,6 +5058,7 @@
     "UNAUTHENTICATED"
   ],
   "passes get /{id}/check-in": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4849,6 +5072,7 @@
     "UNAUTHENTICATED"
   ],
   "passes get /{id}/devices": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4858,6 +5082,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes get /{id}/diff": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -4871,6 +5096,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes get /{id}/events": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_CURSOR",
     "NOT_FOUND",
@@ -4881,6 +5107,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes get /{id}/member-photo": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4894,6 +5121,7 @@
     "UNAUTHENTICATED"
   ],
   "passes get /{id}/member-photo/image": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MEMBER_PHOTO_NOT_FOUND",
     "NOT_FOUND",
@@ -4903,6 +5131,7 @@
     "UNAUTHENTICATED"
   ],
   "passes get /{id}/print": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4918,8 +5147,26 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "passes get /{id}/print/art/{name}": [
+    "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "MODE_MISMATCH",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "TEMPLATE_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "passes get /{id}/print/assets/{name}": [
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4936,6 +5183,7 @@
   ],
   "passes get /{id}/print/pdf": [
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4953,6 +5201,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes get /{id}/prints": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4967,6 +5216,7 @@
   ],
   "passes get /{id}/versions/{version}": [
     "ASSET_SLOT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4990,6 +5240,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5043,6 +5294,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5095,6 +5347,7 @@
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
     "CONNECTION_ORG",
+    "CONSOLE_ACCESS_REQUIRED",
     "CREATE_STALE",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
@@ -5155,6 +5408,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5215,27 +5469,62 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /bulk-print": [
+    "ACTOR_CHANGED",
+    "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
+    "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
+    "DELIVERY_STALE",
+    "EMAIL_INVALID",
+    "EMAIL_OUTCOME_UNKNOWN",
+    "EMAIL_RATE_LIMITED",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_REUSED",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
     "IDENTITY_NOT_FOUND",
     "IDENTITY_RETIRED",
+    "INVALID_INPUT",
+    "LINEAGE_CHANGED",
+    "MODE_MISMATCH",
     "NOT_FOUND",
     "OPERATION_RUNNING",
+    "ORG_ACCESS_CHANGED",
     "ORG_FORBIDDEN",
+    "PASS_CONFLICT",
+    "PASS_INPUT_INVALID",
+    "PASS_INVALID",
     "PASS_NOT_ACTIVE",
     "PASS_NOT_FOUND",
+    "PASS_TRANSFER_NOT_FOUND",
     "PRINTING_OFF",
+    "PRINT_CLAIMED",
     "PRINT_CODE_UNAVAILABLE",
     "PRINT_CONFLICT",
+    "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "STALE",
+    "STAMPS_ABOVE_MAX",
+    "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_PROVIDER_UNSUPPORTED",
+    "TEMPLATE_RELEASE_CHANGED",
+    "TEMPLATE_RELEASE_REQUIRED",
+    "TEMPLATE_VERSION_CONTENT_CONFLICT",
+    "TOKEN_SEAL_MISMATCH",
     "UNAUTHENTICATED",
+    "VALIDATION",
+    "WALLET_PROJECTION_UNSUPPORTED",
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /bulk-reissue": [
     "BULK_RUN_ACTIVE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_REUSED",
     "IDENTITY_EXPIRED",
@@ -5259,6 +5548,7 @@
   ],
   "passes post /bulk-runs": [
     "BULK_RUN_ACTIVE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -5280,6 +5570,7 @@
   "passes post /bulk-runs/{id}/stop": [
     "BULK_RUN_ENDED",
     "BULK_RUN_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -5293,8 +5584,10 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CHANNEL_CLAIMED_ROTATE",
     "CHANNEL_REPLACE_ALL_OFF",
     "CHANNEL_REPLACE_WINDOW_OPEN",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5320,12 +5613,15 @@
     "PASS_INPUT_INVALID",
     "PASS_INVALID",
     "PASS_NOT_FOUND",
+    "PASS_TRANSFER_NOT_FOUND",
+    "PRINT_CLAIMED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED",
     "STALE",
+    "STAMPS_ABOVE_MAX",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
     "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -5341,6 +5637,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /photos/match": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -5354,6 +5651,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5378,12 +5676,15 @@
     "PASS_INVALID",
     "PASS_NOT_ACTIVE",
     "PASS_NOT_FOUND",
+    "PASS_TRANSFER_NOT_FOUND",
+    "PRINT_CLAIMED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED",
     "STALE",
+    "STAMPS_ABOVE_MAX",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
     "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -5399,6 +5700,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /{id}/print/drawn": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -5415,37 +5717,109 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /{id}/prints": [
+    "ACTOR_CHANGED",
+    "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
+    "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
+    "DELIVERY_STALE",
+    "EMAIL_INVALID",
+    "EMAIL_OUTCOME_UNKNOWN",
+    "EMAIL_RATE_LIMITED",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
     "IDENTITY_NOT_FOUND",
     "IDENTITY_RETIRED",
+    "INVALID_INPUT",
+    "LINEAGE_CHANGED",
     "MODE_MISMATCH",
     "NOT_FOUND",
+    "ORG_ACCESS_CHANGED",
     "ORG_FORBIDDEN",
+    "PASS_CONFLICT",
+    "PASS_INPUT_INVALID",
+    "PASS_INVALID",
     "PASS_NOT_ACTIVE",
     "PASS_NOT_FOUND",
+    "PASS_TRANSFER_NOT_FOUND",
     "PRINTING_OFF",
+    "PRINT_CLAIMED",
     "PRINT_CODE_UNAVAILABLE",
     "PRINT_CONFLICT",
+    "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "STALE",
+    "STAMPS_ABOVE_MAX",
+    "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_PROVIDER_UNSUPPORTED",
+    "TEMPLATE_RELEASE_CHANGED",
+    "TEMPLATE_RELEASE_REQUIRED",
+    "TEMPLATE_VERSION_CONTENT_CONFLICT",
+    "TOKEN_SEAL_MISMATCH",
     "UNAUTHENTICATED",
+    "VALIDATION",
+    "WALLET_PROJECTION_UNSUPPORTED",
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /{id}/prints/{printId}/void": [
+    "ACTOR_CHANGED",
+    "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
+    "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
+    "DELIVERY_STALE",
+    "EMAIL_INVALID",
+    "EMAIL_OUTCOME_UNKNOWN",
+    "EMAIL_RATE_LIMITED",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "INVALID_INPUT",
+    "LINEAGE_CHANGED",
     "MODE_MISMATCH",
     "NOT_FOUND",
+    "ORG_ACCESS_CHANGED",
     "ORG_FORBIDDEN",
+    "PASS_CONFLICT",
+    "PASS_INPUT_INVALID",
+    "PASS_INVALID",
     "PASS_NOT_FOUND",
+    "PASS_TRANSFER_NOT_FOUND",
+    "PRINT_CLAIMED",
     "PRINT_NOT_ACTIVE",
     "PRINT_NOT_FOUND",
+    "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "STALE",
+    "STAMPS_ABOVE_MAX",
+    "TEMPLATE_CONTENT_CHANGED",
+    "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_PROVIDER_UNSUPPORTED",
+    "TEMPLATE_RELEASE_CHANGED",
+    "TEMPLATE_RELEASE_REQUIRED",
+    "TEMPLATE_VERSION_CONTENT_CONFLICT",
+    "TOKEN_SEAL_MISMATCH",
     "UNAUTHENTICATED",
+    "VALIDATION",
+    "WALLET_PROJECTION_UNSUPPORTED",
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /{id}/refresh": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_MISMATCH",
     "NOT_FOUND",
@@ -5462,6 +5836,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5512,6 +5887,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5562,6 +5938,7 @@
   "passes post /{id}/resend-email": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5596,6 +5973,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5641,6 +6019,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /{id}/rotate-link": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_MISMATCH",
     "NOT_FOUND",
@@ -5654,6 +6033,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /{id}/simulate": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_MISMATCH",
     "NOT_FOUND",
@@ -5673,6 +6053,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5721,6 +6102,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /{id}/unvoid": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_MISMATCH",
     "NOT_FOUND",
@@ -5731,6 +6113,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /{id}/void": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_MISMATCH",
     "NOT_FOUND",
@@ -5741,6 +6124,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes put /views": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -5758,6 +6142,7 @@
     "ASSET_SIZE",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5806,8 +6191,10 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CHANNEL_CLAIMED_ROTATE",
     "CHANNEL_REPLACE_ALL_OFF",
     "CHANNEL_REPLACE_WINDOW_OPEN",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -5831,12 +6218,15 @@
     "PASS_INPUT_INVALID",
     "PASS_INVALID",
     "PASS_NOT_FOUND",
+    "PASS_TRANSFER_NOT_FOUND",
+    "PRINT_CLAIMED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED",
     "STALE",
+    "STAMPS_ABOVE_MAX",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
     "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -5852,6 +6242,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "passes put /{id}/check-in": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -5872,6 +6263,7 @@
   "passes put /{id}/connection": [
     "ASSET_SLOT",
     "CONNECTION_ORG",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -5901,6 +6293,7 @@
     "ASSET_SIZE",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -6405,6 +6798,7 @@
     "UNAUTHENTICATED"
   ],
   "print-designs get /{orgId}/print-designs": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -6415,6 +6809,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "print-designs get /{orgId}/print-designs/calibration.pdf": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -6423,6 +6818,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "print-designs get /{orgId}/print-designs/{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -6432,6 +6828,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "print-designs post /{orgId}/print-designs/preview": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -6439,10 +6836,12 @@
     "PRINT_DESIGN_FACE",
     "PRINT_DESIGN_NOT_FOUND",
     "PRINT_DESIGN_SIZE",
+    "PRINT_SLOT_LOCKED",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "public get /": [],
   "public get /wallet/samsung/{offer}": [
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -6472,6 +6871,33 @@
   "public get /{file}": [
     "WALLET_IMAGE_NOT_FOUND"
   ],
+  "public get /{grant}/google": [
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "LINK_NOT_FOUND",
+    "PASS_NOT_FOUND",
+    "PRINT_CLAIM_REFUSED",
+    "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_VERSION_CONTENT_CONFLICT",
+    "TEMPLATE_VERSION_NOT_FOUND",
+    "TOKEN_SEAL_MISMATCH",
+    "VALIDATION",
+    "WALLET_ART_MISMATCH",
+    "WALLET_OFFER_NOT_FOUND",
+    "WALLET_PROJECTION_UNSUPPORTED"
+  ],
+  "public get /{grant}/pass.pkpass": [
+    "CHANNEL_OFF",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "PASS_FILE_MISSING",
+    "PASS_NOT_FOUND",
+    "PRINT_CLAIM_REFUSED"
+  ],
   "public get /{orgId}/{file}": [
     "BRAND_IMAGE_NOT_FOUND",
     "ORG_NOT_FOUND"
@@ -6493,6 +6919,14 @@
     "VALIDATION",
     "WALLET_ART_MISMATCH",
     "WALLET_PROJECTION_UNSUPPORTED"
+  ],
+  "public get /{token}/art/{name}": [
+    "ASSET_NOT_FOUND",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "TEMPLATE_NOT_FOUND"
   ],
   "public get /{token}/assets/{name}": [
     "ASSET_NOT_FOUND",
@@ -6619,6 +7053,21 @@
     "WALLET_OFFER_NOT_FOUND",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "public post /": [
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "PASS_NOT_FOUND",
+    "PRINT_CLAIM_REFUSED",
+    "TEMPLATE_NOT_FOUND",
+    "TEMPLATE_VERSION_CONTENT_CONFLICT",
+    "TEMPLATE_VERSION_NOT_FOUND",
+    "TOKEN_SEAL_MISMATCH",
+    "VALIDATION",
+    "WALLET_ART_MISMATCH",
+    "WALLET_PROJECTION_UNSUPPORTED"
+  ],
   "retention get /orgs/{orgId}/retention/holds": [
     "FORBIDDEN",
     "MISSING_SCOPE",
@@ -6643,6 +7092,7 @@
     "RECEIPT_NOT_FOUND"
   ],
   "retention get /{orgId}/retention/holds": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -6651,6 +7101,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "retention get /{orgId}/retention/receipts": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_CURSOR",
     "NOT_FOUND",
@@ -6660,6 +7111,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "retention get /{orgId}/retention/receipts/{receiptId}/download": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -6683,6 +7135,7 @@
     "UNAUTHENTICATED"
   ],
   "retention post /{orgId}/retention/holds": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -6694,6 +7147,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "retention post /{orgId}/retention/holds/{holdId}/release": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "HOLD_NOT_FOUND",
     "NOT_FOUND",
@@ -6710,6 +7164,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -6753,6 +7208,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "STALE",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
@@ -6776,6 +7232,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -6819,6 +7276,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "STALE",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
@@ -6843,6 +7301,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -6888,6 +7347,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "STALE",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
@@ -6911,6 +7371,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -6954,6 +7415,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "STALE",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
@@ -6977,6 +7439,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -7021,6 +7484,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "STALE",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
@@ -7071,6 +7535,7 @@
   ],
   "sandbox get /": [
     "CAPTURED_EMAIL_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -7083,6 +7548,7 @@
   ],
   "sandbox get /{id}": [
     "CAPTURED_EMAIL_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -7095,6 +7561,7 @@
   ],
   "sandbox get /{id}/html": [
     "CAPTURED_EMAIL_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -7105,6 +7572,7 @@
   ],
   "sandbox post /{id}/send-to-me": [
     "CAPTURED_EMAIL_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -7172,6 +7640,22 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
+  ],
+  "scan get /approvers": [
+    "ACTOR_CHANGED",
+    "AUTHORITY_DENIED",
+    "FEATURE_LIMIT_REACHED",
+    "FEATURE_NOT_INCLUDED",
+    "LINEAGE_CHANGED",
+    "ORG_ACCESS_CHANGED",
+    "RETENTION_CHANGED",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_REPAIR",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "STALE",
+    "TEMPLATE_RELEASE_CHANGED"
   ],
   "scan get /branding/logo": [
     "ACTOR_CHANGED",
@@ -7303,6 +7787,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "SCREEN_ONLY",
     "STAFF_REQUIRED",
     "STALE",
@@ -7370,6 +7855,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "SCREEN_ONLY",
     "STAFF_REQUIRED",
     "STALE",
@@ -7508,6 +7994,7 @@
     "SCANNER_UNAUTHENTICATED",
     "SCAN_CONFIG_CHANGED",
     "SCAN_IN_PROGRESS",
+    "SCAN_LOOKUP_DISABLED",
     "SCAN_OVERRIDE_TAKEN",
     "SCAN_PASS_CHANGED",
     "SCAN_STAFF_CHANGED",
@@ -7603,6 +8090,8 @@
   ],
   "scan post /devices/{id}/sign-out": [
     "FORBIDDEN",
+    "PIN_INVALID",
+    "RATE_LIMITED",
     "REACH_FORBIDDEN",
     "SCANNER_NOT_FOUND",
     "SCANNER_UNAUTHENTICATED",
@@ -7683,6 +8172,8 @@
     "LINEAGE_CHANGED",
     "NOT_FOUND",
     "ORG_ACCESS_CHANGED",
+    "PIN_INVALID",
+    "RATE_LIMITED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
@@ -7882,6 +8373,7 @@
     "SCANNER_REPAIR",
     "SCANNER_UNAUTHENTICATED",
     "SCAN_CONFIG_CHANGED",
+    "SCAN_LOOKUP_DISABLED",
     "SCAN_PASS_CHANGED",
     "SCAN_STAFF_CHANGED",
     "SCAN_TOO_MANY_MISSES",
@@ -7973,6 +8465,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "SCREEN_ONLY",
     "STAFF_REQUIRED",
     "STALE",
@@ -8040,6 +8533,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "SCREEN_ONLY",
     "STAFF_REQUIRED",
     "STALE",
@@ -8108,6 +8602,7 @@
     "SCAN_TOO_MANY_OVERRIDES",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "SCREEN_ONLY",
     "STAFF_REQUIRED",
     "STALE",
@@ -8170,6 +8665,7 @@
     "SCAN_STAFF_CHANGED",
     "SCAN_UNDO_EXPIRED",
     "SCAN_UNDO_FORBIDDEN",
+    "SCAN_UNDO_SPENT",
     "STALE",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
@@ -8462,6 +8958,7 @@
     "SCANNER_UNAUTHENTICATED"
   ],
   "scan-agreements get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8473,6 +8970,7 @@
   ],
   "scan-agreements get /{id}": [
     "AGREEMENT_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8483,6 +8981,7 @@
   ],
   "scan-agreements get /{id}/versions": [
     "AGREEMENT_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8494,6 +8993,7 @@
   "scan-agreements patch /{id}": [
     "AGREEMENT_ARCHIVED",
     "AGREEMENT_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8507,6 +9007,7 @@
     "AGREEMENT_NOT_FOUND",
     "AGREEMENT_VERSION_NOT_FOUND",
     "AGREEMENT_VERSION_PUBLISHED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8516,6 +9017,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-agreements post /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8529,6 +9031,7 @@
     "AGREEMENT_ARCHIVED",
     "AGREEMENT_NOT_FOUND",
     "AGREEMENT_VERSION_RACE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8541,6 +9044,7 @@
     "AGREEMENT_ARCHIVED",
     "AGREEMENT_NOT_FOUND",
     "AGREEMENT_VERSION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8552,6 +9056,7 @@
   "scan-display get /preview": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "CSRF_ORIGIN",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
@@ -8577,6 +9082,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-events get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8589,6 +9095,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-events get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -8600,6 +9107,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-events patch /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_MATCH_INPUT",
     "EVENT_NEEDS_CAPACITY",
     "EVENT_NOT_FOUND",
@@ -8620,6 +9128,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-events post /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_MATCH_INPUT",
     "EVENT_NEEDS_CAPACITY",
     "EVENT_NOT_FOUND",
@@ -8640,6 +9149,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-events post /{id}/archive": [
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_IN_USE",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
@@ -8653,6 +9163,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-events post /{id}/scanners": [
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_ARCHIVED",
     "EVENT_MATCH_INPUT",
     "EVENT_NOT_FOUND",
@@ -8675,6 +9186,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8688,6 +9200,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff patch /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8704,6 +9217,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff post /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -8722,6 +9236,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff post /reset-untagged": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8732,6 +9247,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff post /{id}/reset-pin": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -8747,6 +9263,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff post /{id}/unlock-pin": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8758,6 +9275,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-zones get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8768,6 +9286,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-zones patch /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
     "NOT_FOUND",
@@ -8784,6 +9303,7 @@
     "ZONE_NOT_FOUND"
   ],
   "scan-zones post /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
     "NOT_FOUND",
@@ -8801,6 +9321,7 @@
     "ZONE_NOT_FOUND"
   ],
   "scan-zones post /visits/{id}/reset": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8811,6 +9332,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-zones post /{id}/archive": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
     "NOT_FOUND",
@@ -8827,6 +9349,7 @@
     "ZONE_NOT_FOUND"
   ],
   "scan-zones post /{id}/restore": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
     "NOT_FOUND",
@@ -8843,6 +9366,7 @@
     "ZONE_NOT_FOUND"
   ],
   "scanners get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "HELP_NOT_FOUND",
     "NOT_FOUND",
@@ -8859,6 +9383,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "HELP_NOT_FOUND",
     "NOT_FOUND",
@@ -8872,6 +9397,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners get /{id}/pairing": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8882,6 +9408,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners get /{id}/summary": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -8896,6 +9423,7 @@
   ],
   "scanners patch /{id}": [
     "ADMITS_TOO_MANY",
+    "CONSOLE_ACCESS_REQUIRED",
     "DEVICE_KIND_FIXED",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
@@ -8928,6 +9456,7 @@
     "ZONE_NOT_FOUND"
   ],
   "scanners patch /{id}/devices/{deviceId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "DEVICE_KIND_FIXED",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -8949,6 +9478,7 @@
   ],
   "scanners post /": [
     "ADMITS_TOO_MANY",
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
@@ -8985,6 +9515,7 @@
   ],
   "scanners post /admin-session": [
     "ADMITS_TOO_MANY",
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -9011,6 +9542,7 @@
   ],
   "scanners post /join": [
     "ADMITS_TOO_MANY",
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
     "NOT_FOUND",
@@ -9044,6 +9576,7 @@
   ],
   "scanners post /setup": [
     "ADMITS_TOO_MANY",
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_MATCH_INPUT",
     "EVENT_NEEDS_CAPACITY",
     "EVENT_NOT_FOUND",
@@ -9095,6 +9628,7 @@
   ],
   "scanners post /{id}/devices": [
     "ADMITS_TOO_MANY",
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_NOT_FOUND",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
@@ -9130,6 +9664,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/hold": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9149,6 +9684,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/mode": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9165,6 +9701,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/pair-here": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9179,6 +9716,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/pairing": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -9199,6 +9737,7 @@
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -9220,6 +9759,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/revoke": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9236,6 +9776,7 @@
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
     "CONNECTION_ORG",
+    "CONSOLE_ACCESS_REQUIRED",
     "CREATE_STALE",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
@@ -9291,6 +9832,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/sign-out": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9303,6 +9845,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/token": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -9320,6 +9863,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scans get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_API_KEY",
     "INVALID_CURSOR",
@@ -9335,6 +9879,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scans get /export": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_CURSOR",
     "NOT_FOUND",
@@ -9349,6 +9894,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scans get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9360,6 +9906,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scans post /{id}/undo": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9372,6 +9919,7 @@
   ],
   "session get /": [],
   "settings get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9382,6 +9930,7 @@
   ],
   "settings get /impact": [],
   "settings get /reply-to": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9396,6 +9945,7 @@
     "UNAUTHENTICATED"
   ],
   "settings post /reply-to/confirm": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9405,6 +9955,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "settings post /reply-to/resend": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -9419,6 +9970,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "settings put /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -9449,6 +10001,7 @@
   "status get /incidents": [],
   "status get /workflows": [],
   "status get /{id}/notices": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9493,6 +10046,7 @@
     "INCIDENT_NOT_FOUND"
   ],
   "status put /{id}/notices/{noticeId}/dismissal": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOTICE_CHANGED",
     "NOTICE_NOT_DISMISSABLE",
@@ -9505,6 +10059,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates delete /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9524,6 +10079,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_CURSOR",
     "MISSING_SCOPE",
@@ -9537,6 +10093,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /eligible": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9548,6 +10105,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /previews": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_INPUT",
     "MISSING_SCOPE",
@@ -9564,6 +10122,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /uploads": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9575,6 +10134,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /uploads/{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9586,6 +10146,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9602,6 +10163,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/candidates": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9620,6 +10182,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/channels": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9633,6 +10196,7 @@
     "UNAUTHENTICATED"
   ],
   "templates get /{id}/input-schema": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9650,6 +10214,7 @@
   ],
   "templates get /{id}/package": [
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9665,6 +10230,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/releases": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9683,6 +10249,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/releases/impact": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9702,6 +10269,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/rollout": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9720,6 +10288,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/sample.csv": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9736,6 +10305,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/stamps-impact": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9752,6 +10322,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/versions/{version}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9767,6 +10338,7 @@
   ],
   "templates get /{id}/versions/{version}/assets/{name}": [
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9782,6 +10354,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates get /{id}/versions/{version}/wallet-reports": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -9797,6 +10370,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates patch /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9821,6 +10395,7 @@
   ],
   "templates post /uploads": [
     "ARCHIVE_TOO_LARGE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMPORT_CONFLICT",
     "KEY_CREATOR_GONE",
@@ -9836,6 +10411,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/archive": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9855,6 +10431,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/candidates": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9886,6 +10463,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/candidates/promote": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9918,6 +10496,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/candidates/{candidateId}/approve": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -9953,8 +10532,10 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CHANNEL_CLAIMED_ROTATE",
     "CHANNEL_REPLACE_ALL_OFF",
     "CHANNEL_REPLACE_WINDOW_OPEN",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -9978,12 +10559,15 @@
     "PASS_INPUT_INVALID",
     "PASS_INVALID",
     "PASS_NOT_FOUND",
+    "PASS_TRANSFER_NOT_FOUND",
+    "PRINT_CLAIMED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
     "SCAN_CONFIG_CHANGED",
     "SCAN_STAFF_CHANGED",
     "STALE",
+    "STAMPS_ABOVE_MAX",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
     "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -10001,6 +10585,7 @@
   "templates post /{id}/clone": [
     "ASSETS_INVALID",
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -10037,6 +10622,7 @@
     "ASSETS_INVALID",
     "ASSET_NOT_FOUND",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -10079,6 +10665,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/preview": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_INPUT",
     "MISSING_SCOPE",
@@ -10095,6 +10682,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/releases": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -10128,6 +10716,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/releases/rollback": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -10162,6 +10751,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/restore": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -10181,6 +10771,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates post /{id}/review": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -10222,6 +10813,7 @@
   "templates post /{id}/scan-setup": [
     "ADMITS_TOO_MANY",
     "BLUEPRINT_NOT_SCANNABLE",
+    "CONSOLE_ACCESS_REQUIRED",
     "EVENT_IN_USE",
     "EVENT_MATCH_INPUT",
     "EVENT_NEEDS_CAPACITY",
@@ -10274,6 +10866,7 @@
     "ZONE_NOT_FOUND"
   ],
   "templates post /{id}/share": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "KEY_CREATOR_GONE",
     "KEY_CREATOR_NOT_MEMBER",
@@ -10294,6 +10887,7 @@
   "templates post /{id}/use": [
     "ASSETS_INVALID",
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -10328,6 +10922,7 @@
   "templates post /{id}/use/check": [
     "ASSETS_INVALID",
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -10358,6 +10953,7 @@
   "templates post /{id}/versions": [
     "ASSETS_INVALID",
     "ASSET_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -10389,6 +10985,7 @@
   "templates put /{id}/channels": [
     "CHANNEL_REPLACE_ALL_OFF",
     "CHANNEL_REPLACE_WINDOW_OPEN",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NEW_CODE_UNSUPPORTED",
     "NOT_FOUND",
@@ -10402,6 +10999,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "templates put /{id}/manifest": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -10438,6 +11036,7 @@
     "USAGE_PERIOD_NOT_FOUND"
   ],
   "usage get /{id}/usage": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10448,6 +11047,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "usage get /{id}/usage/daily": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10545,6 +11145,7 @@
     "USER_NOT_FOUND"
   ],
   "wallet credentials get /{orgId}/wallet-accounts/google/managed": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10553,6 +11154,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet credentials get /{orgId}/wallet-accounts/google/shared": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10561,6 +11163,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet credentials get /{orgId}/wallet-credentials": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10569,6 +11172,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet credentials get /{orgId}/wallet-credentials/{id}/checks/{checkId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10579,6 +11183,7 @@
   "wallet credentials post /{orgId}/wallet-accounts/google/managed": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -10602,6 +11207,7 @@
   ],
   "wallet credentials post /{orgId}/wallet-accounts/google/shared": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "GOOGLE_ISSUER_NOT_OWNED",
     "GOOGLE_ISSUER_NOT_SHARED",
@@ -10619,6 +11225,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet credentials post /{orgId}/wallet-credentials/{id}/check": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10629,6 +11236,7 @@
   ],
   "wallet credentials post /{orgId}/wallet-credentials/{id}/revoke": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10640,6 +11248,7 @@
   ],
   "wallet credentials put /{orgId}/wallet-credentials": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10652,6 +11261,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet enrolments get /{orgId}/wallet-enrolments": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10661,6 +11271,7 @@
   ],
   "wallet enrolments put /{orgId}/wallet-enrolments/{provider}": [
     "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10672,6 +11283,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet health get /{orgId}/wallet-health": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10680,6 +11292,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet health post /{orgId}/wallet-health/{provider}/recheck": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10688,6 +11301,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet identities get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_NOT_CONFIGURED",
     "NOT_FOUND",
@@ -10763,6 +11377,7 @@
     "UNAUTHENTICATED"
   ],
   "wallet platform get /wallet-credentials/{id}/checks/{checkId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -10838,6 +11453,7 @@
     "WALLET_IDENTITY_IMMUTABLE"
   ],
   "wallet platform post /wallet-credentials/{id}/check": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",
     "NOT_FOUND",
@@ -10895,6 +11511,7 @@
     "WALLET_IDENTITY_IMMUTABLE"
   ],
   "wallet providers get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10905,6 +11522,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet providers get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10914,6 +11532,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet providers post /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_REUSED",
     "NOT_FOUND",
@@ -10925,6 +11544,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet providers post /revoke": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10938,6 +11558,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet providers post /verify": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10949,6 +11570,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "wallet providers put /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10964,6 +11586,7 @@
   "webhooks delete /{id}": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -10985,6 +11608,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "webhooks get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -10994,6 +11618,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "webhooks get /setup": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -11003,6 +11628,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "webhooks get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -11012,6 +11638,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "webhooks get /{id}/captures": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_A_CAPTURE_ENDPOINT",
     "NOT_FOUND",
@@ -11022,6 +11649,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "webhooks get /{id}/captures/{captureId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_A_CAPTURE_ENDPOINT",
     "NOT_FOUND",
@@ -11033,6 +11661,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "webhooks get /{id}/deliveries": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "INVALID_CURSOR",
     "NOT_FOUND",
@@ -11043,6 +11672,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "webhooks get /{id}/deliveries/{eventId}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -11052,6 +11682,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "webhooks get /{id}/tests": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -11064,6 +11695,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CAPTURE_URL_FIXED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -11089,6 +11721,7 @@
   "webhooks post /": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -11116,6 +11749,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CAPTURE_DEVELOPER_ONLY",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -11141,6 +11775,7 @@
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
     "CAPTURE_DEVELOPER_ONLY",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -11169,6 +11804,7 @@
     "CAPTURE_DEVELOPER_ONLY",
     "CAPTURE_NOT_STORED",
     "CAPTURE_TOO_LARGE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -11195,6 +11831,7 @@
   "webhooks post /{id}/deliveries/{eventId}/replay": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_PENDING",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
@@ -11219,6 +11856,7 @@
   "webhooks post /{id}/replay": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -11243,6 +11881,7 @@
   "webhooks post /{id}/secret": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -11269,6 +11908,7 @@
     "CAPTURE_DEVELOPER_ONLY",
     "CAPTURE_NOT_STORED",
     "CAPTURE_TOO_LARGE",
+    "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "FORBIDDEN",
@@ -11301,6 +11941,7 @@
     "UNAUTHENTICATED"
   ],
   "workbench get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -11327,6 +11968,7 @@
     "WORKBENCH_CONTEXT_NOT_FOUND"
   ],
   "workbench get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",

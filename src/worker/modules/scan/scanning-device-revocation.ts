@@ -1,3 +1,4 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { Grant } from '../../platform/authority.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -5,7 +6,8 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { kickScreen } from './live.ts';
 import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
 import { assertAdminConfigurationAuthority } from './repo-scanner-configuration-authority.ts';
-import { addScannerRevoke, getConsoleScanner } from './repo-scanners.ts';
+import { addScannerRevoke } from './repo-scanner-state.ts';
+import { getConsoleScanner } from './repo-scanners.ts';
 import { addAdminDeviceRelease } from './repo-scanning-devices.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 
@@ -68,7 +70,7 @@ export async function revokeScanner(
       return scannerView(ctx, id);
     throw error;
   }
-  if (row.deviceRole !== 'scan') await kickScreen(ctx, row.orgId, row.mode, id);
+  if (!isStaffDeviceRole(row.deviceRole)) await kickScreen(ctx, row.orgId, row.mode, id);
   return scannerView(ctx, id);
 }
 

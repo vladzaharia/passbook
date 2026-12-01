@@ -1,12 +1,34 @@
+import { Code, MoreHorizontal, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { checkExpr } from '@/passkit/template/expr.ts';
 import { FILTERS } from '@/passkit/template/scan-display/format.ts';
 import { parseParts, splitPath } from '@/passkit/template/scan-display/text.ts';
-import { Button, Combobox, FormField, Input, Select } from '../../../../ui/index.ts';
+import {
+  Button,
+  Combobox,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  FormField,
+  IconButton,
+  Select,
+} from '../../../../ui/index.ts';
+import { MergeText } from '../shared/merge-text.tsx';
+import { AdvancedExpression } from './scan-advanced-expression.tsx';
 import { editorKey, useEditorKeys } from './scan-field-keys.ts';
-import { type Option, pickerPaths, safeScanExpression, words } from './scan-fields.tsx';
+import { fieldName } from './scan-field-name.ts';
+import {
+  type Manifest,
+  type Option,
+  pickerPaths,
+  safeScanExpression,
+  words,
+} from './scan-fields.tsx';
 import { safePreviewText } from './scan-preview-policy.ts';
 import { useRejection } from './use-rejection.ts';
+
+const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 type StringFieldProps = {
   label: string;
@@ -16,9 +38,11 @@ type StringFieldProps = {
   mergeKey: string;
   expressionOnly?: boolean;
   allowFormats?: boolean;
+  manifest?: Manifest;
+  placeholder?: string;
 };
 
-/** Literal runs are normal inputs; bindings are separate removable, formattable tokens. */
+/** One input per text: literal runs and field chips inline, the raw expression behind a menu. */
 export function StringField({
   label,
   value,
@@ -27,6 +51,8 @@ export function StringField({
   mergeKey,
   expressionOnly = false,
   allowFormats = true,
+  manifest,
+  placeholder = 'Text or + Field',
 }: StringFieldProps) {
   const enabled = pickerPaths(options);
   const scope = [...enabled].join('\n');
@@ -81,186 +107,133 @@ export function StringField({
     replace(index, `${text.slice(0, start)}{{${path}}}${text.slice(end)}`);
     setCursor(null);
   };
-  return (
-    <div className="grid gap-2">
-      {parsed.parts ? (
-        <div className="grid gap-2">
-          {keyedPieces.map(({ value: piece, key }, index) => {
-            if (index % 2 === 0) {
-              if (!safePreviewText(piece))
-                return (
-                  <div key={key} className="grid gap-2 text-sm text-fg-muted">
-                    <span>{label}: Sensitive text hidden and preserved.</span>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="justify-self-start"
-                      onClick={() => replace(index, '')}
-                    >
-                      Replace {label} text
-                    </Button>
-                  </div>
-                );
-              const input = (control: {
-                id?: string;
-                'aria-describedby'?: string;
-                'aria-invalid'?: true;
-                'aria-required'?: true;
-              }) => (
-                <Input
+  const chip = (piece: string, index: number) => {
+    const part = parseParts(piece).parts?.[0];
+    const split = part?.path ? splitPath(part.path) : null;
+    const known = part?.path
+      ? enabled.has(part.path) ||
+        (split?.root === 'inputs' &&
+          split.rest.length === 1 &&
+          enabled.has(`inputs.${split.rest[0]}`))
+      : false;
+    const name = known && part?.path ? fieldName(part.path, manifest) : 'Unavailable field';
+    const formats = known && !expressionOnly && allowFormats;
+    return {
+      name,
+      bad: !known,
+      detail: part?.filter ? `· ${cap(words(part.filter))}` : undefined,
+      panel: (
+        <>
+          {formats ? (
+            <FormField label="Format">
+              {(control) => (
+                <Select
                   {...control}
-                  aria-label={
-                    index === 0 ? undefined : `${label} text ${Math.floor(index / 2) + 1}`
+                  value={part?.filter ?? '__none'}
+                  options={[
+                    { value: '__none', label: 'No format' },
+                    ...FILTERS.map((filter) => ({ value: filter, label: cap(words(filter)) })),
+                  ]}
+                  onValueChange={(filter) =>
+                    replace(index, `{{${part?.path}${filter === '__none' ? '' : `|${filter}`}}}`)
                   }
-                  value={piece}
-                  onSelect={(event) =>
-                    setCursor({
-                      part: index,
-                      start: event.currentTarget.selectionStart ?? piece.length,
-                      end: event.currentTarget.selectionEnd ?? piece.length,
-                    })
-                  }
-                  onBlur={rejection.clear}
-                  onChange={(event) => {
-                    if (rejection.accept(event.target.value, index))
-                      replace(index, event.target.value, mergeKey);
-                  }}
                 />
-              );
-              return index === 0 ? (
-                <FormField key={key} label={label} error={rejection.errorAt(0)}>
-                  {input}
-                </FormField>
-              ) : (
-                <div key={key} className="grid gap-1">
-                  {input({ 'aria-invalid': rejection.errorAt(index) ? true : undefined })}
-                  {rejection.errorAt(index) ? (
-                    <p className="text-xs text-danger">{rejection.errorAt(index)}</p>
-                  ) : null}
-                </div>
-              );
-            }
-            const part = parseParts(piece).parts?.[0];
-            const split = part?.path ? splitPath(part.path) : null;
-            const known = part?.path
-              ? enabled.has(part.path) ||
-                (split?.root === 'inputs' &&
-                  split.rest.length === 1 &&
-                  enabled.has(`inputs.${split.rest[0]}`))
-              : false;
-            const tokenLabel = known && part?.path ? words(part.path) : 'Unavailable field';
-            return (
-              <div
-                key={key}
-                className="flex flex-wrap items-center gap-2 rounded-md bg-accent-subtle p-2 text-sm"
-              >
-                <button
-                  type="button"
-                  className="font-medium text-accent-fg focus-visible:outline-2 focus-visible:outline-focus"
-                  aria-label={`Field ${tokenLabel}`}
-                  title={
-                    known && !expressionOnly && allowFormats
-                      ? 'Press Backspace to remove; Enter opens formatting.'
-                      : 'Press Backspace to remove.'
-                  }
-                  onClick={(event) => {
-                    event.currentTarget.parentElement
-                      ?.querySelector<HTMLButtonElement>('button[role="combobox"]')
-                      ?.click();
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Backspace' || event.key === 'Delete') {
-                      event.preventDefault();
-                      replace(index, '');
-                    }
-                  }}
-                >
-                  {tokenLabel}
-                </button>
-                {known && !expressionOnly && allowFormats ? (
-                  <Select
-                    className="w-auto min-w-32"
-                    aria-label={`Format ${tokenLabel}`}
-                    value={part?.filter ?? '__none'}
-                    options={[
-                      { value: '__none', label: 'No format' },
-                      ...FILTERS.map((filter) => ({ value: filter, label: words(filter) })),
-                    ]}
-                    onValueChange={(filter) =>
-                      replace(index, `{{${part?.path}${filter === '__none' ? '' : `|${filter}`}}}`)
-                    }
-                  />
-                ) : null}
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`Remove ${tokenLabel}`}
-                  onClick={() => replace(index, '')}
-                >
-                  Remove
-                </Button>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="text-sm text-fg-muted">
-          This expression needs attention. Open advanced editing to repair it; it is preserved until
-          changed.
-        </p>
-      )}
-      <Combobox
-        aria-label={`Insert field into ${label}`}
-        options={options}
-        disabled={!parsed.parts || atLimit}
-        placeholder="Insert field"
-        searchPlaceholder="Find a field"
-        onValueChange={insert}
-      />
-      {atLimit ? (
-        <p className="text-xs text-fg-muted">A text can contain at most eight fields.</p>
-      ) : null}
-      <Button
-        size="sm"
-        variant="ghost"
-        className="justify-self-start"
-        aria-expanded={advanced}
-        onClick={() => {
-          setDraft(safeCurrent ? value : '');
-          setAdvanced(!advanced);
-        }}
-      >
-        {advanced ? 'Hide advanced expression' : 'Advanced expression'}
-      </Button>
-      {advanced ? (
-        <div className="grid gap-2">
-          <FormField
-            label={`${label} expression`}
-            help="Only fields available to this audience and scanner-safe formats can be used."
-            error={
-              draft !== value && !validDraft
-                ? 'Use valid, available fields and scanner-safe formats.'
-                : undefined
-            }
-          >
-            {(control) => (
-              <Input
-                {...control}
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-              />
-            )}
-          </FormField>
+              )}
+            </FormField>
+          ) : null}
           <Button
             size="sm"
             variant="outline"
             className="justify-self-start"
-            disabled={draft === value || !validDraft}
-            onClick={() => onChange(draft, mergeKey)}
+            aria-label={`Remove ${name}`}
+            onClick={() => replace(index, '')}
           >
-            Apply expression
+            Remove
           </Button>
-        </div>
+        </>
+      ),
+    };
+  };
+  const controls = (
+    <>
+      <Combobox
+        aria-label={`Add field to ${label}`}
+        options={options}
+        disabled={!parsed.parts || atLimit}
+        placeholder="Field"
+        searchPlaceholder="Find a field"
+        onValueChange={insert}
+        trigger={
+          <Button size="sm" variant="ghost" iconStart={<Plus aria-hidden />}>
+            Field
+          </Button>
+        }
+      />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton size="sm" label={`More for ${label}`} icon={<MoreHorizontal aria-hidden />} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            onSelect={() => {
+              setDraft(safeCurrent ? value : '');
+              setAdvanced(!advanced);
+            }}
+          >
+            <Code aria-hidden />
+            {advanced ? 'Hide advanced expression' : 'Advanced expression'}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+  return (
+    <div className="grid gap-2">
+      {parsed.parts ? (
+        <FormField label={label} error={rejection.error}>
+          {(control) => (
+            <MergeText
+              label={label}
+              pieces={keyedPieces}
+              placeholder={placeholder}
+              control={control}
+              invalid={Boolean(rejection.error)}
+              controls={controls}
+              chip={chip}
+              onBlur={rejection.clear}
+              onCaret={(part, start, end) => setCursor({ part, start, end })}
+              onRemove={(index) => replace(index, '')}
+              onRun={(index, text) => {
+                if (rejection.accept(text, index)) replace(index, text, mergeKey);
+              }}
+              hiddenRun={(index) =>
+                safePreviewText(pieces[index] ?? '') ? null : (
+                  <span className="inline-flex items-center gap-2 text-fg-muted">
+                    Hidden text
+                    <Button size="sm" variant="ghost" onClick={() => replace(index, '')}>
+                      Replace {label} text
+                    </Button>
+                  </span>
+                )
+              }
+            />
+          )}
+        </FormField>
+      ) : (
+        <p className="text-sm text-fg-muted">
+          This expression needs attention. Repair it in Advanced expression.
+        </p>
+      )}
+      {atLimit ? <p className="text-xs text-fg-muted">At most eight fields.</p> : null}
+      {advanced || !parsed.parts ? (
+        <AdvancedExpression
+          label={label}
+          draft={draft}
+          current={value}
+          valid={validDraft}
+          onDraft={setDraft}
+          onApply={() => onChange(draft, mergeKey)}
+        />
       ) : null}
     </div>
   );

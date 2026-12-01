@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureInput } from '../../machine/fixture-data.test-support.ts';
+import { states } from '../../machine/fixtures.test-support.ts';
 import { field, key, setup } from './workspace.test-support.tsx';
 
 beforeEach(() => {
@@ -107,5 +108,34 @@ describe('the workspace', () => {
     expect(field().getAttribute('aria-controls')).toBeNull();
     fireEvent.change(field(), { target: { value: 'mar' } });
     await waitFor(() => expect(field().getAttribute('aria-controls')).toBe('op-results'));
+  });
+
+  it('losing focus shows no paused card and one line; the loop resumes by itself (blur)', () => {
+    const { store, resume } = setup({ state: states.paused('hidden') });
+    expect(screen.queryByText('Paused')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
+    expect(resume).toHaveBeenCalled();
+    act(() => store.dispatch({ type: 'focus', focused: false }));
+    const line = screen.getByText('Click to scan').closest('.op-ready');
+    expect(line?.getAttribute('data-state')).toBe('blurred');
+    expect(line?.textContent).toBe('Click to scan');
+    expect(screen.queryByText('Ready to scan')).toBeNull();
+    act(() => store.dispatch({ type: 'focus', focused: true }));
+    expect(screen.getByText('Ready to scan').closest('.op-ready')?.textContent).toBe(
+      'Ready to scan',
+    );
+  });
+
+  it('a click on the console puts the cursor back in the field', () => {
+    const { store } = setup();
+    act(() => store.dispatch({ type: 'focus', focused: false }));
+    fireEvent.pointerDown(screen.getByTestId('operator-workspace'));
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('a real pause (camera lost) still shows its card, with no Close', () => {
+    setup({ state: states.paused('camera_lost'), scanCard: <p>Camera lost</p> });
+    expect(screen.getByText('Camera lost')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
   });
 });

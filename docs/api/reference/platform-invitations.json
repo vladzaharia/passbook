@@ -3,13 +3,15 @@
     "request": {
       "email": "ada@example.com",
       "groups": ["northwind"],
-      "developer": false
+      "developer": false,
+      "personal": false
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-3b86ce635676",
       "email": "ada@example.com",
       "groups": ["Access"],
       "developer": false,
+      "personal": false,
       "state": "accepted",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
@@ -31,6 +33,7 @@
           "email": "ada@example.com",
           "groups": ["Access"],
           "developer": false,
+          "personal": false,
           "state": "accepted",
           "createdAt": 1794362400000,
           "expiresAt": 1798790399999,
@@ -57,6 +60,7 @@
       "email": "ada@example.com",
       "groups": ["Access"],
       "developer": false,
+      "personal": false,
       "state": "accepted",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
