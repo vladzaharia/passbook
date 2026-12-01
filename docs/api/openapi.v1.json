@@ -13970,6 +13970,19 @@
           "branding": {
             "$ref": "#/components/schemas/ScanBranding"
           },
+          "pausedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "door",
+              "desk",
+              "manager",
+              "admin",
+              null
+            ]
+          },
           "scanner": {
             "type": [
               "object",
@@ -14883,6 +14896,9 @@
                   "staff"
                 ]
               },
+              "sound": {
+                "type": "boolean"
+              },
               "customer": {
                 "type": "object",
                 "properties": {
@@ -15346,6 +15362,9 @@
               "public",
               "staff"
             ]
+          },
+          "sound": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -22846,6 +22865,9 @@
                             "staff"
                           ]
                         },
+                        "sound": {
+                          "type": "boolean"
+                        },
                         "customer": {
                           "type": "object",
                           "properties": {
@@ -23541,6 +23563,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               },
               "customer": {
                 "type": "object",
@@ -26320,6 +26345,467 @@
           "days"
         ],
         "additionalProperties": false
+      },
+      "PrintDesignsListResponse": {
+        "type": "object",
+        "properties": {
+          "designs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "signature": {
+                  "type": "boolean"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "admission",
+                      "membership",
+                      "permit",
+                      "coupon",
+                      "pickup",
+                      "journey",
+                      "booking",
+                      "stay",
+                      "badge",
+                      "credential"
+                    ]
+                  }
+                },
+                "blueprints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "only": {
+                  "type": "boolean"
+                },
+                "needs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "photo",
+                      "art",
+                      "logo",
+                      "seat",
+                      "schedule",
+                      "sessions",
+                      "days",
+                      "stops",
+                      "mrz",
+                      "stamps",
+                      "balance",
+                      "add"
+                    ]
+                  }
+                },
+                "sizes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "a4",
+                      "letter",
+                      "half",
+                      "cr80",
+                      "cr80p",
+                      "stub",
+                      "atb",
+                      "a6",
+                      "dl",
+                      "half-letter"
+                    ]
+                  },
+                  "description": "Sizes it has a frame for."
+                },
+                "offers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "default": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "values",
+                      "default"
+                    ]
+                  }
+                },
+                "mono": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "native",
+                    "derived",
+                    null
+                  ]
+                },
+                "rank": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "aliases",
+                "name",
+                "signature",
+                "kinds",
+                "blueprints",
+                "only",
+                "needs",
+                "sizes",
+                "offers",
+                "options",
+                "mono",
+                "rank"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "designs",
+          "total"
+        ]
+      },
+      "PrintDesignsDownloadPreviewPdfParams": {
+        "type": "object",
+        "properties": {
+          "design": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "description": "A design id or alias."
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "a4",
+              "letter",
+              "half",
+              "cr80",
+              "cr80p",
+              "stub",
+              "atb",
+              "a6",
+              "dl",
+              "half-letter"
+            ]
+          },
+          "faces": {
+            "type": "string",
+            "enum": [
+              "both",
+              "front"
+            ],
+            "description": "Card sizes: `front` uses the solo frame."
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "all",
+              "front",
+              "back"
+            ],
+            "description": "The face to draw. Default all, which is front then back on a card."
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "description": "Design options by id."
+          },
+          "palette": {
+            "type": "object",
+            "properties": {
+              "bg": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "fg": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            },
+            "required": [
+              "bg",
+              "fg",
+              "accent"
+            ],
+            "additionalProperties": false,
+            "description": "Pass colors. Default a dark blue."
+          },
+          "mono": {
+            "type": "boolean",
+            "description": "One ink: the card printer K panel."
+          }
+        },
+        "required": [
+          "design",
+          "size"
+        ],
+        "additionalProperties": false
+      },
+      "PrintDesignsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "boolean"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "admission",
+                "membership",
+                "permit",
+                "coupon",
+                "pickup",
+                "journey",
+                "booking",
+                "stay",
+                "badge",
+                "credential"
+              ]
+            }
+          },
+          "blueprints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "only": {
+            "type": "boolean"
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "photo",
+                "art",
+                "logo",
+                "seat",
+                "schedule",
+                "sessions",
+                "days",
+                "stops",
+                "mrz",
+                "stamps",
+                "balance",
+                "add"
+              ]
+            }
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "a4",
+                "letter",
+                "half",
+                "cr80",
+                "cr80p",
+                "stub",
+                "atb",
+                "a6",
+                "dl",
+                "half-letter"
+              ]
+            },
+            "description": "Sizes it has a frame for."
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "default": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "values",
+                "default"
+              ]
+            }
+          },
+          "mono": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "native",
+              "derived",
+              null
+            ]
+          },
+          "rank": {
+            "type": "integer"
+          },
+          "defaultFor": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "admission",
+                    "membership",
+                    "permit",
+                    "coupon",
+                    "pickup",
+                    "journey",
+                    "booking",
+                    "stay",
+                    "badge",
+                    "credential"
+                  ]
+                },
+                "format": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "format"
+              ]
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string",
+                  "enum": [
+                    "front",
+                    "back",
+                    "solo"
+                  ]
+                },
+                "bind": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {}
+                },
+                "editable": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "face",
+                "bind",
+                "editable"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "aliases",
+          "name",
+          "signature",
+          "kinds",
+          "blueprints",
+          "only",
+          "needs",
+          "sizes",
+          "offers",
+          "options",
+          "mono",
+          "rank",
+          "defaultFor",
+          "slots"
+        ]
       },
       "DeveloperInvitationsCreateParams": {
         "type": "object",
@@ -83238,6 +83724,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               }
             }
           }
@@ -83539,6 +84028,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               }
             }
           },
@@ -84304,6 +84796,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               }
             }
           },
@@ -85233,6 +85728,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               }
             }
           },
@@ -86267,6 +86765,9 @@
                         "staff"
                       ]
                     },
+                    "sound": {
+                      "type": "boolean"
+                    },
                     "customer": {
                       "type": "object",
                       "properties": {
@@ -86639,6 +87140,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               },
               "customer": {
                 "type": "object",
@@ -87068,6 +87572,9 @@
                   "public",
                   "staff"
                 ]
+              },
+              "sound": {
+                "type": "boolean"
               },
               "customer": {
                 "type": "object",
@@ -110559,6 +111066,485 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/print-designs": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "List the print designs that fit a template, best first",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "One of the org's templates. The blueprint, kind, size and what it has come from it; `kind` and `size` override."
+            },
+            "required": false,
+            "description": "One of the org's templates. The blueprint, kind, size and what it has come from it; `kind` and `size` override.",
+            "name": "templateId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "admission",
+                "membership",
+                "permit",
+                "coupon",
+                "pickup",
+                "journey",
+                "booking",
+                "stay",
+                "badge",
+                "credential"
+              ],
+              "description": "The ticket class the template prints as. Required without `templateId`."
+            },
+            "required": false,
+            "description": "The ticket class the template prints as. Required without `templateId`.",
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "a4",
+                "letter",
+                "half",
+                "cr80",
+                "cr80p",
+                "stub",
+                "atb",
+                "a6",
+                "dl",
+                "half-letter"
+              ],
+              "description": "The paper or card size. Required without `templateId`."
+            },
+            "required": false,
+            "description": "The paper or card size. Required without `templateId`.",
+            "name": "size",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$",
+              "description": "The full blueprint slug, `starter-` included, such as `starter-event-ticket`. Its signature design comes first."
+            },
+            "required": false,
+            "description": "The full blueprint slug, `starter-` included, such as `starter-event-ticket`. Its signature design comes first.",
+            "name": "blueprint",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Comma list of what the template provides (photo, logo, seat, ...). A design that needs more is left out."
+            },
+            "required": false,
+            "description": "Comma list of what the template provides (photo, logo, seat, ...). A design that needs more is left out.",
+            "name": "has",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintDesignsListResponse"
+                },
+                "example": {
+                  "designs": [
+                    {
+                      "id": "daypass-bold",
+                      "aliases": [
+                        "daypass"
+                      ],
+                      "name": "Day pass, bold",
+                      "signature": false,
+                      "kinds": [
+                        "admission"
+                      ],
+                      "blueprints": [
+                        "starter-day-pass"
+                      ],
+                      "only": false,
+                      "needs": [
+                        "photo"
+                      ],
+                      "sizes": [
+                        "a4"
+                      ],
+                      "offers": [
+                        "daypass-photo"
+                      ],
+                      "options": [
+                        {
+                          "id": "band",
+                          "values": [
+                            "wide"
+                          ],
+                          "default": "wide"
+                        }
+                      ],
+                      "mono": "native",
+                      "rank": 11
+                    }
+                  ],
+                  "total": 128
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "list"
+        },
+        "description": "The print designs that fit a ticket kind and size, in picker order: the blueprint's signature first, then what it offers, then the rest by rank. A design that needs more than `has` lists is left out.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRINT_QUERY",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/print-designs/preview": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "print",
+          "testWaived": true
+        },
+        "summary": "A sample print of a design as a PDF",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrintDesignsDownloadPreviewPdfParams"
+              },
+              "example": {
+                "design": "daypass-bold",
+                "size": "a4",
+                "faces": "both",
+                "face": "all",
+                "options": {
+                  "tier": "thin"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "downloadPreviewPdf"
+        },
+        "description": "A sample print of a design as a PDF: made-up content and a made-up code, nothing from a pass. Card sizes give the front then the back unless `face` picks one.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRINTING_OFF",
+          "PRINT_DESIGN_FACE",
+          "PRINT_DESIGN_NOT_FOUND",
+          "PRINT_DESIGN_SIZE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/print-designs/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "templates:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "templates:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "One print design, with its slots at a size",
+        "tags": [
+          "print-designs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "A design id or one of its retired aliases."
+            },
+            "required": true,
+            "description": "A design id or one of its retired aliases.",
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "a4",
+                "letter",
+                "half",
+                "cr80",
+                "cr80p",
+                "stub",
+                "atb",
+                "a6",
+                "dl",
+                "half-letter"
+              ],
+              "description": "Adds the slots of each face at this size."
+            },
+            "required": false,
+            "description": "Adds the slots of each face at this size.",
+            "name": "size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintDesignsRetrieveResponse"
+                },
+                "example": {
+                  "id": "daypass-bold",
+                  "aliases": [
+                    "daypass"
+                  ],
+                  "name": "Day pass, bold",
+                  "signature": false,
+                  "kinds": [
+                    "admission"
+                  ],
+                  "blueprints": [
+                    "starter-day-pass"
+                  ],
+                  "only": false,
+                  "needs": [
+                    "photo"
+                  ],
+                  "sizes": [
+                    "a4"
+                  ],
+                  "offers": [
+                    "daypass-photo"
+                  ],
+                  "options": [
+                    {
+                      "id": "band",
+                      "values": [
+                        "wide"
+                      ],
+                      "default": "wide"
+                    }
+                  ],
+                  "mono": "native",
+                  "rank": 11,
+                  "defaultFor": [
+                    {
+                      "kind": "admission",
+                      "format": "card-landscape"
+                    }
+                  ],
+                  "slots": [
+                    {
+                      "id": "title",
+                      "type": "text",
+                      "face": "front",
+                      "bind": {
+                        "role": "title"
+                      },
+                      "editable": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+        "x-sdk": {
+          "resource": "printDesigns",
+          "method": "retrieve"
+        },
+        "description": "One print design by id or retired alias. With `size` it lists the slots each face draws there, the ids `paper-slot` edits.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRINT_DESIGN_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
@@ -168230,6 +169216,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -168287,7 +169274,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -168393,6 +169381,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -168431,7 +169420,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -168693,6 +169683,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -168750,7 +169741,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -168856,6 +169848,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -168894,7 +169887,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -169240,6 +170234,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -169297,7 +170292,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -169403,6 +170399,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -169441,7 +170438,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -169640,6 +170638,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -169697,7 +170696,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -169803,6 +170803,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -169841,7 +170842,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -170052,6 +171054,7 @@
                           },
                           "appearance": "system",
                           "monitorAudience": "public",
+                          "sound": false,
                           "customer": {
                             "welcome": "Welcome to Northwind",
                             "refusedLine": "Please see the front desk",
@@ -170109,7 +171112,8 @@
                             "confirmBasic": "staff"
                           },
                           "appearance": "system",
-                          "monitorAudience": "public"
+                          "monitorAudience": "public",
+                          "sound": false
                         },
                         "capabilities": {
                           "width": 320,
@@ -170215,6 +171219,7 @@
                         "h": 150
                       }
                     },
+                    "pausedBy": "door",
                     "scanner": {
                       "id": "0193a1b2-7c00-7000-8000-000000000031",
                       "name": "Front desk",
@@ -170253,7 +171258,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       }
                     },
                     "admin": {
@@ -170477,6 +171483,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -170534,7 +171541,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -170640,6 +171648,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -170678,7 +171687,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -173929,6 +174939,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -173986,7 +174997,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -174092,6 +175104,7 @@
                       "h": 150
                     }
                   },
+                  "pausedBy": "door",
                   "scanner": {
                     "id": "0193a1b2-7c00-7000-8000-000000000031",
                     "name": "Front desk",
@@ -174130,7 +175143,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     }
                   },
                   "admin": {
@@ -182683,6 +183697,7 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
+                      "sound": false,
                       "customer": {
                         "welcome": "Welcome to Northwind",
                         "refusedLine": "Please see the front desk",
@@ -182740,7 +183755,8 @@
                         "confirmBasic": "staff"
                       },
                       "appearance": "system",
-                      "monitorAudience": "public"
+                      "monitorAudience": "public",
+                      "sound": false
                     },
                     "capabilities": {
                       "width": 320,
@@ -184758,7 +185774,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -184900,7 +185917,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -185037,7 +186055,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -185185,7 +186204,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -185336,7 +186356,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -185537,7 +186558,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -185956,7 +186978,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -186345,7 +187368,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -186514,7 +187538,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -186814,7 +187839,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -186987,7 +188013,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -187386,6 +188413,7 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
+                        "sound": false,
                         "customer": {
                           "welcome": "Welcome to Northwind",
                           "refusedLine": "Please see the front desk",
@@ -187543,6 +188571,7 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
+                    "sound": false,
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -187600,7 +188629,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -187843,6 +188873,7 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
+                    "sound": false,
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -187900,7 +188931,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -188132,6 +189164,7 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
+                    "sound": false,
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -188189,7 +189222,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -188443,6 +189477,7 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
+                    "sound": false,
                     "customer": {
                       "welcome": "Welcome to Northwind",
                       "refusedLine": "Please see the front desk",
@@ -188503,7 +189538,8 @@
                           "confirmBasic": "staff"
                         },
                         "appearance": "system",
-                        "monitorAudience": "public"
+                        "monitorAudience": "public",
+                        "sound": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -188745,7 +189781,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -188981,7 +190018,8 @@
                       "confirmBasic": "staff"
                     },
                     "appearance": "system",
-                    "monitorAudience": "public"
+                    "monitorAudience": "public",
+                    "sound": false
                   },
                   "capabilities": {
                     "width": 320,

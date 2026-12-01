@@ -161,25 +161,6 @@
   cursor: default;
 }
 
-/* your shift */
-.op-fl-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.op-fl-stats dd {
-  color: var(--pk-text-strong);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 28px;
-}
-.op-fl-stats dt {
-  color: var(--op-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-
 /* devices and the call's desks */
 .op-fl-devices {
   display: grid;

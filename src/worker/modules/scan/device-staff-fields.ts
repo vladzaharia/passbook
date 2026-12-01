@@ -4,6 +4,7 @@ import {
   type StaffDeviceFields,
   StaffDeviceFieldsSchema,
 } from '../../../shared/contracts/scan-device.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { roleOfStoredSurface } from '../../../shared/scan-surfaces.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { entitled } from '../../platform/entitlements.ts';
@@ -16,7 +17,8 @@ import { sessionZoneIds } from './repo-zones.ts';
 /** A Staff device's own settings as stored; absent on any other kind. */
 export function staffFieldsOf(row: ScanningDeviceRow): StaffDeviceFields {
   // A row read for a device's own session (not the admin read) carries no staff columns.
-  if (roleOfStoredSurface(row.surface) !== 'scan' || row.ownership === undefined) return {};
+  if (!isStaffDeviceRole(roleOfStoredSurface(row.surface)) || row.ownership === undefined)
+    return {};
   const zones = ZoneIdsSchema.safeParse(row.coverage == null ? null : JSON.parse(row.coverage));
   return {
     ownership: row.ownership,
@@ -39,7 +41,7 @@ export async function staffFieldPatch(
   row: ScanningDeviceRow,
   input: StaffDeviceFields,
 ): Promise<{ patch: ScannerPatch; checks: Check[] }> {
-  if (roleOfStoredSurface(row.surface) !== 'scan')
+  if (!isStaffDeviceRole(roleOfStoredSurface(row.surface)))
     throw new ValidationError(
       'Owner, sign-in ceiling, alerts and coverage are for a Staff device.',
       [],

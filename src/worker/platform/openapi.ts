@@ -32,6 +32,8 @@ export interface RouteSpec {
   bodyOptional?: true;
   /** JSON success body. Omit for redirects, HTML and binary responses. */
   response?: ZodType;
+  /** Media type of a binary success body (a PDF); documented as a binary string. Not with `response`. */
+  binary?: 'application/pdf';
   status?: 200 | 201 | 202 | 204 | 302;
   /**
    * Who may call: a session or a key with a scope, humans only, or platform admins only. When set,
@@ -185,6 +187,9 @@ export function register<S extends RouteSpec>(
       [status]: {
         description: 'Success',
         ...(spec.response ? { content: { 'application/json': { schema: spec.response } } } : {}),
+        ...(spec.binary
+          ? { content: { [spec.binary]: { schema: { type: 'string', format: 'binary' } } } }
+          : {}),
       },
       default: {
         description: 'Error',
