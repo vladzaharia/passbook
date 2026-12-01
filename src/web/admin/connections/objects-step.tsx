@@ -26,9 +26,11 @@ export function objectChoices(
 ): ObjectChoice[] {
   if (!info) return [];
   const own = recipe && recipe !== 'custom' ? RECIPE_CONNECTOR[recipe] : undefined;
+  // A vendor connector picked by itself offers its own senders; a sender pick offers its siblings.
+  const vendor = info.type !== 'webhook-push';
   const senders = info.recipes.filter(
     (r) =>
-      r.id !== 'custom' && r.entitled !== false && (own ? RECIPE_CONNECTOR[r.id] === own : false),
+      r.id !== 'custom' && r.entitled !== false && (own ? RECIPE_CONNECTOR[r.id] === own : vendor),
   );
   if (senders.length > 0) {
     return senders.map((r) => ({ id: r.id, label: r.label, line: r.line ?? '' }));
