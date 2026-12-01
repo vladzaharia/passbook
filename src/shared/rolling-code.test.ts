@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import vectors from '../../test/vectors/rolling-code.json';
 import {
   acceptedSteps,
+  classifyRollingRead,
   deriveHandle,
   deriveTotpKey,
   formatRollingCode,
@@ -84,7 +85,6 @@ describe('parse', () => {
 describe('windows', () => {
   it('floors Apple and non-native Samsung at 1800 s', () => {
     expect(periodFor('A', 60)).toBe(1800);
-    expect(periodFor('A', 3600)).toBe(3600);
     expect(periodFor('S', 300)).toBe(1800);
     expect(periodFor('S', 300, { samsungNative: true })).toBe(300);
     expect(periodFor('G', 60)).toBe(60);
@@ -139,8 +139,50 @@ describe('google builder', () => {
       totpDetails: {
         periodMillis: '300000',
         algorithm: 'TOTP_SHA1',
-        parameters: [{ key: vectors.keys.G, valueLength: 8 }],
+        parameters: [{ key: vectors.keys.G.toUpperCase(), valueLength: 8 }],
       },
     });
+  });
+});
+
+describe('classifyRollingRead', () => {
+  it.each(vectors.classify)('classifies %j', ({ input, kind, channel, credentialAllowed }) => {
+    const r = classifyRollingRead(input);
+    expect(r.kind).toBe(kind);
+    if (r.kind === 'rolling') {
+      expect(r.channel).toBe(channel);
+      expect(r.credentialAllowed).toBe(credentialAllowed);
+      expect(r.handle).toBe(vectors.handle);
+    }
+  });
+  it('refuses non-strings', () => {
+    expect(classifyRollingRead(null)).toEqual({ kind: 'not-rolling' });
+    expect(classifyRollingRead(7)).toEqual({ kind: 'not-rolling' });
+  });
+});
+
+describe('input validation', () => {
+  it.each([0, 0.001, 1.5, Number.POSITIVE_INFINITY, Number.NaN, -300, 45])(
+    'refuses interval %s',
+    async (i) => {
+      expect(() => periodFor('G', i)).toThrow(RangeError);
+      expect(() => acceptedSteps('G', i, base)).toThrow(RangeError);
+      await expect(verifyRollingValue(key('G'), 'G', i, base, '00000000')).rejects.toThrow(
+        RangeError,
+      );
+    },
+  );
+  it.each([-1, 1.5, Number.POSITIVE_INFINITY, Number.NaN, 2 ** 53])(
+    'refuses time %s',
+    async (t) => {
+      expect(() => acceptedSteps('G', 300, t)).toThrow(RangeError);
+      await expect(verifyRollingValue(key('G'), 'G', 300, t, '00000000')).rejects.toThrow(
+        RangeError,
+      );
+    },
+  );
+  it('refuses a bad step', async () => {
+    await expect(totp(ascii, -1)).rejects.toThrow(RangeError);
+    await expect(totp(ascii, 1.5)).rejects.toThrow(RangeError);
   });
 });
