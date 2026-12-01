@@ -7488,7 +7488,7 @@
       "photo"
      ],
      "sizes": [
-      "a4"
+      "letter"
      ],
      "offers": [
       "x"
@@ -7550,7 +7550,7 @@
   "query": [],
   "body": {
    "design": "x",
-   "size": "a4"
+   "size": "letter"
   },
   "binary": false,
   "idempotent": false,
@@ -7598,7 +7598,7 @@
     "photo"
    ],
    "sizes": [
-    "a4"
+    "letter"
    ],
    "offers": [
     "x"
@@ -8749,7 +8749,17 @@
    "state": "pending",
    "count": 0,
    "skipped": 0,
-   "lossy": false
+   "lossy": false,
+   "parts": [
+    {
+     "part": 0,
+     "label": "x",
+     "size": "x",
+     "face": "front",
+     "count": 0,
+     "pages": 0
+    }
+   ]
   }
  },
  {
@@ -9836,6 +9846,30 @@
   "cursor": null
  },
  {
+  "id": "passes.getPassesByIdPrintArtByName",
+  "call": "passes.prints.download_art",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/passes/{id}/print/art/{name}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "name",
+    "py": "name",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
+ },
+ {
   "id": "passes.getPassesByIdPrintAssetsByName",
   "call": "passes.prints.download_asset",
   "published": true,
@@ -9886,7 +9920,8 @@
    "stale": false,
    "createdAt": 0,
    "voidedAt": 0,
-   "voidCause": "x"
+   "voidCause": "x",
+   "claimedAt": 0
   }
  },
  {
@@ -9937,7 +9972,8 @@
      "stale": false,
      "createdAt": 0,
      "voidedAt": 0,
-     "voidCause": "x"
+     "voidCause": "x",
+     "claimedAt": 0
     }
    ]
   }
@@ -9970,6 +10006,7 @@
    "createdAt": 0,
    "voidedAt": 0,
    "voidCause": "x",
+   "claimedAt": 0,
    "code": "x"
   }
  },
@@ -10005,7 +10042,8 @@
    "stale": false,
    "createdAt": 0,
    "voidedAt": 0,
-   "voidCause": "x"
+   "voidCause": "x",
+   "claimedAt": 0
   }
  },
  {

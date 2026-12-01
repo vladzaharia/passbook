@@ -12,7 +12,7 @@ import {
   rectangle,
   setFillingColor,
 } from 'pdf-lib';
-import type { SceneCode } from '../../../passkit/print/scene.ts';
+import { isBarDrawing, type SceneCode } from '../../../passkit/print/scene.ts';
 import { CODE_TAG } from './pdf-code.ts';
 import type { Pen } from './pdf-kit.ts';
 
@@ -40,7 +40,7 @@ export function drawSceneCode(pen: Pen, item: SceneCode<SceneDrawing>): void {
   const oy = snap(item.y);
   // One whole-dot module; each edge sits at the origin plus k modules. Code 128 bars stretch to the box in y.
   const mod = Math.max(GRID_MM, snap(item.module));
-  const square = d.paths.every((p) => !p.strokeWidth);
+  const square = !isBarDrawing(d);
   const u = (v: number) => ox + (v - vx) * mod;
   const w = (v: number) => (square ? oy + (v - vy) * mod : snap(oy + ((v - vy) / vh) * item.h));
   const at = (a: number, b: number): [number, number] => [pen.px(u(a)), pen.py(w(b))];

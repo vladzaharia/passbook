@@ -233,7 +233,7 @@ describe('M4: a new instance is routed by its pass brand', () => {
 
   it.each([
     ['held', 'platform_hold_at = 1'],
-    ['retired', 'enabled_at = NULL'],
+    ['off', 'enabled_at = NULL'],
   ])('a %s brand falls back to the org account', async (_name, set) => {
     const w = await world();
     const p = await newPass(w, 'nb-a', 6);
@@ -256,6 +256,33 @@ describe('M4: a new instance is routed by its pass brand', () => {
         ),
       );
     }
+  });
+
+  it('falls back to the org account when the brand issuer is retired', async () => {
+    const w = await world();
+    const p = await newPass(w, 'nb-a', 8);
+    const route = () =>
+      newInstanceRoute(w.db, { id: p.id, orgId: p.orgId, mode: 'live' }, 'google', w.brandA);
+    expect(await route()).toEqual({ accountId: w.brandA, headRoutes: true });
+    // The fixture enrolment has no issuer row: give the brand one, then retire it (retirement is final).
+    await withoutGuards(w.db, 'INSERT', ['wallet_credentials'], () =>
+      run(
+        w.db,
+        `INSERT INTO wallet_credentials (id, scope, org_id, mode, provider, identity_hash, identity_hint, created_at, updated_at)
+         VALUES ('nb-issuer', 'org', ?, 'live', 'google', ?, 'nb-a', 1, 1)`,
+        [p.orgId, 'a'.repeat(64)],
+      ),
+    );
+    await withoutGuards(w.db, 'UPDATE', ['wallet_provider_accounts'], () =>
+      run(
+        w.db,
+        "UPDATE wallet_provider_accounts SET credential_source_id = 'nb-issuer' WHERE id = ?",
+        [w.brandA],
+      ),
+    );
+    expect(await route()).toEqual({ accountId: w.brandA, headRoutes: true });
+    await run(w.db, "UPDATE wallet_credentials SET retired_at = 1 WHERE id = 'nb-issuer'");
+    expect(await route()).toEqual({ accountId: 'nb-org', headRoutes: false });
   });
 
   it('offers nothing when no account is routed and the head fails the brand guard', async () => {

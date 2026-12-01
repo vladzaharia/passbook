@@ -327,7 +327,7 @@
   "paper": {
     "schema": 1,
     "size": "cr80",
-    "sheet": "a4",
+    "sheet": "letter",
     "barcode": "qr",
     "kind": "membership"
   }

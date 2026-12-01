@@ -7982,7 +7982,7 @@ export type PassesActivityListResponse = {
     id: string;
     passId: string;
     mode: "live" | "test";
-    kind: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.link_rotated" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "pass.replaced" | "email.queued" | "email.sent" | "email.failed" | "email.captured" | "page.opened" | "pass.downloaded" | "bundle.opened" | "bundle.downloaded" | "device.registered" | "device.unregistered" | "device.fetched" | "device.log" | "wallet.saved" | "wallet.removed" | "wallet.messaged" | "push.queued" | "push.sent" | "push.failed" | "scan.checked_in" | "scan.redeemed" | "scan.adjusted" | "scan.rejected" | "scan.checked_out" | "scan.heads_up" | "scan.undone" | "message.applied" | "schedule.applied";
+    kind: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.link_rotated" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "print.claimed" | "pass.replaced" | "email.queued" | "email.sent" | "email.failed" | "email.captured" | "page.opened" | "pass.downloaded" | "bundle.opened" | "bundle.downloaded" | "device.registered" | "device.unregistered" | "device.fetched" | "device.log" | "wallet.saved" | "wallet.removed" | "wallet.messaged" | "push.queued" | "push.sent" | "push.failed" | "scan.checked_in" | "scan.redeemed" | "scan.adjusted" | "scan.rejected" | "scan.checked_out" | "scan.heads_up" | "scan.undone" | "message.applied" | "schedule.applied";
     device: string | null;
     actorType: "user" | "api_key" | "system" | "connection" | "device" | "holder" | "scanner" | null;
     actorId: string | null;
@@ -8533,6 +8533,7 @@ export type PassesPrintsCreateResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  claimedAt: number | null;
   size?: string;
   code: string;
 };
@@ -8548,6 +8549,7 @@ export type PassesPrintsListResponse = {
     createdAt: number;
     voidedAt: number | null;
     voidCause: string | null;
+    claimedAt: number | null;
     size?: string;
   }>;
   size?: string;
@@ -8563,6 +8565,7 @@ export type PassesPrintsMarkDrawnResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  claimedAt: number | null;
   size?: string;
 };
 
@@ -8576,6 +8579,7 @@ export type PassesPrintsVoidResponse = {
   createdAt: number;
   voidedAt: number | null;
   voidCause: string | null;
+  claimedAt: number | null;
   size?: string;
 };
 
@@ -11351,7 +11355,7 @@ export type PlatformWalletReleaseRetrieveResponse = {
 
 export type PrintDesignsDownloadPreviewPdfParams = {
   design: string;
-  size: "a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter";
+  size: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
   faces?: "both" | "front";
   face?: "all" | "front" | "back";
   options?: Record<string, string>;
@@ -11361,6 +11365,17 @@ export type PrintDesignsDownloadPreviewPdfParams = {
     accent: string;
   };
   mono?: boolean;
+  edits?: Record<string, {
+    hide?: true;
+    bind?: {
+      role: string;
+    } | {
+      field: string;
+    };
+    label?: string;
+  }>;
+  fields?: Record<string, string | Array<string>>;
+  back?: Array<string>;
 };
 
 export type PrintDesignsListResponse = {
@@ -11373,7 +11388,7 @@ export type PrintDesignsListResponse = {
     blueprints: Array<string>;
     only: boolean;
     needs: Array<"photo" | "art" | "logo" | "seat" | "schedule" | "sessions" | "days" | "stops" | "mrz" | "stamps" | "balance" | "add">;
-    sizes: Array<"a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter">;
+    sizes: Array<"letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl">;
     offers: Array<string>;
     options: Array<{
       id: string;
@@ -11395,7 +11410,7 @@ export type PrintDesignsRetrieveResponse = {
   blueprints: Array<string>;
   only: boolean;
   needs: Array<"photo" | "art" | "logo" | "seat" | "schedule" | "sessions" | "days" | "stops" | "mrz" | "stamps" | "balance" | "add">;
-  sizes: Array<"a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter">;
+  sizes: Array<"letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl">;
   offers: Array<string>;
   options: Array<{
     id: string;
@@ -11420,6 +11435,7 @@ export type PrintDesignsRetrieveResponse = {
 export type PrintJobsCreateParams = {
   ids: Array<string>;
   orgId: string;
+  face?: "front" | "back" | "all";
 };
 
 export type PrintJobsCreateResponse = {
@@ -11439,6 +11455,14 @@ export type PrintJobsRetrieveResponse = {
   skipped: number;
   engine?: "pdf-lib";
   lossy: boolean;
+  parts: Array<{
+    part: number;
+    label: string;
+    size: string;
+    face: "front" | "back" | "all";
+    count: number;
+    pages: number;
+  }>;
 };
 
 export type Problem = {

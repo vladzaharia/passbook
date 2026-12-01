@@ -3542,6 +3542,11 @@ func (r *PassesPrintsResource) Create(ctx context.Context, id string, opts ...Re
 	return &out, nil
 }
 
+// DownloadArt A print-art image of the print page, for staff `GET /api/v1/passes/{id}/print/art/{name}`
+func (r *PassesPrintsResource) DownloadArt(ctx context.Context, id string, name string, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/art/" + pathEscape(name)}, opts)
+}
+
 // DownloadAsset A template image of the print page, for staff `GET /api/v1/passes/{id}/print/assets/{name}`
 func (r *PassesPrintsResource) DownloadAsset(ctx context.Context, id string, name string, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/print/assets/" + pathEscape(name)}, opts)
@@ -3828,7 +3833,7 @@ func newPrintJobsResource(c *core) *PrintJobsResource {
 	}
 }
 
-// Create Print up to 50 passes of one org into one PDF; a job renders it `POST /api/v1/passes/bulk-print`
+// Create Print up to 50 passes of one org into PDFs by size and face; a job renders them `POST /api/v1/passes/bulk-print`
 func (r *PrintJobsResource) Create(ctx context.Context, body *PrintJobsCreateBody, opts ...RequestOption) (*PrintJobsCreateResult, error) {
 	var out PrintJobsCreateResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/bulk-print", body: body}, &out, opts); err != nil {
@@ -3837,9 +3842,9 @@ func (r *PrintJobsResource) Create(ctx context.Context, body *PrintJobsCreateBod
 	return &out, nil
 }
 
-// DownloadPDF The combined PDF of a finished bulk Print job `GET /api/v1/passes/bulk-print/{jobId}/pdf`
-func (r *PrintJobsResource) DownloadPDF(ctx context.Context, jobId string, opts ...RequestOption) (*http.Response, error) {
-	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/bulk-print/" + pathEscape(jobId) + "/pdf"}, opts)
+// DownloadPDF A finished bulk Print job as a PDF: one part, or every part when `part` is left out `GET /api/v1/passes/bulk-print/{jobId}/pdf`
+func (r *PrintJobsResource) DownloadPDF(ctx context.Context, jobId string, query *PrintJobsDownloadPdfQuery, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/bulk-print/" + pathEscape(jobId) + "/pdf", query: queryValues(query)}, opts)
 }
 
 // Retrieve State of a bulk Print job `GET /api/v1/passes/bulk-print/{jobId}`

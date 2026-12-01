@@ -131,6 +131,7 @@ describe('the print feature', () => {
           generation: 1,
           passVersion: 1,
           paperHash: null,
+          globalRef: 'c'.repeat(64),
         },
         false,
       );
