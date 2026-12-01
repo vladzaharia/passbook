@@ -31,6 +31,7 @@ export function connection(over: Record<string, unknown> = {}) {
     lastSuccessAt: 1_699_000_000_000,
     lastErrorCode: 'UPSTREAM_5XX',
     lastErrorAt: 1_700_000_000_000,
+    voidHold: null,
     webhookUrl: 'https://wallet.example/hooks/connections/c1',
     createdAt: 1,
     updatedAt: 1,

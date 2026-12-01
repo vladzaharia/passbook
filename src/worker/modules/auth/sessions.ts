@@ -19,14 +19,35 @@ export interface SessionLifetime {
   touchEveryMs: number;
 }
 
-export function lifetimeFor(roles: readonly Role[], amr?: Amr): SessionLifetime {
+/** Where a session was made: the browser, or the native staff app (shared devices, short limits). */
+export type SessionClient = 'web' | 'app';
+
+const APP_IDLE_MS = 30 * MINUTE;
+const APP_ABSOLUTE_MS = 12 * HOUR;
+
+function roleLifetime(roles: readonly Role[], amr?: Amr): SessionLifetime {
   if (amr === 'breakglass')
     return { idleMs: 30 * MINUTE, absoluteMs: 4 * HOUR, touchEveryMs: MINUTE };
   if (roles.includes('admin')) return { idleMs: HOUR, absoluteMs: 12 * HOUR, touchEveryMs: MINUTE };
-  // A Polaris ID session now carries console power, so it ends sooner than an email session.
+  // A Polaris ID session carries console and developer power on a role snapshot, so it ends sooner than an email session.
   return amr === 'oidc'
-    ? { idleMs: 7 * DAY, absoluteMs: 30 * DAY, touchEveryMs: 5 * MINUTE }
+    ? { idleMs: 8 * HOUR, absoluteMs: 7 * DAY, touchEveryMs: 5 * MINUTE }
     : { idleMs: 30 * DAY, absoluteMs: 90 * DAY, touchEveryMs: 5 * MINUTE };
+}
+
+/** The role's limits; an app session takes the shorter of those and the app's (each time, so a touch cannot lengthen it). */
+export function lifetimeFor(
+  roles: readonly Role[],
+  amr?: Amr,
+  client: SessionClient = 'web',
+): SessionLifetime {
+  const life = roleLifetime(roles, amr);
+  if (client !== 'app') return life;
+  return {
+    ...life,
+    idleMs: Math.min(life.idleMs, APP_IDLE_MS),
+    absoluteMs: Math.min(life.absoluteMs, APP_ABSOLUTE_MS),
+  };
 }
 
 const AUTH_TIME_SKEW_MS = 5 * MINUTE;
@@ -61,12 +82,14 @@ export async function createSession(
     amr: Amr;
     ipPrefix: string | null;
     userAgent: string | null;
+    client?: SessionClient;
     /** When the identity provider last authenticated the person (ms). Kept as NULL when absent or implausible. */
     authTime?: number;
   },
 ): Promise<NewSession> {
   const now = ctx.clock.now();
-  const life = lifetimeFor(input.roles, input.amr);
+  const client = input.client ?? 'web';
+  const life = lifetimeFor(input.roles, input.amr, client);
   const authTime = authTimeFor(input.amr, input.authTime, now);
   if (input.authTime !== undefined && Math.abs(input.authTime - now) > AUTH_TIME_WARN_MS)
     ctx.log.warn('auth.auth_time_skew', {
@@ -88,6 +111,7 @@ export async function createSession(
     expiresAt: now + life.absoluteMs,
     ipPrefix: input.ipPrefix,
     userAgent: input.userAgent?.slice(0, 256) ?? null,
+    client,
   });
   return { cookieValue, idHash, csrfSecret, maxAgeSeconds: Math.floor(life.absoluteMs / 1000) };
 }
@@ -123,7 +147,13 @@ export async function resolveSessionByHash(
     return null;
   const roles = parseRoles(row.roles);
   if (roles.length === 0) return null;
-  const life = lifetimeFor(roles, row.amr);
+  const life = lifetimeFor(roles, row.amr, row.client);
+  // Rows made before the Polaris ID lifetimes shortened still carry the old stored expiries.
+  if (
+    row.amr === 'oidc' &&
+    (now >= row.created_at + life.absoluteMs || now >= row.last_seen_at + life.idleMs)
+  )
+    return null;
   if (touch && now - row.last_seen_at >= life.touchEveryMs) {
     await repo.touchSession(env.DB, idHash, now, life.idleMs);
   }

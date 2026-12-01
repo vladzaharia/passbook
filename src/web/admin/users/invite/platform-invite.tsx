@@ -20,6 +20,7 @@ export function PlatformInviteWizard({
 }) {
   const [keys, setKeys] = useState<string[]>([]);
   const [developer, setDeveloper] = useState(false);
+  const [personal, setPersonal] = useState(false);
   const groups = useQuery({
     queryKey: ['idp', 'invite-groups'],
     enabled: open,
@@ -39,7 +40,11 @@ export function PlatformInviteWizard({
         : undefined;
   const toggle = (key: string, on: boolean) =>
     setKeys((now) => (on ? [...now, key] : now.filter((k) => k !== key)));
-  const summary = [...named, ...(developer ? ['Developer'] : [])].join(', ');
+  const summary = [
+    ...named,
+    ...(developer ? ['Developer'] : []),
+    ...(personal ? [IDP_COPY.role.personal] : []),
+  ].join(', ');
 
   return (
     <InviteWizard
@@ -49,6 +54,7 @@ export function PlatformInviteWizard({
       onClose={() => {
         setKeys([]);
         setDeveloper(false);
+        setPersonal(false);
       }}
       send={async (email) => {
         const made = await api.post(
@@ -58,6 +64,7 @@ export function PlatformInviteWizard({
             email,
             groups: keys,
             developer,
+            ...(personal ? { personal: true } : {}),
           },
         );
         return { link: made.link };
@@ -68,10 +75,11 @@ export function PlatformInviteWizard({
         hint: 'Pick a group.',
         error,
         summary: summary || undefined,
-        dirty: keys.length > 0 || developer,
+        dirty: keys.length > 0 || developer || personal,
         review: [
           { label: 'Groups', value: named.length ? named.join(', ') : 'None' },
           { label: 'Developer access', value: developer ? 'Yes' : 'No' },
+          { label: IDP_COPY.role.personal, value: personal ? 'Yes' : 'No' },
         ],
         node: (errors) => (
           <fieldset className="flex flex-col gap-3">
@@ -94,7 +102,16 @@ export function PlatformInviteWizard({
               className="mt-1 border-t border-border pt-3"
               label="Developer access"
               checked={developer}
-              onCheckedChange={(on) => setDeveloper(on === true)}
+              onCheckedChange={(on) => {
+                setDeveloper(on === true);
+                if (on !== true) setPersonal(false);
+              }}
+            />
+            <CheckboxField
+              label={IDP_COPY.role.personal}
+              checked={personal}
+              disabled={!developer}
+              onCheckedChange={(on) => setPersonal(on === true)}
             />
             {errors.access ? <p className="text-xs text-danger">{errors.access}</p> : null}
           </fieldset>

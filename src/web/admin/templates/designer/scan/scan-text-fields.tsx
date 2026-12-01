@@ -1,6 +1,8 @@
 import type { ScanText } from '@/passkit/template/scan-display/schema.ts';
+import { parseParts } from '@/passkit/template/scan-display/text.ts';
 import type { ScanRole } from '@/passkit/types.ts';
 import { SwitchRow } from '../../../../ui/index.ts';
+import { isNumberField } from './scan-field-name.ts';
 import { type Manifest, type Pass, scanBindingOptions } from './scan-fields.tsx';
 import { StringField } from './scan-string-field.tsx';
 
@@ -39,60 +41,54 @@ export function ScanTextField({
       ? value
       : null;
   const simple = typeof value === 'string' ? value : '';
+  const hasNumber = [simple, plural?.one, plural?.other].some((text) =>
+    (parseParts(text ?? '').parts ?? []).some(
+      (part) => part.path && isNumberField(part.path, manifest),
+    ),
+  );
+  const field = (name: string, text: string, key: string, set: (v: string) => ScanText) => (
+    <StringField
+      label={name}
+      value={text}
+      options={options}
+      manifest={manifest}
+      allowFormats={allowFormats}
+      mergeKey={`${mergeKey}:${key}`}
+      onChange={(v, merge) => onChange(set(v), merge)}
+    />
+  );
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-2">
       {plural ? (
         <>
-          <StringField
-            label={`${label} count`}
-            value={plural.count}
-            options={options}
-            allowFormats={allowFormats}
-            mergeKey={`${mergeKey}:count`}
-            onChange={(v, merge) => onChange({ ...plural, count: v }, merge)}
-          />
-          <StringField
-            label={`${label} singular`}
-            value={plural.one}
-            options={options}
-            allowFormats={allowFormats}
-            mergeKey={`${mergeKey}:one`}
-            onChange={(v, merge) => onChange({ ...plural, one: v }, merge)}
-          />
-          <StringField
-            label={`${label} plural`}
-            value={plural.other}
-            options={options}
-            allowFormats={allowFormats}
-            mergeKey={`${mergeKey}:other`}
-            onChange={(v, merge) => onChange({ ...plural, other: v }, merge)}
-          />
-          <StringField
-            label={`${label} zero`}
-            value={typeof plural.zero === 'string' ? plural.zero : ''}
-            options={options}
-            allowFormats={allowFormats}
-            mergeKey={`${mergeKey}:zero`}
-            onChange={(v, merge) => onChange({ ...plural, zero: v || undefined }, merge)}
-          />
+          {field('Count', plural.count, 'count', (v) => ({ ...plural, count: v }))}
+          {field('Singular', plural.one, 'one', (v) => ({ ...plural, one: v }))}
+          {field('Plural', plural.other, 'other', (v) => ({ ...plural, other: v }))}
+          {field('Zero', typeof plural.zero === 'string' ? plural.zero : '', 'zero', (v) => ({
+            ...plural,
+            zero: v || undefined,
+          }))}
         </>
       ) : (
         <StringField
           label={label}
           value={simple}
           options={options}
+          manifest={manifest}
           allowFormats={allowFormats}
           mergeKey={mergeKey}
           onChange={(v, merge) => onChange(optional && v === '' ? undefined : v, merge)}
         />
       )}
-      <SwitchRow
-        label={`Use plural forms for ${label}`}
-        checked={plural !== null}
-        onCheckedChange={(on) =>
-          onChange(on ? { count: '', one: simple, other: simple } : (plural?.other ?? ''))
-        }
-      />
+      {plural || hasNumber ? (
+        <SwitchRow
+          label={`Singular / plural for ${label}`}
+          checked={plural !== null}
+          onCheckedChange={(on) =>
+            onChange(on ? { count: '', one: simple, other: simple } : (plural?.other ?? ''))
+          }
+        />
+      ) : null}
     </div>
   );
 }
@@ -123,6 +119,7 @@ export function ScanExpressionField({
       label={label}
       value={typeof value === 'string' ? value : ''}
       options={scanBindingOptions(manifest, role, passJson, allowedPaths)}
+      manifest={manifest}
       mergeKey={mergeKey}
       expressionOnly
       onChange={(v, merge) => onChange(optional && v === '' ? undefined : v, merge)}

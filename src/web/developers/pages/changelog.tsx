@@ -1,9 +1,39 @@
 import { Rss } from 'lucide-react';
 import { PATHS } from '../../../shared/developers.ts';
 import { shortDate } from '../model/dates.ts';
-import type { ChangeEntry, Site } from '../model/types.ts';
+import { entryClass, noticeIndex } from '../model/notices.ts';
+import type { ChangeEntry, Site, SiteNotice } from '../model/types.ts';
+import { Versions } from './changelog-notice.tsx';
 
-const KINDS = ['All', 'Added', 'Changed', 'Fixed', 'Breaking'] as const;
+/** A day shows this many lines; the rest sit behind a disclosure. */
+export const DAY_VISIBLE = 12;
+
+type Group = [area: string, entries: ChangeEntry[]];
+
+/** One day's lines by resource, `General` last. */
+function byArea(entries: ChangeEntry[]): Group[] {
+  const out = new Map<string, ChangeEntry[]>();
+  for (const e of entries) out.set(e.area, [...(out.get(e.area) ?? []), e]);
+  return [...out].sort(([a], [b]) =>
+    a === 'General' ? 1 : b === 'General' ? -1 : a.localeCompare(b),
+  );
+}
+
+/** Split the groups after `n` lines; a group that straddles the cut continues in the rest. */
+export function fold(groups: Group[], n: number): [Group[], Group[]] {
+  const head: Group[] = [];
+  const rest: Group[] = [];
+  let left = n;
+  for (const [area, list] of groups) {
+    if (left >= list.length) head.push([area, list]);
+    else if (left > 0) {
+      head.push([area, list.slice(0, left)]);
+      rest.push([area, list.slice(left)]);
+    } else rest.push([area, list]);
+    left -= list.length;
+  }
+  return [head, rest];
+}
 
 function days(entries: ChangeEntry[]): [string, ChangeEntry[]][] {
   const out = new Map<string, ChangeEntry[]>();
@@ -11,9 +41,60 @@ function days(entries: ChangeEntry[]): [string, ChangeEntry[]][] {
   return [...out];
 }
 
+function Line({ e, byId }: { e: ChangeEntry; byId: Map<string, SiteNotice> }) {
+  const cls = entryClass(e, byId);
+  const pill = cls === 'gated' ? 'warn' : 'neutral';
+  const label = cls === 'gated' ? 'Breaking' : 'Pre-launch';
+  return (
+    <div
+      className="lrow cl-item"
+      data-kind={e.kind}
+      data-gated={cls === 'gated' ? '1' : undefined}
+      data-area={e.area}
+    >
+      <span className={`pill ${e.kind === 'Added' ? 'accent' : 'neutral'}`}>{e.kind}</span>
+      {cls ? (
+        e.notice && byId.has(e.notice) ? (
+          <a className={`pill ${pill}`} href={`#${e.notice}`}>
+            {label}
+          </a>
+        ) : (
+          <span className={`pill ${pill}`}>{label}</span>
+        )
+      ) : null}
+      <span className="sm cl-text">{e.text}</span>
+    </div>
+  );
+}
+
+function Groups({ groups, byId }: { groups: Group[]; byId: Map<string, SiteNotice> }) {
+  return (
+    <>
+      {groups.map(([area, list]) => (
+        <div key={area} className="cl-group" data-area={area}>
+          <h3 className="cl-area-h xs">{area}</h3>
+          {list.map((e) => (
+            <Line key={e.text} e={e} byId={byId} />
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}
+
 /** Kind filters work without script (radio + :has); the area filter is a select that shell/filter.ts reveals. */
 export function ChangelogView({ site }: { site: Site }) {
   const areas = [...new Set(site.changelog.map((e) => e.area))].sort();
+  const kinds = [
+    'All',
+    'Added',
+    'Changed',
+    'Fixed',
+    ...(has(site, 'Removed') ? ['Removed'] : []),
+    'Breaking',
+  ];
+  const byId = noticeIndex(site);
+  const current = site.versions[0];
   return (
     <>
       <div className="row g3 wrap-row between">
@@ -23,24 +104,16 @@ export function ChangelogView({ site }: { site: Site }) {
           Atom feed
         </a>
       </div>
-      <p className="lede muted mt2 prose">
-        Send <code>PassBook-Version</code> to opt in to a dated version; without it nothing changes.
-      </p>
-      {site.versions.map((v) => (
-        <div key={v.date} className="card cl-version mt4" id={`version-${v.date}`}>
-          <div className="row g3 wrap-row">
-            <span className="pill accent mono">PassBook-Version: {v.date}</span>
-            <span className="sm">{v.summary}</span>
-          </div>
-          <details className="mt2">
-            <summary className="sm">Migration</summary>
-            <p className="sm muted mt2">{v.migration}</p>
-          </details>
-        </div>
-      ))}
+      {current ? (
+        <p className="lede muted mt2 prose">
+          Current version <code>{current.date}</code>. Send it in the <code>PassBook-Version</code>{' '}
+          header to pin it.
+        </p>
+      ) : null}
+      <Versions site={site} />
       <div className="cl" data-changelog>
         <div className="cl-filters mt8" role="radiogroup" aria-label="Filter by kind">
-          {KINDS.map((k) => (
+          {kinds.map((k) => (
             <span key={k}>
               <input type="radio" name="kind" id={`k-${k}`} defaultChecked={k === 'All'} />
               <label htmlFor={`k-${k}`}>{k}</label>
@@ -56,33 +129,33 @@ export function ChangelogView({ site }: { site: Site }) {
           </select>
         </div>
         {site.changelog.length === 0 ? <p className="muted mt4">No entries yet.</p> : null}
-        {days(site.changelog).map(([date, entries]) => (
-          <section key={date} className="cl-day mt6" id={date}>
-            <h2 className="h3">
-              <time dateTime={date}>{shortDate(date)}</time>
-              <span className="muted xs"> {date}</span>
-            </h2>
-            <div className="list card mt2">
-              {entries.map((e) => (
-                <div
-                  key={e.text}
-                  className="lrow cl-item"
-                  data-kind={e.kind}
-                  data-breaking={e.breaking ? '1' : undefined}
-                  data-area={e.area}
-                >
-                  <span className={`pill ${e.kind === 'Added' ? 'accent' : 'neutral'}`}>
-                    {e.kind}
-                  </span>
-                  {e.breaking ? <span className="pill warn">Breaking</span> : null}
-                  <span className="sm cl-text">{e.text}</span>
-                  <span className="push xs muted nowrap">{e.area}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
+        {days(site.changelog).map(([date, entries]) => {
+          const [head, rest] = fold(byArea(entries), DAY_VISIBLE);
+          const more = rest.reduce((n, [, l]) => n + l.length, 0);
+          return (
+            <section key={date} className="cl-day mt6" id={date}>
+              <h2 className="h3">
+                <time dateTime={date}>{shortDate(date)}</time>
+              </h2>
+              <div className="card cl-card mt2">
+                <Groups groups={head} byId={byId} />
+                {more ? (
+                  <details className="cl-fold cl-more">
+                    <summary className="sm">
+                      <span>
+                        Show <span data-more-n>{more}</span> more
+                      </span>
+                    </summary>
+                    <Groups groups={rest} byId={byId} />
+                  </details>
+                ) : null}
+              </div>
+            </section>
+          );
+        })}
       </div>
     </>
   );
 }
+
+const has = (site: Site, kind: string) => site.changelog.some((e) => e.kind === kind);

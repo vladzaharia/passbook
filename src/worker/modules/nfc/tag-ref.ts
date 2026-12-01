@@ -31,12 +31,12 @@ export function readableUid(read: { uid?: string; uidRandom?: boolean }): string
   return UID.test(uid) ? uid : null;
 }
 
-const UID = /^(?:[0-9a-f]{8}|[0-9a-f]{14}|[0-9a-f]{20})$/;
+const UID = /^(?:[0-9a-f]{8}|[0-9a-f]{14}|[0-9a-f]{16}|[0-9a-f]{20})$/;
 
-/** Lower-case hex of a 4, 7 or 10 byte UID. Anything else is not a tag ID. */
+/** Lower-case hex of a 4, 7, 8 or 10 byte UID. Anything else is not a tag ID. */
 export function canonicalUid(uid: string): string {
   const hex = uid.toLowerCase();
-  if (!UID.test(hex)) throw new RangeError('A tag ID has 4, 7 or 10 bytes.');
+  if (!UID.test(hex)) throw new RangeError('A tag ID has 4, 7, 8 or 10 bytes.');
   return hex;
 }
 

@@ -11,6 +11,8 @@ import { hoursBody, hoursProblem, weekOf } from './session-hours.ts';
 
 export type SessionDraft = ScannerDraft & {
   timeZone: string;
+  /** Desk may approve from the session, not only at the door. */
+  remoteApprovals: boolean;
   /** What the door does with no connection (O8). */
   whenOffline: OfflineMode;
   /** Zones this session checks. Absent while the server has not said (a list row). */
@@ -28,6 +30,7 @@ export type SessionDraft = ScannerDraft & {
 export const emptySessionDraft = (): SessionDraft => ({
   ...EMPTY_DRAFT,
   timeZone: DEFAULT_TIME_ZONE,
+  remoteApprovals: true,
   accepts: 'all',
   eventIds: [],
   lookup: true,
@@ -42,6 +45,7 @@ export function sessionDraft(s: ScanningSession): SessionDraft {
     name: s.name,
     timeZone: s.timeZone,
     orgId: s.orgId,
+    remoteApprovals: s.remoteApprovals,
     accepts: s.accepts ? 'templates' : s.settings.acceptAllTemplates ? 'all' : 'templates',
     templateIds: admits.templateIds,
     eventIds: admits.eventIds,

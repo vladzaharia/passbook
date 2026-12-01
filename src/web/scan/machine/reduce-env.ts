@@ -6,13 +6,15 @@ import type { Cmd, ScanEvent } from './types.ts';
 type Of<T extends ScanEvent['type']> = Extract<ScanEvent, { type: T }>;
 
 /** The Start tap. Runs inside the click handler: audio needs the gesture. */
-export function start(s: MachineState, env: Env): Out {
-  const cmds: Cmd[] = [
-    { c: 'audio', op: 'unlock' },
-    { c: 'wake', op: 'request' },
-  ];
+export function start(s: MachineState, env: Env, auto = false): Out {
+  const cmds: Cmd[] = auto
+    ? []
+    : [
+        { c: 'audio', op: 'unlock' },
+        { c: 'wake', op: 'request' },
+      ];
   let camera = s.camera;
-  if (s.camera !== 'disabled') {
+  if (s.camera !== 'disabled' && !auto) {
     cmds.push({ c: 'camera', op: 'start' });
     camera = 'starting';
   }

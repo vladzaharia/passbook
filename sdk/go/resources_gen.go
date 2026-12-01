@@ -1956,6 +1956,15 @@ func (r *ConnectionsResource) ProbeConfig(ctx context.Context, body *Connections
 	return &out, nil
 }
 
+// ResolveVoidHold Confirm or discard a sync held for voiding too many passes `POST /api/v1/connections/{id}/void-hold`
+func (r *ConnectionsResource) ResolveVoidHold(ctx context.Context, id string, body *ConnectionsResolveVoidHoldBody, opts ...RequestOption) (*ConnectionsResolveVoidHoldResult, error) {
+	var out ConnectionsResolveVoidHoldResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/void-hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Retrieve Connection with runs and metrics `GET /api/v1/connections/{id}`
 func (r *ConnectionsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRetrieveResult, error) {
 	var out ConnectionsRetrieveResult

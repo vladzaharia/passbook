@@ -150,6 +150,8 @@ export interface ScanActor {
   watchCover?: WatchCover | null;
   scanningSession?: { id: string; status: 'active' | 'paused' | 'ended'; updatedAt: number };
   platformSessionId?: string;
+  /** When the admin's platform session last signed in (ms); the decision step-up reads it. */
+  authTime?: number | null;
   /** Keyed proof of the scanner credential's original CSRF secret. */
   scannerCsrfProof?: string | null;
   /** Original credential-reference keyset commitment, when credential evidence is observed. */

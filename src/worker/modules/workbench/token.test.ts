@@ -30,6 +30,96 @@ describe('POST /workbench/token', () => {
     expect((await t.call('GET', '/passes', t.asClient(minted.token))).status).toBe(200);
   });
 
+  const backfill = () =>
+    (
+      t.kit.env as unknown as { TEST_MIGRATIONS: { name: string; queries: string[] }[] }
+    ).TEST_MIGRATIONS.find((m) => m.name === '0347_sandbox_key_scopes.sql')?.queries ?? [];
+
+  // The key as the sandboxes made before `logs:read` hold it (the identity trigger forbids a scopes change).
+  const strip = async (id: string, keep: string | null) => {
+    const db = t.kit.env.DB;
+    await run(db, 'DROP TRIGGER api_keys_identity_immutable');
+    await run(
+      db,
+      `UPDATE api_keys SET scopes = ${keep ? `'["${keep}"]'` : "(SELECT json_group_array(s.value) FROM json_each(api_keys.scopes) s WHERE s.value <> 'logs:read')"} WHERE id = ?`,
+      [id],
+    );
+  };
+
+  it('a key that lacks a scope made mintable later answers 409; 0347 revokes it, and Make heals it', async () => {
+    const d = await t.developer();
+    const db = t.kit.env.DB;
+    expect(backfill().length).toBeGreaterThan(1);
+    await strip(d.key.id, null);
+    await expectProblem(
+      await t.call('POST', '/workbench/token', d.browser, { orgId: d.made.orgId }),
+      409,
+      'SANDBOX_KEY_MISSING',
+    );
+    for (const q of backfill()) await run(db, q);
+    const key = await all<{ revoked_at: number | null }>(
+      db,
+      'SELECT revoked_at FROM api_keys WHERE id = ?',
+      [d.key.id],
+    );
+    expect(key[0]?.revoked_at).toBe(1796000000000);
+    const audit = await all<{ n: number }>(
+      db,
+      "SELECT COUNT(*) AS n FROM audit_log WHERE target_id = ? AND action = 'api_key.revoke'",
+      [d.key.id],
+    );
+    expect(audit[0]?.n).toBe(1);
+    t.kit.clock.set(t.kit.clock.now() + 120_000);
+    const make = await t.call('POST', '/developer/sandbox/key', d.browser);
+    expect(make.status, await make.clone().text()).toBe(201);
+    expect((await t.wbMint(d.browser, d.made.orgId)).subject).toBe('sandbox_key');
+  });
+
+  it('0347 leaves a narrow key someone made on purpose alone', async () => {
+    const d = await t.developer();
+    await strip(d.key.id, 'passes:read');
+    for (const q of backfill()) await run(t.kit.env.DB, q);
+    const key = await all<{ revoked_at: number | null }>(
+      t.kit.env.DB,
+      'SELECT revoked_at FROM api_keys WHERE id = ?',
+      [d.key.id],
+    );
+    expect(key[0]?.revoked_at).toBeNull();
+  });
+
+  it('two Makes at once make at most one key', async () => {
+    const d = await t.developer();
+    const db = t.kit.env.DB;
+    await run(db, 'UPDATE api_keys SET revoked_at = ? WHERE id = ?', [t.kit.clock.now(), d.key.id]);
+    t.kit.clock.set(t.kit.clock.now() + 120_000);
+    const live = () =>
+      all<{ n: number }>(
+        db,
+        'SELECT COUNT(*) AS n FROM api_keys WHERE org_id = ? AND revoked_at IS NULL',
+        [d.made.orgId],
+      );
+    const before = (await live())[0]?.n ?? 0;
+    const made = await Promise.all(
+      [1, 2].map(() => t.call('POST', '/developer/sandbox/key', d.browser)),
+    );
+    expect(made.filter((r) => r.status === 201)).toHaveLength(1);
+    expect((await live())[0]?.n).toBe(before + 1);
+  });
+
+  it('a mint while the key is gone makes no key: concurrent mints both answer 409', async () => {
+    const d = await t.developer();
+    const db = t.kit.env.DB;
+    await run(db, 'UPDATE api_keys SET revoked_at = ? WHERE id = ?', [t.kit.clock.now(), d.key.id]);
+    const count = () =>
+      all<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM api_keys WHERE org_id = ?', [d.made.orgId]);
+    const before = await count();
+    const answers = await Promise.all(
+      [1, 2].map(() => t.call('POST', '/workbench/token', d.browser, { orgId: d.made.orgId })),
+    );
+    for (const res of answers) await expectProblem(res, 409, 'SANDBOX_KEY_MISSING');
+    expect(await count()).toEqual(before);
+  });
+
   it('mints a member token for a regular org: Test passes only, Live ids not found', async () => {
     const m = await t.member();
     const { token, subject } = await t.wbMint(m.browser, m.orgId);

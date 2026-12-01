@@ -165,7 +165,8 @@ export interface ScanState {
 }
 
 export type ScanEvent =
-  | { type: 'start' }
+  /** `auto`: a view that starts itself (the operator's): no gesture, so no audio unlock, wake lock or camera here. */
+  | { type: 'start'; auto?: boolean }
   | { type: 'scope'; scope: Partial<ScanState['scope']> }
   | { type: 'camera'; status: CameraStatus }
   | { type: 'read'; input: ScanInput }

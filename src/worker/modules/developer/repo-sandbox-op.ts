@@ -1,12 +1,28 @@
 import { first } from '../../platform/db.ts';
+import { TRY_REQUIRED_SCOPES } from './key-scopes.ts';
 
-/** The sandbox key the person holds now, if any. A revoked one does not count: it was shown once, and is gone. */
-export const liveSandboxKeyOf = (db: D1Database, orgId: string, userId: string, name: string) =>
+/**
+ * The sandbox key the person holds now, if any. A revoked or expired one does not count: it was shown once, and is
+ * gone. Neither does one that lacks a scope a try token needs (`tryKeyOf` would refuse it too): Make then answers
+ * with a new key where it would answer `SANDBOX_KEY_SHOWN` for a key nothing can use.
+ */
+export const liveSandboxKeyOf = (
+  db: D1Database,
+  orgId: string,
+  userId: string,
+  name: string,
+  now: number,
+  required: readonly string[] = TRY_REQUIRED_SCOPES,
+) =>
   first<{ id: string; name: string }>(
     db,
-    `SELECT id, name FROM api_keys WHERE org_id = ? AND created_by = ? AND name = ? AND kind = 'personal'
-       AND revoked_at IS NULL ORDER BY created_at LIMIT 1`,
-    [orgId, userId, name],
+    `SELECT id, name FROM api_keys WHERE org_id = ?1 AND created_by = ?2 AND name = ?3 AND kind = 'personal'
+       AND mode = 'test' AND revoked_at IS NULL AND retire_at IS NULL AND restricted = 0 AND parent_key_id IS NULL
+       AND (expires_at IS NULL OR expires_at > ?4)
+       AND NOT EXISTS (SELECT 1 FROM json_each(?5) r
+                       WHERE r.value NOT IN (SELECT s.value FROM json_each(api_keys.scopes) s))
+     ORDER BY created_at LIMIT 1`,
+    [orgId, userId, name, now, JSON.stringify(required)],
   );
 
 /** Keys a delete will revoke: every key of the org that is still live. */

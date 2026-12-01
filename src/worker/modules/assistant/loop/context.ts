@@ -24,7 +24,7 @@ export async function buildOrgContext(
   const { y, m, d } = localDate(ctx.clock.now(), zone);
   const pad = (n: number) => String(n).padStart(2, '0');
   return [
-    dataBlock('organisation', { name: await orgName(ctx.env.DB, orgId) }),
+    dataBlock('organisation', { name: await orgName(ctx.env.DB, orgId) }, 'other'),
     `Time zone: ${zone}`,
     `Today: ${y}-${pad(m)}-${pad(d)}`,
     `Run: ${run.kind}, target ${run.targetKind}`,

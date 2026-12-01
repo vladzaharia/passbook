@@ -2717,6 +2717,12 @@
     "fix": "Sign in with a manager PIN.",
     "retryable": false
   },
+  "SCAN_UNDO_SPENT": {
+    "title": "Cannot undo a spent value",
+    "when": "The scan added or took a value, and the balance has since moved past what undoing would leave.",
+    "fix": "Leave the scan as it is, or adjust the balance with a new scan.",
+    "retryable": false
+  },
   "STAFF_DEVICE_FIELDS_UNAVAILABLE": {
     "title": "Staff device settings not available",
     "when": "A device was sent an owner, sign-in ceiling, alerts or coverage, which are not built yet.",
@@ -3543,6 +3549,12 @@
     "title": "Version purged",
     "when": "This pass version is no longer stored.",
     "fix": "Request a newer version.",
+    "retryable": false
+  },
+  "VOID_HOLD_NOT_FOUND": {
+    "title": "No void hold",
+    "when": "The connection has no held sync to confirm or discard.",
+    "fix": "Check the connection's sync status with GET /api/v1/connections/{id}.",
     "retryable": false
   },
   "WALLET_ACCOUNT_CONFLICT": {

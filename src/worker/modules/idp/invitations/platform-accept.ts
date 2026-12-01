@@ -50,9 +50,11 @@ export async function acceptPlatformSubject(
     userId,
     groups: invite.groups,
     developer: invite.developer,
+    personal: invite.personal,
     grantedBy: grantedBy ?? '',
     memberIds: invite.groups.map(() => ctx.ids.id()),
     grantId: ctx.ids.id(),
+    personalGrantId: ctx.ids.id(),
     now: ctx.clock.now(),
   });
   if (!landed) throw platformChanged();

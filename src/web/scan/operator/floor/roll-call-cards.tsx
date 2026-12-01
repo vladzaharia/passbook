@@ -5,6 +5,7 @@ import { Button } from '../../../ui/button.tsx';
 import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { Kbd } from '../workspace/command-field.tsx';
+import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import './roll-call-strip.css';
 import { Bar, Card } from './floor-cards.tsx';
 import { byDevice, byZone } from './floor-model.ts';
@@ -94,6 +95,7 @@ export function RollCallStrip({
   onMark: (status: 'present' | 'out' | 'none') => void;
   onNext: () => void;
 }) {
+  const touch = useCurrentInputMode() === 'touch';
   const status = person.mark?.status;
   const safe = status === 'present';
   const out = status === 'out';
@@ -119,7 +121,7 @@ export function RollCallStrip({
           iconStart={<Check aria-hidden />}
           onClick={() => onMark(safe ? 'none' : 'present')}
         >
-          {V.safe} <Kbd>S</Kbd>
+          {V.safe} {touch ? null : <Kbd>S</Kbd>}
         </Button>
         <Button
           variant="outline"
@@ -128,8 +130,9 @@ export function RollCallStrip({
           iconStart={<LogOut aria-hidden />}
           onClick={() => onMark(out ? 'none' : 'out')}
         >
-          {V.out} <Kbd>X</Kbd>
+          {V.out} {touch ? null : <Kbd>X</Kbd>}
         </Button>
+        <span className="op-rc-gap" aria-hidden />
         <Button variant="ghost" onClick={onNext}>
           {V.rollNext}
         </Button>

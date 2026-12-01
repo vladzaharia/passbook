@@ -36,6 +36,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'connection_webhook_legacy_sources',
   'connection_webhook_replays',
   'connection_webhook_arrivals',
+  'connection_void_holds',
   'wallet_provider_accounts',
   'wallet_provider_credentials',
   'wallet_provider_account_events',

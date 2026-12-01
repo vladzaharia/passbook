@@ -14,6 +14,12 @@ export type ScanSurface = z.infer<typeof ScanSurfaceSchema>;
 /** `auto` picks among the layouts the plan allows (`surfaceFor`). */
 export const ScanSurfaceChoiceSchema = z.enum(['auto', ...ScanSurfaceSchema.options]);
 export type ScanSurfaceChoice = z.infer<typeof ScanSurfaceChoiceSchema>;
+/**
+ * How a Console's input mode is fixed: `touch` or `keys` pins it, `auto` follows the signals. Only
+ * a Staff device has one.
+ */
+export const ScanInputPinSchema = z.enum(['auto', 'touch', 'keys']);
+export type ScanInputPin = z.infer<typeof ScanInputPinSchema>;
 /** The kinds a create takes. A kiosk is made by the kiosk wizard once its storage lands (K0). */
 export const CreatableDeviceRoleSchema = z.enum(['scan', 'customer', 'monitor']);
 export const NativeScannerCapabilitiesSchema = z.strictObject({
@@ -33,7 +39,8 @@ export const NativeScannerCapabilitiesSchema = z.strictObject({
     reading: z.boolean(),
     /** The app reads tags without a `tagRead` request (wire v2). */
     continuous: z.boolean().optional(),
-    formats: z.array(z.enum(['ndef', 'wallet-vas', 'tag-uid', 'tag-sun'])).max(4),
+    /** `tag-write` is listed only when the page listed `tagWrite` and the shell can write Basic tags. */
+    formats: z.array(z.enum(['ndef', 'wallet-vas', 'tag-uid', 'tag-sun', 'tag-write'])).max(5),
   }),
   /** The shell plays `{op:'haptic', pattern}` (wire v1). */
   haptics: z.boolean().optional(),
@@ -53,6 +60,11 @@ export const NativeScannerCapabilitiesSchema = z.strictObject({
     available: z.boolean(),
     active: z.boolean(),
   }),
+  /**
+   * `division` is present only when the fold separates content (any dual-screen device, any half-opened
+   * fold), with width or height 0 for a non-occluding fold; the web uses the duo layout iff it is present.
+   * `posture: 'folded'` also covers a foldable with only its cover display in use.
+   */
   layout: z
     .strictObject({
       posture: z.enum(['unknown', 'folded', 'unfolded', 'half-folded']),

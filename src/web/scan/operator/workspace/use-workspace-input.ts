@@ -3,14 +3,17 @@ import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { type InputMode, type InputModeControl, useInputMode } from './input-mode.ts';
 import { useKeyboardInset } from './keyboard-inset.ts';
 
-/**
- * The workspace's input mode and keyboard inset in one place. `pinned` is where an admin's pin
- * for the device will be read from the session; nothing carries one yet.
- */
+/** The admin's pin for this device; `auto` and an older server's absence pin nothing. */
+export function pinnedInput(session: ScanSession): InputMode | undefined {
+  const pin = session.workspace?.device.input;
+  return pin === 'touch' || pin === 'keys' ? pin : undefined;
+}
+
+/** The workspace's input mode and keyboard inset in one place. */
 export function useWorkspaceInput(
-  _session: ScanSession,
+  session: ScanSession,
   appRef: RefObject<HTMLElement | null>,
-  pinned?: InputMode,
+  pinned: InputMode | undefined = pinnedInput(session),
 ): InputModeControl {
   const input = useInputMode(pinned);
   useKeyboardInset(appRef, input.inset);

@@ -152,6 +152,21 @@ describe('events', () => {
     expect(await auditActions()).toEqual(['scan_event.create', 'scan_event.update']);
   });
 
+  it('audits rule changes as before and after, and archive as a status change', async () => {
+    const { body } = await create({ capacity: 100, note: 'secret note' });
+    await call('PATCH', `/${body.id}`, { capacity: 500, name: 'Renamed', note: 'other note' });
+    await call('POST', `/${body.id}/archive`);
+    const rows = await all<{ action: string; detail: string }>(
+      env.DB,
+      "SELECT action, detail FROM audit_log WHERE action IN ('scan_event.update','scan_event.archive') AND target_id = ? ORDER BY id",
+      [body.id],
+    );
+    const details = rows.map((r) => JSON.parse(r.detail) as Record<string, unknown>);
+    expect(details[0]?.changes).toEqual({ capacity: [100, 500] });
+    expect(details[1]?.changes).toEqual({ status: ['active', 'archived'] });
+    expect(JSON.stringify(details)).not.toContain('other note');
+  });
+
   it('lists by mode and org, filters by status and pages', async () => {
     const other = await makeOrg(f);
     await grantScanMembership(f, other.id, userId);

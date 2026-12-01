@@ -81,3 +81,18 @@
   max-width: 320px;
   margin-inline: auto;
 }
+.scan-lookup-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--sd-line);
+}
+.scan-lookup-item .scan-lookup-row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+.scan-lookup-go {
+  flex: none;
+  min-width: 88px;
+}

@@ -45,6 +45,7 @@ function dto(row: PlatformRow, now: number): PlatformInvitation {
     email: row.email,
     groups: invite?.groups ?? [],
     developer: row.developer === 1,
+    personal: row.personal === 1,
     state: invite?.state ?? 'revoked',
     createdAt: row.created_at,
     expiresAt: row.expires_at,
@@ -87,6 +88,7 @@ interface Issued {
   email: string;
   groups: readonly string[];
   developer: boolean;
+  personal: boolean;
 }
 
 /** Writes the row and mails the link; a failed mail revokes the row. The link comes back once. */
@@ -108,6 +110,7 @@ async function issue(
       hash: await sha256Hex(secret),
       groups: input.groups,
       developer: input.developer,
+      personal: input.personal,
       createdByUser: actor.userId,
       createdByKey: actor.keyId,
       now,
@@ -119,7 +122,12 @@ async function issue(
       action: 'idp.invite_platform',
       targetType: 'platform_invitation',
       targetId: id,
-      detail: { op, groups: input.groups.length, developer: input.developer },
+      detail: {
+        op,
+        groups: input.groups.length,
+        developer: input.developer,
+        ...(input.personal && { personal: true }),
+      },
     },
   );
   const link = `${baseUrl(ctx.env)}${INVITE_PATH}#${secret}`;
@@ -184,6 +192,7 @@ export async function resendPlatformInvitation(
     email: old.email,
     groups: invite.groups,
     developer: invite.developer,
+    personal: invite.personal,
   });
 }
 

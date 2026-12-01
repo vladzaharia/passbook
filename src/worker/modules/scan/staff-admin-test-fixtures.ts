@@ -83,7 +83,11 @@ export function setupStaffAdminTestKit() {
   });
 
   async function seedAdmin(id: string) {
-    const session = await makeSession(f, { userId: id, roles: ['admin', 'user'] });
+    const session = await makeSession(f, {
+      userId: id,
+      roles: ['admin', 'user'],
+      lifetimeMs: 12 * 3_600_000,
+    });
     // Some activity tests advance an hour; keep the fixture session alive for that interval.
     await extendStaffAdminSession(env.DB, id, clock.now() + 24 * 60 * 60_000);
     sessions.set(id, session);

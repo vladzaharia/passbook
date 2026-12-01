@@ -22,6 +22,7 @@ import {
   SessionActivitySchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { markGuardDone } from '../../platform/request-timing.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
@@ -33,8 +34,10 @@ import { recentFor, summaryFor } from './history.ts';
 import { liveReadyId, publishScan } from './live.ts';
 import { lookup } from './lookup.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
+import { assertPickAllowed } from './pick-lookup.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
+import { registerScanApproverRoutes } from './routes-approvers.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
 import { registerScanBrandingRoute } from './routes-branding.ts';
 import { registerScanDeviceRoutes } from './routes-devices.ts';
@@ -114,6 +117,7 @@ registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
 registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
+registerScanApproverRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 
 register(
@@ -175,6 +179,7 @@ register(
       actor = cloneObservedScanActor(scanActorOf(c)),
       req = c.req.valid('json');
     const input = req.input;
+    assertPickAllowed(actor, input);
     const evaluation =
       'tag' in input
         ? await resolveTag(ctx, actor, { ...req, input })
@@ -208,11 +213,13 @@ register(
   },
   async (c) => {
     // The request and the actor are frozen once, here: nothing below changes either.
+    markGuardDone(c, scanActorOf(c).orgId);
     const ctx = capturingContext(serviceContext(c)),
       actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
       body = c.req.valid('json'),
-      req = deepFreeze({ ...body, ...approvalOf(body.approval) });
+      req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
     const input = req.input;
+    assertPickAllowed(actor, input);
     const evaluation =
       'tag' in input
         ? await actTag(ctx, actor, { ...req, input })
@@ -291,7 +298,11 @@ register(
     body: ScanLookupRequestSchema,
     response: ScanLookupResultSchema,
   },
-  async (c) => c.json(await lookup(serviceContext(c), scanActorOf(c), c.req.valid('json').q)),
+  async (c) => {
+    const actor = scanActorOf(c);
+    markGuardDone(c, actor.orgId);
+    return c.json(await lookup(serviceContext(c), actor, c.req.valid('json').q));
+  },
 );
 register(
   scanRoutes,

@@ -1,6 +1,6 @@
 import { classify } from './classify.ts';
 import { desiredState, isPlatformAdmin } from './desired.ts';
-import { holdOrReport } from './drain.ts';
+import { holdOrReport } from './drain-hold.ts';
 import { closeDrift, endSessions, noteDrift, type Who } from './effects.ts';
 import { idpCodeOf } from './errors.ts';
 import { retireAdmins } from './reconcile-admins.ts';

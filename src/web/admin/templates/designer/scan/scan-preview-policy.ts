@@ -23,7 +23,7 @@ export function safePreviewText(value: string): boolean {
 export function textRejection(text: string, plain = false): string | null {
   if (plain && (text.includes('{{') || text.includes('}}')))
     return 'Plain text only. Fields are not allowed here.';
-  if (!plain && text.includes('{{')) return 'Add fields with Insert field.';
+  if (!plain && text.includes('{{')) return 'Add fields with + Field.';
   return safePreviewText(text) ? null : 'Remove contact details, links or private text.';
 }
 

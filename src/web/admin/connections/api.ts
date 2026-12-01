@@ -20,6 +20,7 @@ import {
   TestConnectionResponseSchema,
   type UpdateConnectionSchema,
 } from '@/shared/contracts/connections.ts';
+import type { VoidHoldAction } from '@/shared/contracts/connections-void-hold.ts';
 import { api } from '../../lib/api.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 
@@ -192,6 +193,11 @@ export function useConnectionActions(id: string) {
     }),
     sync: useMutation({
       mutationFn: () => api.post(`/api/v1/connections/${id}/sync`, SyncNowResponseSchema),
+      onSuccess: done,
+    }),
+    voidHold: useMutation({
+      mutationFn: (action: VoidHoldAction['action']) =>
+        api.post(`/api/v1/connections/${id}/void-hold`, OkSchema, { action }),
       onSuccess: done,
     }),
     remove: useMutation({

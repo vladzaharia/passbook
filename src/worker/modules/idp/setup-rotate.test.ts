@@ -24,7 +24,13 @@ function restricted() {
     friendlyName: 'passbook_support',
     otherClients: 0,
   });
-  for (const g of ['console', 'developer', 'support', 'platform_admin'])
+  rig.idp.groupStore.set('personal', {
+    kind: 'role',
+    name: 'passbook_personal',
+    friendlyName: 'passbook_personal',
+    otherClients: 0,
+  });
+  for (const g of ['console', 'developer', 'support', 'personal', 'platform_admin'])
     rig.idp.setup.client.allowed.add(g);
   rig.idp.setup.client.restricted = true;
 }
