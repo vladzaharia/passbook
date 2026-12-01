@@ -7,6 +7,7 @@ import {
   gs1CheckDigitValid,
   readsNeeded,
 } from './frames.ts';
+import type { CameraHit } from './protocol.ts';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
@@ -124,7 +125,7 @@ describe('camera frames', () => {
       ready: vi.fn(() => true),
       available: vi.fn(() => true),
       close: vi.fn(),
-      read: vi.fn(async () => ({ code: 'A', linear: false })),
+      read: vi.fn(async (): Promise<CameraHit | null> => ({ code: 'A', linear: false })),
     };
     const emit = vi.fn();
     const fail = vi.fn();
