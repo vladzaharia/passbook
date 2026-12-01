@@ -81,7 +81,75 @@
           },
           "editable": true
         }
-      ]
+      ],
+      "baseline": {
+        "lead": [
+          {
+            "id": "daypass-bold",
+            "from": "northwind",
+            "keep": true,
+            "kind": "heading",
+            "text": "Northwind Climbing",
+            "size": "xs",
+            "align": "left"
+          }
+        ],
+        "details": [
+          {
+            "id": "daypass-bold",
+            "from": "northwind",
+            "keep": true,
+            "kind": "heading",
+            "text": "Northwind Climbing",
+            "size": "xs",
+            "align": "left"
+          }
+        ],
+        "stub": [
+          {
+            "id": "daypass-bold",
+            "from": "northwind",
+            "keep": true,
+            "kind": "heading",
+            "text": "Northwind Climbing",
+            "size": "xs",
+            "align": "left"
+          }
+        ],
+        "info": [
+          {
+            "id": "daypass-bold",
+            "from": "northwind",
+            "keep": true,
+            "kind": "heading",
+            "text": "Northwind Climbing",
+            "size": "xs",
+            "align": "left"
+          }
+        ],
+        "cutout": [
+          {
+            "id": "daypass-bold",
+            "from": "northwind",
+            "keep": true,
+            "kind": "heading",
+            "text": "Northwind Climbing",
+            "size": "xs",
+            "align": "left"
+          }
+        ],
+        "foot": [
+          {
+            "id": "daypass-bold",
+            "from": "northwind",
+            "keep": true,
+            "kind": "heading",
+            "text": "Northwind Climbing",
+            "size": "xs",
+            "align": "left"
+          }
+        ]
+      }
     }
   }
 }
