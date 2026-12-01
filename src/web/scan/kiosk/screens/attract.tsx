@@ -69,7 +69,15 @@ export function Attract({
       data-checking={checking ? '' : undefined}
       data-actions={anyAction ? '' : undefined}
     >
-      <KioskBrand brand={brand} />
+      <div className="kstage-top">
+        <KioskBrand brand={brand} />
+        {offline ? (
+          <p className="kiosk-chip" role="status">
+            <WifiOff aria-hidden />
+            {KIOSK_COPY.failure.reconnecting}
+          </p>
+        ) : null}
+      </div>
       <section className="kstage-copy">
         <p className="cstage-eyebrow">{KIOSK_COPY.home.eyebrow}</p>
         <h1>
@@ -79,12 +87,6 @@ export function Attract({
               ? KIOSK_COPY.home.welcomeNfc
               : KIOSK_COPY.home.welcome}
         </h1>
-        {offline ? (
-          <p className="kiosk-chip" role="status">
-            <WifiOff aria-hidden />
-            {KIOSK_COPY.failure.reconnecting}
-          </p>
-        ) : null}
       </section>
       {entries.pass ? (
         <div className="kstage-finder">

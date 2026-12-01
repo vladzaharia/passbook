@@ -93,7 +93,7 @@
 .kview-buddy {
   width: 10.5em;
   justify-self: end;
-  margin-top: -1.5em;
+  margin-top: 0.5em;
   pointer-events: none;
 }
 .kview-buddy .wl-buddy {

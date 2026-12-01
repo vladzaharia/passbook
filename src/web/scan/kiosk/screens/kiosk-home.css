@@ -5,7 +5,9 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  /* The actions row keeps room for every action, so the finder is one size whatever is shown. */
+  --kstage-reserve: calc(max(56px, 4.6em) + 2 * max(56px, 3.4em) + 3.4em);
+  grid-template-rows: auto auto minmax(0, 1fr) minmax(var(--kstage-reserve), auto);
   row-gap: 1em;
   height: 100dvh;
   padding: clamp(16px, calc(1.6vw + 1.6vh), 64px);
@@ -17,11 +19,18 @@
     ),
     color-mix(in oklab, var(--signal) 6%, var(--pk-surface-page));
 }
-.kstage[data-actions] {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-}
-.kstage > .kbrand {
+.kstage-top {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+  min-width: 0;
+}
+.kstage-top .kbrand > p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kstage-copy {
   min-width: 0;
@@ -42,9 +51,8 @@
   }
 }
 .kiosk-chip {
-  position: absolute;
-  top: clamp(16px, calc(1.6vw + 1.6vh), 64px);
-  right: clamp(16px, calc(1.6vw + 1.6vh), 64px);
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
@@ -56,10 +64,6 @@
   color: var(--pk-text-default);
   font-size: 0.9em;
   font-weight: 650;
-}
-.kiosk-chip svg {
-  width: 1.2em;
-  height: 1.2em;
 }
 
 /* The finder: a dark glass square with a brand glow; the buddy stands outside its corner. */
@@ -149,10 +153,6 @@
   background: var(--pk-surface-raised);
   color: var(--pk-text-strong);
 }
-.kiosk-finder-chip svg {
-  width: 1.2em;
-  height: 1.2em;
-}
 .kiosk-lens {
   position: absolute;
   bottom: calc(100% + 0.6em);
@@ -169,9 +169,11 @@
   font-size: 0.85em;
   font-weight: 700;
 }
+.kiosk-chip svg,
+.kiosk-finder-chip svg,
 .kiosk-lens svg {
-  width: 1.1em;
-  height: 1.1em;
+  width: 1.2em;
+  height: 1.2em;
 }
 .kstage-buddy {
   position: absolute;
@@ -199,6 +201,7 @@
 
 /* Actions: tiles in a row, wide rows below. Rendered only when the entries exist. */
 .kstage-actions {
+  align-self: start;
   display: flex;
   flex-wrap: wrap;
   gap: 0.7em;
@@ -290,9 +293,6 @@
     padding-inline: 0.4em;
   }
   .kiosk-chip {
-    max-width: 46%;
-    padding-block: 0.3em;
-    line-height: 1.15;
     font-size: 0.75em;
   }
 }
