@@ -1,11 +1,6 @@
 import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type {
-  CreateOrgSchema,
-  OrgBrandingSchema,
-  OrgDto,
-  UpdateOrgSchema,
-} from '../../../shared/contracts/orgs.ts';
+import type { CreateOrgSchema, OrgDto, UpdateOrgSchema } from '../../../shared/contracts/orgs.ts';
 import { PERSONAL_ORG_COPY } from '../../../shared/copy/personal-org.ts';
 import type { PlatformCaller } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
@@ -27,6 +22,7 @@ import {
   withStubSlot,
 } from '../billing/linkage-guard.ts';
 import { closeOrg } from '../org-lifecycle/service.ts';
+import { keepImages } from './branding-keep.ts';
 import { markPassesStale } from './branding-stale.ts';
 import { toDto } from './org-dto.ts';
 import { requirePersonalOwner, requirePersonalStatusMove } from './personal-guard.ts';
@@ -50,8 +46,6 @@ import { plansOf } from './repo-usage.ts';
 import { ownersOf, type Summary, summarize } from './service-summary.ts';
 
 export { toDto };
-
-type Branding = z.infer<typeof OrgBrandingSchema>;
 
 /** Adds the count of live passes a save will rebuild; absent when none. */
 export const withUpdates = (dto: OrgDto, passes: number | undefined): OrgDto =>
@@ -258,19 +252,6 @@ export async function updateOrg(
 
 const statusAction = (status: 'active' | 'suspended') =>
   status === 'suspended' ? 'org.suspend' : 'org.reactivate';
-
-/** Images are set only by the upload endpoint, so an update keeps the stored ones. */
-function keepImages(next: Branding, stored: string): string {
-  const { logo: _logo, icon: _icon, web: _web, mark: _mark, ...rest } = next;
-  const prev = JSON.parse(stored) as Branding;
-  return JSON.stringify({
-    ...rest,
-    ...(prev.logo ? { logo: prev.logo } : {}),
-    ...(prev.icon ? { icon: prev.icon } : {}),
-    ...(prev.web ? { web: prev.web } : {}),
-    ...(prev.mark ? { mark: prev.mark } : {}),
-  });
-}
 
 /** Suspend: passes stop updating and the org's API keys stop working. */
 export async function setOrgStatus(
