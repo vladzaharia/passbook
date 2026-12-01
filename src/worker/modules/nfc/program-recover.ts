@@ -22,12 +22,17 @@ const STATUS: Record<TagProgramErrorCode, number> = {
   TAG_PROGRAM_EXPIRED: 410,
   TAG_PROGRAM_FAILED: 409,
   TAG_PROGRAM_RATE_LIMITED: 429,
+  TAG_PROGRAM_RELAY: 403,
   KEYSET_NOT_PROGRAMMABLE: 409,
 };
 
 /** The refusal a device is shown. It never carries a UID, key, APDU or response. */
 export const programError = (code: TagProgramErrorCode): AppError =>
   new AppError(code, STATUS[code], SCAN_TAG_PROGRAM_COPY.failed[code]);
+
+/** An abandoned tag, or one another device released, goes back to the scanner that started it. */
+export const finishOnOriginal = (): AppError =>
+  new AppError('TAG_PROGRAM_FAILED', 409, SCAN_TAG_PROGRAM_COPY.finishOnOriginal);
 
 /**
  * `Ntag424Error` never reaches HTTP: here it becomes the code the device understands. A refused command or a

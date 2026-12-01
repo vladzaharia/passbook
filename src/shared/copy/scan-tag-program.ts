@@ -8,6 +8,7 @@ export const SCAN_TAG_PROGRAM_COPY = {
   steps: ['Connect', 'Keys', 'Check'],
   ready: 'Tag ready.',
   assigned: 'Assigned to {name}',
+  finishOnOriginal: 'Finish on the original scanner.',
   failed: {
     TAG_NOT_BLANK: 'This tag is already set up elsewhere.',
     TAG_NOT_424: "This tag can't be secured. Use an NTAG 424 DNA.",
@@ -18,6 +19,7 @@ export const SCAN_TAG_PROGRAM_COPY = {
     TAG_PROGRAM_EXPIRED: 'Took too long. Hold the tag again.',
     TAG_PROGRAM_FAILED: "Couldn't finish this tag. Set it aside.",
     TAG_PROGRAM_RATE_LIMITED: 'Too many tags set up. Try again in a few minutes.',
+    TAG_PROGRAM_RELAY: 'Set up tags on the phone app with a Manager signed in.',
     KEYSET_NOT_PROGRAMMABLE: 'Tag setup is off for this scanner.',
   },
 } as const;

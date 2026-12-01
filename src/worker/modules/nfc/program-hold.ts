@@ -46,7 +46,12 @@ export const programAudit = (
   action,
   targetType: 'tag_program',
   targetId: row.id,
-  detail: { hint: row.hint, ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}), ...detail },
+  detail: {
+    hint: row.hint,
+    ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}),
+    ...(a.relay ? { relay: a.relay } : {}),
+    ...detail,
+  },
 });
 
 /**
@@ -96,6 +101,11 @@ export async function loadHold(
     throw programError('TAG_PROGRAM_FAILED');
   const session = await openSession(await loadKekRing(ctx.env), scopeOf(row), row.id, row.session);
   if (session.by !== actorKeyOf(a)) throw notFound();
+  // The hold audits as it started; a continuation from another platform is not the relay that began it.
+  if (a.relay && session.relay) {
+    if (a.relay.platform !== session.relay.platform) throw programError('TAG_PROGRAM_RELAY');
+    a.relay = session.relay;
+  }
   if (!options.lenient && ctx.clock.now() > row.expiresAt)
     return endHold(ctx, a, row, 'TAG_PROGRAM_EXPIRED');
   return { row, session };

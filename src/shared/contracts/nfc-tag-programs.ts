@@ -39,6 +39,7 @@ export const TAG_PROGRAM_ERROR_CODES = [
   'TAG_PROGRAM_EXPIRED',
   'TAG_PROGRAM_FAILED',
   'TAG_PROGRAM_RATE_LIMITED',
+  'TAG_PROGRAM_RELAY',
   'KEYSET_NOT_PROGRAMMABLE',
 ] as const;
 export const TagProgramErrorCodeSchema = z.enum(TAG_PROGRAM_ERROR_CODES);
@@ -54,6 +55,8 @@ export const TagProgramStartSchema = z.strictObject({
   /** `E(K0, RndB)`: the tag's answer to auth part 1, run on the device with no key. */
   auth1: HexSchema.length(32),
   purpose: TagProgramPurposeSchema,
+  /** The reader transport the relay runs over; only `PROGRAM_TRANSPORTS` may program (`TAG_PROGRAM_RELAY`). */
+  transport: z.string().min(1).max(32).optional(),
   keysetId: IdSchema.optional(),
   idem: z.string().min(8).max(100),
 });

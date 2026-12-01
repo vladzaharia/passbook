@@ -19,7 +19,13 @@ import { verifyOriginality } from './ntag424/originality.ts';
 import { tagsRefusal } from './policy.ts';
 import { actorKeyOf, endHold, nfcChecks, programAudit, scopeOf } from './program-hold.ts';
 import { activeVersion } from './program-keys.ts';
-import { ATTEMPT_CAP, HOLD_TTL_MS, mapNtag, programError } from './program-recover.ts';
+import {
+  ATTEMPT_CAP,
+  finishOnOriginal,
+  HOLD_TTL_MS,
+  mapNtag,
+  programError,
+} from './program-recover.ts';
 import { hex, openSession, type SessionState, sealSession, unhex } from './program-seal.ts';
 import {
   onlyProgrammableKeyset,
@@ -59,7 +65,11 @@ export function genuineUid(req: Pick<StartRequest, 'uid' | 'version' | 'sig'>): 
 }
 
 /** Auth part 2 under the factory key: the intended K0 is only tried after the tag refuses this one. */
-async function newHold(by: string, req: StartRequest): Promise<SessionState> {
+async function newHold(
+  by: string,
+  req: StartRequest,
+  relay: ProgramAuthority['relay'],
+): Promise<SessionState> {
   const rndA = randomBytes(16);
   let part2: Awaited<ReturnType<typeof authPart2>>;
   try {
@@ -69,6 +79,7 @@ async function newHold(by: string, req: StartRequest): Promise<SessionState> {
   }
   return {
     by,
+    ...(relay ? { relay } : {}),
     idem: req.idem,
     candidate: 0,
     auth1: req.auth1.toLowerCase(),
@@ -153,7 +164,7 @@ async function begin(
   if (version === null) throw programError('KEYSET_NOT_PROGRAMMABLE');
   const id = ctx.ids.id();
   const now = ctx.clock.now();
-  const hold = await newHold(actorKeyOf(a), req);
+  const hold = await newHold(actorKeyOf(a), req, a.relay);
   const g = programGrant(ctx, a, nfcChecks());
   const row = {
     id,
@@ -207,13 +218,13 @@ async function resume(
     if (held.by !== by) throw programError('TAG_PROGRAM_BUSY');
   }
   if (open.attempts >= ATTEMPT_CAP) {
-    if (open.state === 'abandoned') throw programError('TAG_PROGRAM_FAILED');
+    if (open.state === 'abandoned') throw finishOnOriginal();
     return endHold(ctx, a, open, 'TAG_PROGRAM_FAILED', { to: 'failed' });
   }
   // The keys go back to the device that first released them, or to a Manager.
   const original = open.releasedBy === null || open.releasedBy === by;
-  if (!original && !a.manager) throw programError('TAG_PROGRAM_FAILED');
-  const hold = await newHold(by, req);
+  if (!original && !a.manager) throw finishOnOriginal();
+  const hold = await newHold(by, req, a.relay);
   const g = programGrant(ctx, a, nfcChecks());
   const expiresAt = now + HOLD_TTL_MS;
   const move = moveProgram(g, open.id, {

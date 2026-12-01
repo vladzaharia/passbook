@@ -7,6 +7,7 @@ import type { Envelope } from '../../platform/crypto.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type EnvelopeRaw, envelopeOf } from './keyset-seal.ts';
+import type { ProgramRelay } from './program-seal.ts';
 
 /** Who programs: a scanner (with the staff member signed in) or an API key's own reader. */
 export interface ProgramActor {
@@ -27,6 +28,8 @@ export interface ProgramAuthority {
   principal: Principal;
   checks: Check[];
   actor: ProgramActor;
+  /** How the call is relayed; set by the routes, audited with every program event. */
+  relay?: ProgramRelay;
   /** May continue another actor's hold, and release keys another actor released: a signed-in Manager. */
   manager: boolean;
   /** What the actor may assign: to a pass, and to a person. The bind checks them. */
