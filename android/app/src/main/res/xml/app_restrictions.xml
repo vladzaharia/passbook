@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction android:key="startUrl" android:title="@string/restriction_start_url"
+        android:restrictionType="string" android:defaultValue="" />
+    <restriction android:key="pairUrl" android:title="@string/restriction_pair_url"
+        android:restrictionType="string" android:defaultValue="" />
+</restrictions>

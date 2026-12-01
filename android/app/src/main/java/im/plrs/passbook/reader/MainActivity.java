@@ -32,7 +32,8 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         EdgeToEdge.enable(this);
         super.onCreate(state);
         ctx = new ReaderContext(this, new Handler(Looper.getMainLooper()), this);
-        ctx.config = startConfig(ReaderConfig.load(this), getIntent());
+        ManagedConfig managed = ManagedConfig.read(this);
+        ctx.config = startConfig(managed.apply(ReaderConfig.load(this)), getIntent());
         ctx.keepAwake = on -> {
             if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -47,7 +48,9 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         views = new ShellViews(this, web.view, this::reload, this::openSettings);
         setContentView(views.root);
         handlers.insets.attach(views.root);
-        web.load(ctx.config);
+        boolean fresh = state == null;
+        web.load(ctx.config, handlers.links.coldStart(getIntent(), managed, fresh));
+        handlers.links.coldReturn(getIntent(), fresh);
         if (ACTION_OPEN_SETTINGS.equals(getIntent().getAction())) views.root.post(this::openSettings);
     }
 
@@ -143,9 +146,12 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void reset() { if (router != null) router.reset(); }
     @Override public void command(JSONObject json) { router.dispatch(json, ctx); }
 
-    @Override public void loadStarted() { loadFailed = false; views.hideError(); }
-    @Override public void loadFinished() { if (!loadFailed) { views.hideLaunch(); ctx.handler.removeCallbacks(launchTimeout); } }
-    @Override public void loadFailed(String message) { loadFailed = true; views.showError(message); }
+    @Override public void loadStarted() { loadFailed = false; views.hideError(); if (router != null) router.pageStarted(); }
+    @Override public void loadFinished() {
+        if (!loadFailed) { views.hideLaunch(); ctx.handler.removeCallbacks(launchTimeout); }
+        if (router != null) router.pageEnded();
+    }
+    @Override public void loadFailed(String message) { loadFailed = true; views.showError(message); if (router != null) router.pageEnded(); }
 
     /** A killed renderer would otherwise take the whole app with it. Rebuild the surface; after three in a minute, wait for Reload. */
     @Override public void rendererGone(boolean crashed) {
@@ -165,9 +171,18 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         web.load(ctx.config);
     }
 
-    @Override public void external(android.net.Uri url) {
-        try { startActivity(new Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE)); }
-        catch (android.content.ActivityNotFoundException none) { notice("No browser to open that link."); }
+    @Override public void external(android.net.Uri url) { handlers.links.openInBrowser(url.toString()); }
+
+    /** The web login link: native sign-in answers it with the id "shell"; the web OIDC flow never runs here. */
+    @Override public void signIn(android.net.Uri url) {
+        ctx.handler.post(() -> handlers.signIn.startFromShell(NavigationPolicy.signInRequest(url.toString())));
+    }
+
+    /** An issuer page never loads here. The end-session redirect of a logout lands on its post-logout page instead. */
+    @Override public void issuer(android.net.Uri url) {
+        String target = NavigationPolicy.logoutTarget(url.toString(), ctx.config.origin());
+        if (target == null) { notice("Sign-in page blocked."); return; }
+        ctx.handler.post(() -> web.view.loadUrl(target));
     }
     @Override public void camera(PermissionRequest request) { handlers.camera.request(request); }
     @Override public void cameraCancelled(PermissionRequest request) { handlers.camera.cancel(request); }
