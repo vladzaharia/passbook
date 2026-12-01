@@ -149,6 +149,27 @@ describe('kiosk on session devices', () => {
     await expectProblem(layout, 422, 'KIOSK_FIELDS_UNAVAILABLE');
   });
 
+  it('keeps kiosk settings and reloadedAt through a session settings edit', async () => {
+    await plan(fx.kit.org.id, 'business');
+    const s = await sessionIn(live());
+    const k = await made(s.id, kioskBody({ network: { cidrs: ['203.0.113.0/24'] } }));
+    fx.kit.clock.advance(1000);
+    await fx.call('POST', `/scanning-sessions/${s.id}/devices/${k.id}/reload`, {});
+    const before = await stored(k.id);
+    const edit = await fx.call('PATCH', `/scanning-sessions/${s.id}`, {
+      settings: { lookup: false },
+    });
+    expect(edit.status, await edit.clone().text()).toBe(200);
+    const after = await stored(k.id);
+    expect(after.settings.lookup).toBe(false);
+    expect(after.settings.kiosk).toEqual(before.settings.kiosk);
+    expect(after.settings.reloadedAt).toBe(before.settings.reloadedAt);
+    const res = await fx.call('PATCH', `/scanning-sessions/${s.id}/devices/${k.id}`, {
+      kiosk: { idle: { warnS: 31, resetS: 61 } },
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
+  });
+
   it('refuses kiosk settings on a device that is not a kiosk', async () => {
     const s = await sessionIn(live());
     const staff = await fx.device(s.id, `Staff ${crypto.randomUUID().slice(0, 4)}`);
