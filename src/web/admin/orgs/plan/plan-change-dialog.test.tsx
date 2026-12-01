@@ -57,6 +57,16 @@ interface Calls {
   planReads: number;
 }
 
+const VERSIONS = '/api/v1/platform/catalog/versions';
+const catalogOverride = (mode: { fail: boolean } | 'loading' | undefined) => {
+  if (!mode) return {};
+  if (mode === 'loading') return { [VERSIONS]: () => new Promise<Response>(() => {}) };
+  const ok = catalogHandlers()[VERSIONS];
+  return {
+    [VERSIONS]: () => (mode.fail ? problem(500, 'INTERNAL', 'Failed.') : ok()),
+  };
+};
+
 function open(
   opts: {
     plan?: Promise<OrgPlanDto> | OrgPlanDto;
@@ -65,6 +75,8 @@ function open(
     put?: (body: { preset: EntitlementPreset }) => Response | undefined;
     conflictEqual?: boolean;
     from?: EntitlementPreset;
+    /** The catalog version list: refused until `fix()`, or never answered. */
+    catalog?: { fail: boolean } | 'loading';
   } = {},
 ): Calls {
   const calls: Calls = { posts: [], puts: [], planReads: 0 };
@@ -97,6 +109,7 @@ function open(
         return out;
       },
       ...catalogHandlers(),
+      ...catalogOverride(opts.catalog),
       [`${PLATFORM}/entitlements`]: (_url, init) => {
         if (init?.method !== 'PUT') return json(current);
         const body = JSON.parse(String(init.body)) as { preset: EntitlementPreset };
@@ -326,5 +339,22 @@ describe('Change plan', () => {
     await user.click(again.getByRole('button', { name: 'Apply' }));
     await waitFor(() => expect(calls.puts).toHaveLength(2));
     expect(calls.posts).toHaveLength(2);
+  });
+
+  it('keeps Change plan disabled while the catalog loads', async () => {
+    open({ catalog: 'loading' });
+    expect(await screen.findByRole('button', { name: 'Change plan' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Retry|Try again/ })).toBeNull();
+  });
+
+  it('shows the catalog failure with Retry in place of Change plan, and Retry re-enables it', async () => {
+    const user = userEvent.setup();
+    const mode = { fail: true };
+    open({ catalog: mode });
+    const retry = await screen.findByRole('button', { name: /Retry|Try again/ });
+    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull();
+    mode.fail = false;
+    await user.click(retry);
+    expect(await screen.findByRole('button', { name: 'Change plan' })).toBeEnabled();
   });
 });

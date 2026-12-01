@@ -37,5 +37,12 @@ export function usePlatformOrgUsageDaily(orgId: string, meter: UsageMeterName, e
 export function usePublishedCatalogPlans() {
   const versions = useCatalogVersions();
   const published = versions.data?.items.find((v) => v.status === 'published');
-  return useCatalogVersion(published?.version).data?.plans;
+  const version = useCatalogVersion(published?.version);
+  const failed = versions.data ? version : versions;
+  return {
+    plans: version.data?.plans,
+    error: failed.error,
+    isError: failed.isError,
+    retry: () => failed.refetch(),
+  };
 }

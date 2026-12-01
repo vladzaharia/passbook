@@ -68,7 +68,8 @@ function PlanBody({
   const save = useSetFeatures(orgId, state.revision);
   const timeZone = useOrgTimeZone(orgId);
   const plan = usePlatformOrgPlan(orgId);
-  const catalog = usePublishedCatalogPlans();
+  const published = usePublishedCatalogPlans();
+  const catalog = published.plans;
   const change = useChangePlan(orgId, state, plan.data, catalog);
   const loaded = plan.data !== undefined;
   const usage = usePlatformOrgUsage(orgId, loaded);
@@ -182,12 +183,21 @@ function PlanBody({
               presetLabel={presetLabel}
               plan={plan.data}
               actions={
-                <Button
-                  disabled={!plan.data || (plan.data.subscription !== null && !catalog)}
-                  onClick={() => setChanging(true)}
-                >
-                  Change plan
-                </Button>
+                published.isError && !catalog && plan.data?.subscription ? (
+                  <QueryFailed
+                    error={published.error}
+                    subject="plans"
+                    onRetry={published.retry}
+                    compact
+                  />
+                ) : (
+                  <Button
+                    disabled={!plan.data || (plan.data.subscription !== null && !catalog)}
+                    onClick={() => setChanging(true)}
+                  >
+                    Change plan
+                  </Button>
+                )
               }
             />
           </div>
