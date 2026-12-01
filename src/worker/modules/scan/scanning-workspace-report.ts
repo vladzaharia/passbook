@@ -1,5 +1,5 @@
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
-import { roleOfStoredSurface, storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
+import { storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -81,7 +81,7 @@ export async function commitReportedDevice(
       effective,
       JSON.parse(device.overrides),
     );
-    addLinkedDeviceRole(g, device.scanner_id, old.kind, roleOfStoredSurface(effective), now);
+    addLinkedDeviceRole(g, device.scanner_id, old.kind, device.device_role, now);
   }
   try {
     await g.commit();

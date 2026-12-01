@@ -5,6 +5,7 @@ import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { type KioskView, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import type { DeviceRoleSchema } from '../../../shared/contracts/scanners.ts';
 import { audienceOf as monitorAudienceOf } from '../../../shared/scan-defaults.ts';
+import { isCustomerRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { ScanActor } from './actor.ts';
 
 type DeviceRole = z.infer<typeof DeviceRoleSchema>;
@@ -15,20 +16,10 @@ export type ScanAudience = 'staff' | 'public' | 'customer' | 'kiosk';
 export function audienceOf(actor: Pick<ScanActor, 'scanner' | 'settings'>): ScanAudience {
   if (!actor.scanner) return 'staff';
   const role: DeviceRole = actor.scanner.deviceRole;
-  switch (role) {
-    case 'scan':
-      return 'staff';
-    case 'customer':
-      return 'customer';
-    case 'monitor':
-      return monitorAudienceOf(actor.settings);
-    case 'kiosk':
-      return 'kiosk';
-    default: {
-      role satisfies never;
-      return 'kiosk';
-    }
-  }
+  if (isStaffDeviceRole(role)) return 'staff';
+  if (isCustomerRole(role)) return 'customer';
+  if (isMonitorRole(role)) return monitorAudienceOf(actor.settings);
+  return 'kiosk';
 }
 
 /** The first name only, or nothing when the title is not a plausible name (the Customer screen's rule). */

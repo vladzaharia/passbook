@@ -1,3 +1,4 @@
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { exactStmt, prefixMatch, type SqlValue } from '../../platform/db.ts';
 import { issuedReleasePredicateSql } from '../templates/repo-releases.ts';
 import type { ScanActor } from './actor.ts';
@@ -154,7 +155,7 @@ function searchWhere(
   tenant: Tenant,
 ): Fragment | null {
   if (
-    actor.scanner?.deviceRole === 'scan' &&
+    isStaffDeviceRole(actor.scanner?.deviceRole) &&
     !actor.templateIds.length &&
     !actor.settings.acceptAllTemplates
   )
