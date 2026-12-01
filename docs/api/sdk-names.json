@@ -3264,5 +3264,29 @@
     "method": "resume",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "nfc-programs.postNfcTagPrograms": {
+    "resource": "nfc.tagPrograms",
+    "method": "start"
+  },
+  "nfc-programs.postNfcTagProgramsByIdAuth": {
+    "resource": "nfc.tagPrograms",
+    "method": "auth"
+  },
+  "nfc-programs.postNfcTagProgramsByIdProbe": {
+    "resource": "nfc.tagPrograms",
+    "method": "probe"
+  },
+  "nfc-programs.postNfcTagProgramsByIdReauth": {
+    "resource": "nfc.tagPrograms",
+    "method": "reauth"
+  },
+  "nfc-programs.postNfcTagProgramsByIdResult": {
+    "resource": "nfc.tagPrograms",
+    "method": "finish"
+  },
+  "nfc-programs.postNfcTagProgramsByIdAbort": {
+    "resource": "nfc.tagPrograms",
+    "method": "abort"
   }
 }
