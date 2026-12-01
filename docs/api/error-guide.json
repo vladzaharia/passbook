@@ -4900,5 +4900,83 @@
     "when": "An entitlement value in the terms is not one the plan can hold.",
     "fix": "Use a listed value for each key.",
     "retryable": false
+  },
+  "GUEST_CODE_EXHAUSTED": {
+    "title": "No free guest code",
+    "when": "Eight random codes in a row were already taken.",
+    "fix": "Retry the request.",
+    "retryable": true
+  },
+  "GUEST_CODE_NOT_ENABLED": {
+    "title": "No guest code on this pass",
+    "when": "The pass is not on a guest plan, or its template has no guest code field.",
+    "fix": "Use a pass on a guest plan whose template names a guest code field.",
+    "retryable": false
+  },
+  "HOST_NOT_FOUND": {
+    "title": "Host not found",
+    "when": "No host with this id exists in this org and mode.",
+    "fix": "List the hosts and use one of their ids.",
+    "retryable": false
+  },
+  "KIOSK_NOT_FOUND": {
+    "title": "Kiosk not found",
+    "when": "The device id is not a kiosk in this session.",
+    "fix": "List the session's devices and use a kiosk's id.",
+    "retryable": false
+  },
+  "KIOSK_FIELDS_UNAVAILABLE": {
+    "title": "Not for a kiosk",
+    "when": "The update sets a field a kiosk does not have, such as a surface or staff input.",
+    "fix": "Remove the field, or change the kiosk's settings under kiosk.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_INVALID": {
+    "title": "Kiosk settings invalid",
+    "when": "The kiosk's stored settings no longer pass validation, so it cannot be controlled.",
+    "fix": "Send corrected settings under kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_NOT_KIOSK": {
+    "title": "Not a kiosk",
+    "when": "The request sends kiosk settings for a device whose role is not kiosk.",
+    "fix": "Create the device with deviceRole kiosk, or leave kiosk out.",
+    "retryable": false
+  },
+  "REACH_CONFIRM_REQUIRED": {
+    "title": "Confirm your PIN",
+    "when": "The action needs a staff PIN entered in the last 2 minutes.",
+    "fix": "Enter the PIN again, then repeat the request.",
+    "retryable": false
+  },
+  "REACH_FORBIDDEN": {
+    "title": "Not allowed for this staff member",
+    "when": "The signed-in staff member's role cannot do this on this device.",
+    "fix": "Ask a manager, or sign in with a role that can.",
+    "retryable": false
+  },
+  "SCAN_UNCONFIRMED": {
+    "title": "Scan not confirmed",
+    "when": "The scan result could not be confirmed.",
+    "fix": "Scan again.",
+    "retryable": true
+  },
+  "STAFF_EXTEND_LIMIT": {
+    "title": "Shift at its longest",
+    "when": "The staff sign-in cannot be extended any further.",
+    "fix": "Sign in again.",
+    "retryable": false
+  },
+  "STAFF_EXTEND_NOT_YET": {
+    "title": "Too early to extend",
+    "when": "Extending opens in the last 10 minutes of a staff sign-in.",
+    "fix": "Try again closer to the end of the sign-in.",
+    "retryable": false
+  },
+  "STAFF_NOT_BOUND": {
+    "title": "Nobody signed in",
+    "when": "No staff member is signed in on that device.",
+    "fix": "Sign in on the device first.",
+    "retryable": false
   }
 }
