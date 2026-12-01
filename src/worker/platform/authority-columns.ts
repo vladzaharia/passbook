@@ -175,12 +175,22 @@ export const EPOCH_TABLES: EpochTable[] = [
   {
     table: 'scan_staff',
     epochs: {
-      auth_epoch: ['role', 'pin_hash', 'pin_set_at', 'disabled_at', 'org_id', 'auth_bump'],
+      auth_epoch: [
+        'role',
+        'pin_hash',
+        'pin_set_at',
+        'badge_pin_hash',
+        'badge_pin_set_at',
+        'disabled_at',
+        'org_id',
+        'auth_bump',
+      ],
     },
     volatile: [
       'name',
       'updated_at',
       'pin_mac_version',
+      'badge_pin_mac_version',
       'pin_tag',
       'pin_reset_required',
       'pin_issued_at',

@@ -279,7 +279,7 @@ export const APPEND_ONLY_TABLES = ['audit_log'] as const;
  * `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
  * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267).
  * `scan_help_requests`: its opened, escalated, resolved and expired triggers write help rows to the guarded
- * `event_feed` (0350). A test derives the list from the migrated schema.
+ * `event_feed` (0350). `scan_staff_badges`: its triggers move `scan_staff.auth_bump` (0393). A test derives the list from the migrated schema.
  */
 export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',
@@ -287,6 +287,7 @@ export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'connection_ops',
   'request_log',
   'scan_help_requests',
+  'scan_staff_badges',
 ];
 
 export {
