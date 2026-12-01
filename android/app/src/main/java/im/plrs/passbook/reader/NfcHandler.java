@@ -39,18 +39,29 @@ final class NfcHandler implements BridgeHandler, NfcController.Listener {
     @Override public void onPause() { ctx.activity.unregisterReceiver(stateReceiver); }
     @Override public void onDestroy() { controller.destroy(); }
 
-    @Override public void tag(NdefReader.Tag tag) {
-        if (ctx.version() != 2) return;
+    /** The contract's {@code TagRead} without {@code source}: the caller adds it where the shape needs it. */
+    static JSONObject tagJson(NdefReader.Tag tag) {
         JSONObject read = new JSONObject();
         ReaderContext.put(read, "uid", tag.uid()); ReaderContext.put(read, "uidRandom", tag.uidRandom());
         ReaderContext.put(read, "tech", tag.tech());
-        String data = tag.uid() == null ? "" : tag.uid();
+        if (tag.type() != null) ReaderContext.put(read, "type", tag.type());
+        if (tag.chip() != null) ReaderContext.put(read, "chip", tag.chip());
+        if (tag.ndefWritable() != null) ReaderContext.put(read, "ndefWritable", tag.ndefWritable());
+        if (tag.capacity() != null) ReaderContext.put(read, "capacity", tag.capacity());
+        if (tag.locked() != null) ReaderContext.put(read, "locked", tag.locked());
         if (tag.ndef() != null) {
             JSONObject ndef = new JSONObject();
             ReaderContext.put(ndef, "type", tag.ndef().type()); ReaderContext.put(ndef, "value", tag.ndef().value());
             ReaderContext.put(read, "ndef", ndef);
-            data += ":" + tag.ndef().type() + ":" + tag.ndef().value();
         }
+        return read;
+    }
+
+    @Override public void tag(NdefReader.Tag tag) {
+        if (ctx.version() != 2) return;
+        JSONObject read = tagJson(tag);
+        String data = tag.uid() == null ? "" : tag.uid();
+        if (tag.ndef() != null) data += ":" + tag.ndef().type() + ":" + tag.ndef().value();
         JSONObject event = ctx.message("scan");
         ReaderContext.put(event, "source", "nfc-tag"); ReaderContext.put(event, "tag", read);
         // The gate drops the same tag read again within two seconds.

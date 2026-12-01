@@ -8,7 +8,11 @@ import java.util.Arrays;
 /** Reads the first URI or Text record of a Type 2 or Type 4 NDEF tag. Pure: the caller supplies the channel. */
 public final class NdefReader {
     public record Ndef(String type, String value) {}
-    public record Tag(String uid, boolean uidRandom, String tech, Ndef ndef) {}
+    /** A read tag. {@code type}, {@code chip}, {@code ndefWritable}, {@code capacity} and {@code locked} are what the reader could tell; null when unknown. */
+    public record Tag(String uid, boolean uidRandom, String tech, Ndef ndef, String type, String chip,
+                      Boolean ndefWritable, Integer capacity, Boolean locked) {
+        public Tag(String uid, boolean uidRandom, String tech, Ndef ndef) { this(uid, uidRandom, tech, ndef, null, null, null, null, null); }
+    }
 
     static final int MAX_VALUE_BYTES = 1024;
     private static final int MAX_MESSAGE = 2048;
@@ -24,12 +28,15 @@ public final class NdefReader {
     /** A phone or DESFire RandomID presents 4 bytes starting 0x08; the server refuses it. */
     public static boolean isRandomUid(byte[] uid) { return uid.length == 4 && uid[0] == 0x08; }
 
-    /** The web contract carries UIDs of 4, 7 or 10 bytes; FeliCa and ISO 15693 tags present 8 and cannot be reported. */
-    public static boolean uidReportable(byte[] uid) { return uid != null && (uid.length == 4 || uid.length == 7 || uid.length == 10); }
+    /** The web contract carries UIDs of 4, 7, 8 or 10 bytes; 8 is an ISO 15693 UID or a FeliCa IDm. */
+    public static boolean uidReportable(byte[] uid) { return uid != null && (uid.length == 4 || uid.length == 7 || uid.length == 8 || uid.length == 10); }
 
-    /** Contract tech name. MIFARE Classic is NfcA-based, so it reports "a"; NfcF and NfcV have no name and report "unknown". */
-    public static String techName(boolean isoDep, boolean nfcA, boolean nfcB) {
-        return isoDep ? "isodep" : nfcA ? "a" : nfcB ? "b" : "unknown";
+    /** Contract tech name. MIFARE Classic is NfcA-based, so it reports "a". */
+    public static String techName(boolean isoDep, boolean nfcA, boolean nfcB) { return techName(isoDep, nfcA, nfcB, false, false); }
+
+    /** As above with ISO 15693 ({@code v}) and FeliCa ({@code f}). */
+    public static String techName(boolean isoDep, boolean nfcA, boolean nfcB, boolean nfcV, boolean nfcF) {
+        return isoDep ? "isodep" : nfcA ? "a" : nfcB ? "b" : nfcV ? "v" : nfcF ? "f" : "unknown";
     }
 
     /**
@@ -37,9 +44,22 @@ public final class NdefReader {
      * "UNSUPPORTED_TAG" reports it. A tag with IsoDep or NfcA reads whatever its ID length.
      */
     public static String tagAccess(boolean tags, boolean isoDep, boolean nfcA, boolean nfcB, int idLength) {
+        return tagAccess(tags, isoDep, nfcA, nfcB, false, false, idLength);
+    }
+
+    /** As above; an NfcV or NfcF tag reads by its 8-byte ID. */
+    public static String tagAccess(boolean tags, boolean isoDep, boolean nfcA, boolean nfcB, boolean nfcV, boolean nfcF, int idLength) {
         boolean idOk = idLength == 4 || idLength == 7 || idLength == 10;
-        if (isoDep || nfcA || (nfcB && idOk)) return null;
+        if (isoDep || nfcA || nfcV || nfcF || (nfcB && idOk)) return null;
         return tags ? "UNSUPPORTED_TAG" : "IGNORE";
+    }
+
+    /** NFC Forum tag type of a read, as far as the techs tell; {@code sak} is the NfcA SAK or -1 without NfcA. Null when unknown. */
+    public static String tagType(boolean isoDep, int sak, boolean nfcV, boolean nfcF) {
+        if (isoDep) return "type4";
+        if (sak == 0) return "type2";
+        if (sak == 0x08 || sak == 0x18) return "classic";
+        return nfcV ? "type5" : nfcF ? "type3" : null;
     }
 
     public static String hex(byte[] bytes) {
