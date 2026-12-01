@@ -1,0 +1,92 @@
+/* Still there? */
+.kiosk-idle {
+  --signal: var(--scan-org-accent, var(--pk-accent));
+  --signal-on: var(--pk-accent-on);
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in oklab, var(--pk-surface-page) 55%, transparent);
+  backdrop-filter: blur(14px);
+  animation: kiosk-fade 180ms ease-out both;
+}
+.kiosk-idle-card {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  max-width: 560px;
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 32px;
+  background: var(--pk-surface-raised);
+  text-align: center;
+}
+.kiosk-idle-card h2 {
+  color: var(--pk-text-strong);
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 750;
+}
+.kiosk-idle-card .kbtn {
+  margin-top: 0;
+}
+.kiosk-idle-ring {
+  --left: var(--kiosk-left, 1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  aspect-ratio: 1;
+}
+.kiosk-idle-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--pk-accent) calc(var(--left) * 360deg),
+    var(--pk-border-subtle) 0
+  );
+  mask: radial-gradient(circle, transparent 38px, #000 39px);
+}
+.kiosk-idle-ring b {
+  position: relative;
+  color: var(--pk-text-strong);
+  font-size: 40px;
+}
+@keyframes kiosk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Less motion: stills, and a short cross-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .kiosk *,
+  .kiosk *::before {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+  .kbtn-ring,
+  .kstage-buddy,
+  .kiosk-finder-bracket {
+    animation: none !important;
+  }
+  .kiosk-shift {
+    transition: none;
+  }
+}
+[data-motion="less"] .kiosk *,
+[data-motion="less"] .kiosk *::before,
+.kiosk[data-motion="less"] * {
+  animation-duration: 120ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important;
+}
+[data-motion="less"] .kbtn-ring,
+[data-motion="less"] .kstage-buddy,
+[data-motion="less"] .kiosk-finder-bracket {
+  animation: none !important;
+}

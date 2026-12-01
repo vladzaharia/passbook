@@ -12,6 +12,8 @@ import { SlateCard } from './slate.tsx';
 import { useBurnIn } from './use-burn-in.ts';
 import { useKioskInput } from './use-kiosk-input.ts';
 import './kiosk-screens.css';
+import './kiosk-home.css';
+import './kiosk-idle.css';
 
 /** Closed and paused stand dim, so a screen nobody uses does not print into the panel. */
 export const dimmed = (state: KioskState): boolean =>

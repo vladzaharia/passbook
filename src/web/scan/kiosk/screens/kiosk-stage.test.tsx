@@ -151,9 +151,16 @@ describe('burn-in and input', () => {
     expect(codeOf({ method: 'camera', code: '' }, o)).toBeNull();
   });
 
+  it('keeps every screen stylesheet under the size limit', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const dir = 'src/web/scan/kiosk/screens';
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.css')))
+      expect(readFileSync(`${dir}/${f}`, 'utf8').split('\n').length, f).toBeLessThan(300);
+  });
+
   it('stops motion under reduced motion', async () => {
     const { readFileSync } = await import('node:fs');
-    const css = readFileSync('src/web/scan/kiosk/screens/kiosk-screens.css', 'utf8');
+    const css = readFileSync('src/web/scan/kiosk/screens/kiosk-idle.css', 'utf8');
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*kiosk-finder-bracket/);
     expect(css).toMatch(/data-motion="less"/);
   });
