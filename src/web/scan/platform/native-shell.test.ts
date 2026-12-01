@@ -208,20 +208,63 @@ describe('native shell', () => {
     expect(await p).toEqual({ ok: false, outcome: 'failed' });
   });
 
-  it('resends hello twice when no ready arrives, then stops; ready stops it', () => {
+  it('resends hello twice, waits once more, then stops; ready stops it', () => {
     const timers: (() => void)[] = [];
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const a = setup({ setTimeout: (fn) => timers.push(fn) });
     expect(a.ops('hello')).toHaveLength(1);
     timers.shift()?.();
     expect(a.ops('hello')).toHaveLength(2);
     timers.shift()?.();
     expect(a.ops('hello')).toHaveLength(3);
+    expect(log).not.toHaveBeenCalled();
     timers.shift()?.();
+    expect(log).toHaveBeenCalledTimes(1);
     expect(timers).toHaveLength(0);
     expect(a.ops('hello')).toHaveLength(3);
     const b = setup({ setTimeout: (fn) => timers.push(fn) });
     b.ready([]);
     timers.shift()?.();
     expect(b.ops('hello')).toHaveLength(1);
+  });
+
+  it('a ready answering a retried hello keeps work begun since the first ready', async () => {
+    const timers: (() => void)[] = [];
+    const { client, ready, emit, ops } = setup({ setTimeout: (fn) => timers.push(fn) });
+    timers.shift()?.();
+    expect(ops('hello')).toHaveLength(2);
+    ready(['nativeSignIn']);
+    let settled = false;
+    const p = client.shell.signIn('/scan/staff').then((r) => {
+      settled = true;
+      return r;
+    });
+    ready(['nativeSignIn']);
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    const id = (ops('signIn')[0] as { id: string }).id;
+    emit({ event: 'signInEnded', id, outcome: 'cancelled' });
+    expect(await p).toEqual({ ok: false, outcome: 'cancelled' });
+  });
+
+  it('a ready beyond the hellos sent starts a new session', async () => {
+    const { client, ready } = setup({ setTimeout: () => undefined });
+    ready(['nativeSignIn']);
+    const p = client.shell.signIn('/scan/staff');
+    ready(['nativeSignIn']);
+    expect(await p).toEqual({ ok: false, outcome: 'failed' });
+  });
+
+  it('logs a code for a signInEnded after the sign-in timed out', async () => {
+    const timers: (() => void)[] = [];
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { client, ready, emit, ops } = setup({ setTimeout: (fn) => timers.push(fn) });
+    ready(['nativeSignIn']);
+    const p = client.shell.signIn('/scan/staff');
+    const id = (ops('signIn')[0] as { id: string }).id;
+    for (const fire of timers.splice(0)) fire();
+    await p;
+    emit({ event: 'signInEnded', id, outcome: 'cancelled' });
+    expect(log).toHaveBeenCalledWith('scan.native_shell_late_result');
   });
 });

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureInput } from '../machine/fixtures.test-support.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 
@@ -44,6 +44,10 @@ const layout = (posture: string) => ({
   layout: { posture, division: null },
 });
 
+beforeAll(async () => {
+  await import('../../../shared/contracts/scanning-sessions.ts');
+});
+
 beforeEach(() => {
   posted.length = 0;
   bridge.onmessage = null;
@@ -60,7 +64,18 @@ describe('native runtime shell', () => {
     await flush();
     expect(refreshCamera).not.toHaveBeenCalled();
     emit({ event: 'capabilities', capabilities: layout('unfolded') });
-    await vi.waitFor(() => expect(refreshCamera).toHaveBeenCalledTimes(1), { timeout: 8000 });
+    await flush();
+    expect(refreshCamera).toHaveBeenCalledTimes(1);
+    rt.dispose();
+  });
+
+  it('sees the fold when several snapshots arrive before the schema load finishes', async () => {
+    const { rt, refreshCamera } = runtime();
+    emit({ event: 'ready', features: [], capabilities: layout('folded') });
+    emit({ event: 'capabilities', capabilities: layout('folded') });
+    emit({ event: 'capabilities', capabilities: layout('unfolded') });
+    await flush();
+    expect(refreshCamera).toHaveBeenCalledTimes(1);
     rt.dispose();
   });
 

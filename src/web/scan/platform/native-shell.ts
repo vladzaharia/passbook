@@ -152,8 +152,11 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
       if (event.event === 'insets') (hooks.insets ?? applyNativeInsets)(event);
       else if (event.event === 'crashReports') hooks.crashReports?.(event.reports);
       // An id answers only with its own kind of event.
-      else if ((event.event === 'signInEnded') === event.id.startsWith('signin-'))
-        pending.get(event.id)?.(event);
+      else if ((event.event === 'signInEnded') === event.id.startsWith('signin-')) {
+        const finish = pending.get(event.id);
+        if (finish) finish(event);
+        else logNativeCode('scan.native_shell_late_result');
+      }
       return true;
     },
   };

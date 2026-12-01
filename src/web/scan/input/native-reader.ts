@@ -95,7 +95,8 @@ export function connectNativeReader(
   let version: 1 | 2 = 1;
   /** The app named `scanAck` in its `features`; until then it is never sent one. */
   let appAcks = false;
-  let readyHeard = false;
+  let hellos = 0;
+  let readies = 0;
   /** The app named `scanSettle`: it plays no buzz of its own on `result`, so the page may send `haptic`. */
   let appSettles = false;
   let tagFormats = false;
@@ -150,10 +151,9 @@ export function connectNativeReader(
     // A message newer than the handshake is not from the app we agreed a version with.
     if (message.version > version) return;
     if (message.event === 'ready' || message.event === 'capabilities') {
-      if (message.event === 'ready') {
-        readyHeard = true;
-        shell.clear();
-      }
+      // A `ready` answering a retried hello is the same session: it must not end work begun since the first.
+      const newSession = message.event === 'ready' && (readies++ === 0 || readies > hellos);
+      if (newSession) shell.clear();
       if (message.event === 'ready' || Array.isArray(message.features))
         shell.setFeatures(version >= 2 ? message.features : []);
       if (Array.isArray(message.features)) {
@@ -163,7 +163,7 @@ export function connectNativeReader(
         appAcks = false;
         appSettles = false;
       }
-      if (message.event === 'ready') settle.clear();
+      if (newSession) settle.clear();
       options.settleReady?.(settles(), haptic);
       const capabilities = z.record(z.string(), z.unknown()).safeParse(message.capabilities);
       if (!capabilities.success) return;
@@ -222,7 +222,8 @@ export function connectNativeReader(
     answerRead(scan.id, options.read({ method: scan.method ?? 'wedge', code: scan.value }));
   };
   bridge.onmessage = onMessage;
-  const hello = () =>
+  const hello = () => {
+    hellos++;
     bridge.postMessage(
       JSON.stringify({
         version: 2,
@@ -231,10 +232,11 @@ export function connectNativeReader(
         features: [...BRIDGE_FEATURES],
       }),
     );
+  };
   hello();
   retryHello(
     hello,
-    () => readyHeard,
+    () => readies > 0,
     options.shell?.setTimeout ?? ((fn, ms) => setTimeout(fn, ms)),
   );
   send({ op: 'stop' });
@@ -310,7 +312,7 @@ export function connectNativeReader(
       shell.clear();
       cancel();
       send({ op: 'stop', ...formats() });
-      readyHeard = true; // ends the hello retry
+      readies = Number.POSITIVE_INFINITY; // ends the hello retry
       bridge.onmessage = null;
       lastCustomerStatus = { status: 'ready', inputId: null };
     },

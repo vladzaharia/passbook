@@ -88,9 +88,9 @@ export function createNativeRuntime(d: Deps) {
     },
     shell: { crashReports: (reports) => void forward(reports) },
     capabilities(value) {
-      void setNativeCapabilities(value).then(() => {
+      void setNativeCapabilities(value).then((snapshot) => {
         // A fold or a display change can add or drop cameras: look again, not on the first snapshot.
-        const nextLayout = JSON.stringify(getNativeCapabilities()?.layout ?? null);
+        const nextLayout = JSON.stringify(snapshot?.layout ?? null);
         if (layoutKey !== undefined && layoutKey !== nextLayout) d.refreshCamera();
         layoutKey = nextLayout;
         // Android reads tags continuously: ask for them with every start from now on.
