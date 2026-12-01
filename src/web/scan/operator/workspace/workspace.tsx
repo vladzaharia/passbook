@@ -234,8 +234,14 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           >
             {recordOpen && !scanCard ? (
               <>
-                <button type="button" className="op-back" onClick={op.close}>
+                <button
+                  type="button"
+                  className="op-back"
+                  onClick={op.close}
+                  aria-keyshortcuts="Escape"
+                >
                   <ArrowLeft aria-hidden /> Back
+                  {input.mode === 'keys' ? <Kbd>Esc</Kbd> : null}
                 </button>
                 <button
                   type="button"
