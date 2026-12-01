@@ -34,7 +34,7 @@ export const bindingExpired = (scanner: ScannerRow, now: number): boolean =>
 /**
  * The staff member signed in on a scanner, or null. `staff` is the row read for `scanner.staffId`
  * (null when none was read because the binding expired). Ends the binding when it expired or the
- * person was disabled or removed. Activity is recorded at most once a minute.
+ * person was disabled or removed. Activity is recorded at most once a minute, after the response.
  */
 export async function boundStaff(
   ctx: ServiceContext,
@@ -57,8 +57,9 @@ export async function boundStaff(
     await unbindStaff(ctx, scanner);
     return null;
   }
+  // Off the request path: the write is guarded by its WHERE, and the grant re-checks idle in SQL.
   if (touch && (scanner.staffSeenAt ?? 0) <= now - STAFF_TOUCH_EVERY_MS)
-    await touchStaff(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
+    ctx.waitUntil(touchStaff(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS));
   return {
     id: staff.id,
     name: staff.name,
