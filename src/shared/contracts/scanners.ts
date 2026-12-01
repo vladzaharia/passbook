@@ -17,6 +17,7 @@ import {
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
+import { ScanRecordTagShape } from './tag-records.ts';
 
 const NoteSchema = PlainLineSchema(140);
 const JsonValue = z.any();
@@ -141,7 +142,6 @@ export const ScannerStatsSchema = z.object({
   methods: z.record(ScanMethodSchema, z.number().int()),
   lastSeenAt: TimestampSchema.nullable(),
 });
-
 const EventMatchSchema = z.object({
   input: z.string().min(1).max(64),
   values: z.array(z.string().min(1).max(120)).min(1).max(20),
@@ -197,6 +197,7 @@ export const ScanEventListQuerySchema = PageQuerySchema.extend({
   q: z.string().trim().max(80).optional(),
 });
 export const ScanRecordSchema = z.object({
+  ...ScanRecordTagShape,
   id: IdSchema,
   at: TimestampSchema,
   outcome: ScanRecordOutcomeSchema,
@@ -215,7 +216,6 @@ export const ScanRecordSchema = z.object({
   scannerName: z.string().nullable(),
   staffId: IdSchema.nullable(),
   staffName: z.string().nullable(),
-  /** The API key a till scanned with. */
   apiKeyId: IdSchema.nullable().default(null),
   approvedBy: z.string().nullable(),
   method: ScanRecordMethodSchema,

@@ -19,6 +19,7 @@ import {
 import { ScanTypeCountSchema } from './scan-admit.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
+import { ScanBatchTagSchema, ScanRosterTagShape } from './tag-records.ts';
 
 /** The device API's session, pairing, staff, lookup, recent, summary and offline shapes (SA 4.2). */
 
@@ -263,6 +264,7 @@ export const ScanRosterSchema = z.object({
   validUntil: TimestampSchema,
   /** Keyed MAC of the window, session and scope. The device echoes it on `batch`. */
   sig: z.string().max(64).optional(),
+  ...ScanRosterTagShape,
 });
 /** The roster window a device decided under. The server checks `sig` and holds `clientTs` to it. */
 export const ScanRosterStampSchema = z.object({
@@ -283,6 +285,8 @@ export const ScanBatchRequestSchema = z.object({
         override: z.boolean().optional(),
         /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */
         door: z.enum(['listed', 'unverified', 'refused']).optional(),
+        /** An offline tag read: sealed evidence and the chosen pass entry. */
+        tag: ScanBatchTagSchema.optional(),
       }),
     )
     .min(1)

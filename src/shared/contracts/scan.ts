@@ -17,6 +17,7 @@ import { ScanDisplayReadSchema } from './scan-display.ts';
 import { ScanOccupancySchema, ScanPlaceCountSchema } from './scan-occupancy.ts';
 import { ScanReasonSchema } from './scan-reasons.ts';
 import { ScanValueSchema } from './scan-value.ts';
+import { chooseFollowComplete, ScanChooseFollowShape, ScanChooseSchema } from './tag-records.ts';
 
 export { type ScanAccess, ScanAccessSchema } from './scan-access.ts';
 export { type ScanActionInput, ScanActionInputSchema } from './scan-action-input.ts';
@@ -98,7 +99,15 @@ export const ScanInputSchema = z.union([
   z.object({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
   z.object({ passId: IdSchema, method: z.literal('manual') }),
   /** `passId` pins the pass a resolve showed; act only. */
-  z.object({ tag: TagReadSchema, method: z.literal('nfc'), passId: IdSchema.optional() }),
+  z
+    .object({
+      tag: TagReadSchema,
+      method: z.literal('nfc'),
+      passId: IdSchema.optional(),
+      /** The follow-up to a `choose` outcome: the first scan's id and the candidate index. */
+      ...ScanChooseFollowShape,
+    })
+    .refine(chooseFollowComplete, 'Send chooseOf and choice together.'),
 ]);
 export type ScanInput = z.infer<typeof ScanInputSchema>;
 /** What the code and pass-id paths take: a tag read arrives as its pass by NFC (worker only). */
@@ -282,6 +291,8 @@ export const ScanOutcomeSchema = z.object({
   access: ScanAccessSchema.nullable().default(null),
   admit: ScanAdmitSchema.nullable().optional(),
   tag: ScanTagSchema.nullable().optional(),
+  /** Two or more of the tag's passes would admit: pick one (`ScanChooseFollow`). */
+  choose: ScanChooseSchema.nullable().optional(),
   occupancy: ScanOccupancySchema.nullable().optional(),
   /** The outcome's screen. Null for system screens and unknown passes, so refusals stay byte-equal across orgs. */
   display: ScanDisplayReadSchema.nullable(),
