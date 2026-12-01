@@ -5,7 +5,7 @@ import { PLAN_COPY } from '@/shared/copy/plans.ts';
 import { entitlementImpact, reducing } from '@/shared/entitlement-impact.ts';
 import { applyPresetConfirm } from '@/web/lib/confirms-features.ts';
 import { Button, Callout, ConfirmDialog, Dialog, DialogContent } from '@/web/ui/index.ts';
-import { ImpactList } from '../features/impact-view.tsx';
+import { ImpactList, ImpactSummary } from '../features/impact-view.tsx';
 import { PlanCompareSheet } from '../features/plan-compare-sheet.tsx';
 import { PlanPicker } from '../features/plan-picker.tsx';
 import { type OverrideMap, resolved, valuesOf } from '../features/values.ts';
@@ -71,7 +71,10 @@ export function PlanChangeDialog({
                 tone={reducing(impact) > 0 ? 'warning' : 'info'}
                 title={PLAN_COPY.insteadOf(target.label, state.presetLabel)}
               >
-                <ImpactList impact={impact} />
+                <div className="flex flex-col gap-3">
+                  <ImpactSummary impact={impact} />
+                  <ImpactList impact={impact} />
+                </div>
               </Callout>
             ) : null}
           </div>

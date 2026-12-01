@@ -10,8 +10,10 @@ import {
   type EntitlementValue,
   presetValues,
 } from '@/shared/contracts/entitlements.ts';
+import type { OrgPlanDto } from '@/shared/contracts/org-plan.ts';
 import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { dailyFixture, planFixture, usageFixture } from '@/web/admin/plan/plan-fixtures.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
 
 const PATH = '/api/v1/platform/orgs/o1/entitlements';
@@ -78,11 +80,19 @@ interface Server {
   conflict?: boolean;
 }
 
-function open(server: Server) {
-  return renderApp('/admin/platform/orgs/o1?tab=features', {
+const PLATFORM = '/api/v1/platform/orgs/o1';
+const platform = (plan: OrgPlanDto = planFixture()) => ({
+  [`${PLATFORM}/plan`]: () => json(plan),
+  [`${PLATFORM}/usage`]: () => json(usageFixture()),
+  [`${PLATFORM}/usage/daily`]: () => json(dailyFixture()),
+});
+
+function open(server: Server, plan?: OrgPlanDto) {
+  return renderApp('/admin/platform/orgs/o1?tab=plan', {
     session: 'admin',
     handlers: {
       '/api/v1/orgs/o1': () => json(org),
+      ...platform(plan),
       [PATH]: (_url, init) => {
         if (init?.method !== 'PUT') return json(server.current);
         server.puts.push(JSON.parse(String(init.body)));
@@ -112,8 +122,19 @@ const gated = () =>
     { status: 403, headers: { 'content-type': 'application/problem+json' } },
   );
 
-describe('Features tab', () => {
-  it('shows the preset, the features by section and where each value comes from', async () => {
+const changePlan = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(await screen.findByRole('button', { name: 'Change plan' }));
+  return await screen.findByRole('dialog', { name: 'Change plan' });
+};
+
+const addOverride = async (user: ReturnType<typeof userEvent.setup>, feature: string) => {
+  await user.click(await screen.findByRole('button', { name: 'Add override' }));
+  await user.type(await screen.findByRole('combobox', { name: 'Find a feature' }), feature);
+  await user.click(screen.getByRole('option', { name: new RegExp(feature) }));
+};
+
+describe('Plan tab', () => {
+  it('leads with the plan ticket, then what changed, then the features by area', async () => {
     const server: Server = {
       current: state('trial', {
         print: { value: 1, note: 'Pilot with Northwind', expiresAt: 4_000_000_000_000 },
@@ -121,47 +142,74 @@ describe('Features tab', () => {
       puts: [],
     };
     await open(server);
-    expect(await screen.findByRole('heading', { name: 'Plan', level: 2 })).toBeVisible();
-    expect(screen.getByRole('radio', { name: /Stub/ })).toBeChecked();
-    expect(screen.getByText('Current')).toBeVisible();
-    for (const group of ['API', 'Integrations', 'Wallets and delivery'])
-      expect(screen.getByRole('heading', { name: group, level: 2 })).toBeVisible();
+    expect(await screen.findByRole('tab', { name: 'Plan', selected: true })).toBeVisible();
+    const changed = (await screen.findByRole('heading', { name: /Changed for this org/ })).closest(
+      'div',
+    ) as HTMLElement;
+    expect(within(changed).getByText('1')).toBeVisible();
     const row = screen
-      .getByRole('list', { name: 'Wallets and delivery' })
-      .querySelector('[data-row-id="print"]');
-    expect(row).not.toBeNull();
-    const line = within(row as HTMLElement);
-    expect(line.getByText('Override')).toBeVisible();
-    expect(line.getByText(/Stub: Off · Pilot with Northwind · Until /)).toBeVisible();
-    expect(line.getByText('On')).toBeVisible();
-    expect(screen.getByRole('tab', { name: 'Features', selected: true })).toBeVisible();
+      .getByRole('list', { name: 'Changed for this org' })
+      .querySelector('[data-row-id="print"]') as HTMLElement;
+    expect(within(row).getByText('Override')).toBeVisible();
+    expect(within(row).getByText(/Pilot with Northwind · Until /)).toBeVisible();
+    expect(screen.getByRole('heading', { name: /Everything included/ })).toBeVisible();
+    expect(screen.queryByRole('radio', { name: /Stub/ })).toBeNull();
   });
 
-  it('shows what a preset changes before anything is saved, then asks and saves with the revision', async () => {
+  it('says nothing changed when the org has no overrides', async () => {
+    await open({ current: state('standard'), puts: [] });
+    expect(await screen.findByText('Nothing changed for this org.')).toBeVisible();
+  });
+
+  it('keeps the ticket read-only', async () => {
+    await open({ current: state('standard'), puts: [] });
+    const sleeve = (await screen.findByRole('region', { name: 'Current plan' })) as HTMLElement;
+    expect(within(sleeve).queryAllByRole('button')).toHaveLength(0);
+    expect(within(sleeve).queryAllByRole('link')).toHaveLength(0);
+  });
+
+  it('shows the catalog version, interval, start day and the audit link in the aside', async () => {
+    await open({ current: state('standard'), puts: [] });
+    const aside = await screen.findByRole('complementary', { name: 'Summary' });
+    expect(await within(aside).findByText('v1')).toBeVisible();
+    expect(within(aside).getByText('Monthly')).toBeVisible();
+    expect(within(aside).getByText('Sep 1, 2026')).toBeVisible();
+    expect(within(aside).queryByText('Billed as')).toBeNull();
+    expect(within(aside).getByRole('link', { name: 'Audit log' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('filterOrgId=o1'),
+    );
+  });
+
+  it('shows a mismatch row only when the billed plan differs from the preset', async () => {
+    await open({ current: state('trial'), puts: [] });
+    const aside = await screen.findByRole('complementary', { name: 'Summary' });
+    expect(await within(aside).findByText('Billed as')).toBeVisible();
+    expect(within(aside).getByText('Season Pass')).toBeVisible();
+  });
+
+  it('shows what a plan changes before anything is saved, then asks and saves with the revision', async () => {
     const user = userEvent.setup();
     const server: Server = { current: state('legacy'), puts: [] };
     await open(server);
-    await user.click(await screen.findByRole('radio', { name: /Stub/ }));
-    const callout = screen.getAllByText('Stub instead of Unlimited')[0] as HTMLElement;
-    expect(screen.getByRole('list', { name: 'Impact' })).toBeVisible();
+    const dialog = await changePlan(user);
+    await user.click(within(dialog).getByRole('radio', { name: /Stub/ }));
+    expect(within(dialog).getByText('Stub instead of Unlimited')).toBeVisible();
     expect(
-      within(screen.getByRole('list', { name: 'Impact' })).getByText(/turn off/),
+      within(within(dialog).getByRole('list', { name: 'Impact' })).getByText(/turn off/),
     ).toBeVisible();
-    expect(callout).toBeVisible();
     expect(server.puts).toHaveLength(0);
 
-    await user.click(screen.getByRole('button', { name: 'Apply Stub' }));
-    const dialog = await screen.findByRole('alertdialog');
-    expect(within(dialog).getByRole('heading', { name: 'Apply Stub to Acme Gym?' })).toBeVisible();
-    expect(within(dialog).getByText(/turn off/)).toBeVisible();
-    expect(within(dialog).getByText(/Nothing is deleted\./)).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Apply Stub' }));
+    const confirm = await screen.findByRole('alertdialog');
+    expect(within(confirm).getByRole('heading', { name: 'Apply Stub to Acme Gym?' })).toBeVisible();
+    expect(within(confirm).getByText(/Nothing is deleted\./)).toBeVisible();
     expect(server.puts).toHaveLength(0);
 
-    await user.click(within(dialog).getByRole('button', { name: 'Apply' }));
+    await user.click(within(confirm).getByRole('button', { name: 'Apply' }));
     await waitFor(() => expect(server.puts).toHaveLength(1));
     expect(server.puts[0]).toEqual({ expectedRevision: 3, preset: 'trial', overrides: {} });
-    expect(await screen.findByRole('radio', { name: /Stub/, checked: true })).toBeVisible();
-    expect(screen.queryAllByText('Stub instead of Unlimited')).toHaveLength(0);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Change plan' })).toBeNull());
   });
 
   it('cancels a pick without saving, and keeps overrides on the way through', async () => {
@@ -171,13 +219,17 @@ describe('Features tab', () => {
       puts: [],
     };
     await open(server);
-    await user.click(await screen.findByRole('radio', { name: /Season Pass/ }));
-    await user.click(screen.getByRole('button', { name: 'Discard' }));
-    expect(screen.queryAllByText('Season Pass instead of Unlimited')).toHaveLength(0);
-    expect(screen.getByRole('radio', { name: 'Unlimited' })).toBeChecked();
+    let dialog = await changePlan(user);
+    await user.click(within(dialog).getByRole('radio', { name: /Season Pass/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Change plan' })).toBeNull();
+    expect(server.puts).toHaveLength(0);
 
-    await user.click(screen.getByRole('radio', { name: /Season Pass/ }));
-    await user.click(screen.getByRole('button', { name: 'Apply Season Pass' }));
+    dialog = await changePlan(user);
+    expect(within(dialog).getByRole('radio', { name: 'Unlimited' })).toBeChecked();
+    expect(within(dialog).getByRole('button', { name: 'Apply plan' })).toBeDisabled();
+    await user.click(within(dialog).getByRole('radio', { name: /Season Pass/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Apply Season Pass' }));
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Apply' }),
     );
@@ -188,11 +240,11 @@ describe('Features tab', () => {
     });
   });
 
-  it('overrides one feature with a note, shows the impact and saves after the confirm', async () => {
+  it('overrides one feature through the picker with a note, shows the impact and saves after the confirm', async () => {
     const user = userEvent.setup();
     const server: Server = { current: state('trial'), puts: [] };
     await open(server);
-    await user.click(await screen.findByRole('button', { name: 'Override Paper and card' }));
+    await addOverride(user, 'Paper and card');
     const form = await screen.findByRole('dialog', { name: 'Override Paper and card' });
     await user.click(within(form).getByRole('radio', { name: 'On' }));
     await user.type(within(form).getByLabelText('Note'), 'Pilot with Northwind');
@@ -210,14 +262,23 @@ describe('Features tab', () => {
       preset: 'trial',
       overrides: { print: { value: 1, note: 'Pilot with Northwind', expiresAt: null } },
     });
-    expect(await screen.findByText('Override')).toBeVisible();
+    const list = await screen.findByRole('list', { name: 'Changed for this org' });
+    expect(await within(list).findByText('Override')).toBeVisible();
+  });
+
+  it('reaches Override from a row of the full list', async () => {
+    const user = userEvent.setup();
+    await open({ current: state('trial'), puts: [] });
+    await user.click(await screen.findByRole('button', { name: 'Expand all' }));
+    await user.click(screen.getByRole('button', { name: 'Override Paper and card' }));
+    expect(await screen.findByRole('dialog', { name: 'Override Paper and card' })).toBeVisible();
   });
 
   it('sets a limit, and refuses one that is not a number', async () => {
     const user = userEvent.setup();
     const server: Server = { current: state('standard'), puts: [] };
     await open(server);
-    await user.click(await screen.findByRole('button', { name: 'Override Members' }));
+    await addOverride(user, 'Members');
     const form = await screen.findByRole('dialog', { name: 'Override Members' });
     const field = within(form).getByLabelText('Limit');
     await user.clear(field);
@@ -232,17 +293,14 @@ describe('Features tab', () => {
     expect(server.puts[0]).toMatchObject({ overrides: { members: { value: 2 } } });
   });
 
-  it('resets an override after a confirm and sends the rest unchanged', async () => {
+  it('resets an override from the Changed card after a confirm and sends the rest unchanged', async () => {
     const user = userEvent.setup();
     const server: Server = {
-      current: state('trial', {
-        print: { value: 1 },
-        'api.keys': { value: 5 },
-      }),
+      current: state('trial', { print: { value: 1 }, 'api.keys': { value: 5 } }),
       puts: [],
     };
     await open(server);
-    await user.click(await screen.findByRole('button', { name: 'Reset Paper and card to Stub' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset Paper and card' }));
     const confirm = await screen.findByRole('alertdialog');
     expect(
       within(confirm).getByRole('heading', { name: 'Reset Paper and card to Stub?' }),
@@ -261,24 +319,21 @@ describe('Features tab', () => {
     const user = userEvent.setup();
     const server: Server = { current: state('legacy'), puts: [], conflict: true };
     await open(server);
-    await user.click(await screen.findByRole('radio', { name: /Stub/ }));
-    await user.click(screen.getByRole('button', { name: 'Apply Stub' }));
+    const dialog = await changePlan(user);
+    await user.click(within(dialog).getByRole('radio', { name: /Stub/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Apply Stub' }));
     const confirm = await screen.findByRole('alertdialog');
     server.current = state('standard', {}, 4);
     await user.click(within(confirm).getByRole('button', { name: 'Apply' }));
     expect(
       await within(confirm).findByText('The features changed. Reload and retry.'),
     ).toBeVisible();
-    // The tab reloaded behind the dialog: Season Pass is stored now, and the pick is measured against it.
+    // The tab reloaded behind the dialogs: Season Pass is stored now, and the pick is measured against it.
     expect((await screen.findAllByText('Stub instead of Season Pass'))[0]).toBeVisible();
-    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByText('Current').closest('[data-plan-tile]')).toHaveTextContent(
-      'Season Pass',
-    );
   });
 
-  it('shows an error with Retry when the features cannot be read', async () => {
-    await renderApp('/admin/platform/orgs/o1?tab=features', {
+  it('shows an error with Retry when the plan cannot be read', async () => {
+    await renderApp('/admin/platform/orgs/o1?tab=plan', {
       session: 'admin',
       handlers: {
         '/api/v1/orgs/o1': () => json(org),
@@ -289,7 +344,7 @@ describe('Features tab', () => {
   });
 
   it('shows no access without Try again on a 403', async () => {
-    await renderApp('/admin/platform/orgs/o1?tab=features', {
+    await renderApp('/admin/platform/orgs/o1?tab=plan', {
       session: 'admin',
       handlers: {
         '/api/v1/orgs/o1': () => json(org),
@@ -301,7 +356,7 @@ describe('Features tab', () => {
   });
 
   it('shows Included from, not Try again, for a plan-gated refusal', async () => {
-    await renderApp('/admin/platform/orgs/o1?tab=features', {
+    await renderApp('/admin/platform/orgs/o1?tab=plan', {
       session: 'admin',
       handlers: {
         '/api/v1/orgs/o1': () => json(org),
@@ -311,9 +366,21 @@ describe('Features tab', () => {
     expect(await screen.findByText(/^Included from /)).toBeVisible();
     expect(screen.queryByRole('button', { name: /Retry|Try again/ })).toBeNull();
   });
+
+  it('resolves the legacy features tab to Plan', async () => {
+    await renderApp('/admin/platform/orgs/o1?tab=features', {
+      session: 'admin',
+      handlers: {
+        '/api/v1/orgs/o1': () => json(org),
+        ...platform(),
+        [PATH]: () => json(state('standard')),
+      },
+    });
+    expect(await screen.findByRole('tab', { name: 'Plan', selected: true })).toBeVisible();
+  });
 });
 
-describe('Features tab without a row', () => {
+describe('Plan tab without a row', () => {
   it('says no features are set and offers one Apply plan action that creates the row', async () => {
     const user = userEvent.setup();
     const empty: OrgEntitlementsDto = {
@@ -329,7 +396,7 @@ describe('Features tab without a row', () => {
     expect(await screen.findByText('No features set')).toBeVisible();
     const apply = screen.getByRole('button', { name: 'Apply plan' });
     expect(apply).toBeDisabled();
-    expect(screen.queryByRole('list', { name: 'API' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Everything included/ })).toBeNull();
     await user.click(screen.getByRole('radio', { name: /Season Pass/ }));
     await user.click(apply);
     const dialog = await screen.findByRole('alertdialog');
@@ -337,6 +404,6 @@ describe('Features tab without a row', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Apply' }));
     await waitFor(() => expect(server.puts).toHaveLength(1));
     expect(server.puts[0]).toEqual({ expectedRevision: 0, preset: 'standard', overrides: {} });
-    expect(await screen.findByRole('radio', { name: /Season Pass/, checked: true })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Change plan' })).toBeVisible();
   });
 });
