@@ -24,6 +24,7 @@ import { getOrgSettings } from '../settings/service.ts';
 import { accountRow, activeSubscription } from './repo-accounts.ts';
 import { latestPublishedVersion, loadCatalog } from './repo-catalog.ts';
 import { activeOverlay, type OverlayRow, writeOverlay } from './repo-overlay.ts';
+import { scheduledPurchases, scheduledSubscription } from './repo-plan-change.ts';
 import { valueRanks } from './repo-projection.ts';
 
 /** Keys sorted at every depth, so equal terms are equal text. */
@@ -182,6 +183,10 @@ export async function acceptOverlay(
       'OVERLAY_BELOW_FLOOR',
     );
 
+  const [scheduled, scheduledBuys] = await Promise.all([
+    scheduledSubscription(db, orgId),
+    scheduledPurchases(db, orgId),
+  ]);
   const now = ctx.clock.now();
   const overlayId = ctx.ids.id();
   const zone = resolveOrgTimeZone((await getOrgSettings(ctx, orgId))['org.timeZone']);
@@ -190,6 +195,8 @@ export async function acceptOverlay(
       orgId,
       admin,
       endId: sub.id,
+      scheduledSubId: scheduled?.id ?? null,
+      scheduledPurchaseIds: scheduledBuys.map((b) => b.id),
       accountRevision: account.revision,
       subscriptionId: ctx.ids.id(),
       overlayId,
@@ -212,6 +219,7 @@ export async function acceptOverlay(
           priceMinor: t.priceMinor,
           termMonths: t.termMonths,
           catalogVersion: version.version,
+          ...(scheduled ? { droppedScheduled: scheduled.id } : {}),
           ...(below ? { belowFloor: true } : {}),
           ...(input.note ? { note: input.note } : {}),
         },

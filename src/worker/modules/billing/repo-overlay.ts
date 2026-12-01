@@ -42,6 +42,9 @@ export interface OverlayWrite {
   admin: PlatformCaller;
   /** The subscription read as active: another change in between aborts the batch. */
   endId: string;
+  /** A scheduled plan change and its purchases: an accepted contract replaces them, as a drop would. */
+  scheduledSubId: string | null;
+  scheduledPurchaseIds: string[];
   accountRevision: number;
   subscriptionId: string;
   overlayId: string;
@@ -75,6 +78,12 @@ export async function writeOverlay(ctx: ServiceContext, w: OverlayWrite): Promis
     target: w.orgId,
     codes: { lineage: 'BILLING_CHANGED' },
   });
+  for (const id of w.scheduledPurchaseIds)
+    g.delete('billing_purchases', { where: { id, org_id: w.orgId, status: 'scheduled' } });
+  if (w.scheduledSubId)
+    g.delete('billing_subscriptions', {
+      where: { id: w.scheduledSubId, org_id: w.orgId, status: 'scheduled' },
+    });
   g.update('billing_subscriptions', {
     set: { status: 'ended', ends_at: w.now },
     where: { id: w.endId, org_id: w.orgId, status: 'active' },

@@ -263,6 +263,38 @@ describe('enterprise overlay', () => {
     expect(end).toBe(Date.UTC(2027, 2, 14, 8));
   });
 
+  it('drops a scheduled downgrade and its purchases, so the org stays on the contract', async () => {
+    const { orgId } = await rk.org(['org_admin']);
+    const later = rk.kit.clock.now() + 30 * 86_400_000;
+    await run(
+      db(),
+      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
+       VALUES ('sched-sub', ?, 1, 'starter', 'month', 'scheduled', ?, 'downgrade')`,
+      [orgId, later],
+    );
+    await run(
+      db(),
+      `INSERT INTO billing_purchases (id, org_id, catalog_version, addon_id, quantity, starts_at, ends_at, status, renews, idempotency_key)
+       VALUES ('sched-buy', ?, 1, 'self-check-in', 1, ?, NULL, 'scheduled', 0, 'sched-idem')`,
+      [orgId, later],
+    );
+    const res = await accept(orgId);
+    expect(res.status).toBe(200);
+    const left = await all_(orgId);
+    expect(left.filter((o) => o.sub_status === 'active')).toHaveLength(1);
+    const scheduled = await first<{ n: number }>(
+      db(),
+      `SELECT (SELECT COUNT(*) FROM billing_subscriptions WHERE org_id = ?1 AND status = 'scheduled')
+            + (SELECT COUNT(*) FROM billing_purchases WHERE org_id = ?1 AND status = 'scheduled') AS n`,
+      [orgId],
+    );
+    expect(scheduled?.n).toBe(0);
+    const active = await subs(orgId);
+    expect(active.filter((x) => x.status === 'active').map((x) => x.plan_id)).toEqual([
+      'enterprise',
+    ]);
+  });
+
   it('refuses below the floor without a note and accepts it with one, audited', async () => {
     const { orgId } = await rk.org(['org_admin']);
     const low = { ...TERMS, priceMinor: 100_000 };
