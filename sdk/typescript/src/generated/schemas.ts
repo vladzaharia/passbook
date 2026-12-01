@@ -1890,6 +1890,11 @@ export type ConnectionsRetrieveResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  voidHold: {
+    heldAt: number;
+    planned: number;
+    live: number;
+  } | null;
   runs: Array<{
     id: string;
     trigger: "schedule" | "webhook" | "admin" | "user" | "test" | "backfill";
@@ -1915,11 +1920,6 @@ export type ConnectionsRetrieveResponse = {
     errorRate: number | null;
     passCount: number;
   };
-  voidHold: {
-    heldAt: number;
-    planned: number;
-    live: number;
-  } | null;
 };
 
 export type ConnectionsRetrieveSummaryResponse = {
@@ -2713,6 +2713,7 @@ export type CreatedScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
+  input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -2746,7 +2747,6 @@ export type CreatedScanningDevice = {
     url: string;
     expiresAt: number;
   } | null;
-  input?: "auto" | "touch" | "keys" | null;
 };
 
 export type CurrentBulkRun = {
@@ -3010,7 +3010,7 @@ export type HelpRequestResolvedEvent = {
     level: "normal" | "escalated";
     raisedAt: number;
     outcome: "approved" | "denied" | "handled" | "cancelled";
-    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester";
+    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | "on_device";
   };
   requestId?: string;
   sample?: true;
@@ -10496,7 +10496,7 @@ export type PlatformUsersEmailsCreateResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -10516,7 +10516,7 @@ export type PlatformUsersEmailsCreateResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -10547,7 +10547,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -10567,7 +10567,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -10598,7 +10598,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -10618,7 +10618,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -10703,7 +10703,7 @@ export type PlatformUsersListResponse = {
     name: string | null;
     primaryEmail: string | null;
     status: "active" | "disabled";
-    lastRoles: Array<"admin" | "user" | "developer" | "console">;
+    lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastLoginAt: number | null;
     passCount?: number;
@@ -10827,7 +10827,7 @@ export type PlatformUsersRetrieveResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -10847,7 +10847,7 @@ export type PlatformUsersRetrieveResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -10907,7 +10907,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
 };
 
 export type PlatformUsersRolesSetParams = {
-  role: "developer" | "support";
+  role: "developer" | "support" | "personal";
   grant: boolean;
 };
 
@@ -10961,7 +10961,7 @@ export type PlatformUsersUpdateResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
 };
@@ -12417,7 +12417,7 @@ export type ScanCardAction = {
   kind: "check_in" | "add" | "take" | "set" | "use_up";
   available: boolean;
   lock: "role" | "approval" | "max" | null;
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: {
     fixed: number;
   } | {
@@ -12654,7 +12654,7 @@ export type ScanFeedRow = {
   actionId: string | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: number | null;
   before?: unknown;
   after?: unknown;
@@ -12685,6 +12685,10 @@ export type ScanHelpListResponse = {
     max: number | null;
     state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
     level: "normal" | "escalated";
+    needsLevel?: "low" | "medium" | "high" | "top";
+    decidedLevel?: "low" | "medium" | "high" | "top" | null;
+    comingName?: string | null;
+    extendedAt?: number | null;
     raisedAt: number;
     expiresAt: number;
     claimedByStaffId: string | null;
@@ -12694,7 +12698,7 @@ export type ScanHelpListResponse = {
     decidedByScannerId: string | null;
     decidedAt: number | null;
     denyReason: "not_eligible" | "see_desk" | "already_used" | "other" | null;
-    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | null;
+    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | "on_device" | null;
     grantExpiresAt: number | null;
     usedScanId: string | null;
     version: number;
@@ -12722,6 +12726,10 @@ export type ScanHelpRetrieveResponse = {
   max: number | null;
   state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
   level: "normal" | "escalated";
+  needsLevel?: "low" | "medium" | "high" | "top";
+  decidedLevel?: "low" | "medium" | "high" | "top" | null;
+  comingName?: string | null;
+  extendedAt?: number | null;
   raisedAt: number;
   expiresAt: number;
   claimedByStaffId: string | null;
@@ -12731,7 +12739,7 @@ export type ScanHelpRetrieveResponse = {
   decidedByScannerId: string | null;
   decidedAt: number | null;
   denyReason: "not_eligible" | "see_desk" | "already_used" | "other" | null;
-  resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | null;
+  resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | "on_device" | null;
   grantExpiresAt: number | null;
   usedScanId: string | null;
   version: number;
@@ -12762,7 +12770,7 @@ export type ScanOutcome = {
   };
   scanId: string | null;
   kind: "ok" | "heads_up" | "refused" | "ready";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   replay: boolean;
   action: {
     id: string;
@@ -12774,6 +12782,11 @@ export type ScanOutcome = {
   event?: {
     name: string;
     startsAt: number;
+  } | null;
+  credential?: {
+    factor: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+    pin: "personal" | "staff" | null;
+    level: "low" | "medium" | "high" | "top";
   } | null;
   template: ScanTemplateRef;
   at: number | null;
@@ -13049,7 +13062,7 @@ export type ScanRecent = {
     scanId: string;
     at: number;
     outcome: "ok" | "heads_up" | "refused";
-    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     actionLabel: string;
     title: string | null;
     value: {
@@ -13071,7 +13084,7 @@ export type ScanRecord = {
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   actionId: string | null;
   actionLabel: string | null;
@@ -13171,7 +13184,21 @@ export type ScanSession = {
     name: string;
     role: "door" | "desk" | "manager";
     pinResetRequired?: true;
+    assurance?: {
+      level: "low" | "medium" | "high" | "top";
+      via: {
+        factor: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+        pin: "personal" | "staff" | null;
+      };
+      stepLevel?: "low" | "medium" | "high" | "top";
+    };
   } | null;
+  levels?: {
+    signIn: "low" | "medium" | "high" | "top";
+    approve: "low" | "medium" | "high" | "top";
+    access: "low" | "medium";
+  };
+  badges?: boolean;
   staffEnded?: {
     by: string;
     at: number;
@@ -13733,6 +13760,8 @@ export type ScanStaff = {
     at: number;
     scannerName: string;
   } | null;
+  badges?: number;
+  badgePinSet?: boolean;
 };
 
 export type ScanStaffCreateParams = {
@@ -13839,6 +13868,7 @@ export type ScanWorkspace = {
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
     allowedSurfaces?: Array<"phone" | "operator">;
+    input?: "auto" | "touch" | "keys" | null;
     ownership?: "shared" | "personal";
     personalStaffId?: string | null;
     signInCeiling?: "door" | "desk" | "manager";
@@ -13866,7 +13896,6 @@ export type ScanWorkspace = {
     configRevision: number;
     signIn: "paired" | "admin";
     adminName: string | null;
-    input?: "auto" | "touch" | "keys" | null;
   };
 } | null;
 
@@ -14335,6 +14364,7 @@ export type ScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
+  input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14363,7 +14393,6 @@ export type ScanningDevice = {
   configRevision: number;
   signIn: "paired" | "admin";
   adminName: string | null;
-  input?: "auto" | "touch" | "keys" | null;
 };
 
 export type ScanningSession = {
@@ -14553,7 +14582,7 @@ export type ScanningSessionDetail = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -14633,6 +14662,7 @@ export type ScanningSessionsDevicesCreateParams = {
   name?: string;
   deviceRole?: "scan" | "customer" | "monitor";
   surface?: "auto" | "phone" | "operator";
+  input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14653,6 +14683,7 @@ export type ScanningSessionsDevicesCreateParams = {
 export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
   surface?: "auto" | "phone" | "operator";
+  input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14895,7 +14926,7 @@ export type SessionActivity = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;

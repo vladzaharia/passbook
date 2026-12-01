@@ -277,6 +277,9 @@ function AddReview({
                 ? SCAN_HELP_COPY.layout[draft.layout]
                 : SCAN_HELP_COPY.kind[draft.screen],
             },
+            ...(staff
+              ? [{ label: SCAN_HELP_COPY.input.label, value: SCAN_HELP_COPY.input[draft.input] }]
+              : []),
           ],
         },
         ...(staff

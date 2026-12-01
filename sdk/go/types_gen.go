@@ -2294,9 +2294,9 @@ type ConnectionsRetrieveResponse struct {
 	WebhookURL             *string                                            `json:"webhookUrl"`
 	CreatedAt              int64                                              `json:"createdAt"`
 	UpdatedAt              int64                                              `json:"updatedAt"`
+	VoidHold               map[string]any                                     `json:"voidHold"`
 	Runs                   []ConnectionsRetrieveResponseRunsItem              `json:"runs"`
 	Metrics                ConnectionsRetrieveResponseMetrics                 `json:"metrics"`
-	VoidHold               map[string]any                                     `json:"voidHold"`
 }
 
 type ConnectionsRetrieveResponseMappingValue struct {
@@ -3512,6 +3512,7 @@ type CreatedScanningDevice struct {
 	Surface          *string                        `json:"surface"`
 	EffectiveSurface *string                        `json:"effectiveSurface"`
 	AllowedSurfaces  []string                       `json:"allowedSurfaces,omitempty"`
+	Input            *string                        `json:"input,omitempty"`
 	Ownership        *string                        `json:"ownership,omitempty"`
 	PersonalStaffID  *string                        `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                        `json:"signInCeiling,omitempty"`
@@ -3532,7 +3533,6 @@ type CreatedScanningDevice struct {
 	SignIn           string                         `json:"signIn"`
 	AdminName        *string                        `json:"adminName"`
 	Pairing          map[string]any                 `json:"pairing"`
-	Input            *string                        `json:"input,omitempty"`
 }
 
 type CreatedScanningDeviceOverrides struct {
@@ -14977,6 +14977,10 @@ type ScanHelpListItem struct {
 	Max                *float64 `json:"max"`
 	State              string   `json:"state"`
 	Level              string   `json:"level"`
+	NeedsLevel         *string  `json:"needsLevel,omitempty"`
+	DecidedLevel       *string  `json:"decidedLevel,omitempty"`
+	ComingName         *string  `json:"comingName,omitempty"`
+	ExtendedAt         *int64   `json:"extendedAt,omitempty"`
 	RaisedAt           int64    `json:"raisedAt"`
 	ExpiresAt          int64    `json:"expiresAt"`
 	ClaimedByStaffID   *string  `json:"claimedByStaffId"`
@@ -15026,6 +15030,10 @@ type ScanHelpListResponseItemsItem struct {
 	Max                *float64 `json:"max"`
 	State              string   `json:"state"`
 	Level              string   `json:"level"`
+	NeedsLevel         *string  `json:"needsLevel,omitempty"`
+	DecidedLevel       *string  `json:"decidedLevel,omitempty"`
+	ComingName         *string  `json:"comingName,omitempty"`
+	ExtendedAt         *int64   `json:"extendedAt,omitempty"`
 	RaisedAt           int64    `json:"raisedAt"`
 	ExpiresAt          int64    `json:"expiresAt"`
 	ClaimedByStaffID   *string  `json:"claimedByStaffId"`
@@ -15061,6 +15069,10 @@ type ScanHelpRetrieveResponse struct {
 	Max                *float64 `json:"max"`
 	State              string   `json:"state"`
 	Level              string   `json:"level"`
+	NeedsLevel         *string  `json:"needsLevel,omitempty"`
+	DecidedLevel       *string  `json:"decidedLevel,omitempty"`
+	ComingName         *string  `json:"comingName,omitempty"`
+	ExtendedAt         *int64   `json:"extendedAt,omitempty"`
 	RaisedAt           int64    `json:"raisedAt"`
 	ExpiresAt          int64    `json:"expiresAt"`
 	ClaimedByStaffID   *string  `json:"claimedByStaffId"`
@@ -15101,6 +15113,7 @@ type ScanOutcome struct {
 	Card                ScanCard            `json:"card"`
 	Previous            ScanPrevious        `json:"previous"`
 	Event               map[string]any      `json:"event,omitempty"`
+	Credential          map[string]any      `json:"credential,omitempty"`
 	Template            ScanTemplateRef     `json:"template"`
 	At                  *int64              `json:"at"`
 	CooldownRemainingMs *int64              `json:"cooldownRemainingMs"`
@@ -15221,6 +15234,8 @@ type ScanSession struct {
 	Templates         []ScanSessionTemplatesItem `json:"templates"`
 	Formats           []string                   `json:"formats"`
 	Staff             map[string]any             `json:"staff"`
+	Levels            *ScanSessionLevels         `json:"levels,omitempty"`
+	Badges            *bool                      `json:"badges,omitempty"`
 	StaffEnded        map[string]any             `json:"staffEnded,omitempty"`
 	StaffList         []ScanSessionStaffListItem `json:"staffList"`
 	StaffTruncated    *bool                      `json:"staffTruncated,omitempty"`
@@ -15228,6 +15243,12 @@ type ScanSession struct {
 	CsrfToken         *string                    `json:"csrfToken"`
 	UndoWindowMinutes int64                      `json:"undoWindowMinutes"`
 	Counts            ScanCounts                 `json:"counts"`
+}
+
+type ScanSessionLevels struct {
+	SignIn  string `json:"signIn"`
+	Approve string `json:"approve"`
+	Access  string `json:"access"`
 }
 
 type ScanSessionStaffListItem struct {
@@ -15875,6 +15896,8 @@ type ScanStaff struct {
 	DisabledAt       *int64         `json:"disabledAt"`
 	Today            int64          `json:"today"`
 	LastScan         map[string]any `json:"lastScan"`
+	Badges           *int64         `json:"badges,omitempty"`
+	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
 }
 
 type ScanStaffCreateBody = ScanStaffCreateParams
@@ -16607,6 +16630,7 @@ type ScanningDevice struct {
 	Surface          *string                 `json:"surface"`
 	EffectiveSurface *string                 `json:"effectiveSurface"`
 	AllowedSurfaces  []string                `json:"allowedSurfaces,omitempty"`
+	Input            *string                 `json:"input,omitempty"`
 	Ownership        *string                 `json:"ownership,omitempty"`
 	PersonalStaffID  *string                 `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                 `json:"signInCeiling,omitempty"`
@@ -16626,7 +16650,6 @@ type ScanningDevice struct {
 	ConfigRevision   int64                   `json:"configRevision"`
 	SignIn           string                  `json:"signIn"`
 	AdminName        *string                 `json:"adminName"`
-	Input            *string                 `json:"input,omitempty"`
 }
 
 type ScanningDeviceOverrides struct {
@@ -16924,6 +16947,7 @@ type ScanningSessionsDevicesCreateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	DeviceRole      *string                                       `json:"deviceRole,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
+	Input           *string                                       `json:"input,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -16950,6 +16974,7 @@ type ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 type ScanningSessionsDevicesUpdateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
+	Input           *string                                       `json:"input,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`

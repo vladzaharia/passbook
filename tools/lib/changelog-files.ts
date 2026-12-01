@@ -4,11 +4,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { DatedFile, Fragment, NoticeFile, Pending, Versions } from './changelog.ts';
 import { branchSlug, coveredOps } from './changelog.ts';
+import { normalizeRef } from './destructive-failures.ts';
 import { showAt } from './git-show.ts';
 import { type Change, changes, type Doc } from './openapi-diff.ts';
 
 /** The ref this branch is compared with; read each time so a test can point it elsewhere. */
-export const baseRef = (): string => process.env.OPENAPI_BASE ?? 'origin/main';
+export const baseRef = (): string => normalizeRef(process.env.OPENAPI_BASE ?? 'origin/main');
 export const CHANGELOG_DIR = 'docs/api/changelog';
 /** The retired single file of pending entries; gen folds a leftover one into the branch's fragment. */
 export const UNRELEASED = `${CHANGELOG_DIR}/unreleased.json`;

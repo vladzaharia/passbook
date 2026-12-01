@@ -34,7 +34,7 @@ export function initSearch(): void {
         if (typed.trim()) m.seedSearch(typed);
       };
       const onFocus = (e: FocusEvent) => {
-        if (e.target instanceof Element && e.target.matches('[cmdk-input]')) done();
+        if (e.target instanceof Element && e.target.matches('input[role="combobox"]')) done();
       };
       const timer = setTimeout(done, 1500);
       document.addEventListener('focusin', onFocus);

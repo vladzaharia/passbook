@@ -8,7 +8,7 @@ vi.mock('../search/palette-island.tsx', () => ({
   toggleSearch: () => {
     setTimeout(() => {
       const el = document.createElement('input');
-      el.setAttribute('cmdk-input', '');
+      el.setAttribute('role', 'combobox');
       document.body.append(el);
       el.focus();
     }, 40);

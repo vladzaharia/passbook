@@ -321,6 +321,11 @@
       "webhookUrl": null,
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
+      "voidHold": {
+        "heldAt": 1795570500000,
+        "planned": 30,
+        "live": 8
+      },
       "runs": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000023",
@@ -347,11 +352,6 @@
         "p95Ms": 2400,
         "errorRate": 0,
         "passCount": 3
-      },
-      "voidHold": {
-        "heldAt": 1795570500000,
-        "planned": 30,
-        "live": 8
       }
     }
   },
@@ -1479,6 +1479,7 @@
     "description": "Disconnects a connection from its vendor: revokes the token at the vendor where it can and always deletes the stored tokens. Needs a recent sign-in. Needs connections:write."
   },
   "connections.postConnectionsByIdVoidHold": {
+    "description": "Confirms or discards a sync held because it would void too many passes. `action` is `confirm` (the held voids run) or `discard` (they are dropped). Confirming needs a person with a fresh step-up; an API key cannot confirm. Live mode only.",
     "request": {
       "action": "confirm"
     },

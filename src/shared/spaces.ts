@@ -80,6 +80,7 @@ export function canUseSpace(space: Space, access: SpaceAccess): boolean {
     return (
       access.amr === 'oidc' &&
       access.roles.includes('personal') &&
+      access.orgMember &&
       access.personalOrgMember === true
     );
   return admin || access.orgMember;

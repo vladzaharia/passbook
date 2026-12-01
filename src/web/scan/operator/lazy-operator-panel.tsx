@@ -1,7 +1,5 @@
 import { type ComponentProps, lazy, Suspense } from 'react';
 
-export { useOperatorAutostart } from './use-operator-autostart.ts';
-
 const OperatorPanel = lazy(() =>
   import('./operator-panel.tsx').then((m) => ({ default: m.OperatorPanel })),
 );

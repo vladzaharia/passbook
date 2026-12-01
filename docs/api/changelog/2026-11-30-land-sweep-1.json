@@ -10,6 +10,30 @@
       "note": "A tag that does not match the enrollment answers TAG_MISMATCH."
     },
     {
+      "key": "DELETE /api/v1/scan/staff 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.badges: field added",
+      "note": "New field `200.badges`."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.levels: field added",
+      "note": "New field `200.levels`."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.staff.assurance: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.staff.assurance: field added",
+      "note": "New field `200.staff.assurance`."
+    },
+    {
       "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scan.deleteScanStaff",
@@ -24,6 +48,22 @@
       "op": "DELETE /api/v1/scan/staff",
       "change": "200.workspace.device.input: field added",
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.lastRoles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.lastRoles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200.lastRoles[]`."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.sessions[].roles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.sessions[].roles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200.sessions[].roles[]`."
     },
     {
       "key": "DELETE /api/v1/users/{id}/holds/{role} param path:role: enum value \"personal\" added",
@@ -106,6 +146,86 @@
       "note": "Platform invitations carry a personal flag: with developer, accepting also grants the personal-org role."
     },
     {
+      "key": "GET /api/v1/scan-help 200.items[].comingName: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanHelp",
+      "op": "GET /api/v1/scan-help",
+      "change": "200.items[].comingName: field added",
+      "note": "New field `200.items[].comingName`."
+    },
+    {
+      "key": "GET /api/v1/scan-help 200.items[].decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanHelp",
+      "op": "GET /api/v1/scan-help",
+      "change": "200.items[].decidedLevel: field added",
+      "note": "New field `200.items[].decidedLevel`."
+    },
+    {
+      "key": "GET /api/v1/scan-help 200.items[].extendedAt: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanHelp",
+      "op": "GET /api/v1/scan-help",
+      "change": "200.items[].extendedAt: field added",
+      "note": "New field `200.items[].extendedAt`."
+    },
+    {
+      "key": "GET /api/v1/scan-help 200.items[].needsLevel: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanHelp",
+      "op": "GET /api/v1/scan-help",
+      "change": "200.items[].needsLevel: field added",
+      "note": "New field `200.items[].needsLevel`."
+    },
+    {
+      "key": "GET /api/v1/scan-help 200.items[].resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanHelp",
+      "op": "GET /api/v1/scan-help",
+      "change": "200.items[].resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.items[].resolvedBy`."
+    },
+    {
+      "key": "GET /api/v1/scan-help/{id} 200.comingName: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanHelpById",
+      "op": "GET /api/v1/scan-help/{id}",
+      "change": "200.comingName: field added",
+      "note": "New field `200.comingName`."
+    },
+    {
+      "key": "GET /api/v1/scan-help/{id} 200.decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanHelpById",
+      "op": "GET /api/v1/scan-help/{id}",
+      "change": "200.decidedLevel: field added",
+      "note": "New field `200.decidedLevel`."
+    },
+    {
+      "key": "GET /api/v1/scan-help/{id} 200.extendedAt: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanHelpById",
+      "op": "GET /api/v1/scan-help/{id}",
+      "change": "200.extendedAt: field added",
+      "note": "New field `200.extendedAt`."
+    },
+    {
+      "key": "GET /api/v1/scan-help/{id} 200.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanHelpById",
+      "op": "GET /api/v1/scan-help/{id}",
+      "change": "200.needsLevel: field added",
+      "note": "New field `200.needsLevel`."
+    },
+    {
+      "key": "GET /api/v1/scan-help/{id} 200.resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanHelpById",
+      "op": "GET /api/v1/scan-help/{id}",
+      "change": "200.resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.resolvedBy`."
+    },
+    {
       "key": "GET /api/v1/scan-setups 200.items[].ownership: field added",
       "class": "additive",
       "operationId": "scanners.getScanSetups",
@@ -138,12 +258,260 @@
       "note": "Scanners now report ownership (shared or personal) and personalStaffId."
     },
     {
+      "key": "GET /api/v1/scan-staff 200.items[].badgePinSet: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "200.items[].badgePinSet: field added",
+      "note": "New field `200.items[].badgePinSet`."
+    },
+    {
+      "key": "GET /api/v1/scan-staff 200.items[].badges: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "200.items[].badges: field added",
+      "note": "New field `200.items[].badges`."
+    },
+    {
+      "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.getScanActivity",
+      "op": "GET /api/v1/scan/activity",
+      "change": "200.items[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.getScanActivity",
+      "op": "GET /api/v1/scan/activity",
+      "change": "200.items[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.getScanActivity",
+      "op": "GET /api/v1/scan/activity",
+      "change": "200.items[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.getScanActivity",
+      "op": "GET /api/v1/scan/activity",
+      "change": "200.items[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.items[].reason`."
+    },
+    {
       "key": "GET /api/v1/scan/approvers new operation",
       "class": "additive",
       "operationId": "scan.getScanApprovers",
       "op": "GET /api/v1/scan/approvers",
       "change": "new operation",
       "note": "A Staff device lists the people on shift who can approve in its name. Only when the organization setting scan.approvalPin is never."
+    },
+    {
+      "key": "GET /api/v1/scan/help 200.items[].comingName: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelp",
+      "op": "GET /api/v1/scan/help",
+      "change": "200.items[].comingName: field added",
+      "note": "New field `200.items[].comingName`."
+    },
+    {
+      "key": "GET /api/v1/scan/help 200.items[].decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelp",
+      "op": "GET /api/v1/scan/help",
+      "change": "200.items[].decidedLevel: field added",
+      "note": "New field `200.items[].decidedLevel`."
+    },
+    {
+      "key": "GET /api/v1/scan/help 200.items[].extendedAt: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelp",
+      "op": "GET /api/v1/scan/help",
+      "change": "200.items[].extendedAt: field added",
+      "note": "New field `200.items[].extendedAt`."
+    },
+    {
+      "key": "GET /api/v1/scan/help 200.items[].needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelp",
+      "op": "GET /api/v1/scan/help",
+      "change": "200.items[].needsLevel: field added",
+      "note": "New field `200.items[].needsLevel`."
+    },
+    {
+      "key": "GET /api/v1/scan/help 200.items[].resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scan.getScanHelp",
+      "op": "GET /api/v1/scan/help",
+      "change": "200.items[].resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.items[].resolvedBy`."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200.request.comingName: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200.request.comingName: field added",
+      "note": "New field `200.request.comingName`."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200.request.decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200.request.decidedLevel: field added",
+      "note": "New field `200.request.decidedLevel`."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200.request.extendedAt: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200.request.extendedAt: field added",
+      "note": "New field `200.request.extendedAt`."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200.request.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200.request.needsLevel: field added",
+      "note": "New field `200.request.needsLevel`."
+    },
+    {
+      "key": "GET /api/v1/scan/help/{id} 200.request.resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200.request.resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.request.resolvedBy`."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.rows[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.rows[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.rows[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.rows[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.getScanPassesByPassIdHistory",
+      "op": "GET /api/v1/scan/passes/{passId}/history",
+      "change": "200.items[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.getScanPassesByPassIdHistory",
+      "op": "GET /api/v1/scan/passes/{passId}/history",
+      "change": "200.items[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.getScanPassesByPassIdHistory",
+      "op": "GET /api/v1/scan/passes/{passId}/history",
+      "change": "200.items[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.getScanPassesByPassIdHistory",
+      "op": "GET /api/v1/scan/passes/{passId}/history",
+      "change": "200.items[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.getScanScans",
+      "op": "GET /api/v1/scan/scans",
+      "change": "200.items[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.getScanScans",
+      "op": "GET /api/v1/scan/scans",
+      "change": "200.items[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.getScanScans",
+      "op": "GET /api/v1/scan/scans",
+      "change": "200.items[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.getScanScans",
+      "op": "GET /api/v1/scan/scans",
+      "change": "200.items[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.badges: field added",
+      "note": "New field `200.badges`."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.levels: field added",
+      "note": "New field `200.levels`."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.staff.assurance: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.staff.assurance: field added",
+      "note": "New field `200.staff.assurance`."
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
@@ -194,6 +562,38 @@
       "note": "Scanners now report ownership (shared or personal) and personalStaffId."
     },
     {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.activity[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.activity[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.activity[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.activity[].reason`."
+    },
+    {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scanners.getScanningSessionsById",
@@ -208,6 +608,198 @@
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].input: field added",
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+    },
+    {
+      "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|0.items[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200|0.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|0.items[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200|0.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|0.items[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200|0.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|0.items[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200|0.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|1.items[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200|1.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|1.items[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200|1.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|1.items[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200|1.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|1.items[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200|1.items[].reason`."
+    },
+    {
+      "key": "GET /api/v1/scans param query:reason: enum value \"code_expired\" added",
+      "class": "additive",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "param query:reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `param query`."
+    },
+    {
+      "key": "GET /api/v1/scans param query:reason: enum value \"code_used\" added",
+      "class": "additive",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "param query:reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `param query`."
+    },
+    {
+      "key": "GET /api/v1/scans param query:reason: enum value \"level_too_low\" added",
+      "class": "additive",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "param query:reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `param query`."
+    },
+    {
+      "key": "GET /api/v1/scans param query:reason: enum value \"rolling_failed\" added",
+      "class": "additive",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "param query:reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `param query`."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.reason`."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.reason`."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.reason`."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.reason`."
+    },
+    {
+      "key": "GET /api/v1/scans/export param query:reason: enum value \"code_expired\" added",
+      "class": "additive",
+      "operationId": "scans.getScansExport",
+      "op": "GET /api/v1/scans/export",
+      "change": "param query:reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `param query`."
+    },
+    {
+      "key": "GET /api/v1/scans/export param query:reason: enum value \"code_used\" added",
+      "class": "additive",
+      "operationId": "scans.getScansExport",
+      "op": "GET /api/v1/scans/export",
+      "change": "param query:reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `param query`."
+    },
+    {
+      "key": "GET /api/v1/scans/export param query:reason: enum value \"level_too_low\" added",
+      "class": "additive",
+      "operationId": "scans.getScansExport",
+      "op": "GET /api/v1/scans/export",
+      "change": "param query:reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `param query`."
+    },
+    {
+      "key": "GET /api/v1/scans/export param query:reason: enum value \"rolling_failed\" added",
+      "class": "additive",
+      "operationId": "scans.getScansExport",
+      "op": "GET /api/v1/scans/export",
+      "change": "param query:reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `param query`."
+    },
+    {
+      "key": "GET /api/v1/session 200|0.roles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "session.getSession",
+      "op": "GET /api/v1/session",
+      "change": "200|0.roles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200|0.roles[]`."
+    },
+    {
+      "key": "GET /api/v1/users 200.items[].lastRoles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.getUsers",
+      "op": "GET /api/v1/users",
+      "change": "200.items[].lastRoles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200.items[].lastRoles[]`."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.lastRoles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.lastRoles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200.lastRoles[]`."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.sessions[].roles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.sessions[].roles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200.sessions[].roles[]`."
     },
     {
       "key": "GET /api/v1/users/{id}/access 200.roles[].role: enum value \"personal\" added",
@@ -610,6 +1202,22 @@
       "note": "Scanners now report ownership (shared or personal) and personalStaffId."
     },
     {
+      "key": "PATCH /api/v1/scan-staff/{id} 200.badgePinSet: field added",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "200.badgePinSet: field added",
+      "note": "New field `200.badgePinSet`."
+    },
+    {
+      "key": "PATCH /api/v1/scan-staff/{id} 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "200.badges: field added",
+      "note": "New field `200.badges`."
+    },
+    {
       "key": "PATCH /api/v1/scanners/{id} 200.ownership: field added",
       "class": "additive",
       "operationId": "scanners.patchScannersById",
@@ -624,6 +1232,38 @@
       "op": "PATCH /api/v1/scanners/{id}",
       "change": "200.personalStaffId: field added",
       "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.activity[].reason`."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.activity[].reason`."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.activity[].reason`."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.activity[].reason`."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
@@ -656,6 +1296,22 @@
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.input: field added",
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.input: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.input: optional input field added",
+      "note": "New field `body.input`."
+    },
+    {
+      "key": "PATCH /api/v1/users/{id} 200.lastRoles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.patchUsersById",
+      "op": "PATCH /api/v1/users/{id}",
+      "change": "200.lastRoles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200.lastRoles[]`."
     },
     {
       "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"help_request.escalated\" added",
@@ -786,6 +1442,46 @@
       "note": "Platform invitations carry a personal flag: with developer, accepting also grants the personal-org role."
     },
     {
+      "key": "POST /api/v1/scan-help/{id}/resolve 200.comingName: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan-help/{id}/resolve",
+      "change": "200.comingName: field added",
+      "note": "New field `200.comingName`."
+    },
+    {
+      "key": "POST /api/v1/scan-help/{id}/resolve 200.decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan-help/{id}/resolve",
+      "change": "200.decidedLevel: field added",
+      "note": "New field `200.decidedLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan-help/{id}/resolve 200.extendedAt: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan-help/{id}/resolve",
+      "change": "200.extendedAt: field added",
+      "note": "New field `200.extendedAt`."
+    },
+    {
+      "key": "POST /api/v1/scan-help/{id}/resolve 200.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan-help/{id}/resolve",
+      "change": "200.needsLevel: field added",
+      "note": "New field `200.needsLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan-help/{id}/resolve 200.resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan-help/{id}/resolve",
+      "change": "200.resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.resolvedBy`."
+    },
+    {
       "key": "POST /api/v1/scan-setups 201.ownership: field added",
       "class": "additive",
       "operationId": "scanners.postScanSetups",
@@ -800,6 +1496,110 @@
       "op": "POST /api/v1/scan-setups",
       "change": "201.personalStaffId: field added",
       "note": "Scanners now report ownership (shared or personal) and personalStaffId."
+    },
+    {
+      "key": "POST /api/v1/scan-staff 201.staff.badgePinSet: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "201.staff.badgePinSet: field added",
+      "note": "New field `201.staff.badgePinSet`."
+    },
+    {
+      "key": "POST /api/v1/scan-staff 201.staff.badges: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "201.staff.badges: field added",
+      "note": "New field `201.staff.badges`."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/unlock-pin 200.badgePinSet: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdUnlockPin",
+      "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
+      "change": "200.badgePinSet: field added",
+      "note": "New field `200.badgePinSet`."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/unlock-pin 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdUnlockPin",
+      "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
+      "change": "200.badges: field added",
+      "note": "New field `200.badges`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.card.actions[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.card.actions[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.card.actions[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.credential: field added",
+      "class": "additive",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.credential: field added",
+      "note": "New field `200.credential`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.reason`."
     },
     {
       "key": "POST /api/v1/scan/actions body.input|2.tag.capacity: optional input field added",
@@ -858,6 +1658,78 @@
       "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
     },
     {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.card.actions[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.items[].outcome.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.card.actions[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.items[].outcome.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.card.actions[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.items[].outcome.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.card.actions[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.items[].outcome.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.credential: field added",
+      "class": "additive",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.credential: field added",
+      "note": "New field `200.items[].outcome.credential`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.items[].outcome.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.items[].outcome.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.items[].outcome.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.items[].outcome.reason`."
+    },
+    {
       "key": "POST /api/v1/scan/device 200.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scan.postScanDevice",
@@ -880,6 +1752,46 @@
       "op": "POST /api/v1/scan/device",
       "change": "body.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "note": "Devices may report tag-write for native NFC tag writes."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200.request.comingName: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200.request.comingName: field added",
+      "note": "New field `200.request.comingName`."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200.request.decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200.request.decidedLevel: field added",
+      "note": "New field `200.request.decidedLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200.request.extendedAt: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200.request.extendedAt: field added",
+      "note": "New field `200.request.extendedAt`."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200.request.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200.request.needsLevel: field added",
+      "note": "New field `200.request.needsLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help 200.request.resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scan.postScanHelp",
+      "op": "POST /api/v1/scan/help",
+      "change": "200.request.resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.request.resolvedBy`."
     },
     {
       "key": "POST /api/v1/scan/help body.act.input|2.tag.capacity: optional input field added",
@@ -938,6 +1850,350 @@
       "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
     },
     {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.comingName: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.comingName: field added",
+      "note": "New field `200.comingName`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.decidedLevel: field added",
+      "note": "New field `200.decidedLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.extendedAt: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.extendedAt: field added",
+      "note": "New field `200.extendedAt`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.needsLevel: field added",
+      "note": "New field `200.needsLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/cancel 200.resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scan.postScanHelpByIdCancel",
+      "op": "POST /api/v1/scan/help/{id}/cancel",
+      "change": "200.resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.resolvedBy`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/claim 200.comingName: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdClaim",
+      "op": "POST /api/v1/scan/help/{id}/claim",
+      "change": "200.comingName: field added",
+      "note": "New field `200.comingName`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/claim 200.decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdClaim",
+      "op": "POST /api/v1/scan/help/{id}/claim",
+      "change": "200.decidedLevel: field added",
+      "note": "New field `200.decidedLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/claim 200.extendedAt: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdClaim",
+      "op": "POST /api/v1/scan/help/{id}/claim",
+      "change": "200.extendedAt: field added",
+      "note": "New field `200.extendedAt`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/claim 200.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdClaim",
+      "op": "POST /api/v1/scan/help/{id}/claim",
+      "change": "200.needsLevel: field added",
+      "note": "New field `200.needsLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/claim 200.resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scan.postScanHelpByIdClaim",
+      "op": "POST /api/v1/scan/help/{id}/claim",
+      "change": "200.resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.resolvedBy`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/release 200.comingName: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdRelease",
+      "op": "POST /api/v1/scan/help/{id}/release",
+      "change": "200.comingName: field added",
+      "note": "New field `200.comingName`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/release 200.decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdRelease",
+      "op": "POST /api/v1/scan/help/{id}/release",
+      "change": "200.decidedLevel: field added",
+      "note": "New field `200.decidedLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/release 200.extendedAt: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdRelease",
+      "op": "POST /api/v1/scan/help/{id}/release",
+      "change": "200.extendedAt: field added",
+      "note": "New field `200.extendedAt`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/release 200.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdRelease",
+      "op": "POST /api/v1/scan/help/{id}/release",
+      "change": "200.needsLevel: field added",
+      "note": "New field `200.needsLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/release 200.resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scan.postScanHelpByIdRelease",
+      "op": "POST /api/v1/scan/help/{id}/release",
+      "change": "200.resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.resolvedBy`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve 200.comingName: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "200.comingName: field added",
+      "note": "New field `200.comingName`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve 200.decidedLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "200.decidedLevel: field added",
+      "note": "New field `200.decidedLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve 200.extendedAt: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "200.extendedAt: field added",
+      "note": "New field `200.extendedAt`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve 200.needsLevel: field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "200.needsLevel: field added",
+      "note": "New field `200.needsLevel`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve 200.resolvedBy: enum value \"on_device\" added",
+      "class": "notable",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "200.resolvedBy: enum value \"on_device\" added",
+      "note": "New value `on_device` in `200.resolvedBy`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve body.outcome: enum value \"come_here\" added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "body.outcome: enum value \"come_here\" added",
+      "note": "New value `come_here` in `body.outcome`."
+    },
+    {
+      "key": "POST /api/v1/scan/help/{id}/resolve body.stepUp: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdResolve",
+      "op": "POST /api/v1/scan/help/{id}/resolve",
+      "change": "body.stepUp: optional input field added",
+      "note": "New field `body.stepUp`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.card.actions[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.card.actions[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.card.actions[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.credential: field added",
+      "class": "additive",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.credential: field added",
+      "note": "New field `200.credential`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.card.actions[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.card.actions[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.card.actions[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.credential: field added",
+      "class": "additive",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.credential: field added",
+      "note": "New field `200.credential`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.badges: field added",
+      "note": "New field `200.badges`."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.levels: field added",
+      "note": "New field `200.levels`."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.staff.assurance: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.staff.assurance: field added",
+      "note": "New field `200.staff.assurance`."
+    },
+    {
       "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scan.postScanPair",
@@ -952,6 +2208,78 @@
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.input: field added",
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.card.actions[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.card.actions[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.card.actions[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.credential: field added",
+      "class": "additive",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.credential: field added",
+      "note": "New field `200.credential`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.reason`."
     },
     {
       "key": "POST /api/v1/scan/resolve body.input|2.tag.capacity: optional input field added",
@@ -1010,6 +2338,30 @@
       "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
     },
     {
+      "key": "POST /api/v1/scan/role 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.badges: field added",
+      "note": "New field `200.badges`."
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.levels: field added",
+      "note": "New field `200.levels`."
+    },
+    {
+      "key": "POST /api/v1/scan/role 200.staff.assurance: field added",
+      "class": "additive",
+      "operationId": "scan.postScanRole",
+      "op": "POST /api/v1/scan/role",
+      "change": "200.staff.assurance: field added",
+      "note": "New field `200.staff.assurance`."
+    },
+    {
       "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scan.postScanRole",
@@ -1024,6 +2376,78 @@
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.input: field added",
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.card.actions[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.card.actions[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.card.actions[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.credential: field added",
+      "class": "additive",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.credential: field added",
+      "note": "New field `200.credential`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.reason`."
     },
     {
       "key": "POST /api/v1/scan/sign-out body.read.capacity: optional input field added",
@@ -1082,6 +2506,30 @@
       "note": "A tag read carries the chip, capacity, lock state and NDEF writability; tech also accepts f and v."
     },
     {
+      "key": "POST /api/v1/scan/staff 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.badges: field added",
+      "note": "New field `200.badges`."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.levels: field added",
+      "note": "New field `200.levels`."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.staff.assurance: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.staff.assurance: field added",
+      "note": "New field `200.staff.assurance`."
+    },
+    {
       "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scan.postScanStaff",
@@ -1098,6 +2546,30 @@
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
     },
     {
+      "key": "POST /api/v1/scan/staff/extend 200.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.badges: field added",
+      "note": "New field `200.badges`."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.levels: field added",
+      "note": "New field `200.levels`."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.staff.assurance: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.staff.assurance: field added",
+      "note": "New field `200.staff.assurance`."
+    },
+    {
       "key": "POST /api/v1/scan/staff/extend 200.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scan.postScanStaffExtend",
@@ -1112,6 +2584,30 @@
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.workspace.device.input: field added",
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.badges: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.badges: field added",
+      "note": "New field `200.session.badges`."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.levels: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.levels: field added",
+      "note": "New field `200.session.levels`."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.staff.assurance: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.staff.assurance: field added",
+      "note": "New field `200.session.staff.assurance`."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
@@ -1362,6 +2858,38 @@
       "note": "Scanners now report ownership (shared or personal) and personalStaffId."
     },
     {
+      "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.activity[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `201.activity[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.activity[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `201.activity[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.activity[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `201.activity[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.activity[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `201.activity[].reason`."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scanners.postScanningSessions",
@@ -1394,6 +2922,46 @@
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
     },
     {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.input: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.input: optional input field added",
+      "note": "New field `body.input`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.activity[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.activity[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.activity[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.activity[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.activity[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.activity[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.activity[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.activity[].reason`."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.native.nfc.formats[]: enum value \"tag-write\" added",
       "class": "notable",
       "operationId": "scanners.postScanningSessionsByIdHold",
@@ -1408,6 +2976,110 @@
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].input: field added",
       "note": "Devices carry input (auto, touch or keys): the admin pin for the operator console. Null on a Screen."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.card.actions[].reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.card.actions[].reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.card.actions[].reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.card.actions[].reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.card.actions[].reason`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.credential: field added",
+      "class": "additive",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.credential: field added",
+      "note": "New field `200.credential`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"code_expired\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.reason: enum value \"code_expired\" added",
+      "note": "New value `code_expired` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"code_used\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.reason: enum value \"code_used\" added",
+      "note": "New value `code_used` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"level_too_low\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.reason: enum value \"level_too_low\" added",
+      "note": "New value `level_too_low` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"rolling_failed\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.reason: enum value \"rolling_failed\" added",
+      "note": "New value `rolling_failed` in `200.reason`."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.lastRoles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.lastRoles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `202.lastRoles[]`."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.sessions[].roles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.sessions[].roles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `202.sessions[].roles[]`."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.lastRoles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.lastRoles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200.lastRoles[]`."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.sessions[].roles[]: enum value \"personal\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.sessions[].roles[]: enum value \"personal\" added",
+      "note": "New value `personal` in `200.sessions[].roles[]`."
     },
     {
       "key": "POST /api/v1/users/{id}/offboard 202.plan.external[]: enum value \"personal\" added",
@@ -1440,6 +3112,14 @@
       "op": "POST /api/v1/users/{id}/roles",
       "change": "200.roles[].role: enum value \"personal\" added",
       "note": "The personal role is a Polaris ID role that opens a personal org without the console group."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/roles body.role: enum value \"personal\" added",
+      "class": "additive",
+      "operationId": "polaris-access.postUsersByIdRoles",
+      "op": "POST /api/v1/users/{id}/roles",
+      "change": "body.role: enum value \"personal\" added",
+      "note": "New value `personal` in `body.role`."
     },
     {
       "key": "POST /api/v1/users/{id}/roles/{role}/remove-external 200.roles[].role: enum value \"personal\" added",

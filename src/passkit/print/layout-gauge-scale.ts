@@ -1,5 +1,5 @@
 /** The two fixed scales of a `gauge` (01 2.6.2): where a span of two time roles lands, in the org's zone. Never the clock. */
-import { DEFAULT_TIME_ZONE, isCalendarMidnight } from '../../shared/time-zone.ts';
+import { CALENDAR_ZONE, DEFAULT_TIME_ZONE, isCalendarMidnight } from '../../shared/time-zone.ts';
 
 export type GaugeScale = 'clock' | 'month';
 
@@ -23,7 +23,7 @@ interface Wall {
  */
 function wall(ms: number, zone: string, dateOnly: boolean): Wall | undefined {
   const date = new Date(ms);
-  const tz = dateOnly && isCalendarMidnight(date.toISOString()) ? 'UTC' : zone;
+  const tz = dateOnly && isCalendarMidnight(date.toISOString()) ? CALENDAR_ZONE : zone;
   let parts: Intl.DateTimeFormatPart[];
   try {
     parts = new Intl.DateTimeFormat('en-US', {

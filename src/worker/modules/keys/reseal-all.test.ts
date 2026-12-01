@@ -27,6 +27,7 @@ import { resealEnvelopes } from './reseal.ts';
 import { RESEAL_DONE } from './reseal-request.ts';
 import { PLACES } from './rewrap-tables.ts';
 import { seedGoogleMessage } from './rotation-message-test-fixtures.ts';
+import { seedOAuthHistory } from './rotation-oauth-test-fixtures.ts';
 import { seedPushSubscription } from './rotation-push-test-fixtures.ts';
 import { type Samsung, seedEnvelopes, seedTransfer } from './rotation-test-fixtures.ts';
 
@@ -95,6 +96,7 @@ async function seedAll(t: Samsung) {
   seeded.plain.push(await seedTransfer(t, kek1));
   seeded.plain.push(...(await seedGoogleMessage(t, kek1)));
   seeded.plain.push(await seedPushSubscription(t, kek1, seeded.staff.id));
+  seeded.plain.push(await seedOAuthHistory(t, kek1));
   return { seeded, webhook };
 }
 

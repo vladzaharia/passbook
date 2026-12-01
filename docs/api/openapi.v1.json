@@ -4081,7 +4081,8 @@
                   "pin",
                   "auto",
                   "admin",
-                  "requester"
+                  "requester",
+                  "on_device"
                 ]
               }
             },
@@ -15597,6 +15598,66 @@
                 "enum": [
                   true
                 ]
+              },
+              "assurance": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "top"
+                    ]
+                  },
+                  "via": {
+                    "type": "object",
+                    "properties": {
+                      "factor": {
+                        "type": "string",
+                        "enum": [
+                          "static",
+                          "printed",
+                          "rolling",
+                          "basic-nfc",
+                          "secure-nfc",
+                          "staff-pin",
+                          "polaris"
+                        ]
+                      },
+                      "pin": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "personal",
+                          "staff",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "factor",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "stepLevel": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "top"
+                    ]
+                  }
+                },
+                "required": [
+                  "level",
+                  "via"
+                ]
               }
             },
             "required": [
@@ -15604,6 +15665,44 @@
               "name",
               "role"
             ]
+          },
+          "levels": {
+            "type": "object",
+            "properties": {
+              "signIn": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "approve": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              },
+              "access": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium"
+                ]
+              }
+            },
+            "required": [
+              "signIn",
+              "approve",
+              "access"
+            ]
+          },
+          "badges": {
+            "type": "boolean"
           },
           "staffEnded": {
             "type": [
@@ -15758,6 +15857,18 @@
                   ]
                 }
               },
+              "input": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "auto",
+                  "touch",
+                  "keys",
+                  null
+                ]
+              },
               "ownership": {
                 "type": "string",
                 "enum": [
@@ -15905,18 +16016,6 @@
                 "type": [
                   "string",
                   "null"
-                ]
-              },
-              "input": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "enum": [
-                  "auto",
-                  "touch",
-                  "keys",
-                  null
                 ]
               }
             },
@@ -17684,6 +17783,10 @@
               "channel_off",
               "print_replaced",
               "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -17755,6 +17858,52 @@
               "name",
               "startsAt"
             ]
+          },
+          "credential": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "factor": {
+                "type": "string",
+                "enum": [
+                  "static",
+                  "printed",
+                  "rolling",
+                  "basic-nfc",
+                  "secure-nfc",
+                  "staff-pin",
+                  "polaris"
+                ]
+              },
+              "pin": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "personal",
+                  "staff",
+                  null
+                ]
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "top"
+                ]
+              }
+            },
+            "required": [
+              "factor",
+              "pin",
+              "level"
+            ],
+            "additionalProperties": false
           },
           "template": {
             "$ref": "#/components/schemas/ScanTemplateRef"
@@ -21721,6 +21870,10 @@
               "channel_off",
               "print_replaced",
               "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -22134,6 +22287,10 @@
                     "channel_off",
                     "print_replaced",
                     "print_voided",
+                    "code_expired",
+                    "code_used",
+                    "level_too_low",
+                    "rolling_failed",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -22260,6 +22417,10 @@
                     "channel_off",
                     "print_replaced",
                     "print_voided",
+                    "code_expired",
+                    "code_used",
+                    "level_too_low",
+                    "rolling_failed",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -25298,6 +25459,10 @@
                     "channel_off",
                     "print_replaced",
                     "print_voided",
+                    "code_expired",
+                    "code_used",
+                    "level_too_low",
+                    "rolling_failed",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -25440,6 +25605,18 @@
                 "operator"
               ]
             }
+          },
+          "input": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "auto",
+              "touch",
+              "keys",
+              null
+            ]
           },
           "ownership": {
             "type": "string",
@@ -25599,18 +25776,6 @@
               "string",
               "null"
             ]
-          },
-          "input": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "auto",
-              "touch",
-              "keys",
-              null
-            ]
           }
         },
         "required": [
@@ -25691,6 +25856,18 @@
                 "operator"
               ]
             }
+          },
+          "input": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "auto",
+              "touch",
+              "keys",
+              null
+            ]
           },
           "ownership": {
             "type": "string",
@@ -25872,18 +26049,6 @@
               "code",
               "url",
               "expiresAt"
-            ]
-          },
-          "input": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "auto",
-              "touch",
-              "keys",
-              null
             ]
           }
         },
@@ -26101,6 +26266,12 @@
               "at",
               "scannerName"
             ]
+          },
+          "badges": {
+            "type": "integer"
+          },
+          "badgePinSet": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -26169,6 +26340,10 @@
               "channel_off",
               "print_replaced",
               "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -26533,6 +26708,10 @@
               "channel_off",
               "print_replaced",
               "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -68303,6 +68482,35 @@
           "dead"
         ]
       },
+      "ConnectionsResolveVoidHoldParams": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "confirm",
+              "discard"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "ConnectionsResolveVoidHoldResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "ConnectionsProbeConfigParams": {
         "type": "object",
         "properties": {
@@ -69920,6 +70128,28 @@
             "type": "integer",
             "minimum": 0
           },
+          "voidHold": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "heldAt": {
+                "type": "integer"
+              },
+              "planned": {
+                "type": "integer"
+              },
+              "live": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "heldAt",
+              "planned",
+              "live"
+            ]
+          },
           "runs": {
             "type": "array",
             "items": {
@@ -70085,28 +70315,6 @@
               "p95Ms",
               "errorRate",
               "passCount"
-            ]
-          },
-          "voidHold": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "heldAt": {
-                "type": "integer"
-              },
-              "planned": {
-                "type": "integer"
-              },
-              "live": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "heldAt",
-              "planned",
-              "live"
             ]
           }
         },
@@ -79221,7 +79429,8 @@
             "type": "string",
             "enum": [
               "developer",
-              "support"
+              "support",
+              "personal"
             ]
           },
           "grant": {
@@ -80161,7 +80370,8 @@
                       "admin",
                       "user",
                       "developer",
-                      "console"
+                      "console",
+                      "personal"
                     ]
                   }
                 },
@@ -80252,7 +80462,8 @@
                 "admin",
                 "user",
                 "developer",
-                "console"
+                "console",
+                "personal"
               ]
             }
           },
@@ -80376,7 +80587,8 @@
                       "admin",
                       "user",
                       "developer",
-                      "console"
+                      "console",
+                      "personal"
                     ]
                   }
                 },
@@ -80568,7 +80780,8 @@
                 "admin",
                 "user",
                 "developer",
-                "console"
+                "console",
+                "personal"
               ]
             }
           },
@@ -80739,7 +80952,8 @@
                 "admin",
                 "user",
                 "developer",
-                "console"
+                "console",
+                "personal"
               ]
             }
           },
@@ -80863,7 +81077,8 @@
                       "admin",
                       "user",
                       "developer",
-                      "console"
+                      "console",
+                      "personal"
                     ]
                   }
                 },
@@ -81040,7 +81255,8 @@
                 "admin",
                 "user",
                 "developer",
-                "console"
+                "console",
+                "personal"
               ]
             }
           },
@@ -81164,7 +81380,8 @@
                       "admin",
                       "user",
                       "developer",
-                      "console"
+                      "console",
+                      "personal"
                     ]
                   }
                 },
@@ -81341,7 +81558,8 @@
                 "admin",
                 "user",
                 "developer",
-                "console"
+                "console",
+                "personal"
               ]
             }
           },
@@ -81465,7 +81683,8 @@
                       "admin",
                       "user",
                       "developer",
-                      "console"
+                      "console",
+                      "personal"
                     ]
                   }
                 },
@@ -90104,6 +90323,14 @@
               "operator"
             ]
           },
+          "input": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "touch",
+              "keys"
+            ]
+          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -90237,6 +90464,14 @@
               "auto",
               "phone",
               "operator"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "touch",
+              "keys"
             ]
           },
           "ownership": {
@@ -90502,6 +90737,41 @@
                     "escalated"
                   ]
                 },
+                "needsLevel": {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "top"
+                  ]
+                },
+                "decidedLevel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "top",
+                    null
+                  ]
+                },
+                "comingName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "extendedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
                 "raisedAt": {
                   "type": "integer",
                   "minimum": 0
@@ -90580,6 +90850,7 @@
                     "auto",
                     "admin",
                     "requester",
+                    "on_device",
                     null
                   ]
                 },
@@ -90803,6 +91074,41 @@
               "escalated"
             ]
           },
+          "needsLevel": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "top"
+            ]
+          },
+          "decidedLevel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "top",
+              null
+            ]
+          },
+          "comingName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "extendedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "raisedAt": {
             "type": "integer",
             "minimum": 0
@@ -90881,6 +91187,7 @@
               "auto",
               "admin",
               "requester",
+              "on_device",
               null
             ]
           },
@@ -100661,35 +100968,6 @@
           "disabledAt",
           "versions"
         ]
-      },
-      "ConnectionsResolveVoidHoldParams": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "confirm",
-              "discard"
-            ]
-          }
-        },
-        "required": [
-          "action"
-        ]
-      },
-      "ConnectionsResolveVoidHoldResponse": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean",
-            "enum": [
-              true
-            ]
-          }
-        },
-        "required": [
-          "ok"
-        ]
       }
     },
     "parameters": {
@@ -101582,7 +101860,8 @@
                               "admin",
                               "user",
                               "developer",
-                              "console"
+                              "console",
+                              "personal"
                             ]
                           }
                         },
@@ -106396,6 +106675,7 @@
           "ASSET_NOT_FOUND",
           "AUTHORITY_DENIED",
           "CAPTURE_DEVELOPER_ONLY",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -107127,6 +107407,7 @@
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
+          "CONSOLE_ACCESS_REQUIRED",
           "EXPIRY_PAST",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -107588,6 +107869,7 @@
           "ASSET_NOT_FOUND",
           "AUTHORITY_DENIED",
           "CAPTURE_DEVELOPER_ONLY",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -108099,6 +108381,7 @@
         "x-codes": [
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
@@ -110575,6 +110858,7 @@
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
+          "CONSOLE_ACCESS_REQUIRED",
           "EXPIRY_PAST",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -112666,6 +112950,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -112794,6 +113079,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -112894,6 +113180,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113027,6 +113314,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113131,6 +113419,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113220,6 +113509,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113309,6 +113599,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113417,6 +113708,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113543,6 +113835,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113625,6 +113918,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113831,6 +114125,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -113935,6 +114230,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -114114,6 +114410,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -114220,6 +114517,7 @@
         },
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "DEVELOPER_INVITE_PENDING",
           "DEVELOPER_INVITE_ROLE_NEEDS_SESSION",
           "FORBIDDEN",
@@ -114332,6 +114630,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -114418,6 +114717,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "DEVELOPER_INVITE_CONFLICT",
           "FORBIDDEN",
           "IDP_BUDGET",
@@ -114525,6 +114825,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -114623,6 +114924,7 @@
         },
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "DEVELOPER_INVITE_ROLE_NEEDS_SESSION",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -115785,6 +116087,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -116318,6 +116621,7 @@
           "BRAND_ASSET_NOT_FOUND",
           "BRAND_MARK_NOT_ALLOWED",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -116437,6 +116741,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_BYTES",
@@ -117076,6 +117381,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "API_KEY_RESTRICTED_ROUTE",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -117175,6 +117481,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "API_KEY_RESTRICTED_ROUTE",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -117277,6 +117584,7 @@
         },
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -117366,6 +117674,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -117460,6 +117769,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -117583,6 +117893,7 @@
         },
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -117687,6 +117998,7 @@
         },
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -118220,6 +118532,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -118447,6 +118760,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -118580,6 +118894,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_BYTES",
@@ -118700,6 +119015,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -118783,6 +119099,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -118893,6 +119210,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ASSET_SLOT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -118990,6 +119308,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -119119,6 +119438,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BRAND_MARK_NOT_ALLOWED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -119250,6 +119570,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -119376,6 +119697,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -119470,6 +119792,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -119557,6 +119880,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -119660,6 +119984,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "GOOGLE_ISSUER_NOT_OWNED",
           "GOOGLE_ISSUER_NOT_SHARED",
@@ -119734,6 +120059,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -119846,6 +120172,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -119953,6 +120280,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -120067,6 +120395,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -120147,6 +120476,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -120238,6 +120568,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -120334,6 +120665,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -120443,6 +120775,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -120980,6 +121313,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -121059,6 +121393,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -121139,6 +121474,7 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HOLD_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -121241,6 +121577,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_CURSOR",
@@ -121335,6 +121672,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -121499,6 +121837,7 @@
           "conditional": false
         },
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -125555,7 +125894,8 @@
                 "groups": [
                   "northwind"
                 ],
-                "developer": false
+                "developer": false,
+                "personal": false
               }
             }
           }
@@ -125575,6 +125915,7 @@
                     "Access"
                   ],
                   "developer": false,
+                  "personal": false,
                   "state": "accepted",
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999,
@@ -125684,6 +126025,7 @@
                         "Access"
                       ],
                       "developer": false,
+                      "personal": false,
                       "state": "accepted",
                       "createdAt": 1794362400000,
                       "expiresAt": 1798790399999,
@@ -125851,6 +126193,7 @@
                     "Access"
                   ],
                   "developer": false,
+                  "personal": false,
                   "state": "accepted",
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999,
@@ -126226,6 +126569,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_NOT_CONFIGURED",
           "IDP_SIGN_IN_REQUIRED",
@@ -126676,6 +127020,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_NOT_CONFIGURED",
           "IDP_SIGN_IN_REQUIRED",
@@ -127919,6 +128264,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -128014,6 +128360,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -130287,6 +130634,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -130374,6 +130722,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ARCHIVE_TOO_LARGE",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_CONFLICT",
@@ -130486,6 +130835,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -130591,6 +130941,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -130791,6 +131142,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "KEY_CREATOR_GONE",
@@ -130933,6 +131285,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -131098,6 +131451,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -131306,6 +131660,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -131509,6 +131864,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "KEY_CREATOR_GONE",
@@ -131590,6 +131946,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "KEY_CREATOR_GONE",
@@ -131800,6 +132157,7 @@
         "x-codes": [
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -132036,6 +132394,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -132214,6 +132573,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -132383,6 +132743,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -132467,6 +132828,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -132675,6 +133037,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -132817,6 +133180,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -132935,6 +133299,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -133243,6 +133608,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -133570,6 +133936,7 @@
         "x-codes": [
           "CHANNEL_REPLACE_ALL_OFF",
           "CHANNEL_REPLACE_WINDOW_OPEN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NEW_CODE_UNSUPPORTED",
@@ -133765,6 +134132,7 @@
           "CHANNEL_CLAIMED_ROTATE",
           "CHANNEL_REPLACE_ALL_OFF",
           "CHANNEL_REPLACE_WINDOW_OPEN",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -134159,6 +134527,7 @@
         "x-codes": [
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -134486,6 +134855,7 @@
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -134621,6 +134991,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -134836,6 +135207,7 @@
           "API_KEY_MISSING",
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -135219,6 +135591,7 @@
         "x-codes": [
           "ASSETS_INVALID",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -135343,6 +135716,7 @@
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
           "BLUEPRINT_NOT_SCANNABLE",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_IN_USE",
           "EVENT_MATCH_INPUT",
           "EVENT_NEEDS_CAPACITY",
@@ -135571,6 +135945,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "KEY_CREATOR_GONE",
@@ -135765,6 +136140,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "KEY_CREATOR_GONE",
@@ -135852,6 +136228,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -136013,6 +136390,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -136130,6 +136508,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -136265,6 +136644,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "KEY_CREATOR_GONE",
@@ -136395,6 +136775,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -136576,6 +136957,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -136692,6 +137074,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -136894,6 +137277,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -137073,6 +137457,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -137184,6 +137569,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "KEY_CREATOR_GONE",
@@ -137729,6 +138115,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -137876,6 +138263,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -138078,6 +138466,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -138344,6 +138733,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -138560,6 +138950,7 @@
         },
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -138782,6 +139173,7 @@
         },
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -139049,6 +139441,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -139268,6 +139661,7 @@
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
           "CONNECTION_ORG",
+          "CONSOLE_ACCESS_REQUIRED",
           "CREATE_STALE",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -139409,6 +139803,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -139518,6 +139913,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -139621,6 +140017,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BULK_RUN_ACTIVE",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -139724,6 +140121,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -139825,6 +140223,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BULK_RUN_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -139927,6 +140326,7 @@
           "API_KEY_MISSING",
           "BULK_RUN_ENDED",
           "BULK_RUN_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -140112,6 +140512,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_SLOT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -140199,6 +140600,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -140435,6 +140837,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -140673,6 +141076,7 @@
           "API_KEY_MISSING",
           "ASSET_SLOT",
           "CONNECTION_ORG",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -140785,6 +141189,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -140884,6 +141289,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -140963,6 +141369,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -141044,6 +141451,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -141242,6 +141650,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_SLOT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -141358,6 +141767,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -141443,6 +141853,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -141577,6 +141988,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -141694,6 +142106,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -141791,6 +142204,7 @@
           "ASSET_SIZE",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -141913,6 +142327,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -142029,6 +142444,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -142134,6 +142550,7 @@
           "ASSET_SIZE",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -142269,6 +142686,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -142390,6 +142808,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -142493,6 +142912,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -142585,6 +143005,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -142677,6 +143098,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -142786,6 +143208,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -142995,6 +143418,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -143230,6 +143654,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -143369,6 +143794,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -143500,6 +143926,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BULK_RUN_ACTIVE",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
           "IDENTITY_EXPIRED",
@@ -143630,6 +144057,7 @@
           "CHANNEL_CLAIMED_ROTATE",
           "CHANNEL_REPLACE_ALL_OFF",
           "CHANNEL_REPLACE_WINDOW_OPEN",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -143951,6 +144379,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -144260,6 +144689,7 @@
           "CHANNEL_CLAIMED_ROTATE",
           "CHANNEL_REPLACE_ALL_OFF",
           "CHANNEL_REPLACE_WINDOW_OPEN",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -144392,6 +144822,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -144532,6 +144963,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -144632,6 +145064,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -144728,6 +145161,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -144855,6 +145289,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -144959,6 +145394,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -145061,6 +145497,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -145163,6 +145600,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -145257,6 +145695,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -145341,6 +145780,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -145424,6 +145864,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -145566,6 +146007,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -145674,6 +146116,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -145789,6 +146232,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -145927,6 +146371,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -146056,6 +146501,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -146192,6 +146638,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -146361,6 +146808,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_MAPPINGS_FULL",
@@ -146459,6 +146907,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -146570,6 +147019,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_BUSY",
@@ -146896,6 +147346,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -147194,6 +147645,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_HEADER_TOO_LONG",
@@ -147459,6 +147911,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -147560,6 +148013,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_BUSY",
@@ -147860,6 +148314,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -148161,6 +148616,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -148347,6 +148803,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -148431,6 +148888,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_FILE_GONE",
@@ -148512,6 +148970,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_NOT_FOUND",
@@ -148620,6 +149079,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -148765,6 +149225,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -148922,6 +149383,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -149037,6 +149499,7 @@
           "BUNDLE_MODE_MISMATCH",
           "BUNDLE_NOT_FOUND",
           "BUNDLE_TOO_MANY",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -149153,6 +149616,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BUNDLE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -149229,6 +149693,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BUNDLE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -149325,6 +149790,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "BUNDLE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -149445,6 +149911,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BUNDLE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -149711,6 +150178,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -149844,6 +150312,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -149968,6 +150437,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CAPTURED_EMAIL_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -150084,6 +150554,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CAPTURED_EMAIL_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -150173,6 +150644,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CAPTURED_EMAIL_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -150264,6 +150736,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CAPTURED_EMAIL_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -150465,6 +150938,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -150602,6 +151076,7 @@
           "BROADCAST_UNKNOWN_INPUT",
           "BROADCAST_UNKNOWN_TOKEN",
           "BROADCAST_UNSUPPORTED_FILTER",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -150736,6 +151211,7 @@
           "BROADCAST_NO_RELEASE",
           "BROADCAST_TOO_MANY_TEMPLATES",
           "BROADCAST_UNSUPPORTED_FILTER",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -150856,6 +151332,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BROADCAST_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -150998,6 +151475,7 @@
           "BROADCAST_UNKNOWN_INPUT",
           "BROADCAST_UNKNOWN_TOKEN",
           "BROADCAST_UNSUPPORTED_FILTER",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -151137,6 +151615,7 @@
           "BROADCAST_NOT_FOUND",
           "BROADCAST_PAST",
           "BROADCAST_TOO_FAR",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -151245,6 +151724,7 @@
           "API_KEY_MISSING",
           "BROADCAST_NOT_CANCELLABLE",
           "BROADCAST_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -151374,6 +151854,7 @@
           "BROADCAST_TOO_MANY_TEMPLATES",
           "BROADCAST_UNKNOWN_INPUT",
           "BROADCAST_UNKNOWN_TOKEN",
+          "CONSOLE_ACCESS_REQUIRED",
           "EXPECT_COUNT_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
@@ -151511,6 +151992,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BROADCAST_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -151839,6 +152321,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -151959,6 +152442,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -152079,6 +152563,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -152214,6 +152699,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -152303,6 +152789,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -152409,6 +152896,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -152540,6 +153028,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -152650,6 +153139,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -152782,6 +153272,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BROADCAST_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -152928,6 +153419,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -153013,6 +153505,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -153104,6 +153597,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -153254,6 +153748,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -153380,6 +153875,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -153504,6 +154000,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -153622,6 +154119,7 @@
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
           "BLOCK_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -153756,6 +154254,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -153893,6 +154392,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -153985,6 +154485,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -154083,6 +154584,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -154168,6 +154670,7 @@
           "AI_KEY_SCOPE_MISSING",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -154264,6 +154767,7 @@
           "AI_RUN_ACTIVE",
           "AI_THREAD_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -154418,6 +154922,7 @@
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -154576,6 +155081,7 @@
           "AI_KEY_SCOPE_MISSING",
           "AI_RUN_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -154678,6 +155184,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -154842,6 +155349,7 @@
           "AI_RUN_NOT_FOUND",
           "AI_THREAD_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -154933,6 +155441,7 @@
           "AI_RUN_NOT_FOUND",
           "AI_THREAD_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -155085,6 +155594,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_CELL_TOO_LONG",
@@ -155203,6 +155713,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -155293,6 +155804,7 @@
           "AUTHORITY_DENIED",
           "CONFLICT",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -155406,6 +155918,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -155547,6 +156060,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -155729,6 +156243,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -155881,6 +156396,7 @@
           "AUTHORITY_DENIED",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_CELL_TOO_LONG",
@@ -155983,6 +156499,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -156160,6 +156677,7 @@
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -156241,6 +156759,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -156325,6 +156844,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -156491,6 +157011,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_CELL_TOO_LONG",
@@ -156655,6 +157176,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FILE_EXPIRED",
           "FILE_NOT_FOUND",
           "FORBIDDEN",
@@ -156817,6 +157339,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_CELL_TOO_LONG",
@@ -156908,6 +157431,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_NOT_FOUND",
@@ -157061,6 +157585,7 @@
           "CONNECTION_DISABLED",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_CELL_TOO_LONG",
@@ -157216,6 +157741,7 @@
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FILE_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -157345,6 +157871,7 @@
           "CONNECTION_DISABLED",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_EXPIRED",
@@ -157451,6 +157978,7 @@
           "AUTHORITY_DENIED",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_NOT_FOUND",
@@ -157592,6 +158120,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -157693,6 +158222,7 @@
           "AUTHORITY_DENIED",
           "CONNECTION_CONFLICT",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -157793,6 +158323,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -157931,6 +158462,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -158031,6 +158563,7 @@
           "CONNECTION_NOT_FOUND",
           "CONNECTION_OP_DONE",
           "CONNECTION_OP_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -158123,6 +158656,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -158133,6 +158667,103 @@
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/void-hold": {
+      "post": {
+        "summary": "Confirm or discard a sync held for voiding too many passes",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionsResolveVoidHoldParams"
+              },
+              "example": {
+                "action": "confirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsResolveVoidHoldResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdVoidHold",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "resolveVoidHold"
+        },
+        "description": "Confirms or discards a sync held because it would void too many passes. `action` is `confirm` (the held voids run) or `discard` (they are dropped). Confirming needs a person with a fresh step-up; an API key cannot confirm. Live mode only.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VOID_HOLD_NOT_FOUND",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -158366,6 +158997,7 @@
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FILE_CELL_TOO_LONG",
           "FILE_DAMAGED",
           "FORBIDDEN",
@@ -158602,6 +159234,7 @@
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FILE_CELL_TOO_LONG",
           "FILE_DAMAGED",
           "FORBIDDEN",
@@ -158765,6 +159398,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -158910,6 +159544,7 @@
           "CONNECTION_CONFLICT",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -159006,6 +159641,7 @@
           "AUTHORITY_DENIED",
           "CONNECTION_CONFLICT",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -159191,6 +159827,7 @@
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FILE_CELL_TOO_LONG",
           "FILE_DAMAGED",
           "FORBIDDEN",
@@ -159288,6 +159925,7 @@
           "AUTHORITY_DENIED",
           "CONNECTION_CONFLICT",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FILE_CELL_TOO_LONG",
@@ -159384,6 +160022,7 @@
           "CONNECTION_CONFLICT",
           "CONNECTION_DISABLED",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -159515,6 +160154,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -159661,6 +160301,7 @@
           "CONNECTION_CONFLICT",
           "CONNECTION_NOT_FOUND",
           "CONNECTOR_UNKNOWN",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -159802,6 +160443,7 @@
           "AUTHORITY_DENIED",
           "CONNECTION_CONFLICT",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -159952,6 +160594,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -160080,6 +160723,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -160204,6 +160848,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONNECTOR_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -160393,6 +161038,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -160509,6 +161155,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -160638,6 +161285,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -160780,6 +161428,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -160880,6 +161529,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -161004,6 +161654,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "CAPTURE_URL_FIXED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -161097,6 +161748,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -161206,6 +161858,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -161319,6 +161972,7 @@
           "CAPTURE_DEVELOPER_ONLY",
           "CAPTURE_NOT_STORED",
           "CAPTURE_TOO_LARGE",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -161444,6 +162098,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "CAPTURE_DEVELOPER_ONLY",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -161632,6 +162287,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -161737,6 +162393,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -161847,6 +162504,7 @@
           "CAPTURE_DEVELOPER_ONLY",
           "CAPTURE_NOT_STORED",
           "CAPTURE_TOO_LARGE",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -161947,6 +162605,7 @@
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
           "CAPTURE_DEVELOPER_ONLY",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -162147,6 +162806,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -162236,6 +162896,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -162362,6 +163023,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -162452,6 +163114,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_PENDING",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
@@ -162561,6 +163224,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -162753,6 +163417,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -162870,6 +163535,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -162975,6 +163641,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -163206,6 +163873,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -164227,6 +164895,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -164345,6 +165014,7 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -164427,6 +165097,7 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_RUN_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -164511,6 +165182,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -164757,6 +165429,7 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_NOT_CONFIGURED",
           "IDP_SIGN_IN_REQUIRED",
@@ -164863,6 +165536,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -165049,6 +165723,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -165154,6 +165829,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -165243,6 +165919,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -165330,6 +166007,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -165432,6 +166110,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -165514,6 +166193,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
@@ -166019,6 +166699,7 @@
             "session": []
           }
         ],
+        "x-human-only": "apply",
         "x-platform-scope": "platform:users",
         "summary": "Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute.",
         "operationId": "polaris-access.postUsersByIdRoles",
@@ -167680,6 +168361,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -167824,6 +168506,7 @@
           "API_KEY_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -167985,6 +168668,7 @@
           "API_KEY_NOT_ROTATABLE",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -168116,6 +168800,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -168215,6 +168900,7 @@
           "API_KEY_CHANGED",
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -168371,6 +169057,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -168533,6 +169220,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -168664,6 +169352,7 @@
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
+          "CONSOLE_ACCESS_REQUIRED",
           "EXPIRY_PAST",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -168764,6 +169453,7 @@
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
           "API_KEY_RETIRE_SET",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -168865,6 +169555,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -168961,6 +169652,7 @@
           "conditional": true
         },
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -169087,6 +169779,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -169156,6 +169849,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -169232,6 +169926,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -169439,6 +170134,7 @@
           "AUDIT_LIMIT_TOO_HIGH",
           "AUDIT_WINDOW_REQUIRED",
           "AUDIT_WINDOW_TOO_WIDE",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -169810,6 +170506,7 @@
           "AUDIT_WINDOW_REQUIRED",
           "AUDIT_WINDOW_TOO_WIDE",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -180907,6 +181604,10 @@
                               "channel_off",
                               "print_replaced",
                               "print_voided",
+                              "code_expired",
+                              "code_used",
+                              "level_too_low",
+                              "rolling_failed",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
@@ -182138,6 +182839,41 @@
                             "escalated"
                           ]
                         },
+                        "needsLevel": {
+                          "type": "string",
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top"
+                          ]
+                        },
+                        "decidedLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top",
+                            null
+                          ]
+                        },
+                        "comingName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "extendedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
                         "raisedAt": {
                           "type": "integer",
                           "minimum": 0
@@ -182216,6 +182952,7 @@
                             "auto",
                             "admin",
                             "requester",
+                            "on_device",
                             null
                           ]
                         },
@@ -182590,6 +183327,41 @@
                               "escalated"
                             ]
                           },
+                          "needsLevel": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high",
+                              "top"
+                            ]
+                          },
+                          "decidedLevel": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high",
+                              "top",
+                              null
+                            ]
+                          },
+                          "comingName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "extendedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
                           "raisedAt": {
                             "type": "integer",
                             "minimum": 0
@@ -182668,6 +183440,7 @@
                               "auto",
                               "admin",
                               "requester",
+                              "on_device",
                               null
                             ]
                           },
@@ -182991,6 +183764,41 @@
                             "escalated"
                           ]
                         },
+                        "needsLevel": {
+                          "type": "string",
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top"
+                          ]
+                        },
+                        "decidedLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top",
+                            null
+                          ]
+                        },
+                        "comingName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "extendedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
                         "raisedAt": {
                           "type": "integer",
                           "minimum": 0
@@ -183069,6 +183877,7 @@
                             "auto",
                             "admin",
                             "requester",
+                            "on_device",
                             null
                           ]
                         },
@@ -183435,6 +184244,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -183513,6 +184357,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -183841,6 +184686,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -183919,6 +184799,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -184090,7 +184971,8 @@
                     "enum": [
                       "approved",
                       "denied",
-                      "handled"
+                      "handled",
+                      "come_here"
                     ]
                   },
                   "denyReason": {
@@ -184105,6 +184987,164 @@
                   "pin": {
                     "type": "string",
                     "pattern": "^\\d{6}$"
+                  },
+                  "stepUp": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "pin": {
+                            "type": "string",
+                            "pattern": "^\\d{6}$"
+                          }
+                        },
+                        "required": [
+                          "pin"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "read": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1024
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "camera",
+                                      "wedge",
+                                      "nfc"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "code",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "tag": {
+                                    "type": "object",
+                                    "properties": {
+                                      "uid": {
+                                        "type": "string",
+                                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                                      },
+                                      "uidRandom": {
+                                        "type": "boolean"
+                                      },
+                                      "tech": {
+                                        "type": "string",
+                                        "enum": [
+                                          "a",
+                                          "b",
+                                          "isodep",
+                                          "v",
+                                          "f",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "type2",
+                                          "type3",
+                                          "type4",
+                                          "type5",
+                                          "classic",
+                                          "unknown"
+                                        ]
+                                      },
+                                      "chip": {
+                                        "type": "string",
+                                        "maxLength": 40,
+                                        "pattern": "^[\\x20-\\x7E]*$"
+                                      },
+                                      "ndefWritable": {
+                                        "type": "boolean"
+                                      },
+                                      "capacity": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 65535
+                                      },
+                                      "locked": {
+                                        "type": "boolean"
+                                      },
+                                      "ndef": {
+                                        "type": "object",
+                                        "properties": {
+                                          "type": {
+                                            "type": "string",
+                                            "enum": [
+                                              "U",
+                                              "T"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "minLength": 1
+                                          }
+                                        },
+                                        "required": [
+                                          "type",
+                                          "value"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "native",
+                                          "webnfc",
+                                          "reader",
+                                          "keyboard"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "tech",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "method": {
+                                    "type": "string",
+                                    "enum": [
+                                      "nfc"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "tag",
+                                  "method"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "pin": {
+                            "type": "string",
+                            "pattern": "^\\d{6}$"
+                          }
+                        },
+                        "required": [
+                          "read"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
                   },
                   "version": {
                     "type": "integer",
@@ -184289,6 +185329,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -184367,6 +185442,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -184696,6 +185772,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -184774,6 +185885,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -189047,6 +190159,7 @@
         "x-codes": [
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "DEVICE_KIND_FIXED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
@@ -189192,6 +190305,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -189327,6 +190441,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -189476,6 +190591,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -189630,6 +190746,7 @@
         "x-codes": [
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -189836,6 +190953,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -189931,6 +191049,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -190018,6 +191137,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -190109,6 +191229,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -190255,6 +191376,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -190334,6 +191456,7 @@
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
           "CONNECTION_ORG",
+          "CONSOLE_ACCESS_REQUIRED",
           "CREATE_STALE",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -190462,6 +191585,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -190670,6 +191794,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -190827,6 +191952,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ADMITS_TOO_MANY",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -190975,6 +192101,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ADMITS_TOO_MANY",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -191138,6 +192265,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -191301,6 +192429,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ADMITS_TOO_MANY",
+          "CONSOLE_ACCESS_REQUIRED",
           "DEVICE_KIND_FIXED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
@@ -191489,6 +192618,7 @@
         "x-codes": [
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_MATCH_INPUT",
           "EVENT_NEEDS_CAPACITY",
           "EVENT_NOT_FOUND",
@@ -191695,6 +192825,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -191989,6 +193120,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ADMITS_TOO_MANY",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -192287,6 +193419,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -192579,6 +193712,7 @@
         "x-codes": [
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "DEVICE_KIND_FIXED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
@@ -192894,6 +194028,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -193135,6 +194270,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "DEVICE_KIND_FIXED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -193378,6 +194514,7 @@
         "x-codes": [
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -193527,6 +194664,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ADMITS_TOO_MANY",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -193745,6 +194883,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -193921,6 +195060,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -194035,6 +195175,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "HELP_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
@@ -194260,6 +195401,41 @@
                         "escalated"
                       ]
                     },
+                    "needsLevel": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top"
+                      ]
+                    },
+                    "decidedLevel": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "top",
+                        null
+                      ]
+                    },
+                    "comingName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "extendedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
                     "raisedAt": {
                       "type": "integer",
                       "minimum": 0
@@ -194338,6 +195514,7 @@
                         "auto",
                         "admin",
                         "requester",
+                        "on_device",
                         null
                       ]
                     },
@@ -194457,6 +195634,7 @@
           "ACTOR_CHANGED",
           "API_KEY_NO_APPROVAL",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -194623,6 +195801,10 @@
                               "channel_off",
                               "print_replaced",
                               "print_voided",
+                              "code_expired",
+                              "code_used",
+                              "level_too_low",
+                              "rolling_failed",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
@@ -196768,6 +197950,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -196874,6 +198057,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_MATCH_INPUT",
           "EVENT_NEEDS_CAPACITY",
           "EVENT_NOT_FOUND",
@@ -196980,6 +198164,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -197089,6 +198274,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_MATCH_INPUT",
           "EVENT_NEEDS_CAPACITY",
           "EVENT_NOT_FOUND",
@@ -197195,6 +198381,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_IN_USE",
           "EVENT_NOT_FOUND",
           "FORBIDDEN",
@@ -197310,6 +198497,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "EVENT_ARCHIVED",
           "EVENT_MATCH_INPUT",
           "EVENT_NOT_FOUND",
@@ -198045,6 +199233,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -198139,6 +199328,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -198264,6 +199454,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -198360,6 +199551,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -198459,6 +199651,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -198530,6 +199723,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -198674,6 +199868,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -198780,6 +199975,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -198908,6 +200104,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -199022,6 +200219,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -199136,6 +200334,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -199221,6 +200420,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -199944,6 +201144,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -200048,6 +201249,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -200139,6 +201341,7 @@
         "x-codes": [
           "AGREEMENT_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -200244,6 +201447,7 @@
           "AGREEMENT_ARCHIVED",
           "AGREEMENT_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -200352,6 +201556,7 @@
         "x-codes": [
           "AGREEMENT_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -200450,6 +201655,7 @@
           "AGREEMENT_NOT_FOUND",
           "AGREEMENT_VERSION_RACE",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -200560,6 +201766,7 @@
           "AGREEMENT_VERSION_NOT_FOUND",
           "AGREEMENT_VERSION_PUBLISHED",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -200662,6 +201869,7 @@
           "AGREEMENT_NOT_FOUND",
           "AGREEMENT_VERSION_NOT_FOUND",
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -200818,6 +202026,10 @@
                 "channel_off",
                 "print_replaced",
                 "print_voided",
+                "code_expired",
+                "code_used",
+                "level_too_low",
+                "rolling_failed",
                 "already_done",
                 "cooldown",
                 "not_yet_valid",
@@ -200972,6 +202184,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -201112,6 +202325,10 @@
                 "channel_off",
                 "print_replaced",
                 "print_voided",
+                "code_expired",
+                "code_used",
+                "level_too_low",
+                "rolling_failed",
                 "already_done",
                 "cooldown",
                 "not_yet_valid",
@@ -201192,6 +202409,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_CURSOR",
@@ -201301,6 +202519,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -201640,6 +202859,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -201775,6 +202995,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -201952,6 +203173,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -202146,6 +203368,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -202365,6 +203588,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -202558,6 +203782,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
@@ -202731,6 +203956,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "CSRF_ORIGIN",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
@@ -202868,6 +204094,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -202990,6 +204217,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -203117,6 +204345,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -203242,6 +204471,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -203438,6 +204668,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -203551,6 +204782,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -203669,6 +204901,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -203776,6 +205009,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -203887,6 +205121,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -204014,6 +205249,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -204123,6 +205359,7 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -204239,6 +205476,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "ENROLLMENT_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -204356,6 +205594,7 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "ENROLLMENT_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -204463,6 +205702,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "ENROLLMENT_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -204594,6 +205834,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -204724,6 +205965,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -204856,6 +206098,7 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
@@ -204974,6 +206217,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -205083,6 +206327,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -205210,6 +206455,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -205336,6 +206582,7 @@
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -205462,6 +206709,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -205580,6 +206828,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -205711,6 +206960,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -205823,6 +207073,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -205933,6 +207184,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -206052,6 +207304,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -206162,6 +207415,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_EMPTY",
@@ -206265,6 +207519,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
@@ -208920,6 +210175,7 @@
         "x-codes": [
           "ACTOR_CHANGED",
           "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
@@ -208939,102 +210195,6 @@
           "UNAUTHENTICATED",
           "UNSAFE_URL",
           "VALIDATION",
-          "WORKBENCH_TEST_ONLY"
-        ]
-      }
-    },
-    "/api/v1/connections/{id}/void-hold": {
-      "post": {
-        "summary": "Confirm or discard a sync held for voiding too many passes",
-        "tags": [
-          "connections"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConnectionsResolveVoidHoldParams"
-              },
-              "example": {
-                "action": "confirm"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConnectionsResolveVoidHoldResponse"
-                },
-                "example": {
-                  "ok": true
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "connections.postConnectionsByIdVoidHold",
-        "x-sdk": {
-          "resource": "connections",
-          "method": "resolveVoidHold"
-        },
-        "description": "Confirms or discards a sync held for voiding too many passes. Confirming needs a person with step-up.",
-        "security": [
-          {
-            "apiKey": [
-              "connections:write"
-            ]
-          },
-          {
-            "session": []
-          }
-        ],
-        "x-sign-in": "idp",
-        "x-step-up": {
-          "maxAgeSec": 600,
-          "conditional": true
-        },
-        "x-codes": [
-          "API_KEY_MISSING",
-          "CONNECTION_NOT_FOUND",
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
-          "NOT_FOUND",
-          "ORG_FORBIDDEN",
-          "RATE_LIMITED",
-          "SANDBOX_TEST_ONLY",
-          "STEP_UP_REQUIRED",
-          "UNAUTHENTICATED",
-          "VALIDATION",
-          "VOID_HOLD_NOT_FOUND",
           "WORKBENCH_TEST_ONLY"
         ]
       }
