@@ -1,20 +1,34 @@
+import { Check } from 'lucide-react';
 import { scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
+import { Button } from '../../../ui/button.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
+import { keyLabel } from '../keys.ts';
 import { type SearchResult, statePill } from '../lists/search-results.tsx';
-import { RecordBand } from './record-band.tsx';
+import { Kbd } from '../workspace/command-field.tsx';
 import { RecordIdentity } from './record-identity.tsx';
-import type { Band, Presence } from './record-model.ts';
+import type { Presence } from './record-model.ts';
+import './record-keys.css';
 
 type Row = SearchResult['items'][number];
 const R = OPERATOR_COPY.record;
-const BAND: Band = { tone: 'preview', title: R.preview, sub: null, pill: null, at: null };
 
 /**
  * A highlighted search hit, drawn from the search row. Nothing is asked of the server: a resolve
  * shows up as a live row on monitors, and arrowing through eight hits is not eight lookups.
  */
-export function RecordPreview({ row, timeZone }: { row: Row; timeZone: string | undefined }) {
+export function RecordPreview({
+  row,
+  timeZone,
+  onOpen,
+  onCheckIn,
+}: {
+  row: Row;
+  timeZone: string | undefined;
+  onOpen: () => void;
+  onCheckIn: () => void;
+}) {
+  const checkable = row.status === 'active' && row.doorState !== 'in';
   const pill = statePill(row, timeZone);
   const presence: Presence | null = row.doorState
     ? {
@@ -27,14 +41,6 @@ export function RecordPreview({ row, timeZone }: { row: Row; timeZone: string | 
   return (
     <div className="op-rec-wrap">
       <article className="op-rec" data-tone="preview" data-source="preview" data-testid="op-record">
-        <RecordBand
-          band={BAND}
-          where={null}
-          timeZone={timeZone}
-          undo={null}
-          kind="ready"
-          reason={null}
-        />
         <RecordIdentity
           who={{
             name: row.title,
@@ -50,6 +56,29 @@ export function RecordPreview({ row, timeZone }: { row: Row; timeZone: string | 
           presence={row.status === 'active' ? presence : null}
           photo={null}
         />
+        <div className="op-actions" data-testid="op-preview-actions">
+          {checkable ? (
+            <Button
+              variant="primary"
+              data-primary
+              data-command="check-in-row"
+              iconStart={<Check aria-hidden />}
+              aria-keyshortcuts="Meta+Enter Control+Enter"
+              onClick={onCheckIn}
+            >
+              {R.checkIn}
+              <span className="op-keycap" aria-hidden>
+                <Kbd>{keyLabel('⌘↵')}</Kbd>
+              </span>
+            </Button>
+          ) : null}
+          <Button variant="outline" data-command="open" aria-keyshortcuts="Enter" onClick={onOpen}>
+            {OPERATOR_COPY.idle.open}
+            <span className="op-keycap" aria-hidden>
+              <Kbd>↵</Kbd>
+            </span>
+          </Button>
+        </div>
       </article>
     </div>
   );

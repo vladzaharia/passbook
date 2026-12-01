@@ -40,8 +40,8 @@ async function pending() {
   const now = kit.clock.now();
   await run(
     kit.env.DB,
-    'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_seen_at = ?, staff_confirmed_at = ? WHERE id = ?',
-    [boss.id, now, now, now, answerer.id],
+    'UPDATE scanners SET staff_id = ?, staff_since = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?), staff_seen_at = ?, staff_confirmed_at = ? WHERE id = ?',
+    [boss.id, now, boss.id, now, now, answerer.id],
   );
   const act = {
     idempotencyKey: key(),

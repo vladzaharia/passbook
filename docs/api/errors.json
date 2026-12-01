@@ -2551,6 +2551,24 @@
       ]
     },
     {
+      "code": "GUEST_CODE_EXHAUSTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "GUEST_CODE_NOT_ENABLED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "HELP_NOT_FOUND",
       "statuses": [
         404
@@ -2621,6 +2639,15 @@
       ],
       "modules": [
         "connections"
+      ]
+    },
+    {
+      "code": "HOST_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
       ]
     },
     {
@@ -4060,6 +4087,60 @@
       ]
     },
     {
+      "code": "KIOSK_FIELDS_UNAVAILABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_NOT_KIOSK",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_TOO_MANY_LOOKUPS",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "LAST_EMAIL",
       "statuses": [
         409
@@ -4824,6 +4905,7 @@
         "broadcasts",
         "connections",
         "identities",
+        "kiosk",
         "message-rules",
         "metrics",
         "nfc",
@@ -5095,6 +5177,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "passes",
         "prints"
       ]
@@ -6337,6 +6420,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -6346,6 +6430,7 @@
         404
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -6432,6 +6517,7 @@
         404
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -7272,9 +7358,15 @@
     {
       "code": "STAFF_SIGN_IN_REQUIRED",
       "statuses": [
+        403,
+        409
+      ],
+      "primary": [
+        403,
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },

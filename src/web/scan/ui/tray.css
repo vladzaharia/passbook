@@ -83,7 +83,7 @@
 .scan-key {
   display: grid;
   place-items: center;
-  height: clamp(56px, 7.1dvh, 60px);
+  height: clamp(48px, 7.1dvh, 60px);
   padding: 0;
   border: 0;
   border-radius: 16px;
@@ -131,13 +131,14 @@
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
-  height: 56px;
-  padding: 0 16px;
+  height: 92px;
+  padding: 12px 16px;
+  resize: none;
   border: 1.5px solid var(--sd-rule);
   border-radius: 16px;
   background: var(--sd-inset);
   color: var(--sd-strong);
-  font: 500 24px / 32px var(--pk-font-mono);
+  font: 500 clamp(16px, 5.4vw, 24px) / 32px var(--pk-font-mono);
   letter-spacing: 0.04em;
 }
 .scan-code-field:focus {

@@ -154,7 +154,7 @@
         {
           "type": "text",
           "x": 152.073,
-          "baseline": 118.577,
+          "baseline": 116.284,
           "width": 15.854,
           "size": 2.469,
           "color": "#000000",
@@ -168,15 +168,30 @@
         },
         {
           "type": "text",
-          "x": 122.747,
-          "baseline": 122.693,
-          "width": 74.507,
+          "x": 138.551,
+          "baseline": 120.4,
+          "width": 42.898,
           "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0.141,
           "runs": [
             {
-              "text": "PK7Q M3XR TWA2 D5HJ N6BV 4CEY LZG",
+              "text": "H6K3 4V5J W3T8 34MM",
+              "face": "JetBrainsMono-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 138.551,
+          "baseline": 124.986,
+          "width": 42.898,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0.141,
+          "runs": [
+            {
+              "text": "494V M3W5 9W3W WK9J",
               "face": "JetBrainsMono-Bold"
             }
           ]

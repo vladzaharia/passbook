@@ -3376,5 +3376,65 @@
   "billing.postPlatformOrgsByIdBillingOverlay": {
     "resource": "platform.orgs.billing",
     "method": "acceptOverlay"
+  },
+  "scan.postScanKioskConfirm": {
+    "resource": "terminal.kiosk",
+    "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskLookup": {
+    "resource": "terminal.kiosk",
+    "method": "lookup",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskStaffLookup": {
+    "resource": "terminal.kiosk",
+    "method": "searchStaff",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "passes.postPassesByIdGuestCode": {
+    "resource": "passes",
+    "method": "rotateGuestCode"
+  },
+  "scan-hosts.getScanHosts": {
+    "resource": "scanHosts",
+    "method": "list"
+  },
+  "scan-hosts.postScanHosts": {
+    "resource": "scanHosts",
+    "method": "create"
+  },
+  "scan-hosts.patchScanHostsById": {
+    "resource": "scanHosts",
+    "method": "update"
+  },
+  "scan.getScanKioskHosts": {
+    "resource": "terminal.kioskHosts",
+    "method": "list",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdPause": {
+    "resource": "scanningSessions.devices",
+    "method": "pause"
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdResume": {
+    "resource": "scanningSessions.devices",
+    "method": "resume"
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
+    "resource": "scanningSessions.devices",
+    "method": "reload"
+  },
+  "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus": {
+    "resource": "scanningSessions.devices",
+    "method": "kioskStatus"
+  },
+  "scanners.getKioskPresets": {
+    "resource": "scanningSessions",
+    "method": "kioskPresets"
   }
 }
