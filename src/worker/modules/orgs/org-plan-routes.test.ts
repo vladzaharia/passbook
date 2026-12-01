@@ -183,6 +183,47 @@ describe('GET /orgs/{id}/plan', () => {
   });
 });
 
+describe('GET /platform/orgs/{id}/plan', () => {
+  const mirror = (orgId: string) => `/api/v1/platform/orgs/${orgId}/plan`;
+
+  it('serves the same read to a platform admin and a platform:orgs key', async () => {
+    const p = await setup();
+    const own = await plan(p);
+    const res = await call('GET', mirror(p.orgId), p.root);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual(own);
+    const key = fake.platformKey({ scopes: ['platform:orgs'] });
+    expect((await call('GET', mirror(p.orgId), key)).status).toBe(200);
+  });
+
+  it('answers 404 for an unknown org', async () => {
+    const p = await setup();
+    const res = await call('GET', mirror('00000000-0000-7000-8000-000000000000'), p.root);
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { code: string }).code).toBe('ORG_NOT_FOUND');
+  });
+
+  it("refuses a platform key for a personal org's plan", async () => {
+    const { fx, env, clock } = rk.kit;
+    const user = await makeUser(fx);
+    const session = await makeSession(fx, { userId: user.id, roles: ['admin', 'user'] });
+    await ensurePersonalOrg(createServiceContext(env, { clock }), {
+      userId: user.id,
+      sessionId: await sha256Hex(session.cookieValue),
+    });
+    const org = await personalOrgIdOf(env.DB, user.id);
+    const key = fake.platformKey({ scopes: ['platform:orgs'] });
+    const res = await call('GET', mirror(org?.id ?? ''), key);
+    expect(res.status).toBe(403);
+  });
+
+  it('refuses a tenant session', async () => {
+    const p = await setup();
+    expect([403, 404]).toContain((await call('GET', mirror(p.orgId), p.admin)).status);
+  });
+});
+
 describe('what the platform lets through', () => {
   it('lowers the daily caps to the platform maximums, and drops join when it is off', async () => {
     const p = await setup();
