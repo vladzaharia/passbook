@@ -17,10 +17,14 @@ export const CreatePlatformInvitationSchema = z
       .default([]),
     /** Also grants platform developer access, which needs a PassBook sign-in to accept. */
     developer: z.boolean().default(false),
-    /** Also grants the personal-org role at accept; only with `developer`. */
+    /** Also grants the personal-org role at accept; only with `developer`. Refused until P5 lands. */
     personal: z.boolean().default(false),
   })
   .refine((v) => v.developer || v.groups.length > 0, 'Choose a group or developer access.')
+  .refine((v) => !v.personal, {
+    message: 'Personal org access is not available yet.',
+    path: ['personal'],
+  })
   .refine((v) => !v.personal || v.developer, {
     message: 'Personal org access needs developer access.',
     path: ['personal'],

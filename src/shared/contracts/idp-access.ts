@@ -123,9 +123,12 @@ export const AccessViewSchema = z.object({
 });
 export type AccessView = z.infer<typeof AccessViewSchema>;
 
+/** Roles an admin or platform key may grant now. `personal` is stored and mirrored but not grantable until P4 (pipeline) and P6 (web) land. */
+export const GRANTABLE_ROLES = ['developer', 'support'] as const;
+
 /** `grant: false` revokes. Console follows memberships and is never granted here. */
 export const GrantRoleSchema = z.strictObject({
-  role: z.enum(['developer', 'support', 'personal']),
+  role: z.enum(GRANTABLE_ROLES),
   grant: z.boolean(),
 });
 export type GrantRole = z.infer<typeof GrantRoleSchema>;

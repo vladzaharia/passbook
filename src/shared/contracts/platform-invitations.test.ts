@@ -8,11 +8,14 @@ describe('CreatePlatformInvitationSchema personal', () => {
     expect(CreatePlatformInvitationSchema.parse({ ...base, developer: true }).personal).toBe(false);
   });
 
-  it('is valid with developer', () => {
-    expect(
-      CreatePlatformInvitationSchema.safeParse({ ...base, developer: true, personal: true })
-        .success,
-    ).toBe(true);
+  it('is refused with developer until P5 lifts it', () => {
+    const r = CreatePlatformInvitationSchema.safeParse({
+      ...base,
+      developer: true,
+      personal: true,
+    });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0]?.path).toEqual(['personal']);
   });
 
   it('is refused without developer, even beside a group', () => {

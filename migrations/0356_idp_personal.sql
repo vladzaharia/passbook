@@ -112,7 +112,8 @@ WHEN EXISTS (SELECT 1 FROM idp_drift WHERE id = NEW.id)
 BEGIN SELECT RAISE(ABORT, 'UNIQUE constraint failed: idp_drift.id'); END;
 -- rebuild:end
 
--- `personal` is a role key like `support`: never a custom or adopted group key.
+-- `personal` is a role key like `support`: never a custom or adopted group key. The binding has never been on in
+-- production, so no `idp_groups` row with this key exists to handle.
 CREATE TRIGGER idp_groups_reserved_personal BEFORE INSERT ON idp_groups
 WHEN NEW.key = 'personal'
 BEGIN SELECT RAISE(ABORT, 'CHECK constraint failed: reserved group key'); END;
