@@ -36,12 +36,62 @@ public final class BridgeSessionTest {
         assertSame(proxy, session.replyChannel());
     }
 
-    @Test public void helloAfterAnUntrustedPageStartIsStillAnswered() throws Exception {
+    @Test public void helloAfterAnUntrustedPageStartIsRefused() throws Exception {
         BridgeSession<Object> session = new BridgeSession<>();
         session.pageStarted(false);
+        assertFalse(session.accept(json(HELLO), new Object()));
         assertFalse(session.canSend());
-        assertTrue(session.accept(json(HELLO), new Object()));
+        assertFalse(session.isReady());
+    }
+
+    @Test public void lateHelloFromTheOutgoingPageCannotRetrustAnUntrustedPage() throws Exception {
+        BridgeSession<Object> session = new BridgeSession<>();
+        session.pageStarted(true);
+        session.accept(json(HELLO), new Object());
+        session.pageStarted(false);
+        assertFalse(session.accept(json(HELLO), new Object()));
+        assertFalse(session.isReady());
+        assertNull(session.replyChannel());
+    }
+
+    @Test public void helloBeforeItsOwnPageStartKeepsTheSession() throws Exception {
+        BridgeSession<Object> session = new BridgeSession<>();
+        Object proxy = new Object();
+        assertTrue(session.accept(json(HELLO), proxy));
+        assertTrue(session.pageStarted(true));
         assertTrue(session.canSend());
+        assertSame(proxy, session.replyChannel());
+        assertEquals(2, session.version());
+        assertTrue(session.feature("nativeSignIn"));
+        assertTrue(session.accept(json("{\"version\":2,\"op\":\"start\"}"), proxy));
+    }
+
+    @Test public void helloOfTheNewPageBeatingItsStartKeepsTheNewSession() throws Exception {
+        BridgeSession<Object> session = new BridgeSession<>();
+        Object first = new Object();
+        Object second = new Object();
+        session.pageStarted(true);
+        session.accept(json(HELLO), first);
+        session.accept(json("{\"version\":1,\"op\":\"hello\"}"), second);
+        assertTrue(session.pageStarted(true));
+        assertSame(second, session.replyChannel());
+        assertEquals(1, session.version());
+    }
+
+    @Test public void normalPageStartAfterHelloStillDropsTheSession() throws Exception {
+        BridgeSession<Object> session = new BridgeSession<>();
+        session.pageStarted(true);
+        session.accept(json(HELLO), new Object());
+        assertFalse(session.pageStarted(true));
+        assertFalse(session.isReady());
+    }
+
+    @Test public void earlyHelloDoesNotSurviveAnUntrustedPageStart() throws Exception {
+        BridgeSession<Object> session = new BridgeSession<>();
+        session.accept(json(HELLO), new Object());
+        assertFalse(session.pageStarted(false));
+        assertFalse(session.isReady());
+        assertFalse(session.pageStarted(true));
     }
 
     @Test public void secondHelloReplacesTheReplyChannelAndFeatures() throws Exception {
@@ -57,6 +107,7 @@ public final class BridgeSessionTest {
 
     @Test public void pageStartDropsTheOldSession() throws Exception {
         BridgeSession<Object> session = new BridgeSession<>();
+        session.pageStarted(true);
         session.accept(json(HELLO), new Object());
         session.pageStarted(true);
         assertFalse(session.isReady());

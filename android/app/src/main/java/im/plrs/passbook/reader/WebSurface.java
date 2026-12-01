@@ -73,7 +73,7 @@ public final class WebSurface implements BridgeEmitter {
     private final Hooks hooks;
     private final Listener listener;
     private final WebViewAssetLoader assets;
-    private ReaderConfig config;
+    private volatile ReaderConfig config;
     private final BridgeSession<JavaScriptReplyProxy> session = new BridgeSession<>();
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -114,8 +114,8 @@ public final class WebSurface implements BridgeEmitter {
                 return assets.shouldInterceptRequest(request.getUrl());
             }
             @Override public void onPageStarted(WebView web, String url, android.graphics.Bitmap icon) {
-                invalidate();
-                session.pageStarted(trusted(url));
+                // A hello that beat this callback keeps its session, and the handlers keep what it set up.
+                if (!session.pageStarted(trusted(url))) listener.reset();
                 allowAutoplay(url);
                 listener.loadStarted();
             }
