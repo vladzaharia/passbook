@@ -366,6 +366,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/orgs/:orgId/exports/:exportId/link",
         "POST /api/v1/orgs/:orgId/identities/apple",
         "POST /api/v1/orgs/:orgId/reopen",
+        "POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire",
         "POST /api/v1/orgs/:orgId/wallet-accounts/google/managed",
         "POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke",
         "POST /api/v1/passes/bulk",
