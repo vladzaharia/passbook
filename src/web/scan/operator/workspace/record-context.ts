@@ -46,7 +46,8 @@ export function recordContext({
       machine({ type: 'dismiss' });
       op.send({ t: 'close' });
       op.setQuery(q);
-      requestAnimationFrame(() => focusSearch(false));
+      // Touch focuses a field only inside a tap; this runs a frame later and would raise the keyboard.
+      if (!op.touch) requestAnimationFrame(() => focusSearch(false));
     },
     undo:
       op.undoable && result?.scanId && result.scanId === op.state.recent[0]?.scanId
