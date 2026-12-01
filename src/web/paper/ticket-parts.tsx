@@ -171,12 +171,12 @@ export function BuddyCameo({ p }: { p: TicketProps }) {
 }
 
 /** The PassBook mark in the ink of the line it ends: no tile, no colour, strokes in currentColor. */
-function PaperMark({ name }: { name: string }) {
+function PaperMark({ name, decorative }: { name: string; decorative?: boolean }) {
   return (
     <svg
       viewBox="0 0 20 20"
-      role="img"
-      aria-label={name}
+      role={decorative ? 'presentation' : 'img'}
+      aria-label={decorative ? undefined : name}
       width="1.6em"
       height="1.6em"
       fill="none"
@@ -194,18 +194,19 @@ function PaperMark({ name }: { name: string }) {
   );
 }
 
-/** "Powered by PassBook" as a quiet line, or the mark alone, by the org's footer choice; nothing at `none`. */
+/** "Powered by", the mark and the name as a quiet line, or the mark alone, by the org's footer choice; nothing at `none`. */
 export function Credit({ mark }: { mark: BrandMark | undefined }) {
   const credit = passbookCredit(mark);
   return credit ? (
     <span className="pp-passbook">
-      {credit.text}
-      {credit.mark && <PaperMark name={credit.name} />}
+      {credit.text && `${credit.text} `}
+      {credit.mark && <PaperMark name={credit.name} decorative={credit.label} />}
+      {credit.label && ` ${credit.name}`}
     </span>
   ) : null;
 }
 
-/** Footer: print number and issue time, then "Issued with PassBook" with the optional buddy above. */
+/** Footer: print number and issue time, then the PassBook credit with the optional buddy above. */
 export function Foot({
   p,
   className = '',

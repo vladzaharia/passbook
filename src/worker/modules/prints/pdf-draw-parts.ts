@@ -1,7 +1,7 @@
 import { setGraphicsState } from 'pdf-lib';
 import { PAPER_SPECS, type PaperSpec } from '../../../passkit/template/paper.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
-import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
+import { type PassbookCredit, passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { groupPrintCode, PRINT_COPY } from '../../../shared/copy/print.ts';
 import { codeLabel } from '../../../web/paper/ticket-parts.tsx';
 import { footMeta } from '../../../web/paper/ticket-text.ts';
@@ -128,6 +128,22 @@ export function codeMark(
   return centre;
 }
 
+/** Space between the words and the mark, as a multiple of the credit text's size. */
+const GAP = 0.45;
+
+/** Width of the credit at `size`: "Powered by", the mark and the name, or the mark alone. */
+export function creditWidth(
+  pen: Pen,
+  credit: PassbookCredit,
+  size: number,
+  style: TextStyle,
+): number {
+  const st = { ...style, size };
+  const words = [credit.text, credit.label ? credit.name : ''].filter(Boolean);
+  const gaps = words.length * size * GAP;
+  return markWidth(size) + gaps + words.reduce((n, w) => n + pen.measure(w, st), 0);
+}
+
 /** The PassBook credit for `mark`, right-aligned to `right`, on the text baseline `baseline`; nothing at `none`. Returns its width. */
 export function passbookLine(
   pen: Pen,
@@ -141,13 +157,20 @@ export function passbookLine(
   if (!credit) return 0;
   // A coloured strip passes its own ink: the grey of a white page would vanish on the band.
   const style = { ...PASSBOOK, size, ...(color ? { color } : {}) };
-  if (credit.mark) {
-    drawMark(pen, right, baseline, size, style.color);
-    return markWidth(size);
+  const gap = size * GAP;
+  let x = right;
+  if (credit.label) {
+    x -= pen.measure(credit.name, style);
+    pen.text(credit.name, x, pen.topFor(style, baseline), style);
+    x -= gap;
   }
-  const width = pen.measure(credit.text, style);
-  pen.text(credit.text, right - width, pen.topFor(style, baseline), style);
-  return width;
+  drawMark(pen, x, baseline, size, style.color);
+  x -= markWidth(size);
+  if (credit.text) {
+    x -= gap + pen.measure(credit.text, style);
+    pen.text(credit.text, x, pen.topFor(style, baseline), style);
+  }
+  return right - x;
 }
 
 export const META: TextStyle = { size: 2.3989, font: 'regular', color: COLORS.muted };
@@ -164,9 +187,7 @@ export function footRow(
 ): void {
   const meta = [footMeta(s.content, s.issued), extra].filter(Boolean).join(' · ');
   const credit = passbookCredit(s.mark);
-  const used = credit
-    ? (credit.mark ? markWidth(PASSBOOK.size) : pen.measure(credit.text, PASSBOOK)) + 6
-    : 0;
+  const used = credit ? creditWidth(pen, credit, PASSBOOK.size, PASSBOOK) + 6 : 0;
   pen.text(pen.wrap(meta, w - used - reserve, META, 1)[0] ?? '', x, top, META);
   passbookLine(pen, s.mark, x + w, pen.baselineOf(META, top));
 }

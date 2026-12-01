@@ -8,7 +8,7 @@ import type { PrintDesign, PrintMotif } from '../../../passkit/print/schema.ts';
 import type { PaperDesign } from '../../../passkit/template/paper.ts';
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
-import { creditWords, passbookCredit } from '../../../shared/copy/passbook-credit.ts';
+import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { drawPaperCode, type SlotCodeDrawing } from '../../../web/paper/drawing.ts';
 import type { ImageSource } from './pdf-images-types.ts';
@@ -202,7 +202,13 @@ export function specInput(
     ...(sheet.issued?.at
       ? { issued: { n: sheet.issued.generation, at: sheet.issued.at, zone } }
       : {}),
-    ...(credit ? { credit: creditWords(credit) } : {}),
+    ...(credit
+      ? {
+          credit: credit.text,
+          creditMark: credit.mark,
+          ...(credit.label ? { creditName: credit.name } : {}),
+        }
+      : {}),
     // What the door and the links hold: the guard keeps all of it off the paper.
     credentials: {
       scanCode: pass.scanCode,

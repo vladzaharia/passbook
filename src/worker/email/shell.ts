@@ -141,19 +141,27 @@ export const markLine = (mark: EmailBrand['mark'] | undefined) => {
   return credit ? creditWords(credit) : null;
 };
 
-/** The mark alone as an image (light, with a dark swap), named PassBook; the text line otherwise. */
-const markImageHtml = (base: string) => {
+/** The mark as an image (light, with a dark swap) with the alt text `alt`. */
+const markImageHtml = (base: string, alt: string) => {
   const { size } = EMAIL_MARK;
   const src = (scheme: 'light' | 'dark') =>
     escapeHtml(`${base}${markPath(scheme, 2)} 2x, ${base}${markPath(scheme, 3)} 3x`);
-  return `<picture><source srcset="${src('dark')}" media="(prefers-color-scheme: dark)"><img src="${escapeHtml(`${base}${markPath('light', 2)}`)}" srcset="${src('light')}" alt="PassBook" width="${size}" height="${size}" border="0" style="display:inline-block;width:${size}px;height:${size}px;border:0;outline:none;text-decoration:none"></picture>`;
+  return `<picture><source srcset="${src('dark')}" media="(prefers-color-scheme: dark)"><img src="${escapeHtml(`${base}${markPath('light', 2)}`)}" srcset="${src('light')}" alt="${alt}" width="${size}" height="${size}" border="0" style="display:inline-block;vertical-align:middle;width:${size}px;height:${size}px;border:0;outline:none;text-decoration:none"></picture>`;
 };
 
 const markHtml = (brand: EmailBrand | undefined) => {
   const credit = passbookCredit(brand?.mark);
   if (!credit) return '';
   const inner =
-    credit.mark && brand?.base ? markImageHtml(brand.base) : escapeHtml(creditWords(credit));
+    credit.mark && brand?.base
+      ? [
+          credit.text && `${escapeHtml(credit.text)}&nbsp;`,
+          markImageHtml(brand.base, credit.label ? '' : escapeHtml(credit.name)),
+          credit.label && `&nbsp;${escapeHtml(credit.name)}`,
+        ]
+          .filter(Boolean)
+          .join('')
+      : escapeHtml(creditWords(credit));
   return `<tr><td class="e-muted" align="center" style="padding:16px 0 0;${type('xs')};color:${EMAIL_LIGHT.muted}">${inner}</td></tr>`;
 };
 
