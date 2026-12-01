@@ -1,9 +1,13 @@
+import {
+  CATALOG_PATCH_ISSUE_CODES,
+  type CatalogPatchIssueCode,
+} from '@/shared/contracts/catalog-drafts.ts';
 import { ENTITLEMENT_KEYS } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { type CellIssue, cellId } from './draft-edits.ts';
 import type { Matrix } from './matrix-model.ts';
 
-/** What a refused PATCH (422 CATALOG_PATCH_INVALID) names: cells it can place, and the rest as text. */
+/** What a refused PATCH (422 CATALOG_PATCH_INVALID or CATALOG_PATCH_UNKNOWN) names: cells it can place, and the rest as text. */
 export interface PatchProblems {
   /** Message by `cellId`. */
   cells: ReadonlyMap<string, string>;
@@ -11,39 +15,49 @@ export interface PatchProblems {
   list: string[];
 }
 
-/**
- * The problem's detail is `Invalid: value for <plan>.<key>, <plan>.<key> set and removed, key <key> (<plan>), key <key>.`
- * Keys hold dots, so a plan is whichever plan id prefixes the pair.
- */
-export function readPatchProblems(detail: string, matrix: Matrix): PatchProblems {
+export interface PatchIssue {
+  path: string;
+  message: string;
+  code?: string | undefined;
+}
+
+const ISSUE_COPY: Record<CatalogPatchIssueCode, string> = {
+  unknown_key: 'Unknown feature.',
+  null_not_allowed: 'Needs a value.',
+  invalid_value: 'Not a valid value.',
+  set_and_removed: 'Set and removed.',
+  unknown: 'Not found.',
+};
+
+const copyFor = (issue: PatchIssue): string =>
+  (CATALOG_PATCH_ISSUE_CODES as readonly string[]).includes(issue.code ?? '')
+    ? ISSUE_COPY[issue.code as CatalogPatchIssueCode]
+    : issue.message;
+
+/** An RFC 6901 pointer's segments, unescaped. */
+const segments = (path: string): string[] =>
+  path
+    .split('/')
+    .slice(1)
+    .map((s) => s.replaceAll('~1', '/').replaceAll('~0', '~'));
+
+/** Reads the problem's `issues`: `/planValues/<plan>/<key>` and `/removeValues/<plan>/<key>` are cells. */
+export function readPatchProblems(issues: readonly PatchIssue[], matrix: Matrix): PatchProblems {
   const cells = new Map<string, string>();
   const list: string[] = [];
-  const planIds = matrix.plans.map((p) => p.id);
   const keys = ENTITLEMENT_KEYS as readonly string[];
-  const pair = (text: string) => {
-    const plan = planIds.find((p) => text.startsWith(`${p}.`));
-    const key = plan ? text.slice(plan.length + 1) : undefined;
-    return plan && key && keys.includes(key) ? { plan, key } : undefined;
-  };
-  const note = (plan: string, key: string, what: string) => {
-    const label = ENTITLEMENT_LABEL[key as keyof typeof ENTITLEMENT_LABEL];
-    const name = matrix.plans.find((p) => p.id === plan)?.name ?? plan;
-    cells.set(cellId(plan, key), what);
-    list.push(`${label}, ${name}: ${what}`);
-  };
-  for (const item of detail
-    .replace(/^Invalid:\s*/, '')
-    .replace(/\.$/, '')
-    .split(', ')) {
-    const value = /^value for (.+)$/.exec(item);
-    const both = /^(.+) set and removed$/.exec(item);
-    const unknown = /^key (\S+) \((\S+)\)$/.exec(item);
-    const at = pair(value?.[1] ?? both?.[1] ?? '');
-    if (at && value) note(at.plan, at.key, 'Not a valid value.');
-    else if (at && both) note(at.plan, at.key, 'Set and removed.');
-    else if (unknown?.[1] && unknown[2] && planIds.includes(unknown[2]))
-      cells.set(cellId(unknown[2], unknown[1]), 'Unknown feature.');
-    if (!at) list.push(item ? `${item}.` : '');
+  const planName = (id: string) => matrix.plans.find((p) => p.id === id)?.name;
+  for (const issue of issues) {
+    const [area, plan, key, ...rest] = segments(issue.path);
+    const cellArea = area === 'planValues' || area === 'removeValues';
+    const name = plan ? planName(plan) : undefined;
+    if (cellArea && plan && key && rest.length === 0 && name && keys.includes(key)) {
+      const what = copyFor(issue);
+      cells.set(cellId(plan, key), what);
+      list.push(`${ENTITLEMENT_LABEL[key as keyof typeof ENTITLEMENT_LABEL]}, ${name}: ${what}`);
+    } else if (cellArea && plan && !key) {
+      list.push(`${name ?? plan}: ${copyFor(issue)}`);
+    } else list.push(issue.message);
   }
   return { cells, list: list.filter(Boolean) };
 }

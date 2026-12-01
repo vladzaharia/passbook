@@ -345,14 +345,17 @@ describe('No limit', () => {
     const user = await open(
       '/admin/platform/catalog/2',
       saving(() =>
-        problem(422, 'CATALOG_PATCH_INVALID', 'Invalid: value for starter.templates, key nope.'),
+        problem(422, 'CATALOG_PATCH_INVALID', 'Invalid: value for starter.templates.', [
+          { path: '/planValues/starter/templates', message: 'Bad.', code: 'invalid_value' },
+          { path: '/rows/9', message: 'Unknown row.', code: 'unknown' },
+        ]),
       ),
     );
     await noLimit(user);
     const dialog = await saveDraft(user);
     const alert = await within(dialog).findByRole('alert');
     expect(alert).toHaveTextContent('Templates, Admit One: Not a valid value.');
-    expect(alert).toHaveTextContent('key nope.');
+    expect(alert).toHaveTextContent('Unknown row.');
     expect(within(dialog).getByRole('button', { name: 'Save draft' })).toBeEnabled();
     expect(
       screen

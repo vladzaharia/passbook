@@ -66,7 +66,8 @@ export const isCatalogNotDraft = (cause: unknown): boolean =>
 
 /** The draft refused the patch: a key or value it names is not valid (422). */
 export const isPatchInvalid = (cause: unknown): boolean =>
-  isApiError(cause) && cause.code === 'CATALOG_PATCH_INVALID';
+  isApiError(cause) &&
+  (cause.code === 'CATALOG_PATCH_INVALID' || cause.code === 'CATALOG_PATCH_UNKNOWN');
 
 /** A save the draft refused because it changed since it was read (If-Match mismatch). */
 export const isCatalogConflict = (cause: unknown): boolean =>

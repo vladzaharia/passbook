@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ENTITLEMENT_KEYS } from '@/shared/contracts/entitlements.ts';
+import type { ApiError } from '@/web/lib/errors.ts';
 import { toast } from '@/web/ui/index.ts';
 import { type ChangedCells, changedUnderEdits } from './draft-conflicts.ts';
 import { type CellEdits, editCount, NO_EDITS, placeViolations, toPatch } from './draft-edits.ts';
@@ -71,7 +72,7 @@ export function useSaveDraft(opts: {
         setPhase({ kind: 'published', version, lost: editCount(edits) });
       else if (isCatalogConflict(cause)) setPhase({ kind: 'conflict' });
       else if (isPatchInvalid(cause)) {
-        const problems = readPatchProblems((cause as Error).message, matrix);
+        const problems = readPatchProblems((cause as ApiError).issues, matrix);
         setRefused({ edits, cells: problems.cells });
         setPhase({ kind: 'invalid', problems: problems.list });
       } else {
