@@ -24,11 +24,13 @@ import {
   finishOnOriginal,
   HOLD_TTL_MS,
   mapNtag,
+  OPEN_PROGRAM_CAP,
   programError,
 } from './program-recover.ts';
 import { hex, openSession, type SessionState, sealSession, unhex } from './program-seal.ts';
 import {
   onlyProgrammableKeyset,
+  openProgramCount,
   type ProgramAuthority,
   type ProgramRow,
   programByIdem,
@@ -162,6 +164,8 @@ async function begin(
 ): Promise<Started | null> {
   const version = await activeVersion(ctx.env.DB, tag.keysetId);
   if (version === null) throw programError('KEYSET_NOT_PROGRAMMABLE');
+  if ((await openProgramCount(ctx.env.DB, a.orgId, a.mode, a.actor)) >= OPEN_PROGRAM_CAP)
+    throw programError('TAG_PROGRAM_RATE_LIMITED');
   const id = ctx.ids.id();
   const now = ctx.clock.now();
   const hold = await newHold(actorKeyOf(a), req, a.relay);

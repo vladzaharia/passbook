@@ -12,6 +12,9 @@ export const HOLD_TTL_MS = 60_000;
  */
 export const ATTEMPT_CAP = 6;
 
+/** Holds one device or key may have open at once. */
+export const OPEN_PROGRAM_CAP = 3;
+
 const STATUS: Record<TagProgramErrorCode, number> = {
   TAG_MOVED: 409,
   TAG_NOT_BLANK: 409,
@@ -70,4 +73,17 @@ export function oldKeysFromProbe(
     else return null;
   }
   return old;
+}
+
+/**
+ * Whether the four key-version answers cannot come from a genuine torn program. The script changes keys 1 to 4 in
+ * order, so a real tear leaves a changed prefix and a factory rest: all factory, or a factory slot ahead of a
+ * changed one, is a clone's or a relay's.
+ */
+export function cloneSuspected(bodies: Uint8Array[]): boolean {
+  if (bodies.length !== 4) return false;
+  const factory = bodies.map((b) => b.length === 1 && b[0] === 0);
+  return (
+    factory.every(Boolean) || factory.some((x, i) => x && factory.slice(i + 1).some((y) => !y))
+  );
 }

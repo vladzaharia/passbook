@@ -49,6 +49,7 @@ export const programAudit = (
   detail: {
     hint: row.hint,
     ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}),
+    ...(a.actor.userId ? { userId: a.actor.userId } : {}),
     ...(a.relay ? { relay: a.relay } : {}),
     ...detail,
   },

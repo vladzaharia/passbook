@@ -1,87 +1,101 @@
 import { transportAllows } from '../../../shared/contracts/reader-bridge.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { AuthContext } from '../../platform/auth-types.ts';
-import { type Check, rowIs } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import type { ScanActor } from '../scan/actor.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/authority-checks.ts';
-import { notFound } from './program-hold.ts';
+import { tagRights } from '../scan/tags-inspect.ts';
 import { programError } from './program-recover.ts';
 import type { ProgramRelay } from './program-seal.ts';
-import { adminReportedDevice, reportedCapabilities } from './repo-program-device.ts';
+import { reportedCapabilities } from './repo-program-device.ts';
 import type { ProgramAuthority } from './repo-programs.ts';
 
-/** A relay is allowed or it is not: the refusal never says which condition failed. */
-const refused = () => programError('TAG_PROGRAM_RELAY');
+/** Off unless "1": the device relay waits for the attested relay, since the app's "native" is a client claim. */
+export const programRelayEnabled = (env: { DEVICE_PROGRAM_RELAY_ENABLED?: string }): boolean =>
+  env.DEVICE_PROGRAM_RELAY_ENABLED === '1';
+
+/**
+ * A relay is allowed or it is not: the refusal never says which condition failed. The log keeps the reason
+ * under a stable code, never the tag, the transcript or a key.
+ */
+function refused(ctx: ServiceContext, orgId: string | null, reason: string) {
+  ctx.log.warn('nfc.program.relay_refused', { orgId, code: 'TAG_PROGRAM_RELAY', reason });
+  return programError('TAG_PROGRAM_RELAY');
+}
+
+/** What the scanner's own tag settings let this device bind; `never` and an admin principal bind nothing. */
+export function bindRights(actor: ScanActor): { assign: boolean; assignAll: boolean } {
+  try {
+    const rights = tagRights(actor);
+    return { assign: rights.assign !== 'never', assignAll: rights.assignAll !== 'never' };
+  } catch {
+    // tagRights refuses an admin, a role below Desk and `never`: each means no binding here.
+    return { assign: false, assignAll: false };
+  }
+}
 
 /**
  * Who may program a Secure tag, and over what. The keys never reach a browser, a kiosk or a Screen:
- * the caller is a staff device whose last report is the iOS or Android app, on a reader transport that
- * `PROGRAM_TRANSPORTS` allows, with a Manager bound on it (or an admin acting through that device).
- * `transport` is null on a continuation: the hold's sealed state carries the one it started with.
+ * the caller is a staff device whose fresh report is the iOS or Android app, on a reader transport that
+ * `PROGRAM_TRANSPORTS` allows, with a Manager bound on it, or an admin signed in to that device's own managed
+ * setup. `transport` is null on a continuation: the hold's sealed state carries the one it started with.
+ * The device path is off (`DEVICE_PROGRAM_RELAY_ENABLED`) until the attested relay can vouch for "native".
  */
 export async function scannerProgramAuthority(
   ctx: ServiceContext,
   actor: ScanActor,
   transport: string | null,
 ): Promise<ProgramAuthority> {
-  if (actor.terminal || actor.apiKeyId) throw refused();
-  if (transport !== null && !transportAllows('program', transport)) throw refused();
-  const { scanner } = actor;
-  let scannerId: string;
-  let platform: ProgramRelay['platform'] | undefined;
-  const extra: Check[] = [];
-  if (actor.principal === 'admin') {
-    // An admin has no device of its own on the request: it acts through the device it last reported from.
-    const device = await adminReportedDevice(ctx.env.DB, actor.orgId, actor.mode, actor.actor.id);
-    if (!device) throw refused();
-    scannerId = device.scannerId;
-    platform = device.capabilities?.native?.platform;
-    extra.push(
-      rowIs(
-        'scanners',
-        scannerId,
-        { credential_epoch: device.credentialEpoch, revoked_at: null },
-        'actor',
-      ),
-    );
-  } else {
-    if (!scanner || !isStaffDeviceRole(scanner.deviceRole)) throw refused();
-    if (!actor.staff || actor.role !== 'manager') throw refused();
-    scannerId = scanner.id;
-    platform = (await reportedCapabilities(ctx.env.DB, actor.orgId, scannerId))?.native?.platform;
-  }
-  if (!platform) throw refused();
+  const { scanner, orgId } = actor;
+  if (!programRelayEnabled(ctx.env)) throw refused(ctx, orgId, 'flag_off');
+  if (actor.terminal || actor.apiKeyId) throw refused(ctx, orgId, 'principal');
+  if (transport !== null && !transportAllows('program', transport))
+    throw refused(ctx, orgId, 'transport');
+  if (!scanner || !isStaffDeviceRole(scanner.deviceRole)) throw refused(ctx, orgId, 'device');
+  const admin = actor.principal === 'admin';
+  // An admin counts only through a managed setup (it carries the scanner); a bare admin session has no device.
+  if (!admin && (!actor.staff || actor.role !== 'manager')) throw refused(ctx, orgId, 'staff');
+  const report = await reportedCapabilities(
+    ctx.env.DB,
+    orgId,
+    scanner.id,
+    actor.mode,
+    ctx.clock.now(),
+  );
+  const platform = report?.native?.platform;
+  if (!platform) throw refused(ctx, orgId, 'report');
   return {
-    orgId: actor.orgId,
+    orgId,
     mode: actor.mode,
     principal: scanPrincipal(actor),
-    checks: [
-      ...scanCapabilityChecks(actor),
-      ...scanActorChecks(actor, { now: ctx.clock.now() }),
-      ...extra,
-    ],
-    actor: { type: 'scanner', id: scannerId, staffId: actor.staff?.id ?? null },
+    checks: [...scanCapabilityChecks(actor), ...scanActorChecks(actor, { now: ctx.clock.now() })],
+    actor: {
+      type: 'scanner',
+      id: scanner.id,
+      staffId: actor.staff?.id ?? null,
+      userId: admin ? actor.actor.id : null,
+    },
     relay: { platform, transport: transport ?? '' },
-    manager: true,
-    rights: { assign: true, assignAll: true },
+    manager: !admin && actor.role === 'manager',
+    rights: bindRights(actor),
   };
 }
 
 /**
  * A live `nfc:keys` key of the org drives the org's own reader. It continues only its own holds and never
- * assigns a tag to a pass or person. Another org's key, a test-mode key and a platform key find nothing.
+ * assigns a tag to a pass or person. Another org's key, a test-mode key and a platform key are refused alike.
  */
 export async function keyProgramAuthority(
   ctx: ServiceContext,
   auth: AuthContext | undefined,
   transport: string | null,
 ): Promise<ProgramAuthority> {
-  if (auth?.kind !== 'api_key') throw refused();
-  if (!auth.orgId || auth.mode !== 'live') throw notFound();
-  if (transport !== null && !transportAllows('program', transport)) throw refused();
+  if (auth?.kind !== 'api_key') throw refused(ctx, null, 'principal');
+  if (!auth.orgId || auth.mode !== 'live') throw refused(ctx, auth.orgId ?? null, 'key');
+  if (transport !== null && !transportAllows('program', transport))
+    throw refused(ctx, auth.orgId, 'transport');
   const authority = await tenantAuthorityOf(ctx, auth, auth.orgId, 'scanning:manage');
   const relay: ProgramRelay = { platform: 'api', transport: transport ?? '' };
   return {

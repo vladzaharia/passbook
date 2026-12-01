@@ -15,6 +15,8 @@ export interface ProgramActor {
   /** The scanner id or the API key id. */
   id: string;
   staffId: string | null;
+  /** The admin who acts through a managed device; audited, never a hold identity. */
+  userId?: string | null;
 }
 
 /**
@@ -169,6 +171,22 @@ export async function unresolvedByRef(
 }
 
 /** A start this actor already made with this key. */
+/** Programs this actor has open (started or scripted) right now. */
+export async function openProgramCount(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  actor: ProgramActor,
+): Promise<number> {
+  const r = await first<{ n: number }>(
+    db,
+    `SELECT COUNT(*) AS n FROM nfc_tag_programs
+      WHERE org_id = ? AND mode = ? AND actor_key = ? AND state IN ('started', 'scripted')`,
+    [orgId, mode, `${actor.type}:${actor.id}`],
+  );
+  return r?.n ?? 0;
+}
+
 export async function programByIdem(
   db: D1Database,
   orgId: string,
