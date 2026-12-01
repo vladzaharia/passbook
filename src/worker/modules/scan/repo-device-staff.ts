@@ -145,7 +145,12 @@ export async function unbindStaff(
       staff_auth_epoch: 0,
     },
     inc: ['updated_at'],
-    where: { id: scanner.id, staff_id: scanner.staffId, staff_since: scanner.staffSince },
+    where: {
+      id: scanner.id,
+      staff_id: scanner.staffId,
+      staff_since: scanner.staffSince,
+      staff_auth_epoch: scanner.staffAuthEpoch,
+    },
     returning: ['id'],
   });
   let results: D1Result[];

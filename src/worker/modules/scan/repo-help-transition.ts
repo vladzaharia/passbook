@@ -3,6 +3,7 @@ import type { ScanHelpState } from '../../../shared/contracts/scan-help.ts';
 import { batch, first, run, type SqlValue, stmt } from '../../platform/db.ts';
 import { RACE_HELP_TRANSITION } from './race-tags.ts';
 import { APPROVE_AS_COUNT_SQL, approveAsUsed } from './repo-approvers.ts';
+import { liveBindingSql } from './repo-staff-binding-check.ts';
 
 export interface HelpAt {
   orgId: string;
@@ -12,6 +13,8 @@ export interface HelpAt {
   version: number;
   /** Fences a step out of open or claimed to a request still in time; only the expiry itself passes null. */
   now: number | null;
+  /** A staff decider's sign-in must still stand, at the epoch the guard proved, in the same statement. */
+  binding?: { scannerId: string; staffId: string; epoch: number; now: number };
 }
 
 /** The approver's hourly cap, checked inside the same statement that writes the approval. */
@@ -34,6 +37,7 @@ function transitionStmt(
   for (const name of columns)
     if (!/^[a-z_][a-z0-9_]*$/.test(name)) throw new Error(`Invalid SQL identifier: ${name}`);
   const marks = at.from.map(() => '?').join(',');
+  const live = liveBindingSql('d', 's', at.binding?.now ?? 0);
   return stmt(
     db,
     `${RACE_HELP_TRANSITION} UPDATE scan_help_requests SET ${columns.map((c) => `${c}=?`).join(', ')}${columns.length ? ', ' : ''}version=version+1
@@ -42,6 +46,12 @@ function transitionStmt(
          ? ` AND (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=? AND mode=? AND decided_at>? AND ${APPROVED}
               AND decided_by_staff_id IS ? AND decided_by_user_id IS ?)
               + (${APPROVE_AS_COUNT_SQL}) < ?`
+         : ''
+     }${
+       at.binding
+         ? ` AND EXISTS (SELECT 1 FROM scanners d, scan_staff s WHERE d.id=? AND d.org_id=? AND d.mode=?
+              AND d.revoked_at IS NULL AND d.staff_id=? AND s.id=d.staff_id AND s.org_id=d.org_id
+              AND s.auth_epoch=? AND ${live.sql})`
          : ''
      } RETURNING id`,
     [
@@ -65,6 +75,16 @@ function transitionStmt(
             cap.staffId,
             cap.staffId,
             cap.limit,
+          ]
+        : []),
+      ...(at.binding
+        ? [
+            at.binding.scannerId,
+            at.orgId,
+            at.mode,
+            at.binding.staffId,
+            at.binding.epoch,
+            ...live.params,
           ]
         : []),
     ],

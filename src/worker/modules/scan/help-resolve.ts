@@ -23,6 +23,7 @@ import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
 import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
+import { scanEpochsOf } from './scan-epochs.ts';
 
 export { APPROVALS_PER_HOUR };
 
@@ -151,8 +152,11 @@ export async function resolveHelp(
     if (row.kind !== 'approval') throw stale();
     assertRole(row, who);
   }
+  // The epoch the guard proved is the one recorded: a re-read could launder a bump since then.
+  const captured = who.staffId ? scanEpochsOf(actor)?.staff : undefined;
   const staff = who.staffId ? await helpStaff(ctx.env.DB, actor.orgId, who.staffId) : null;
-  if (who.staffId && !staff) throw helpError('HELP_ROLE', 'This person can no longer answer.');
+  if (who.staffId && (!staff || captured?.id !== who.staffId || staff.auth_epoch !== captured.auth))
+    throw helpError('HELP_ROLE', 'This person can no longer answer.');
   if (
     row.kind === 'approval' &&
     !(await remoteApprovalsOn(ctx.env.DB, row.org_id, row.mode, row.session_id))
@@ -161,7 +165,7 @@ export async function resolveHelp(
   const approving = body.outcome === 'approved';
   if (approving) await assertUnderCap(ctx, actor, who);
   const now = ctx.clock.now();
-  const epoch = staff?.auth_epoch ?? null;
+  const epoch = captured?.auth ?? null;
   const denyReason = body.outcome === 'denied' ? (body.denyReason ?? 'other') : null;
   const done = await decideHelp(
     ctx.env.DB,
@@ -172,6 +176,9 @@ export async function resolveHelp(
       from: ['open', 'claimed'],
       version: row.version,
       now,
+      ...(who.staffId && who.scannerId && captured
+        ? { binding: { scannerId: who.scannerId, staffId: who.staffId, epoch: captured.auth, now } }
+        : {}),
     },
     {
       state,

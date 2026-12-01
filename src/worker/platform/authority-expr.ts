@@ -56,10 +56,14 @@ export const jsonSet = (path: string, value: SqlValue): SetExpr => {
 /** `column = COALESCE(column, value)`: fill once. */
 export const coalesceTo = (value: SqlValue): SetExpr => new SetExpr('coalesce', value);
 // Closed set of readable table/column pairs; names come from here, never from the caller.
-const SCALAR_SOURCES: Record<string, readonly string[]> = { scan_staff: ['auth_epoch'] };
+const SCALAR_SOURCES: ReadonlyMap<string, readonly string[]> = new Map([
+  ['scan_staff', ['auth_epoch']],
+]);
+const readable = (table: string, column: string): boolean =>
+  SCALAR_SOURCES.get(table)?.includes(column) === true;
 /** `column = (SELECT <column> FROM <table> WHERE id = ? AND org_id = ?)`: a value a statement earlier in the batch just moved. */
 export const scalarFrom = (table: string, column: string, id: string, orgId: string): SetExpr => {
-  if (!SCALAR_SOURCES[table]?.includes(column))
+  if (!readable(table, column))
     throw new AuthorityError('GRANT_BAD_IDENTIFIER', `Not a readable column: ${table}.${column}`);
   return new SetExpr('scalar_from', id, undefined, { table, column, orgId });
 };
@@ -99,6 +103,11 @@ export function renderSet(column: string, value: SetValue, params: SqlValue[]): 
     case 'scalar_from': {
       const from = value.from;
       if (!from) throw new AuthorityError('GRANT_BAD_PURPOSE', 'scalar_from has no source.');
+      if (!readable(from.table, from.column))
+        throw new AuthorityError(
+          'GRANT_BAD_IDENTIFIER',
+          `Not a readable column: ${from.table}.${from.column}`,
+        );
       params.push(value.value, from.orgId);
       return `${column} = (SELECT ${identifier(from.column)} FROM ${identifier(from.table)} WHERE id = ? AND org_id = ?)`;
     }

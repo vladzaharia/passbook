@@ -1,7 +1,12 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
-import { ConflictError, ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
+import {
+  AppError,
+  ConflictError,
+  ForbiddenError,
+  UnauthenticatedError,
+} from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { captureCredentialKeyEnv } from '../passes/credential-keyset.ts';
@@ -105,7 +110,13 @@ export async function staffSession(
           );
         await checkSignInFence(ctx, scanner, staff);
       } catch (error) {
-        await unbindStaff(ctx, scanner);
+        // The refusal is the answer; a failed cleanup must not replace it.
+        await unbindStaff(ctx, scanner).catch((unbindError: unknown) => {
+          ctx.log.error('scan.staff_unbind_failed', {
+            scannerId: scanner.id,
+            code: unbindError instanceof AppError ? unbindError.code : 'SCAN_STAFF_UNBIND_FAILED',
+          });
+        });
         throw error;
       }
       await bindStaff(

@@ -244,6 +244,27 @@ describe('approve as (D29)', () => {
       expect(after).toBe(before);
     });
 
+    it('a binding that moved on its own (scan_staff untouched) is refused by the commit fence alone', async () => {
+      const w = await world();
+      const moveBinding = () =>
+        run(
+          kit.env.DB,
+          'UPDATE scanners SET staff_auth_epoch = staff_auth_epoch + 1 WHERE id = ?',
+          [w.b.id],
+        );
+      vi.mocked(approvalsSince)
+        .mockResolvedValueOnce(0)
+        .mockImplementationOnce(async () => {
+          await moveBinding();
+          return 0;
+        });
+      const done = () =>
+        all<{ n: number }>(kit.env.DB, "SELECT COUNT(*) n FROM scans WHERE state='done'");
+      const before = (await done())[0]?.n;
+      expect(await code(await w.go())).toBe('APPROVE_AS_NOT_ALLOWED');
+      expect((await done())[0]?.n).toBe(before);
+    });
+
     it('the tapper whose own epoch moved is refused before the pre-read matters', async () => {
       const w = await world();
       await bump(w.s.staff.id);

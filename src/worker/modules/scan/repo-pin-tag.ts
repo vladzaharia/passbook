@@ -131,7 +131,13 @@ export async function setOwnPinGrant(
       staff_seen_at: now,
       updated_at: maxNow(now),
     },
-    where: { id: scanner.id, staff_id: staff.id },
+    where: {
+      id: scanner.id,
+      staff_id: staff.id,
+      staff_auth_epoch: staff.authEpoch,
+      staff_since: scanner.staffSince,
+    },
+    require: 'one',
   });
   g.add(grantedAudit(g, ctx, change.audit));
   await g.commit();
