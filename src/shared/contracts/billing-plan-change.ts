@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import type { RateLineKind } from '../billing/rate/types.ts';
+import { BILLED_METERS } from '../catalog/types.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 
 const LocalDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -22,13 +24,28 @@ export const PlanChangeBodySchema = z.strictObject({
 });
 export type PlanChangeInput = z.output<typeof PlanChangeBodySchema>;
 
+const LINE_KINDS = [
+  'plan',
+  'addon',
+  'extra',
+  'proration',
+  'auto_up',
+  'addon_included',
+  'addon_mapped',
+  'over_cap',
+  'event_pass',
+  'event_pass_extra',
+  'credit',
+  'credit_carry',
+] as const satisfies readonly RateLineKind[];
+
 const Line = z.object({
-  kind: z.string(),
+  kind: z.enum(LINE_KINDS),
   amountMinor: z.number().int(),
   plan: z.string().optional(),
   to: z.string().optional(),
   addonId: z.string().optional(),
-  meter: z.string().optional(),
+  meter: z.enum(BILLED_METERS).optional(),
   quantity: z.number().int().optional(),
 });
 
@@ -59,7 +76,7 @@ export const PlanChangePreviewSchema = z.object({
   ),
   allowances: z.array(
     z.object({
-      meter: z.string(),
+      meter: z.enum(BILLED_METERS),
       from: z.number().int().nullable(),
       to: z.number().int().nullable(),
     }),

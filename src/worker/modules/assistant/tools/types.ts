@@ -32,6 +32,8 @@ export interface ToolScope {
   kind: RunKind;
   /** The run's target template, or null for a new template. */
   templateId: string | null;
+  /** The run's target Test pass, set only for a pass run. */
+  passId?: string | null;
 }
 
 export type ToolRunner = (use: ToolUse) => Promise<ToolResult>;

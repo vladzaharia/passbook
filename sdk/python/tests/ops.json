@@ -400,11 +400,7 @@
     "charged": 0
    },
    "proposal": {
-    "templateId": "x",
-    "baseVersion": "x",
-    "ops": [
-     {}
-    ]
+    "kind": "template"
    },
    "links": [
     "x"
@@ -444,10 +440,7 @@
   "idempotent": false,
   "raw": false,
   "cursor": null,
-  "result": {
-   "templateId": "x",
-   "version": "x"
-  }
+  "result": {}
  },
  {
   "id": "assistant.postAssistantRunsByIdCancel",
@@ -481,11 +474,7 @@
     "charged": 0
    },
    "proposal": {
-    "templateId": "x",
-    "baseVersion": "x",
-    "ops": [
-     {}
-    ]
+    "kind": "template"
    },
    "links": [
     "x"
@@ -534,6 +523,38 @@
    },
    "paused": false,
    "banner": "budget_low"
+  }
+ },
+ {
+  "id": "assistant.getAssistantTemplatesByIdHistory",
+  "call": "assistant.retrieve_template_history",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/assistant/templates/{id}/history",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "headVersion": "x",
+   "versions": [
+    {
+     "version": "x",
+     "runId": "x",
+     "prompt": "x",
+     "credits": 0,
+     "restored": false,
+     "appliedAt": 0
+    }
+   ]
   }
  },
  {
@@ -6114,6 +6135,231 @@
      "endsOn": "x"
     }
    ]
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingClose",
+  "call": "billing.close",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/close",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "closedAt": 0,
+   "finalStatement": {
+    "lines": [
+     {
+      "kind": "plan",
+      "amountMinor": 0
+     }
+    ],
+    "totalMinor": 0,
+    "period": "x"
+   }
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingPlanChange",
+  "call": "billing.change_plan",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/plan-change",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "plan": "x",
+   "interval": "month"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "kind": "upgrade",
+   "state": "applied",
+   "subscriptionId": "x",
+   "effectiveAt": 0,
+   "effectiveOn": "x",
+   "preview": {
+    "kind": "upgrade",
+    "plan": "x",
+    "interval": "month",
+    "effectiveAt": 0,
+    "effectiveOn": "x",
+    "timeZone": "x",
+    "lines": [
+     {
+      "kind": "plan",
+      "amountMinor": 0
+     }
+    ],
+    "totalMinor": 0,
+    "deltaMinor": 0,
+    "prorationMinor": 0,
+    "ends": [
+     {
+      "addonId": "x",
+      "creditMinor": 0
+     }
+    ],
+    "keep": [
+     {
+      "addonId": "x",
+      "inUse": 0,
+      "priceMinor": 0,
+      "requires": [
+       "x"
+      ],
+      "ticked": false
+     }
+    ],
+    "allowances": [
+     {
+      "meter": "live_passes",
+      "from": 0,
+      "to": 0
+     }
+    ],
+    "holdEnds": "x",
+    "annualCreditMinor": 0
+   }
+  }
+ },
+ {
+  "id": "billing.getOrgsByIdBillingPlanChangePreview",
+  "call": "billing.preview_plan_change",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/billing/plan-change/preview",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [
+   {
+    "name": "plan",
+    "py": "plan",
+    "value": "x"
+   },
+   {
+    "name": "interval",
+    "py": "interval",
+    "value": "month"
+   }
+  ],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "kind": "upgrade",
+   "plan": "x",
+   "interval": "month",
+   "effectiveAt": 0,
+   "effectiveOn": "x",
+   "timeZone": "x",
+   "lines": [
+    {
+     "kind": "plan",
+     "amountMinor": 0
+    }
+   ],
+   "totalMinor": 0,
+   "deltaMinor": 0,
+   "prorationMinor": 0,
+   "ends": [
+    {
+     "addonId": "x",
+     "creditMinor": 0
+    }
+   ],
+   "keep": [
+    {
+     "addonId": "x",
+     "inUse": 0,
+     "priceMinor": 0,
+     "requires": [
+      "x"
+     ],
+     "ticked": false
+    }
+   ],
+   "allowances": [
+    {
+     "meter": "live_passes",
+     "from": 0,
+     "to": 0
+    }
+   ],
+   "holdEnds": "x",
+   "annualCreditMinor": 0
+  }
+ },
+ {
+  "id": "billing.postOrgsByIdBillingPlanChangeUndo",
+  "call": "billing.undo_plan_change",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/billing/plan-change/undo",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "subscriptionId": "x",
+   "restoredAddonIds": [
+    "x"
+   ]
+  }
+ },
+ {
+  "id": "billing.deleteOrgsByIdBillingScheduledChange",
+  "call": "billing.cancel_scheduled_change",
+  "published": true,
+  "http": "DELETE",
+  "path": "/api/v1/orgs/{id}/billing/scheduled-change",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "removed": false
   }
  },
  {

@@ -125,7 +125,7 @@ class AssistantRunsResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.AssistantRunsApplyResult:
-        """Save the run's proposal to the template as the caller `POST /api/v1/assistant/runs/{id}/apply`"""
+        """Save the run's proposal to the template or Test pass as the caller `POST /api/v1/assistant/runs/{id}/apply`"""
         return self._core.request("POST", f"/api/v1/assistant/runs/{_p(id)}/apply", result=m.AssistantRunsApplyResult, **opts)
 
     def cancel(
@@ -149,7 +149,7 @@ class AssistantRunsResource:
         body: m.AssistantRunsStartBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.AssistantRunsStartResult:
-        """Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs`"""
+        """Start an assistant run that creates a template, or proposes edits to a template or a Test pass (Idempotency-Key) `POST /api/v1/assistant/runs`"""
         return self._core.request("POST", "/api/v1/assistant/runs", body=body, result=m.AssistantRunsStartResult, **opts)
 
     def upload_image(
@@ -171,6 +171,14 @@ class AssistantResource:
     ) -> m.AssistantRetrieveStatusResult:
         """Whether the pass assistant is available to the organization, and its credits `GET /api/v1/assistant/status`"""
         return self._core.request("GET", "/api/v1/assistant/status", result=m.AssistantRetrieveStatusResult, **opts)
+
+    def retrieve_template_history(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.AssistantRetrieveTemplateHistoryResult:
+        """The assistant runs that saved versions of a template, with credits and restores `GET /api/v1/assistant/templates/{id}/history`"""
+        return self._core.request("GET", f"/api/v1/assistant/templates/{_p(id)}/history", result=m.AssistantRetrieveTemplateHistoryResult, **opts)
 
 
 class AssistantThreadsResource:
@@ -2456,6 +2464,43 @@ class BillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def cancel_scheduled_change(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCancelScheduledChangeResult:
+        """Remove the scheduled downgrade and the add-ons kept with it `DELETE /api/v1/orgs/{id}/billing/scheduled-change`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/billing/scheduled-change", result=m.BillingCancelScheduledChangeResult, **opts)
+
+    def change_plan(
+        self,
+        id: str,
+        body: m.BillingChangePlanBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingChangePlanResult:
+        """Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change", body=body, result=m.BillingChangePlanResult, **opts)
+
+    def close(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingCloseResult:
+        """End the subscription and add-ons now and create the final statement `POST /api/v1/orgs/{id}/billing/close`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/close", result=m.BillingCloseResult, **opts)
+
+    def preview_plan_change(
+        self,
+        id: str,
+        *,
+        plan: str,
+        interval: _Literal["month", "year"],
+        keep: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingPreviewPlanChangeResult:
+        """Preview a plan change: what it costs, ends and keeps, as it would be applied `GET /api/v1/orgs/{id}/billing/plan-change/preview`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing/plan-change/preview", query={"plan": plan, "interval": interval, "keep": keep}, result=m.BillingPreviewPlanChangeResult, **opts)
+
     def retrieve(
         self,
         id: str,
@@ -2463,6 +2508,14 @@ class BillingResource:
     ) -> m.BillingRetrieveResult:
         """Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`"""
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/billing", result=m.BillingRetrieveResult, **opts)
+
+    def undo_plan_change(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.BillingUndoPlanChangeResult:
+        """Undo a chosen upgrade within seven days of the same period `POST /api/v1/orgs/{id}/billing/plan-change/undo`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/billing/plan-change/undo", result=m.BillingUndoPlanChangeResult, **opts)
 
 
 class DeveloperInvitationsResource:

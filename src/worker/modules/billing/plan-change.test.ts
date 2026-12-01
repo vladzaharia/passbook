@@ -126,6 +126,7 @@ describe('upgrade', () => {
       await preview(o, 'plan=standard&interval=month')
     ).json()) as PlanChangePreviewDto;
     expect(pre.prorationMinor).toBeGreaterThan(0);
+    expect(pre.allowances.length).toBeGreaterThan(0);
     expect(pre.ends.map((e) => e.addonId)).toContain('self-check-in');
     expect(pre.ends[0]?.creditMinor).toBeGreaterThan(0);
   });
@@ -185,6 +186,26 @@ describe('downgrade', () => {
       [o.orgId],
     );
     expect(rows.map((r) => r.addon_id)).toEqual(kept);
+  });
+});
+
+describe('over the new limit', () => {
+  it('refuses a downgrade and lists the objects to remove', async () => {
+    const o = await orgOn('business');
+    for (let i = 0; i < 200; i++)
+      await run(
+        db(),
+        'INSERT INTO scan_zones (id, org_id, key, name, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1)',
+        [`zone-${o.orgId}-${i}`, o.orgId, `z${i}`, `Zone ${i}`],
+      );
+    const res = await call('POST', path(o.orgId, 'plan-change'), o.headers, {
+      plan: 'starter',
+      interval: 'month',
+    });
+    expect(res.status).toBe(409);
+    const body = JSON.stringify(await res.json());
+    expect(body).toContain('OVER_NEW_LIMIT');
+    expect(body).toContain('scanning.zones/zone-');
   });
 });
 

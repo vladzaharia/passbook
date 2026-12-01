@@ -137,7 +137,7 @@ func newAssistantRunsResource(c *core) *AssistantRunsResource {
 	}
 }
 
-// Apply Save the run's proposal to the template as the caller `POST /api/v1/assistant/runs/{id}/apply`
+// Apply Save the run's proposal to the template or Test pass as the caller `POST /api/v1/assistant/runs/{id}/apply`
 func (r *AssistantRunsResource) Apply(ctx context.Context, id string, opts ...RequestOption) (*AssistantRunsApplyResult, error) {
 	var out AssistantRunsApplyResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/runs/" + pathEscape(id) + "/apply"}, &out, opts); err != nil {
@@ -164,7 +164,7 @@ func (r *AssistantRunsResource) Retrieve(ctx context.Context, id string, opts ..
 	return &out, nil
 }
 
-// Start Start an assistant run that creates a template or proposes edits to one (Idempotency-Key) `POST /api/v1/assistant/runs`
+// Start Start an assistant run that creates a template, or proposes edits to a template or a Test pass (Idempotency-Key) `POST /api/v1/assistant/runs`
 func (r *AssistantRunsResource) Start(ctx context.Context, body *AssistantRunsStartBody, opts ...RequestOption) (*AssistantRunsStartResult, error) {
 	var out AssistantRunsStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/assistant/runs", body: body}, &out, opts); err != nil {
@@ -196,6 +196,15 @@ func newAssistantResource(c *core) *AssistantResource {
 func (r *AssistantResource) RetrieveStatus(ctx context.Context, opts ...RequestOption) (*AssistantRetrieveStatusResult, error) {
 	var out AssistantRetrieveStatusResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/assistant/status"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveTemplateHistory The assistant runs that saved versions of a template, with credits and restores `GET /api/v1/assistant/templates/{id}/history`
+func (r *AssistantResource) RetrieveTemplateHistory(ctx context.Context, id string, opts ...RequestOption) (*AssistantRetrieveTemplateHistoryResult, error) {
+	var out AssistantRetrieveTemplateHistoryResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/assistant/templates/" + pathEscape(id) + "/history"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2692,10 +2701,55 @@ func newBillingResource(c *core) *BillingResource {
 	}
 }
 
+// CancelScheduledChange Remove the scheduled downgrade and the add-ons kept with it `DELETE /api/v1/orgs/{id}/billing/scheduled-change`
+func (r *BillingResource) CancelScheduledChange(ctx context.Context, id string, opts ...RequestOption) (*BillingCancelScheduledChangeResult, error) {
+	var out BillingCancelScheduledChangeResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/scheduled-change"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ChangePlan Change the plan: an upgrade now, a downgrade at the next period start `POST /api/v1/orgs/{id}/billing/plan-change`
+func (r *BillingResource) ChangePlan(ctx context.Context, id string, body *BillingChangePlanBody, opts ...RequestOption) (*BillingChangePlanResult, error) {
+	var out BillingChangePlanResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Close End the subscription and add-ons now and create the final statement `POST /api/v1/orgs/{id}/billing/close`
+func (r *BillingResource) Close(ctx context.Context, id string, opts ...RequestOption) (*BillingCloseResult, error) {
+	var out BillingCloseResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/close"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PreviewPlanChange Preview a plan change: what it costs, ends and keeps, as it would be applied `GET /api/v1/orgs/{id}/billing/plan-change/preview`
+func (r *BillingResource) PreviewPlanChange(ctx context.Context, id string, query *BillingPreviewPlanChangeQuery, opts ...RequestOption) (*BillingPreviewPlanChangeResult, error) {
+	var out BillingPreviewPlanChangeResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change/preview", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Retrieve Read the organization's billing: account, plan and purchases `GET /api/v1/orgs/{id}/billing`
 func (r *BillingResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*BillingRetrieveResult, error) {
 	var out BillingRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/billing"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UndoPlanChange Undo a chosen upgrade within seven days of the same period `POST /api/v1/orgs/{id}/billing/plan-change/undo`
+func (r *BillingResource) UndoPlanChange(ctx context.Context, id string, opts ...RequestOption) (*BillingUndoPlanChangeResult, error) {
+	var out BillingUndoPlanChangeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/billing/plan-change/undo"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

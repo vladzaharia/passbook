@@ -265,9 +265,23 @@ export type AssistantRetrieveStatusResponse = {
   banner: "budget_low" | "credits_out" | null;
 };
 
+export type AssistantRetrieveTemplateHistoryResponse = {
+  headVersion: string | null;
+  versions: Array<{
+    version: string;
+    runId: string | null;
+    prompt: string | null;
+    credits: number | null;
+    restored: boolean;
+    appliedAt: number | null;
+  }>;
+};
+
 export type AssistantRunsApplyResponse = {
-  templateId: string;
-  version: string;
+  templateId?: string;
+  version?: string;
+  passId?: string;
+  revision?: number;
 };
 
 export type AssistantRunsCancelResponse = {
@@ -284,9 +298,17 @@ export type AssistantRunsCancelResponse = {
     charged: number;
   };
   proposal: {
-    templateId: string;
-    baseVersion: string;
-    ops: Array<Record<string, unknown>>;
+    kind: "template" | "pass";
+    templateId?: string;
+    baseVersion?: string;
+    ops?: Array<Record<string, unknown>>;
+    passId?: string;
+    baseRevision?: number;
+    changes?: Array<{
+      field: string;
+      before?: unknown;
+      after?: unknown;
+    }>;
   } | null;
   links: Array<string>;
   resultTemplateId: string | null;
@@ -318,9 +340,17 @@ export type AssistantRunsRetrieveResponse = {
     charged: number;
   };
   proposal: {
-    templateId: string;
-    baseVersion: string;
-    ops: Array<Record<string, unknown>>;
+    kind: "template" | "pass";
+    templateId?: string;
+    baseVersion?: string;
+    ops?: Array<Record<string, unknown>>;
+    passId?: string;
+    baseRevision?: number;
+    changes?: Array<{
+      field: string;
+      before?: unknown;
+      after?: unknown;
+    }>;
   } | null;
   links: Array<string>;
   resultTemplateId: string | null;
@@ -344,6 +374,9 @@ export type AssistantRunsStartParams = {
     kind: "new";
   } | {
     kind: "template";
+    id: string;
+  } | {
+    kind: "pass";
     id: string;
   };
   threadId?: string;
@@ -410,6 +443,118 @@ export type AuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type BillingCancelScheduledChangeResponse = {
+  removed: boolean;
+};
+
+export type BillingChangePlanParams = {
+  plan: string;
+  interval: "month" | "year";
+  keepAddonIds?: Array<string>;
+};
+
+export type BillingChangePlanResponse = {
+  kind: "upgrade" | "downgrade" | "switch";
+  state: "applied" | "scheduled";
+  subscriptionId: string;
+  effectiveAt: number;
+  effectiveOn: string;
+  preview: {
+    kind: "upgrade" | "downgrade" | "switch";
+    plan: string;
+    interval: "month" | "year";
+    effectiveAt: number;
+    effectiveOn: string;
+    timeZone: string;
+    lines: Array<{
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      amountMinor: number;
+      plan?: string;
+      to?: string;
+      addonId?: string;
+      meter?: "live_passes" | "passes_issued" | "emails";
+      quantity?: number;
+    }>;
+    totalMinor: number;
+    deltaMinor: number;
+    prorationMinor: number;
+    ends: Array<{
+      addonId: string;
+      creditMinor: number;
+    }>;
+    keep: Array<{
+      addonId: string;
+      inUse: number;
+      priceMinor: number;
+      requires: Array<string>;
+      ticked: boolean;
+    }>;
+    allowances: Array<{
+      meter: "live_passes" | "passes_issued" | "emails";
+      from: number | null;
+      to: number | null;
+    }>;
+    holdEnds: string | null;
+    annualCreditMinor: number;
+  };
+};
+
+export type BillingCloseResponse = {
+  closedAt: number;
+  finalStatement: {
+    lines: Array<{
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      amountMinor: number;
+      plan?: string;
+      to?: string;
+      addonId?: string;
+      meter?: "live_passes" | "passes_issued" | "emails";
+      quantity?: number;
+    }>;
+    totalMinor: number;
+    period: string;
+  };
+};
+
+export type BillingPreviewPlanChangeResponse = {
+  kind: "upgrade" | "downgrade" | "switch";
+  plan: string;
+  interval: "month" | "year";
+  effectiveAt: number;
+  effectiveOn: string;
+  timeZone: string;
+  lines: Array<{
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+    amountMinor: number;
+    plan?: string;
+    to?: string;
+    addonId?: string;
+    meter?: "live_passes" | "passes_issued" | "emails";
+    quantity?: number;
+  }>;
+  totalMinor: number;
+  deltaMinor: number;
+  prorationMinor: number;
+  ends: Array<{
+    addonId: string;
+    creditMinor: number;
+  }>;
+  keep: Array<{
+    addonId: string;
+    inUse: number;
+    priceMinor: number;
+    requires: Array<string>;
+    ticked: boolean;
+  }>;
+  allowances: Array<{
+    meter: "live_passes" | "passes_issued" | "emails";
+    from: number | null;
+    to: number | null;
+  }>;
+  holdEnds: string | null;
+  annualCreditMinor: number;
+};
+
 export type BillingRetrieveResponse = {
   orgId: string;
   payerOrgId: string | null;
@@ -438,6 +583,11 @@ export type BillingRetrieveResponse = {
     endsAt: number | null;
     endsOn: string | null;
   }>;
+};
+
+export type BillingUndoPlanChangeResponse = {
+  subscriptionId: string;
+  restoredAddonIds: Array<string>;
 };
 
 export type BlueprintsCheckUseParams = {
@@ -12852,6 +13002,7 @@ export type ScanSession = {
   principal: "scanner" | "admin";
   state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
   branding?: ScanBranding;
+  pausedBy?: "door" | "desk" | "manager" | "admin" | null;
   scanner: {
     id: string;
     name: string;
@@ -13081,6 +13232,7 @@ export type ScanSetupAnswer = {
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
+      sound?: boolean;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -13184,6 +13336,7 @@ export type ScanSetupsCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   timeZone: string;
   watch?: {
@@ -13378,6 +13531,7 @@ export type ScanSetupsUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -13865,6 +14019,7 @@ export type ScannerSettings = {
   };
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
+  sound?: boolean;
 };
 
 export type ScannersCreateParams = {
@@ -13910,6 +14065,7 @@ export type ScannersCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
   timeZone: string;
 };
@@ -13999,6 +14155,7 @@ export type ScannersUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
   };
 };
 
@@ -14088,6 +14245,7 @@ export type ScanningSession = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14176,6 +14334,7 @@ export type ScanningSessionDetail = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14278,6 +14437,7 @@ export type ScanningSessionsCreateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -14459,6 +14619,7 @@ export type ScanningSessionsSetupParams = {
       };
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
+      sound?: boolean;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -14515,6 +14676,7 @@ export type ScanningSessionsUpdateParams = {
     };
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
+    sound?: boolean;
     customer?: {
       welcome?: string;
       refusedLine?: string;

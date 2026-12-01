@@ -111,21 +111,21 @@ var generatedOps = []opCase{
 	},
 	{
 		"assistantRuns.retrieve", "GET", "/api/v1/assistant/runs/id1", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"kind":"template"},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"assistantRuns.apply", "POST", "/api/v1/assistant/runs/id1/apply", false,
-		"", `{"templateId":"x","version":"x"}`,
+		"", `{}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Apply(ctx, "id1")
 		},
 	},
 	{
 		"assistantRuns.cancel", "POST", "/api/v1/assistant/runs/id1/cancel", false,
-		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"templateId":"x","baseVersion":"x","ops":[{}]},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
+		"", `{"id":"x","threadId":"x","kind":"create","status":"queued","operationId":"x","phase":"reading","phaseDetail":"x","interim":"x","credits":{"reserved":0,"charged":0},"proposal":{"kind":"template"},"links":["x"],"resultTemplateId":"x","result":{"templateId":"x","testReleaseId":"x","testPassId":"x"},"preview":{},"summary":[{"label":"x","value":"x"}],"startedAt":0,"endedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.AssistantRuns.Cancel(ctx, "id1")
 		},
@@ -135,6 +135,13 @@ var generatedOps = []opCase{
 		"", `{"available":false,"reason":"no_key","credits":{"used":0,"limit":0,"resetsAt":0,"timeZone":"x"},"nextPlan":{"id":"x","name":"x"},"paused":false,"banner":"budget_low"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Assistant.RetrieveStatus(ctx)
+		},
+	},
+	{
+		"assistant.retrieveTemplateHistory", "GET", "/api/v1/assistant/templates/id1/history", false,
+		"", `{"headVersion":"x","versions":[{"version":"x","runId":"x","prompt":"x","credits":0,"restored":false,"appliedAt":0}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Assistant.RetrieveTemplateHistory(ctx, "id1")
 		},
 	},
 	{
@@ -1228,6 +1235,45 @@ var generatedOps = []opCase{
 		"", `{"orgId":"x","payerOrgId":"x","billable":false,"timeZone":"x","subscription":{"id":"x","planId":"x","interval":"month","status":"active","catalogVersion":0,"changeKind":"new","startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"},"purchases":[{"id":"x","addonId":"x","quantity":0,"status":"active","renews":false,"startsAt":0,"startsOn":"x","endsAt":0,"endsOn":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Billing.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"billing.close", "POST", "/api/v1/orgs/id1/billing/close", false,
+		"", `{"closedAt":0,"finalStatement":{"lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"period":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.Close(ctx, "id1")
+		},
+	},
+	{
+		"billing.changePlan", "POST", "/api/v1/orgs/id1/billing/plan-change", false,
+		`{"plan":"x","interval":"month"}`, `{"kind":"upgrade","state":"applied","subscriptionId":"x","effectiveAt":0,"effectiveOn":"x","preview":{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b BillingChangePlanBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Billing.ChangePlan(ctx, "id1", &b)
+		},
+	},
+	{
+		"billing.previewPlanChange", "GET", "/api/v1/orgs/id1/billing/plan-change/preview", false,
+		"", `{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.PreviewPlanChange(ctx, "id1", nil)
+		},
+	},
+	{
+		"billing.undoPlanChange", "POST", "/api/v1/orgs/id1/billing/plan-change/undo", false,
+		"", `{"subscriptionId":"x","restoredAddonIds":["x"]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.UndoPlanChange(ctx, "id1")
+		},
+	},
+	{
+		"billing.cancelScheduledChange", "DELETE", "/api/v1/orgs/id1/billing/scheduled-change", false,
+		"", `{"removed":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Billing.CancelScheduledChange(ctx, "id1")
 		},
 	},
 	{

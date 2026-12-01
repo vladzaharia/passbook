@@ -339,9 +339,27 @@ type AssistantRetrieveStatusResponseCredits struct {
 
 type AssistantRetrieveStatusResult = AssistantRetrieveStatusResponse
 
+type AssistantRetrieveTemplateHistoryResponse struct {
+	HeadVersion *string                                                `json:"headVersion"`
+	Versions    []AssistantRetrieveTemplateHistoryResponseVersionsItem `json:"versions"`
+}
+
+type AssistantRetrieveTemplateHistoryResponseVersionsItem struct {
+	Version   string  `json:"version"`
+	RunID     *string `json:"runId"`
+	Prompt    *string `json:"prompt"`
+	Credits   *int64  `json:"credits"`
+	Restored  bool    `json:"restored"`
+	AppliedAt *int64  `json:"appliedAt"`
+}
+
+type AssistantRetrieveTemplateHistoryResult = AssistantRetrieveTemplateHistoryResponse
+
 type AssistantRunsApplyResponse struct {
-	TemplateID string `json:"templateId"`
-	Version    string `json:"version"`
+	TemplateID *string `json:"templateId,omitempty"`
+	Version    *string `json:"version,omitempty"`
+	PassID     *string `json:"passId,omitempty"`
+	Revision   *int64  `json:"revision,omitempty"`
 }
 
 type AssistantRunsApplyResult = AssistantRunsApplyResponse
@@ -425,6 +443,11 @@ type AssistantRunsStartParamsTarget1 struct {
 }
 
 type AssistantRunsStartParamsTarget2 struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type AssistantRunsStartParamsTarget3 struct {
 	Kind string `json:"kind"`
 	ID   string `json:"id"`
 }
@@ -546,6 +569,156 @@ type AuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type BillingCancelScheduledChangeResponse struct {
+	Removed bool `json:"removed"`
+}
+
+type BillingCancelScheduledChangeResult = BillingCancelScheduledChangeResponse
+
+type BillingChangePlanBody = BillingChangePlanParams
+
+type BillingChangePlanParams struct {
+	Plan         string   `json:"plan"`
+	Interval     string   `json:"interval"`
+	KeepAddonIds []string `json:"keepAddonIds,omitempty"`
+}
+
+type BillingChangePlanResponse struct {
+	Kind           string                           `json:"kind"`
+	State          string                           `json:"state"`
+	SubscriptionID string                           `json:"subscriptionId"`
+	EffectiveAt    int64                            `json:"effectiveAt"`
+	EffectiveOn    string                           `json:"effectiveOn"`
+	Preview        BillingChangePlanResponsePreview `json:"preview"`
+}
+
+type BillingChangePlanResponsePreview struct {
+	Kind              string                                           `json:"kind"`
+	Plan              string                                           `json:"plan"`
+	Interval          string                                           `json:"interval"`
+	EffectiveAt       int64                                            `json:"effectiveAt"`
+	EffectiveOn       string                                           `json:"effectiveOn"`
+	TimeZone          string                                           `json:"timeZone"`
+	Lines             []BillingChangePlanResponsePreviewLinesItem      `json:"lines"`
+	TotalMinor        int64                                            `json:"totalMinor"`
+	DeltaMinor        int64                                            `json:"deltaMinor"`
+	ProrationMinor    int64                                            `json:"prorationMinor"`
+	Ends              []BillingChangePlanResponsePreviewEndsItem       `json:"ends"`
+	Keep              []BillingChangePlanResponsePreviewKeepItem       `json:"keep"`
+	Allowances        []BillingChangePlanResponsePreviewAllowancesItem `json:"allowances"`
+	HoldEnds          *string                                          `json:"holdEnds"`
+	AnnualCreditMinor int64                                            `json:"annualCreditMinor"`
+}
+
+type BillingChangePlanResponsePreviewAllowancesItem struct {
+	Meter string `json:"meter"`
+	From  *int64 `json:"from"`
+	To    *int64 `json:"to"`
+}
+
+type BillingChangePlanResponsePreviewEndsItem struct {
+	AddonID     string `json:"addonId"`
+	CreditMinor int64  `json:"creditMinor"`
+}
+
+type BillingChangePlanResponsePreviewKeepItem struct {
+	AddonID    string   `json:"addonId"`
+	InUse      int64    `json:"inUse"`
+	PriceMinor int64    `json:"priceMinor"`
+	Requires   []string `json:"requires"`
+	Ticked     bool     `json:"ticked"`
+}
+
+type BillingChangePlanResponsePreviewLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingChangePlanResult = BillingChangePlanResponse
+
+type BillingCloseResponse struct {
+	ClosedAt       int64                              `json:"closedAt"`
+	FinalStatement BillingCloseResponseFinalStatement `json:"finalStatement"`
+}
+
+type BillingCloseResponseFinalStatement struct {
+	Lines      []BillingCloseResponseFinalStatementLinesItem `json:"lines"`
+	TotalMinor int64                                         `json:"totalMinor"`
+	Period     string                                        `json:"period"`
+}
+
+type BillingCloseResponseFinalStatementLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingCloseResult = BillingCloseResponse
+
+type BillingPreviewPlanChangeQuery struct {
+	Plan     string  `json:"plan"`
+	Interval string  `json:"interval"`
+	Keep     *string `json:"keep,omitempty"`
+}
+
+type BillingPreviewPlanChangeResponse struct {
+	Kind              string                                           `json:"kind"`
+	Plan              string                                           `json:"plan"`
+	Interval          string                                           `json:"interval"`
+	EffectiveAt       int64                                            `json:"effectiveAt"`
+	EffectiveOn       string                                           `json:"effectiveOn"`
+	TimeZone          string                                           `json:"timeZone"`
+	Lines             []BillingPreviewPlanChangeResponseLinesItem      `json:"lines"`
+	TotalMinor        int64                                            `json:"totalMinor"`
+	DeltaMinor        int64                                            `json:"deltaMinor"`
+	ProrationMinor    int64                                            `json:"prorationMinor"`
+	Ends              []BillingPreviewPlanChangeResponseEndsItem       `json:"ends"`
+	Keep              []BillingPreviewPlanChangeResponseKeepItem       `json:"keep"`
+	Allowances        []BillingPreviewPlanChangeResponseAllowancesItem `json:"allowances"`
+	HoldEnds          *string                                          `json:"holdEnds"`
+	AnnualCreditMinor int64                                            `json:"annualCreditMinor"`
+}
+
+type BillingPreviewPlanChangeResponseAllowancesItem struct {
+	Meter string `json:"meter"`
+	From  *int64 `json:"from"`
+	To    *int64 `json:"to"`
+}
+
+type BillingPreviewPlanChangeResponseEndsItem struct {
+	AddonID     string `json:"addonId"`
+	CreditMinor int64  `json:"creditMinor"`
+}
+
+type BillingPreviewPlanChangeResponseKeepItem struct {
+	AddonID    string   `json:"addonId"`
+	InUse      int64    `json:"inUse"`
+	PriceMinor int64    `json:"priceMinor"`
+	Requires   []string `json:"requires"`
+	Ticked     bool     `json:"ticked"`
+}
+
+type BillingPreviewPlanChangeResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingPreviewPlanChangeResult = BillingPreviewPlanChangeResponse
+
 type BillingRetrieveResponse struct {
 	OrgID        string                                 `json:"orgId"`
 	PayerOrgID   *string                                `json:"payerOrgId"`
@@ -568,6 +741,13 @@ type BillingRetrieveResponsePurchasesItem struct {
 }
 
 type BillingRetrieveResult = BillingRetrieveResponse
+
+type BillingUndoPlanChangeResponse struct {
+	SubscriptionID   string   `json:"subscriptionId"`
+	RestoredAddonIds []string `json:"restoredAddonIds"`
+}
+
+type BillingUndoPlanChangeResult = BillingUndoPlanChangeResponse
 
 type BlueprintsCheckUseParams struct {
 	OrgID       string                          `json:"orgId"`
@@ -14835,6 +15015,7 @@ type ScanSession struct {
 	Principal         string                     `json:"principal"`
 	State             string                     `json:"state"`
 	Branding          *ScanBranding              `json:"branding,omitempty"`
+	PausedBy          *string                    `json:"pausedBy,omitempty"`
 	Scanner           map[string]any             `json:"scanner"`
 	Admin             map[string]any             `json:"admin"`
 	Event             map[string]any             `json:"event"`
@@ -15084,6 +15265,7 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 	Tags               *ScanSetupAnswer2SessionsItemSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
+	Sound              *bool                                         `json:"sound,omitempty"`
 	Customer           *ScanSetupAnswer2SessionsItemSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -15188,6 +15370,7 @@ type ScanSetupsCreateParamsSettings struct {
 	Tags               *ScanSetupsCreateParamsSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
+	Sound              *bool                                  `json:"sound,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsCheckIn struct {
@@ -15412,6 +15595,7 @@ type ScanSetupsUpdateParamsSettings struct {
 	Tags               *ScanSetupsUpdateParamsSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
+	Sound              *bool                                  `json:"sound,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsCheckIn struct {
@@ -15961,6 +16145,7 @@ type ScannerSettings struct {
 	Tags               *ScannerSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                 `json:"appearance,omitempty"`
 	MonitorAudience    *string                 `json:"monitorAudience,omitempty"`
+	Sound              *bool                   `json:"sound,omitempty"`
 }
 
 type ScannerSettingsCheckIn struct {
@@ -16020,6 +16205,7 @@ type ScannersCreateParamsSettings struct {
 	Tags               *ScannersCreateParamsSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                              `json:"appearance,omitempty"`
 	MonitorAudience    *string                              `json:"monitorAudience,omitempty"`
+	Sound              *bool                                `json:"sound,omitempty"`
 }
 
 type ScannersCreateParamsSettingsCheckIn struct {
@@ -16139,6 +16325,7 @@ type ScannersUpdateParamsSettings struct {
 	Tags               *ScannersUpdateParamsSettingsTags    `json:"tags,omitempty"`
 	Appearance         *string                              `json:"appearance,omitempty"`
 	MonitorAudience    *string                              `json:"monitorAudience,omitempty"`
+	Sound              *bool                                `json:"sound,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsCheckIn struct {
@@ -16311,6 +16498,7 @@ type ScanningSessionDetailSettings struct {
 	Tags               *ScanningSessionDetailSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                                `json:"appearance,omitempty"`
 	MonitorAudience    *string                                `json:"monitorAudience,omitempty"`
+	Sound              *bool                                  `json:"sound,omitempty"`
 	Customer           *ScanningSessionDetailSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16367,6 +16555,7 @@ type ScanningSessionSettings struct {
 	Tags               *ScanningSessionSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                          `json:"appearance,omitempty"`
 	MonitorAudience    *string                          `json:"monitorAudience,omitempty"`
+	Sound              *bool                            `json:"sound,omitempty"`
 	Customer           *ScanningSessionSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16446,6 +16635,7 @@ type ScanningSessionsCreateParamsSettings struct {
 	Tags               *ScanningSessionsCreateParamsSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
+	Sound              *bool                                         `json:"sound,omitempty"`
 	Customer           *ScanningSessionsCreateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -16633,6 +16823,7 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 	Tags               *ScanningSessionsSetupParamsDoorsItemMoreTags     `json:"tags,omitempty"`
 	Appearance         *string                                           `json:"appearance,omitempty"`
 	MonitorAudience    *string                                           `json:"monitorAudience,omitempty"`
+	Sound              *bool                                             `json:"sound,omitempty"`
 	Customer           *ScanningSessionsSetupParamsDoorsItemMoreCustomer `json:"customer,omitempty"`
 }
 
@@ -16765,6 +16956,7 @@ type ScanningSessionsUpdateParamsSettings struct {
 	Tags               *ScanningSessionsUpdateParamsSettingsTags     `json:"tags,omitempty"`
 	Appearance         *string                                       `json:"appearance,omitempty"`
 	MonitorAudience    *string                                       `json:"monitorAudience,omitempty"`
+	Sound              *bool                                         `json:"sound,omitempty"`
 	Customer           *ScanningSessionsUpdateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
