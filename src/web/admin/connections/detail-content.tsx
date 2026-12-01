@@ -39,6 +39,7 @@ import { HealthPill } from './health.tsx';
 import { HealthPanel } from './health-panel.tsx';
 import { sourceLine } from './labels.ts';
 import { MappingTab } from './mapping-tab.tsx';
+import { OAuthStatus } from './oauth-connect.tsx';
 import type { ConnectionDetailSearch } from './search.ts';
 import { useConnectionSetup } from './setup-api.ts';
 import { heldSecret } from './setup-handoff.ts';
@@ -168,6 +169,16 @@ export function ConnectionDetail({
         }
       />
       <SyncOperation orgId={c.orgId} startedId={syncing} onClear={() => setSyncing(null)} />
+      <div className="mb-6 empty:hidden">
+        <OAuthStatus
+          id={connectionId}
+          orgId={c.orgId}
+          type={c.connectorType}
+          hasCredential={c.hasCredential}
+          canManage={canManage}
+          returned={new URLSearchParams(window.location.search).get('oauth')}
+        />
+      </div>
       {created.shown && canManage ? (
         <div className="mb-6">
           <CreatedCallout

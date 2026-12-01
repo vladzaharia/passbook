@@ -10,6 +10,7 @@ import { prefixed } from './config-schema.ts';
 import { UploadConfig } from './files/upload-config.tsx';
 import type { UploadDraft } from './files/use-upload-draft.ts';
 import { type Lifecycle, LifecycleFields } from './lifecycle-fields.tsx';
+import { OAuthNote } from './oauth-connect.tsx';
 import type { SampleField } from './rest/mapping-seed.ts';
 import type { TestOutcome } from './test-result.tsx';
 import { WizardMapping } from './wizard-mapping.tsx';
@@ -69,6 +70,25 @@ export function WizardBody(p: {
             showErrors={showErrors}
             idError={cfgErrors.idColumn ?? serverFields['config.idColumn']}
           />
+        ) : info && orgId && info.capabilities.auth === 'oauth2' ? (
+          <div className="flex flex-col gap-4">
+            <OAuthNote name={info.displayName} />
+            <ConfigStep
+              key={orgId}
+              connector={info}
+              orgId={orgId}
+              draft={draft}
+              onChange={setDraft}
+              showErrors={showErrors}
+              serverErrors={{
+                config: prefixed(serverFields, 'config.'),
+                secrets: prefixed(serverFields, 'secrets.'),
+              }}
+              test={test}
+              onTest={onTested}
+              onSample={onSample}
+            />
+          </div>
         ) : info && orgId ? (
           <ConfigStep
             key={orgId}
