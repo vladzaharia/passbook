@@ -293,15 +293,27 @@ describe('publish run', () => {
     expect(posts).toBe(1);
   });
 
-  it('does not post when the draft changed since it opened', async () => {
+  it('does not post when the draft changed since it opened, until the new diff is shown', async () => {
     let etag = '"v2"';
     let posts = 0;
     let diffs = 0;
+    let release: (() => void) | undefined;
     const user = await open({
       [`${BASE}/2`]: () => json({ ...detail(2, 'draft', 12), etag }),
-      [`${BASE}/2/diff`]: () => {
+      [`${BASE}/2/diff`]: async () => {
         diffs += 1;
-        return json(diff);
+        if (diffs > 1) await new Promise<void>((r) => (release = r));
+        return json(
+          diffs > 1
+            ? {
+                ...diff,
+                changes: [
+                  ...diff.changes,
+                  ...diff.changes.map((c) => ({ ...c, path: 'planValues.starter.domains' })),
+                ],
+              }
+            : diff,
+        );
       },
       [`${BASE}/2/publish`]: () => {
         posts += 1;
@@ -310,11 +322,23 @@ describe('publish run', () => {
     });
     await toReview(user);
     etag = '"v3"';
-    const before = diffs;
     await user.click(publishBtn());
     expect(await screen.findByText('This draft changed. Review it again.')).toBeVisible();
-    await waitFor(() => expect(diffs).toBeGreaterThan(before));
-    expect(posts).toBe(0);
+    expect(screen.getByText('Check the changes')).toBeInTheDocument();
+    expect(screen.queryByText('1 change')).toBeNull();
+    const forward = screen.getByRole('button', { name: /^(Next|Review)$/ });
+    expect(forward).toHaveAttribute('aria-disabled', 'true');
+    await user.click(forward);
+    expect(screen.getByText('Check the changes')).toBeInTheDocument();
+    release?.();
+    expect(await screen.findByText('2 changes')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^(Next|Review)$/ })).not.toHaveAttribute(
+        'aria-disabled',
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
+    if (!screen.queryByRole('button', { name: 'Publish' })) await next(user);
     await user.click(publishBtn());
     await waitFor(() => expect(posts).toBe(1));
   });
@@ -385,3 +409,4 @@ describe('resume publish', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
+

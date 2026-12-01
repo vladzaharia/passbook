@@ -55,6 +55,8 @@ export function PublishDialog({
   const [started, setStarted] = useState(resume);
   const [stale, setStale] = useState(false);
   const [changed, setChanged] = useState(false);
+  /** After a stale etag: the diff and the checks are being read again, and Next waits for them. */
+  const [refresh, setRefresh] = useState<'idle' | 'loading' | 'failed'>('idle');
   const posting = useRef(false);
   const openEtag = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -73,7 +75,8 @@ export function PublishDialog({
   const run = status.data;
   const errors = validation.data?.violations.filter((v) => v.severity === 'error') ?? [];
   const changes = diff.data?.changes ?? [];
-  const loading = !diff.data && !diff.isError ? 'Loading.' : !validation.data ? 'Loading.' : '';
+  const loading =
+    refresh === 'loading' || (!diff.data && !diff.isError) || !validation.data ? 'Loading.' : '';
 
   const handle = (cause: unknown) => {
     if (isPublishRunning(cause)) setStarted(true);
@@ -96,8 +99,20 @@ export function PublishDialog({
       if (fresh.etag !== openEtag.current) {
         openEtag.current = fresh.etag;
         setChanged(true);
-        void client.invalidateQueries({ queryKey: catalogKeys.diff(version) });
-        void client.invalidateQueries({ queryKey: catalogKeys.validate(version) });
+        setRefresh('loading');
+        w.go('changes');
+        try {
+          await Promise.all([
+            client.refetchQueries({ queryKey: catalogKeys.diff(version) }, { throwOnError: true }),
+            client.refetchQueries(
+              { queryKey: catalogKeys.validate(version) },
+              { throwOnError: true },
+            ),
+          ]);
+          setRefresh('idle');
+        } catch {
+          setRefresh('failed');
+        }
         return;
       }
       await publish.mutateAsync({
@@ -126,7 +141,7 @@ export function PublishDialog({
     errors: {
       changes: {
         ...(loading ? { wait: loading } : {}),
-        ...(diff.isError ? { diff: 'Could not load the changes.' } : {}),
+        ...(diff.isError || refresh === 'failed' ? { diff: 'Could not load the changes.' } : {}),
         ...(errors.length ? { validate: errors[0]?.message } : {}),
       },
       prices: noticeOk ? undefined : { noticeDays: 'Enter 0 to 365 days.' },
@@ -179,9 +194,9 @@ export function PublishDialog({
       >
         {w.id === 'changes' ? (
           <StepChanges
-            diff={diff.data}
+            diff={refresh === 'idle' ? diff.data : undefined}
             loading={!!loading}
-            failed={diff.isError}
+            failed={diff.isError || refresh === 'failed'}
             errors={errors}
             plans={plans}
           />
