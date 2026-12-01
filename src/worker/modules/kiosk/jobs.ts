@@ -2,6 +2,7 @@ import type { JobOf } from '../../jobs/types.ts';
 import { batch } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { keysOfPass } from './lookup-keys.ts';
+import { templateHasLookupRoles } from './lookup-roles.ts';
 import { passPageAfter, replaceKeyStmts } from './repo-lookup.ts';
 
 const PAGE = 100;
@@ -23,16 +24,25 @@ export async function handleKioskLookupBackfill(
   ctx: ServiceContext,
 ): Promise<void> {
   const page = await passPageAfter(ctx.env.DB, job.orgId, job.after, PAGE);
+  const seen = new Map<string, boolean>();
   for (const pass of page) {
-    const keys = await keysOfPass(ctx.env, {
-      id: pass.id,
-      orgId: job.orgId,
-      mode: pass.mode,
-      status: pass.status,
-      removedAt: pass.removedAt,
-      holderEmail: pass.holderEmail,
-      personalization: pass.personalization,
-    });
+    const indexed = await templateHasLookupRoles(
+      ctx.env.DB,
+      pass.templateId,
+      pass.templateVersion,
+      seen,
+    );
+    const keys = !indexed
+      ? []
+      : await keysOfPass(ctx.env, {
+          id: pass.id,
+          orgId: job.orgId,
+          mode: pass.mode,
+          status: pass.status,
+          removedAt: pass.removedAt,
+          holderEmail: pass.holderEmail,
+          personalization: pass.personalization,
+        });
     await batch(
       ctx.env.DB,
       replaceKeyStmts(ctx.env.DB, { id: pass.id, orgId: job.orgId, mode: pass.mode }, keys),

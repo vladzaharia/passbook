@@ -15,6 +15,7 @@ vi.mock('./lookup-keys.ts', async (importOriginal) => {
     },
   };
 });
+vi.mock('./lookup-roles.ts', () => ({ templateHasLookupRoles: async () => true }));
 vi.mock('../nfc/lent-window.ts', async (importOriginal) => {
   const real = await importOriginal<typeof import('../nfc/lent-window.ts')>();
   return {

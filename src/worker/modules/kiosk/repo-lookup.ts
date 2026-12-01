@@ -12,6 +12,8 @@ export interface KioskPassRow {
   holderEmail: string | null;
   status: string;
   removedAt: number | null;
+  templateId: string;
+  templateVersion: string;
 }
 
 interface RawPass {
@@ -22,6 +24,8 @@ interface RawPass {
   holder_email: string | null;
   status: string;
   removed_at: number | null;
+  template_id: string;
+  template_version: string;
 }
 
 function objectOf(json: string | null): Record<string, unknown> | null {
@@ -45,6 +49,8 @@ const rowOf = (r: RawPass): KioskPassRow => ({
   holderEmail: r.holder_email,
   status: r.status,
   removedAt: r.removed_at,
+  templateId: r.template_id,
+  templateVersion: r.template_version,
 });
 
 /** The pass's keys, replaced in one batch with the write that changed it. */
@@ -100,7 +106,7 @@ export async function memberPassIds(
 }
 
 const PASS_COLUMNS =
-  'p.id, p.mode, p.serial, p.personalization, p.holder_email, p.status, p.removed_at';
+  'p.id, p.mode, p.serial, p.personalization, p.holder_email, p.status, p.removed_at, p.template_id, p.template_version';
 
 export async function passRowsByIds(
   db: D1Database,

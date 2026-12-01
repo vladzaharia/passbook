@@ -246,6 +246,10 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
           properties: {
             memberName: { type: 'string', minLength: 1 },
             memberNo: { type: 'string' },
+            firstName: { type: 'string' },
+            lastName: { type: 'string' },
+            phone: { type: 'string' },
+            email: { type: 'string' },
             startsAt: { type: 'string', format: 'date-time' },
             endsAt: { type: 'string', format: 'date-time' },
             tier: { type: 'string' },

@@ -3,6 +3,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { enqueueKioskLookupBackfill } from './jobs.ts';
 import { keysOfPass } from './lookup-keys.ts';
+import { templateHasLookupRoles } from './lookup-roles.ts';
 import { replaceKeyStmts } from './repo-lookup.ts';
 
 /**
@@ -12,15 +13,18 @@ import { replaceKeyStmts } from './repo-lookup.ts';
  */
 export async function indexKioskLookup(ctx: ServiceContext, pass: Pass): Promise<void> {
   try {
-    const keys = await keysOfPass(ctx.env, {
-      id: pass.id,
-      orgId: pass.orgId,
-      mode: pass.mode,
-      status: pass.status,
-      removedAt: pass.removedAt,
-      holderEmail: pass.holderEmail,
-      personalization: pass.personalization,
-    });
+    const indexed = await templateHasLookupRoles(ctx.env.DB, pass.templateId, pass.templateVersion);
+    const keys = !indexed
+      ? []
+      : await keysOfPass(ctx.env, {
+          id: pass.id,
+          orgId: pass.orgId,
+          mode: pass.mode,
+          status: pass.status,
+          removedAt: pass.removedAt,
+          holderEmail: pass.holderEmail,
+          personalization: pass.personalization,
+        });
     await batch(ctx.env.DB, replaceKeyStmts(ctx.env.DB, pass, keys));
   } catch (error) {
     const code = classifyD1Error(error, { triggers: true })?.kind ?? 'KIOSK_INDEX_ERROR';
