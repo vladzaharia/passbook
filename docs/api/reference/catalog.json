@@ -535,62 +535,62 @@
   "catalog.postPlatformCatalogVersionsByIdPublish": {
     "description": "Publishes a draft and moves the plans in a background job, one plan and up to 50 organizations at a time. Raises apply now; reductions reach an organization at its next period start after the notice, or at term end for an annual plan. Send it again to resume a failed run.",
     "request": {
-      "movePrices": "none",
-      "noticeDays": 14
+      "movePrices": "next_period",
+      "noticeDays": 39
     },
     "response": {
-      "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "runId": "0193a1b2-7c00-7000-8000-000000000023",
       "version": 3,
       "kind": "publish",
-      "status": "running",
-      "movePrices": "none",
-      "noticeDays": 14,
-      "presetsTotal": 8,
-      "presetsDone": 2,
-      "current": "season",
-      "orgsMoved": 41,
-      "notices": 6,
+      "status": "done",
+      "movePrices": "next_period",
+      "noticeDays": 39,
+      "presetsTotal": 13,
+      "presetsDone": 6,
+      "current": "current",
+      "orgsMoved": 16,
+      "notices": 33,
       "errorCode": null,
-      "startedAt": 1796090000000,
-      "finishedAt": null
+      "startedAt": 1794362400000,
+      "finishedAt": 1795570500000
     }
   },
   "catalog.postPlatformCatalogVersionsByIdRetire": {
     "description": "Retires an older published version that is not the newest.",
     "response": {
-      "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "runId": "0193a1b2-7c00-7000-8000-000000000023",
       "version": 3,
-      "kind": "retire",
+      "kind": "publish",
       "status": "done",
-      "movePrices": "none",
-      "noticeDays": 14,
-      "presetsTotal": 0,
-      "presetsDone": 0,
-      "current": null,
-      "orgsMoved": 0,
-      "notices": 0,
+      "movePrices": "next_period",
+      "noticeDays": 39,
+      "presetsTotal": 13,
+      "presetsDone": 6,
+      "current": "current",
+      "orgsMoved": 16,
+      "notices": 33,
       "errorCode": null,
-      "startedAt": 1796090000000,
-      "finishedAt": 1796090001000
+      "startedAt": 1794362400000,
+      "finishedAt": 1795570500000
     }
   },
   "catalog.getPlatformCatalogVersionsByIdPublishStatus": {
     "description": "Progress of the latest publish or retire of a version.",
     "response": {
-      "runId": "0193a1b2-7c00-7000-8000-0000000000e1",
+      "runId": "0193a1b2-7c00-7000-8000-000000000023",
       "version": 3,
       "kind": "publish",
-      "status": "running",
-      "movePrices": "none",
-      "noticeDays": 14,
-      "presetsTotal": 8,
-      "presetsDone": 2,
-      "current": "season",
-      "orgsMoved": 41,
-      "notices": 6,
+      "status": "done",
+      "movePrices": "next_period",
+      "noticeDays": 39,
+      "presetsTotal": 13,
+      "presetsDone": 6,
+      "current": "current",
+      "orgsMoved": 16,
+      "notices": 33,
       "errorCode": null,
-      "startedAt": 1796090000000,
-      "finishedAt": null
+      "startedAt": 1794362400000,
+      "finishedAt": 1795570500000
     }
   }
 }
