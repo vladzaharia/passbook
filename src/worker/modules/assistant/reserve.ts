@@ -12,7 +12,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { localDate, periodAt, validZone } from '../usage/periods.ts';
-import { latestPeriod } from '../usage/repo-daily.ts';
+import { periodRowsBetween } from '../usage/repo-daily.ts';
 import { orgCredits, orgMonthMicros, platformMonthSums } from './repo-facts.ts';
 import {
   insertRunIfAllowed,
@@ -49,8 +49,9 @@ export interface Reservation {
 
 /** The org's month and local day: the stored period's zone when one holds `now`, else the org's setting. */
 async function orgClock(ctx: ServiceContext, orgId: string, now: number) {
-  const stored = await latestPeriod(ctx.env.DB, orgId);
-  const current = stored && stored.start_ms <= now && now < stored.end_ms ? stored : null;
+  // The next period is created before this one ends, so the newest row can start after `now`.
+  const rows = await periodRowsBetween(ctx.env.DB, orgId, now, now + 1);
+  const current = rows.find((r) => r.start_ms <= now && now < r.end_ms) ?? null;
   const wanted = resolveOrgTimeZone((await getOrgSettings(ctx, orgId))['org.timeZone']);
   const zone = current?.time_zone ?? (validZone(wanted) ? wanted : DEFAULT_TIME_ZONE);
   const { y, m, d } = localDate(now, zone);
@@ -122,7 +123,7 @@ export async function reserveRun(ctx: ServiceContext, req: ReserveRequest): Prom
   try {
     changes = await insertRunIfAllowed(db, input);
   } catch (error) {
-    // Two requests raced past the count: the partial unique index is the backstop.
+    // A unique error on the insert (a duplicate idempotency key) reads as an active run.
     if (classifyD1Error(error)?.kind === 'unique')
       throw refused(ctx, req.orgId, new AiRunActiveError());
     throw error;
