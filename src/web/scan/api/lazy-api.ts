@@ -5,6 +5,8 @@ export function createLazyScanApi(deps: ScanApiDeps): ScanApi {
   let loading: Promise<ScanApi> | null = null;
   const instance = () =>
     (loading ??= import('./scan-api.ts').then((module) => module.createScanApi(deps)));
+  // The first scan must not wait for a chunk: load it right after the first paint.
+  setTimeout(() => void instance().catch(() => undefined), 0);
   return new Proxy({} as ScanApi, {
     get:
       (_target, key) =>

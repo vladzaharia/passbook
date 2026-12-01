@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ScanCard } from '../../../shared/contracts/scan.ts';
 import { scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
@@ -97,20 +97,6 @@ function VerdictCardBase({
   });
   const { d, ok, chip, shown, ready, noExit, noReentry, line, held, admit, pill, title } = v;
   const { glance, nameInBand, customLine, CustomGlyph, layout, denied, notes } = v;
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el || phase !== 'rising' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const pass = document.querySelector('.scan-buddy-seat');
-    if (!pass) return;
-    const from = pass.getBoundingClientRect();
-    el.style.animation = 'none';
-    const to = el.getBoundingClientRect();
-    el.style.setProperty('--fx', `${from.left + from.width / 2 - to.left - to.width / 2}px`);
-    el.style.setProperty('--fy', `${from.top + from.height / 2 - to.top - to.height / 2}px`);
-    el.style.setProperty('--sx', String(48 / to.width));
-    el.style.setProperty('--sy', String(64 / to.height));
-    el.style.animation = '';
-  }, [phase]);
   return (
     <section
       ref={root}
