@@ -1,4 +1,4 @@
-import { CircleSlash, Moon, Pause, WifiOff } from 'lucide-react';
+import { Hand, LifeBuoy, Moon, Pause, RotateCcw } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import {
   type Brand,
@@ -10,18 +10,20 @@ import {
 } from './kiosk-chrome.tsx';
 import type { KioskPanels } from './panels.ts';
 
-export type SlateKind = 'refused' | 'closed' | 'paused' | 'offline';
+export type SlateKind = 'refused' | 'locked' | 'closed' | 'paused' | 'offline';
 
 const LOOK = {
-  refused: { Icon: CircleSlash, buddy: 'needsStaff' },
+  refused: { Icon: Hand, buddy: 'needsStaff' },
+  locked: { Icon: Hand, buddy: 'needsStaff' },
   closed: { Icon: Moon, buddy: 'undone' },
   paused: { Icon: Pause, buddy: 'undone' },
-  offline: { Icon: WifiOff, buddy: 'needsStaff' },
+  offline: { Icon: Hand, buddy: 'needsStaff' },
 } as const;
 
 /**
  * Every refusal, closed, paused and offline share this card: slate, one title, no reason and no
- * name. Refusals offer help and Done; the rest stand alone.
+ * name. Refusals offer help and Done (a locked one, help and Try again); offline offers help; the rest
+ * stand alone.
  */
 export function SlateCard({
   kind,
@@ -40,7 +42,19 @@ export function SlateCard({
   note?: string | null | undefined;
 }) {
   const { Icon, buddy } = LOOK[kind];
-  const refused = kind === 'refused';
+  const locked = kind === 'locked';
+  const refused = kind === 'refused' || locked || kind === 'offline';
+  const help = panels.help ? (
+    <KioskButton
+      full
+      tone={locked ? 'primary' : 'quiet'}
+      onClick={() => dispatch({ type: 'open', to: 'help' })}
+      testId="kiosk-help"
+    >
+      <LifeBuoy aria-hidden />
+      {KIOSK_COPY.home.help}
+    </KioskButton>
+  ) : null;
   const heading = (
     <>
       <h1 className="kview-title">{title}</h1>
@@ -64,26 +78,21 @@ export function SlateCard({
         <KioskBuddy status={buddy} />
         {refused ? null : <div className="kview-head">{heading}</div>}
       </section>
-      {refused ? (
+      {refused && (help || kind !== 'offline') ? (
         <div className="kview-actions" data-pair>
-          {panels.help ? (
+          {help}
+          {kind === 'offline' ? null : (
             <KioskButton
               full
-              onClick={() => dispatch({ type: 'open', to: 'help' })}
-              testId="kiosk-help"
+              tone="quiet"
+              hold={OK_HOLD}
+              onClick={() => dispatch({ type: 'done' })}
+              testId="kiosk-done"
             >
-              {KIOSK_COPY.home.help}
+              {locked ? <RotateCcw aria-hidden /> : null}
+              {locked ? KIOSK_COPY.findMe.tryAgain : KIOSK_COPY.handoff.done}
             </KioskButton>
-          ) : null}
-          <KioskButton
-            full
-            tone="quiet"
-            hold={OK_HOLD}
-            onClick={() => dispatch({ type: 'done' })}
-            testId="kiosk-done"
-          >
-            {KIOSK_COPY.handoff.done}
-          </KioskButton>
+          )}
         </div>
       ) : null}
     </main>

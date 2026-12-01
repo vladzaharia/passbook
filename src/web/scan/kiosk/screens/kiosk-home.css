@@ -29,7 +29,7 @@
 }
 .kstage-copy h1 {
   margin: 0.1em auto 0;
-  max-width: 16ch;
+  max-width: 24ch;
   color: var(--pk-text-strong);
   font-size: 2.4em;
   font-weight: 750;
@@ -170,9 +170,9 @@
 }
 .kstage-buddy {
   position: absolute;
-  right: -7%;
-  bottom: -17%;
-  width: 24%;
+  right: -15%;
+  bottom: -14%;
+  width: 30%;
   pointer-events: none;
   animation: kiosk-breathe 4.5s ease-in-out infinite;
 }

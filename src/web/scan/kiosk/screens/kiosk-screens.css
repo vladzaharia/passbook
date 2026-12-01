@@ -7,8 +7,19 @@
   color: var(--pk-text-default);
   transition: filter 600ms var(--wl-ease-move, ease);
 }
-.kiosk[data-dim] {
-  filter: brightness(0.4);
+.kiosk[data-dim="closed"] {
+  filter: brightness(0.66);
+}
+.kiosk[data-dim="paused"] {
+  filter: brightness(0.96);
+}
+:root[data-theme="dark"] .kiosk[data-dim="closed"] {
+  filter: brightness(0.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kiosk[data-dim="closed"] {
+    filter: brightness(0.45);
+  }
 }
 .kiosk-shift {
   min-height: 100dvh;
@@ -81,11 +92,19 @@
   isolation: isolate;
   transition: scale var(--wl-dur-press, 120ms) var(--wl-ease-move, ease);
 }
+.kbtn {
+  gap: 0.5em;
+}
+.kbtn svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
 .kbtn[data-full] {
   width: 100%;
 }
 .kbtn[data-tone="quiet"] {
-  background: transparent;
+  background: var(--pk-surface-raised);
   color: var(--pk-text-strong);
   border-color: color-mix(in oklab, var(--signal) 45%, var(--pk-border-strong));
 }

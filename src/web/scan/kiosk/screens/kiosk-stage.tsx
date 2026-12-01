@@ -23,6 +23,12 @@ export const dimmed = (state: KioskState): boolean =>
   Boolean(state.halt) ||
   (state.screen.s === 'view' && ['closed', 'paused'].includes(state.screen.view.screen));
 
+/** Closed is dimmed hard; paused only settles. */
+const dimKind = (state: KioskState): 'closed' | 'paused' =>
+  state.halt === 'paused' || (state.screen.s === 'view' && state.screen.view.screen === 'paused')
+    ? 'paused'
+    : 'closed';
+
 function makeVideo(): HTMLVideoElement {
   const v = document.createElement('video');
   v.muted = true;
@@ -106,7 +112,13 @@ export function KioskStage({
       if (title)
         return (
           <SlateCard
-            kind={v.screen === 'closed' || v.screen === 'paused' ? v.screen : 'refused'}
+            kind={
+              v.screen === 'closed' || v.screen === 'paused'
+                ? v.screen
+                : v.screen === 'locked'
+                  ? 'locked'
+                  : 'refused'
+            }
             title={title}
             note={v.screen === 'closed' ? opens : null}
             brand={brand}
@@ -144,7 +156,7 @@ export function KioskStage({
       className="kiosk"
       data-testid="kiosk-root"
       data-screen={scr.s}
-      data-dim={dimmed(state) ? '' : undefined}
+      data-dim={dimmed(state) ? dimKind(state) : undefined}
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
     >

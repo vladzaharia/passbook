@@ -9,6 +9,20 @@ const view = (v: KioskView): KioskState => ({
   screen: { s: 'view', view: v, since: T0, picked: [], via: 'pass' },
 });
 
+const SPAN = ['06:00-22:00'];
+const OPEN_DAILY = { mon: SPAN, tue: SPAN, wed: SPAN, thu: SPAN, fri: SPAN, sat: SPAN, sun: SPAN };
+const HOUR = 3_600_000;
+
+/** Web NFC exists only on Android Chrome: stand one in so the tap title and chip show. */
+function standInNfc() {
+  const g = globalThis as { NDEFReader?: unknown };
+  g.NDEFReader ??= class {
+    onreading = null;
+    onreadingerror = null;
+    scan = () => new Promise<void>(() => undefined);
+  };
+}
+
 /** Every K10a screen, from a core state. */
 export const KIOSK_CASES: Record<string, () => KioskState> = {
   attract: () => fresh(),
@@ -28,7 +42,11 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
   goodbye: () => view({ screen: 'goodbye', greet: 'Maya', card: { band: 'out' } }),
   'see-desk': () => view({ screen: 'see_desk' }),
   locked: () => view({ screen: 'locked' }),
-  closed: () => ({ ...fresh(), halt: 'closed' }),
+  closed: () => ({
+    ...fresh({ ...CONFIG, hours: OPEN_DAILY }),
+    halt: 'closed',
+    now: T0 - 12 * HOUR,
+  }),
   paused: () => ({ ...fresh(), halt: 'paused' }),
   offline: () => ({ ...fresh(), net: { online: false, since: T0 }, now: T0 + 2000 }),
   'offline-desk': () => ({ ...fresh(), net: { online: false, since: T0 }, now: T0 + 20_000 }),
@@ -48,6 +66,7 @@ const PANEL_SETS: Record<string, typeof ALL> = {
 
 export function KioskVisual({ name }: { name: string }) {
   const [base = 'attract', set] = name.split('.');
+  if (base === 'nfc') standInNfc();
   const state = (KIOSK_CASES[base] ?? KIOSK_CASES.attract)?.() ?? fresh();
   return (
     <KioskStage
