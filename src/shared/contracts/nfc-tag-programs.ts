@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { TagBindingSchema, TagReadSchema, TagScopeSchema, TagUidSchema } from './nfc-tags.ts';
+import { ScanAdminScopeSchema } from './scan-base.ts';
 
 /**
  * Programming a blank NTAG 424 DNA at a scanner. The Worker runs the secure messaging and the device relays
@@ -46,7 +47,11 @@ export const TagProgramErrorCodeSchema = z.enum(TAG_PROGRAM_ERROR_CODES);
 export type TagProgramErrorCode = z.infer<typeof TagProgramErrorCodeSchema>;
 
 /** `POST /scan/tag-programs`: the tag's answers before any key is used. */
+/** An admin on the console carries the scope it acts in; a device never does. */
+const scope = { scope: ScanAdminScopeSchema.optional() };
+
 export const TagProgramStartSchema = z.strictObject({
+  ...scope,
   uid: TagUidSchema,
   /** The three GetVersion parts joined: 28 bytes. */
   version: HexSchema.length(56),
@@ -72,7 +77,10 @@ export const TagProgramStartedSchema = z.object({
 });
 
 /** `POST /scan/tag-programs/{id}/auth`: the answer to auth part 2. */
-export const TagProgramAuthSchema = z.strictObject({ responses: z.array(HexSchema).length(1) });
+export const TagProgramAuthSchema = z.strictObject({
+  ...scope,
+  responses: z.array(HexSchema).length(1),
+});
 
 /**
  * What the server asks the device to do next. `probe` (a resumed row): GetKeyVersion for keys 1 to 4, answered
@@ -96,16 +104,21 @@ export const TagProgramStepSchema = z.discriminatedUnion('next', [
 
 /** `POST /scan/tag-programs/{id}/probe`: one answer per probe APDU. */
 export const TagProgramProbeSchema = z.strictObject({
+  ...scope,
   responses: z.array(HexSchema).min(1).max(8),
 });
 
 /** `POST /scan/tag-programs/{id}/reauth`: the tag's answer to the new auth part 1. */
-export const TagProgramReauthSchema = z.strictObject({ responses: z.array(HexSchema).length(1) });
+export const TagProgramReauthSchema = z.strictObject({
+  ...scope,
+  responses: z.array(HexSchema).length(1),
+});
 /** Auth part 2 for the new try; the device then answers to `/auth` again. */
 export const TagProgramReauthedSchema = z.object({ apdus: z.array(HexSchema).length(1) });
 
 /** `POST /scan/tag-programs/{id}/result`: every response, and the URL read back as a tap. */
 export const TagProgramResultSchema = z.strictObject({
+  ...scope,
   responses: z.array(HexSchema).min(1).max(32),
   readback: TagReadSchema,
   bind: z.strictObject({ passId: IdSchema, scope: TagScopeSchema }).optional(),
@@ -147,6 +160,7 @@ export const TagProgramAbortWhySchema = z.enum(['lost', 'cancelled', 'timeout'])
 
 /** `POST /scan/tag-programs/{id}/abort`. */
 export const TagProgramAbortSchema = z.strictObject({
+  ...scope,
   responses: z.array(HexSchema).max(32),
   why: TagProgramAbortWhySchema,
 });

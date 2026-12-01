@@ -4,6 +4,7 @@ import { TagProgramStartSchema } from '../../../shared/contracts/nfc-tag-program
 import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
+import { DEFAULT_SETTINGS } from '../scan/dto-console.ts';
 import { workspace } from '../scan/repo-session-activity-authority-test-fixtures.ts';
 import { INS, native, selectNdefApp, splitResponse } from './ntag424/apdu.ts';
 import { authFirstApdu } from './ntag424/ev2.ts';
@@ -34,6 +35,7 @@ const NATIVE = {
   externalReader: { mode: 'unknown', connected: null },
   customerDisplay: { supported: false, available: false, active: false },
 };
+const SCOPE = { orgId: '', timeZone: 'UTC' };
 const CHECK_IN = { id: 'check_in', label: 'Check in', kind: 'check_in' } as const;
 
 let f: ProgramFixture;
@@ -43,6 +45,7 @@ let app: ReturnType<typeof createApp>;
 beforeAll(async () => {
   f = await programFixture();
   tpl = await f.kit.scanTemplate('Relay card', { actions: [CHECK_IN] });
+  SCOPE.orgId = f.kit.org.id;
   app = createApp({ stores: (env) => createAuthStores(env, f.kit.clock), clock: f.kit.clock });
 });
 const db = () => f.kit.env.DB;
@@ -87,7 +90,12 @@ async function device(
     ...(member ? { staffId: member.id } : {}),
     settings: staff ? { staffSignIn: true } : {},
   });
-  await workspace(f.kit, scanner, null);
+  await workspace(
+    f.kit,
+    scanner,
+    { templateIds: [tpl] },
+    { ...DEFAULT_SETTINGS, staffSignIn: !!member },
+  );
   const report = opts.report === undefined ? 'android' : opts.report;
   if (report)
     await run(
@@ -111,13 +119,13 @@ const problem = async (r: Response) => (await r.json()) as { code?: string };
 const programAudit = (action = 'nfc_tag.program_started') =>
   all<{ actor_type: string; actor_id: string; detail: string }>(
     db(),
-    'SELECT actor_type, actor_id, detail FROM audit_log WHERE action = ? ORDER BY created_at DESC, rowid DESC',
+    'SELECT actor_type, actor_id, detail FROM audit_log WHERE action = ? ORDER BY id DESC',
     [action],
   );
 const relayOf = async () => JSON.parse((await programAudit())[0]?.detail ?? '{}').relay;
 
 async function refuses(r: Response) {
-  expect(r.status).toBe(403);
+  expect(r.status, await r.clone().text()).toBe(403);
   expect((await problem(r)).code).toBe('TAG_PROGRAM_RELAY');
 }
 
@@ -125,7 +133,7 @@ describe('a Manager on the phone app', () => {
   it('starts over a built-in reader; the audit carries the relay and the staff member', async () => {
     const d = await device({ report: 'ios' });
     const r = await start(d.scanner.headers, await hello(sim(), 'builtin'));
-    expect(r.status).toBe(200);
+    expect(r.status, await r.clone().text()).toBe(200);
     const [row] = await programAudit();
     expect(row).toMatchObject({ actor_type: 'scanner', actor_id: d.scanner.id });
     expect(JSON.parse(row?.detail ?? '{}')).toMatchObject({
@@ -140,9 +148,10 @@ describe('a Manager on the phone app', () => {
     const body = await hello(tag, 'usb');
     const started = (await (await start(d.scanner.headers, body)).json()) as { id: string };
     const next = await f.kit.post(d.scanner.headers, `/tag-programs/${started.id}/abort`, {
+      responses: [],
       why: 'cancelled',
     });
-    expect(next.status).toBe(200);
+    expect(next.status, await next.clone().text()).toBe(200);
     const [row] = await programAudit('nfc_tag.program_failed');
     expect(JSON.parse(row?.detail ?? '{}').relay).toEqual({
       platform: 'android',
@@ -201,8 +210,8 @@ describe('an admin acting through the device it last reported from', () => {
 
   it('starts, and the audit names the device', async () => {
     const d = await asAdmin('ios');
-    const r = await start(admin(), await hello(sim(), 'usb'));
-    expect(r.status).toBe(200);
+    const r = await start(admin(), { ...(await hello(sim(), 'usb')), scope: SCOPE });
+    expect(r.status, await r.clone().text()).toBe(200);
     const [row] = await programAudit();
     expect(row).toMatchObject({ actor_type: 'scanner', actor_id: d.scanner.id });
     expect(await relayOf()).toEqual({ platform: 'ios', transport: 'usb' });
@@ -211,7 +220,7 @@ describe('an admin acting through the device it last reported from', () => {
   it('is refused when the latest report is a browser', async () => {
     await run(db(), "DELETE FROM scanning_devices WHERE admin_user_id = 'admin-1'");
     await asAdmin('browser');
-    await refuses(await start(admin(), await hello(sim(), 'builtin')));
+    await refuses(await start(admin(), { ...(await hello(sim(), 'builtin')), scope: SCOPE }));
   });
 });
 
@@ -240,7 +249,7 @@ describe('an nfc:keys key of the org', () => {
   it('drives the org reader; the audit says api', async () => {
     const k = await key();
     const r = await call(k.headers, '/tag-programs', await hello(sim(), 'usb'));
-    expect(r.status).toBe(200);
+    expect(r.status, await r.clone().text()).toBe(200);
     const [row] = await programAudit();
     expect(row).toMatchObject({ actor_type: 'api_key' });
     expect(await relayOf()).toEqual({ platform: 'api', transport: 'usb' });
@@ -288,6 +297,7 @@ describe('an nfc:keys key of the org', () => {
       settings: { staffSignIn: true },
     });
     const r = await f.kit.post(foreign.headers, `/tag-programs/${started.id}/abort`, {
+      responses: [],
       why: 'cancelled',
     });
     expect([403, 404]).toContain(r.status);
