@@ -125,7 +125,7 @@ export const ROWS_V1_A: readonly PricingRow[] = [
     3,
     AG,
   ]),
-  brand('Small PassBook footer', [F, T, T, T, T, T]),
+  brand('PassBook logo footer', [F, T, T, T, T, T]),
   brand('No PassBook footer', [F, F, ad('remove-footer'), T, T, T]),
   brand('Your own web address for pass pages', [F, F, F, 1, 3, null], F),
   brand('Send email from your own domain', [F, F, F, T, T, T], F),
