@@ -14,11 +14,21 @@ export async function admit(
   orgId: string,
   actorKey: string,
   draftKey?: string,
-  orgActive?: boolean,
+  /** A function defers the org read until the limits pass, so a refused call costs no read. */
+  orgActive?: boolean | (() => Promise<boolean | undefined>),
 ): Promise<void> {
-  if (!(orgActive ?? (await isOrgActive(serviceContext(c), orgId))))
-    throw new ForbiddenError('This organization is suspended.', 'ORG_INACTIVE');
-  if (draftKey) return enforceRateLimit(c.env, 'RL_SCAN_DRAFT', draftKey);
+  const deferred = typeof orgActive === 'function';
+  const checkOrg = async () => {
+    const active = deferred ? await orgActive() : orgActive;
+    if (!(active ?? (await isOrgActive(serviceContext(c), orgId))))
+      throw new ForbiddenError('This organization is suspended.', 'ORG_INACTIVE');
+  };
+  if (!deferred) await checkOrg();
+  if (draftKey) {
+    await enforceRateLimit(c.env, 'RL_SCAN_DRAFT', draftKey);
+    if (deferred) await checkOrg();
+    return;
+  }
   // Both bindings are called at once; the org's refusal wins when both refuse, as in sequence.
   const [orgLimit, actorLimit] = await Promise.allSettled([
     enforceRateLimit(c.env, 'RL_SCAN_ORG', `org:${orgId}`),
@@ -26,4 +36,5 @@ export async function admit(
   ]);
   if (orgLimit.status === 'rejected') throw orgLimit.reason;
   if (actorLimit.status === 'rejected') throw actorLimit.reason;
+  if (deferred) await checkOrg();
 }

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { makeOrg } from '../../../../test/helpers/index.ts';
+import { countD1, fakeRateLimiter, makeOrg } from '../../../../test/helpers/index.ts';
 import { ScanOutcomeSchema } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
 import { key, setupTillKit } from './guard-api-key-test-fixtures.ts';
@@ -49,6 +49,28 @@ describe('a scans:write key acting as a terminal', () => {
       idempotencyKey: key(),
     });
     expect(undone.status).toBe(200);
+  });
+
+  it('a rate-limited call runs no guard batch; an allowed one runs it once (G1 review L2)', async () => {
+    const k = await t.till();
+    const pass = await kit.scanPass(t.templateId);
+    const { DB, RL_SCAN } = kit.env;
+    const counted = countD1(DB);
+    const guardBatch = () =>
+      counted.tripLog().filter((t) => t.length > 1 && /AS org_status/.test(t[0] ?? ''));
+    try {
+      kit.env.DB = counted.db;
+      counted.reset();
+      expect((await t.call(k.headers, '/resolve', t.read(pass.id))).status).toBe(200);
+      expect(guardBatch()).toHaveLength(1);
+      kit.env.RL_SCAN = fakeRateLimiter({ limit: 0 });
+      counted.reset();
+      expect((await t.call(k.headers, '/resolve', t.read(pass.id))).status).toBe(429);
+      expect(guardBatch()).toHaveLength(0);
+    } finally {
+      kit.env.DB = DB;
+      kit.env.RL_SCAN = RL_SCAN;
+    }
   });
 
   it('keeps working when the org has api off: doors are scanning, not API', async () => {

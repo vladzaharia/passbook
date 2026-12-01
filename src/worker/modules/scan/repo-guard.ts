@@ -55,7 +55,7 @@ const usable = (templateIdSql: string) =>
 
 /** Every string the bound session's `accepts` holds: its event and template ids among them. */
 const ADMIT_IDS = `SELECT j.value FROM scanning_devices d
-    JOIN scanning_sessions s ON s.id=d.session_id AND s.org_id=d.org_id AND s.mode=d.mode,
+    JOIN scanning_sessions s ON s.id=d.session_id AND s.org_id=d.org_id AND s.mode=d.mode AND d.mode=k.mode,
     json_tree(CASE WHEN json_valid(s.accepts) THEN s.accepts ELSE '[]' END) j
     WHERE d.scanner_id=k.id AND s.org_id=k.org_id AND j.type='text'`;
 const EVENT_IDS = `SELECT k.event_id UNION ${ADMIT_IDS}`;

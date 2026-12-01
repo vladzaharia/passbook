@@ -57,6 +57,23 @@ describe('requireScanActor: staff binding', () => {
     expect(rows[0]?.staff_id).toBeNull();
   });
 
+  it('a binding about to go idle is renewed before the grant, so the scan is accepted (G1 review L3)', async () => {
+    const staff = await makeScanStaff(f, { orgId, role: 'desk' });
+    const s = await makeScanner(f, {
+      orgId,
+      settings: { staffSignIn: true },
+      staffId: staff.id,
+      staffSeenAt: clock.now() - 14 * 60_000 - 30_000,
+    });
+    expect((await get(app, env, '/ping', s.headers)).status).toBe(200);
+    const rows = await all<{ staff_seen_at: number }>(
+      env.DB,
+      'SELECT staff_seen_at FROM scanners WHERE id = ?',
+      [s.id],
+    );
+    expect(rows[0]?.staff_seen_at).toBe(clock.now());
+  });
+
   it('the binding ends at 12 hours, and when the person is disabled', async () => {
     const staff = await makeScanStaff(f, { orgId, role: 'desk' });
     const old = await makeScanner(f, {

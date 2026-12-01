@@ -156,9 +156,10 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         ? { scanner: { ...original.scanner } }
         : { admin: { ...original.admin, roles: [...original.admin.roles] } };
     // One batch for a scanner credential: the store read it with the token, or read here for a key.
-    const reads =
-      'scanner' in original
-        ? await scannerGuardReads(ctx.env.DB, original.scanner, key?.row)
+    // A key's batch waits for `admit`, so a call the limits or CSRF refuse costs no read.
+    let reads =
+      'scanner' in original && !key?.row
+        ? await scannerGuardReads(ctx.env.DB, original.scanner)
         : undefined;
     let pendingStaff: ScanStaffRow | null = null;
     let scannerEpochs: { credential: number; config: number } | undefined;
@@ -178,7 +179,14 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         auth.orgId,
         key ? `k:${key.keyId}:s:${auth.scannerId}` : `s:${auth.scannerId}`,
         options.rateNamespace === 'draft' ? `d:${auth.scannerId}` : undefined,
-        reads?.scanner.orgId === auth.orgId ? reads.orgActive : undefined,
+        key?.row
+          ? async () => {
+              reads = await scannerGuardReads(ctx.env.DB, auth, key.row);
+              return reads?.scanner.orgId === auth.orgId ? reads.orgActive : undefined;
+            }
+          : reads?.scanner.orgId === auth.orgId
+            ? reads.orgActive
+            : undefined,
       );
       const screensMayPass =
         !!(options.screens || options.help) &&
