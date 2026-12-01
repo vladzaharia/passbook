@@ -195,12 +195,7 @@ describe('keys.reseal', () => {
     const naming = Object.entries(sources)
       .filter(([, text]) => text.includes('key_reseal_marks'))
       .map(([file]) => file);
-    // The org-lifecycle and authority registries only classify the table; nothing else may name it.
-    expect(naming.sort()).toEqual([
-      '../../platform/authority-part-tables.ts',
-      '../org-lifecycle/repo-plan.ts',
-      './repo-reseal.ts',
-    ]);
+    expect(naming).toEqual(['./repo-reseal.ts']);
   });
 
   it('resumes after an interrupted run without losing or repeating a row', async () => {
