@@ -21,8 +21,7 @@ export const SANDBOX_KEY_NAME = 'Sandbox key';
 export const SANDBOX_TERMINAL_NAME = 'Sandbox terminal';
 /** What a sandbox key sends in `x-passbook-device` to name it: no id to look up. */
 export const SANDBOX_TERMINAL_ALIAS = 'sandbox';
-export const SANDBOX_KEY_MISSING_COPY =
-  'Your sandbox has no usable key. Roll or make one, then try again.';
+export const SANDBOX_KEY_MISSING_COPY = 'Your sandbox key is out of date. Make a new one.';
 /** The path of a sandbox pass's TEST preview page; the segment after it is a MAC'd link (PX9). */
 export const TEST_PREVIEW_PATH = '/preview/';
 

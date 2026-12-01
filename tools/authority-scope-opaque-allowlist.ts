@@ -48,7 +48,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/outcome-bucket.ts',
       'src/worker/platform/race-tag.ts',
     ],
-    hash: 'dade47cb5875',
+    hash: '51139ded0ca9',
   },
   'src/worker/modules/events/repo.ts': {
     reason:
@@ -97,7 +97,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
     reason:
       'org scope and eligibility SQL built in this file; the scope type comes from retention/repo-sweep.ts',
     exprs: ['e.sql'],
-    hash: 'cc5f05743bb9',
+    hash: '497002a50ce5',
   },
   'src/worker/modules/retention/repo-sweep.ts': {
     reason: 'org scope, eligibility and legal-hold SQL built in this file',

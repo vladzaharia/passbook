@@ -137,9 +137,7 @@ describe('mid-reset (design §6)', () => {
 
 describe("the switcher's Danger group", () => {
   const open = async () =>
-    userEvent.click(
-      await screen.findByRole('button', { name: /^dev-4f8c673e Sandbox · Test, Switch context$/ }),
-    );
+    userEvent.click(await screen.findByRole('combobox', { name: 'Switch context: dev-4f8c673e' }));
 
   it('is the sandbox only, behind a confirm, and starts the delete with the write token', async () => {
     updateSession(READY);
@@ -157,9 +155,9 @@ describe("the switcher's Danger group", () => {
       },
     });
     await open();
-    const menu = await screen.findByRole('menu');
+    const menu = await screen.findByRole('listbox');
     expect(within(menu).getByText('Danger')).toBeInTheDocument();
-    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Delete sandbox' }));
+    await userEvent.click(within(menu).getByRole('option', { name: 'Delete sandbox' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete this sandbox?' });
     expect(deleted).toBeUndefined();
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete sandbox' }));
@@ -167,11 +165,23 @@ describe("the switcher's Danger group", () => {
     expect(new Headers(deleted?.headers).get('x-csrf-token')).toBe('csrf-token');
   });
 
+  it('lists contexts with kind and Test, a check on the current one, and the Go group', async () => {
+    updateSession(READY);
+    await renderApp('/workbench/o/sbx', { session: 'developer', handlers: handlers() });
+    await open();
+    const menu = await screen.findByRole('listbox');
+    const current = within(menu).getByRole('option', { name: /dev-4f8c673e/ });
+    expect(current).toHaveTextContent('Sandbox · Test');
+    expect(current.querySelector('svg.opacity-100')).not.toBeNull();
+    expect(within(menu).getByRole('option', { name: 'Open in admin' })).toBeInTheDocument();
+    expect(within(menu).getByRole('option', { name: 'Docs' })).toBeInTheDocument();
+  });
+
   it('an organization has no Danger group', async () => {
     updateSession(READY);
     await renderApp('/workbench/o/nw/logs', { session: 'developer', handlers: handlers() });
-    await userEvent.click(await screen.findByRole('button', { name: /Switch context$/ }));
-    const menu = await screen.findByRole('menu');
+    await userEvent.click(await screen.findByRole('combobox', { name: /^Switch context/ }));
+    const menu = await screen.findByRole('listbox');
     expect(within(menu).queryByText('Danger')).not.toBeInTheDocument();
   });
 });

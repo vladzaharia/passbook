@@ -132,7 +132,7 @@ export const ApiScopeSchema = z.enum([
   'identities:write',
 ]);
 /** `developer` and `console` come from the Pocket ID developer and admin groups; platform admins have both implied. */
-export const RoleSchema = z.enum(['admin', 'user', 'developer', 'console']);
+export const RoleSchema = z.enum(['admin', 'user', 'developer', 'console', 'personal']);
 
 /** Sandbox: test passes, keys and events never mix with live ones in lists or metrics. */
 export const ModeSchema = z.enum(['live', 'test']);

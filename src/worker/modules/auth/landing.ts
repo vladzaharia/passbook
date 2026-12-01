@@ -13,7 +13,12 @@ export async function landingFor(
   oidc = false,
 ): Promise<string> {
   if (safeNext(next) || roles.includes('admin')) return homeFor(roles, next);
-  if (oidc && ctx.env.OIDC_CONSOLE_GROUP_REQUIRED === 'true' && !roles.includes('console'))
+  if (
+    oidc &&
+    ctx.env.OIDC_CONSOLE_GROUP_REQUIRED === 'true' &&
+    !roles.includes('console') &&
+    !roles.includes('personal')
+  )
     return homeFor(roles, next);
   const memberships = await myMemberships(ctx.env.DB, userId);
   return memberships.length > 0 ? '/admin' : homeFor(roles, next);

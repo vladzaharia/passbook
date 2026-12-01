@@ -29,7 +29,14 @@ export function registerScanDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
       response: ScanDeviceSignOutSchema,
     },
     async (c) =>
-      c.json(await signOutDevice(serviceContext(c), scanActorOf(c), c.req.valid('param').id)),
+      c.json(
+        await signOutDevice(
+          serviceContext(c),
+          scanActorOf(c),
+          c.req.valid('param').id,
+          c.req.valid('json').pin,
+        ),
+      ),
   );
   for (const paused of [true, false]) {
     const verb = paused ? 'pause' : 'resume';
@@ -46,7 +53,13 @@ export function registerScanDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
       },
       async (c) =>
         c.json(
-          await setDevicePaused(serviceContext(c), scanActorOf(c), c.req.valid('param').id, paused),
+          await setDevicePaused(
+            serviceContext(c),
+            scanActorOf(c),
+            c.req.valid('param').id,
+            paused,
+            c.req.valid('json').pin,
+          ),
         ),
     );
   }

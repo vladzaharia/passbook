@@ -37,6 +37,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'connection_webhook_legacy_sources',
   'connection_webhook_replays',
   'connection_webhook_arrivals',
+  'connection_void_holds',
   'wallet_provider_accounts',
   'wallet_provider_credentials',
   'wallet_provider_account_events',
@@ -71,6 +72,11 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   // Outbound ops (0262): every row names its org; the connection's own mode gates what is sent.
   'connection_outbound',
   'connection_ops',
+  // Conflicts and field locks (0269): per org; the connection's own mode (Live) gates every write.
+  'connection_conflicts',
+  'connection_field_locks',
+  // Hook registrations (0271): per org; the connection's own mode gates every write.
+  'connection_hook_registrations',
   // Org lifecycle (0136): a closed org's admins request exports, so no member grant exists to write it.
   'org_exports',
   'scan_group_members',
@@ -145,6 +151,8 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
+  'connection_conflicts',
+  'connection_field_locks',
   // Usage spans (0250) follow a pass by id with no foreign key.
   'connection_ops',
   'pass_live_spans',

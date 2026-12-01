@@ -49,14 +49,16 @@ describe('scan store', () => {
     expect(calls).toContain('sound.ok');
   });
 
-  it('the result beat starts BEAT_DELAY after the verdict; the lock beat is immediate', async () => {
-    const { store, clock } = boot();
+  it('the verdict, its tone and its beat all land in the tick of the response, with no timer', async () => {
+    const { store, clock, calls } = boot();
     store.dispatch(read('AAAA1111', 0));
     expect(store.getSnapshot().view.buddy.beat).toBe('lock');
     await flush();
-    expect(store.getSnapshot().view.buddy.beat).toBe('lock');
-    clock.advance(SCAN_TIMING.BEAT_DELAY);
-    expect(store.getSnapshot().view.buddy.beat).toBe('sparkle');
+    const snap = store.getSnapshot();
+    expect(snap.state.loop).toMatchObject({ s: 'verdict' });
+    expect(snap.state.card).toMatchObject({ phase: 'rising' });
+    expect(calls).toContain('sound.ok');
+    expect(snap.view.buddy.beat).toBe('sparkle');
     const key = store.getSnapshot().view.buddy.key;
     store.dispatch({
       type: 'read',

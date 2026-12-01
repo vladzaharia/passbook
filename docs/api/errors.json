@@ -29,6 +29,56 @@
       ]
     },
     {
+      "code": "ADDON_INCLUDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_NOT_KEEPABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_NOT_SOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_REQUIRED",
+      "statuses": [
+        409,
+        422
+      ],
+      "primary": [
+        409,
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "ADMITS_TOO_MANY",
       "statuses": [
         422
@@ -767,6 +817,42 @@
       ]
     },
     {
+      "code": "AUTOUP_INSTEAD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "AUTOUP_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BACKFILL_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "BACKFILL_WINDOW",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "BAD_REQUEST",
       "statuses": [
         400
@@ -1243,9 +1329,27 @@
       ]
     },
     {
+      "code": "CATALOG_CURRENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_DRAFT_EXISTS",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "billing"
@@ -1270,9 +1374,54 @@
       ]
     },
     {
+      "code": "CATALOG_NOT_PUBLISHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PATCH_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_PATCH_UNKNOWN",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PUBLISH_RUNNING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_RETIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_RUN_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "billing"
@@ -1452,6 +1601,24 @@
     },
     {
       "code": "CONNECTION_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_CONFLICT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_CONFLICT_RESOLVED",
       "statuses": [
         409
       ],
@@ -1946,6 +2113,7 @@
         409
       ],
       "modules": [
+        "billing",
         "orgs"
       ]
     },
@@ -1993,6 +2161,42 @@
       "modules": [
         "scan",
         "webhooks"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_NOT_SOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_STARTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -2449,6 +2653,24 @@
       ]
     },
     {
+      "code": "HOOKS_NEEDS_WEBHOOK_MODE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
+      "code": "HOOKS_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "HOST_UNKNOWN",
       "statuses": [
         421
@@ -2510,6 +2732,7 @@
         400
       ],
       "modules": [
+        "billing",
         "identities",
         "passes",
         "templates",
@@ -4185,6 +4408,33 @@
       ]
     },
     {
+      "code": "NATIVE_CODE_INVALID",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
+      "code": "NATIVE_LINK_FIRST",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
+      "code": "NATIVE_REQUEST_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
       "code": "NEW_CODE_UNSUPPORTED",
       "statuses": [
         409
@@ -4746,6 +4996,15 @@
       ]
     },
     {
+      "code": "OVER_NEW_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PAIRING_INVALID",
       "statuses": [
         400
@@ -5088,9 +5347,54 @@
       ]
     },
     {
+      "code": "PLAN_HOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_NOT_AVAILABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_NOT_CHANGEABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PLAN_NOT_FOUND",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_ORG_KIND_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_UNCHANGED",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -5124,6 +5428,15 @@
       ]
     },
     {
+      "code": "PRESET_MOVE_FAILED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PRESET_MOVING",
       "statuses": [
         409
@@ -5138,7 +5451,17 @@
         404
       ],
       "modules": [
+        "billing",
         "orgs"
+      ]
+    },
+    {
+      "code": "PREVIEW_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -5294,6 +5617,15 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PURCHASE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -6658,6 +6990,15 @@
       ]
     },
     {
+      "code": "SCAN_UNDO_SPENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_WINDOW_INVALID",
       "statuses": [
         422
@@ -7050,6 +7391,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "STUB_TOO_MANY_LIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -7640,6 +7990,7 @@
       ],
       "modules": [
         "assistant",
+        "billing",
         "broadcasts",
         "channels",
         "connections",
@@ -7983,6 +8334,15 @@
       ]
     },
     {
+      "code": "UNDO_NOT_ALLOWED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "UNDO_SUPERSEDED",
       "statuses": [
         409
@@ -8133,6 +8493,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "VOID_HOLD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
       ]
     },
     {

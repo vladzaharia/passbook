@@ -64,11 +64,14 @@ export function ValueField({
   draft,
   onChange,
   error,
+  allowUnlimited = true,
 }: {
   featureKey: EntitlementKey;
   draft: ValueDraft;
   onChange: (next: ValueDraft) => void;
   error?: string | undefined;
+  /** False hides the No limit switch, for a writer that cannot store it. */
+  allowUnlimited?: boolean;
 }) {
   const def = entitlementDef(featureKey);
   const set = (patch: Partial<ValueDraft>) => onChange({ ...draft, ...patch });
@@ -127,11 +130,13 @@ export function ValueField({
             )
           }
         </FormField>
-        <CheckboxField
-          label="No limit"
-          checked={draft.unlimited}
-          onCheckedChange={(on) => set({ unlimited: on === true })}
-        />
+        {allowUnlimited ? (
+          <CheckboxField
+            label="No limit"
+            checked={draft.unlimited}
+            onCheckedChange={(on) => set({ unlimited: on === true })}
+          />
+        ) : null}
       </div>
     );
   return (

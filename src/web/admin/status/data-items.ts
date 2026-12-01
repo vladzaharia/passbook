@@ -25,6 +25,14 @@ const LABELS: Record<string, string> = {
   lastRunAt: 'Last run',
   keysetReady: 'Keyset ready',
   rewrapState: 'Rewrap',
+  resealState: 'Reseal',
+  resealRequest: 'Reseal request',
+  resealResealed: 'Resealed',
+  resealRemaining: 'Reseal remaining (older KEK)',
+  resealFailed: 'Reseal failed',
+  resealErrors: 'Reseal errors in a row',
+  resealKek: 'Resealed under KEK',
+  resealFinishedAt: 'Reseal finished',
   id: 'Build',
 };
 
@@ -52,7 +60,8 @@ export function dataItems(
     }
     let value: string;
     if (typeof raw === 'boolean') value = raw ? 'Yes' : 'No';
-    else if (key === 'lastRunAt' && typeof raw === 'number') value = formatDateTime(raw);
+    else if ((key === 'lastRunAt' || key === 'resealFinishedAt') && typeof raw === 'number')
+      value = formatDateTime(raw);
     else if (key === 'oldestAgeSeconds' && typeof raw === 'number') value = `${raw} s`;
     else if (key === 'source' && typeof raw === 'string')
       value = SOURCES[raw] ?? humanizeStatus(raw);

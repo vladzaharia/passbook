@@ -443,6 +443,264 @@ export type AuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type BillingCancelScheduledChangeResponse = {
+  removed: boolean;
+};
+
+export type BillingCloseResponse = {
+  closedAt: number;
+  finalStatement: {
+    lines: Array<{
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      amountMinor: number;
+      plan?: string;
+      to?: string;
+      addonId?: string;
+      meter?: "live_passes" | "passes_issued" | "emails";
+      quantity?: number;
+    }>;
+    totalMinor: number;
+    period: string;
+  };
+};
+
+export type BillingCreateEventPassParams = {
+  size: "S" | "M" | "L" | "XL";
+  templateIds: Array<string>;
+  onSaleFrom: string;
+  doorDays: Array<string>;
+  acceptedTotalMinor?: number;
+};
+
+export type BillingCreateEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
+};
+
+export type BillingCreatePurchaseParams = {
+  addonId: string;
+  quantity?: number;
+  acceptedTotalMinor?: number;
+  autoUp?: boolean;
+};
+
+export type BillingCreatePurchaseResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingListAddonsResponse = {
+  orgId: string;
+  planId: string;
+  includedIds: Array<string>;
+  addons: Array<{
+    id: string;
+    name: string;
+    kind: "pack" | "feature" | "timeboxed" | "one_off";
+    iconKey: string;
+    priceMinor: number;
+    perUnit: boolean;
+    needs: Array<string>;
+    held: number;
+  }>;
+  eventPassDefinition: string;
+};
+
+export type BillingListPurchasesResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingOverageCapRetrieveResponse = {
+  capMinor: number | null;
+  effectiveCapMinor: number | null;
+  alerts: boolean;
+  extrasMinor: number;
+  percent: number;
+  alertLevel: number;
+  paused: boolean;
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+};
+
+export type BillingOverageCapUpdateParams = {
+  capMinor: number | null;
+  alerts: boolean;
+};
+
+export type BillingOverageCapUpdateResponse = {
+  capMinor: number | null;
+  effectiveCapMinor: number | null;
+  alerts: boolean;
+  extrasMinor: number;
+  percent: number;
+  alertLevel: number;
+  paused: boolean;
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+};
+
+export type BillingPreviewPlanChangeResponse = {
+  kind: "upgrade" | "downgrade" | "switch";
+  plan: string;
+  interval: "month" | "year";
+  effectiveAt: number;
+  effectiveOn: string;
+  timeZone: string;
+  lines: Array<{
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+    amountMinor: number;
+    plan?: string;
+    to?: string;
+    addonId?: string;
+    meter?: "live_passes" | "passes_issued" | "emails";
+    quantity?: number;
+  }>;
+  totalMinor: number;
+  deltaMinor: number;
+  prorationMinor: number;
+  ends: Array<{
+    addonId: string;
+    creditMinor: number;
+  }>;
+  keep: Array<{
+    addonId: string;
+    inUse: number;
+    priceMinor: number;
+    requires: Array<string>;
+    ticked: boolean;
+  }>;
+  allowances: Array<{
+    meter: "live_passes" | "passes_issued" | "emails";
+    from: number | null;
+    to: number | null;
+  }>;
+  holdEnds: string | null;
+  annualCreditMinor: number;
+};
+
+export type BillingPreviewPurchaseParams = {
+  addonId: string;
+  quantity?: number;
+};
+
+export type BillingPreviewPurchaseResponse = {
+  buys: Array<{
+    addonId: string;
+    quantity: number;
+    required: boolean;
+  }>;
+  lines: Array<{
+    kind: string;
+    amountMinor: number;
+    timing: "advance" | "arrears";
+    plan?: string;
+    to?: string;
+    addonId?: string;
+    meter?: string;
+    quantity?: number;
+    creditId?: string;
+    size?: string;
+  }>;
+  totalMinor: number;
+  deltaMinor: number;
+  nudge: {
+    plan: string;
+    reason: "extras" | "addons";
+    savesMinor: number;
+    actions: Array<"turn_on_autoup" | "upgrade">;
+  } | null;
+  autoUpInstead: {
+    plan: string;
+    gapMinor: number;
+  } | null;
+};
+
+export type BillingProjectionRetrieveResponse = {
+  planId: string | null;
+  periodStart: number | null;
+  periodEnd: number | null;
+  lines: Array<{
+    kind: string;
+    amountMinor: number;
+    meter?: string;
+    addonId?: string;
+    quantity?: number;
+  }>;
+  totalMinor: number;
+  extrasMinor: number;
+  capMinor: number | null;
+  percent: number;
+  paused: boolean;
+};
+
+export type BillingRemovePurchaseResponse = {
+  purchases: Array<{
+    id: string;
+    addonId: string;
+    quantity: number;
+    status: "active" | "scheduled" | "ended" | "refunded";
+    renews: boolean;
+    requiredBy: string | null;
+    acceptedTotalMinor: number | null;
+    startsAt: number;
+    startsOn: string;
+    endsAt: number | null;
+    endsOn: string | null;
+  }>;
+};
+
+export type BillingRetrieveEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
+};
+
 export type BillingRetrieveResponse = {
   orgId: string;
   payerOrgId: string | null;
@@ -471,6 +729,63 @@ export type BillingRetrieveResponse = {
     endsAt: number | null;
     endsOn: string | null;
   }>;
+};
+
+export type BillingSetPlanParams = {
+  plan: string;
+  interval: "month" | "year";
+  keepAddonIds?: Array<string>;
+};
+
+export type BillingSetPlanResponse = {
+  kind: "upgrade" | "downgrade" | "switch";
+  state: "applied" | "scheduled";
+  subscriptionId: string;
+  effectiveAt: number;
+  effectiveOn: string;
+  preview: {
+    kind: "upgrade" | "downgrade" | "switch";
+    plan: string;
+    interval: "month" | "year";
+    effectiveAt: number;
+    effectiveOn: string;
+    timeZone: string;
+    lines: Array<{
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      amountMinor: number;
+      plan?: string;
+      to?: string;
+      addonId?: string;
+      meter?: "live_passes" | "passes_issued" | "emails";
+      quantity?: number;
+    }>;
+    totalMinor: number;
+    deltaMinor: number;
+    prorationMinor: number;
+    ends: Array<{
+      addonId: string;
+      creditMinor: number;
+    }>;
+    keep: Array<{
+      addonId: string;
+      inUse: number;
+      priceMinor: number;
+      requires: Array<string>;
+      ticked: boolean;
+    }>;
+    allowances: Array<{
+      meter: "live_passes" | "passes_issued" | "emails";
+      from: number | null;
+      to: number | null;
+    }>;
+    holdEnds: string | null;
+    annualCreditMinor: number;
+  };
+};
+
+export type BillingUndoPlanChangeResponse = {
+  subscriptionId: string;
+  restoredAddonIds: Array<string>;
 };
 
 export type BlueprintsCheckUseParams = {
@@ -1303,6 +1618,9 @@ export type ConnectionConflictEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     passId: string;
     object: string;
@@ -1333,6 +1651,9 @@ export type ConnectionHealthChangedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     from: string;
     to: string;
@@ -1360,6 +1681,9 @@ export type ConnectionOpFailedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     opId: string;
@@ -1429,6 +1753,9 @@ export type ConnectionRunFailedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     runId: string;
     trigger: string;
@@ -1441,6 +1768,55 @@ export type ConnectionRunFailedEvent = {
   requestId?: string;
   sample?: true;
   simulated?: true;
+};
+
+export type ConnectionsBackfillParams = {
+  from: number;
+  to: number;
+};
+
+export type ConnectionsBackfillResponse = {
+  runId: string;
+  operationId: string | null;
+};
+
+export type ConnectionsConflictsListResponse = {
+  items: Array<{
+    id: string;
+    connectionId: string;
+    passId: string;
+    objectType: string;
+    field: string;
+    platformValue?: unknown;
+    externalValue?: unknown;
+    winner: "platform" | "external";
+    rule: "master" | "lock";
+    state: "open" | "resolved";
+    kept: "platform" | "external" | null;
+    createdAt: number;
+    resolvedAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type ConnectionsConflictsResolveParams = {
+  keep: "platform" | "external";
+};
+
+export type ConnectionsConflictsResolveResponse = {
+  id: string;
+  connectionId: string;
+  passId: string;
+  objectType: string;
+  field: string;
+  platformValue?: unknown;
+  externalValue?: unknown;
+  winner: "platform" | "external";
+  rule: "master" | "lock";
+  state: "open" | "resolved";
+  kept: "platform" | "external" | null;
+  createdAt: number;
+  resolvedAt: number | null;
 };
 
 export type ConnectionsCreateParams = {
@@ -1456,6 +1832,8 @@ export type ConnectionsCreateParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   defaultTemplateId?: string;
   holderEmailField?: string;
@@ -1489,6 +1867,8 @@ export type ConnectionsCreateResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -1716,6 +2096,8 @@ export type ConnectionsListResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }> | null;
     defaultTemplateId: string | null;
     holderEmailField: string | null;
@@ -1750,6 +2132,11 @@ export type ConnectionsListResponse = {
     createdAt: number;
     updatedAt: number;
     passCount?: number;
+    voidHold: {
+      heldAt: number;
+      planned: number;
+      live: number;
+    } | null;
   }>;
   nextCursor: string | null;
 };
@@ -2031,6 +2418,14 @@ export type ConnectionsProbeResponse = {
   } | null;
 };
 
+export type ConnectionsResolveVoidHoldParams = {
+  action: "confirm" | "discard";
+};
+
+export type ConnectionsResolveVoidHoldResponse = {
+  ok: true;
+};
+
 export type ConnectionsRetrieveResponse = {
   id: string;
   orgId: string;
@@ -2046,6 +2441,8 @@ export type ConnectionsRetrieveResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2079,6 +2476,11 @@ export type ConnectionsRetrieveResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  voidHold: {
+    heldAt: number;
+    planned: number;
+    live: number;
+  } | null;
   runs: Array<{
     id: string;
     trigger: "schedule" | "webhook" | "admin" | "user" | "test" | "backfill";
@@ -2138,6 +2540,8 @@ export type ConnectionsRevokePreviousWebhookSecretResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2188,6 +2592,8 @@ export type ConnectionsRotateWebhookSecretResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2245,6 +2651,11 @@ export type ConnectionsRunsListResponse = {
     durationMs: number | null;
   }>;
   nextCursor: string | null;
+};
+
+export type ConnectionsSetHooksResponse = {
+  registered: number;
+  expiresAt: number | null;
 };
 
 export type ConnectionsSetupRetrieveResponse = {
@@ -2343,6 +2754,8 @@ export type ConnectionsTestConfigParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   voidWhen?: Array<{
     from: string;
@@ -2418,6 +2831,8 @@ export type ConnectionsUpdateParams = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }>;
   defaultTemplateId?: string;
   holderEmailField?: string;
@@ -2452,6 +2867,8 @@ export type ConnectionsUpdateResponse = {
       kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
       options?: Record<string, unknown>;
     };
+    direction?: "in" | "out" | "both";
+    master?: "platform" | "external";
   }> | null;
   defaultTemplateId: string | null;
   holderEmailField: string | null;
@@ -2695,6 +3112,8 @@ export type ConnectorsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmailField: string;
       voidWhen: Array<{
@@ -2840,6 +3259,8 @@ export type ConnectorsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmailField: string;
     voidWhen: Array<{
@@ -2857,6 +3278,8 @@ export type CreatedScanner = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -2895,6 +3318,7 @@ export type CreatedScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
+  input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -3015,6 +3439,9 @@ export type EmailFailedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     code?: string | null;
   };
@@ -3032,7 +3459,7 @@ export type EventPage = {
 export type EventsListDeliveriesResponse = {
   items: Array<{
     eventId: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
     passId: string;
     externalId: string | null;
     state: "pending" | "delivered" | "failed" | "cancelled";
@@ -3046,6 +3473,153 @@ export type EventsListDeliveriesResponse = {
     endpointId: string;
     target: "url" | "capture";
   }>;
+};
+
+export type HelpRequestEscalatedEvent = {
+  id: string;
+  type: "help_request.escalated";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    requestId: string;
+    sessionId: string;
+    scannerId: string;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    level: "escalated";
+    raisedAt: number;
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
+export type HelpRequestExpiredEvent = {
+  id: string;
+  type: "help_request.expired";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    requestId: string;
+    sessionId: string;
+    scannerId: string;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    level: "normal" | "escalated";
+    raisedAt: number;
+    stage: "request" | "grant";
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
+export type HelpRequestOpenedEvent = {
+  id: string;
+  type: "help_request.opened";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    requestId: string;
+    sessionId: string;
+    scannerId: string;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    level: "normal" | "escalated";
+    raisedAt: number;
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
+};
+
+export type HelpRequestResolvedEvent = {
+  id: string;
+  type: "help_request.resolved";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    requestId: string;
+    sessionId: string;
+    scannerId: string;
+    requesterClass: "scan" | "kiosk";
+    kind: "approval" | "help";
+    topic: "act" | "let_in_again" | "cooldown" | "capacity" | "access" | "tag_confirm" | "undo" | "kiosk_admit" | "kiosk_help" | "scanner_help" | "approve_as_review";
+    level: "normal" | "escalated";
+    raisedAt: number;
+    outcome: "approved" | "denied" | "handled" | "cancelled";
+    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | "on_device";
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
 };
 
 export type HoldersAssignParams = {
@@ -4670,7 +5244,7 @@ export type NfcEnrollmentsCancelResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
-  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | null;
+  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
   hint: string | null;
 };
 
@@ -4707,7 +5281,7 @@ export type NfcEnrollmentsCreateResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
-  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | null;
+  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
   hint: string | null;
 };
 
@@ -4753,7 +5327,7 @@ export type NfcEnrollmentsRetrieveResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
-  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | null;
+  errorCode: "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | null;
   hint: string | null;
 };
 
@@ -5981,6 +6555,9 @@ export type PassChannelsChangedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     channel: "mobile" | "apple" | "google" | "samsung" | "paper" | "nfc";
     from: "on" | "off";
@@ -6198,6 +6775,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmail: {
         from: string;
@@ -6205,6 +6784,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       externalId: {
         from: string;
@@ -6212,6 +6793,8 @@ export type PassImportMappings = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       match: "externalId" | "email" | "none";
       keepManual?: boolean;
@@ -6243,6 +6826,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6250,6 +6835,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6257,6 +6844,8 @@ export type PassImportsCheckParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6287,6 +6876,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6294,6 +6885,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6301,6 +6894,8 @@ export type PassImportsCheckResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6372,6 +6967,8 @@ export type PassImportsCheckResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6430,6 +7027,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6437,6 +7036,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6444,6 +7045,8 @@ export type PassImportsCommitResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6515,6 +7118,8 @@ export type PassImportsCommitResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6558,6 +7163,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6565,6 +7172,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6572,6 +7181,8 @@ export type PassImportsCreateParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6603,6 +7214,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6610,6 +7223,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6617,6 +7232,8 @@ export type PassImportsCreateResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6688,6 +7305,8 @@ export type PassImportsCreateResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -6741,6 +7360,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       }>;
       holderEmail: {
         from: string;
@@ -6748,6 +7369,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       externalId: {
         from: string;
@@ -6755,6 +7378,8 @@ export type PassImportsListResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       match: "externalId" | "email" | "none";
       keepManual?: boolean;
@@ -6826,6 +7451,8 @@ export type PassImportsListResponse = {
             kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
             options?: Record<string, unknown>;
           };
+          direction?: "in" | "out" | "both";
+          master?: "platform" | "external";
         } | null;
         values: Array<{
           value: string;
@@ -6864,6 +7491,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6871,6 +7500,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6878,6 +7509,8 @@ export type PassImportsMappingsSaveParams = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -6922,6 +7555,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     }>;
     holderEmail: {
       from: string;
@@ -6929,6 +7564,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     externalId: {
       from: string;
@@ -6936,6 +7573,8 @@ export type PassImportsRetrieveResponse = {
         kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
         options?: Record<string, unknown>;
       };
+      direction?: "in" | "out" | "both";
+      master?: "platform" | "external";
     } | null;
     match: "externalId" | "email" | "none";
     keepManual?: boolean;
@@ -7007,6 +7646,8 @@ export type PassImportsRetrieveResponse = {
           kind: "enum" | "bool-status" | "date" | "constant" | "trim" | "upper" | "lower" | "join";
           options?: Record<string, unknown>;
         };
+        direction?: "in" | "out" | "both";
+        master?: "platform" | "external";
       } | null;
       values: Array<{
         value: string;
@@ -7086,6 +7727,9 @@ export type PassInstalledEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     wallet: "apple";
     device: string | null;
@@ -7116,6 +7760,9 @@ export type PassIssuedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     version?: number;
@@ -7150,6 +7797,9 @@ export type PassPrintVoidedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     printId: string;
     cause?: string | null;
@@ -7176,6 +7826,9 @@ export type PassPrintedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     printId: string;
@@ -7205,6 +7858,9 @@ export type PassRemovedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     version?: number;
     message?: boolean;
@@ -7233,6 +7889,9 @@ export type PassReplacedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     replacedBy: string;
   };
@@ -7259,6 +7918,9 @@ export type PassRestoredEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     version?: number;
   };
@@ -7284,6 +7946,9 @@ export type PassScanRefusedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     scanId?: string | null;
@@ -7316,6 +7981,9 @@ export type PassScanUndoneEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     scanId?: string | null;
     scannerId?: string | null;
@@ -7343,6 +8011,9 @@ export type PassScannedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     scanId?: string | null;
@@ -7851,6 +8522,9 @@ export type PassUninstalledEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     wallet: "apple";
     device: string | null;
@@ -7883,6 +8557,9 @@ export type PassUnvoidedEvent = {
     id: string;
     connectorType: string;
   };
+  helpRequest?: {
+    id: string;
+  };
   data: {
     actorType?: string | null;
   };
@@ -7908,6 +8585,9 @@ export type PassUpdatedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     version?: number;
@@ -7967,6 +8647,9 @@ export type PassVoidedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     actorType?: string | null;
@@ -9084,6 +9767,62 @@ export type PlatformCatalogListVersionsResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogPublishStatusResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
+export type PlatformCatalogPublishVersionParams = {
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+};
+
+export type PlatformCatalogPublishVersionResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
+export type PlatformCatalogRetireVersionResponse = {
+  runId: string;
+  version: number;
+  kind: "publish" | "retire";
+  status: "running" | "done" | "failed";
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  presetsTotal: number;
+  presetsDone: number;
+  current: string | null;
+  orgsMoved: number;
+  notices: number;
+  errorCode: string | null;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
 export type PlatformCatalogRetrieveVersionResponse = {
   version: number;
   status: "draft" | "published";
@@ -9181,6 +9920,7 @@ export type PlatformCatalogRetrieveVersionResponse = {
       undoDays: number;
     };
   };
+  etag: string;
 };
 
 export type PlatformCatalogUpdateVersionParams = {
@@ -9195,6 +9935,7 @@ export type PlatformCatalogUpdateVersionParams = {
     quoteFloorMinor?: number | null;
   }>;
   planValues?: Record<string, Record<string, unknown>>;
+  removeValues?: Record<string, Array<string>>;
   meters?: Record<string, Record<string, {
     kind: "hard" | "blocks" | "review" | "agreed";
     included?: number;
@@ -9396,7 +10137,7 @@ export type PlatformGroupsDeleteResponse = {
 };
 
 export type PlatformGroupsEnsureParams = {
-  role: "console" | "developer" | "support";
+  role: "console" | "developer" | "support" | "personal";
 };
 
 export type PlatformGroupsEnsureResponse = {
@@ -9777,6 +10518,7 @@ export type PlatformInvitationsCreateParams = {
   email: string;
   groups?: Array<string>;
   developer?: boolean;
+  personal?: boolean;
 };
 
 export type PlatformInvitationsCreateResponse = {
@@ -9784,6 +10526,7 @@ export type PlatformInvitationsCreateResponse = {
   email: string;
   groups: Array<string>;
   developer: boolean;
+  personal: boolean;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -9803,6 +10546,7 @@ export type PlatformInvitationsListResponse = {
     email: string;
     groups: Array<string>;
     developer: boolean;
+    personal: boolean;
     state: "pending" | "accepted" | "expired" | "revoked";
     createdAt: number;
     expiresAt: number;
@@ -9822,6 +10566,7 @@ export type PlatformInvitationsResendResponse = {
   email: string;
   groups: Array<string>;
   developer: boolean;
+  personal: boolean;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -9996,6 +10741,22 @@ export type PlatformOrgsBillingSetPlanResponse = {
     endsAt: number | null;
     endsOn: string | null;
   }>;
+};
+
+export type PlatformOrgsBillingStartEventPassResponse = {
+  id: string;
+  orgId: string;
+  size: string;
+  status: "pending" | "active" | "ended";
+  timeZone: string;
+  onSaleFrom: string;
+  templateIds: Array<string>;
+  doorDays: Array<string>;
+  releasedDoorDays: Array<string>;
+  feeMinor: number;
+  acceptedTotalMinor: number;
+  startsAt: number | null;
+  endsAt: number;
 };
 
 export type PlatformOrgsCreateParams = {
@@ -10504,7 +11265,7 @@ export type PlatformUsersAccessRetrieveResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support";
+    role: "console" | "developer" | "support" | "personal";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -10556,7 +11317,7 @@ export type PlatformUsersEmailsCreateResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -10576,7 +11337,7 @@ export type PlatformUsersEmailsCreateResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -10607,7 +11368,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -10627,7 +11388,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -10658,7 +11419,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -10678,7 +11439,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -10763,7 +11524,7 @@ export type PlatformUsersListResponse = {
     name: string | null;
     primaryEmail: string | null;
     status: "active" | "disabled";
-    lastRoles: Array<"admin" | "user" | "developer" | "console">;
+    lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastLoginAt: number | null;
     passCount?: number;
@@ -10798,13 +11559,13 @@ export type PlatformUsersOffboardResponse = {
         name: string;
       };
     }>;
-    grants: Array<"developer" | "support">;
+    grants: Array<"developer" | "support" | "personal">;
     personalKeys: number;
     platformKeys: Array<string>;
     sessions: number;
     sandboxOrgId: string | null;
-    removes: Array<"console" | "developer" | "support">;
-    external: Array<"console" | "developer" | "support">;
+    removes: Array<"console" | "developer" | "support" | "personal">;
+    external: Array<"console" | "developer" | "support" | "personal">;
     blockers: Array<{
       org: {
         id: string;
@@ -10887,7 +11648,7 @@ export type PlatformUsersRetrieveResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -10907,7 +11668,7 @@ export type PlatformUsersRetrieveResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -10944,7 +11705,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support";
+    role: "console" | "developer" | "support" | "personal";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -10967,7 +11728,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
 };
 
 export type PlatformUsersRolesSetParams = {
-  role: "developer" | "support";
+  role: "developer" | "support" | "personal";
   grant: boolean;
 };
 
@@ -10982,7 +11743,7 @@ export type PlatformUsersRolesSetResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support";
+    role: "console" | "developer" | "support" | "personal";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -11021,7 +11782,7 @@ export type PlatformUsersUpdateResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
   createdAt: number;
   lastLoginAt: number | null;
 };
@@ -11502,6 +12263,9 @@ export type PushFailedEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: {
     version?: number;
@@ -12476,7 +13240,7 @@ export type ScanCardAction = {
   kind: "check_in" | "add" | "take" | "set" | "use_up";
   available: boolean;
   lock: "role" | "approval" | "max" | null;
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: {
     fixed: number;
   } | {
@@ -12545,7 +13309,7 @@ export type ScanDeviceCapabilities = {
       available: boolean;
       reading: boolean;
       continuous?: boolean;
-      formats: Array<"ndef" | "wallet-vas" | "tag-uid" | "tag-sun">;
+      formats: Array<"ndef" | "wallet-vas" | "tag-uid" | "tag-sun" | "tag-write">;
     };
     haptics?: boolean;
     vas: {
@@ -12713,7 +13477,7 @@ export type ScanFeedRow = {
   actionId: string | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: number | null;
   before?: unknown;
   after?: unknown;
@@ -12744,6 +13508,10 @@ export type ScanHelpListResponse = {
     max: number | null;
     state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
     level: "normal" | "escalated";
+    needsLevel?: "low" | "medium" | "high" | "top";
+    decidedLevel?: "low" | "medium" | "high" | "top" | null;
+    comingName?: string | null;
+    extendedAt?: number | null;
     raisedAt: number;
     expiresAt: number;
     claimedByStaffId: string | null;
@@ -12753,7 +13521,7 @@ export type ScanHelpListResponse = {
     decidedByScannerId: string | null;
     decidedAt: number | null;
     denyReason: "not_eligible" | "see_desk" | "already_used" | "other" | null;
-    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | null;
+    resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | "on_device" | null;
     grantExpiresAt: number | null;
     usedScanId: string | null;
     version: number;
@@ -12781,6 +13549,10 @@ export type ScanHelpRetrieveResponse = {
   max: number | null;
   state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
   level: "normal" | "escalated";
+  needsLevel?: "low" | "medium" | "high" | "top";
+  decidedLevel?: "low" | "medium" | "high" | "top" | null;
+  comingName?: string | null;
+  extendedAt?: number | null;
   raisedAt: number;
   expiresAt: number;
   claimedByStaffId: string | null;
@@ -12790,7 +13562,7 @@ export type ScanHelpRetrieveResponse = {
   decidedByScannerId: string | null;
   decidedAt: number | null;
   denyReason: "not_eligible" | "see_desk" | "already_used" | "other" | null;
-  resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | null;
+  resolvedBy: "responder" | "pin" | "auto" | "admin" | "requester" | "on_device" | null;
   grantExpiresAt: number | null;
   usedScanId: string | null;
   version: number;
@@ -12821,7 +13593,7 @@ export type ScanOutcome = {
   };
   scanId: string | null;
   kind: "ok" | "heads_up" | "refused" | "ready";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   replay: boolean;
   action: {
     id: string;
@@ -12833,6 +13605,11 @@ export type ScanOutcome = {
   event?: {
     name: string;
     startsAt: number;
+  } | null;
+  credential?: {
+    factor: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+    pin: "personal" | "staff" | null;
+    level: "low" | "medium" | "high" | "top";
   } | null;
   template: ScanTemplateRef;
   at: number | null;
@@ -13108,7 +13885,7 @@ export type ScanRecent = {
     scanId: string;
     at: number;
     outcome: "ok" | "heads_up" | "refused";
-    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     actionLabel: string;
     title: string | null;
     value: {
@@ -13130,7 +13907,7 @@ export type ScanRecord = {
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   actionId: string | null;
   actionLabel: string | null;
@@ -13230,7 +14007,21 @@ export type ScanSession = {
     name: string;
     role: "door" | "desk" | "manager";
     pinResetRequired?: true;
+    assurance?: {
+      level: "low" | "medium" | "high" | "top";
+      via: {
+        factor: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+        pin: "personal" | "staff" | null;
+      };
+      stepLevel?: "low" | "medium" | "high" | "top";
+    };
   } | null;
+  levels?: {
+    signIn: "low" | "medium" | "high" | "top";
+    approve: "low" | "medium" | "high" | "top";
+    access: "low" | "medium";
+  };
+  badges?: boolean;
   staffEnded?: {
     by: string;
     at: number;
@@ -13538,6 +14329,8 @@ export type ScanSetupsCreateResponse = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -13588,6 +14381,8 @@ export type ScanSetupsListResponse = {
     mode: "live" | "test";
     kind: "device" | "terminal" | "display";
     deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+    ownership?: "shared" | "personal";
+    personalStaffId?: string | null;
     name: string;
     accepts: {
       templateIds: Array<string>;
@@ -13634,6 +14429,8 @@ export type ScanSetupsRetrieveResponse = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -13731,6 +14528,8 @@ export type ScanSetupsUpdateResponse = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -13784,6 +14583,8 @@ export type ScanStaff = {
     at: number;
     scannerName: string;
   } | null;
+  badges?: number;
+  badgePinSet?: boolean;
 };
 
 export type ScanStaffCreateParams = {
@@ -13890,6 +14691,7 @@ export type ScanWorkspace = {
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
     allowedSurfaces?: Array<"phone" | "operator">;
+    input?: "auto" | "touch" | "keys" | null;
     ownership?: "shared" | "personal";
     personalStaffId?: string | null;
     signInCeiling?: "door" | "desk" | "manager";
@@ -14144,6 +14946,8 @@ export type Scanner = {
   mode: "live" | "test";
   kind: "device" | "terminal" | "display";
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+  ownership?: "shared" | "personal";
+  personalStaffId?: string | null;
   name: string;
   accepts: {
     templateIds: Array<string>;
@@ -14204,6 +15008,38 @@ export type ScannerSettings = {
   appearance?: "system" | "light" | "dark";
   monitorAudience?: "public" | "staff";
   sound?: boolean;
+};
+
+export type ScannerStatusChangedEvent = {
+  id: string;
+  type: "scanner.status_changed";
+  apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
+  createdAt: number;
+  orgId: string;
+  mode: "live" | "test";
+  pass: null;
+  links?: Array<{
+    connectionId: string;
+    objectType: string;
+    externalId: string;
+    role: "primary" | "secondary";
+  }>;
+  connection?: {
+    id: string;
+    connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
+  };
+  data: {
+    scannerId: string;
+    sessionId: string;
+    deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+    status: "offline" | "online" | "paused" | "resumed" | "lookup_locked" | "network_refused";
+  };
+  requestId?: string;
+  sample?: true;
+  simulated?: true;
 };
 
 export type ScannersCreateParams = {
@@ -14351,6 +15187,7 @@ export type ScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
+  input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14568,7 +15405,7 @@ export type ScanningSessionDetail = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -14648,6 +15485,7 @@ export type ScanningSessionsDevicesCreateParams = {
   name?: string;
   deviceRole?: "scan" | "customer" | "monitor";
   surface?: "auto" | "phone" | "operator";
+  input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14668,6 +15506,7 @@ export type ScanningSessionsDevicesCreateParams = {
 export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
   surface?: "auto" | "phone" | "operator";
+  input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14910,7 +15749,7 @@ export type SessionActivity = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -16238,7 +17077,12 @@ export type TerminalActParams = {
     tag: {
       uid?: string;
       uidRandom?: boolean;
-      tech: "a" | "b" | "isodep" | "unknown";
+      tech: "a" | "b" | "isodep" | "v" | "f" | "unknown";
+      type?: "type2" | "type3" | "type4" | "type5" | "classic" | "unknown";
+      chip?: string;
+      ndefWritable?: boolean;
+      capacity?: number;
+      locked?: boolean;
       ndef?: {
         type: "U" | "T";
         value: string;
@@ -16288,7 +17132,12 @@ export type TerminalResolveParams = {
     tag: {
       uid?: string;
       uidRandom?: boolean;
-      tech: "a" | "b" | "isodep" | "unknown";
+      tech: "a" | "b" | "isodep" | "v" | "f" | "unknown";
+      type?: "type2" | "type3" | "type4" | "type5" | "classic" | "unknown";
+      chip?: string;
+      ndefWritable?: boolean;
+      capacity?: number;
+      locked?: boolean;
       ndef?: {
         type: "U" | "T";
         value: string;
@@ -16334,7 +17183,12 @@ export type TerminalSignOutEverywhereParams = {
   read?: {
     uid?: string;
     uidRandom?: boolean;
-    tech: "a" | "b" | "isodep" | "unknown";
+    tech: "a" | "b" | "isodep" | "v" | "f" | "unknown";
+    type?: "type2" | "type3" | "type4" | "type5" | "classic" | "unknown";
+    chip?: string;
+    ndefWritable?: boolean;
+    capacity?: number;
+    locked?: boolean;
     ndef?: {
       type: "U" | "T";
       value: string;
@@ -16853,7 +17707,7 @@ export type WebhookCapture = {
   id: string;
   endpointId: string;
   eventId: string;
-  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
   trigger: "event" | "replay" | "test";
   status: number;
   durationMs: number;
@@ -16869,7 +17723,7 @@ export type WebhookCapturePage = {
 
 export type WebhookDeliveryDetail = {
   eventId: string;
-  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+  type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
   passId: string;
   externalId: string | null;
   state: "pending" | "delivered" | "failed" | "cancelled";
@@ -16894,7 +17748,7 @@ export type WebhookDeliveryDetail = {
 export type WebhookDeliveryPage = {
   items: Array<{
     eventId: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
     passId: string;
     externalId: string | null;
     state: "pending" | "delivered" | "failed" | "cancelled";
@@ -16916,7 +17770,7 @@ export type WebhookEndpoint = {
   url: string | null;
   urlMasked: string;
   description: string;
-  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
   templateIds: Array<string> | null;
   apiVersion: "2026-12-01" | "2026-11-20" | "2026-12-02";
   status: "active" | "paused" | "disabled";
@@ -16945,7 +17799,7 @@ export type WebhookEndpointsCreateParams = {
   orgId?: string;
   url: string;
   description?: string;
-  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+  eventTypes: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
   templateIds?: Array<string> | null;
 };
 
@@ -16971,7 +17825,7 @@ export type WebhookEndpointsDeliveriesReplayResponse = {
 
 export type WebhookEndpointsEnsureCaptureParams = {
   orgId?: string;
-  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
 };
 
 export type WebhookEndpointsRotateSecretParams = {
@@ -16983,7 +17837,7 @@ export type WebhookEndpointsRotateSecretResponse = {
 };
 
 export type WebhookEndpointsSendTestParams = {
-  type?: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+  type?: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
 };
 
 export type WebhookEndpointsSetupRetrieveResponse = {
@@ -17058,13 +17912,13 @@ export type WebhookEndpointsSetupRetrieveResponse = {
 export type WebhookEndpointsUpdateParams = {
   url?: string;
   description?: "" | string;
-  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed">;
+  eventTypes?: Array<"pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed">;
   templateIds?: Array<string> | null;
   status?: "active" | "paused";
   apiVersion?: "2026-12-01" | "2026-11-20" | "2026-12-02";
 };
 
-export type WebhookEvent = PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | WebhookTestEvent;
+export type WebhookEvent = PassIssuedEvent | PassUpdatedEvent | PassVoidedEvent | PassUnvoidedEvent | PassRemovedEvent | PassRestoredEvent | PassInstalledEvent | PassUninstalledEvent | PassScannedEvent | PassScanRefusedEvent | PassScanUndoneEvent | PassChannelsChangedEvent | PassPrintedEvent | PassPrintVoidedEvent | PassReplacedEvent | PushFailedEvent | EmailFailedEvent | ConnectionRunFailedEvent | ConnectionHealthChangedEvent | ConnectionConflictEvent | ConnectionOpFailedEvent | HelpRequestOpenedEvent | HelpRequestEscalatedEvent | HelpRequestResolvedEvent | HelpRequestExpiredEvent | ScannerStatusChangedEvent | WebhookTestEvent;
 
 export type WebhookPassRef = {
   id: string;
@@ -17075,7 +17929,7 @@ export type WebhookPassRef = {
 export type WebhookTestAttemptPage = {
   items: Array<{
     id: string;
-    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "webhook.test";
+    type: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "webhook.test";
     ok: boolean;
     status: number | null;
     errorCode: string | null;
@@ -17101,6 +17955,9 @@ export type WebhookTestEvent = {
   connection?: {
     id: string;
     connectorType: string;
+  };
+  helpRequest?: {
+    id: string;
   };
   data: Record<string, unknown>;
   requestId?: string;

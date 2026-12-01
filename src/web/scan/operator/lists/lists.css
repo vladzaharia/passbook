@@ -239,3 +239,30 @@
     min-height: clamp(60px, 11cqh, 96px);
   }
 }
+
+/* touch: 60 px rows, each with a Check in of its own */
+.op-app[data-input="touch"] .op-result {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+}
+.op-app[data-input="touch"] .op-result .op-row-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+}
+.op-checkin {
+  flex: none;
+  min-width: 96px;
+  height: 44px;
+  margin-inline-end: 8px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pk-accent);
+  color: var(--scan-accent-on, #fff);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}

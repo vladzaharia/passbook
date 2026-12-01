@@ -5,7 +5,8 @@ import type { z } from 'zod';
 import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
 import { ACTION_ICON } from '../../lib/action-icons.ts';
 import { deleteConfirm } from '../../lib/confirms.ts';
-import { connectorIcon, ENTITY } from '../../lib/entities.ts';
+import { connectorIcon } from '../../lib/connector-icons.ts';
+import { ENTITY } from '../../lib/entities.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useMode } from '../../lib/mode.ts';
 import { useOrgOptions } from '../../lib/search.ts';
@@ -258,6 +259,7 @@ export function ConnectionDetail({
             <HealthPanel
               connection={c}
               canSync={canManage && canSync && c.enabled}
+              canManage={canManage}
               pushOnly={!canSync}
               onWebhookTab={showWebhook ? () => setTab('webhook') : undefined}
               retrying={actions.sync.isPending}

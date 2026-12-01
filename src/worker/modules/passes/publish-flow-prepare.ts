@@ -152,6 +152,7 @@ export async function preparePublishAttempt(
     status: next.status,
     prefetched: {
       identityRow: reads.identityRow,
+      previewOnly: org.previewOnly,
       inputs: reads.inputs,
       authSeal: reads.authSeal,
     },

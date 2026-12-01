@@ -15,7 +15,8 @@ import {
   SkeletonDetail,
   StateView,
   toast,
-  Wizard,
+  WizardFrame,
+  type WizardStaged,
 } from '../../ui/index.ts';
 import { templateKeys } from '../templates/keys.ts';
 import { isLive, useAssistantStatus, useRun, useRunEnded, useStartRun, useStopRun } from './api.ts';
@@ -24,6 +25,8 @@ import { creditsLeft } from './credits.ts';
 import { DescribeStep } from './describe-step.tsx';
 import { Outcome } from './outcome.tsx';
 import { ResultStep } from './result-step.tsx';
+
+type StepId = 'describe' | 'build' | 'review';
 
 /** The create flow: Describe, Build, Review, as one page wizard. */
 export function DescribePage() {
@@ -97,9 +100,6 @@ export function DescribePage() {
   const live = data ? isLive(data.status) : false;
   const done = data?.status === 'done' && data.resultTemplateId !== null;
   const index = !runId ? 0 : done ? 2 : 1;
-  const states = (['current', 'todo', 'todo'] as const).map((_, i) =>
-    i === index ? 'current' : i < index ? 'done' : 'todo',
-  );
   const reset = () => {
     setRunId(undefined);
     endedBefore.current = false;
@@ -162,30 +162,43 @@ export function DescribePage() {
       </>
     ) : undefined;
 
+  const defs = [
+    {
+      id: 'describe',
+      title: AI_UI.steps.describe,
+      heading: AI_UI.heading,
+      ...(runId ? { summary: text.trim().slice(0, 28) } : {}),
+    },
+    {
+      id: 'build',
+      title: AI_UI.steps.build,
+      heading: AI_UI.building,
+      ...(done && data?.phaseDetail ? { summary: data.phaseDetail } : {}),
+    },
+    { id: 'review', title: AI_UI.steps.review, heading: AI_UI.ready },
+  ] as const;
+  const wizard: WizardStaged<StepId> = {
+    steps: defs.map((d, i) => ({
+      ...d,
+      state: i === index ? 'current' : i < index ? 'done' : 'todo',
+    })),
+    mode: 'create',
+    index,
+    id: defs[index].id,
+    last: index === 2,
+    finishing: false,
+    motion: { key: index, direction: 1 },
+    formError: undefined,
+    go: () => undefined,
+  };
+
   return (
     <>
-      {header}
-      <Wizard
-        steps={[
-          {
-            id: 'describe',
-            title: AI_UI.steps.describe,
-            heading: AI_UI.heading,
-            ...(runId ? { summary: text.trim().slice(0, 28) } : {}),
-          },
-          {
-            id: 'build',
-            title: AI_UI.steps.build,
-            heading: AI_UI.building,
-            ...(done && data?.phaseDetail ? { summary: data.phaseDetail } : {}),
-          },
-          { id: 'review', title: AI_UI.steps.review, heading: AI_UI.ready },
-        ]}
-        states={states}
-        current={index}
-        onStep={() => undefined}
+      <WizardFrame
+        title={AI_UI.title}
+        wizard={wizard}
+        bar={bar}
         onCancel={toTemplates}
-        barContent={bar}
         {...(data && (index === 2 || (index === 1 && live))
           ? { aside: <BuildAside run={data} />, asideLabel: AI_UI.preview }
           : {})}
@@ -222,7 +235,7 @@ export function DescribePage() {
             onBlueprint={() => void navigate({ to: orgPath(orgId, '/blueprints') })}
           />
         )}
-      </Wizard>
+      </WizardFrame>
       <ConfirmDialog
         open={stopping}
         onOpenChange={setStopping}

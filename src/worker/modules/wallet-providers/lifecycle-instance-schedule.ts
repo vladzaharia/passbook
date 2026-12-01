@@ -19,6 +19,7 @@ export async function scheduleInstance(
   pass: WalletPassSnapshot,
   kind: WalletOperationKind,
   reissueId?: string,
+  revokeRetry?: number,
 ): Promise<ScheduleResult> {
   if (instance.lifecycle === 'retired') return kind === 'revoke' ? 'unchanged' : 'blocked';
   if (instance.lifecycle === 'blocked' || instance.lifecycle === 'ready') return 'blocked';
@@ -125,7 +126,7 @@ export async function scheduleInstance(
       proof.policyRevision,
       countryHints,
       boundaryPhase(boundaries, now),
-      kind === 'upsert' ? (reissueId ?? null) : null,
+      kind === 'upsert' ? (reissueId ?? null) : (revokeRetry ?? null),
     ]),
   );
   const op = await queueWalletOperation(ctx, {

@@ -10,7 +10,7 @@ import type { PlaceTable, Raw } from './rewrap-tables.ts';
 // aborting statement would roll back its whole batch.
 
 /** Rows after `after` (by key) whose envelope is under a KEK older than `current`. */
-const SELECT: Record<PlaceTable, string> = {
+export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
   credentials: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.kind AS x1, t.org_id AS x2,
       (SELECT s.org_id FROM signing_identities s WHERE s.credential_id = t.id ORDER BY s.id LIMIT 1) AS x3,
       EXISTS (SELECT 1 FROM signing_identities s WHERE s.credential_id = t.id) AS x4
@@ -18,6 +18,8 @@ const SELECT: Record<PlaceTable, string> = {
   pass_personalizations: `SELECT t.pass_id AS pk, t.kek_version, t.wrapped_dek,
       (SELECT p.org_id FROM passes p WHERE p.id = t.pass_id) AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM pass_personalizations t WHERE t.pass_id > ? AND t.kek_version < ? ORDER BY t.pass_id LIMIT ?`,
+  auth_native_flows: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, NULL AS x1, NULL AS x2, NULL AS x3, NULL AS x4
+    FROM auth_native_flows t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   apns_keys: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.team_identifier AS x1, NULL AS x2, NULL AS x3, NULL AS x4
     FROM apns_keys t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
   connection_oauth_history: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.connection_id AS x1, t.org_id AS x2, NULL AS x3, NULL AS x4
@@ -85,7 +87,7 @@ export function selectEnvelopes(
   current: number,
   limit: number,
 ): Promise<Raw[]> {
-  return all<Raw>(db, SELECT[table], [after ?? '', current, limit]);
+  return all<Raw>(db, ENVELOPE_SELECT[table], [after ?? '', current, limit]);
 }
 
 /** A move: the envelope as read, and the wrapped DEK under the newer KEK. */
@@ -113,6 +115,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
       db,
       `UPDATE pass_personalizations SET kek_version = ?, wrapped_dek = ?
        WHERE pass_id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING pass_id`,
+      params(m),
+    ),
+  auth_native_flows: (db, m) =>
+    stmt(
+      db,
+      `UPDATE auth_native_flows SET kek_version = ?, wrapped_dek = ?
+       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
       params(m),
     ),
   apns_keys: (db, m) =>

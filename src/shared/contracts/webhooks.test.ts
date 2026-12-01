@@ -25,6 +25,16 @@ const base = {
   mode: 'live',
   pass: { id: 'p1', externalId: 'booking_8841', templateId: 't1' },
 };
+const HELP = {
+  requestId: 'h1',
+  sessionId: 'se1',
+  scannerId: 'sc1',
+  requesterClass: 'kiosk',
+  kind: 'help',
+  topic: 'kiosk_help',
+  level: 'normal',
+  raisedAt: 1_700_000_000_000,
+};
 const DATA: Record<string, object> = {
   'pass.issued': { version: 1, source: null },
   'pass.updated': { version: 2, cause: 'publish', source: 'broadcast', notified: true },
@@ -53,9 +63,23 @@ const DATA: Record<string, object> = {
   'connection.health_changed': { from: 'ok', to: 'failing', errorCode: 'AUTH' },
   'connection.conflict': { passId: 'p1', object: 'member', field: 'name', winner: 'platform' },
   'connection.op_failed': { opId: 'o1', object: 'member', kind: 'update', attempts: 5 },
+  'help_request.opened': HELP,
+  'help_request.escalated': { ...HELP, level: 'escalated' },
+  'help_request.resolved': { ...HELP, outcome: 'handled', resolvedBy: 'responder' },
+  'help_request.expired': { ...HELP, stage: 'request' },
+  'scanner.status_changed': {
+    scannerId: 'sc1',
+    sessionId: 'se1',
+    deviceRole: 'kiosk',
+    status: 'paused',
+  },
   'webhook.test': {},
 };
-const NULL_PASS = (type: string) => type === 'webhook.test' || type.startsWith('connection.');
+const NULL_PASS = (type: string) =>
+  type === 'webhook.test' ||
+  type.startsWith('connection.') ||
+  type.startsWith('help_request.') ||
+  type === 'scanner.status_changed';
 const CONNECTION = { id: '0193a1b2-0000-7000-8000-000000000002', connectorType: 'generic' };
 
 describe('webhook catalog', () => {
@@ -88,7 +112,7 @@ describe('webhook catalog', () => {
     }
   });
 
-  it('only webhook.test and connection events allow pass: null', () => {
+  it('only webhook.test, connection, help and scanner events allow pass: null', () => {
     for (const type of WEBHOOK_EVENT_TYPES) {
       const nullPass = WebhookEventSchema.safeParse({
         ...base,

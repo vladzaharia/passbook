@@ -1,0 +1,128 @@
+[
+  {
+    "id": "ai-status",
+    "title": "Check availability and credits",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.getAssistantStatus"
+    ],
+    "files": {
+      "ts": "ai-status.ts",
+      "curl": "ai-status.sh"
+    }
+  },
+  {
+    "id": "ai-start-new",
+    "title": "Describe a new template",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.postAssistantRuns"
+    ],
+    "files": {
+      "ts": "ai-start-new.ts",
+      "curl": "ai-start-new.sh"
+    },
+    "sandbox": "AI_KEY_SCOPE_MISSING"
+  },
+  {
+    "id": "ai-start-change",
+    "title": "Change a template",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.postAssistantRuns"
+    ],
+    "files": {
+      "ts": "ai-start-change.ts",
+      "curl": "ai-start-change.sh"
+    },
+    "sandbox": "AI_KEY_SCOPE_MISSING"
+  },
+  {
+    "id": "ai-poll",
+    "title": "Read a run",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.getAssistantRunsById"
+    ],
+    "files": {
+      "ts": "ai-poll.ts",
+      "curl": "ai-poll.sh"
+    },
+    "sandbox": "AI_RUN_NOT_FOUND"
+  },
+  {
+    "id": "ai-apply",
+    "title": "Apply a proposal",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.postAssistantRunsByIdApply"
+    ],
+    "files": {
+      "ts": "ai-apply.ts",
+      "curl": "ai-apply.sh"
+    },
+    "sandbox": "AI_RUN_NOT_FOUND"
+  },
+  {
+    "id": "ai-cancel",
+    "title": "Cancel a run",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.postAssistantRunsByIdCancel"
+    ],
+    "files": {
+      "ts": "ai-cancel.ts"
+    },
+    "sandbox": "AI_RUN_NOT_FOUND"
+  },
+  {
+    "id": "ai-follow-up",
+    "title": "Follow up in a thread",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.postAssistantRuns"
+    ],
+    "files": {
+      "ts": "ai-follow-up.ts"
+    },
+    "sandbox": "AI_KEY_SCOPE_MISSING"
+  },
+  {
+    "id": "ai-thread",
+    "title": "Read a thread",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.getAssistantThreadsById"
+    ],
+    "files": {
+      "ts": "ai-thread.ts",
+      "curl": "ai-thread.sh"
+    },
+    "sandbox": "AI_THREAD_NOT_FOUND"
+  },
+  {
+    "id": "ai-delete-thread",
+    "title": "Delete a thread",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.deleteAssistantThreadsById"
+    ],
+    "files": {
+      "ts": "ai-delete-thread.ts",
+      "curl": "ai-delete-thread.sh"
+    },
+    "sandbox": "AI_THREAD_NOT_FOUND"
+  },
+  {
+    "id": "ai-history",
+    "title": "Read a template history",
+    "guide": "use-the-assistant",
+    "ops": [
+      "assistant.getAssistantTemplatesByIdHistory"
+    ],
+    "files": {
+      "ts": "ai-history.ts",
+      "curl": "ai-history.sh"
+    }
+  }
+]

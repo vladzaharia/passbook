@@ -147,7 +147,7 @@ export async function actTag(
     'defer',
   );
   // Only a follow-up of a heads-up may present a read its device already used.
-  const followUp = !!(req.confirmed || req.overrideOf || req.approval);
+  const followUp = !!(req.confirmed || req.overrideOf || req.approval || req.approveAs);
   const plan = await planTagReads(ctx, actor, read.id, credentials, req.overrideOf, followUp);
   let view: Awaited<ReturnType<typeof chooseTagPass>> = null;
   const tag: TagAct = {

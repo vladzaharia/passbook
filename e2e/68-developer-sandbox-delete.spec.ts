@@ -12,15 +12,17 @@ test("Delete sandbox from the switcher's Danger group confirms, runs through the
   await startOidcAs(page, 'developer', '/workbench/quickstart');
   await page.waitForURL((u) => u.pathname === '/workbench/quickstart');
   const create = page.getByRole('button', { name: 'Create sandbox' });
-  const switcher = page.getByRole('button', { name: /Sandbox · Test\s*, Switch context$/ });
+  const switcher = page
+    .getByRole('combobox', { name: /^Switch context:/ })
+    .filter({ hasText: 'Sandbox · Test' });
   await expect(create.or(switcher).first()).toBeVisible();
   if (await create.isVisible()) await create.click();
   // Making it is an operation: its steps run, the key is minted, and the switcher names the sandbox when it ends.
   await expect(switcher).toBeVisible({ timeout: 60_000 });
 
   await switcher.click();
-  await expect(page.getByRole('menu').getByText('Danger')).toBeVisible();
-  await page.getByRole('menuitem', { name: 'Delete sandbox' }).click();
+  await expect(page.getByRole('listbox').getByText('Danger')).toBeVisible();
+  await page.getByRole('option', { name: 'Delete sandbox' }).click();
   const confirm = page.getByRole('alertdialog', { name: 'Delete this sandbox?' });
   await expect(confirm).toBeVisible();
   await shots(page, 'sandbox-delete-1-confirm');
@@ -40,7 +42,7 @@ test("Delete sandbox from the switcher's Danger group confirms, runs through the
   // It ends and the Workbench reloads on the chooser: nothing of the sandbox is left.
   await page.waitForURL((u) => u.pathname === '/workbench', { timeout: 60_000 });
   await expect(
-    page.getByRole('button', { name: /Sandbox · Test\s*, Switch context$/ }),
+    page.getByRole('combobox', { name: /^Switch context:/ }).filter({ hasText: 'Sandbox · Test' }),
   ).toHaveCount(0);
   const read = await page.evaluate(async () => {
     const res = await fetch('/api/v1/developer/sandbox');

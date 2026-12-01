@@ -23,6 +23,12 @@ export const SCAN_TAG_COPY = {
     isTag: "That's a tag. Scan their pass.",
     cantAssign: "Can't assign a tag to a {voided} pass.",
   },
+  /** A tag's tier on result cards and lists; never on a Customer screen. */
+  tier: { basic: 'Basic', secure: 'Secure' },
+  write: {
+    unsupported: { headline: "Can't use this tag", sub: 'Try another tag.' },
+    mismatch: { headline: 'Tag was copied', sub: 'Send to the desk.' },
+  },
   assigningTo: 'Assigning to {name}',
   lendingTo: 'Lending to {name}',
   confirm: {

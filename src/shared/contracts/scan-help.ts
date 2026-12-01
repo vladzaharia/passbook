@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { AssuranceLevelSchema } from './assurance.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { ScanActRequestSchema, ScanPinSchema, ScanRoleSchema } from './scan.ts';
+import { StaffStepUpSchema } from './scan-badges.ts';
 
 /** Stable codes for help requests, remote approval and reach. SD1 onwards throws them. */
 export const SCAN_HELP_ERROR_CODES = [
@@ -88,7 +90,14 @@ export const SCAN_HELP_TERMINAL_STATES = [
   'expired',
 ] as const satisfies readonly ScanHelpState[];
 export const ScanHelpLevelSchema = z.enum(['normal', 'escalated']);
-export const ScanHelpResolvedBySchema = z.enum(['responder', 'pin', 'auto', 'admin', 'requester']);
+export const ScanHelpResolvedBySchema = z.enum([
+  'responder',
+  'pin',
+  'auto',
+  'admin',
+  'requester',
+  'on_device',
+]);
 export const ScanHelpRequesterClassSchema = z.enum(['scan', 'kiosk']);
 /** `denyWhy` presets. */
 export const ScanHelpDenyReasonSchema = z.enum([
@@ -170,6 +179,13 @@ export const ScanHelpRequestSchema = z.object({
   max: z.number().nullable(),
   state: ScanHelpStateSchema,
   level: ScanHelpLevelSchema,
+  /** Assurance level the decision needs, stored at raise, and the level it was decided at. */
+  needsLevel: AssuranceLevelSchema.optional(),
+  decidedLevel: AssuranceLevelSchema.nullable().optional(),
+  /** After `come_here`: the responder's first name and last initial, for "{name} is coming". */
+  comingName: z.string().nullable().optional(),
+  /** When the one-time `come_here` extension was applied; the expiry moves once. */
+  extendedAt: TimestampSchema.nullable().optional(),
   raisedAt: TimestampSchema,
   expiresAt: TimestampSchema,
   claimedByStaffId: IdSchema.nullable(),
@@ -221,9 +237,12 @@ export const ScanHelpCancelSchema = z.strictObject({});
 /** `pin` is required under `scan.approvalPin: 'always'`. */
 export const ScanHelpResolveSchema = z
   .strictObject({
-    outcome: z.enum(['approved', 'denied', 'handled']),
+    /** `come_here`: the responder goes to the device; the request stays claimed (design D17). */
+    outcome: z.enum(['approved', 'denied', 'handled', 'come_here']),
     denyReason: ScanHelpDenyReasonSchema.optional(),
     pin: ScanPinSchema.optional(),
+    /** A step-up retried with the decision (`APPROVAL_LEVEL`): the personal PIN, or a badge and its PIN. */
+    stepUp: StaffStepUpSchema.optional(),
     version: z.number().int().nonnegative(),
     idempotencyKey: IdempotencyKeySchema,
   })

@@ -26,6 +26,8 @@ export interface SessionAuth {
    * without them (`signIn: 'any'` on a scope route) serves a session where this is not `true` its own only.
    */
   consoleAccess?: boolean;
+  /** Set when the console-group exemption admitted the session for its own personal org: it may act on no other. */
+  ownPersonalOrg?: string;
   /**
    * Stores resolve 'live'. Admin guards replace it from the x-passbook-mode header; holder routes
    * never read it (holders see all their passes).

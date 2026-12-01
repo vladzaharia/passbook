@@ -101,11 +101,11 @@ const RULES: [RegExp, string][] = [
   [/^(sandbox)$/, 'sandbox'],
   [/^(tagtype|types?)$/, 'tagType'],
   [/^(tags?)$/, 'tag'],
-  [/^(first)$/, 'firstName'],
+  [/^(first|coming)$/, 'firstName'],
   [/^(visitors?)$/, 'visitor'],
   [/^(personalization|sample|input|previews?|holders?|rows|members?|people)$/, 'holder'],
   [
-    /^(user|admin|owner|host|staff|stafflist|author|reviewer|createdby|startedby|endedby|requestedby|approvedby|undoneby|actor|placedby|releasedby|boundby|bound|placed|released|approvals?)$/,
+    /^(user|admin|owner|host|staff|stafflist|author|reviewer|createdby|startedby|endedby|requestedby|approvedby|undoneby|actor|placedby|releasedby|boundby|bound|placed|released|approvals?|coming)$/,
     'person',
   ],
   // A scanning session is named for a shift or a place, never for the person who runs it.

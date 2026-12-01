@@ -6,6 +6,7 @@ import {
   type LucideIcon,
   Settings,
   Sparkles,
+  Tags,
 } from 'lucide-react';
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
 import { ENTITY, type EntityKind } from './entities.ts';
@@ -104,6 +105,12 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
   ],
   [page('Status', '/status', 'status', ['health']), audit, retention],
   [
+    {
+      label: 'Plans',
+      section: '/catalog',
+      icon: Tags,
+      keywords: ['catalog', 'features', 'pricing'],
+    },
     page('Wallet accounts', '/wallet-accounts', 'identity', [
       'apple',
       'identities',

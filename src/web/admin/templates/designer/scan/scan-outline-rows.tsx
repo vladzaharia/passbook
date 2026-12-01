@@ -156,8 +156,11 @@ function RowList({ editor: e, panel }: { editor: Editor; panel: ScanPanelDoc }) 
                   onKeyDown={(event) => nudgeKey(event, (delta) => move(index, delta))}
                 >
                   <span className="font-medium text-fg-strong">{rowName(row)}</span>
-                  <span className="text-xs text-fg-muted">
-                    {rowUnits(row)} {rowUnits(row) === 1 ? 'unit' : 'units'}
+                  <span
+                    className="text-xs text-fg-muted"
+                    title={`Uses ${rowUnits(row)} of ${DENSITY.panelRows} row units in this panel`}
+                  >
+                    Height {rowUnits(row)}
                   </span>
                 </button>
                 <Keys

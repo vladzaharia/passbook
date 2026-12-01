@@ -15,11 +15,13 @@ function Harness({
   api,
   online = true,
   onOpenRow = vi.fn(),
+  canOpen = true,
   ...rest
 }: {
   api: ReturnType<typeof fakeInsideApi>;
   online?: boolean;
   onOpenRow?: (row: InsideRow) => void;
+  canOpen?: boolean;
 } & Partial<ComponentProps<typeof InsideSheet>>) {
   const inside = useInside({ api, active: true, online, notify });
   const [open] = useState(true);
@@ -29,7 +31,7 @@ function Harness({
       onClose={() => undefined}
       inside={inside}
       online={online}
-      onOpenRow={onOpenRow}
+      onOpenRow={canOpen ? onOpenRow : undefined}
       {...rest}
     />
   );
@@ -77,6 +79,17 @@ describe("Who's in", () => {
     expect(onOpenRow).toHaveBeenCalledWith(
       expect.objectContaining({ passId: insideRow(1).passId }),
     );
+  });
+  it('without an open handler a row is plain text and Mark as out is still offered', async () => {
+    const onOpenRow = vi.fn();
+    render(<Harness api={fakeInsideApi(rows(2))} onOpenRow={onOpenRow} canOpen={false} />);
+    const row = (await screen.findAllByTestId('inside-row'))[0] as HTMLElement;
+    const name = String(insideRow(1).holder);
+    expect(row.querySelector('.scan-in-open')?.tagName).toBe('DIV');
+    expect(within(row).getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(within(row).getByText(name));
+    expect(onOpenRow).not.toHaveBeenCalled();
+    expect(within(row).getByRole('button', { name: `Mark as out: ${name}` })).toBeEnabled();
   });
   it('searches by name and says when no one matches', async () => {
     render(<Harness api={fakeInsideApi(rows(4))} />);

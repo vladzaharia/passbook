@@ -145,11 +145,14 @@ function IdStatus({ lookup }: { lookup: Lookup | 'looking' | null }) {
 export function SearchPalette({
   open,
   onOpenChange,
+  seed,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Text typed in the bar's field before the palette opened. */
+  seed?: string;
 }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(seed ?? '');
   const load = useIndex(open);
   const index = load.state === 'ready' ? load.index : null;
   const pasted = useMemo(() => classify(query), [query]);
@@ -159,7 +162,15 @@ export function SearchPalette({
 
   useEffect(() => {
     if (!open) setQuery('');
-  }, [open]);
+    else if (seed) setQuery(seed);
+    if (!open || !seed) return;
+    // The dialog's autofocus selects the input's text: put the caret after the seed so the next key adds to it.
+    const timer = setTimeout(() => {
+      const el = document.querySelector<HTMLInputElement>('[cmdk-input]');
+      el?.setSelectionRange(el.value.length, el.value.length);
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [open, seed]);
 
   // A miss is reported once the reader stops typing, and only for plain words (never a secret).
   const nothing = results !== null && isEmpty(results);

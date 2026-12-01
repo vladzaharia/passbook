@@ -7,7 +7,7 @@ Spec: `docs/design/platform-architecture.md`. Audits: `docs/audits/2026-10-31/`.
 - `npm run check` = gen, biome ci (warnings fail), `check:rules` (log codes, file sizes, knip), typecheck, all tests, build (vite, bundle budget, `wrangler deploy --dry-run`). Must pass before you finish. Rules and where they bite: `docs/engineering-standards.md`.
 - `npm run format` fixes style. `npm run test:unit|worker|web` run one project. `npm run test:e2e` needs `npm run dev:vars` once.
 - `npm run dev` starts vite with the Worker and local D1 (`npm run db:local` first). `npm run dev:oidc` starts the mock Pocket ID.
-- `npm run gen` rewrites `src/generated/*` and `worker-configuration.d.ts`. Commit the result.
+- `npm run gen` rewrites `src/generated/*` and `worker-configuration.d.ts`. Commit the result. A changed API field also gets its entry in the branch's own file in `docs/api/changelog/<date>-<branch>.json`: write the one-line `note` there (`check-developers` fails without it); there is no `unreleased.json` and no release step.
 - `npm run coverage` (v8 for unit and web, istanbul for worker). `npm run deploy:check` and `npm run deploy` refuse placeholder ids; never run `deploy -- --apply` or anything `--remote` from an agent. CI deploys every green `main` commit (`.github/workflows/deploy.yml`); you never deploy. Operations: `docs/operations.md`.
 - Worker tests block unmocked `fetch` (`test/setup/block-network.ts`); stub `globalThis.fetch` in the test and restore it.
 
@@ -114,6 +114,11 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | wh | outbound webhooks | `src/worker/modules/webhooks/**`, `src/shared/contracts/webhooks*.ts` |
 | pw | plan and billing pages | `src/web/admin/{plan,billing}/**`, `src/web/admin/platform/{catalog,quotes,billing}/**`, `src/web/admin/orgs/{features,plan}/**` and `src/web/admin/orgs/org-detail.tsx` (from h), `src/web/routes/admin/o/$orgId/plan/**`, `src/web/routes/admin/platform/{catalog,quotes,billing}/**` |
 | areas | entitlement area files | `src/shared/contracts/entitlements/area-<x>.ts` with `src/shared/copy/entitlements/area-<x>.ts`: `passes` d, `messages` n7, `scan-console` n8-sc, `scan-door` n8-sv, `nfc` n8-pt, `team` e, `api` foundation, `identity` n2, `bundles` n4, `connections` f |
+| n8-p0 (badges) | badge sign-in contracts, frozen like the rest of n8-p0 | `src/shared/contracts/{scan-badges,assurance}.ts`, `src/shared/rolling-code.ts`, `src/shared/copy/scan-badges.ts` |
+| n8-sv (badges) | badge sign-in, step-up, overrides | `modules/scan/{badge-*,staff-badge-*,staff-step-up,override-*,routes-staff-badge,routes-override,repo-staff-badges,repo-badge-*,repo-rolling-marks}.ts` |
+| n8-sc (badges) | badge links, admin | `modules/scan/staff-admin-badges.ts` |
+| d (rolling) | rolling codes in passes | `modules/passes/rolling-*.ts` |
+| e (badges) | personal badge PIN, portal | `modules/me/*badges*.ts` |
 
 `modules/events` was built by the foundation (`migrations/0010_events.sql`, `recordPassEvent`, mode plumbing, scan codes) and passes to n1 after it. The streams' specs are in `docs/design/next-wave.md`; the scanner's are in `docs/design/scanner/` (start with `scanner-plan.md`).
 

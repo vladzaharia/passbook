@@ -1,35 +1,84 @@
 import { z } from 'zod';
+import { TimestampSchema } from './common.ts';
+import { TagReadSchema } from './nfc-tag-read.ts';
 
 /**
  * The `tagProgram` bridge feature (wire v2, additive like `scanAck`): the app holds one tag session open and
- * relays APDUs from the page. Types only until the apps and `native-reader.ts` speak it.
+ * relays APDUs from the page. `tagWrite` adds Type 2 command relay and NDEF writes for Basic tags. Both sides
+ * list a feature in `features`; neither sends its messages otherwise.
+ */
+/**
+ * `hold` is required but the app cannot verify it: it is not a control. `frames`, `apdus` and `responses` can
+ * carry a tag password, so shells never log them or put them in crash reports (`BRIDGE_NEVER_LOG`).
  */
 export const TAG_PROGRAM_FEATURE = 'tagProgram';
+export const TAG_WRITE_FEATURE = 'tagWrite';
 
 const Hex = z
   .string()
   .regex(/^(?:[0-9a-fA-F]{2})+$/)
   .max(520);
+const Id = z.string().min(1).max(100);
+
+export const TagSessionIntentSchema = z.enum(['read', 'write', 'program']);
+export type TagSessionIntent = z.infer<typeof TagSessionIntentSchema>;
+
+/** Why the app could not write NDEF to the held tag. */
+export const TAG_WRITE_FAILURES = [
+  'TAG_READ_ONLY',
+  'TAG_TOO_SMALL',
+  'TAG_LOST',
+  'UNSUPPORTED',
+] as const;
+export const TagWriteFailureSchema = z.enum(TAG_WRITE_FAILURES);
 
 /** Web to app. */
 export const TagProgramOpSchema = z.discriminatedUnion('op', [
-  /** Opens the sheet and holds the first ISO-DEP tag until `tagSessionEnd` or loss. */
-  z.object({
-    op: z.literal('tagSession'),
-    id: z.string().min(1).max(100),
-    prompt: z.string().min(1).max(200),
-    timeoutMs: z.number().int().positive().max(60_000),
-  }),
+  /**
+   * Opens the sheet and holds the first tag, of any type, until `tagSessionEnd` or loss. `write` and
+   * `program` need the server's hold id and an expiry the app checks (`programArmWindowOk`); the app
+   * refuses them without both. `read` ignores both.
+   */
+  z
+    .object({
+      op: z.literal('tagSession'),
+      id: Id,
+      prompt: z.string().min(1).max(200),
+      timeoutMs: z.number().int().positive().max(60_000),
+      intent: TagSessionIntentSchema.default('read'),
+      hold: Id.optional(),
+      expiresAt: TimestampSchema.optional(),
+      /** `write` only: adds the permanent lock steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
+      lock: z.boolean().optional(),
+    })
+    .refine(
+      (op) => op.intent === 'read' || (op.hold !== undefined && op.expiresAt !== undefined),
+      'A write or program session needs a hold and an expiry.',
+    ),
   /** Sends `apdus` in order, stopping at the first status word outside 9100 and 9000. */
+  z.object({ op: z.literal('apdu'), id: Id, session: Id, apdus: z.array(Hex).min(1).max(32) }),
+  /** Type 2 native frames (`write` allow-list, `isType2FrameAllowed`), sent in order on the held tag. */
   z.object({
-    op: z.literal('apdu'),
-    id: z.string().min(1).max(100),
-    session: z.string().min(1).max(100),
-    apdus: z.array(Hex).min(1).max(32),
+    op: z.literal('tagCommand'),
+    id: Id,
+    session: Id,
+    frames: z.array(Hex).min(1).max(32),
+  }),
+  /** Types 3, 4 and 5: the platform NDEF API writes the records, then locks if asked. */
+  z.object({
+    op: z.literal('tagWrite'),
+    id: Id,
+    session: Id,
+    ndef: z
+      .array(z.strictObject({ type: z.enum(['U', 'T']), value: z.string().min(1).max(1024) }))
+      .min(1)
+      .max(4),
+    /** The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server with the device credential and seeing `lock` allowed there. */
+    lock: z.enum(['none', 'permanent']),
   }),
   z.object({
     op: z.literal('tagSessionEnd'),
-    session: z.string().min(1).max(100),
+    session: Id,
     /** Shown on the system sheet, as `alertMessage` on iOS. */
     message: z.string().max(200).optional(),
   }),
@@ -38,20 +87,31 @@ export type TagProgramOp = z.infer<typeof TagProgramOpSchema>;
 
 /** App to web. */
 export const TagProgramEventSchema = z.discriminatedUnion('event', [
-  z.object({
-    event: z.literal('tagSession'),
-    id: z.string().min(1).max(100),
-    session: z.string().min(1).max(100),
-    uid: z.string().regex(/^[0-9a-fA-F]{14}$/),
-  }),
+  z.object({ event: z.literal('tagSession'), id: Id, session: Id, tag: TagReadSchema }),
   /** One response per APDU sent, as far as the run got. `refused` names an APDU the allow-list stopped. */
   z.object({
     event: z.literal('apdu'),
-    id: z.string().min(1).max(100),
-    session: z.string().min(1).max(100),
+    id: Id,
+    session: Id,
     responses: z.array(Hex).max(32),
     refused: z.literal('APDU_REFUSED').optional(),
   }),
-  z.object({ event: z.literal('tagLost'), session: z.string().min(1).max(100) }),
+  /** One response per frame sent, as far as the run got; `refused` names a frame the allow-list stopped. */
+  z.object({
+    event: z.literal('tagCommand'),
+    id: Id,
+    session: Id,
+    responses: z.array(Hex).max(32),
+    refused: z.literal('APDU_REFUSED').optional(),
+  }),
+  /** The records were written; `tag` is the read-back. */
+  z.object({ event: z.literal('tagWritten'), id: Id, session: Id, tag: TagReadSchema }),
+  z.object({
+    event: z.literal('tagWriteFailed'),
+    id: Id,
+    session: Id,
+    code: TagWriteFailureSchema,
+  }),
+  z.object({ event: z.literal('tagLost'), session: Id }),
 ]);
 export type TagProgramEvent = z.infer<typeof TagProgramEventSchema>;

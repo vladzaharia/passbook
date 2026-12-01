@@ -35,7 +35,11 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      # main only: the base-ref checks ran in ci before this commit landed, so compare the commit with itself.
       - run: npm run check
+        env:
+          OPENAPI_BASE: ${{ github.sha }}
+          MIGRATIONS_BASE: ${{ github.sha }}
       - run: npx playwright install --with-deps chromium
       - name: Run end-to-end scanner tests
         run: npm run test:e2e

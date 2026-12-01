@@ -6,6 +6,10 @@ import { auditRoutes } from './modules/audit/routes.ts';
 import { authRoutes, sessionRoutes } from './modules/auth/routes.ts';
 import { orgBillingRoutes } from './modules/billing/routes-accounts.ts';
 import { catalogPublicRoutes } from './modules/billing/routes-catalog.ts';
+import { orgEventPassRoutes } from './modules/billing/routes-event-pass.ts';
+import { orgOverageRoutes } from './modules/billing/routes-overage.ts';
+import { orgPlanChangeRoutes } from './modules/billing/routes-plan-change.ts';
+import { orgPurchaseRoutes } from './modules/billing/routes-purchase.ts';
 import { brandsRoutes } from './modules/brands/routes.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
@@ -98,6 +102,10 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     // Ahead of orgsRoutes, whose session-only guard would turn a key away from the read.
     ['/api/v1/orgs', orgEntitlementsRoutes],
     ['/api/v1/orgs', orgBillingRoutes],
+    ['/api/v1/orgs', orgPlanChangeRoutes],
+    ['/api/v1/orgs', orgPurchaseRoutes],
+    ['/api/v1/orgs', orgEventPassRoutes],
+    ['/api/v1/orgs', orgOverageRoutes],
     ['/api/v1/orgs', walletHealthRoutes],
     ['/api/v1/orgs', usageRoutes],
     ['/api/v1/orgs', printDesignsRoutes],

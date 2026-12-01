@@ -36,6 +36,9 @@ async function sendIdentityProof(
   sign: SignInContext,
   probedOwnerId?: string,
 ): Promise<never> {
+  // The app has no browser to prove the address in: refuse before any mail goes out.
+  if (sign.client === 'app')
+    throw new ForbiddenError('Link your account in a browser first.', 'NATIVE_LINK_FIRST');
   const conflict = () => new ForbiddenError('Email conflict.', 'EMAIL_CONFLICT');
   if (!sign.bindingHash) throw conflict();
   // Any group member can trigger this mail to any address: cap it per network, per subject and per
@@ -135,8 +138,8 @@ export async function signInOidc(
   }
 
   const result = await startSession(ctx, user.id, roles, 'oidc', claims.name ?? null, sign);
-  // Every platform admin has one personal org; a failure to make it never fails the sign-in.
-  if (roles.includes('admin'))
+  // Every platform admin and personal-group holder has one personal org; a failure to make it never fails the sign-in.
+  if (roles.includes('admin') || roles.includes('personal'))
     await ensurePersonalOrg(ctx, { userId: user.id, sessionId: result.session.idHash });
   if (claims.emailVerified === true && verified) {
     await attachWaitingPassesForEmail(ctx, user.id, email);
