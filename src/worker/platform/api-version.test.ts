@@ -170,6 +170,20 @@ describe('PassBook-Version', () => {
     expect(res.headers.get('sunset')).toBeNull();
   });
 
+  it('refuses Object.prototype member names like any unlisted date', async () => {
+    for (const v of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+      const res = await get(pin(v));
+      expect(res.status).toBe(422);
+      expect(((await res.json()) as { code: string }).code).toBe('API_VERSION_UNKNOWN');
+    }
+  });
+
+  it('reads a blank PassBook-Version as no pin', async () => {
+    at('2026-06-01T12:00:00Z');
+    const res = await get(pin('   '));
+    expect(await res.json()).toEqual({ pinned: null, served: null, new: false });
+  });
+
   it('refuses an unlisted date in middleware, before the handler writes', async () => {
     let ran = false;
     const gated = new Hono<AppBindings>();

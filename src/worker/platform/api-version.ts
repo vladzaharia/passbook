@@ -27,16 +27,23 @@ export const NEWEST_VERSION: string = API_VERSIONS.at(-1) ?? '1.0.0';
 const dayOf = (ms: number): string =>
   new Date(ms).toLocaleDateString('en-CA', { timeZone: DEFAULT_TIME_ZONE });
 
-/** A sunset day ends at the end of that date in America/Los_Angeles, not at UTC midnight. */
-export const sunsetPassed = (sunset: string, nowMs: number): boolean => dayOf(nowMs) > sunset;
+const instants = new Map<string, number>();
 
 /** The instant the sunset day ends: midnight at the start of the next day in America/Los_Angeles. */
 export function sunsetInstant(sunset: string): number {
+  const known = instants.get(sunset);
+  if (known !== undefined) return known;
   const next = new Date(Date.parse(`${sunset}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   // Midnight there is 07:00Z in daylight time and 08:00Z otherwise.
   const daylight = Date.parse(`${next}T07:00:00Z`);
-  return dayOf(daylight) === next ? daylight : Date.parse(`${next}T08:00:00Z`);
+  const instant = dayOf(daylight) === next ? daylight : Date.parse(`${next}T08:00:00Z`);
+  instants.set(sunset, instant);
+  return instant;
 }
+
+/** A sunset day ends at the end of that date in America/Los_Angeles, not at UTC midnight. */
+export const sunsetPassed = (sunset: string, nowMs: number): boolean =>
+  nowMs >= sunsetInstant(sunset);
 
 /**
  * The version a request is served at: the later of what it pins and the floor, the newest gated
@@ -70,8 +77,8 @@ export function unadopted(
 export function pinnedVersion(c: Context): string | null {
   const raw = c.req.header('passbook-version')?.trim();
   if (!raw) return null;
-  const target = aliases[raw];
-  if (target !== undefined) return target;
+  // Own keys only: `constructor` or `__proto__` must reach the 422, not resolve to a prototype member.
+  if (Object.hasOwn(aliases, raw)) return aliases[raw] ?? null;
   if (!API_VERSIONS.includes(raw))
     throw new ValidationError(
       `Unknown PassBook-Version. Use one of: ${API_VERSIONS.join(', ')}.`,
