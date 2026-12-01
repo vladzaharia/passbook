@@ -4,6 +4,7 @@ import type { AuthStores, SessionAuth } from './auth-types.ts';
 import { routeKeysOf } from './browser-signals.ts';
 import type { AppBindings } from './context.ts';
 import { reportDenied } from './denied.ts';
+import { ForbiddenError } from './errors.ts';
 import { appSessionScope } from './errors-denial.ts';
 
 /**
@@ -32,4 +33,21 @@ export function scopeAppSessions(c: Context<AppBindings>, stores: AuthStores): A
       },
     },
   };
+}
+
+/**
+ * For a route that works without a session (the OpenAPI document, the marketing home): a session the
+ * app may not use here counts as no session, so the page loads as it does for a signed-out visitor.
+ * Routes that require a session keep the 403 `APP_SESSION_SCOPE`.
+ */
+export async function resolveSessionIfInScope(
+  c: Context<AppBindings>,
+  cookieValue: string,
+): Promise<SessionAuth | null> {
+  try {
+    return await c.var.stores.sessions.resolve(cookieValue);
+  } catch (error) {
+    if (error instanceof ForbiddenError && error.code === 'APP_SESSION_SCOPE') return null;
+    throw error;
+  }
 }

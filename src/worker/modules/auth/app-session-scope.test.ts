@@ -51,10 +51,12 @@ const DENIED = [
   '/api/v1/audit',
   '/api/v1/identities',
   '/api/v1/connections',
-  '/api/v1/passes',
   '/api/v1/orgs',
   '/api/v1/scans/export',
-  '/api/v1/me/passes',
+  '/api/v1/brand',
+  '/api/v1/metrics',
+  '/api/v1/passes/bulk-runs/current',
+  '/api/v1/status/incidents',
 ];
 const ALLOWED = [
   '/api/v1/session',
@@ -66,6 +68,26 @@ const ALLOWED = [
   '/api/v1/templates',
   '/api/v1/settings',
   '/api/v1/me/sessions',
+  '/api/v1/passes',
+  '/api/v1/holders',
+  '/api/v1/roll-calls',
+  '/api/v1/events',
+  '/api/v1/status',
+  '/api/v1/me/passes',
+  '/api/v1/nfc/keysets',
+];
+
+// Writes the Manager does not do from the app: bulk, destructive or token-minting.
+const DENIED_WRITES: [string, string][] = [
+  ['POST', '/api/v1/passes/bulk-reissue'],
+  ['POST', '/api/v1/passes/bulk'],
+  ['POST', '/api/v1/holders/assign-bulk'],
+  ['POST', '/api/v1/passes/p1/remove'],
+  ['DELETE', '/api/v1/passes/p1'],
+  ['POST', '/api/v1/scanners/s1/token'],
+  ['POST', '/api/v1/me/emails'],
+  ['POST', '/api/v1/nfc/keysets'],
+  ['POST', '/api/v1/nfc/keysets/k1/rotate'],
 ];
 
 describe("an admin's app session", () => {
@@ -90,12 +112,41 @@ describe("an admin's app session", () => {
     expect(await codeOf(res)).toBe('APP_SESSION_SCOPE');
   });
 
+  it.each(DENIED_WRITES)('is refused on %s %s', async (method, path) => {
+    const res = await h.call(path, { method, cookies: await jarOf('app'), json: {} });
+    expect(res.status).toBe(403);
+    expect(await codeOf(res)).toBe('APP_SESSION_SCOPE');
+  });
+
   it('can read who it is and sign out', async () => {
     const jar = await jarOf('app');
     const me = await h.call('/api/v1/session', { cookies: jar });
     expect(me.status).toBe(200);
     const out = await h.call('/auth/logout', { method: 'POST', cookies: jar });
     expect(await codeOf(out)).not.toBe('APP_SESSION_SCOPE');
+  });
+});
+
+describe('a page that works without a session', () => {
+  const PUBLIC = ['/api/v1/openapi.json', '/api/v1/docs', '/'];
+
+  it.each(PUBLIC)('loads for an app session on %s', async (path) => {
+    const res = await h.call(path, { cookies: await jarOf('app') });
+    expect(res.status).not.toBe(403);
+    expect(await codeOf(res)).not.toBe('APP_SESSION_SCOPE');
+  });
+
+  it('gives an app session the signed-out OpenAPI document, not the admin one', async () => {
+    const anon = await h.call('/api/v1/openapi.json');
+    const app = await h.call('/api/v1/openapi.json', { cookies: await jarOf('app') });
+    expect(app.status).toBe(200);
+    expect(Object.keys(((await app.json()) as { paths: object }).paths)).toEqual(
+      Object.keys(((await anon.json()) as { paths: object }).paths),
+    );
+  });
+
+  it('answers a signed-out request as before', async () => {
+    expect((await h.call('/api/v1/openapi.json')).status).toBe(200);
   });
 });
 

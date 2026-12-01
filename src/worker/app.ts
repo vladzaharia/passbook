@@ -9,6 +9,7 @@ import { tenantMounts } from './app-routes-tenant.ts';
 import { requestLog } from './modules/developer/request-log.ts';
 import { webhookKick } from './modules/webhooks/kick.ts';
 import { apiVersionGate } from './platform/api-version.ts';
+import { resolveSessionIfInScope } from './platform/app-session-scope.ts';
 import { type AuthStores, denyAllStores, SESSION_COOKIE } from './platform/auth.ts';
 import type { Clock } from './platform/clock.ts';
 import { type AppBindings, requestContext } from './platform/context.ts';
@@ -120,7 +121,7 @@ export function createApp(options: AppOptions = {}): OpenAPIHono<AppBindings> {
     documents.full ??= buildOpenApiDocument(app);
     documents.keys ??= keyCallableOnly(documents.full as never);
     const cookie = getCookie(c, SESSION_COOKIE);
-    const session = cookie ? await c.var.stores.sessions.resolve(cookie) : null;
+    const session = cookie ? await resolveSessionIfInScope(c, cookie) : null;
     return c.json((session?.roles.includes('admin') ? documents.full : documents.keys) as never);
   };
   app.get('/api/v1/openapi.json', document);
