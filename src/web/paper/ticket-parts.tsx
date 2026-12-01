@@ -6,6 +6,7 @@ import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
 import { groupPrintCode, PAPER_COPY, PRINT_COPY, spellPrintCode } from '../../shared/copy/print.ts';
 import { codeLabelOf } from '../../shared/copy/print-kinds.ts';
+import { PASSBOOK_MARK as M } from '../../shared/passbook-mark.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { buddyPose, TicketBuddy } from './ticket-buddy.tsx';
 import { footMeta, type Issued } from './ticket-text.ts';
@@ -170,26 +171,31 @@ export function BuddyCameo({ p }: { p: TicketProps }) {
   return pose ? <TicketBuddy pose={pose} mono={c.ink === 'mono'} /> : null;
 }
 
-/** The PassBook mark in the ink of the line it ends: no tile, no colour, strokes in currentColor. */
+/** The PassBook mark (shared/passbook-mark.ts, the same as the print engines draw) in the ink of the line it ends. */
 function PaperMark({ name, decorative }: { name: string; decorative?: boolean }) {
+  const { smile: sm, pocket: pk } = M;
   return (
     <svg
-      viewBox="0 0 20 20"
+      viewBox={`0 0 ${M.viewBox} ${M.viewBox}`}
       role={decorative ? 'presentation' : 'img'}
       aria-label={decorative ? undefined : name}
-      width="1.6em"
-      height="1.6em"
+      width={`${M.side}em`}
+      height={`${M.side}em`}
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      style={{ verticalAlign: '-0.3em' }}
+      style={{ verticalAlign: `${-M.drop}em` }}
     >
-      <path d="M5.5 1.5V7M10 1.5V7M14.5 1.5V7" strokeWidth="1.4" />
-      <rect x="1" y="7" width="18" height="12" rx="3.5" />
-      <circle cx="7" cy="12.5" r="1.5" fill="currentColor" stroke="none" />
-      <circle cx="13" cy="12.5" r="1.5" fill="currentColor" stroke="none" />
-      <path d="M8 15.25q2 1.5 4 0" strokeWidth="1.5" />
+      {M.passes.map(([x1, y1, x2, y2]) => (
+        <path key={x1} d={`M${x1} ${y1}L${x2} ${y2}`} strokeWidth={M.passWidth} />
+      ))}
+      <rect x={pk.x} y={pk.y} width={pk.w} height={pk.h} rx={pk.r} strokeWidth={M.pocketWidth} />
+      {M.eyes.map((e) => (
+        <circle key={e.cx} cx={e.cx} cy={e.cy} r={e.r} fill="currentColor" stroke="none" />
+      ))}
+      <path
+        d={`M${sm.from.join(' ')}Q${sm.via.join(' ')} ${sm.to.join(' ')}`}
+        strokeWidth={sm.width}
+      />
     </svg>
   );
 }

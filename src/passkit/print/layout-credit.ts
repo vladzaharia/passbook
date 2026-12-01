@@ -1,4 +1,5 @@
 /** `credit`: "Powered by", the PassBook mark and the name on one line, or the mark alone, in ink; plain text where no mark is asked for. */
+import { PASSBOOK_MARK as M } from '../../shared/passbook-mark.ts';
 import { TEXT_RANGE } from './check-types.ts';
 import { foot } from './layout-foot.ts';
 import { guarded } from './layout-text.ts';
@@ -8,27 +9,32 @@ import type { SceneItem, SceneText } from './scene.ts';
 import type { SlotOf } from './schema-slots.ts';
 
 /** The mark's side and the space around it, as multiples of the text size. */
-const SIDE = 1.6;
+const SIDE = M.side;
 const GAP = 0.45;
-/** The pocket's foot sits this far below the baseline (the face lines up with the type's middle). */
-const DROP = 0.12;
+/** The mark's ink rises this far above the baseline, and its foot falls `M.drop` below it. */
+const RISE = SIDE - M.drop - (M.inkTop * SIDE) / M.viewBox;
 
 const num = (n: number) => Number(n.toFixed(4));
 
-/** The mark (web `BrandMark`, 20 x 20) as three paths with its right edge at `right` and foot on `baseline`. */
+/** The shared mark as three paths with its right edge at `right` and its foot `M.drop` below `baseline`. */
 function markItems(right: number, baseline: number, mm: number, ink: string): SceneItem[] {
   const side = mm * SIDE;
-  const k = side / 20;
-  const box = { x: right - side, y: baseline - side + k + mm * DROP, w: side, h: side };
+  const k = side / M.viewBox;
+  const box = { x: right - side, y: baseline + mm * M.drop - side, w: side, h: side };
   const u = (...v: number[]) => v.map((n) => num(n * k)).join(' ');
-  const passes = [5.5, 10, 14.5].map((x) => `M${u(x, 1.5)}V${num(7 * k)}`).join('');
-  const pocket = `M${u(4.5, 7)}H${num(15.5 * k)}A${u(3.5, 3.5)} 0 0 1 ${u(19, 10.5)}V${num(15.5 * k)}A${u(3.5, 3.5)} 0 0 1 ${u(15.5, 19)}H${num(4.5 * k)}A${u(3.5, 3.5)} 0 0 1 ${u(1, 15.5)}V${num(10.5 * k)}A${u(3.5, 3.5)} 0 0 1 ${u(4.5, 7)}ZM${u(8, 15.25)}q${u(2, 1.5)} ${u(4, 0)}`;
-  const eye = (cx: number) =>
-    `M${u(cx - 1.5, 12.5)}a${u(1.5, 1.5)} 0 1 0 ${u(3, 0)}a${u(1.5, 1.5)} 0 1 0 ${u(-3, 0)}Z`;
+  const passes = M.passes.map(([x1, y1, x2, y2]) => `M${u(x1, y1)}L${u(x2, y2)}`).join('');
+  const { x, y, w, h, r } = M.pocket;
+  const arc = (to: [number, number]) => `A${u(r, r)} 0 0 1 ${u(...to)}`;
+  const pocket = `M${u(x, y + r)}${arc([x + r, y])}H${num((x + w - r) * k)}${arc([x + w, y + r])}V${num((y + h - r) * k)}${arc([x + w - r, y + h])}H${num((x + r) * k)}${arc([x, y + h - r])}Z`;
+  const { from, via, to } = M.smile;
+  const smile = `M${u(...from)}Q${u(...via)} ${u(...to)}`;
+  const eye = ({ cx, cy, r: er }: (typeof M.eyes)[number]) =>
+    `M${u(cx - er, cy)}a${u(er, er)} 0 1 0 ${u(2 * er, 0)}a${u(er, er)} 0 1 0 ${u(-2 * er, 0)}Z`;
   return [
-    { type: 'path', ...box, d: passes, stroke: { width: num(1.4 * k), role: ink } },
-    { type: 'path', ...box, d: pocket, stroke: { width: num(2 * k), role: ink } },
-    { type: 'path', ...box, d: eye(7) + eye(13), fill: ink },
+    { type: 'path', ...box, d: passes, stroke: { width: num(M.passWidth * k), role: ink } },
+    { type: 'path', ...box, d: pocket, stroke: { width: num(M.pocketWidth * k), role: ink } },
+    { type: 'path', ...box, d: M.eyes.map(eye).join(''), fill: ink },
+    { type: 'path', ...box, d: smile, stroke: { width: num(M.smile.width * k), role: ink } },
   ];
 }
 
@@ -64,6 +70,8 @@ export const drawCredit: Draw = (ctx: FaceCtx, p) => {
     const text = words.reduce((n, w) => n + textWidth(fontRuns('regular', w).runs, mm), 0);
     return mm * SIDE + words.length * mm * GAP + text;
   };
+  // The mark's ink stands `RISE` above the baseline, `ASCENT` of the size below the row's top.
+  const rises = (pt: number) => (RISE - ASCENT) * pt * PT + pt * PT > p.rect.h;
   // Fitting at the smallest size: drop "Powered by" first, then the name, and keep the mark.
   const all = [before, name].filter((w): w is string => Boolean(w));
   const tries = [all, ...(all.length > 1 ? [all.slice(1)] : []), []];
@@ -71,12 +79,13 @@ export const drawCredit: Draw = (ctx: FaceCtx, p) => {
   let drawn = tries[tries.length - 1] as string[];
   for (const words of tries) {
     pt = s.size;
-    while (pt > floor && width(pt, words) > p.rect.w) pt = Math.max(floor, pt - 0.5);
+    while (pt > floor && (width(pt, words) > p.rect.w || rises(pt))) pt = Math.max(floor, pt - 0.5);
     if (width(pt, words) <= p.rect.w) {
       drawn = words;
       break;
     }
   }
+  ctx.lossy(drawn.length < all.length || pt < s.size || width(pt, drawn) > p.rect.w);
   const mm = pt * PT;
   const baseline = p.rect.y + p.rect.h - mm + ASCENT * mm;
   const items: SceneItem[] = [];
@@ -92,5 +101,6 @@ export const drawCredit: Draw = (ctx: FaceCtx, p) => {
     x -= mm * GAP + textWidth(fontRuns('regular', before as string).runs, mm);
     items.push(textItem(before as string, x, baseline, mm, ink));
   }
-  return { items, h: mm };
+  // The mark stands above the row of type: the block reaches up to its top.
+  return { items, h: Math.max(mm, (RISE - ASCENT + 1) * mm) };
 };

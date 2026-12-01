@@ -1,29 +1,59 @@
+import {
+  appendBezierCurve,
+  setLineWidth,
+  setStrokingColor,
+  stroke,
+  moveTo as toMove,
+} from 'pdf-lib';
+import { PASSBOOK_MARK as M } from '../../../shared/passbook-mark.ts';
 import type { Pen } from './pdf-kit.ts';
-
-/** The mark's side as a multiple of the credit text's size: a little taller than a line of type. */
-const SIDE = 1.6;
-
-/** How far below the baseline the pocket's foot sits, as a multiple of the text size. */
-export const DROP = 0.12;
+import { PT } from './pdf-pen.ts';
 
 /** Width the mark takes at text size `size`, in mm. */
-export const markWidth = (size: number): number => size * SIDE;
+export const markWidth = (size: number): number => size * M.side;
 
 /**
- * The PassBook mark (web/ui/layout/brand-mark.tsx) as vector strokes in one ink: three passes
- * peeking out of a pocket with a face. Its right edge is at `right`, its foot on `baseline`.
+ * The PassBook mark (shared/passbook-mark.ts) as vector strokes in one ink, with its right edge
+ * at `right` and its foot `M.drop` of the text size below `baseline`.
  */
 export function drawMark(pen: Pen, right: number, baseline: number, size: number, ink: string) {
   const side = markWidth(size);
-  const k = side / 20;
+  const k = side / M.viewBox;
   const x = right - side;
-  // The face, not the passes, sits on the type's middle: the pocket's foot drops a little below the baseline.
-  const y = baseline - side + k + size * DROP;
-  const w = 2 * k;
-  for (const px of [5.5, 10, 14.5])
-    pen.line(x + px * k, y + 1.5 * k, x + px * k, y + 7 * k, ink, w * 0.7);
-  pen.strokeBox({ x: x + k, y: y + 7 * k, w: 18 * k, h: 12 * k }, ink, w, 3.5 * k);
-  for (const ex of [7, 13])
-    pen.fillBox({ x: x + (ex - 1.5) * k, y: y + 11 * k, w: 3 * k, h: 3 * k }, ink, 1.5 * k);
-  pen.halfDisc(x + 10 * k, y + 14.6 * k, 2 * k, 'below', ink, ink, 0.1);
+  const y = baseline + size * M.drop - side;
+  for (const [x1, y1, x2, y2] of M.passes)
+    pen.line(x + x1 * k, y + y1 * k, x + x2 * k, y + y2 * k, ink, M.passWidth * k);
+  const p = M.pocket;
+  const box = { x: x + p.x * k, y: y + p.y * k, w: p.w * k, h: p.h * k };
+  pen.strokeBox(box, ink, M.pocketWidth * k, p.r * k);
+  for (const e of M.eyes) {
+    const eye = {
+      x: x + (e.cx - e.r) * k,
+      y: y + (e.cy - e.r) * k,
+      w: 2 * e.r * k,
+      h: 2 * e.r * k,
+    };
+    pen.fillBox(eye, ink, e.r * k);
+  }
+  // The smile's quadratic as the equal cubic: each control point is two thirds of the way to `via`.
+  const [a, q, b] = [M.smile.from, M.smile.via, M.smile.to].map(([ux, uy]) => ({
+    x: x + (ux ?? 0) * k,
+    y: y + (uy ?? 0) * k,
+  })) as [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }];
+  const ctl = (o: { x: number; y: number }) => [
+    pen.px(o.x + ((q.x - o.x) * 2) / 3),
+    pen.py(o.y + ((q.y - o.y) * 2) / 3),
+  ];
+  const [c1x = 0, c1y = 0] = ctl(a);
+  const [c2x = 0, c2y = 0] = ctl(b);
+  pen.save(
+    () =>
+      pen.ops(
+        toMove(pen.px(a.x), pen.py(a.y)),
+        appendBezierCurve(c1x, c1y, c2x, c2y, pen.px(b.x), pen.py(b.y)),
+        stroke(),
+      ),
+    setStrokingColor(pen.color(ink)),
+    setLineWidth(M.smile.width * k * PT),
+  );
 }
