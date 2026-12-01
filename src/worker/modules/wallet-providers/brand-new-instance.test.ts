@@ -217,7 +217,6 @@ describe('M4: a new instance is routed by its pass brand', () => {
         orgId: instance.orgId,
         mode: instance.mode,
         provider: 'google',
-        credentialKeysetCommitment: instance.credentialKeysetCommitment,
         instanceId: instance.id,
         version: instance.desiredVersion,
         claimHandle: newWalletClaimHandle(),

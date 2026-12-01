@@ -103,7 +103,14 @@ describe('expression depth of the largest wallet-provider predicates', () => {
       },
       batch: (s: D1PreparedStatement[]) => env.DB.batch(s),
     } as unknown as D1Database;
-    const scope = { orgId: 'o', mode: 'live', accountId: 'a', accountRevision: 1 } as const;
+    const scope = {
+      orgId: 'o',
+      mode: 'live',
+      accountId: 'a',
+      accountRevision: 1,
+      providerIdentityHash: 'pi',
+      providerReleaseId: 'pr',
+    } as const;
     const input = {
       instanceId: 'i',
       passId: 'p',
