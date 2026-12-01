@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import { PrintClaimSchema } from '../../../shared/contracts/print-claims.ts';
 import { run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { rotateCode } from '../channels/replace.ts';
 import * as replaceable from '../channels/replaceable.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
@@ -78,20 +79,35 @@ describe('rotation keys on delivery', () => {
   });
 });
 
-describe('an in-place code replace', () => {
-  it('does not push a new code to a delivered copy without an authority', async () => {
+describe('an in-place code replace by a job or bulk apply', () => {
+  it('rotates the credential of a delivered copy under a system actor', async () => {
     const p = await ck.printed();
     await delivered(p.print.code);
     const before = await serialOf(p.pass.id);
-    const code = (await getPass(ck.kit.env.DB, p.pass.id))?.scanCode;
     const res = await rotateCode(
-      { ...ck.kit.ctx, env: ck.kit.env },
+      createJobContext(ck.kit.env, 'test', { clock: ck.kit.clock }),
       p.pass.id,
       'channel_replace:t',
     );
-    expect(res).toBe('unsupported');
+    expect(res).toBe('rotated');
+    expect(await serialOf(p.pass.id)).not.toBe(before);
+  });
+
+  it('throws when the rotation cannot start, then rotates on the retry', async () => {
+    const p = await ck.printed();
+    await delivered(p.print.code);
+    const before = await serialOf(p.pass.id);
+    const ctx = createJobContext(ck.kit.env, 'test', { clock: ck.kit.clock });
+    // The replace sees the delivered copy; the rotation's own check then finds it gone.
+    vi.mocked(claimsRepo.claimedActivePrintId)
+      .mockResolvedValueOnce(p.print.id)
+      .mockResolvedValueOnce(null);
+    await expect(rotateCode(ctx, p.pass.id, 'channel_replace:r')).rejects.toMatchObject({
+      code: 'CHANNEL_CLAIMED_ROTATE',
+    });
     expect(await serialOf(p.pass.id)).toBe(before);
-    expect((await getPass(ck.kit.env.DB, p.pass.id))?.scanCode).toBe(code);
+    expect(await rotateCode(ctx, p.pass.id, 'channel_replace:r')).toBe('rotated');
+    expect(await serialOf(p.pass.id)).not.toBe(before);
   });
 });
 
@@ -99,7 +115,7 @@ describe('one rule for drawing and accepting a claim code', () => {
   const paper = resolvePaper({ ...BLOCK, add: true });
   const spec = specDesignOf(paper);
   const pass = { templateId: 't', templateVersion: '1' };
-  const ctx = () => ({ ...ck.kit.ctx, env: ck.kit.env });
+  const ctx = () => (createJobContext(ck.kit.env, 'test', { clock: ck.kit.clock }));
 
   it('needs a replaceable credential', async () => {
     const spy = vi.spyOn(replaceable, 'passReplaceable');

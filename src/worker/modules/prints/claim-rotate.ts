@@ -10,7 +10,8 @@ import * as claims from './repo-claims.ts';
 
 /** Who rotates: the staff or key that voids or reprints. A holder link has none. */
 export interface Rotation {
-  authority: TenantPassWrite;
+  /** Absent for a system rotation (queue job, bulk apply): the transfer runs on a job grant. */
+  authority?: TenantPassWrite | undefined;
   actor: Actor;
 }
 
@@ -66,7 +67,7 @@ async function rotate(ctx: ServiceContext, pass: Pass, rotation: Rotation): Prom
     {
       kind: 'tenant-holder',
       expected: holder,
-      authority: rotation.authority,
+      ...(rotation.authority ? { authority: rotation.authority } : {}),
       audit: {
         orgId: pass.orgId,
         actorType: rotation.actor.type,
