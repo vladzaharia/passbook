@@ -14,6 +14,9 @@ const GAP = 0.45;
 /** The mark's ink rises this far above the baseline, and its foot falls `M.drop` below it. */
 const RISE = SIDE - M.drop - (M.inkTop * SIDE) / M.viewBox;
 
+/** The smallest mark side, in mm, worth drawing. */
+const MIN_SIDE = 1.5;
+
 const num = (n: number) => Number(n.toFixed(4));
 
 /** The shared mark as three paths with its right edge at `right` and its foot `M.drop` below `baseline`. */
@@ -85,8 +88,17 @@ export const drawCredit: Draw = (ctx: FaceCtx, p) => {
       break;
     }
   }
-  ctx.lossy(drawn.length < all.length || pt < s.size || width(pt, drawn) > p.rect.w);
-  const mm = pt * PT;
+  const fits = width(pt, drawn) <= p.rect.w && !rises(pt);
+  ctx.lossy(drawn.length < all.length || pt < s.size || !fits);
+  let mm = pt * PT;
+  if (!fits) {
+    // Not even the mark fits at the floor: scale it into the rect, or draw nothing below a legible side.
+    const side = Math.min(p.rect.w, p.rect.h);
+    if (side < MIN_SIDE) return { items: [], h: 0 };
+    mm = side / SIDE;
+    const items = markItems(p.rect.x + p.rect.w, p.rect.y + p.rect.h - mm * M.drop, mm, ink);
+    return { items, h: side };
+  }
   const baseline = p.rect.y + p.rect.h - mm + ASCENT * mm;
   const items: SceneItem[] = [];
   let x = p.rect.x + p.rect.w;
