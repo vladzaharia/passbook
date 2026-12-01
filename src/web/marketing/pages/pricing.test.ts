@@ -24,25 +24,20 @@ const icons = {
   accent: () => '#000',
 };
 
-/** Fixture months priced with a raised custom cap; the page clamps at the plan's own cap. */
-const CAPPED = [
-  'events-ferry peak',
-  'events-festival peak',
-  'events-festival ramp:0',
-  'events-zoo peak',
-  'retail-coupon-campaign peak',
-];
-
 describe('pricing estimator', () => {
   const c = toCatalog(publicShape());
   it.each(
-    SIM_MONTHS.filter((m) => m.plan !== 'enterprise' && !CAPPED.includes(`${m.id} ${m.month}`)).map(
+    SIM_MONTHS.filter((m) => m.plan !== 'enterprise').map(
       (m) => [`${m.id} ${m.month}`, m] as const,
     ),
   )('%s matches the C3a fixture', (_, m) => {
     const plan = c.plans.find((p) => p.id === m.plan);
     if (!plan) throw new Error(m.plan);
-    const e = estimate(c, m.plan, m.usage, { addons: m.addons, discount: m.discount });
+    const e = estimate(c, m.plan, m.usage, {
+      addons: m.addons,
+      discount: m.discount,
+      capMinor: 100_000_000,
+    });
     expect(e.totalMinor).toBe(m.expectMinor);
   });
 
@@ -93,11 +88,25 @@ describe('pricing page content', () => {
         const p = join(d, n);
         return statSync(p).isDirectory() ? walk(p) : [p];
       });
+    // Names from the baked customer templates, plus the ones the owner named.
+    const fromTemplates = walk(join(ROOT, 'templates'))
+      .filter((p) => /henrys-.*pass\.json$/.test(p))
+      .flatMap((p) =>
+        [...readFileSync(p, 'utf8').matchAll(/"(?:organizationName|name)":\s*"([^"]+)"/g)].flatMap(
+          (m) => (m[1] ?? '').split(/\s*·\s*/),
+        ),
+      );
+    const names = [...new Set([...fromTemplates, 'Henry', 'Rain City Fit', 'Rain City'])]
+      .map((n) => n.replace(/[’']/g, "'").toLowerCase())
+      .filter(Boolean);
+    expect(names).toEqual(expect.arrayContaining(['capitol hill', 'rain city fit']));
     const files = [
       ...walk(join(ROOT, 'marketing')),
       ...walk(join(ROOT, 'src/web/marketing')),
-    ].filter((p) => !p.endsWith('.test.ts') && /\.(html|ts|css)$/.test(p) && /pricing/.test(p));
-    expect(files.length).toBeGreaterThan(4);
-    for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/henry/i);
+    ].filter((p) => !p.endsWith('.test.ts') && /\.(html|ts|css)$/.test(p));
+    for (const f of files) {
+      const text = readFileSync(f, 'utf8').replace(/[’]/g, "'").toLowerCase();
+      for (const n of names) expect(text.includes(n), `${f}: ${n}`).toBe(false);
+    }
   });
 });

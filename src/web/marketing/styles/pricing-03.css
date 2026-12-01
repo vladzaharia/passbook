@@ -267,3 +267,11 @@
 .tk-autoup b {
   color: var(--strong);
 }
+.tbl-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.tbl {
+  min-width: 560px;
+}
