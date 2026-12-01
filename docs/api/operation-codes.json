@@ -5653,6 +5653,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
     "EMAIL_OUTCOME_UNKNOWN",
@@ -9243,6 +9244,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-hosts get /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
@@ -9253,6 +9255,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-hosts patch /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "HOST_NOT_FOUND",
     "NOT_FOUND",
@@ -9263,6 +9266,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-hosts post /": [
+    "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",

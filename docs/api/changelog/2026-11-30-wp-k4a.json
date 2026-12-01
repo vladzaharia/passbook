@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-30",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan-hosts new operation",
+      "class": "additive",
+      "operationId": "scan-hosts.getScanHosts",
+      "op": "GET /api/v1/scan-hosts",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/kiosk/hosts new operation",
+      "class": "additive",
+      "operationId": "scan.getScanKioskHosts",
+      "op": "GET /api/v1/scan/kiosk/hosts",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/scan-hosts/{id} new operation",
+      "class": "additive",
+      "operationId": "scan-hosts.patchScanHostsById",
+      "op": "PATCH /api/v1/scan-hosts/{id}",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/guest-code new operation",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdGuestCode",
+      "op": "POST /api/v1/passes/{id}/guest-code",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan-hosts new operation",
+      "class": "additive",
+      "operationId": "scan-hosts.postScanHosts",
+      "op": "POST /api/v1/scan-hosts",
+      "change": "new operation",
+      "note": ""
+    }
+  ]
+}
