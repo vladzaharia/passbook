@@ -224,7 +224,7 @@ export function OperatorVisual({
         scenario === 'blurred'
           ? { ...states.ready(), focused: false }
           : (recordState(scenario) ??
-            (scenario === 'offline' ? { ...states.ready(), online: false } : states.ready())),
+              (scenario === 'offline' ? { ...states.ready(), online: false } : states.ready())),
       ),
     [scenario],
   );

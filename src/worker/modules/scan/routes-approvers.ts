@@ -3,6 +3,7 @@ import {
   ScanApproversQuerySchema,
   ScanApproversSchema,
 } from '../../../shared/contracts/scan-help.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
@@ -22,7 +23,7 @@ const lastInitial = (name: string): string => {
 
 /** Who can approve in the requester's name (`never` mode, Desk-level requests only). */
 export async function listApprovers(ctx: ServiceContext, actor: ScanActor, requestHash: string) {
-  if (actor.scanner?.deviceRole === 'kiosk')
+  if (isKioskRole(actor.scanner?.deviceRole))
     throw helpError('KIOSK_NOT_ALLOWED', 'A kiosk does not approve.');
   const who = responderOf(actor);
   if (who.userId || !who.staffId || !who.scannerId)

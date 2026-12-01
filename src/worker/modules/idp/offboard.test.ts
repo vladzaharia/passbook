@@ -42,7 +42,10 @@ async function target() {
     run(rig.h.env.DB, 'UPDATE api_keys SET created_by = ? WHERE id = ?', [p.id, key.id]),
   );
   const session = await makeSession(f(), { userId: p.id, roles: ['user'] });
-  rig.idp.addAccount(p.subject, { class: 'linked', roles: ['console', 'developer', 'support', 'personal'] });
+  rig.idp.addAccount(p.subject, {
+    class: 'linked',
+    roles: ['console', 'developer', 'support', 'personal'],
+  });
   for (const role of ['console', 'developer', 'support', 'personal'] as const)
     await recordApplied(rig.h.env.DB, {
       subject: p.subject,
@@ -177,7 +180,10 @@ describe('offboard', () => {
     const dry = OffboardStartedSchema.parse(
       await (await start(offboard(t.p.id), 'POST', a.headers, { dryRun: true })).json(),
     );
-    expect(dry.plan).toMatchObject({ removes: ['console', 'support', 'personal'], external: ['developer'] });
+    expect(dry.plan).toMatchObject({
+      removes: ['console', 'support', 'personal'],
+      external: ['developer'],
+    });
     const op = await opOf(await start(offboard(t.p.id), 'POST', a.headers, {}));
     await runNext(op);
     const done = await read(op.id, a.headers);

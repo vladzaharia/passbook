@@ -169,7 +169,12 @@
           "lastErrorAt": null,
           "webhookUrl": null,
           "createdAt": 1794362400000,
-          "updatedAt": 1795399200000
+          "updatedAt": 1795399200000,
+          "voidHold": {
+            "heldAt": 1795570500000,
+            "planned": 30,
+            "live": 8
+          }
         }
       ],
       "nextCursor": "c1.4812"
@@ -342,6 +347,11 @@
         "p95Ms": 2400,
         "errorRate": 0,
         "passCount": 3
+      },
+      "voidHold": {
+        "heldAt": 1795570500000,
+        "planned": 30,
+        "live": 8
       }
     }
   },
@@ -1467,5 +1477,13 @@
       "revoked": true
     },
     "description": "Disconnects a connection from its vendor: revokes the token at the vendor where it can and always deletes the stored tokens. Needs a recent sign-in. Needs connections:write."
+  },
+  "connections.postConnectionsByIdVoidHold": {
+    "request": {
+      "action": "confirm"
+    },
+    "response": {
+      "ok": true
+    }
   }
 }

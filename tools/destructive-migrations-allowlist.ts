@@ -12,4 +12,44 @@ export interface DestructiveAllowance {
   reason: string;
 }
 
-export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [];
+export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
+  {
+    file: '0350_help_webhook_feed.sql',
+    kind: 'table-rebuild',
+    table: 'webhook_attempts',
+    reason:
+      'Rebuild keeps rows via _keep_ copies: adds help_request_id and scanner_id to event_feed.',
+  },
+  {
+    file: '0350_help_webhook_feed.sql',
+    kind: 'table-rebuild',
+    table: 'webhook_deliveries',
+    reason:
+      'Rebuild keeps rows via _keep_ copies: adds help_request_id and scanner_id to event_feed.',
+  },
+  {
+    file: '0350_help_webhook_feed.sql',
+    kind: 'table-rebuild',
+    table: 'event_feed',
+    reason:
+      'Rebuild keeps rows via _keep_ copies: adds help_request_id and scanner_id to event_feed.',
+  },
+  {
+    file: '0356_idp_personal.sql',
+    kind: 'table-rebuild',
+    table: 'platform_role_grants',
+    reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
+  },
+  {
+    file: '0356_idp_personal.sql',
+    kind: 'table-rebuild',
+    table: 'idp_target_state',
+    reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
+  },
+  {
+    file: '0356_idp_personal.sql',
+    kind: 'table-rebuild',
+    table: 'idp_drift',
+    reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
+  },
+];

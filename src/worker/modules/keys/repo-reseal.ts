@@ -91,6 +91,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
   apns_keys: `UPDATE apns_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
+  connection_oauth_history: `UPDATE connection_oauth_history SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   connection_webhook_retention: `UPDATE connection_webhook_retention SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   connection_webhook_legacy_sources: `UPDATE connection_webhook_legacy_sources SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?

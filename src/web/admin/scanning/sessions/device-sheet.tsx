@@ -1,7 +1,6 @@
 import { QrCode, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
-import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { type StoredSurface, surfaceFor, wireSurface } from '@/shared/scan-surfaces.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { DiscardDialog } from '@/web/ui/alert-dialog.tsx';
@@ -12,7 +11,6 @@ import {
   Form,
   FormField,
   Input,
-  Select,
   Sheet,
   SheetContent,
   useFormErrors,
@@ -23,6 +21,7 @@ import { DeviceFollows, followable } from './device-follows.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
 import { DeviceRequests } from './device-requests.tsx';
 import { HardwareBadges } from './hardware-badges.tsx';
+import { InputPinField } from './input-pin-field.tsx';
 import type { SessionDetailData } from './session-live.ts';
 import { SurfacePicker } from './surface-picker.tsx';
 
@@ -249,19 +248,7 @@ export function DeviceSheet({
                 />
               ) : null}
               {device.deviceRole === 'scan' ? (
-                <FormField label={SCAN_HELP_COPY.input.label}>
-                  {(p) => (
-                    <Select
-                      {...p}
-                      value={input}
-                      onValueChange={(v) => setInput(v as ScanInputPin)}
-                      options={(['auto', 'touch', 'keys'] as const).map((value) => ({
-                        value,
-                        label: SCAN_HELP_COPY.input[value],
-                      }))}
-                    />
-                  )}
-                </FormField>
+                <InputPinField value={input} onChange={setInput} />
               ) : null}
               {layout !== 'customer' ? (
                 <section className="grid gap-4 border-t border-border pt-4">

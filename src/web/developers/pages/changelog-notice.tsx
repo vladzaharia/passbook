@@ -134,7 +134,9 @@ export function Versions({ site }: { site: Site }) {
               <span className="pill accent mono">PassBook-Version: {v.date}</span>
               <span className="sm muted">Released {shortDate(v.date)}</span>
               {sunset ? (
-                <span className="sm muted">Earlier behaviour ends {shortDate(sunset)}, end of day Pacific</span>
+                <span className="sm muted">
+                  Earlier behaviour ends {shortDate(sunset)}, end of day Pacific
+                </span>
               ) : null}
             </div>
             {notices.map((n) => (

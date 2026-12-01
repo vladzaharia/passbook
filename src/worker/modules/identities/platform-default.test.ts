@@ -164,7 +164,7 @@ describe('setPlatformDefault', () => {
     expect(await flags('platform')).toEqual({ is_default: 1, issuing: 1 });
   });
 
-  it("refuses a device test made in a personal org of a holder who is not an admin", async () => {
+  it('refuses a device test made in a personal org of a holder who is not an admin', async () => {
     const id = await slotRow();
     await deviceTest(id, { orgId: await personalOrg(false) });
     await expect(setPlatformDefault(kit.ctx, actor, id)).rejects.toMatchObject(notReady);
