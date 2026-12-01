@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { type ReactNode, useMemo } from 'react';
 import { PassListSchema } from '@/shared/contracts/passes.ts';
-import { api } from '../../../../lib/api.ts';
-import { useMode } from '../../../../lib/mode.ts';
+import { api, sessionCsrfToken } from '../../../../lib/api.ts';
+import { modeHeaders, useMode } from '../../../../lib/mode.ts';
 import { useOrgScope } from '../../../../lib/org-filter.tsx';
+import { saveBlob } from '../../../../lib/save-file.ts';
 import { orgPath } from '../../../../lib/scope.ts';
 import { PALETTE_LIMIT } from '../../../../lib/search.ts';
 import type { ScanningSearch } from '../../../scanning/search.ts';
@@ -12,6 +13,7 @@ import {
   DesignerHostProvider,
   type DesignerLinkProps,
   fetchBytes,
+  postBytes,
   sharedLoader,
   useDesignerHost,
 } from '../host.tsx';
@@ -58,6 +60,15 @@ export function AdminDesignerHost({ children }: { children: ReactNode }) {
               })
             ).items
           : [],
+      saveBlob,
+      printSample: async (org, body, signal) => {
+        const csrf = await sessionCsrfToken();
+        return postBytes(`/api/v1/orgs/${org}/print-designs/preview`, body, {
+          headers: { ...modeHeaders(), ...(csrf ? { 'x-csrf-token': csrf } : {}) },
+          credentials: 'same-origin',
+          ...(signal ? { signal } : {}),
+        });
+      },
       allows: { edit: true, save: true, publishLive },
       Link: AdminLink,
       crumbs: ({ templateId, name, create }) =>

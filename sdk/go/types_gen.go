@@ -3474,6 +3474,7 @@ type CreatedScanningDevice struct {
 	DeviceRole       string                         `json:"deviceRole"`
 	Surface          *string                        `json:"surface"`
 	EffectiveSurface *string                        `json:"effectiveSurface"`
+	AllowedSurfaces  []string                       `json:"allowedSurfaces,omitempty"`
 	Ownership        *string                        `json:"ownership,omitempty"`
 	PersonalStaffID  *string                        `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                        `json:"signInCeiling,omitempty"`
@@ -9691,6 +9692,7 @@ type PassesPrintsCreateResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
 	Code        string  `json:"code"`
 }
@@ -9717,6 +9719,7 @@ type PassesPrintsListResponsePrintsItem struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
 }
 
@@ -9732,6 +9735,7 @@ type PassesPrintsMarkDrawnResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
 }
 
@@ -9747,6 +9751,7 @@ type PassesPrintsVoidResponse struct {
 	CreatedAt   int64   `json:"createdAt"`
 	VoidedAt    *int64  `json:"voidedAt"`
 	VoidCause   *string `json:"voidCause"`
+	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
 }
 
@@ -10466,6 +10471,7 @@ type PlatformCatalogRetrieveVersionResponse struct {
 	Rows        []PlatformCatalogRetrieveVersionResponseRowsItem   `json:"rows"`
 	Switches    map[string]any                                     `json:"switches"`
 	Terms       PlatformCatalogRetrieveVersionResponseTerms        `json:"terms"`
+	Etag        string                                             `json:"etag"`
 }
 
 type PlatformCatalogRetrieveVersionResponseAddonsItem struct {
@@ -10586,12 +10592,13 @@ type PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionRespon
 type PlatformCatalogUpdateVersionBody = PlatformCatalogUpdateVersionParams
 
 type PlatformCatalogUpdateVersionParams struct {
-	Plans      map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
-	PlanValues map[string]map[string]any                                `json:"planValues,omitempty"`
-	Meters     map[string]map[string]map[string]any                     `json:"meters,omitempty"`
-	Addons     map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
-	Rows       []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
-	Switches   map[string]any                                           `json:"switches,omitempty"`
+	Plans        map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
+	PlanValues   map[string]map[string]any                                `json:"planValues,omitempty"`
+	RemoveValues map[string][]string                                      `json:"removeValues,omitempty"`
+	Meters       map[string]map[string]map[string]any                     `json:"meters,omitempty"`
+	Addons       map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
+	Rows         []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
+	Switches     map[string]any                                           `json:"switches,omitempty"`
 }
 
 type PlatformCatalogUpdateVersionParamsAddonsValue struct {
@@ -13462,13 +13469,30 @@ type PrintDesignsDownloadCalibrationPdfQuery struct {
 type PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfParams
 
 type PrintDesignsDownloadPreviewPdfParams struct {
-	Design  string                                       `json:"design"`
-	Size    string                                       `json:"size"`
-	Faces   *string                                      `json:"faces,omitempty"`
-	Face    *string                                      `json:"face,omitempty"`
-	Options map[string]string                            `json:"options,omitempty"`
-	Palette *PrintDesignsDownloadPreviewPdfParamsPalette `json:"palette,omitempty"`
-	Mono    *bool                                        `json:"mono,omitempty"`
+	Design  string                                                    `json:"design"`
+	Size    string                                                    `json:"size"`
+	Faces   *string                                                   `json:"faces,omitempty"`
+	Face    *string                                                   `json:"face,omitempty"`
+	Options map[string]string                                         `json:"options,omitempty"`
+	Palette *PrintDesignsDownloadPreviewPdfParamsPalette              `json:"palette,omitempty"`
+	Mono    *bool                                                     `json:"mono,omitempty"`
+	Edits   map[string]PrintDesignsDownloadPreviewPdfParamsEditsValue `json:"edits,omitempty"`
+	Fields  map[string]any                                            `json:"fields,omitempty"`
+	Back    []string                                                  `json:"back,omitempty"`
+}
+
+type PrintDesignsDownloadPreviewPdfParamsEditsValue struct {
+	Hide  *bool   `json:"hide,omitempty"`
+	Bind  any     `json:"bind,omitempty"`
+	Label *string `json:"label,omitempty"`
+}
+
+type PrintDesignsDownloadPreviewPdfParamsEditsValueBind1 struct {
+	Role string `json:"role"`
+}
+
+type PrintDesignsDownloadPreviewPdfParamsEditsValueBind2 struct {
+	Field string `json:"field"`
 }
 
 type PrintDesignsDownloadPreviewPdfParamsPalette struct {
@@ -13562,6 +13586,7 @@ type PrintJobsCreateBody = PrintJobsCreateParams
 type PrintJobsCreateParams struct {
 	Ids   []string `json:"ids"`
 	OrgID string   `json:"orgId"`
+	Face  *string  `json:"face,omitempty"`
 }
 
 type PrintJobsCreateResponse struct {
@@ -13579,12 +13604,27 @@ type PrintJobsCreateResponseSkippedItem struct {
 
 type PrintJobsCreateResult = PrintJobsCreateResponse
 
+type PrintJobsDownloadPdfQuery struct {
+	Part  *int64  `json:"part,omitempty"`
+	Order *string `json:"order,omitempty"`
+}
+
 type PrintJobsRetrieveResponse struct {
-	State   string  `json:"state"`
-	Count   int64   `json:"count"`
-	Skipped int64   `json:"skipped"`
-	Engine  *string `json:"engine,omitempty"`
-	Lossy   bool    `json:"lossy"`
+	State   string                               `json:"state"`
+	Count   int64                                `json:"count"`
+	Skipped int64                                `json:"skipped"`
+	Engine  *string                              `json:"engine,omitempty"`
+	Lossy   bool                                 `json:"lossy"`
+	Parts   []PrintJobsRetrieveResponsePartsItem `json:"parts"`
+}
+
+type PrintJobsRetrieveResponsePartsItem struct {
+	Part  int64  `json:"part"`
+	Label string `json:"label"`
+	Size  string `json:"size"`
+	Face  string `json:"face"`
+	Count int64  `json:"count"`
+	Pages int64  `json:"pages"`
 }
 
 type PrintJobsRetrieveResult = PrintJobsRetrieveResponse
@@ -16209,6 +16249,7 @@ type ScanningDevice struct {
 	DeviceRole       string                  `json:"deviceRole"`
 	Surface          *string                 `json:"surface"`
 	EffectiveSurface *string                 `json:"effectiveSurface"`
+	AllowedSurfaces  []string                `json:"allowedSurfaces,omitempty"`
 	Ownership        *string                 `json:"ownership,omitempty"`
 	PersonalStaffID  *string                 `json:"personalStaffId,omitempty"`
 	SignInCeiling    *string                 `json:"signInCeiling,omitempty"`

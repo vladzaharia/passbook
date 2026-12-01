@@ -258,7 +258,7 @@ export class PlatformCatalogResource {
     return this.core.request({ method: 'GET', path: `/api/v1/platform/catalog/versions/${encodeURIComponent(id)}` }, options);
   }
 
-  /** Edit a draft; send its etag in If-Match `PATCH /api/v1/platform/catalog/versions/{id}` */
+  /** Edit a draft; send its etag in If-Match. planValues sets a value (null is No limit on a limit), removeValues drops one `PATCH /api/v1/platform/catalog/versions/{id}` */
   updateVersion(id: number, body: PlatformCatalogUpdateVersionBody, options?: RequestOptions): Promise<PlatformCatalogUpdateVersionResult> {
     return this.core.request({ method: 'PATCH', path: `/api/v1/platform/catalog/versions/${encodeURIComponent(id)}`, body }, options);
   }

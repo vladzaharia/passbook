@@ -16,11 +16,13 @@ export const pdfKey = (
   design?: { id: string; version: string },
 ): string =>
   `${printPrefix(orgId, passId, printId)}${audience}.${face}.${turn}${design ? `.${design.id}-${design.version}` : ''}.pdf`;
-/** A bulk job's outputs share a prefix: the PDF and its status. */
+/** A bulk job's outputs share a prefix: its parts and its status, so a drop or a sweep clears them in one list. */
 export const bulkPrefix = (orgId: string, jobId: string): string =>
   `prints/${orgId}/bulk/${jobId}/`;
-export const bulkKey = (orgId: string, jobId: string, ext: 'pdf' | 'json'): string =>
-  `${bulkPrefix(orgId, jobId)}${ext === 'pdf' ? 'tickets.pdf' : 'status.json'}`;
+export const bulkKey = (orgId: string, jobId: string): string =>
+  `${bulkPrefix(orgId, jobId)}status.json`;
+export const bulkPartKey = (orgId: string, jobId: string, part: number): string =>
+  `${bulkPrefix(orgId, jobId)}part-${part}.pdf`;
 
 /** A cached PDF is good while the pass is at the version it was drawn from and the drawing inputs match. */
 export async function cachedPdf(
@@ -88,7 +90,7 @@ export async function deleteBulkOfPass(bucket: R2Bucket, orgId: string, passId: 
   do {
     const page = await bucket.list({ prefix, ...(cursor ? { cursor } : {}) });
     for (const o of page.objects) {
-      const status = bulkKey(orgId, o.key.slice(prefix.length), 'json');
+      const status = bulkKey(orgId, o.key.slice(prefix.length));
       await deletePrefix(
         bucket,
         bulkPrefix(orgId, o.key.slice(prefix.length)),

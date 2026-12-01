@@ -20,6 +20,12 @@ const TIME: Record<string, string> = {
   doors: 'Doors 7:00 pm',
 };
 const LIST = ['Door 3', 'Row F', 'Seat 12'];
+/** 14 Mar 2026, 7 to 11 pm Pacific: what a gauge draws in a preview. */
+const TIMES = {
+  doors: Date.parse('2026-03-15T02:00:00Z'),
+  start: Date.parse('2026-03-15T03:00:00Z'),
+  end: Date.parse('2026-03-15T06:00:00Z'),
+};
 
 /** Sample strings for every role that takes plain text, a time or a list; the rest stay empty. */
 export function sampleContent(): LayoutContent {
@@ -29,5 +35,5 @@ export function sampleContent(): LayoutContent {
     else if (kind === 'time') roles[role] = TIME[role] ?? 'Sat 14 Mar, 8:00 pm';
     else if (kind === 'list') roles[role] = LIST;
   }
-  return { roles, brand: 'Harbour Lights' };
+  return { roles, brand: 'Harbour Lights', times: TIMES, zone: 'America/Los_Angeles' };
 }

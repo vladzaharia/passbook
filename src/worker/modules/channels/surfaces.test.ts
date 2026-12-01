@@ -34,6 +34,8 @@ const GATED = [
   'modules/sandbox/service.ts',
   'modules/wallet-providers/offers.ts',
   'modules/me/service.ts',
+  'modules/prints/claims.ts',
+  'modules/prints/routes-claims.ts',
 ];
 
 /** Files that name an artifact but do not deliver one to a holder. */

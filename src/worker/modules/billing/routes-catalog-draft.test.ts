@@ -93,7 +93,7 @@ describe('catalog drafts', () => {
       { ...admin.headers, 'if-match': etag },
       {
         plans: { starter: { monthlyMinor: 2900 } },
-        planValues: { starter: { 'scan.devices': 7 } },
+        planValues: { starter: { 'api.keys': 7 } },
       },
     );
     expect(res.status).toBe(200);
@@ -107,11 +107,44 @@ describe('catalog drafts', () => {
       await send('GET', `${BASE}/${version}/diff?against=current`, admin.headers)
     ).json()) as { changes: { path: string; before: unknown; after: unknown }[] };
     expect(diff.changes.map((c) => c.path)).toEqual([
-      'planValues.starter.scan.devices',
+      'planValues.starter.api.keys',
       'plans.starter.monthlyMinor',
     ]);
     expect(diff.changes[1]).toMatchObject({ after: 2900 });
     etag = next.etag;
+  });
+
+  it('writes No limit, removes a value, and refuses bad keys and values', async () => {
+    const get = async () => {
+      const res = await send('GET', `${BASE}/${version}`, admin.headers);
+      const body = (await res.json()) as {
+        etag: string;
+        planValues: Record<string, Record<string, unknown>>;
+      };
+      expect(body.etag).toBe(res.headers.get('etag'));
+      return body;
+    };
+    const patch = async (body: unknown) =>
+      send(
+        'PATCH',
+        `${BASE}/${version}`,
+        { ...admin.headers, 'if-match': (await get()).etag },
+        body,
+      );
+    expect((await patch({ planValues: { starter: { 'api.keys': null } } })).status).toBe(200);
+    expect((await get()).planValues.starter).toHaveProperty('api.keys', null);
+    expect((await patch({ removeValues: { starter: ['api.keys'] } })).status).toBe(200);
+    expect((await get()).planValues.starter).not.toHaveProperty('api.keys');
+    for (const bad of [
+      { planValues: { starter: { 'no.such.key': 1 } } },
+      { planValues: { starter: { 'api.keys': 'many' } } },
+      { planValues: { starter: { 'api.keys': 3, 'wallet.google': null } } },
+      { removeValues: { starter: ['no.such.key'] } },
+    ])
+      await expectProblem(await patch(bad), 422, 'CATALOG_PATCH_INVALID');
+    const last = await get();
+    expect(last.planValues.starter).not.toHaveProperty('api.keys');
+    etag = last.etag;
   });
 
   it('lets one of two concurrent saves from the same etag land', async () => {

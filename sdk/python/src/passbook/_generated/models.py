@@ -1858,6 +1858,9 @@ __all__ = [
     "PlatformWalletReleaseRetrieveResult",
     "PrintDesignsDownloadPreviewPdfBody",
     "PrintDesignsDownloadPreviewPdfParams",
+    "PrintDesignsDownloadPreviewPdfParamsEditsValue",
+    "PrintDesignsDownloadPreviewPdfParamsEditsValueBind1",
+    "PrintDesignsDownloadPreviewPdfParamsEditsValueBind2",
     "PrintDesignsDownloadPreviewPdfParamsPalette",
     "PrintDesignsListResponse",
     "PrintDesignsListResponseDesignsItem",
@@ -1874,6 +1877,7 @@ __all__ = [
     "PrintJobsCreateResponseSkippedItem",
     "PrintJobsCreateResult",
     "PrintJobsRetrieveResponse",
+    "PrintJobsRetrieveResponsePartsItem",
     "PrintJobsRetrieveResult",
     "Problem",
     "ProblemIssuesItem",
@@ -5470,6 +5474,7 @@ class CreatedScanningDevice(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -10052,7 +10057,7 @@ class PassesActivityListItem(_Model):
     id: str
     passId: str
     mode: _Literal["live", "test"] | str
-    kind: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.link_rotated", "pass.channels_changed", "pass.printed", "pass.print_voided", "pass.replaced", "email.queued", "email.sent", "email.failed", "email.captured", "page.opened", "pass.downloaded", "bundle.opened", "bundle.downloaded", "device.registered", "device.unregistered", "device.fetched", "device.log", "wallet.saved", "wallet.removed", "wallet.messaged", "push.queued", "push.sent", "push.failed", "scan.checked_in", "scan.redeemed", "scan.adjusted", "scan.rejected", "scan.checked_out", "scan.heads_up", "scan.undone", "message.applied", "schedule.applied"] | str
+    kind: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.link_rotated", "pass.channels_changed", "pass.printed", "pass.print_voided", "print.claimed", "pass.replaced", "email.queued", "email.sent", "email.failed", "email.captured", "page.opened", "pass.downloaded", "bundle.opened", "bundle.downloaded", "device.registered", "device.unregistered", "device.fetched", "device.log", "wallet.saved", "wallet.removed", "wallet.messaged", "push.queued", "push.sent", "push.failed", "scan.checked_in", "scan.redeemed", "scan.adjusted", "scan.rejected", "scan.checked_out", "scan.heads_up", "scan.undone", "message.applied", "schedule.applied"] | str
     device: str | None
     actorType: _Literal["user", "api_key", "system", "connection", "device", "holder", "scanner", None] | str
     actorId: str | None
@@ -10067,7 +10072,7 @@ class PassesActivityListResponseItemsItem(_Model):
     id: str
     passId: str
     mode: _Literal["live", "test"] | str
-    kind: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.link_rotated", "pass.channels_changed", "pass.printed", "pass.print_voided", "pass.replaced", "email.queued", "email.sent", "email.failed", "email.captured", "page.opened", "pass.downloaded", "bundle.opened", "bundle.downloaded", "device.registered", "device.unregistered", "device.fetched", "device.log", "wallet.saved", "wallet.removed", "wallet.messaged", "push.queued", "push.sent", "push.failed", "scan.checked_in", "scan.redeemed", "scan.adjusted", "scan.rejected", "scan.checked_out", "scan.heads_up", "scan.undone", "message.applied", "schedule.applied"] | str
+    kind: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.link_rotated", "pass.channels_changed", "pass.printed", "pass.print_voided", "print.claimed", "pass.replaced", "email.queued", "email.sent", "email.failed", "email.captured", "page.opened", "pass.downloaded", "bundle.opened", "bundle.downloaded", "device.registered", "device.unregistered", "device.fetched", "device.log", "wallet.saved", "wallet.removed", "wallet.messaged", "push.queued", "push.sent", "push.failed", "scan.checked_in", "scan.redeemed", "scan.adjusted", "scan.rejected", "scan.checked_out", "scan.heads_up", "scan.undone", "message.applied", "schedule.applied"] | str
     device: str | None
     actorType: _Literal["user", "api_key", "system", "connection", "device", "holder", "scanner", None] | str
     actorId: str | None
@@ -10624,6 +10629,7 @@ class PassesPrintsCreateResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    claimedAt: int | None
     size: str | None = None
     code: str
 
@@ -10641,6 +10647,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
@@ -10653,6 +10660,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesPrintsVoidResponse(_Model):
@@ -10665,6 +10673,7 @@ class PassesPrintsVoidResponse(_Model):
     createdAt: int
     voidedAt: int | None
     voidCause: str | None
+    claimedAt: int | None
     size: str | None = None
 
 class PassesRefreshResponse(_Model):
@@ -11193,6 +11202,7 @@ class PlatformCatalogRetrieveVersionResponse(_Model):
     rows: _List[PlatformCatalogRetrieveVersionResponseRowsItem]
     switches: _Dict[str, _Any]
     terms: PlatformCatalogRetrieveVersionResponseTerms
+    etag: str
 
 class PlatformCatalogRetrieveVersionResponseAddonsItem(_Model):
     id: str
@@ -11295,6 +11305,7 @@ class PlatformCatalogRetrieveVersionResponseTermsOverageCap(_Model):
 class PlatformCatalogUpdateVersionParams(_Model):
     plans: _Dict[str, PlatformCatalogUpdateVersionParamsPlansValue] | None = None
     planValues: _Dict[str, _Dict[str, _Any]] | None = None
+    removeValues: _Dict[str, _List[str]] | None = None
     meters: _Dict[str, _Dict[str, _Dict[str, _Any] | None]] | None = None
     addons: _Dict[str, PlatformCatalogUpdateVersionParamsAddonsValue] | None = None
     rows: _List[PlatformCatalogUpdateVersionParamsRowsItem] | None = None
@@ -13568,12 +13579,26 @@ class PlatformWalletReleaseRetrieveResponseReleasesItemTemplates(_Model):
 
 class PrintDesignsDownloadPreviewPdfParams(_Model):
     design: str
-    size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str
+    size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str
     faces: _Literal["both", "front"] | str | None = None
     face: _Literal["all", "front", "back"] | str | None = None
     options: _Dict[str, str] | None = None
     palette: PrintDesignsDownloadPreviewPdfParamsPalette | None = None
     mono: bool | None = None
+    edits: _Dict[str, PrintDesignsDownloadPreviewPdfParamsEditsValue] | None = None
+    fields: _Dict[str, str | _List[str]] | None = None
+    back: _List[str] | None = None
+
+class PrintDesignsDownloadPreviewPdfParamsEditsValue(_Model):
+    hide: _Literal[True] | None = None
+    bind: PrintDesignsDownloadPreviewPdfParamsEditsValueBind1 | PrintDesignsDownloadPreviewPdfParamsEditsValueBind2 | None = None
+    label: str | None = None
+
+class PrintDesignsDownloadPreviewPdfParamsEditsValueBind1(_Model):
+    role: str
+
+class PrintDesignsDownloadPreviewPdfParamsEditsValueBind2(_Model):
+    field: str
 
 class PrintDesignsDownloadPreviewPdfParamsPalette(_Model):
     bg: str
@@ -13593,7 +13618,7 @@ class PrintDesignsListResponseDesignsItem(_Model):
     blueprints: _List[str]
     only: bool
     needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
-    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    sizes: _List[_Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str]
     offers: _List[str]
     options: _List[PrintDesignsListResponseDesignsItemOptionsItem]
     mono: _Literal["native", "derived", None] | str
@@ -13613,7 +13638,7 @@ class PrintDesignsRetrieveResponse(_Model):
     blueprints: _List[str]
     only: bool
     needs: _List[_Literal["photo", "art", "logo", "seat", "schedule", "sessions", "days", "stops", "mrz", "stamps", "balance", "add"] | str]
-    sizes: _List[_Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | str]
+    sizes: _List[_Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | str]
     offers: _List[str]
     options: _List[PrintDesignsRetrieveResponseOptionsItem]
     mono: _Literal["native", "derived", None] | str
@@ -13640,6 +13665,7 @@ class PrintDesignsRetrieveResponseSlotsItem(_Model):
 class PrintJobsCreateParams(_Model):
     ids: _List[str]
     orgId: str
+    face: _Literal["front", "back", "all"] | str | None = None
 
 class PrintJobsCreateResponse(_Model):
     jobId: str
@@ -13658,6 +13684,15 @@ class PrintJobsRetrieveResponse(_Model):
     skipped: int
     engine: _Literal["pdf-lib"] | str | None = None
     lossy: bool
+    parts: _List[PrintJobsRetrieveResponsePartsItem]
+
+class PrintJobsRetrieveResponsePartsItem(_Model):
+    part: int
+    label: str
+    size: str
+    face: _Literal["front", "back", "all"] | str
+    count: int
+    pages: int
 
 class Problem(_Model):
     type: str
@@ -15813,6 +15848,7 @@ class ScanningDevice(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
     surface: _Literal["auto", "phone", "operator", None] | str
     effectiveSurface: _Literal["phone", "operator", None] | str
+    allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
