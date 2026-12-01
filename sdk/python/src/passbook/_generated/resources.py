@@ -1760,6 +1760,15 @@ class ConnectionsResource:
         """Probe an unsaved REST configuration `POST /api/v1/connections/probe`"""
         return self._core.request("POST", "/api/v1/connections/probe", body=body, result=m.ConnectionsProbeConfigResult, **opts)
 
+    def resolve_void_hold(
+        self,
+        id: str,
+        body: m.ConnectionsResolveVoidHoldBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsResolveVoidHoldResult:
+        """Confirm or discard a sync held for voiding too many passes `POST /api/v1/connections/{id}/void-hold`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/void-hold", body=body, result=m.ConnectionsResolveVoidHoldResult, **opts)
+
     def retrieve(
         self,
         id: str,

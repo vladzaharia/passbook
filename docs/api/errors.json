@@ -6594,6 +6594,15 @@
       ]
     },
     {
+      "code": "SCAN_UNDO_SPENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_WINDOW_INVALID",
       "statuses": [
         422
@@ -8069,6 +8078,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "VOID_HOLD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "connections"
       ]
     },
     {

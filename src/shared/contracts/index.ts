@@ -18,6 +18,7 @@ export * from './connection-setup.ts';
 export * from './connections.ts';
 export * from './connections-links.ts';
 export * from './connections-oauth.ts';
+export * from './connections-void-hold.ts';
 export * from './developer.ts';
 export * from './developer-invitations.ts';
 export * from './device-passes.ts';

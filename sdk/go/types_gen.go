@@ -2029,6 +2029,7 @@ type ConnectionsListItem struct {
 	CreatedAt              int64                                      `json:"createdAt"`
 	UpdatedAt              int64                                      `json:"updatedAt"`
 	PassCount              *int64                                     `json:"passCount,omitempty"`
+	VoidHold               map[string]any                             `json:"voidHold"`
 }
 
 type ConnectionsListItemMappingValue struct {
@@ -2095,6 +2096,7 @@ type ConnectionsListResponseItemsItem struct {
 	CreatedAt              int64                                                   `json:"createdAt"`
 	UpdatedAt              int64                                                   `json:"updatedAt"`
 	PassCount              *int64                                                  `json:"passCount,omitempty"`
+	VoidHold               map[string]any                                          `json:"voidHold"`
 }
 
 type ConnectionsListResponseItemsItemMappingValue struct {
@@ -2245,6 +2247,18 @@ type ConnectionsProbeResponse struct {
 
 type ConnectionsProbeResult = ConnectionsProbeResponse
 
+type ConnectionsResolveVoidHoldBody = ConnectionsResolveVoidHoldParams
+
+type ConnectionsResolveVoidHoldParams struct {
+	Action string `json:"action"`
+}
+
+type ConnectionsResolveVoidHoldResponse struct {
+	Ok bool `json:"ok"`
+}
+
+type ConnectionsResolveVoidHoldResult = ConnectionsResolveVoidHoldResponse
+
 type ConnectionsRetrieveResponse struct {
 	ID                     string                                             `json:"id"`
 	OrgID                  string                                             `json:"orgId"`
@@ -2280,6 +2294,7 @@ type ConnectionsRetrieveResponse struct {
 	WebhookURL             *string                                            `json:"webhookUrl"`
 	CreatedAt              int64                                              `json:"createdAt"`
 	UpdatedAt              int64                                              `json:"updatedAt"`
+	VoidHold               map[string]any                                     `json:"voidHold"`
 	Runs                   []ConnectionsRetrieveResponseRunsItem              `json:"runs"`
 	Metrics                ConnectionsRetrieveResponseMetrics                 `json:"metrics"`
 }

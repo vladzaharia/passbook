@@ -65,6 +65,7 @@ import { dailyCloseSpans } from '../modules/usage/jobs-spans.ts';
 import { usageTick } from '../modules/usage/jobs-tick.ts';
 import { enqueueCredentialChecks } from '../modules/wallet-providers/account-check.ts';
 import { syncGoogleClassReviews } from '../modules/wallet-providers/google-review-sync.ts';
+import { sweepStrandedRevokes } from '../modules/wallet-providers/revoke-retry.ts';
 import { dailyGoogleKeys } from '../modules/wallet-providers/sa-key-inventory.ts';
 import { drainWalletProviderSync } from '../modules/wallet-providers/sync.ts';
 import { dailyWebhooks, sweepWebhooks } from '../modules/webhooks/jobs.ts';
@@ -113,6 +114,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'keys.reseal', run: resealEnvelopes },
     { name: 'wallet.sync', run: drainWalletProviderSync },
     { name: 'wallet.google_review', run: syncGoogleClassReviews },
+    { name: 'wallet.revoke_retry', run: sweepStrandedRevokes },
     {
       name: 'passes.credential_transfers',
       run: async (ctx) => {

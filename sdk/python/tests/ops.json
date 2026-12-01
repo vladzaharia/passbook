@@ -1607,7 +1607,12 @@
      "lastErrorAt": 0,
      "webhookUrl": "x",
      "createdAt": 0,
-     "updatedAt": 0
+     "updatedAt": 0,
+     "voidHold": {
+      "heldAt": 0,
+      "planned": 0,
+      "live": 0
+     }
     }
    ],
    "nextCursor": null
@@ -2092,6 +2097,11 @@
    "webhookUrl": "x",
    "createdAt": 0,
    "updatedAt": 0,
+   "voidHold": {
+    "heldAt": 0,
+    "planned": 0,
+    "live": 0
+   },
    "runs": [
     {
      "id": "x",
@@ -3000,6 +3010,31 @@
   "result": {
    "ok": false,
    "durationMs": 0
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdVoidHold",
+  "call": "connections.resolve_void_hold",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/void-hold",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "action": "confirm"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
   }
  },
  {

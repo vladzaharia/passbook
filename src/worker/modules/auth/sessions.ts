@@ -29,9 +29,9 @@ function roleLifetime(roles: readonly Role[], amr?: Amr): SessionLifetime {
   if (amr === 'breakglass')
     return { idleMs: 30 * MINUTE, absoluteMs: 4 * HOUR, touchEveryMs: MINUTE };
   if (roles.includes('admin')) return { idleMs: HOUR, absoluteMs: 12 * HOUR, touchEveryMs: MINUTE };
-  // A Polaris ID session now carries console power, so it ends sooner than an email session.
+  // A Polaris ID session carries console and developer power on a role snapshot, so it ends sooner than an email session.
   return amr === 'oidc'
-    ? { idleMs: 7 * DAY, absoluteMs: 30 * DAY, touchEveryMs: 5 * MINUTE }
+    ? { idleMs: 8 * HOUR, absoluteMs: 7 * DAY, touchEveryMs: 5 * MINUTE }
     : { idleMs: 30 * DAY, absoluteMs: 90 * DAY, touchEveryMs: 5 * MINUTE };
 }
 
@@ -148,6 +148,12 @@ export async function resolveSessionByHash(
   const roles = parseRoles(row.roles);
   if (roles.length === 0) return null;
   const life = lifetimeFor(roles, row.amr, row.client);
+  // Rows made before the Polaris ID lifetimes shortened still carry the old stored expiries.
+  if (
+    row.amr === 'oidc' &&
+    (now >= row.created_at + life.absoluteMs || now >= row.last_seen_at + life.idleMs)
+  )
+    return null;
   if (touch && now - row.last_seen_at >= life.touchEveryMs) {
     await repo.touchSession(env.DB, idHash, now, life.idleMs);
   }

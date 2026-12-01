@@ -5,6 +5,7 @@ import {
   breakglassFingerprint,
   startBreakglassEpoch,
 } from '../../src/worker/modules/auth/breakglass-live.ts';
+import { lifetimeFor } from '../../src/worker/modules/auth/sessions.ts';
 import { ensurePlatformIdentity } from '../../src/worker/modules/identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../../src/worker/modules/identities/resolver.ts';
 import { hashPin } from '../../src/worker/modules/scan/staff-pin.ts';
@@ -421,6 +422,12 @@ export async function makeSession(
     const fp = await breakglassFingerprint(f.env);
     if (fp) await startBreakglassEpoch(f.env, fp, 0);
   }
+  const span = options.lifetimeMs;
+  // Product caps a Polaris ID session at created_at + absolute and last_seen_at + idle; stamp both
+  // ahead so a suite that asks for a longer lifetime and moves its clock still resolves the session.
+  const life = lifetimeFor(roles, options.amr ?? 'oidc');
+  const createdAt = now + Math.max(0, (span ?? 0) - life.absoluteMs);
+  const seenAt = now + Math.max(0, (span ?? 0) - life.idleMs);
   await run(
     f.env.DB,
     `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at, idle_expires_at, expires_at)
@@ -432,8 +439,8 @@ export async function makeSession(
       options.authTime !== undefined ? options.authTime : options.amr === 'magic_link' ? null : now,
       JSON.stringify(roles),
       csrf,
-      now,
-      now,
+      createdAt,
+      seenAt,
       now + (options.lifetimeMs ?? 3600_000),
       now + (options.lifetimeMs ?? 12 * 3600_000),
     ],

@@ -320,6 +320,10 @@ __all__ = [
     "ConnectionsProbeParams",
     "ConnectionsProbeResponse",
     "ConnectionsProbeResult",
+    "ConnectionsResolveVoidHoldBody",
+    "ConnectionsResolveVoidHoldParams",
+    "ConnectionsResolveVoidHoldResponse",
+    "ConnectionsResolveVoidHoldResult",
     "ConnectionsRetrieveResponse",
     "ConnectionsRetrieveResponseMappingValue",
     "ConnectionsRetrieveResponseMappingValueTransform",
@@ -4334,6 +4338,7 @@ class ConnectionsListItem(_Model):
     createdAt: int
     updatedAt: int
     passCount: int | None = None
+    voidHold: _Dict[str, _Any] | None
 
 class ConnectionsListItemMappingValue(_Model):
     from_: str = _Field(alias="from")
@@ -4388,6 +4393,7 @@ class ConnectionsListResponseItemsItem(_Model):
     createdAt: int
     updatedAt: int
     passCount: int | None = None
+    voidHold: _Dict[str, _Any] | None
 
 class ConnectionsListResponseItemsItemMappingValue(_Model):
     from_: str = _Field(alias="from")
@@ -4499,6 +4505,12 @@ class ConnectionsProbeResponse(_Model):
     detections: _Dict[str, _Any] | None
     page: _Dict[str, _Any] | None
 
+class ConnectionsResolveVoidHoldParams(_Model):
+    action: _Literal["confirm", "discard"] | str
+
+class ConnectionsResolveVoidHoldResponse(_Model):
+    ok: _Literal[True]
+
 class ConnectionsRetrieveResponse(_Model):
     id: str
     orgId: str
@@ -4534,6 +4546,7 @@ class ConnectionsRetrieveResponse(_Model):
     webhookUrl: str | None
     createdAt: int
     updatedAt: int
+    voidHold: _Dict[str, _Any] | None
     runs: _List[ConnectionsRetrieveResponseRunsItem]
     metrics: ConnectionsRetrieveResponseMetrics
 
@@ -19214,6 +19227,10 @@ ConnectionsProbeConfigBody = ConnectionsProbeConfigParams
 ConnectionsProbeConfigResult = ConnectionsProbeConfigResponse
 
 ConnectionsProbeResult = ConnectionsProbeResponse
+
+ConnectionsResolveVoidHoldBody = ConnectionsResolveVoidHoldParams
+
+ConnectionsResolveVoidHoldResult = ConnectionsResolveVoidHoldResponse
 
 ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 

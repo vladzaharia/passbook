@@ -37,6 +37,7 @@ import { previewUnsaved } from './preview.ts';
 import { registerConnectionPreviewRoute } from './preview-routes.ts';
 import { registerConnectionProbeRoutes } from './probe-routes.ts';
 import { registerConnectionLinkRoutes, registerConnectionOpRoutes } from './routes-links.ts';
+import { registerConnectionVoidHoldRoute } from './routes-void-hold.ts';
 import * as service from './service.ts';
 import { registerConnectionSetupRoute } from './setup-routes.ts';
 import { testConfig } from './test-config.ts';
@@ -102,6 +103,7 @@ registerConnectionOAuthRoutes(connectionsRoutes);
 registerConnectionFileRoutes(connectionsRoutes);
 registerConnectionLinkRoutes(connectionsRoutes);
 registerConnectionOpRoutes(connectionsRoutes);
+registerConnectionVoidHoldRoute(connectionsRoutes);
 // A probe that brings its own config or secrets reads through the stored credential: it asks what PATCH asks.
 connectionsRoutes.post('/:id/probe', requireStepUp(STEP_UP_SECONDS, touchesTrust));
 registerConnectionProbeRoutes(connectionsRoutes);

@@ -1407,6 +1407,14 @@
     "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
   },
   {
+    "key": "GET /api/v1/connections 200.items[].voidHold: field added",
+    "class": "additive",
+    "operationId": "connections.getConnections",
+    "op": "GET /api/v1/connections",
+    "change": "200.items[].voidHold: field added",
+    "note": "voidHold reports a sync held for voiding too many passes: when it was held, how many passes it would void and how many are live. Null when none."
+  },
+  {
     "key": "GET /api/v1/connections 200.items[].warning: field added",
     "class": "additive",
     "operationId": "connections.getConnections",
@@ -1485,6 +1493,14 @@
     "op": "GET /api/v1/connections/{id}",
     "change": "200.runs[].recordsFailed: field added",
     "note": "Connection runs report passesCreated, passesVoided and recordsFailed; null on runs from before they were kept."
+  },
+  {
+    "key": "GET /api/v1/connections/{id} 200.voidHold: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.voidHold: field added",
+    "note": "voidHold reports a sync held for voiding too many passes: when it was held, how many passes it would void and how many are live. Null when none."
   },
   {
     "key": "GET /api/v1/connections/{id} 200.warning: field added",
@@ -11901,6 +11917,14 @@
     "op": "POST /api/v1/connections/{id}/sync",
     "change": "ORG_INACTIVE: now 403",
     "note": "A connection of a suspended or deleted organization now answers 403 ORG_INACTIVE, not 409."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/void-hold new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdVoidHold",
+    "op": "POST /api/v1/connections/{id}/void-hold",
+    "change": "new operation",
+    "note": "Confirm or discard a sync held for voiding too many passes. Confirming needs a person with a recent sign-in."
   },
   {
     "key": "POST /api/v1/connections/{id}/webhook-secret 200.firstVerifiedArrivalAt: field added",
