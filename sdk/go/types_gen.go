@@ -569,6 +569,326 @@ type AuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type BillingCancelScheduledChangeResponse struct {
+	Removed bool `json:"removed"`
+}
+
+type BillingCancelScheduledChangeResult = BillingCancelScheduledChangeResponse
+
+type BillingCloseResponse struct {
+	ClosedAt       int64                              `json:"closedAt"`
+	FinalStatement BillingCloseResponseFinalStatement `json:"finalStatement"`
+}
+
+type BillingCloseResponseFinalStatement struct {
+	Lines      []BillingCloseResponseFinalStatementLinesItem `json:"lines"`
+	TotalMinor int64                                         `json:"totalMinor"`
+	Period     string                                        `json:"period"`
+}
+
+type BillingCloseResponseFinalStatementLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingCloseResult = BillingCloseResponse
+
+type BillingCreateEventPassBody = BillingCreateEventPassParams
+
+type BillingCreateEventPassParams struct {
+	Size               string   `json:"size"`
+	TemplateIds        []string `json:"templateIds"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	DoorDays           []string `json:"doorDays"`
+	AcceptedTotalMinor *int64   `json:"acceptedTotalMinor,omitempty"`
+}
+
+type BillingCreateEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+}
+
+type BillingCreateEventPassResult = BillingCreateEventPassResponse
+
+type BillingCreatePurchaseBody = BillingCreatePurchaseParams
+
+type BillingCreatePurchaseParams struct {
+	AddonID            string `json:"addonId"`
+	Quantity           *int64 `json:"quantity,omitempty"`
+	AcceptedTotalMinor *int64 `json:"acceptedTotalMinor,omitempty"`
+	AutoUp             *bool  `json:"autoUp,omitempty"`
+}
+
+type BillingCreatePurchaseResponse struct {
+	Purchases []BillingCreatePurchaseResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingCreatePurchaseResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingCreatePurchaseResult = BillingCreatePurchaseResponse
+
+type BillingListAddonsResponse struct {
+	OrgID               string                                `json:"orgId"`
+	PlanID              string                                `json:"planId"`
+	IncludedIds         []string                              `json:"includedIds"`
+	Addons              []BillingListAddonsResponseAddonsItem `json:"addons"`
+	EventPassDefinition string                                `json:"eventPassDefinition"`
+}
+
+type BillingListAddonsResponseAddonsItem struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	Kind       string   `json:"kind"`
+	IconKey    string   `json:"iconKey"`
+	PriceMinor int64    `json:"priceMinor"`
+	PerUnit    bool     `json:"perUnit"`
+	Needs      []string `json:"needs"`
+	Held       int64    `json:"held"`
+}
+
+type BillingListAddonsResult = BillingListAddonsResponse
+
+type BillingListPurchasesResponse struct {
+	Purchases []BillingListPurchasesResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingListPurchasesResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingListPurchasesResult = BillingListPurchasesResponse
+
+type BillingOverageCapRetrieveResponse struct {
+	CapMinor          *int64  `json:"capMinor"`
+	EffectiveCapMinor *int64  `json:"effectiveCapMinor"`
+	Alerts            bool    `json:"alerts"`
+	ExtrasMinor       int64   `json:"extrasMinor"`
+	Percent           int64   `json:"percent"`
+	AlertLevel        int64   `json:"alertLevel"`
+	Paused            bool    `json:"paused"`
+	PlanID            *string `json:"planId"`
+	PeriodStart       *int64  `json:"periodStart"`
+	PeriodEnd         *int64  `json:"periodEnd"`
+}
+
+type BillingOverageCapRetrieveResult = BillingOverageCapRetrieveResponse
+
+type BillingOverageCapUpdateBody = BillingOverageCapUpdateParams
+
+type BillingOverageCapUpdateParams struct {
+	CapMinor *int64 `json:"capMinor"`
+	Alerts   bool   `json:"alerts"`
+}
+
+type BillingOverageCapUpdateResponse struct {
+	CapMinor          *int64  `json:"capMinor"`
+	EffectiveCapMinor *int64  `json:"effectiveCapMinor"`
+	Alerts            bool    `json:"alerts"`
+	ExtrasMinor       int64   `json:"extrasMinor"`
+	Percent           int64   `json:"percent"`
+	AlertLevel        int64   `json:"alertLevel"`
+	Paused            bool    `json:"paused"`
+	PlanID            *string `json:"planId"`
+	PeriodStart       *int64  `json:"periodStart"`
+	PeriodEnd         *int64  `json:"periodEnd"`
+}
+
+type BillingOverageCapUpdateResult = BillingOverageCapUpdateResponse
+
+type BillingPreviewPlanChangeQuery struct {
+	Plan     string  `json:"plan"`
+	Interval string  `json:"interval"`
+	Keep     *string `json:"keep,omitempty"`
+}
+
+type BillingPreviewPlanChangeResponse struct {
+	Kind              string                                           `json:"kind"`
+	Plan              string                                           `json:"plan"`
+	Interval          string                                           `json:"interval"`
+	EffectiveAt       int64                                            `json:"effectiveAt"`
+	EffectiveOn       string                                           `json:"effectiveOn"`
+	TimeZone          string                                           `json:"timeZone"`
+	Lines             []BillingPreviewPlanChangeResponseLinesItem      `json:"lines"`
+	TotalMinor        int64                                            `json:"totalMinor"`
+	DeltaMinor        int64                                            `json:"deltaMinor"`
+	ProrationMinor    int64                                            `json:"prorationMinor"`
+	Ends              []BillingPreviewPlanChangeResponseEndsItem       `json:"ends"`
+	Keep              []BillingPreviewPlanChangeResponseKeepItem       `json:"keep"`
+	Allowances        []BillingPreviewPlanChangeResponseAllowancesItem `json:"allowances"`
+	HoldEnds          *string                                          `json:"holdEnds"`
+	AnnualCreditMinor int64                                            `json:"annualCreditMinor"`
+}
+
+type BillingPreviewPlanChangeResponseAllowancesItem struct {
+	Meter string `json:"meter"`
+	From  *int64 `json:"from"`
+	To    *int64 `json:"to"`
+}
+
+type BillingPreviewPlanChangeResponseEndsItem struct {
+	AddonID     string `json:"addonId"`
+	CreditMinor int64  `json:"creditMinor"`
+}
+
+type BillingPreviewPlanChangeResponseKeepItem struct {
+	AddonID    string   `json:"addonId"`
+	InUse      int64    `json:"inUse"`
+	PriceMinor int64    `json:"priceMinor"`
+	Requires   []string `json:"requires"`
+	Ticked     bool     `json:"ticked"`
+}
+
+type BillingPreviewPlanChangeResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingPreviewPlanChangeResult = BillingPreviewPlanChangeResponse
+
+type BillingPreviewPurchaseBody = BillingPreviewPurchaseParams
+
+type BillingPreviewPurchaseParams struct {
+	AddonID  string `json:"addonId"`
+	Quantity *int64 `json:"quantity,omitempty"`
+}
+
+type BillingPreviewPurchaseResponse struct {
+	Buys          []BillingPreviewPurchaseResponseBuysItem  `json:"buys"`
+	Lines         []BillingPreviewPurchaseResponseLinesItem `json:"lines"`
+	TotalMinor    int64                                     `json:"totalMinor"`
+	DeltaMinor    int64                                     `json:"deltaMinor"`
+	Nudge         map[string]any                            `json:"nudge"`
+	AutoUpInstead map[string]any                            `json:"autoUpInstead"`
+}
+
+type BillingPreviewPurchaseResponseBuysItem struct {
+	AddonID  string `json:"addonId"`
+	Quantity int64  `json:"quantity"`
+	Required bool   `json:"required"`
+}
+
+type BillingPreviewPurchaseResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Timing      string  `json:"timing"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+	CreditID    *string `json:"creditId,omitempty"`
+	Size        *string `json:"size,omitempty"`
+}
+
+type BillingPreviewPurchaseResult = BillingPreviewPurchaseResponse
+
+type BillingProjectionRetrieveResponse struct {
+	PlanID      *string                                      `json:"planId"`
+	PeriodStart *int64                                       `json:"periodStart"`
+	PeriodEnd   *int64                                       `json:"periodEnd"`
+	Lines       []BillingProjectionRetrieveResponseLinesItem `json:"lines"`
+	TotalMinor  int64                                        `json:"totalMinor"`
+	ExtrasMinor int64                                        `json:"extrasMinor"`
+	CapMinor    *int64                                       `json:"capMinor"`
+	Percent     int64                                        `json:"percent"`
+	Paused      bool                                         `json:"paused"`
+}
+
+type BillingProjectionRetrieveResponseLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Meter       *string `json:"meter,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingProjectionRetrieveResult = BillingProjectionRetrieveResponse
+
+type BillingRemovePurchaseQuery struct {
+	Both *string `json:"both,omitempty"`
+}
+
+type BillingRemovePurchaseResponse struct {
+	Purchases []BillingRemovePurchaseResponsePurchasesItem `json:"purchases"`
+}
+
+type BillingRemovePurchaseResponsePurchasesItem struct {
+	ID                 string  `json:"id"`
+	AddonID            string  `json:"addonId"`
+	Quantity           int64   `json:"quantity"`
+	Status             string  `json:"status"`
+	Renews             bool    `json:"renews"`
+	RequiredBy         *string `json:"requiredBy"`
+	AcceptedTotalMinor *int64  `json:"acceptedTotalMinor"`
+	StartsAt           int64   `json:"startsAt"`
+	StartsOn           string  `json:"startsOn"`
+	EndsAt             *int64  `json:"endsAt"`
+	EndsOn             *string `json:"endsOn"`
+}
+
+type BillingRemovePurchaseResult = BillingRemovePurchaseResponse
+
+type BillingRetrieveEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+}
+
+type BillingRetrieveEventPassResult = BillingRetrieveEventPassResponse
+
 type BillingRetrieveResponse struct {
 	OrgID        string                                 `json:"orgId"`
 	PayerOrgID   *string                                `json:"payerOrgId"`
@@ -591,6 +911,79 @@ type BillingRetrieveResponsePurchasesItem struct {
 }
 
 type BillingRetrieveResult = BillingRetrieveResponse
+
+type BillingSetPlanBody = BillingSetPlanParams
+
+type BillingSetPlanParams struct {
+	Plan         string   `json:"plan"`
+	Interval     string   `json:"interval"`
+	KeepAddonIds []string `json:"keepAddonIds,omitempty"`
+}
+
+type BillingSetPlanResponse struct {
+	Kind           string                        `json:"kind"`
+	State          string                        `json:"state"`
+	SubscriptionID string                        `json:"subscriptionId"`
+	EffectiveAt    int64                         `json:"effectiveAt"`
+	EffectiveOn    string                        `json:"effectiveOn"`
+	Preview        BillingSetPlanResponsePreview `json:"preview"`
+}
+
+type BillingSetPlanResponsePreview struct {
+	Kind              string                                        `json:"kind"`
+	Plan              string                                        `json:"plan"`
+	Interval          string                                        `json:"interval"`
+	EffectiveAt       int64                                         `json:"effectiveAt"`
+	EffectiveOn       string                                        `json:"effectiveOn"`
+	TimeZone          string                                        `json:"timeZone"`
+	Lines             []BillingSetPlanResponsePreviewLinesItem      `json:"lines"`
+	TotalMinor        int64                                         `json:"totalMinor"`
+	DeltaMinor        int64                                         `json:"deltaMinor"`
+	ProrationMinor    int64                                         `json:"prorationMinor"`
+	Ends              []BillingSetPlanResponsePreviewEndsItem       `json:"ends"`
+	Keep              []BillingSetPlanResponsePreviewKeepItem       `json:"keep"`
+	Allowances        []BillingSetPlanResponsePreviewAllowancesItem `json:"allowances"`
+	HoldEnds          *string                                       `json:"holdEnds"`
+	AnnualCreditMinor int64                                         `json:"annualCreditMinor"`
+}
+
+type BillingSetPlanResponsePreviewAllowancesItem struct {
+	Meter string `json:"meter"`
+	From  *int64 `json:"from"`
+	To    *int64 `json:"to"`
+}
+
+type BillingSetPlanResponsePreviewEndsItem struct {
+	AddonID     string `json:"addonId"`
+	CreditMinor int64  `json:"creditMinor"`
+}
+
+type BillingSetPlanResponsePreviewKeepItem struct {
+	AddonID    string   `json:"addonId"`
+	InUse      int64    `json:"inUse"`
+	PriceMinor int64    `json:"priceMinor"`
+	Requires   []string `json:"requires"`
+	Ticked     bool     `json:"ticked"`
+}
+
+type BillingSetPlanResponsePreviewLinesItem struct {
+	Kind        string  `json:"kind"`
+	AmountMinor int64   `json:"amountMinor"`
+	Plan        *string `json:"plan,omitempty"`
+	To          *string `json:"to,omitempty"`
+	AddonID     *string `json:"addonId,omitempty"`
+	Meter       *string `json:"meter,omitempty"`
+	Quantity    *int64  `json:"quantity,omitempty"`
+}
+
+type BillingSetPlanResult = BillingSetPlanResponse
+
+type BillingUndoPlanChangeResponse struct {
+	SubscriptionID   string   `json:"subscriptionId"`
+	RestoredAddonIds []string `json:"restoredAddonIds"`
+}
+
+type BillingUndoPlanChangeResult = BillingUndoPlanChangeResponse
 
 type BlueprintsCheckUseParams struct {
 	OrgID       string                          `json:"orgId"`
@@ -1643,6 +2036,87 @@ type ConnectionRunFailedEventLinksItem struct {
 	Role         string `json:"role"`
 }
 
+type ConnectionsBackfillBody = ConnectionsBackfillParams
+
+type ConnectionsBackfillParams struct {
+	From int64 `json:"from"`
+	To   int64 `json:"to"`
+}
+
+type ConnectionsBackfillResponse struct {
+	RunID       string  `json:"runId"`
+	OperationID *string `json:"operationId"`
+}
+
+type ConnectionsBackfillResult = ConnectionsBackfillResponse
+
+type ConnectionsConflictsListItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	Status *string `json:"status,omitempty"`
+}
+
+type ConnectionsConflictsListResponse struct {
+	Items      []ConnectionsConflictsListResponseItemsItem `json:"items"`
+	NextCursor *string                                     `json:"nextCursor"`
+}
+
+type ConnectionsConflictsListResponseItemsItem struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsResolveBody = ConnectionsConflictsResolveParams
+
+type ConnectionsConflictsResolveParams struct {
+	Keep string `json:"keep"`
+}
+
+type ConnectionsConflictsResolveResponse struct {
+	ID            string  `json:"id"`
+	ConnectionID  string  `json:"connectionId"`
+	PassID        string  `json:"passId"`
+	ObjectType    string  `json:"objectType"`
+	Field         string  `json:"field"`
+	PlatformValue any     `json:"platformValue,omitempty"`
+	ExternalValue any     `json:"externalValue,omitempty"`
+	Winner        string  `json:"winner"`
+	Rule          string  `json:"rule"`
+	State         string  `json:"state"`
+	Kept          *string `json:"kept"`
+	CreatedAt     int64   `json:"createdAt"`
+	ResolvedAt    *int64  `json:"resolvedAt"`
+}
+
+type ConnectionsConflictsResolveResult = ConnectionsConflictsResolveResponse
+
 type ConnectionsCreateBody = ConnectionsCreateParams
 
 type ConnectionsCreateParams struct {
@@ -1669,6 +2143,8 @@ type ConnectionsCreateParams struct {
 type ConnectionsCreateParamsMappingValue struct {
 	From      string                                        `json:"from"`
 	Transform *ConnectionsCreateParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                       `json:"direction,omitempty"`
+	Master    *string                                       `json:"master,omitempty"`
 }
 
 type ConnectionsCreateParamsMappingValueTransform struct {
@@ -1723,6 +2199,8 @@ type ConnectionsCreateResponse struct {
 type ConnectionsCreateResponseMappingValue struct {
 	From      string                                          `json:"from"`
 	Transform *ConnectionsCreateResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                         `json:"direction,omitempty"`
+	Master    *string                                         `json:"master,omitempty"`
 }
 
 type ConnectionsCreateResponseMappingValueTransform struct {
@@ -2035,6 +2513,8 @@ type ConnectionsListItem struct {
 type ConnectionsListItemMappingValue struct {
 	From      string                                    `json:"from"`
 	Transform *ConnectionsListItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                   `json:"direction,omitempty"`
+	Master    *string                                   `json:"master,omitempty"`
 }
 
 type ConnectionsListItemMappingValueTransform struct {
@@ -2102,6 +2582,8 @@ type ConnectionsListResponseItemsItem struct {
 type ConnectionsListResponseItemsItemMappingValue struct {
 	From      string                                                 `json:"from"`
 	Transform *ConnectionsListResponseItemsItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                `json:"direction,omitempty"`
+	Master    *string                                                `json:"master,omitempty"`
 }
 
 type ConnectionsListResponseItemsItemMappingValueTransform struct {
@@ -2302,6 +2784,8 @@ type ConnectionsRetrieveResponse struct {
 type ConnectionsRetrieveResponseMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *ConnectionsRetrieveResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type ConnectionsRetrieveResponseMappingValueTransform struct {
@@ -2407,6 +2891,8 @@ type ConnectionsRevokePreviousWebhookSecretResponse struct {
 type ConnectionsRevokePreviousWebhookSecretResponseMappingValue struct {
 	From      string                                                               `json:"from"`
 	Transform *ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                              `json:"direction,omitempty"`
+	Master    *string                                                              `json:"master,omitempty"`
 }
 
 type ConnectionsRevokePreviousWebhookSecretResponseMappingValueTransform struct {
@@ -2467,6 +2953,8 @@ type ConnectionsRotateWebhookSecretResponse struct {
 type ConnectionsRotateWebhookSecretResponseMappingValue struct {
 	From      string                                                       `json:"from"`
 	Transform *ConnectionsRotateWebhookSecretResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                      `json:"direction,omitempty"`
+	Master    *string                                                      `json:"master,omitempty"`
 }
 
 type ConnectionsRotateWebhookSecretResponseMappingValueTransform struct {
@@ -2531,6 +3019,13 @@ type ConnectionsRunsListResponseItemsItem struct {
 	HttpStatus    *int64  `json:"httpStatus"`
 	DurationMs    *int64  `json:"durationMs"`
 }
+
+type ConnectionsSetHooksResponse struct {
+	Registered int64  `json:"registered"`
+	ExpiresAt  *int64 `json:"expiresAt"`
+}
+
+type ConnectionsSetHooksResult = ConnectionsSetHooksResponse
 
 type ConnectionsSetupRetrieveResponse struct {
 	Direction       string                                        `json:"direction"`
@@ -2670,6 +3165,8 @@ type ConnectionsTestConfigParams struct {
 type ConnectionsTestConfigParamsMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *ConnectionsTestConfigParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type ConnectionsTestConfigParamsMappingValueTransform struct {
@@ -2783,6 +3280,8 @@ type ConnectionsUpdateParams struct {
 type ConnectionsUpdateParamsMappingValue struct {
 	From      string                                        `json:"from"`
 	Transform *ConnectionsUpdateParamsMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                       `json:"direction,omitempty"`
+	Master    *string                                       `json:"master,omitempty"`
 }
 
 type ConnectionsUpdateParamsMappingValueTransform struct {
@@ -2837,6 +3336,8 @@ type ConnectionsUpdateResponse struct {
 type ConnectionsUpdateResponseMappingValue struct {
 	From      string                                          `json:"from"`
 	Transform *ConnectionsUpdateResponseMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                         `json:"direction,omitempty"`
+	Master    *string                                         `json:"master,omitempty"`
 }
 
 type ConnectionsUpdateResponseMappingValueTransform struct {
@@ -3143,6 +3644,8 @@ type ConnectorsListItemRecipesItem struct {
 type ConnectorsListItemRecipesItemMappingValue struct {
 	From      string                                              `json:"from"`
 	Transform *ConnectorsListItemRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                             `json:"direction,omitempty"`
+	Master    *string                                             `json:"master,omitempty"`
 }
 
 type ConnectorsListItemRecipesItemMappingValueTransform struct {
@@ -3250,6 +3753,8 @@ type ConnectorsListResponseItemsItemRecipesItem struct {
 type ConnectorsListResponseItemsItemRecipesItemMappingValue struct {
 	From      string                                                           `json:"from"`
 	Transform *ConnectorsListResponseItemsItemRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                          `json:"direction,omitempty"`
+	Master    *string                                                          `json:"master,omitempty"`
 }
 
 type ConnectorsListResponseItemsItemRecipesItemMappingValueTransform struct {
@@ -3447,6 +3952,8 @@ type ConnectorsRetrieveResponseRecipesItem struct {
 type ConnectorsRetrieveResponseRecipesItemMappingValue struct {
 	From      string                                                      `json:"from"`
 	Transform *ConnectorsRetrieveResponseRecipesItemMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                     `json:"direction,omitempty"`
+	Master    *string                                                     `json:"master,omitempty"`
 }
 
 type ConnectorsRetrieveResponseRecipesItemMappingValueTransform struct {
@@ -7265,6 +7772,8 @@ type PassImportMappingsSavedItemPlan struct {
 type PassImportMappingsSavedItemPlanMappingValue struct {
 	From      string                                                `json:"from"`
 	Transform *PassImportMappingsSavedItemPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                               `json:"direction,omitempty"`
+	Master    *string                                               `json:"master,omitempty"`
 }
 
 type PassImportMappingsSavedItemPlanMappingValueTransform struct {
@@ -7306,6 +7815,8 @@ type PassImportsCheckParamsPlan struct {
 type PassImportsCheckParamsPlanMappingValue struct {
 	From      string                                           `json:"from"`
 	Transform *PassImportsCheckParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                          `json:"direction,omitempty"`
+	Master    *string                                          `json:"master,omitempty"`
 }
 
 type PassImportsCheckParamsPlanMappingValueTransform struct {
@@ -7545,6 +8056,8 @@ type PassImportsCreateParamsPlan struct {
 type PassImportsCreateParamsPlanMappingValue struct {
 	From      string                                            `json:"from"`
 	Transform *PassImportsCreateParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                           `json:"direction,omitempty"`
+	Master    *string                                           `json:"master,omitempty"`
 }
 
 type PassImportsCreateParamsPlanMappingValueTransform struct {
@@ -7901,6 +8414,8 @@ type PassImportsMappingsSaveParamsPlan struct {
 type PassImportsMappingsSaveParamsPlanMappingValue struct {
 	From      string                                                  `json:"from"`
 	Transform *PassImportsMappingsSaveParamsPlanMappingValueTransform `json:"transform,omitempty"`
+	Direction *string                                                 `json:"direction,omitempty"`
+	Master    *string                                                 `json:"master,omitempty"`
 }
 
 type PassImportsMappingsSaveParamsPlanMappingValueTransform struct {
@@ -10755,6 +11270,70 @@ type PlatformCatalogListVersionsResponseItemsItem struct {
 	PublishedAt *int64 `json:"publishedAt"`
 }
 
+type PlatformCatalogPublishStatusResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
+
+type PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
+
+type PlatformCatalogPublishVersionParams struct {
+	MovePrices string `json:"movePrices"`
+	NoticeDays int64  `json:"noticeDays"`
+}
+
+type PlatformCatalogPublishVersionResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
+
+type PlatformCatalogRetireVersionResponse struct {
+	RunID        string  `json:"runId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Status       string  `json:"status"`
+	MovePrices   string  `json:"movePrices"`
+	NoticeDays   int64   `json:"noticeDays"`
+	PresetsTotal int64   `json:"presetsTotal"`
+	PresetsDone  int64   `json:"presetsDone"`
+	Current      *string `json:"current"`
+	OrgsMoved    int64   `json:"orgsMoved"`
+	Notices      int64   `json:"notices"`
+	ErrorCode    *string `json:"errorCode"`
+	StartedAt    int64   `json:"startedAt"`
+	FinishedAt   *int64  `json:"finishedAt"`
+}
+
+type PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
+
 type PlatformCatalogRetrieveVersionResponse struct {
 	Version     int64                                              `json:"version"`
 	Status      string                                             `json:"status"`
@@ -10768,6 +11347,7 @@ type PlatformCatalogRetrieveVersionResponse struct {
 	Rows        []PlatformCatalogRetrieveVersionResponseRowsItem   `json:"rows"`
 	Switches    map[string]any                                     `json:"switches"`
 	Terms       PlatformCatalogRetrieveVersionResponseTerms        `json:"terms"`
+	Etag        string                                             `json:"etag"`
 }
 
 type PlatformCatalogRetrieveVersionResponseAddonsItem struct {
@@ -10888,12 +11468,13 @@ type PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionRespon
 type PlatformCatalogUpdateVersionBody = PlatformCatalogUpdateVersionParams
 
 type PlatformCatalogUpdateVersionParams struct {
-	Plans      map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
-	PlanValues map[string]map[string]any                                `json:"planValues,omitempty"`
-	Meters     map[string]map[string]map[string]any                     `json:"meters,omitempty"`
-	Addons     map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
-	Rows       []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
-	Switches   map[string]any                                           `json:"switches,omitempty"`
+	Plans        map[string]PlatformCatalogUpdateVersionParamsPlansValue  `json:"plans,omitempty"`
+	PlanValues   map[string]map[string]any                                `json:"planValues,omitempty"`
+	RemoveValues map[string][]string                                      `json:"removeValues,omitempty"`
+	Meters       map[string]map[string]map[string]any                     `json:"meters,omitempty"`
+	Addons       map[string]PlatformCatalogUpdateVersionParamsAddonsValue `json:"addons,omitempty"`
+	Rows         []PlatformCatalogUpdateVersionParamsRowsItem             `json:"rows,omitempty"`
+	Switches     map[string]any                                           `json:"switches,omitempty"`
 }
 
 type PlatformCatalogUpdateVersionParamsAddonsValue struct {
@@ -11914,6 +12495,24 @@ type PlatformOrgsBillingSetPlanResponsePurchasesItem struct {
 }
 
 type PlatformOrgsBillingSetPlanResult = PlatformOrgsBillingSetPlanResponse
+
+type PlatformOrgsBillingStartEventPassResponse struct {
+	ID                 string   `json:"id"`
+	OrgID              string   `json:"orgId"`
+	Size               string   `json:"size"`
+	Status             string   `json:"status"`
+	TimeZone           string   `json:"timeZone"`
+	OnSaleFrom         string   `json:"onSaleFrom"`
+	TemplateIds        []string `json:"templateIds"`
+	DoorDays           []string `json:"doorDays"`
+	ReleasedDoorDays   []string `json:"releasedDoorDays"`
+	FeeMinor           int64    `json:"feeMinor"`
+	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
+	StartsAt           *int64   `json:"startsAt"`
+	EndsAt             int64    `json:"endsAt"`
+}
+
+type PlatformOrgsBillingStartEventPassResult = PlatformOrgsBillingStartEventPassResponse
 
 type PlatformOrgsCreateBody = PlatformOrgsCreateParams
 

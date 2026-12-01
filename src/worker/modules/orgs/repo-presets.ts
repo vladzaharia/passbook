@@ -1,6 +1,7 @@
 // Single-purpose file: every grant here is `platform.entitlement_preset.update`, written by a live platform admin.
 import { callerPrincipal, type PlatformCaller } from '../../platform/actor.ts';
-import { grant } from '../../platform/authority.ts';
+import { grant, jobGrant } from '../../platform/authority.ts';
+import { CATALOG_PUBLISH_JOB_PURPOSE } from '../../platform/authority-restricted/billing-catalog.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
@@ -44,8 +45,16 @@ export const pendingCount = async (db: D1Database, preset: string, revision: num
     )
   )?.n ?? 0;
 
+/** The catalog publish job: no session or key, the user its run names is what `updated_by` records. */
+export interface SystemCaller {
+  system: true;
+  userId: string;
+}
+
+export type PresetCaller = PlatformCaller | SystemCaller;
+
 export interface PresetWrite {
-  admin: PlatformCaller;
+  admin: PresetCaller;
   /** The user the `updated_by` column names: the admin, or the key's creator. */
   by: string;
   preset: string;
@@ -63,11 +72,19 @@ export interface PresetWrite {
  * batch, and only while `revision` is the one the caller read (`ENTITLEMENTS_CHANGED` otherwise, nothing written).
  */
 export async function writePreset(ctx: ServiceContext, w: PresetWrite): Promise<void> {
-  const g = grant(ctx, {
-    purpose: 'platform.entitlement_preset.update',
-    principal: callerPrincipal(w.admin),
-    codes: { lineage: 'ENTITLEMENTS_CHANGED' },
-  });
+  const g =
+    'system' in w.admin
+      ? jobGrant(ctx, {
+          purpose: CATALOG_PUBLISH_JOB_PURPOSE,
+          job: 'catalog-publish',
+          codes: { lineage: 'ENTITLEMENTS_CHANGED' },
+          tables: ['entitlement_preset_meta', 'entitlement_presets'],
+        })
+      : grant(ctx, {
+          purpose: 'platform.entitlement_preset.update',
+          principal: callerPrincipal(w.admin),
+          codes: { lineage: 'ENTITLEMENTS_CHANGED' },
+        });
   g.update('entitlement_preset_meta', {
     set: { updated_at: w.now, updated_by: w.by, previous_values: w.previousValues },
     inc: ['revision'],

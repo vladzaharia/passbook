@@ -38,7 +38,8 @@ export const noStaffBindingCheck = (scannerId: string, now: number): Check =>
     'staff',
     `NOT EXISTS (SELECT 1 FROM scanners s WHERE s.id = ? AND s.staff_id IS NOT NULL
               AND COALESCE(s.staff_seen_at >= ?, 0) AND COALESCE(s.staff_since >= ?, 0)
-              AND EXISTS (SELECT 1 FROM scan_staff st WHERE st.id = s.staff_id AND st.disabled_at IS NULL))`,
+              AND EXISTS (SELECT 1 FROM scan_staff st WHERE st.id = s.staff_id AND st.disabled_at IS NULL
+                AND st.auth_epoch = s.staff_auth_epoch))`,
     [scannerId, now - STAFF_IDLE_MS, now - STAFF_MAX_MS],
   );
 

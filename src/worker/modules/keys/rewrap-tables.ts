@@ -7,6 +7,7 @@ export type PlaceTable =
   | 'credentials'
   | 'pass_personalizations'
   | 'apns_keys'
+  | 'auth_native_flows'
   | 'connection_oauth_history'
   | 'connection_webhook_retention'
   | 'connection_webhook_legacy_sources'
@@ -71,6 +72,8 @@ export const PLACES: readonly Place[] = [
     table: 'pass_personalizations',
     aad: (r) => credentialAad(r.pk, text(r.x1), 'personalization'),
   },
+  // The handoff's sealed claims: `native-service.ts` sealNativeFlow, id as the envelope id, no org.
+  { table: 'auth_native_flows', aad: (r) => credentialAad(r.pk, null, 'native-sign-in') },
   { table: 'apns_keys', aad: (r) => credentialAad(r.pk, null, `apns_key:${r.x1}`) },
   {
     // x1 the connection the tokens were sealed under (`pk` is the history row), x2 its org.

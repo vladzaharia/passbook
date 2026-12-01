@@ -101,16 +101,21 @@ describe('paired scanner staff sessions', () => {
     ).toEqual({ staff_id: manager.id, event_id: event.id, mode: 'test' });
 
     // The binding is an ID, not a cached name or privilege claim from the sign-in response.
-    await run(kit.env.DB, 'UPDATE scan_staff SET name = ?, role = ? WHERE id = ?', [
+    await run(kit.env.DB, 'UPDATE scan_staff SET name = ? WHERE id = ?', [
       'Morgan Updated',
-      'desk',
       manager.id,
     ]);
     expect(await session(await getSession(scanner.headers), manager.pin, hash)).toMatchObject({
-      staff: { id: manager.id, name: 'Morgan Updated', role: 'desk' },
+      staff: { id: manager.id, name: 'Morgan Updated', role: 'manager' },
       event: { id: event.id },
       scanner: { mode: 'test' },
     });
+    // A role change ends the sign-in; the person signs in again and gets the role they have now.
+    await run(kit.env.DB, 'UPDATE scan_staff SET role = ? WHERE id = ?', ['desk', manager.id]);
+    await problem(await action(scanner.headers, pass), 403, 'STAFF_REQUIRED');
+    expect(
+      (await session(await signIn(scanner.headers, manager), manager.pin, hash)).staff,
+    ).toMatchObject({ id: manager.id, role: 'desk' });
     const nowDenied = await action(
       scanner.headers,
       await kit.scanPass(managerTemplate, {}, { mode: 'test' }),
