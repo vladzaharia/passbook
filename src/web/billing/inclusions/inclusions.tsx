@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { entitlementDef } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { FEATURE_GROUPS, formatValue, isOff } from '@/web/admin/orgs/features/values.ts';
 import { cn } from '@/web/lib/cn.ts';
@@ -58,6 +59,12 @@ function Row({
   );
 }
 
+/** On and not a block list: a block list names what the plan lacks, so it is never an inclusion. */
+const included = (i: InclusionItem) => {
+  const def = entitlementDef(i.key);
+  return !(def.kind === 'list' && def.block) && !isOff(i.key, i.value);
+};
+
 /** The features by area, in FEATURE_GROUPS order. Customers see what is on; admins see every row, collapsed. */
 export function InclusionsByArea({ items, mode, renderAction }: InclusionsProps) {
   const byKey = new Map(items.map((i) => [i.key, i]));
@@ -68,7 +75,7 @@ export function InclusionsByArea({ items, mode, renderAction }: InclusionsProps)
           const item = byKey.get(key);
           return item ? [item] : [];
         });
-        const rows = mode === 'customer' ? all.filter((i) => !isOff(i.key, i.value)) : all;
+        const rows = mode === 'customer' ? all.filter((i) => included(i)) : all;
         if (rows.length === 0) return null;
         const list = (
           <ListRows label={group.title}>
@@ -95,7 +102,7 @@ export function InclusionsByArea({ items, mode, renderAction }: InclusionsProps)
             </section>
           );
         }
-        const on = all.filter((i) => !isOff(i.key, i.value)).length;
+        const on = all.filter((i) => included(i)).length;
         const changed = all.filter((i) => i.source === 'override').length;
         return (
           <details

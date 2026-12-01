@@ -14,7 +14,7 @@ import { OrgPlanParamsSchema, OrgPlanSchema } from '../../../shared/contracts/or
 import { platformActorOf } from '../../platform/actor.ts';
 import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { ForbiddenError } from '../../platform/errors.ts';
+import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { peekBody, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
@@ -22,6 +22,7 @@ import { requestActor } from '../audit/http.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { requireNotPersonal, requireNotPersonalFor } from './personal-guard.ts';
 import { listPresets, setPreset } from './presets-service.ts';
+import { orgExists } from './repo-entitlements.ts';
 import { orgsOnPreset } from './repo-presets.ts';
 import { readOrgEntitlements, setOrgEntitlements } from './service-entitlements.ts';
 import { readOwnEntitlements } from './service-own-entitlements.ts';
@@ -85,6 +86,9 @@ register(
   },
   async (c) => {
     const { id } = c.req.valid('param');
+    if (!(await orgExists(c.env.DB, id)))
+      throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+    await requireNotPersonalFor(c.env.DB, id, platformActorOf(c).userId ?? '');
     return c.json(await readOrgPlan(serviceContext(c), id, 'live'));
   },
 );

@@ -28,6 +28,11 @@ describe('InclusionsByArea', () => {
     expect(screen.queryByText('Override')).toBeNull();
   });
 
+  it('never lists a block list as an inclusion, and does not count it', () => {
+    render(<InclusionsByArea mode="customer" items={items()} />);
+    expect(screen.queryByText('Blocked pass styles')).toBeNull();
+  });
+
   it('admin mode collapses areas with counts and source pills', () => {
     render(
       <InclusionsByArea
