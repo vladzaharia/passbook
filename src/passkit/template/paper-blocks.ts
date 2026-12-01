@@ -42,7 +42,7 @@ export function blockListsOf(extras: Pick<PaperExtras, 'blocks'>): BlockLists {
 }
 
 /** Every `fields.<key>` the lists read: the content builder binds these from the template. */
-export function fieldKeysIn(lists: Iterable<Block[] | undefined>): string[] {
+export function fieldKeysIn(lists: Iterable<readonly Block[] | undefined>): string[] {
   const keys = new Set<string>();
   for (const list of lists)
     for (const b of list ?? [])

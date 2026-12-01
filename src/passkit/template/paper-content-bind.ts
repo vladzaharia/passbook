@@ -7,8 +7,8 @@
  */
 
 import { hasCapability } from '../../shared/capability-patterns.ts';
-import { roleKind } from '../print/roles.ts';
 import type { Block } from '../print/blocks/schema.ts';
+import { roleKind } from '../print/roles.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
 import { ExprError } from './expr.ts';
@@ -239,7 +239,7 @@ export function withBindings<T extends RoleSource>(
     /** The org's time zone: a `Z` instant reads in it. */
     orgZone?: string | null | undefined;
     /** The resolved design's slots; the org's edits apply to these and to no other id. */
-    slots?: Iterable<{ id: string; bind?: Binding; baseline?: Block[] }>;
+    slots?: Iterable<{ id: string; bind?: Binding; baseline?: readonly Block[] }>;
     design: Pick<PaperExtras, 'custom' | 'back' | 'blocks'>;
   },
 ): T & PaperArrays & { bound?: Record<string, PaperBound>; back?: PaperBackBlock[] } {
@@ -271,7 +271,7 @@ export function withBindings<T extends RoleSource>(
   );
   const back = resolveBack(o.design.back ?? [], cx);
   // Block text reads template fields by key; bind the ones no slot already did.
-  const lists = Object.values(blockListsOf(o.design));
+  const lists: (readonly Block[] | undefined)[] = Object.values(blockListsOf(o.design));
   for (const s of slots) if (s.baseline) lists.push(s.baseline);
   for (const key of fieldKeysIn(lists)) {
     const value = o.field(key);

@@ -1,6 +1,6 @@
 // The scene the print engine lays out and the pens draw (PDF and SVG). Pure data: no DOM, no pdf-lib.
 // Lengths are millimetres from the page's top-left corner; font sizes are millimetres too.
-import type { FitEvent } from './blocks/fit.ts';
+import type { FitEvent } from './blocks/types.ts';
 
 /** A PDF font file name: a Rubik weight, JetBrains Mono, or the Noto Sans fallback. */
 export type SceneFace =

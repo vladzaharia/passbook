@@ -1,7 +1,7 @@
 /** Inputs and the per-face context of the layout engine (01 2.5). */
 import type { PaperSize } from '../template/paper-sizes.ts';
-import type { FitEvent } from './blocks/fit.ts';
 import type { BlockLists } from './blocks/schema.ts';
+import type { FitEvent } from './blocks/types.ts';
 import type { Rect } from './box.ts';
 import type { StockClass } from './check-types.ts';
 import type { Placed } from './frames.ts';

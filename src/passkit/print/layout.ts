@@ -2,7 +2,7 @@
  * The layout engine (01 2.5): a design, a pass's content and a size in, a Scene out. Pure: no clock,
  * no randomness, no I/O. The worker's PDF pen and the web's SVG pen both draw what this returns.
  */
-import type { FitEvent } from './blocks/fit.ts';
+import type { FitEvent } from './blocks/types.ts';
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';

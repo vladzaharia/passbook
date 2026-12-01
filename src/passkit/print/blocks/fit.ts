@@ -9,14 +9,7 @@ import type { FaceCtx } from '../layout-types.ts';
 import type { SceneItem } from '../scene.ts';
 import { type Laid, layoutBlock, MAX_SHRINK } from './layout.ts';
 import { type Block, MAX_KEEP } from './schema.ts';
-
-export const FIT_EVENTS = ['shrunk', 'dropped', 'ellipsized', 'overflow'] as const;
-export interface FitEvent {
-  /** The region slot. */
-  slot: string;
-  block: string;
-  event: (typeof FIT_EVENTS)[number];
-}
+import type { FitEvent } from './types.ts';
 
 export interface Fitted {
   items: SceneItem[];
@@ -29,6 +22,21 @@ interface Flow extends Fitted {
   fits: boolean;
 }
 
+const eventOf = (
+  ctx: FaceCtx,
+  slot: string,
+  block: string,
+  event: FitEvent['event'],
+  pt?: number,
+): FitEvent => ({
+  slot,
+  block,
+  event,
+  face: ctx.face,
+  size: ctx.input.size,
+  ...(pt === undefined ? {} : { pt }),
+});
+
 function flow(
   ctx: FaceCtx,
   slot: string,
@@ -38,7 +46,7 @@ function flow(
   oneLine: boolean,
 ): Flow {
   const gap = ctx.card ? 1.2 : 2.5;
-  const items: SceneItem[] = [];
+  const parts: { items: SceneItem[]; h: number; divider: boolean }[] = [];
   const events: FitEvent[] = [];
   let y = rect.y;
   let lossy = false;
@@ -46,17 +54,22 @@ function flow(
     const l: Laid | undefined = layoutBlock(ctx, b, rect.x, y, rect.w, level, oneLine);
     if (!l) continue;
     if (!sceneSafe({ items: l.items, h: l.h }, 'text', ctx.input.credentials)) {
-      ctx.blank(b.id);
+      ctx.blank(slot);
       continue;
     }
-    if (l.pt < l.base) events.push({ slot, block: b.id, event: 'shrunk' });
-    if (l.ellipsized) events.push({ slot, block: b.id, event: 'ellipsized' });
-    items.push(...l.items);
+    if (l.pt < l.base) events.push(eventOf(ctx, slot, b.id, 'shrunk', l.pt));
+    if (l.ellipsized) events.push(eventOf(ctx, slot, b.id, 'ellipsized'));
+    parts.push({ items: l.items, h: l.h, divider: b.kind === 'divider' });
     lossy ||= l.lossy;
     y += l.h + gap;
   }
+  // A rule with nothing under it draws nothing.
+  while (parts.at(-1)?.divider) {
+    const last = parts.pop();
+    y -= (last?.h ?? 0) + gap;
+  }
   const h = Math.max(0, y - gap - rect.y);
-  return { items, h, events, lossy, fits: h <= rect.h + 1e-6 };
+  return { items: parts.flatMap((p) => p.items), h, events, lossy, fits: h <= rect.h + 1e-6 };
 }
 
 export function fitRegion(
@@ -69,7 +82,8 @@ export function fitRegion(
     const r = flow(ctx, slot, blocks, rect, level, false);
     if (r.fits) return r;
   }
-  const list = [...blocks];
+  // A block that binds nothing draws nothing, so dropping it frees no room and raises no event.
+  const list = blocks.filter((b) => layoutBlock(ctx, b, rect.x, rect.y, rect.w, MAX_SHRINK, false));
   // Only the first MAX_KEEP kept blocks are protected, so kept blocks alone stay inside a region's room.
   const kept = new Set(list.filter((b) => b.keep).slice(0, MAX_KEEP));
   const dropped: FitEvent[] = [];
@@ -82,10 +96,10 @@ export function fitRegion(
     });
     if (last < 0) break;
     const [gone] = list.splice(last, 1);
-    if (gone) dropped.push({ slot, block: gone.id, event: 'dropped' });
+    if (gone) dropped.push(eventOf(ctx, slot, gone.id, 'dropped'));
   }
   const r = flow(ctx, slot, list, rect, MAX_SHRINK, true);
   const events = [...r.events, ...dropped];
-  if (!r.fits) for (const b of list) events.push({ slot, block: b.id, event: 'overflow' });
+  if (!r.fits) for (const b of list) events.push(eventOf(ctx, slot, b.id, 'overflow'));
   return { ...r, events };
 }

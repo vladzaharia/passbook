@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PRINT_ENGINE_VERSION } from '../print/version.ts';
-import { parseExtras } from './paper-extras.ts';
-import { withBindings } from './paper-content-bind.ts';
 import { blockListsOf, fieldKeysIn, upgradeBack } from './paper-blocks.ts';
+import { withBindings } from './paper-content-bind.ts';
+import { parseExtras } from './paper-extras.ts';
 
 describe('paper.back to blocks', () => {
   it('turns text and field blocks into notes', () => {
@@ -35,7 +35,7 @@ describe('paper.back to blocks', () => {
 
 describe('baseline fields', () => {
   it('binds fields a region slot baseline reads', () => {
-    const out = withBindings({} as never, {
+    const out: { bound?: Record<string, unknown> } = withBindings({} as never, {
       field: (k) => (k === 'section' ? 'B12' : undefined),
       evalExpr: () => undefined,
       credentials: new Set(),

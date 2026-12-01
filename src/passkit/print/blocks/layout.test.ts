@@ -91,6 +91,23 @@ describe('region slot', () => {
       false,
     );
   });
+  it('events say where, and no rule trails the list', () => {
+    const long = 'word '.repeat(80);
+    const { scene, text } = draw([
+      note('a', long),
+      note('b', long),
+      note('c', long),
+      Block.parse({ id: 'd', kind: 'divider' }),
+      note('z', long),
+    ]);
+    const events = scene.fit ?? [];
+    expect(events.length).toBeGreaterThan(0);
+    for (const e of events) expect(e).toMatchObject({ face: expect.any(String), size: 'cr80' });
+    expect(events.filter((e) => e.event === 'shrunk').every((e) => typeof e.pt === 'number')).toBe(
+      true,
+    );
+    expect(text).toContain('word');
+  });
   it('is deterministic', () => {
     const a = draw([note('x', 'Same')]).scene;
     const b = draw([note('x', 'Same')]).scene;
