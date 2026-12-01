@@ -10,6 +10,7 @@ import {
 } from '../../../shared/contracts/billing-plan-change.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { ownRoutesOnly } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
@@ -38,10 +39,17 @@ const auth = { scope: 'billing:write', capability: 'billing:manage', money: true
 
 /** Mount at /api/v1/orgs. Plan changes move money: a billing manager with a step-up, or a `billing:write` key. */
 export const orgPlanChangeRoutes = createRouter();
-orgPlanChangeRoutes.use('/:id/billing/*', async (c, next) => {
-  await next();
-  c.header('cache-control', 'no-store');
-});
+orgPlanChangeRoutes.use(
+  '/:id/billing/*',
+  ownRoutesOnly(
+    orgPlanChangeRoutes,
+    async (c, next) => {
+      await next();
+      c.header('cache-control', 'no-store');
+    },
+    '/:id/billing/*',
+  ),
+);
 
 async function authorityFor(c: Parameters<typeof serviceContext>[0], orgId: string) {
   const authority = await tenantAuthorityOf(serviceContext(c), authOf(c), orgId, 'billing:manage');
