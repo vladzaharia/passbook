@@ -19,11 +19,12 @@ export interface Raw {
   created_by: string;
   principal: string | null;
   result_template_id: string | null;
+  target_kind: 'template' | 'pass' | 'new';
 }
 
 const SELECT = `SELECT r.id, r.thread_id, r.kind, r.status, r.operation_id, r.phase, r.phase_detail,
     r.interim_text, r.reserved_credits, r.credits_charged, r.draft, r.started_at, r.ended_at,
-    t.created_by, r.principal, t.result_template_id
+    t.created_by, r.principal, t.result_template_id, t.target_kind
   FROM ai_runs r JOIN ai_threads t ON t.id = r.thread_id AND t.org_id = r.org_id`;
 
 export const getRunRow = (db: D1Database, orgId: string, id: string) =>

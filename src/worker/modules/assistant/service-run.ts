@@ -20,8 +20,20 @@ import type { StoredDraft } from './tools/repo-draft.ts';
 export function proposalOf(row: Raw): AssistantRun['proposal'] {
   if (row.status !== 'proposal' || !row.draft) return null;
   const draft = JSON.parse(row.draft) as StoredDraft;
+  if ('passId' in draft.base)
+    return {
+      kind: 'pass',
+      passId: draft.base.passId,
+      baseRevision: draft.base.revision,
+      changes: draft.changes ?? [],
+    };
   return 'templateId' in draft.base
-    ? { templateId: draft.base.templateId, baseVersion: draft.base.version, ops: draft.ops }
+    ? {
+        kind: 'template',
+        templateId: draft.base.templateId,
+        baseVersion: draft.base.version,
+        ops: draft.ops,
+      }
     : null;
 }
 
