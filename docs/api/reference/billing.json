@@ -514,5 +514,192 @@
       "decidedAt": 1795570500000
     },
     "description": "Records that the finding organizations are separate customers. A dismissed finding stays dismissed when detection runs again. Audited."
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "catalogVersion": 3,
+      "basePlan": "enterprise",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      },
+      "note": null,
+      "acceptedAt": 1796112000000
+    }
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "request": {
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      }
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "catalogVersion": 3,
+      "basePlan": "enterprise",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      },
+      "note": null,
+      "acceptedAt": 1796112000000,
+      "projection": "pending"
+    }
   }
 }

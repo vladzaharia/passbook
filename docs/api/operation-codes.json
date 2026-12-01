@@ -633,6 +633,9 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "billing get /billing/linkage": [],
+  "billing get /orgs/{id}/billing/overlay": [
+    "OVERLAY_NOT_FOUND"
+  ],
   "billing get /{id}/billing": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -752,6 +755,20 @@
     "ORG_NOT_FOUND",
     "UNAUTHENTICATED",
     "USAGE_PERIOD_NOT_FOUND"
+  ],
+  "billing post /orgs/{id}/billing/overlay": [
+    "ADDON_NOT_FOUND",
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "OVERLAY_BELOW_FLOOR",
+    "OVERLAY_NOT_FOUND",
+    "OVERLAY_VALUE_INVALID",
+    "PLAN_ORG_KIND_MISMATCH",
+    "UNAUTHENTICATED"
   ],
   "billing post /orgs/{id}/billing/plan": [
     "BILLING_CHANGED",

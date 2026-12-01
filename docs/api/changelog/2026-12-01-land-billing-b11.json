@@ -10,6 +10,14 @@
       "note": "Lists orgs that share an admin, identity, contact or domain, for platform billing."
     },
     {
+      "key": "GET /api/v1/platform/orgs/{id}/billing/overlay new operation",
+      "class": "additive",
+      "operationId": "billing.getPlatformOrgsByIdBillingOverlay",
+      "op": "GET /api/v1/platform/orgs/{id}/billing/overlay",
+      "change": "new operation",
+      "note": "Read an org's Enterprise custom plan; needs the money scope, as terms are prices."
+    },
+    {
       "key": "POST /api/v1/platform/billing/linkage/{id}/combine new operation",
       "class": "additive",
       "operationId": "billing.postPlatformBillingLinkageByIdCombine",
@@ -24,6 +32,14 @@
       "op": "POST /api/v1/platform/billing/linkage/{id}/dismiss",
       "change": "new operation",
       "note": "Dismisses a linkage finding for good."
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{id}/billing/overlay new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformOrgsByIdBillingOverlay",
+      "op": "POST /api/v1/platform/orgs/{id}/billing/overlay",
+      "change": "new operation",
+      "note": "Accept an Enterprise custom plan; same terms twice make one subscription; values apply at the next projection."
     }
   ]
 }

@@ -18,7 +18,7 @@ describe('billing.linkage job', () => {
     const jobs = {
       send: async (m: { kind: string; since?: number; after?: string }) => void sent.push(m),
     };
-    const env = { ...ctx.env, JOBS: jobs } as typeof ctx.env;
+    const env = { ...ctx.env, JOBS: jobs } as unknown as typeof ctx.env;
     let job: { kind: 'billing.linkage'; since?: number; after?: string } = {
       kind: 'billing.linkage',
     };

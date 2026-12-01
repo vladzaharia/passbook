@@ -3368,5 +3368,13 @@
   "billing.postPlatformBillingLinkageByIdDismiss": {
     "resource": "platform.billing.linkage",
     "method": "resolveDismiss"
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "retrieveOverlay"
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "acceptOverlay"
   }
 }
