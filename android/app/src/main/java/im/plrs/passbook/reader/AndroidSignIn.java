@@ -26,6 +26,7 @@ final class AndroidSignIn implements SignInPlatform {
                 case AuthTabIntent.RESULT_OK -> Ended.RETURNED;
                 case AuthTabIntent.RESULT_CANCELED -> Ended.CANCELLED;
                 case AuthTabIntent.RESULT_VERIFICATION_FAILED, AuthTabIntent.RESULT_VERIFICATION_TIMED_OUT -> Ended.UNVERIFIED;
+                case AuthTabIntent.RESULT_UNKNOWN_CODE -> Ended.FAILED;
                 default -> Ended.FAILED;
             }, result.resultUri == null ? null : result.resultUri.toString()));
     }
