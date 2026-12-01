@@ -5,6 +5,7 @@ import { requestTheme } from '../../ssr/head.ts';
 import { PREVIEW_HEADERS, renderPreviewGone, renderPreviewPage } from '../../ssr/preview-page.tsx';
 import { checkPreviewLink } from '../developer/preview-link.ts';
 import { svc } from '../passes/http.ts';
+import { openPrintArt, PRINT_ART_HEADERS } from '../prints/print-art.ts';
 import { passOfPreview, previewAsset, previewFor } from './preview.ts';
 import { langOf } from './routes.ts';
 import { assertPassSnapshot, capturePassSnapshot } from './snapshot.ts';
@@ -13,6 +14,7 @@ import { assertPassSnapshot, capturePassSnapshot } from './snapshot.ts';
 export const previewRoutes = createRouter();
 previewRoutes.use('/:token', rateLimit('RL_PUBLIC'));
 previewRoutes.use('/:token/assets/*', rateLimit('RL_PUBLIC'));
+previewRoutes.use('/:token/art/*', rateLimit('RL_PUBLIC'));
 
 register(
   previewRoutes,
@@ -75,5 +77,27 @@ register(
         'x-content-type-options': 'nosniff',
       },
     });
+  },
+);
+
+register(
+  previewRoutes,
+  'public',
+  {
+    method: 'get',
+    path: '/{token}/art/{name}',
+    summary: 'Print art for the TEST preview page',
+    params: PublicAssetParamSchema,
+  },
+  async (c) => {
+    const p = c.req.valid('param');
+    const ctx = svc(c);
+    const checked = await checkPreviewLink(ctx.env, p.token, ctx.clock.now());
+    if (checked.state !== 'ok')
+      return new Response(null, { status: checked.state === 'expired' ? 410 : 404 });
+    const pass = await passOfPreview(ctx, checked);
+    if (!pass) return new Response(null, { status: 404 });
+    const asset = await openPrintArt(ctx, pass, p.name);
+    return new Response(asset.body, { headers: { ...PRINT_ART_HEADERS, etag: asset.etag } });
   },
 );

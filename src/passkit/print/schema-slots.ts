@@ -238,6 +238,8 @@ const Gauge = z.strictObject({
   ...base,
   type: z.literal('gauge'),
   shape: z.enum(['ring', 'bar']),
+  /** The fixed scale: a 12-hour dial or the days of a month. */
+  scale: z.enum(['clock', 'month']),
   from: RoleName,
   to: RoleName,
   ticks: z.number().int().min(0).max(60).optional(),

@@ -1780,7 +1780,8 @@
     "description": "Prints up to 50 passes of one org into one PDF. A job renders it; poll the job.",
     "request": {
       "ids": ["0193a1b2-7c00-7000-8000-7df1a6663d89"],
-      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "face": "front"
     },
     "response": {
       "jobId": "0193a1b2-7c00-7000-8000-000000000063",
@@ -1802,7 +1803,17 @@
       "count": 12,
       "skipped": 7,
       "engine": "pdf-lib",
-      "lossy": false
+      "lossy": false,
+      "parts": [
+        {
+          "part": 38,
+          "label": "Day pass",
+          "size": "cr80",
+          "face": "front",
+          "count": 12,
+          "pages": 16
+        }
+      ]
     }
   },
   "passes.getPassesBulkPrintByJobIdPdf": {
@@ -1820,6 +1831,7 @@
       "createdAt": 1795572000000,
       "voidedAt": null,
       "voidCause": null,
+      "claimedAt": 1795570500000,
       "code": "P7QK2XJ4MZ3TBWHN5RVC6DLE4A"
     }
   },
@@ -1837,10 +1849,11 @@
           "createdAt": 1794362400000,
           "voidedAt": null,
           "voidCause": "refund",
-          "size": "a4"
+          "claimedAt": 1795570500000,
+          "size": "letter"
         }
       ],
-      "size": "a4"
+      "size": "letter"
     }
   },
   "passes.postPassesByIdPrintsByPrintIdVoid": {
@@ -1854,7 +1867,8 @@
       "stale": false,
       "createdAt": 1795399200000,
       "voidedAt": 1795572000000,
-      "voidCause": "manual"
+      "voidCause": "manual",
+      "claimedAt": 1795570500000
     }
   },
   "passes.getPassesByIdPrint": {
@@ -1865,6 +1879,9 @@
   },
   "passes.getPassesByIdPrintAssetsByName": {
     "description": "A template image used by the print page, for staff."
+  },
+  "passes.getPassesByIdPrintArtByName": {
+    "description": "A print-art image used by the print page, for staff."
   },
   "passes.getPassesByIdEvents": {
     "description": "The sync log and activity of a pass, newest first.",
@@ -1933,7 +1950,8 @@
       "stale": false,
       "createdAt": 1795399200000,
       "voidedAt": null,
-      "voidCause": null
+      "voidCause": null,
+      "claimedAt": 1795570500000
     }
   },
   "passes.postPassesByIdSimulate": {

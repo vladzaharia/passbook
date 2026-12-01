@@ -366,7 +366,7 @@
     "operationId": "scan.deleteScanStaff",
     "op": "DELETE /api/v1/scan/staff",
     "change": "200.workspace.device.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "DELETE /api/v1/scan/staff 200.workspace.device.capabilities.draftFailures: field added",
@@ -687,6 +687,14 @@
     "op": "DELETE /api/v1/workbench/token",
     "change": "new operation",
     "note": "Ends this session's Workbench tokens for the org; signing out ends them too."
+  },
+  {
+    "key": "GET /a new operation",
+    "class": "additive",
+    "operationId": "public.getA",
+    "op": "GET /a",
+    "change": "new operation",
+    "note": "The add-to-phone page a printed ticket QR opens; the code stays in the link fragment."
   },
   {
     "key": "GET /api/v1/api-keys 200.items[].origin: field added",
@@ -4108,6 +4116,46 @@
     "note": "Read an organization's brand, channels and accounts in one call, with the chain of levels that stops each channel. Needs org:read or brand:manage."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"ledger\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"legal\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"postcard\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"tabloid\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs 200.designs[].sizes[]: enum value \"third-letter\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "200.designs[].sizes[]: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/print-designs new operation",
     "class": "additive",
     "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
@@ -4116,12 +4164,132 @@
     "note": "Lists the print designs that fit a ticket kind and size, best first. Needs staff who can print passes, or a key with passes:write."
   },
   {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"ledger\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"legal\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"postcard\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"tabloid\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs param query:size: enum value \"third-letter\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesigns",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs",
+    "change": "param query:size: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"ledger\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"legal\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"postcard\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"tabloid\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.sizes[]: enum value \"third-letter\" added",
+    "class": "notable",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "200.sizes[]: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
+  },
+  {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} new operation",
     "class": "additive",
     "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
     "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
     "change": "new operation",
     "note": "Returns one print design by id or alias. With size it lists the slots each face draws there, the ids paper-slot edits."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"ledger\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"legal\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"postcard\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"tabloid\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} param query:size: enum value \"third-letter\" added",
+    "class": "additive",
+    "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+    "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+    "change": "param query:size: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
   },
   {
     "key": "GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf new operation",
@@ -4380,12 +4548,28 @@
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
+    "key": "GET /api/v1/passes/{id}/events 200.items[].kind: enum value \"print.claimed\" added",
+    "class": "notable",
+    "operationId": "passes.getPassesByIdEvents",
+    "op": "GET /api/v1/passes/{id}/events",
+    "change": "200.items[].kind: enum value \"print.claimed\" added",
+    "note": "Pass events include print.claimed, when a printed ticket is used to add the pass to a phone."
+  },
+  {
     "key": "GET /api/v1/passes/{id}/events 200.items[].kind: enum value \"wallet.messaged\" added",
     "class": "notable",
     "operationId": "passes.getPassesByIdEvents",
     "op": "GET /api/v1/passes/{id}/events",
     "change": "200.items[].kind: enum value \"wallet.messaged\" added",
     "note": "wallet.messaged records what a wallet did with a change message: notified, updated only (the card changed, no alert) or not accepted."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/print/art/{name} new operation",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrintArtByName",
+    "op": "GET /api/v1/passes/{id}/print/art/{name}",
+    "change": "new operation",
+    "note": "A print-art image of the print page, for staff."
   },
   {
     "key": "GET /api/v1/passes/{id}/print/pdf optional parameter query:face added",
@@ -4402,6 +4586,14 @@
     "op": "GET /api/v1/passes/{id}/print/pdf",
     "change": "optional parameter query:turn added",
     "note": "turn=180 turns the back page half a turn for card printers that feed it upside down (default 0)."
+  },
+  {
+    "key": "GET /api/v1/passes/{id}/prints 200.prints[].claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesByIdPrints",
+    "op": "GET /api/v1/passes/{id}/prints",
+    "change": "200.prints[].claimedAt: field added",
+    "note": "Prints report claimedAt, when the add-to-phone claim was used (absent until then)."
   },
   {
     "key": "GET /api/v1/passes/{id}/prints 200.prints[].passVersion: field added",
@@ -4474,6 +4666,30 @@
     "op": "GET /api/v1/passes/{id}/versions/{version}",
     "change": "200.versions[].source: enum value \"move\" added",
     "note": "A version written by an identity move has source move."
+  },
+  {
+    "key": "GET /api/v1/passes/bulk-print/{jobId} 200.parts: field added",
+    "class": "additive",
+    "operationId": "passes.getPassesBulkPrintByJobId",
+    "op": "GET /api/v1/passes/bulk-print/{jobId}",
+    "change": "200.parts: field added",
+    "note": "parts lists the PDFs of a ready job: part, label, size, face, count and pages."
+  },
+  {
+    "key": "GET /api/v1/passes/bulk-print/{jobId}/pdf optional parameter query:order added",
+    "class": "additive",
+    "operationId": "passes.getPassesBulkPrintByJobIdPdf",
+    "op": "GET /api/v1/passes/bulk-print/{jobId}/pdf",
+    "change": "optional parameter query:order added",
+    "note": "order=reverse returns the tickets last to first."
+  },
+  {
+    "key": "GET /api/v1/passes/bulk-print/{jobId}/pdf optional parameter query:part added",
+    "class": "additive",
+    "operationId": "passes.getPassesBulkPrintByJobIdPdf",
+    "op": "GET /api/v1/passes/bulk-print/{jobId}/pdf",
+    "change": "optional parameter query:part added",
+    "note": "part picks one PDF from the job's parts; left out, the response holds every part in order."
   },
   {
     "key": "GET /api/v1/passes/bulk-runs/{id} new operation",
@@ -4989,6 +5205,22 @@
     "note": "Platform admins read the Google and Samsung release per mode: state, credentials, enrollments by readiness, templates and provider copies."
   },
   {
+    "key": "GET /api/v1/public/print-claims/{grant}/google new operation",
+    "class": "additive",
+    "operationId": "public.getPublicPrintClaimsByGrantGoogle",
+    "op": "GET /api/v1/public/print-claims/{grant}/google",
+    "change": "new operation",
+    "note": "The Google Wallet save link of a print claim; the grant comes from the claim page."
+  },
+  {
+    "key": "GET /api/v1/public/print-claims/{grant}/pass.pkpass new operation",
+    "class": "additive",
+    "operationId": "public.getPublicPrintClaimsByGrantPassPkpass",
+    "op": "GET /api/v1/public/print-claims/{grant}/pass.pkpass",
+    "change": "new operation",
+    "note": "The Apple Wallet pass of a print claim; the grant comes from the claim page."
+  },
+  {
     "key": "GET /api/v1/request-logs new operation",
     "class": "additive",
     "operationId": "workbench.listRequestLogs",
@@ -5402,7 +5634,7 @@
     "operationId": "scan.getScanSession",
     "op": "GET /api/v1/scan/session",
     "change": "200.workspace.device.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "GET /api/v1/scan/session 200.workspace.device.capabilities.draftFailures: field added",
@@ -5834,7 +6066,7 @@
     "operationId": "scanners.getScanningSessionsById",
     "op": "GET /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
@@ -7429,6 +7661,14 @@
     "note": "The vendor redirects the browser here after sign-in. A state that is unknown, used, expired or from another user, session or org answers 404."
   },
   {
+    "key": "GET /preview/{token}/art/{name} new operation",
+    "class": "additive",
+    "operationId": "public.getPreviewByTokenArtByName",
+    "op": "GET /preview/{token}/art/{name}",
+    "change": "new operation",
+    "note": "A print-art image of a preview page, for the holder link."
+  },
+  {
     "key": "Pass input: required issue path",
     "class": "notable",
     "operationId": "",
@@ -8057,7 +8297,7 @@
     "operationId": "scanners.patchScanningSessionsById",
     "op": "PATCH /api/v1/scanning-sessions/{id}",
     "change": "200.devices[].allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].capabilities.draftFailures: field added",
@@ -8401,7 +8641,7 @@
     "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
     "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
     "change": "200.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.capabilities.draftFailures: field added",
@@ -11794,6 +12034,70 @@
     "note": "Starts provisioning a managed Apple identity."
   },
   {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.back: optional input field added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.back: optional input field added",
+    "note": "Preview takes back, the text of back blocks to draw."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.edits: optional input field added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.edits: optional input field added",
+    "note": "Preview takes edits, slot edits by slot id; the door code and its typed form take none."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.fields: optional input field added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.fields: optional input field added",
+    "note": "Preview takes fields, values for the template fields the edits bind."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"ledger\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"ledger\" added",
+    "note": "Print designs take the ledger paper size."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"legal\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"legal\" added",
+    "note": "Print designs take the legal paper size."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"postcard\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"postcard\" added",
+    "note": "Print designs take the postcard paper size."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"tabloid\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"tabloid\" added",
+    "note": "Print designs take the tabloid paper size."
+  },
+  {
+    "key": "POST /api/v1/orgs/{orgId}/print-designs/preview body.size: enum value \"third-letter\" added",
+    "class": "additive",
+    "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
+    "op": "POST /api/v1/orgs/{orgId}/print-designs/preview",
+    "change": "body.size: enum value \"third-letter\" added",
+    "note": "Print designs take the third-letter paper size."
+  },
+  {
     "key": "POST /api/v1/orgs/{orgId}/print-designs/preview new operation",
     "class": "additive",
     "operationId": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
@@ -12010,6 +12314,14 @@
     "note": "Idempotency-Key cannot start with broadcast-create:, bulk-send: or rollout-tell: (422 IDEMPOTENCY_KEY_RESERVED)."
   },
   {
+    "key": "POST /api/v1/passes/{id}/print/drawn 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintDrawn",
+    "op": "POST /api/v1/passes/{id}/print/drawn",
+    "change": "200.claimedAt: field added",
+    "note": "Prints report claimedAt, when the add-to-phone claim was used (absent until then)."
+  },
+  {
     "key": "POST /api/v1/passes/{id}/print/drawn 200.size: field added",
     "class": "additive",
     "operationId": "passes.postPassesByIdPrintDrawn",
@@ -12024,6 +12336,14 @@
     "op": "POST /api/v1/passes/{id}/print/drawn",
     "change": "new operation",
     "note": "POST /passes/{id}/print/drawn records that the active print was drawn again from the pass as it is now, clearing stale."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrints",
+    "op": "POST /api/v1/passes/{id}/prints",
+    "change": "200.claimedAt: field added",
+    "note": "Prints report claimedAt, when the add-to-phone claim was used (absent until then)."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints 200.passVersion: field added",
@@ -12048,6 +12368,14 @@
     "op": "POST /api/v1/passes/{id}/prints",
     "change": "200.stale: field added",
     "note": "Prints report stale: true when the active print was made from a different drawing than the pass shows now."
+  },
+  {
+    "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.claimedAt: field added",
+    "class": "additive",
+    "operationId": "passes.postPassesByIdPrintsByPrintIdVoid",
+    "op": "POST /api/v1/passes/{id}/prints/{printId}/void",
+    "change": "200.claimedAt: field added",
+    "note": "Prints report claimedAt, when the add-to-phone claim was used (absent until then)."
   },
   {
     "key": "POST /api/v1/passes/{id}/prints/{printId}/void 200.passVersion: field added",
@@ -12296,6 +12624,14 @@
     "op": "POST /api/v1/passes/bulk-print",
     "change": "202.operationId: field added",
     "note": "operationId names the operation that shows the print job; null when nothing was printed. The PDF stays at GET /api/v1/passes/bulk-print/{jobId}/pdf."
+  },
+  {
+    "key": "POST /api/v1/passes/bulk-print body.face: optional input field added",
+    "class": "additive",
+    "operationId": "passes.postPassesBulkPrint",
+    "op": "POST /api/v1/passes/bulk-print",
+    "change": "body.face: optional input field added",
+    "note": "face is front, back or all (default). Card sizes split fronts and backs into parts; other sizes ignore it."
   },
   {
     "key": "POST /api/v1/passes/bulk-reissue 202.operationId: field added",
@@ -12578,6 +12914,14 @@
     "note": "Lists the Off enrollments that would turn On for a provider and mode; an apply names that list and turns exactly those On once released."
   },
   {
+    "key": "POST /api/v1/public/print-claims new operation",
+    "class": "additive",
+    "operationId": "public.postPublicPrintClaims",
+    "op": "POST /api/v1/public/print-claims",
+    "change": "new operation",
+    "note": "Exchanges the code on a printed ticket for a short-lived claim grant; off unless the platform switch is on."
+  },
+  {
     "key": "POST /api/v1/scan-agreements new operation",
     "class": "additive",
     "operationId": "scan-agreements.postScanAgreements",
@@ -12847,7 +13191,7 @@
     "operationId": "scan.postScanDevice",
     "op": "POST /api/v1/scan/device",
     "change": "200.device.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scan/device 200.device.capabilities.draftFailures: field added",
@@ -13351,7 +13695,7 @@
     "operationId": "scan.postScanPair",
     "op": "POST /api/v1/scan/pair",
     "change": "200.workspace.device.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scan/pair 200.workspace.device.capabilities.draftFailures: field added",
@@ -13743,7 +14087,7 @@
     "operationId": "scan.postScanRole",
     "op": "POST /api/v1/scan/role",
     "change": "200.workspace.device.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scan/role 200.workspace.device.capabilities.draftFailures: field added",
@@ -14167,7 +14511,7 @@
     "operationId": "scan.postScanStaff",
     "op": "POST /api/v1/scan/staff",
     "change": "200.workspace.device.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scan/staff 200.workspace.device.capabilities.draftFailures: field added",
@@ -14471,7 +14815,7 @@
     "operationId": "scan.postScanStaffExtend",
     "op": "POST /api/v1/scan/staff/extend",
     "change": "200.workspace.device.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.sound: field added",
@@ -14575,7 +14919,7 @@
     "operationId": "scan.postScanStaffPin",
     "op": "POST /api/v1/scan/staff/pin",
     "change": "200.session.workspace.device.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.capabilities.draftFailures: field added",
@@ -15215,7 +15559,7 @@
     "operationId": "scanners.postScanningSessions",
     "op": "POST /api/v1/scanning-sessions",
     "change": "201.devices[].allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scanning-sessions 201.devices[].capabilities.draftFailures: field added",
@@ -15543,7 +15887,7 @@
     "operationId": "scanners.postScanningSessionsByIdDevices",
     "op": "POST /api/v1/scanning-sessions/{id}/devices",
     "change": "201.allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/devices 201.capabilities.draftFailures: field added",
@@ -15887,7 +16231,7 @@
     "operationId": "scanners.postScanningSessionsByIdHold",
     "op": "POST /api/v1/scanning-sessions/{id}/hold",
     "change": "200.devices[].allowedSurfaces: field added",
-    "note": "A device lists the scanner surfaces it may run, in allowedSurfaces."
+    "note": "Devices report allowedSurfaces, the surfaces the device may run."
   },
   {
     "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].capabilities.draftFailures: field added",
@@ -17224,6 +17568,14 @@
     "op": "POST /api/v1/workbench/token",
     "change": "new operation",
     "note": "A 15-minute Test-only token for one org, bound to your session: your sandbox key, or you on x-workbench: test operations. Live: 403 WORKBENCH_TEST_ONLY."
+  },
+  {
+    "key": "Print designs: US paper sizes",
+    "class": "notable",
+    "operationId": "",
+    "op": "Print designs",
+    "change": "size: legal, tabloid, ledger, third-letter, postcard added",
+    "note": "Print designs accept US paper sizes; Letter replaces A4 as the default. A gauge slot needs scale clock or month and reads from and to times."
   },
   {
     "key": "PUT /api/v1/brand/web-logo 200.kind: field added",
