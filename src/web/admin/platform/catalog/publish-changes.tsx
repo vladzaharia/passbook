@@ -58,7 +58,7 @@ export function PublishChanges({
 }) {
   const groups = groupChanges(changes, plans);
   return (
-    <div className="flex max-h-72 flex-col gap-3 overflow-y-auto">
+    <div className="flex flex-col gap-3 sm:max-h-72 sm:overflow-y-auto">
       {groups.map((g) => (
         <section key={g.id} aria-label={g.name} className="flex flex-col gap-1">
           <h3 className="flex items-center gap-2 text-sm font-semibold text-fg-strong">
