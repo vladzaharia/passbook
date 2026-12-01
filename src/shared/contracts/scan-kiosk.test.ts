@@ -362,7 +362,7 @@ describe('kiosk shape snapshots', () => {
       'walkIn',
     ]);
     expect(keys(KioskHelpViewSchema)).toEqual(['expiresAt', 'handle', 'id', 'onTheWay', 'state']);
-    expect(keys(KioskScanSchema)).toEqual(['code', 'method']);
+    expect(keys(KioskScanSchema)).toEqual(['code', 'method', 'scanId']);
     expect(keys(KioskStaffLookupResultSchema)).toEqual(['items']);
     expect(keys(KioskRosterSchema)).toEqual(['asOf', 'cursor', 'entries', 'sig', 'validUntil']);
     expect(keys(KioskLiveSnapshotSchema)).toEqual(['cursor', 'events']);
@@ -387,6 +387,7 @@ describe('kiosk shape snapshots', () => {
       'GET /scan/kiosk/roster',
       'POST /scan/kiosk/batch',
       'GET /scan/kiosk/live',
+      'POST /staff',
       'POST /staff/pin',
       'DELETE /staff',
       'POST /scan/kiosk/staff/lookup',

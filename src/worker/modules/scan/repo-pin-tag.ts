@@ -1,6 +1,6 @@
 import { type Grant, grant } from '../../platform/authority.ts';
 import { exactlyOne, rowIs } from '../../platform/authority-checks.ts';
-import { maxNow } from '../../platform/authority-expr.ts';
+import { maxNow, staffAuthEpochOf } from '../../platform/authority-expr.ts';
 import { type GrantPart, writePart } from '../../platform/authority-include.ts';
 import { all, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -124,7 +124,13 @@ export async function setOwnPinGrant(
     require: 'one',
   });
   g.update('scanners', {
-    set: { staff_since: now, staff_seen_at: now, updated_at: maxNow(now) },
+    // This binding is made under the epoch the statement above just moved (read back in SQL).
+    set: {
+      staff_since: now,
+      staff_auth_epoch: staffAuthEpochOf(staff.id),
+      staff_seen_at: now,
+      updated_at: maxNow(now),
+    },
     where: { id: scanner.id, staff_id: staff.id },
   });
   g.add(grantedAudit(g, ctx, change.audit));

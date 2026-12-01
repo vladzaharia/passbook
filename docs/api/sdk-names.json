@@ -211,6 +211,26 @@
     "resource": "billing",
     "method": "retrieve"
   },
+  "billing.deleteOrgsByIdBillingScheduledChange": {
+    "resource": "billing",
+    "method": "cancelScheduledChange"
+  },
+  "billing.getOrgsByIdBillingPlanChangePreview": {
+    "resource": "billing",
+    "method": "previewPlanChange"
+  },
+  "billing.postOrgsByIdBillingClose": {
+    "resource": "billing",
+    "method": "close"
+  },
+  "billing.postOrgsByIdBillingPlanChange": {
+    "resource": "billing",
+    "method": "setPlan"
+  },
+  "billing.postOrgsByIdBillingPlanChangeUndo": {
+    "resource": "billing",
+    "method": "undoPlanChange"
+  },
   "billing.postPlatformOrgsByIdBillingPlan": {
     "resource": "platform.orgs.billing",
     "method": "setPlan"
@@ -327,6 +347,18 @@
     "resource": "platform.catalog",
     "method": "checkVersion"
   },
+  "catalog.getPlatformCatalogVersionsByIdPublishStatus": {
+    "resource": "platform.catalog",
+    "method": "publishStatus"
+  },
+  "catalog.postPlatformCatalogVersionsByIdPublish": {
+    "resource": "platform.catalog",
+    "method": "publishVersion"
+  },
+  "catalog.postPlatformCatalogVersionsByIdRetire": {
+    "resource": "platform.catalog",
+    "method": "retireVersion"
+  },
   "cli.deleteTokensById": {
     "resource": "apiKeys.cliTokens",
     "method": "revoke"
@@ -389,6 +421,10 @@
     "resource": "connections",
     "method": "retrieve"
   },
+  "connections.getConnectionsByIdConflicts": {
+    "resource": "connections.conflicts",
+    "method": "list"
+  },
   "connections.getConnectionsByIdFiles": {
     "resource": "connections.files",
     "method": "list"
@@ -447,6 +483,14 @@
     "resource": "connections",
     "method": "create"
   },
+  "connections.postConnectionsByIdBackfill": {
+    "resource": "connections",
+    "method": "backfill"
+  },
+  "connections.postConnectionsByIdConflictsByCidResolve": {
+    "resource": "connections.conflicts",
+    "method": "resolve"
+  },
   "connections.postConnectionsByIdFiles": {
     "resource": "connections.files",
     "method": "upload"
@@ -454,6 +498,10 @@
   "connections.postConnectionsByIdFilesByFileIdApply": {
     "resource": "connections.files",
     "method": "apply"
+  },
+  "connections.postConnectionsByIdHooksByAction": {
+    "resource": "connections",
+    "method": "setHooks"
   },
   "connections.postConnectionsByIdLinks": {
     "resource": "connections.links",
@@ -3270,5 +3318,49 @@
     "method": "resume",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "billing.getOrgsByIdBillingOverageCap": {
+    "resource": "billing.overageCap",
+    "method": "retrieve"
+  },
+  "billing.getOrgsByIdBillingProjection": {
+    "resource": "billing.projection",
+    "method": "retrieve"
+  },
+  "billing.putOrgsByIdBillingOverageCap": {
+    "resource": "billing.overageCap",
+    "method": "update"
+  },
+  "billing.getOrgsByIdBillingAddons": {
+    "resource": "billing",
+    "method": "listAddons"
+  },
+  "billing.postOrgsByIdBillingPurchasesPreview": {
+    "resource": "billing",
+    "method": "previewPurchase"
+  },
+  "billing.postOrgsByIdBillingPurchases": {
+    "resource": "billing",
+    "method": "createPurchase"
+  },
+  "billing.getOrgsByIdBillingPurchases": {
+    "resource": "billing",
+    "method": "listPurchases"
+  },
+  "billing.deleteOrgsByIdBillingPurchasesByPid": {
+    "resource": "billing",
+    "method": "removePurchase"
+  },
+  "billing.postOrgsByIdBillingEventPasses": {
+    "resource": "billing",
+    "method": "createEventPass"
+  },
+  "billing.getOrgsByIdBillingEventPassesByPid": {
+    "resource": "billing",
+    "method": "retrieveEventPass"
+  },
+  "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
+    "resource": "platform.orgs.billing",
+    "method": "startEventPass"
   }
 }

@@ -9,7 +9,8 @@ import {
 import type { ReactNode } from 'react';
 import type { z } from 'zod';
 import type { ConnectorInfoSchema, RecipeInfo } from '@/shared/contracts/connections.ts';
-import { connectorIcon, ENTITY } from '../../lib/entities.ts';
+import { connectorIcon } from '../../lib/connector-icons.ts';
+import { ENTITY } from '../../lib/entities.ts';
 import {
   Button,
   Callout,

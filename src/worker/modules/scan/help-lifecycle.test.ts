@@ -77,9 +77,9 @@ describe('claim and release', () => {
     const r = await raised(s.first.headers);
     const other = await s.device('scan');
     await kit.env.DB.prepare(
-      'UPDATE scanners SET staff_id=?, staff_since=?, staff_seen_at=? WHERE id=?',
+      'UPDATE scanners SET staff_id=?, staff_since=?, staff_auth_epoch=(SELECT auth_epoch FROM scan_staff WHERE id=?), staff_seen_at=? WHERE id=?',
     )
-      .bind(s.staff.id, kit.clock.now(), kit.clock.now(), other.id)
+      .bind(s.staff.id, kit.clock.now(), s.staff.id, kit.clock.now(), other.id)
       .run();
     expect(await code(await claim(other.headers, r.id, r.version))).toBe('HELP_SELF');
   });

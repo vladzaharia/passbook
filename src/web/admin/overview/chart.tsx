@@ -112,10 +112,20 @@ export interface ChartProps {
   enter?: boolean;
   /** The card's "Show data" toggle: a table replaces the plot at the same height. */
   showData?: boolean;
+  /** A gauge (live passes): the readout and summary give the peak, never a sum of days. */
+  gauge?: boolean;
 }
 
 /** One series per chart: colour never carries meaning, so there is no legend. */
-export function LineChart({ title, points, range, unavailable, enter, showData }: ChartProps) {
+export function LineChart({
+  title,
+  points,
+  range,
+  unavailable,
+  enter,
+  showData,
+  gauge,
+}: ChartProps) {
   const id = useId();
   const [hover, setHover] = useState<number>();
   const fade = useCrossfade(points);
@@ -128,7 +138,9 @@ export function LineChart({ title, points, range, unavailable, enter, showData }
     ? `${title}: not available`
     : empty
       ? `${title}: no data`
-      : `${title}: ${formatCount(total)} total${peak && peak.v > 0 ? `, peak ${formatCount(peak.v)} on ${pointLabel(peak.t, range)}` : ''}`;
+      : gauge
+        ? `${title}: peak ${formatCount(peak?.v ?? 0)}${peak && peak.v > 0 ? ` on ${pointLabel(peak.t, range)}` : ''}`
+        : `${title}: ${formatCount(total)} total${peak && peak.v > 0 ? `, peak ${formatCount(peak.v)} on ${pointLabel(peak.t, range)}` : ''}`;
 
   function onMove(e: React.PointerEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -145,7 +157,7 @@ export function LineChart({ title, points, range, unavailable, enter, showData }
     ? '—'
     : active
       ? `${pointLabel(active.t, range)}: ${formatCount(active.v)}`
-      : formatCount(total);
+      : formatCount(gauge ? (peak?.v ?? 0) : total);
   const at = (i: number | undefined) =>
     ({ '--fx': geo.fx[i ?? 0] ?? 0, '--fy': geo.fy[i ?? 0] ?? 1 }) as CSSProperties;
 

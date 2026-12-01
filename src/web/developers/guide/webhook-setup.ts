@@ -3,14 +3,14 @@ import type {
   SetupPart,
   SetupStep,
 } from '../../../shared/contracts/connection-setup.ts';
-import { calcomBookingsSetup } from '../../../worker/connectors/webhook-push/recipes/calcom-bookings.setup.ts';
+import { calcomBookingsSetup } from '../../../worker/connectors/calcom/calcom-bookings.setup.ts';
+import { shopifyCustomersSetup } from '../../../worker/connectors/shopify/shopify-customers.setup.ts';
+import { shopifyOrdersSetup } from '../../../worker/connectors/shopify/shopify-orders.setup.ts';
+import { stripePaymentsSetup } from '../../../worker/connectors/stripe/stripe-payments.setup.ts';
+import { stripeSubscriptionsSetup } from '../../../worker/connectors/stripe/stripe-subscriptions.setup.ts';
+import { tickettailorTicketsSetup } from '../../../worker/connectors/tickettailor/tickettailor-tickets.setup.ts';
 import { customSetup } from '../../../worker/connectors/webhook-push/recipes/custom.setup.ts';
-import { shopifyCustomersSetup } from '../../../worker/connectors/webhook-push/recipes/shopify-customers.setup.ts';
-import { shopifyOrdersSetup } from '../../../worker/connectors/webhook-push/recipes/shopify-orders.setup.ts';
-import { stripePaymentsSetup } from '../../../worker/connectors/webhook-push/recipes/stripe-payments.setup.ts';
-import { stripeSubscriptionsSetup } from '../../../worker/connectors/webhook-push/recipes/stripe-subscriptions.setup.ts';
-import { tickettailorTicketsSetup } from '../../../worker/connectors/webhook-push/recipes/tickettailor-tickets.setup.ts';
-import { woocommerceOrdersSetup } from '../../../worker/connectors/webhook-push/recipes/woocommerce-orders.setup.ts';
+import { woocommerceOrdersSetup } from '../../../worker/connectors/woocommerce/woocommerce-orders.setup.ts';
 import { outboundSetup } from '../../../worker/modules/webhooks/setup-guide.ts';
 
 /** The directive in a guide file that stands for every setup guide. */
