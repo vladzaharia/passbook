@@ -84,8 +84,8 @@ const CASES: [string, LayoutInput<string>][] = [
   ['every half', inputFor(EVERY, 'half')],
   ['every card pale', inputFor(EVERY, 'cr80', { colours: pale })],
   ['every card black', inputFor(EVERY, 'cr80', { colours: dark })],
-  ['every card mono', inputFor(EVERY, 'cr80', { mode: 'mono' })],
-  ['every half mono', inputFor(EVERY, 'half', { mode: 'mono' })],
+  ['every card mono', inputFor(EVERY, 'cr80', { ink: 'mono' })],
+  ['every half mono', inputFor(EVERY, 'half', { ink: 'mono' })],
 ];
 
 describe.each(CASES)('%s', (_, input) => {
@@ -168,7 +168,7 @@ describe.each(CASES)('%s', (_, input) => {
   });
 
   it('never fills pure black on card stock, at any depth', () => {
-    if (!input.size.startsWith('cr80') || input.mode === 'mono') return;
+    if (!input.size.startsWith('cr80') || input.ink === 'mono') return;
     for (const f of scene.pages.flatMap((p) => fills(p.items))) {
       expect(f).not.toBe(INK);
       expect(luminance(f)).toBeGreaterThanOrEqual(luminance(CARD_BLACK) - EPS);

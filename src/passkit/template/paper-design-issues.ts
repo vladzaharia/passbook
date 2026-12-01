@@ -7,7 +7,7 @@ import { roleKind } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import { formatOf, isCard } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
-import { checkExpr } from './expr.ts';
+import { checkExpr, recodingFilter } from './expr.ts';
 import type { PaperExtras } from './paper-extras.ts';
 import { greyContrast } from './paper-ink.ts';
 import { type PaperKind, STAFF_ONLY_KINDS } from './paper-schema.ts';
@@ -123,6 +123,8 @@ export function designIssues(c: DesignCheck): void {
       else if (second) {
         const problem = checkExpr(edit.expr);
         if (problem) error('PAPER_EXPR', problem, path);
+        else if (recodingFilter(edit.expr))
+          error('PAPER_EXPR', 'A printed expression cannot use the url or html filter.', path);
         else refuse(c.exprCarries(edit.expr));
       } else c.checkExprAt(edit.expr, path);
     }

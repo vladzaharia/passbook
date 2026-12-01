@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Id } from '@/passkit/print/schema-base.ts';
 import { BRAND_PARTS } from '@/passkit/template/brand.ts';
 import {
   PAPER_BARCODES,
@@ -7,6 +8,7 @@ import {
   PAPER_SHEETS,
   PAPER_SIZES,
 } from '@/passkit/template/paper.ts';
+import { EXTRA_SCHEMAS, SlotEdit } from '@/passkit/template/paper-extras.ts';
 import { PASS_STYLES, type PassStyle } from '@/passkit/types.ts';
 
 /** A JSON object whose members the op does not constrain; the document validators run after the op. */
@@ -82,5 +84,24 @@ export const PaperPatchSchema = z.union([
     fold: z.boolean().optional(),
     bring: z.string().optional(),
     buddy: z.boolean().optional(),
+    design: EXTRA_SCHEMAS.design.nullable().optional(),
+    faces: EXTRA_SCHEMAS.faces.nullable().optional(),
+    punch: EXTRA_SCHEMAS.punch.nullable().optional(),
+    palette: EXTRA_SCHEMAS.palette.nullable().optional(),
+    art: EXTRA_SCHEMAS.art.nullable().optional(),
+    logo: EXTRA_SCHEMAS.logo.nullable().optional(),
+    add: EXTRA_SCHEMAS.add.nullable().optional(),
+    /** The design's chosen options, `custom.options`. */
+    options: EXTRA_SCHEMAS.custom.shape.options.nullable().optional(),
   }),
 ]);
+
+export const PaperSlotSchema = z.strictObject({
+  op: z.literal('paper-slot'),
+  slot: Id,
+  edit: SlotEdit.nullable(),
+});
+export const PaperBackSchema = z.strictObject({
+  op: z.literal('paper-back'),
+  blocks: EXTRA_SCHEMAS.back,
+});

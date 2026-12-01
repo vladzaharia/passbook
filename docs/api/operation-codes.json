@@ -6559,10 +6559,41 @@
     "OPERATION_RUNNING",
     "UNAUTHENTICATED"
   ],
+  "print-designs get /{orgId}/print-designs": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRINT_QUERY",
+    "SANDBOX_TEST_ONLY",
+    "TEMPLATE_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "print-designs get /{orgId}/print-designs/calibration.pdf": [
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "print-designs get /{orgId}/print-designs/{id}": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRINT_DESIGN_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "print-designs post /{orgId}/print-designs/preview": [
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRINTING_OFF",
+    "PRINT_DESIGN_FACE",
+    "PRINT_DESIGN_NOT_FOUND",
+    "PRINT_DESIGN_SIZE",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"

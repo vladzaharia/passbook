@@ -1,0 +1,59 @@
+{
+  "id": "site-plan",
+  "paths": [
+    {
+      "d": "M6 10 H94 V90 H6 Z",
+      "role": "fg",
+      "fill": false,
+      "stroke": 1.5
+    },
+    {
+      "id": "zone-a",
+      "d": "M12 16 H38 V40 H12 Z",
+      "role": "fg"
+    },
+    {
+      "id": "zone-b",
+      "d": "M42 16 H62 V40 H42 Z",
+      "role": "fg"
+    },
+    {
+      "id": "zone-c",
+      "d": "M66 16 H88 V52 H66 Z",
+      "role": "fg"
+    },
+    {
+      "id": "zone-d",
+      "d": "M12 46 H48 V64 H12 Z",
+      "role": "fg"
+    },
+    {
+      "id": "zone-e",
+      "d": "M12 68 H32 V84 H12 Z",
+      "role": "fg"
+    },
+    {
+      "id": "zone-f",
+      "d": "M36 68 H62 V84 H36 Z",
+      "role": "fg"
+    },
+    {
+      "id": "plaza",
+      "d": "M52 46 H62 V64 H52 Z",
+      "role": "accent"
+    },
+    {
+      "id": "lot",
+      "d": "M66 56 H88 V84 H66 Z",
+      "role": "ink",
+      "fill": false,
+      "stroke": 1
+    },
+    {
+      "d": "M6 44 H12 M40 10 V16 M64 90 V84",
+      "role": "ink",
+      "fill": false,
+      "stroke": 2
+    }
+  ]
+}
