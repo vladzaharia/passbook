@@ -184,7 +184,9 @@ export function AgreementDetail({
         }
       >
         <Card>
-          <CardHeader title={published ? `Version ${version?.version}` : 'Edit'} />
+          <CardHeader
+            title={published || !canManage ? `Version ${version?.version ?? ''}` : 'Edit'}
+          />
           <CardBody className="grid gap-4">
             {failure ? <Callout tone="danger">{failure}</Callout> : null}
             {!canManage ? (
