@@ -30,6 +30,7 @@ describe('the workspace', () => {
 
   it('shows the search keys once, in the status bar, not again under the field', async () => {
     setup();
+    field().focus();
     fireEvent.change(field(), { target: { value: 'ok' } });
     await waitFor(() => expect(screen.getAllByText('Move').length).toBeGreaterThan(0));
     expect(screen.queryByText(/to move/)).not.toBeInTheDocument();

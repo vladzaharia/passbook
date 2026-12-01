@@ -22,13 +22,12 @@ import { useFloor } from '../floor/use-floor.ts';
 import { useHub } from '../floor/use-hub.ts';
 import { useRollMarks } from '../floor/use-roll-marks.ts';
 import { RESULT_LIST_ID } from '../lists/search-results.tsx';
-import { searching } from '../operator-model.ts';
+import { canCheckInRow, searching } from '../operator-model.ts';
 import { passIdOf, RecordPass, RecordScan } from '../record/record.tsx';
 import { RecordPreview } from '../record/record-preview.tsx';
 import { useOperator } from '../use-operator.ts';
 import { Kbd, OperatorField } from './command-field.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
-import { hintsOf } from './hints.ts';
 import { IdleView } from './idle-view.tsx';
 import { InputModeContext } from './input-mode.ts';
 import { ListBody, searchLine } from './list-body.tsx';
@@ -118,13 +117,6 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     () => (props.announcement ? { ...props.announcement, polite: true } : null),
     [props.announcement],
   );
-  const hints = hintsOf({
-    searching: isSearching,
-    record: recordOpen,
-    undoable: op.undoable,
-    views: views.length,
-    rollCall: call !== null,
-  });
   const shortcuts = shortcutsFor({
     record: recordOpen,
     rollCall: call !== null,
@@ -296,7 +288,21 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             controls={controls}
           />
         </div>
-        <StatusBar online={state.online} syncedAt={op.activity.syncedAt} place="" hints={hints} />
+        <StatusBar
+          online={state.online}
+          syncedAt={op.activity.syncedAt}
+          place=""
+          timeZone={timeZone}
+          onHelp={() => op.send({ t: 'help', open: true })}
+          facts={{
+            searching: isSearching,
+            record: recordOpen,
+            undoable: op.undoable,
+            views: views.length,
+            rollCall: call !== null,
+            checkable: op.previewRow ? canCheckInRow(op.previewRow) : false,
+          }}
+        />
         <HelpSheet
           open={ui.help}
           onOpenChange={(open) => op.send({ t: 'help', open })}
