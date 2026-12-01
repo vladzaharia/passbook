@@ -35,7 +35,10 @@ export function useLoopFlags(session: ScanSession, s: ScanState, phone: boolean)
 }
 
 /** Escape closes the open overlay, or the PIN pad inside the assign flow. */
-export function useEscapeKey(s: ScanState, dispatch: (event: ScanEvent) => void) {
+export function useEscapeKey(
+  s: ScanState,
+  dispatch: (event: NonNullable<ReturnType<typeof escapeEvent>>) => void,
+) {
   useEffect(() => {
     const onEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;

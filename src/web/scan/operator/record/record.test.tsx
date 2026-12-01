@@ -132,7 +132,7 @@ describe('the operator record for a scan', () => {
         passId={PASS}
         desk={desk}
         outcome={fixtureOutcome('ready', 'choose', {
-          card: fixtureCard({ actions: [locked as never, fixtureCard().actions[0]] }),
+          card: fixtureCard({ actions: [locked as never, fixtureCard().actions[0] as never] }),
         })}
       />,
     );
