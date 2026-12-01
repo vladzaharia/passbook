@@ -18,6 +18,7 @@ export function useOrgFeatures(orgId: string) {
   return useQuery({
     queryKey: featureKeys.org(orgId),
     queryFn: ({ signal }) => api.get(path(orgId), OrgEntitlementsSchema, { signal }),
+    refetchOnWindowFocus: 'always',
   });
 }
 
@@ -45,6 +46,10 @@ export function useSetFeatures(orgId: string, revision: number) {
       client.setQueryData(featureKeys.org(orgId), next);
       // The audit log and the directory read the same org.
       void client.invalidateQueries({ queryKey: ['audit'] });
+      void client.invalidateQueries({ queryKey: ['platform', 'orgs', orgId] });
+      // The org's own plan, usage, entitlements and detail read the same entitlements.
+      for (const area of ['plan', 'usage', 'entitlements', 'detail'])
+        void client.invalidateQueries({ queryKey: ['orgs', area, orgId] });
     },
     onError: (cause) => {
       if (isApiError(cause) && cause.isConflict)
