@@ -21,15 +21,10 @@ import { PlatformChannels } from '../features/channels-card.tsx';
 import { EmptyFeatures } from '../features/empty-features.tsx';
 import { OverrideDialog } from '../features/override-dialog.tsx';
 import { useOrgFeatures, useSetFeatures } from '../features/queries.ts';
-import {
-  type OverrideDraft,
-  type OverrideMap,
-  overridesOf,
-  resolved,
-  valuesOf,
-} from '../features/values.ts';
+import { type OverrideDraft, type OverrideMap, resolved, valuesOf } from '../features/values.ts';
 import { ChangedCard } from './changed-card.tsx';
 import { changedRows } from './changed-rows.ts';
+import { liveOverridesOf, useRefetchAtExpiry } from './live-overrides.ts';
 import { OverridePicker } from './override-picker.tsx';
 import { PlanAside } from './plan-aside.tsx';
 import { PlanChangeDialog } from './plan-change-dialog.tsx';
@@ -71,14 +66,16 @@ function PlanBody({
   const usage = usePlatformOrgUsage(orgId, loaded);
   const daily = usePlatformOrgUsageDaily(orgId, 'live_passes', loaded);
   const setup = usePassSetup(orgId);
-  const overrides = overridesOf(state.items);
+  useRefetchAtExpiry(orgId, state.items);
+  const live = () => liveOverridesOf(state.items, Date.now());
+  const overrides = live();
   const presetValues = state.presets.find((p) => p.preset === state.preset)?.values ?? {};
   const [editing, setEditing] = useState<EntitlementKey | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [changing, setChanging] = useState(false);
 
   const withOverride = (p: Pending): OverrideMap => {
-    const { [p.key]: _gone, ...rest } = overrides;
+    const { [p.key]: _gone, ...rest } = live();
     return p.draft ? { ...rest, [p.key]: p.draft } : rest;
   };
   const impact = pending
@@ -146,6 +143,7 @@ function PlanBody({
           rows={changedRows(state, setup.data, now)}
           timeZone={timeZone}
           planName={presetLabel}
+          busy={save.isPending}
           onEdit={setEditing}
           onReset={(key) => setPending({ key, draft: null })}
           actions={<OverridePicker items={items} onPick={setEditing} disabled={save.isPending} />}
@@ -176,7 +174,7 @@ function PlanBody({
           overrides={overrides}
           onClose={() => setChanging(false)}
           onApply={async (next) => {
-            const saved = await save.mutateAsync({ preset: next, overrides });
+            const saved = await save.mutateAsync({ preset: next, overrides: live() });
             toast.success(`${saved.presetLabel} applied`);
           }}
         />

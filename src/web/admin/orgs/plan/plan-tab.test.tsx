@@ -315,6 +315,80 @@ describe('Plan tab', () => {
     });
   });
 
+  it('leaves an expired override out of the payload, for an add and for a plan change', async () => {
+    const user = userEvent.setup();
+    const past = Date.now() - 60_000;
+    const server: Server = {
+      current: state('trial', { print: { value: 1, expiresAt: past }, 'api.keys': { value: 5 } }),
+      puts: [],
+    };
+    await open(server);
+    await addOverride(user, 'Members');
+    const form = await screen.findByRole('dialog', { name: 'Override Members' });
+    const field = within(form).getByLabelText('Limit');
+    await user.clear(field);
+    await user.type(field, '2');
+    await user.click(within(form).getByRole('button', { name: 'Continue' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Override' }),
+    );
+    await waitFor(() => expect(server.puts).toHaveLength(1));
+    expect(Object.keys((server.puts[0] as { overrides: object }).overrides).sort()).toEqual([
+      'api.keys',
+      'members',
+    ]);
+
+    server.current = state('trial', { print: { value: 1, expiresAt: past } }, 9);
+    await user.click(await screen.findByRole('button', { name: 'Change plan' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change plan' });
+    await user.click(within(dialog).getByRole('radio', { name: /Season Pass/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Apply Season Pass' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Apply' }),
+    );
+    await waitFor(() => expect(server.puts).toHaveLength(2));
+    expect(server.puts[1]).toMatchObject({ preset: 'standard', overrides: {} });
+  });
+
+  it('opens the override form from Edit on the Changed card', async () => {
+    const user = userEvent.setup();
+    await open({ current: state('trial', { print: { value: 1 } }), puts: [] });
+    await user.click(await screen.findByRole('button', { name: 'Edit Paper and card' }));
+    expect(await screen.findByRole('dialog', { name: 'Override Paper and card' })).toBeVisible();
+  });
+
+  it('disables the Changed card controls while a save is pending', async () => {
+    const user = userEvent.setup();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    const server: Server = { current: state('trial', { print: { value: 1 } }), puts: [] };
+    await renderApp('/admin/platform/orgs/o1?tab=plan', {
+      session: 'admin',
+      handlers: {
+        '/api/v1/orgs/o1': () => json(org),
+        ...platform(),
+        [PATH]: async (_url, init) => {
+          if (init?.method !== 'PUT') return json(server.current);
+          await gate;
+          return json(server.current);
+        },
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Reset Paper and card' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Reset' }),
+    );
+    const hidden = { hidden: true };
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Edit Paper and card', ...hidden })).toBeDisabled(),
+    );
+    expect(screen.getByRole('button', { name: 'Reset Paper and card', ...hidden })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add override', ...hidden })).toBeDisabled();
+    release();
+  });
+
   it('says so when another save landed first, and reloads the state', async () => {
     const user = userEvent.setup();
     const server: Server = { current: state('legacy'), puts: [], conflict: true };

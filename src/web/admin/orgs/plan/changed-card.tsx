@@ -42,12 +42,14 @@ function OverrideRow({
   row,
   timeZone,
   now,
+  busy,
   onEdit,
   onReset,
 }: {
   row: Override;
   timeZone: string;
   now: number;
+  busy: boolean;
   onEdit: (key: EntitlementKey) => void;
   onReset: (key: EntitlementKey) => void;
 }) {
@@ -90,12 +92,14 @@ function OverrideRow({
             label={`${row.expired ? 'Extend' : 'Edit'} ${label}`}
             size="sm"
             icon={row.expired ? <CalendarPlus aria-hidden /> : <Pencil aria-hidden />}
+            disabled={busy}
             onClick={() => onEdit(row.key)}
           />
           <IconButton
             label={`${row.expired ? 'Dismiss' : 'Reset'} ${label}`}
             size="sm"
             icon={row.expired ? <X aria-hidden /> : <Undo2 aria-hidden />}
+            disabled={busy}
             onClick={() => onReset(row.key)}
           />
         </>
@@ -145,6 +149,7 @@ export function ChangedCard({
   onReset,
   actions,
   planName,
+  busy = false,
   now = Date.now(),
 }: {
   rows: readonly ChangedRow[];
@@ -155,6 +160,8 @@ export function ChangedCard({
   actions?: ReactNode;
   /** Named in the empty state: "It gets exactly what <plan> includes." */
   planName?: string;
+  /** A save is in flight: Edit and Reset wait. */
+  busy?: boolean;
   now?: number;
 }) {
   const [picked, setSource] = useState('all');
@@ -209,6 +216,7 @@ export function ChangedCard({
                     row={row}
                     timeZone={timeZone}
                     now={now}
+                    busy={busy}
                     onEdit={onEdit}
                     onReset={onReset}
                   />

@@ -87,4 +87,18 @@ describe('OverridePicker', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(onPick).not.toHaveBeenCalled();
   });
+
+  it('lists only the features the server returned, and keys in no group under Other last', async () => {
+    const odd = { key: 'mystery.key', value: 1, source: 'preset' } as unknown as InclusionItem;
+    const list = [...items.filter((i) => i.key !== 'print'), odd];
+    await open(list);
+    const options = screen.getAllByRole('option');
+    expect(options).toHaveLength(ENTITLEMENT_KEYS.length);
+    expect(screen.queryByRole('option', { name: /Paper and card/ })).toBeNull();
+    const areas = [...document.querySelectorAll('[data-area]')].map((a) =>
+      a.getAttribute('data-area'),
+    );
+    expect(areas.at(-1)).toBe('Other');
+    expect(screen.getByRole('option', { name: /mystery\.key/ })).toBeTruthy();
+  });
 });

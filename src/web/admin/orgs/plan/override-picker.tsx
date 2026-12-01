@@ -50,12 +50,20 @@ export function OverridePicker({
   const base = useId();
   const byKey = new Map(items.map((i) => [i.key as string, i]));
   const q = query.trim().toLowerCase();
-  const groups = FEATURE_GROUPS.map((g) => ({
-    title: g.title,
-    options: g.keys
-      .map((key): Option => ({ key, area: g.title, item: byKey.get(key) }))
-      .filter((o) => !q || `${labelOf(o.key)} ${o.area} ${o.key}`.toLowerCase().includes(q)),
-  })).filter((g) => g.options.length > 0);
+  const grouped = new Set<string>(FEATURE_GROUPS.flatMap((g) => g.keys));
+  const unlisted = items.map((i) => i.key).filter((key) => !grouped.has(key));
+  const groups = [
+    ...FEATURE_GROUPS.map((g) => ({ title: g.title, keys: g.keys })),
+    { title: 'Other', keys: unlisted },
+  ]
+    .map((g) => ({
+      title: g.title,
+      options: g.keys
+        .filter((key) => byKey.has(key))
+        .map((key): Option => ({ key, area: g.title, item: byKey.get(key) }))
+        .filter((o) => !q || `${labelOf(o.key)} ${o.area} ${o.key}`.toLowerCase().includes(q)),
+    }))
+    .filter((g) => g.options.length > 0);
   const flat = groups.flatMap((g) => g.options);
   const at = Math.min(active, flat.length - 1);
   const idOf = (key: string) => `${base}-${key}`;

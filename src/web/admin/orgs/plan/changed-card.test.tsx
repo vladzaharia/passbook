@@ -181,4 +181,18 @@ describe('ChangedCard', () => {
     expect(r).not.toBeNull();
     expect(r.querySelector('[data-row-icon]')).toBeNull();
   });
+
+  it('disables Edit and Reset while a save is pending', async () => {
+    const onEdit = vi.fn();
+    const onReset = vi.fn();
+    render(<ChangedCard rows={[row]} {...props} onEdit={onEdit} onReset={onReset} busy />);
+    const edit = screen.getByRole('button', { name: /^Edit/ });
+    const reset = screen.getByRole('button', { name: /^Reset/ });
+    expect(edit).toBeDisabled();
+    expect(reset).toBeDisabled();
+    await userEvent.click(edit);
+    await userEvent.click(reset);
+    expect(onEdit).not.toHaveBeenCalled();
+    expect(onReset).not.toHaveBeenCalled();
+  });
 });
