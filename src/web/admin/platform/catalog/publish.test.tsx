@@ -104,15 +104,17 @@ describe('publish dialog', () => {
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText('1 change')).toBeInTheDocument();
     expect(within(dialog).getByRole('region', { name: 'Admit One' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
-    expect(within(dialog).getByRole('spinbutton')).toHaveValue(30);
-    await user.click(within(dialog).getByRole('radio', { name: 'Move at next period' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    await next(user);
+    expect(screen.getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
+    expect(screen.getByRole('spinbutton')).toHaveValue(30);
+    await user.click(screen.getByRole('radio', { name: 'Move at next period' }));
+    await next(user);
+    expect(screen.getByText('Move at next period')).toBeInTheDocument();
+    expect(screen.getByText('30 days')).toBeInTheDocument();
+    await user.click(publishBtn());
     await waitFor(() => expect(bodies).toEqual([{ movePrices: 'next_period', noticeDays: 30 }]));
     await waitFor(() => expect(polls).toBeGreaterThanOrEqual(2), { timeout: 5000 });
-    await user.click(
-      await within(dialog).findByRole('button', { name: 'Close' }, { timeout: 5000 }),
-    );
+    await user.click(await screen.findByRole('button', { name: 'Close' }, { timeout: 5000 }));
     await waitFor(() => expect(screen.getByText('Published')).toBeInTheDocument());
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
   }, 15000);
@@ -122,11 +124,17 @@ describe('publish dialog', () => {
       [`${BASE}/2/publish`]: () => problem(403, 'STEP_UP_REQUIRED', 'Sign in again.'),
     });
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
-    const dialog = await screen.findByRole('dialog');
     await screen.findByText('1 change');
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    await next(user);
+    await next(user);
+    await user.click(publishBtn());
     await waitFor(() => expect(pendingStepUp()).not.toBeNull());
-    expect(within(dialog).getByRole('button', { name: 'Publish', hidden: true })).toBeEnabled();
+    expect(
+      within(screen.getByRole('dialog', { hidden: true })).getByRole('button', {
+        name: 'Publish',
+        hidden: true,
+      }),
+    ).toBeEnabled();
   });
 
   it('says the draft changed elsewhere and reloads', async () => {
@@ -140,12 +148,13 @@ describe('publish dialog', () => {
         problem(409, 'CATALOG_NOT_DRAFT', 'This version is already published.'),
     });
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
-    const dialog = await screen.findByRole('dialog');
     await screen.findByText('1 change');
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent('changed elsewhere');
+    await next(user);
+    await next(user);
+    await user.click(publishBtn());
+    expect(await screen.findByRole('alert')).toHaveTextContent('changed elsewhere');
     const before = reads;
-    await user.click(within(dialog).getByRole('button', { name: 'Reload' }));
+    await user.click(screen.getByRole('button', { name: 'Reload' }));
     await waitFor(() => expect(reads).toBeGreaterThan(before));
   });
 
@@ -165,18 +174,41 @@ describe('publish dialog', () => {
     await user.click(screen.getByRole('button', { name: 'Publish' }));
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText('Broken rule.')).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Next' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });
 
 const NO_RUN = () => problem(404, 'CATALOG_RUN_NOT_FOUND', 'No publish run for this version.');
 
-const openDialog = async (user: ReturnType<typeof userEvent.setup>) => {
+type User = ReturnType<typeof userEvent.setup>;
+
+const openDialog = async (user: User) => {
   await user.click(await screen.findByRole('button', { name: 'Publish' }));
   const dialog = await screen.findByRole('dialog');
   await screen.findByText(/^\d+ changes?$/);
   return dialog;
 };
+
+const next = async (user: User) => {
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Next' })).not.toHaveAttribute('aria-disabled'),
+  );
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+};
+
+/** Opens the dialog and walks to Review. */
+const toReview = async (user: User) => {
+  await openDialog(user);
+  await next(user);
+  await next(user);
+  return screen.findByRole('dialog');
+};
+
+/** The finish button of the review step. */
+const publishBtn = () => screen.getByRole('button', { name: 'Publish' });
 
 describe('publish run', () => {
   it('goes to progress when a publish is already running', async () => {
@@ -188,9 +220,9 @@ describe('publish run', () => {
         return json(run());
       },
     });
-    const dialog = await openDialog(user);
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
-    expect((await within(dialog).findAllByText('Moving Admit One')).length).toBeGreaterThan(0);
+    await toReview(user);
+    await user.click(publishBtn());
+    expect((await screen.findAllByText('Moving Admit One')).length).toBeGreaterThan(0);
     expect(polls).toBeGreaterThan(0);
   });
 
@@ -207,9 +239,9 @@ describe('publish run', () => {
         );
       },
     });
-    const dialog = await openDialog(user);
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
-    await user.click(await within(dialog).findByRole('button', { name: 'Retry' }));
+    await toReview(user);
+    await user.click(publishBtn());
+    await user.click(await screen.findByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(bodies).toHaveLength(2));
     expect(bodies[1]).toEqual({ movePrices: 'none', noticeDays: 7 });
   });
@@ -223,10 +255,10 @@ describe('publish run', () => {
         return polls === 1 ? problem(500, 'internal', 'Broken.') : json(run());
       },
     });
-    const dialog = await openDialog(user);
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
-    await user.click(await within(dialog).findByRole('button', { name: /try again/i }));
-    expect((await within(dialog).findAllByText('Moving Admit One')).length).toBeGreaterThan(0);
+    await toReview(user);
+    await user.click(publishBtn());
+    await user.click(await screen.findByRole('button', { name: /try again/i }));
+    expect((await screen.findAllByText('Moving Admit One')).length).toBeGreaterThan(0);
   });
 
   it('refetches the catalog when a finished run is closed', async () => {
@@ -239,9 +271,9 @@ describe('publish run', () => {
       [`${BASE}/2/publish`]: () =>
         json(run({ status: 'done', presetsDone: 8, finishedAt: 2 }), 202),
     });
-    const dialog = await openDialog(user);
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
-    const close = await within(dialog).findByRole('button', { name: 'Close' });
+    await toReview(user);
+    await user.click(publishBtn());
+    const close = await screen.findByRole('button', { name: 'Close' });
     const before = lists;
     await user.click(close);
     await waitFor(() => expect(lists).toBeGreaterThan(before));
@@ -255,9 +287,9 @@ describe('publish run', () => {
         return json(run({ status: 'done', presetsDone: 8, finishedAt: 2 }), 202);
       },
     });
-    const dialog = await openDialog(user);
-    await user.dblClick(within(dialog).getByRole('button', { name: 'Publish' }));
-    await within(dialog).findByRole('button', { name: 'Close' });
+    await toReview(user);
+    await user.dblClick(publishBtn());
+    await screen.findByRole('button', { name: 'Close' });
     expect(posts).toBe(1);
   });
 
@@ -276,14 +308,14 @@ describe('publish run', () => {
         return json(run(), 202);
       },
     });
-    const dialog = await openDialog(user);
+    await toReview(user);
     etag = '"v3"';
     const before = diffs;
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
-    expect(await within(dialog).findByText('This draft changed. Review it again.')).toBeVisible();
+    await user.click(publishBtn());
+    expect(await screen.findByText('This draft changed. Review it again.')).toBeVisible();
     await waitFor(() => expect(diffs).toBeGreaterThan(before));
     expect(posts).toBe(0);
-    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+    await user.click(publishBtn());
     await waitFor(() => expect(posts).toBe(1));
   });
 });
@@ -309,16 +341,18 @@ describe('publish changes', () => {
 describe('notice days', () => {
   it('stays empty while typing and blocks Publish outside 0 to 365', async () => {
     const user = await open();
-    const dialog = await openDialog(user);
-    const field = within(dialog).getByRole('spinbutton');
+    await openDialog(user);
+    await next(user);
+    const field = screen.getByRole('spinbutton');
+    const nextBtn = () => screen.getByRole('button', { name: 'Next' });
     await user.clear(field);
     expect(field).toHaveValue(null);
-    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
+    expect(nextBtn()).toHaveAttribute('aria-disabled', 'true');
     await user.type(field, '400');
-    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
+    expect(nextBtn()).toHaveAttribute('aria-disabled', 'true');
     await user.clear(field);
     await user.type(field, '0');
-    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeEnabled();
+    expect(nextBtn()).not.toHaveAttribute('aria-disabled');
   });
 });
 
@@ -331,8 +365,7 @@ describe('resume publish', () => {
   it('shows Resume publish for a failed run and opens on its progress', async () => {
     const user = await open(published('failed'), '/admin/platform/catalog/1');
     await user.click(await screen.findByRole('button', { name: 'Resume publish' }));
-    const dialog = await screen.findByRole('dialog');
-    expect(await within(dialog).findByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 
   it('shows Publishing while a run is going', async () => {

@@ -3,27 +3,25 @@ import { useEffect, useRef, useState } from 'react';
 import type { PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { isStepUp } from '@/web/lib/step-up.ts';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  FormField,
-  NumberField,
-  QueryFailed,
-  RadioGroup,
-  Skeleton,
-  toast,
-} from '@/web/ui/index.ts';
-import { OperationProgress } from '@/web/ui/operation/index.ts';
+import { Button, toast, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
 import type { MatrixPlan } from './matrix-model.ts';
-import { PublishChanges } from './publish-changes.tsx';
+import { PublishProgress } from './publish-progress.tsx';
 import {
   isPublishRunning,
-  publishOperation,
   usePublish,
   usePublishDiff,
   usePublishStatus,
 } from './publish-queries.ts';
+import {
+  PUBLISH_HINTS,
+  PUBLISH_STEPS,
+  type PublishOptions,
+  type PublishStepId,
+  reviewSections,
+  StepChanges,
+  StepPrices,
+  word,
+} from './publish-steps.tsx';
 import {
   type CatalogDraft,
   catalogKeys,
@@ -32,14 +30,7 @@ import {
   validateVersion,
 } from './queries.ts';
 
-const MOVE = [
-  { value: 'none', label: 'Keep current prices' },
-  { value: 'next_period', label: 'Move at next period' },
-] as const;
-
-const word = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
-
-/** Publish: what changes, how prices move, then the run until it is done. */
+/** Publish: changes, prices, review, then the run until it is done. */
 export function PublishDialog({
   version,
   plans,
@@ -55,10 +46,7 @@ export function PublishDialog({
   resume?: boolean;
 }) {
   const client = useQueryClient();
-  const [options, setOptions] = useState<{
-    movePrices: PublishCatalog['movePrices'];
-    noticeDays: number | null;
-  }>({ movePrices: 'none', noticeDays: 30 });
+  const [options, setOptions] = useState<PublishOptions>({ movePrices: 'none', noticeDays: 30 });
   const noticeOk =
     options.noticeDays !== null &&
     Number.isInteger(options.noticeDays) &&
@@ -67,7 +55,7 @@ export function PublishDialog({
   const [started, setStarted] = useState(resume);
   const [stale, setStale] = useState(false);
   const [changed, setChanged] = useState(false);
-  const [checking, setChecking] = useState(false);
+  const posting = useRef(false);
   const openEtag = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (open && !started)
@@ -85,27 +73,20 @@ export function PublishDialog({
   const run = status.data;
   const errors = validation.data?.violations.filter((v) => v.severity === 'error') ?? [];
   const changes = diff.data?.changes ?? [];
-  const ready = !!diff.data && !!validation.data && errors.length === 0 && !stale && noticeOk;
+  const loading = !diff.data && !diff.isError ? 'Loading.' : !validation.data ? 'Loading.' : '';
 
+  const handle = (cause: unknown) => {
+    if (isPublishRunning(cause)) setStarted(true);
+    else if (isCatalogNotDraft(cause) || (isApiError(cause) && cause.isConflict)) setStale(true);
+    else if (!isStepUp(cause)) toast.error(cause, 'Could not publish');
+  };
   const post = (body: PublishCatalog) =>
-    publish.mutate(body, {
-      onSuccess: () => setStarted(true),
-      onError: (cause) => {
-        if (isPublishRunning(cause)) setStarted(true);
-        else if (isCatalogNotDraft(cause) || (isApiError(cause) && cause.isConflict))
-          setStale(true);
-        else if (!isStepUp(cause)) toast.error(cause, 'Could not publish');
-      },
-    });
-  const start = async () => {
-    if (checking || publish.isPending) return;
-    if (started) {
-      // A retry resumes the run with the options it began with.
-      if (run) post({ movePrices: run.movePrices, noticeDays: run.noticeDays });
-      return;
-    }
+    publish.mutate(body, { onSuccess: () => setStarted(true), onError: handle });
+
+  const finish = async () => {
+    if (posting.current) return;
+    posting.current = true;
     setChanged(false);
-    setChecking(true);
     try {
       const fresh = await client.fetchQuery({
         queryKey: catalogKeys.version(version),
@@ -119,121 +100,114 @@ export function PublishDialog({
         void client.invalidateQueries({ queryKey: catalogKeys.validate(version) });
         return;
       }
-      post({ movePrices: options.movePrices, noticeDays: options.noticeDays ?? 30 });
+      await publish.mutateAsync({
+        movePrices: options.movePrices,
+        noticeDays: options.noticeDays ?? 30,
+      });
+      setStarted(true);
     } catch (cause) {
-      toast.error(cause, 'Could not publish');
+      handle(cause);
     } finally {
-      setChecking(false);
+      posting.current = false;
     }
   };
+
+  const w = useWizard<PublishStepId>({
+    open: open && !started,
+    steps: PUBLISH_STEPS.map((s) => ({
+      ...s,
+      summary:
+        s.id === 'changes' && diff.data
+          ? word(changes.length, 'change')
+          : s.id === 'prices' && noticeOk
+            ? `${word(options.noticeDays ?? 0, 'day')} notice`
+            : undefined,
+    })),
+    errors: {
+      changes: {
+        ...(loading ? { wait: loading } : {}),
+        ...(diff.isError ? { diff: 'Could not load the changes.' } : {}),
+        ...(errors.length ? { validate: errors[0]?.message } : {}),
+      },
+      prices: noticeOk ? undefined : { noticeDays: 'Enter 0 to 365 days.' },
+      review: stale ? { stale: 'This draft changed elsewhere.' } : undefined,
+    },
+    hints: PUBLISH_HINTS,
+    fieldStep: {},
+    onFinish: finish,
+  });
+
   const settle = () => void client.invalidateQueries({ queryKey: catalogKeys.all });
-  const close = (next: boolean) => {
-    if (!next && run?.status === 'done') settle();
-    if (!next) setStarted(resume);
-    onOpenChange(next);
+  const close = () => {
+    if (run?.status === 'done') settle();
+    setStarted(resume);
+    onOpenChange(false);
   };
   const reload = () => {
     settle();
     setStale(false);
-    close(false);
+    close();
+  };
+  // A retry resumes the run with the options it began with.
+  const retry = () => {
+    if (run && !publish.isPending) post({ movePrices: run.movePrices, noticeDays: run.noticeDays });
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => (run?.status === 'running' ? undefined : close(o))}>
-      <DialogContent
-        title={started ? `Publish version ${version}` : 'Publish'}
-        footer={
-          started ? null : stale ? (
-            <>
-              <Button variant="outline" onClick={() => close(false)}>
-                Back
+    <>
+      <WizardDialog
+        open={open && !started}
+        onOpenChange={(o) => (o ? undefined : close())}
+        title="Publish"
+        wizard={w}
+        finishLabel="Publish"
+        busy={publish.isPending}
+        notice={
+          stale ? (
+            <div role="alert" className="flex items-center gap-2 text-sm text-danger">
+              <span>This draft changed elsewhere. Reload to continue.</span>
+              <Button size="sm" onClick={reload}>
+                Reload
               </Button>
-              <Button onClick={reload}>Reload</Button>
-            </>
-          ) : (
-            <>
-              <Button variant="outline" onClick={() => close(false)}>
-                Back
-              </Button>
-              <Button loading={publish.isPending || checking} disabled={!ready} onClick={start}>
-                Publish
-              </Button>
-            </>
-          )
+            </div>
+          ) : changed ? (
+            <p role="alert" className="text-sm text-danger">
+              This draft changed. Review it again.
+            </p>
+          ) : undefined
         }
       >
-        {started ? (
-          run ? (
-            <OperationProgress
-              operation={publishOperation(run)}
-              onRetry={() => start()}
-              retrying={publish.isPending}
-              onClose={() => close(false)}
-            />
-          ) : status.isError ? (
-            <QueryFailed
-              error={status.error}
-              subject="the publish"
-              onRetry={() => status.refetch()}
-              compact
-            />
-          ) : (
-            <Skeleton className="h-24" />
-          )
-        ) : (
-          <div className="flex flex-col gap-4">
-            {stale ? (
-              <p role="alert" className="text-sm text-danger">
-                This draft changed elsewhere. Reload to continue.
-              </p>
-            ) : null}
-            {changed ? (
-              <p role="alert" className="text-sm text-danger">
-                This draft changed. Review it again.
-              </p>
-            ) : null}
-            {errors.length > 0 ? (
-              <ul role="alert" className="flex flex-col gap-1 text-sm text-danger">
-                {errors.map((v) => (
-                  <li key={`${v.rule}:${v.message}`}>{v.message}</li>
-                ))}
-              </ul>
-            ) : null}
-            {diff.isError ? (
-              <p role="alert" className="text-sm text-danger">
-                Could not load the changes.
-              </p>
-            ) : diff.data ? (
-              <>
-                <p className="text-sm text-fg-strong">{word(changes.length, 'change')}</p>
-                <PublishChanges changes={changes} plans={plans} />
-              </>
-            ) : (
-              <Skeleton className="h-24" />
-            )}
-            <RadioGroup
-              legend="Prices"
-              options={MOVE}
-              value={options.movePrices}
-              onValueChange={(v) =>
-                setOptions((o) => ({ ...o, movePrices: v as PublishCatalog['movePrices'] }))
-              }
-            />
-            <FormField label="Notice" error={noticeOk ? undefined : 'Enter 0 to 365 days.'}>
-              {(c) => (
-                <NumberField
-                  {...c}
-                  value={options.noticeDays}
-                  unit="days"
-                  min={0}
-                  max={365}
-                  onValueChange={(n) => setOptions((o) => ({ ...o, noticeDays: n }))}
-                />
-              )}
-            </FormField>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
+        {w.id === 'changes' ? (
+          <StepChanges
+            diff={diff.data}
+            loading={!!loading}
+            failed={diff.isError}
+            errors={errors}
+            plans={plans}
+          />
+        ) : null}
+        {w.id === 'prices' ? (
+          <StepPrices
+            options={options}
+            onChange={setOptions}
+            noticeError={noticeOk ? undefined : 'Enter 0 to 365 days.'}
+          />
+        ) : null}
+        {w.id === 'review' ? (
+          <WizardReview onEdit={w.go} sections={reviewSections(changes, plans, options)} />
+        ) : null}
+      </WizardDialog>
+      <PublishProgress
+        version={version}
+        open={open && started}
+        onClose={close}
+        run={run}
+        error={status.error}
+        onReloadStatus={() => status.refetch()}
+        onRetry={retry}
+        retrying={publish.isPending}
+        locked={run?.status === 'running'}
+      />
+    </>
   );
 }

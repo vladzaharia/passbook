@@ -35,15 +35,9 @@ const planOf = (path: string): string | undefined => {
   return head === 'plans' || head === 'planValues' ? id : undefined;
 };
 
-/** Changed cells under their plan; what is not about one plan goes last. */
-export function PublishChanges({
-  changes,
-  plans,
-}: {
-  changes: readonly Change[];
-  plans: readonly MatrixPlan[];
-}) {
-  const groups = [
+/** Changes under their plan; what is not about one plan goes last. */
+export function groupChanges(changes: readonly Change[], plans: readonly MatrixPlan[]) {
+  return [
     ...plans.map((pl) => ({ id: pl.id, name: pl.name, icon: pl.iconId })),
     { id: '', name: 'Other', icon: null },
   ]
@@ -52,6 +46,17 @@ export function PublishChanges({
       items: changes.filter((c) => (planOf(c.path) ?? '') === g.id),
     }))
     .filter((g) => g.items.length > 0);
+}
+
+/** Changed cells under their plan. */
+export function PublishChanges({
+  changes,
+  plans,
+}: {
+  changes: readonly Change[];
+  plans: readonly MatrixPlan[];
+}) {
+  const groups = groupChanges(changes, plans);
   return (
     <div className="flex max-h-72 flex-col gap-3 overflow-y-auto">
       {groups.map((g) => (
