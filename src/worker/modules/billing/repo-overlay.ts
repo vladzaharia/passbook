@@ -59,6 +59,8 @@ export interface OverlayWrite {
   note: string | null;
   by: string;
   now: number;
+  /** Local midnight `termMonths` on, in the org zone. */
+  termEndsAt: number;
   audit: AuditEntry;
 }
 
@@ -88,6 +90,7 @@ export async function writeOverlay(ctx: ServiceContext, w: OverlayWrite): Promis
       'interval',
       'status',
       'starts_at',
+      'term_ends_at',
       'change_kind',
       'previous_id',
       'created_by',
@@ -100,6 +103,7 @@ export async function writeOverlay(ctx: ServiceContext, w: OverlayWrite): Promis
       w.terms.interval,
       'active',
       w.now,
+      w.termEndsAt,
       'admin',
       w.endId,
       w.by,

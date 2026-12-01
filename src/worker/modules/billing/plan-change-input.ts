@@ -8,6 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { type OrgUsage, orgUsage } from '../orgs/repo-usage.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { daysBetween, type Period, periodAt } from '../usage/periods.ts';
+import { overlayRateInput } from './rate-overlay.ts';
 import {
   type AccountRow,
   accountRow,
@@ -96,6 +97,7 @@ export async function loadChangeContext(
     addons: lines,
     at: now,
     ...(sub.interval === 'year' ? { term: annualTerm(sub, period, zone) } : {}),
+    ...(await overlayRateInput(db, orgId, sub)),
   };
   return { orgId, zone, now, period, day, account, sub, held, catalog, planValues, counts, input };
 }

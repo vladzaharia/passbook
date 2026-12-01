@@ -15,6 +15,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { localDate, periodAt } from '../usage/periods.ts';
 import { readUsage } from '../usage/read.ts';
+import { overlayRateInput } from './rate-overlay.ts';
 import { activeSubscription, type SubscriptionRow } from './repo-accounts.ts';
 import { getVersionRow, loadCatalog } from './repo-catalog.ts';
 import { type PurchaseRowFull, standingPurchaseRows } from './repo-purchase.ts';
@@ -87,6 +88,7 @@ export async function loadPurchaseContext(
           },
         }
       : {}),
+    ...(await overlayRateInput(db, orgId, sub)),
   };
   return { orgId, sub, catalog, zone, now, periodEnd: period.endMs, day: d.d - 1, rows, input };
 }

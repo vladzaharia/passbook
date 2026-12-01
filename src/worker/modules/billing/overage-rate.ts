@@ -3,6 +3,7 @@ import type { RateResult } from '../../../shared/billing/rate/types.ts';
 import type { PlanId } from '../../../shared/catalog/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readUsage } from '../usage/read.ts';
+import { overlayRateInput } from './rate-overlay.ts';
 import { accountRow, activeSubscription, standingPurchases } from './repo-accounts.ts';
 import { getVersionRow, loadCatalog } from './repo-catalog.ts';
 import { overageRow } from './repo-overage.ts';
@@ -47,6 +48,7 @@ export async function rateCurrentMonth(
     catalog,
     plan: plan.id,
     interval: 'month',
+    ...(await overlayRateInput(db, orgId, sub)),
     days: Math.max(1, Math.round((usage.endMs - usage.startMs) / DAY_MS)),
     usage: {
       live_passes: used('live_passes'),

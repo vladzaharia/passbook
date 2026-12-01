@@ -1,15 +1,18 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { holdEnd } from '../../../shared/billing/preview/hold.ts';
 import { SIM_OVERLAY } from '../../../shared/billing/rate/fixtures/index.ts';
 import { rateMonth } from '../../../shared/billing/rate/rate-month.ts';
 import { CATALOG_V1 as catalog } from '../../../shared/catalog/v1.ts';
 import type { OverlayDto, OverlayTerms } from '../../../shared/contracts/billing-overlay.ts';
+import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { createApp } from '../../app.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
+import { clearSettingsCache } from '../settings/service.ts';
 import { projectOrg } from './projection.ts';
-import { activeOverlay } from './repo-overlay.ts';
+import { activeOverlay, writeOverlay } from './repo-overlay.ts';
 import { overlayOf } from './service-overlay.ts';
 
 const fake = fakeAuth();
@@ -81,12 +84,13 @@ describe('enterprise overlay', () => {
     expect((await accept(orgId)).status).toBe(200);
     await projectOrg(jobCtxOf(rk.kit), orgId);
     expect(await credits(orgId)).toBe(5000);
-    const grant = await first<{ source_id: string }>(
+    const grant = await first<{ source_id: string; source: string }>(
       db(),
-      "SELECT source_id FROM billing_grants WHERE org_id = ? AND key = 'ai.credits'",
+      "SELECT source, source_id FROM org_entitlement_grants WHERE org_id = ? AND key = 'ai.credits'",
       [orgId],
-    ).catch(() => null);
-    if (grant) expect(grant.source_id).toMatch(/^overlay:/);
+    );
+    expect(grant?.source).toBe('pack');
+    expect(grant?.source_id).toMatch(/^overlay:/);
   });
 
   it('is rated on the overlay meters', async () => {
@@ -113,6 +117,101 @@ describe('enterprise overlay', () => {
     const active = (await subs(orgId)).filter((s) => s.status === 'active');
     expect(active).toHaveLength(1);
     expect(active[0]?.plan_id).toBe('enterprise');
+    const audit = await first<{ n: number }>(
+      db(),
+      "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'org.billing_overlay_accept' AND org_id = ?",
+      [orgId],
+    );
+    expect(audit?.n).toBe(1);
+  });
+
+  it('different terms replace the subscription whole: one active, chained, old values gone', async () => {
+    const { orgId } = await rk.org(['org_admin']);
+    const first1 = (await (await accept(orgId)).json()) as OverlayDto;
+    await projectOrg(jobCtxOf(rk.kit), orgId);
+    expect(await credits(orgId)).toBe(5000);
+    const next: OverlayTerms = { ...TERMS, priceMinor: 300_000, values: {} };
+    const second = (await (await accept(orgId, { terms: next })).json()) as OverlayDto;
+    expect(second.id).not.toBe(first1.id);
+    expect(second.subscriptionId).not.toBe(first1.subscriptionId);
+    const all = await subs(orgId);
+    expect(all.filter((x) => x.status === 'active').map((x) => x.id)).toEqual([
+      second.subscriptionId,
+    ]);
+    const prev = await first<{ previous_id: string; status: string }>(
+      db(),
+      'SELECT previous_id, status FROM billing_subscriptions WHERE id = ?',
+      [second.subscriptionId],
+    );
+    expect(prev?.previous_id).toBe(first1.subscriptionId);
+    const old = await first<{ status: string }>(
+      db(),
+      'SELECT status FROM billing_subscriptions WHERE id = ?',
+      [first1.subscriptionId],
+    );
+    expect(old?.status).toBe('ended');
+    expect(((await (await call('GET', orgId, key())).json()) as OverlayDto).id).toBe(second.id);
+    await projectOrg(jobCtxOf(rk.kit), orgId);
+    expect(await credits(orgId)).not.toBe(5000);
+  });
+
+  it('a change between the read and the write aborts the whole batch', async () => {
+    const { orgId, userId } = await rk.org(['org_admin']);
+    const before = await accept(orgId);
+    const cur = (await before.json()) as OverlayDto;
+    const stale = await subs(orgId).then((r) => r.find((x) => x.status !== 'active')?.id ?? 'gone');
+    await expect(
+      writeOverlay(jobCtxOf(rk.kit), {
+        orgId,
+        admin: { userId, sessionId: 's' },
+        endId: stale,
+        accountRevision: 0,
+        subscriptionId: 'sub-new',
+        overlayId: 'ov-new',
+        catalogVersion: cur.catalogVersion,
+        terms: {
+          interval: 'month',
+          priceMinor: 1,
+          termMonths: 1,
+          netDays: 1,
+          meters: '{}',
+          includedAddons: '[]',
+          values: '{}',
+          contract: '{}',
+        },
+        note: null,
+        by: userId,
+        now: rk.kit.clock.now(),
+        termEndsAt: rk.kit.clock.now(),
+        audit: { actorType: 'system', orgId, action: 'x', targetType: 'org', targetId: orgId },
+      }),
+    ).rejects.toMatchObject({ code: 'BILLING_CHANGED' });
+    expect((await subs(orgId)).filter((x) => x.status === 'active')).toHaveLength(1);
+    expect(await activeOverlay(db(), orgId)).toMatchObject({ id: cur.id });
+  });
+
+  it('sets the term end from termMonths at local midnight in the org zone', async () => {
+    const { orgId } = await rk.org(['org_admin']);
+    await run(
+      db(),
+      `INSERT OR REPLACE INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, 'org.timeZone', '"Pacific/Auckland"', NULL, 1)`,
+      [`org:${orgId}`],
+    );
+    clearSettingsCache(db());
+    const res = (await (
+      await accept(orgId, { terms: { ...TERMS, termMonths: 12 } })
+    ).json()) as OverlayDto;
+    const row = await first<{ term_ends_at: number; starts_at: number }>(
+      db(),
+      'SELECT term_ends_at, starts_at FROM billing_subscriptions WHERE id = ?',
+      [res.subscriptionId],
+    );
+    const zone = 'Pacific/Auckland';
+    const end = row?.term_ends_at ?? 0;
+    expect(localDate(end, zone)).toBe(holdEnd(row?.starts_at ?? 0, zone, 12));
+    // Local midnight: one millisecond earlier is still the day before.
+    expect(localDate(end - 1, zone)).not.toBe(localDate(end, zone));
+    expect(end).toBe(startOfDay(localDate(end, zone), zone));
   });
 
   it('refuses below the floor without a note and accepts it with one, audited', async () => {

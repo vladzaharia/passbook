@@ -1,3 +1,4 @@
+import { holdEnd } from '../../../shared/billing/preview/hold.ts';
 import type { Overlay } from '../../../shared/catalog/types.ts';
 import type {
   AcceptOverlayInput,
@@ -9,6 +10,8 @@ import {
   type EntitlementKey,
   parseEntitlementValue,
 } from '../../../shared/contracts/entitlements.ts';
+import { resolveOrgTimeZone } from '../../../shared/time-zone.ts';
+import { startOfDay } from '../../../shared/zoned.ts';
 import type { PlatformCaller } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -17,6 +20,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
 import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
+import { getOrgSettings } from '../settings/service.ts';
 import { accountRow, activeSubscription } from './repo-accounts.ts';
 import { latestPublishedVersion, loadCatalog } from './repo-catalog.ts';
 import { activeOverlay, type OverlayRow, writeOverlay } from './repo-overlay.ts';
@@ -180,6 +184,7 @@ export async function acceptOverlay(
 
   const now = ctx.clock.now();
   const overlayId = ctx.ids.id();
+  const zone = resolveOrgTimeZone((await getOrgSettings(ctx, orgId))['org.timeZone']);
   try {
     await writeOverlay(ctx, {
       orgId,
@@ -193,6 +198,7 @@ export async function acceptOverlay(
       note: input.note ?? null,
       by: await byUserOfCaller(db, admin),
       now,
+      termEndsAt: startOfDay(holdEnd(now, zone, t.termMonths), zone),
       audit: {
         ...auditActor(actor),
         orgId,
