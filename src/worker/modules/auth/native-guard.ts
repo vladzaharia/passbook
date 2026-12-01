@@ -1,6 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import type { AppBindings } from '../../platform/context.ts';
-import { problemResponse, toProblem } from '../../platform/errors.ts';
+import { AppError, NotFoundError, problemResponse, toProblem } from '../../platform/errors.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { nativeRefusalPage } from './native-pages.ts';
 
@@ -10,7 +10,14 @@ import { nativeRefusalPage } from './native-pages.ts';
  */
 export function nativeErrorResponse(c: Context<AppBindings>, error: unknown): Response {
   const problem = toProblem(error, c.var.requestId);
-  const fields = { code: problem.code, route: c.req.routePath, error };
+  // Only the code and the error's name: a validation error's messages can echo what the caller sent.
+  const fields = {
+    code: problem.code,
+    route: c.req.routePath,
+    ...(error instanceof AppError
+      ? { error }
+      : { errorName: error instanceof Error ? error.name : 'unknown' }),
+  };
   if (problem.status >= 500) c.var.log?.error('auth.native_failed', fields);
   else c.var.log?.warn('auth.native_failed', fields);
   const page = nativeRefusalPage(
@@ -45,4 +52,9 @@ export const nativeGuard: MiddlewareHandler<AppBindings> = async (c, next) => {
     c.res = undefined;
     c.res = response;
   }
+};
+
+/** Registered after the native routes: whatever is left under `/auth/native/` is not a route. */
+export const nativeFallback: MiddlewareHandler<AppBindings> = () => {
+  throw new NotFoundError();
 };

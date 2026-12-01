@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UnavailableError } from '../../platform/errors.ts';
 import { OIDC_COOKIE } from './cookies.ts';
-import { exchange, newPkce, resetFlows, setCookies, startQuery } from './native-test-fixtures.ts';
+import {
+  exchange,
+  exchangeRun,
+  nativeSignIn,
+  newPkce,
+  resetFlows,
+  sessionRows,
+  setCookies,
+  startQuery,
+} from './native-test-fixtures.ts';
 import { NATIVE_STATE_PREFIX, resetOidcClientCaches } from './oidc-client.ts';
 import { setOidcTrust } from './oidc-trust-test-fixtures.ts';
 import { authRoutes } from './routes.ts';
@@ -100,6 +109,52 @@ describe('native routes end in the native refusal page', () => {
   it('return: a bad query', async () => {
     await setup();
     await expectRefusal(await h.call('/auth/native/return?code=x'), 400);
+  });
+
+  it('an unknown path and a wrong method get the native page', async () => {
+    await setup();
+    await expectRefusal(await h.call('/auth/native/nope'), 404);
+    await expectRefusal(await h.call('/auth/native/start', { method: 'POST', bare: true }), 404);
+  });
+
+  it('an oversized exchange body gets the native page', async () => {
+    await setup();
+    const res = await h.call('/auth/native/exchange', {
+      method: 'POST',
+      bare: true,
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'user-agent': 'PassBookStaff/1.0 (ios)',
+      },
+      body: `code=${'a'.repeat(300 * 1024)}`,
+    });
+    await expectRefusal(res, 413);
+  });
+
+  it('a failure after the session is made revokes it and sets no cookie', async () => {
+    await setup();
+    const user = {
+      sub: 'rv-1',
+      email: 'rv1@example.test',
+      name: 'P',
+      groups: ['wallet_users'],
+      amr: ['phr'],
+    };
+    const r = await nativeSignIn(h, user);
+    failTable('m.revoked_at IS NULL', new Error('boom'));
+    const { res } = await exchangeRun(h, r);
+    await expectRefusal(res, 500);
+    h.env.DB = realDb;
+    expect(await sessionRows(h)).toEqual([]);
+  });
+
+  it('logs a plain error by name only', async () => {
+    await setup();
+    failTable('auth_native_flows', new Error('secret-input-echo'));
+    await validExchange();
+    const ours = lines.filter((l) => l.includes('auth.native_failed'));
+    expect(ours).toHaveLength(1);
+    expect(ours[0]).not.toContain('secret-input-echo');
   });
 
   it('every /auth/native route sits behind the guard', () => {

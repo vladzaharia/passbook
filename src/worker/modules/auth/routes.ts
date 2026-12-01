@@ -7,28 +7,31 @@ import {
   OkSchema,
   SessionResponseSchema,
 } from '../../../shared/contracts/index.ts';
-import { limitBody } from '../../platform/body-limit.ts';
+import { defaultBodyLimit, limitBody } from '../../platform/body-limit.ts';
 import { sameOriginOnly } from '../../platform/csrf.ts';
 import { BadRequestError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { ownRoutesOnly } from '../../platform/router-scope.ts';
 import { breakglassForm, breakglassSignIn } from './breakglass-handlers.ts';
 import { confirmMagic, consumeMagic, requestMagic } from './magic-handlers.ts';
 import { resendMagic } from './magic-resend.ts';
-import { nativeGuard } from './native-guard.ts';
+import { nativeFallback, nativeGuard } from './native-guard.ts';
 import { exchangeNative, returnNative, startNative } from './native-handlers.ts';
 import { clientMetadataDocument } from './oidc-cimd.ts';
 import { callbackOidc, noAccess, startOidc } from './oidc-handlers.ts';
 import { getSession, logout } from './session-handlers.ts';
 
 /** /auth */
-export const authRoutes = createRouter();
+// The default body limit is mounted below, after the native guard, so an oversized native body is refused with the native page too.
+export const authRoutes = createRouter({ bodyLimit: false });
+authRoutes.use('/native/*', nativeGuard);
+authRoutes.use('*', ownRoutesOnly(authRoutes, defaultBodyLimit()));
 authRoutes.use('/magic/*', sameOriginOnly);
 authRoutes.use('/logout', sameOriginOnly);
 authRoutes.use('/magic/*', limitBody(16 * 1024));
 authRoutes.use('/breakglass', sameOriginOnly);
 authRoutes.use('/breakglass', limitBody(4 * 1024));
 // Not same-origin: the app's own load has no Origin. The handler's guards take its place.
-authRoutes.use('/native/*', nativeGuard);
 authRoutes.use('/native/exchange', limitBody(2 * 1024));
 register(
   authRoutes,
@@ -100,6 +103,8 @@ register(
   },
   exchangeNative,
 );
+// Anything else under /auth/native/ (an unknown path, a wrong method) gets the native page, not the 404 one.
+authRoutes.all('/native/*', nativeFallback);
 register(
   authRoutes,
   'auth',

@@ -20,6 +20,7 @@ import { isNativeRefusal, nativeRefusalPage, nativeReturnPage } from './native-p
 import { exchangeNativeCode, startNativeFlow } from './native-service.ts';
 import { discover } from './oidc-client.ts';
 import { beginFlow, type Discovered, nativeRequiredAmr, oidcConfig } from './oidc-handlers.ts';
+import { hashSessionCookie, revokeOne } from './sessions.ts';
 
 type Ctx = Context<AppBindings>;
 
@@ -98,6 +99,7 @@ export async function exchangeNative(c: Ctx) {
     return refusalPage(c, 'NATIVE_CODE_INVALID');
   }
   if (site === undefined) ctx.log.info('auth.native_site_absent', { platform });
+  let sessionHash: string | null = null;
   try {
     const result = await exchangeNativeCode(
       ctx,
@@ -108,10 +110,13 @@ export async function exchangeNative(c: Ctx) {
         previousCookie: readCookie(c, SESSION_COOKIE),
       },
     );
+    sessionHash = await hashSessionCookie(result.session.cookieValue);
     const to = await landingFor(ctx, result.userId, result.roles, result.next, true);
     setSessionCookie(c, result.session.cookieValue, result.session.maxAgeSeconds);
     return c.redirect(to, 303);
   } catch (cause) {
+    // No cookie reaches the app on a failure, so a session made on the way would be an orphan.
+    if (sessionHash) await revokeOne(ctx, sessionHash);
     if (!(cause instanceof AppError)) throw cause;
     if (isNativeRefusal(cause.code)) return refusalPage(c, cause.code);
     if (!isSignInErrorCode(cause.code)) throw cause;
