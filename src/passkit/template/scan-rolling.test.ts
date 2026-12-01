@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { periodFor } from '../../shared/rolling-code.ts';
+import type { TemplateManifest } from '../types.ts';
+import { scanIssues, scanManifestIssues } from './scan.ts';
+import { rollingOf } from './scan-rolling.ts';
+
+const CODE = { to: { barcode: 0, prop: 'message' }, value: '{{pass.scanCode}}' };
+const make = (scan: unknown, bindings: unknown[] = [CODE]): TemplateManifest =>
+  ({
+    schema: 1,
+    name: 'T',
+    inputs: { type: 'object', properties: { name: { type: 'string' } } },
+    sample: {},
+    bindings,
+    display: { title: '{{name}}' },
+    scan,
+  }) as unknown as TemplateManifest;
+const actions = [{ id: 'check_in', label: 'Check in', kind: 'check_in' }];
+const codes = (m: TemplateManifest) => scanIssues(m).map((i) => `${i.severity}:${i.code}`);
+const rolling = (r: unknown, bindings?: unknown[]) => make({ actions, rolling: r }, bindings);
+
+describe('scan.rolling', () => {
+  it.each([60, 300, 600, 1800])('accepts %i seconds', (interval) => {
+    const m = rolling({ interval });
+    expect(codes(m)).toEqual([]);
+    expect(rollingOf(m)).toEqual({ interval });
+  });
+
+  it.each([0, 30, 59, 120, 900, 3600, -300, 300.5, '300', null, Number.NaN])(
+    'refuses interval %j',
+    (interval) => {
+      expect(codes(rolling({ interval }))).toEqual(['error:SCAN_ROLLING_INTERVAL']);
+      expect(rollingOf(rolling({ interval }))).toBeUndefined();
+    },
+  );
+
+  it('refuses a missing interval', () => {
+    expect(codes(rolling({}))).toEqual(['error:SCAN_ROLLING_INTERVAL']);
+  });
+
+  it('refuses a non-object and unknown keys', () => {
+    expect(codes(rolling(300))).toEqual(['error:SCAN_ROLLING']);
+    expect(codes(rolling({ interval: 300, channel: 'A' }))).toEqual(['error:SCAN_ROLLING']);
+  });
+
+  it('refuses a template with no scan code barcode', () => {
+    expect(codes(rolling({ interval: 300 }, []))).toEqual(['error:SCAN_ROLLING_BARCODE']);
+    const other = [{ to: { barcode: 0, prop: 'message' }, value: '{{name}}' }];
+    expect(codes(rolling({ interval: 300 }, other))).toEqual(['error:SCAN_ROLLING_BARCODE']);
+    const altText = [{ to: { barcode: 0, prop: 'altText' }, value: '{{pass.scanCode}}' }];
+    expect(codes(rolling({ interval: 300 }, altText))).toEqual(['error:SCAN_ROLLING_BARCODE']);
+  });
+
+  it('keeps the Apple floor: any allowed interval refreshes Apple no faster than 30 min', () => {
+    for (const interval of [60, 300, 600, 1800]) {
+      expect(periodFor('A', interval)).toBe(1800);
+      expect(periodFor('G', interval)).toBe(interval);
+    }
+  });
+
+  it('leaves a template without the setting unchanged', () => {
+    const m = make({ actions });
+    expect(codes(m)).toEqual([]);
+    expect(rollingOf(m)).toBeUndefined();
+    expect(rollingOf(make(undefined))).toBeUndefined();
+    expect(scanManifestIssues(make({ actions }))).toEqual([]);
+  });
+});
