@@ -91,3 +91,19 @@ describe('the help alerts switch', () => {
     expect(onToggle).toHaveBeenCalledWith(true);
   });
 });
+
+describe('Manage and Polaris ID sign-out', () => {
+  it('are absent by default', () => {
+    menu();
+    expect(screen.queryByText('Manage')).toBeNull();
+    expect(screen.queryByText('Sign out of Polaris ID')).toBeNull();
+  });
+  it('show and fire when given', async () => {
+    const onManage = vi.fn();
+    const onPolarisSignOut = vi.fn();
+    menu({ onManage, onPolarisSignOut });
+    await userEvent.click(screen.getByText('Sign out of Polaris ID'));
+    expect(onPolarisSignOut).toHaveBeenCalled();
+    expect(screen.getByText('Manage')).toBeInTheDocument();
+  });
+});

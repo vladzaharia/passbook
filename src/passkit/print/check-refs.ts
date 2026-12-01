@@ -138,8 +138,21 @@ export function checkRefs(face: PlacedFace, ctx: CheckContext, issues: PrintIssu
         checkBinding(s.highlight, 'highlight', where, issues);
         break;
       case 'gauge':
-        checkBinding({ role: s.from }, 'time', where, issues);
-        checkBinding({ role: s.to }, 'time', where, issues);
+        if (!s.scale)
+          issues.push({
+            code: 'PRINT_GAUGE',
+            at: where,
+            detail: 'a gauge needs a scale: clock or month',
+          });
+        for (const role of [s.from, s.to]) {
+          checkBinding({ role }, 'time', where, issues);
+          if (role === 'issued')
+            issues.push({
+              code: 'PRINT_GAUGE',
+              at: where,
+              detail: 'a gauge never reads the issue time',
+            });
+        }
         break;
       case 'barcode':
         checkBinding(s.bind, 'code', where, issues);

@@ -7,6 +7,7 @@ import {
   CameraOff,
   Check,
   Hand,
+  LayoutDashboard,
   LogOut,
   MonitorSmartphone,
   Nfc,
@@ -14,6 +15,7 @@ import {
   Timer,
   Unplug,
   UserRoundCog,
+  UserRoundX,
   Volume2,
 } from 'lucide-react';
 import { lazy, type ReactNode, Suspense, useState } from 'react';
@@ -35,6 +37,7 @@ import type { ScanApi } from '../api/scan-api.ts';
 import { PUSH_COPY } from '../push/copy.ts';
 import type { PushControl } from '../push/use-push.ts';
 import { MenuTrigger } from './capsule.tsx';
+import { UI_COPY } from './copy.ts';
 
 const FlipSheet = lazy(() =>
   import('../role/flip-sheet.tsx').then((m) => ({ default: m.FlipSheet })),
@@ -115,6 +118,10 @@ export interface ScanMenuProps {
   tags?: { offline: boolean; onSelect: () => void } | null;
   /** Web Push on this device; absent when the browser or platform has none. */
   push?: PushControl | null;
+  /** Manager PIN or admin principal: opens the admin scanning pages. */
+  onManage?: () => void;
+  /** An admin session exists: ends it. */
+  onPolarisSignOut?: () => void;
   onShift: () => void;
   onEndShift: () => void;
   /** The last item: a paired device unpairs, an admin stops scanning as admin. */
@@ -251,6 +258,18 @@ export function ScanMenu(p: ScanMenuProps) {
             <Timer aria-hidden />
             {SCAN_COPY.actions.endShift}
           </DropdownMenuItem>
+          {p.onManage ? (
+            <DropdownMenuItem onSelect={p.onManage} data-testid="scan-menu-manage">
+              <LayoutDashboard aria-hidden />
+              {UI_COPY.manage}
+            </DropdownMenuItem>
+          ) : null}
+          {p.onPolarisSignOut ? (
+            <DropdownMenuItem onSelect={p.onPolarisSignOut} data-testid="scan-menu-polaris-out">
+              <UserRoundX aria-hidden />
+              {UI_COPY.signOutPolaris}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem destructive onSelect={p.onLeave}>
             {p.leave === 'unpair' ? <Unplug aria-hidden /> : <LogOut aria-hidden />}
