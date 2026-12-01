@@ -97,6 +97,7 @@ export async function saveSystemCredential(
       eventId: ctx.ids.id(),
       cardMap: {},
       envelope,
+      signerRef: signed,
       ...(s.brandId ? { brandId: s.brandId } : {}),
       ...(s.origin ? { origin: s.origin } : {}),
       ...(s.nextRotationAt === undefined ? {} : { nextRotationAt: s.nextRotationAt }),

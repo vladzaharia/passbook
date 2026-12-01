@@ -1,5 +1,6 @@
 -- MI1-8c: a brand's Google enrolment follows the org's. The system may record an enable, under its own job
--- purpose, only for a brand enrolment whose org enrolment is On. Every other enable still needs the request purpose.
+-- purpose, only for a brand enrolment whose org enrolment is On and that no one has turned On or Off yet, of
+-- an active brand whose issuer is neither retired nor revoked. Every other enable still needs the request purpose.
 DROP TRIGGER wallet_enrolment_events_purpose;
 CREATE TRIGGER wallet_enrolment_events_purpose BEFORE INSERT ON wallet_enrolment_events
 WHEN NEW.kind IN ('source', 'enable', 'revoke') AND NOT EXISTS (
@@ -11,14 +12,30 @@ WHEN NEW.kind IN ('source', 'enable', 'revoke') AND NOT EXISTS (
         AND g.principal GLOB 'system:*' AND EXISTS (
           SELECT 1 FROM wallet_provider_accounts b JOIN wallet_provider_accounts o
             ON o.org_id = b.org_id AND o.mode = b.mode AND o.provider = b.provider AND o.brand_id IS NULL
-          WHERE b.id = NEW.account_id AND b.brand_id IS NOT NULL AND o.enabled_at IS NOT NULL
-            AND o.revoked_at IS NULL AND o.platform_hold_at IS NULL))
+          JOIN brands br ON br.id = b.brand_id AND br.status = 'active'
+          JOIN wallet_credentials bc ON bc.id = b.credential_source_id AND bc.retired_at IS NULL
+            AND bc.revoked_at IS NULL
+          WHERE b.id = NEW.account_id AND o.enabled_at IS NOT NULL
+            AND o.revoked_at IS NULL AND o.platform_hold_at IS NULL
+            AND NOT EXISTS (SELECT 1 FROM wallet_enrolment_events e WHERE e.account_id = b.id
+              AND e.kind IN ('enable', 'disable'))))
       OR (NEW.kind = 'revoke' AND g.purpose IN ('org_mode.wallet.enrolment_revoke',
         'org_mode.wallet.migration_resolve'))))
 BEGIN SELECT RAISE(ABORT, 'wallet enrolment event does not match its grant'); END;
 
--- MI1-8c: INSERT OR REPLACE deletes then inserts, which skips the UPDATE-only binding trigger. The old row is
--- still visible here, so a replace cannot move an instance to another account.
-CREATE TRIGGER wallet_provider_instances_account_replace BEFORE INSERT ON wallet_provider_instances
-WHEN EXISTS (SELECT 1 FROM wallet_provider_instances o WHERE o.id = NEW.id AND o.account_id IS NOT NEW.account_id)
-BEGIN SELECT RAISE(ABORT, 'provider instance binding is immutable'); END;
+-- MI1-8c: the signer is per version, so clearing a credential's signer never changes how an older version reads.
+-- A signer-referenced version may be resealed once, smaller, to drop a copy of the signer's key; nothing else.
+DROP TRIGGER wallet_credential_versions_no_update;
+ALTER TABLE wallet_credential_versions ADD COLUMN signer_ref TEXT REFERENCES wallet_credentials (id);
+UPDATE wallet_credential_versions SET signer_ref = (
+  SELECT c.signer_ref FROM wallet_credentials c WHERE c.id = wallet_credential_versions.credential_id);
+CREATE TRIGGER wallet_credential_versions_no_update BEFORE UPDATE ON wallet_credential_versions
+WHEN NOT (NEW.id IS OLD.id AND NEW.credential_id IS OLD.credential_id AND NEW.identity_hash IS OLD.identity_hash
+  AND NEW.card_map IS OLD.card_map AND NEW.created_at IS OLD.created_at AND NEW.signer_ref IS OLD.signer_ref
+  AND ((NEW.kek_version > OLD.kek_version AND NEW.wrapped_dek IS NOT OLD.wrapped_dek
+      AND NEW.iv IS OLD.iv AND NEW.ciphertext IS OLD.ciphertext)
+    OR (OLD.signer_ref IS NOT NULL AND NEW.kek_version >= OLD.kek_version
+      AND length(NEW.ciphertext) < length(OLD.ciphertext))))
+BEGIN SELECT RAISE(ABORT, 'immutable wallet credential version'); END;
+CREATE INDEX wallet_credential_versions_signer ON wallet_credential_versions (signer_ref)
+  WHERE signer_ref IS NOT NULL;

@@ -175,7 +175,7 @@ export function versionRow(
     db,
     `SELECT v.id AS version_id, v.credential_id, v.identity_hash AS version_identity, v.card_map,
        v.kek_version, v.iv, v.wrapped_dek, v.ciphertext, c.scope, c.org_id AS credential_org_id, c.mode,
-       c.provider, c.identity_hash AS credential_identity, c.revoked_at, c.signer_ref
+       c.provider, c.identity_hash AS credential_identity, c.revoked_at, v.signer_ref
      FROM wallet_credentials c
      JOIN wallet_credential_versions v ON v.credential_id = c.id AND v.id = COALESCE(?, c.current_version_id)
      WHERE c.id = ?`,

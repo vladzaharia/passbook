@@ -217,6 +217,7 @@ export async function save(
     eventId: ctx.ids.id(),
     cardMap: { ...previous, ...identity.cards },
     envelope,
+    signerRef: origin?.signerRef ?? null,
     ...(origin ? { origin } : {}),
     ...(!origin && current?.signer_ref ? { clearSigner: true as const } : {}),
   });

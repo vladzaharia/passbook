@@ -136,6 +136,8 @@ export interface SaveCredentialInput {
   origin?: { provenance: 'managed' | 'own'; signerRef: string | null };
   /** Sets the next service-account key rotation of a platform credential. */
   nextRotationAt?: number | null;
+  /** The version's signer: it stores its issuer id only and signs with that credential's key. */
+  signerRef?: string | null;
   /** The org brought its own key: PassBook's key rotation no longer reaches this credential. */
   clearSigner?: true;
 }
@@ -190,6 +192,7 @@ export function stageCredentialSave(
       'wrapped_dek',
       'ciphertext',
       'created_at',
+      'signer_ref',
     ],
     values: [
       input.versionId,
@@ -200,6 +203,7 @@ export function stageCredentialSave(
       input.envelope.wrappedDek,
       input.envelope.ciphertext,
       now,
+      input.signerRef ?? null,
     ],
   });
   g.insertJoined('wallet_credential_events', {

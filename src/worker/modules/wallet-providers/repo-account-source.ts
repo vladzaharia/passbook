@@ -19,7 +19,7 @@ export interface SourceVersionRow {
   provider: WalletProviderScope['provider'];
   credential_identity: string;
   revoked_at: number | null;
-  /** The platform credential whose key this one signs with (managed and shared issuers). */
+  /** The platform credential whose key this version signs with (managed and shared issuers), per version. */
   signer_ref: string | null;
 }
 
@@ -30,9 +30,9 @@ export interface EnrolmentRef {
   provider: WalletProviderScope['provider'];
 }
 
-const COLUMNS = `v.id AS version_id, v.credential_id, v.identity_hash AS version_identity, v.card_map,
+export const SOURCE_VERSION_COLUMNS = `v.id AS version_id, v.credential_id, v.identity_hash AS version_identity, v.card_map,
   v.kek_version, v.iv, v.wrapped_dek, v.ciphertext, c.scope, c.org_id AS credential_org_id, c.mode,
-  c.provider, c.identity_hash AS credential_identity, c.revoked_at, c.signer_ref`;
+  c.provider, c.identity_hash AS credential_identity, c.revoked_at, v.signer_ref`;
 
 /** The current version of an active platform Google credential that signs for `signerRef`'s holders. */
 export function findSignerVersion(
@@ -42,7 +42,7 @@ export function findSignerVersion(
 ): Promise<SourceVersionRow | null> {
   return first(
     db,
-    `SELECT ${COLUMNS} FROM wallet_credentials c
+    `SELECT ${SOURCE_VERSION_COLUMNS} FROM wallet_credentials c
     JOIN wallet_credential_versions v ON v.id = c.current_version_id AND v.credential_id = c.id
     WHERE c.id = ? AND c.scope = 'platform' AND c.org_id IS NULL AND c.mode = ?
       AND c.provider = 'google' AND c.revoked_at IS NULL AND c.signer_ref IS NULL`,
@@ -70,7 +70,7 @@ export function findCurrentSourceVersion(
 ): Promise<SourceVersionRow | null> {
   return first(
     db,
-    `SELECT ${COLUMNS} FROM wallet_provider_accounts a
+    `SELECT ${SOURCE_VERSION_COLUMNS} FROM wallet_provider_accounts a
     JOIN wallet_credentials c ON c.id = a.credential_source_id AND c.mode = a.mode
       AND c.provider = a.provider AND (c.scope = 'platform' OR c.org_id = a.org_id)
     JOIN wallet_credential_versions v ON v.id = c.current_version_id AND v.credential_id = c.id
@@ -91,7 +91,7 @@ export function findPinnedVersions(
 ): Promise<SourceVersionRow[]> {
   return all(
     db,
-    `SELECT ${COLUMNS} FROM wallet_credential_versions pin
+    `SELECT ${SOURCE_VERSION_COLUMNS} FROM wallet_credential_versions pin
     JOIN wallet_credentials c ON c.id = pin.credential_id AND c.mode = ? AND c.provider = ?
       AND (c.scope = 'platform' OR c.org_id = ?)
     JOIN wallet_credential_versions v ON v.credential_id = c.id
