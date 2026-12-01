@@ -5,83 +5,94 @@ import {
   DEFAULT_MINIMUMS,
   effectiveMinimum,
   levelOf,
+  MINIMUM_SETTING,
   meets,
   needsStepUp,
+  type PinKind,
+  ScanCredentialSchema,
   StaffAssuranceSchema,
 } from './assurance.ts';
+import { OrgSettingsSchema } from './settings.ts';
 
-type Row = {
-  name: string;
-  factor: AssuranceFactor;
-  badges: boolean;
-  personalPin?: boolean;
-  staffPin?: boolean;
-  passkey?: boolean;
-  level: AssuranceLevel;
-};
+type Cell = [AssuranceFactor, PinKind, boolean, AssuranceLevel];
 
-/** The owner's ladder, row by row. */
-const LADDER: Row[] = [
-  { name: 'Polaris ID passkey', factor: 'polaris', badges: true, passkey: true, level: 'top' },
-  { name: 'static + PIN', factor: 'static', badges: true, personalPin: true, level: 'high' },
-  { name: 'printed + PIN', factor: 'printed', badges: true, personalPin: true, level: 'high' },
-  { name: 'rolling + PIN', factor: 'rolling', badges: true, personalPin: true, level: 'high' },
-  {
-    name: 'Secure NFC + PIN',
-    factor: 'secure-nfc',
-    badges: true,
-    personalPin: true,
-    level: 'high',
-  },
-  { name: 'Basic NFC + PIN', factor: 'basic-nfc', badges: true, personalPin: true, level: 'high' },
-  { name: 'staff PIN, badges off', factor: 'staff-pin', badges: false, level: 'high' },
-  { name: 'rolling', factor: 'rolling', badges: true, level: 'medium' },
-  { name: 'Secure NFC', factor: 'secure-nfc', badges: true, level: 'medium' },
-  { name: 'staff PIN, badges on', factor: 'staff-pin', badges: true, level: 'medium' },
-  { name: 'static', factor: 'static', badges: true, level: 'low' },
-  { name: 'printed', factor: 'printed', badges: true, level: 'low' },
-  { name: 'Basic NFC', factor: 'basic-nfc', badges: true, level: 'low' },
+/** The owner's ladder, cell by cell: factor, pin, badgesEnabled, level. 5 badges x 3 pins x 2 + 6. */
+const CELLS: Cell[] = [
+  ['static', 'none', true, 'low'],
+  ['static', 'personal', true, 'high'],
+  ['static', 'staff', true, 'medium'],
+  ['static', 'none', false, 'low'],
+  ['static', 'personal', false, 'low'],
+  ['static', 'staff', false, 'low'],
+  ['printed', 'none', true, 'low'],
+  ['printed', 'personal', true, 'high'],
+  ['printed', 'staff', true, 'medium'],
+  ['printed', 'none', false, 'low'],
+  ['printed', 'personal', false, 'low'],
+  ['printed', 'staff', false, 'low'],
+  ['basic-nfc', 'none', true, 'low'],
+  ['basic-nfc', 'personal', true, 'high'],
+  ['basic-nfc', 'staff', true, 'medium'],
+  ['basic-nfc', 'none', false, 'low'],
+  ['basic-nfc', 'personal', false, 'low'],
+  ['basic-nfc', 'staff', false, 'low'],
+  ['rolling', 'none', true, 'medium'],
+  ['rolling', 'personal', true, 'high'],
+  ['rolling', 'staff', true, 'medium'],
+  ['rolling', 'none', false, 'medium'],
+  ['rolling', 'personal', false, 'medium'],
+  ['rolling', 'staff', false, 'medium'],
+  ['secure-nfc', 'none', true, 'medium'],
+  ['secure-nfc', 'personal', true, 'high'],
+  ['secure-nfc', 'staff', true, 'medium'],
+  ['secure-nfc', 'none', false, 'medium'],
+  ['secure-nfc', 'personal', false, 'medium'],
+  ['secure-nfc', 'staff', false, 'medium'],
+  ['staff-pin', 'none', true, 'medium'],
+  ['staff-pin', 'personal', true, 'medium'],
+  ['staff-pin', 'staff', true, 'medium'],
+  ['staff-pin', 'none', false, 'high'],
+  ['staff-pin', 'personal', false, 'high'],
+  ['staff-pin', 'staff', false, 'high'],
+  ['polaris', 'none', true, 'high'],
+  ['polaris', 'personal', true, 'high'],
+  ['polaris', 'staff', true, 'high'],
+  ['polaris', 'none', false, 'high'],
+  ['polaris', 'personal', false, 'high'],
+  ['polaris', 'staff', false, 'high'],
 ];
 
 describe('levelOf', () => {
-  for (const r of LADDER) {
-    it(`${r.name} is ${r.level}`, () => {
-      expect(
-        levelOf({
-          factor: r.factor,
-          badgesEnabled: r.badges,
-          personalPin: r.personalPin,
-          staffPin: r.staffPin,
-          passkey: r.passkey,
-        }),
-      ).toBe(r.level);
-    });
-  }
-
-  it('Polaris ID needs the passkey claim for top', () => {
-    expect(levelOf({ factor: 'polaris', badgesEnabled: true, passkey: false })).toBe('high');
-    expect(levelOf({ factor: 'polaris', badgesEnabled: true })).toBe('high');
+  it.each(CELLS)('%s + %s pin, badges %s is %s', (factor, pin, badgesEnabled, level) => {
+    expect(levelOf({ factor, pin, badgesEnabled })).toBe(level);
   });
 
-  it('a badge then the staff PIN is the max of the two', () => {
-    const f = (factor: AssuranceFactor, badgesEnabled: boolean) =>
-      levelOf({ factor, staffPin: true, badgesEnabled });
-    expect(f('static', true)).toBe('medium');
-    expect(f('basic-nfc', true)).toBe('medium');
-    expect(f('rolling', true)).toBe('medium');
-    expect(f('secure-nfc', true)).toBe('medium');
-    expect(f('static', false)).toBe('high');
-    expect(f('rolling', false)).toBe('high');
+  it('covers 42 cells', () => {
+    expect(CELLS).toHaveLength(42);
   });
 
-  it('never reaches high with the staff PIN while badges are on', () => {
-    for (const factor of ['static', 'printed', 'rolling', 'basic-nfc', 'secure-nfc'] as const) {
-      expect(levelOf({ factor, staffPin: true, badgesEnabled: true })).not.toBe('high');
+  it('Polaris ID is top only with the passkey claim', () => {
+    for (const badgesEnabled of [true, false]) {
+      expect(levelOf({ factor: 'polaris', pin: 'none', badgesEnabled, passkey: true })).toBe('top');
+      expect(levelOf({ factor: 'polaris', pin: 'none', badgesEnabled, passkey: false })).toBe(
+        'high',
+      );
     }
   });
 
-  it('a personal PIN is ignored on a staff PIN or Polaris ID', () => {
-    expect(levelOf({ factor: 'staff-pin', personalPin: true, badgesEnabled: true })).toBe('medium');
+  it('an unknown factor throws, never guesses', () => {
+    const bad = {
+      factor: 'magic' as AssuranceFactor,
+      pin: 'personal' as const,
+      badgesEnabled: true,
+    };
+    expect(() => levelOf(bad)).toThrow();
+  });
+
+  it('an undefined badge switch is treated as on, the lower level', () => {
+    const badgesEnabled = undefined as unknown as boolean;
+    expect(levelOf({ factor: 'staff-pin', pin: 'none', badgesEnabled })).toBe('medium');
+    expect(levelOf({ factor: 'static', pin: 'staff', badgesEnabled })).toBe('medium');
   });
 });
 
@@ -108,18 +119,58 @@ describe('meets and defaults', () => {
     expect(effectiveMinimum('medium')).toBe('medium');
   });
 
-  it('the badge switch needs a step-up both ways; levels only when lowered', () => {
-    expect(needsStepUp('scan.badges.enabled', 'low', 'low')).toBe(true);
-    expect(needsStepUp('scan.levels.approve', 'medium', 'low')).toBe(true);
-    expect(needsStepUp('scan.levels.approve', 'medium', 'high')).toBe(false);
-    expect(needsStepUp('scan.overrideFactor', 'low', 'low')).toBe(false);
+  it('every minimum names an org setting', () => {
+    for (const key of Object.values(MINIMUM_SETTING))
+      expect(key in OrgSettingsSchema.shape).toBe(true);
   });
 });
 
-describe('session shape', () => {
+describe('needsStepUp', () => {
+  it('a level minimum being lowered needs one; raised or equal does not', () => {
+    for (const key of ['scan.levels.signIn', 'scan.levels.approve', 'scan.levels.access']) {
+      expect(needsStepUp(key, 'high', 'medium')).toBe(true);
+      expect(needsStepUp(key, 'medium', 'low')).toBe(true);
+      expect(needsStepUp(key, 'low', 'medium')).toBe(false);
+      expect(needsStepUp(key, 'medium', 'medium')).toBe(false);
+    }
+  });
+
+  it('the badge switch needs one in either direction, not when unchanged', () => {
+    expect(needsStepUp('scan.badges.enabled', false, true)).toBe(true);
+    expect(needsStepUp('scan.badges.enabled', true, false)).toBe(true);
+    expect(needsStepUp('scan.badges.enabled', true, true)).toBe(false);
+  });
+
+  it('override factor dynamic to any needs one; any to dynamic does not', () => {
+    expect(needsStepUp('scan.overrideFactor', 'dynamic', 'any')).toBe(true);
+    expect(needsStepUp('scan.overrideFactor', 'any', 'dynamic')).toBe(false);
+    expect(needsStepUp('scan.overrideFactor', 'any', 'any')).toBe(false);
+  });
+
+  it('a larger override budget needs one; a smaller or equal does not', () => {
+    expect(needsStepUp('scan.overrideBudgetPerHour', 20, 30)).toBe(true);
+    expect(needsStepUp('scan.overrideBudgetPerHour', 20, 10)).toBe(false);
+    expect(needsStepUp('scan.overrideBudgetPerHour', 20, 20)).toBe(false);
+  });
+
+  it('other keys and malformed values need none', () => {
+    expect(needsStepUp('scan.pinOnly', true, false)).toBe(false);
+    expect(needsStepUp('scan.levels.signIn', 'high', 'root')).toBe(false);
+  });
+});
+
+describe('session and credential shapes', () => {
   it('refuses a client-chosen field', () => {
-    const ok = { level: 'medium', via: { factor: 'rolling', pin: false } };
+    const ok = { level: 'medium', via: { factor: 'rolling', pin: null } };
     expect(StaffAssuranceSchema.safeParse(ok).success).toBe(true);
     expect(StaffAssuranceSchema.safeParse({ ...ok, level: 'root' }).success).toBe(false);
+  });
+
+  it('the credential says which PIN, or none', () => {
+    const chip = { factor: 'static', level: 'high' };
+    expect(ScanCredentialSchema.safeParse({ ...chip, pin: 'personal' }).success).toBe(true);
+    expect(ScanCredentialSchema.safeParse({ ...chip, pin: 'staff' }).success).toBe(true);
+    expect(ScanCredentialSchema.safeParse({ ...chip, pin: null }).success).toBe(true);
+    expect(ScanCredentialSchema.safeParse({ ...chip, pin: true }).success).toBe(false);
   });
 });

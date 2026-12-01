@@ -182,6 +182,10 @@ export const ScanHelpRequestSchema = z.object({
   /** Assurance level the decision needs, stored at raise, and the level it was decided at. */
   needsLevel: AssuranceLevelSchema.optional(),
   decidedLevel: AssuranceLevelSchema.nullable().optional(),
+  /** After `come_here`: the responder's first name and last initial, for "{name} is coming". */
+  comingName: z.string().nullable().optional(),
+  /** When the one-time `come_here` extension was applied; the expiry moves once. */
+  extendedAt: TimestampSchema.nullable().optional(),
   raisedAt: TimestampSchema,
   expiresAt: TimestampSchema,
   claimedByStaffId: IdSchema.nullable(),
@@ -233,7 +237,8 @@ export const ScanHelpCancelSchema = z.strictObject({});
 /** `pin` is required under `scan.approvalPin: 'always'`. */
 export const ScanHelpResolveSchema = z
   .strictObject({
-    outcome: z.enum(['approved', 'denied', 'handled']),
+    /** `come_here`: the responder goes to the device; the request stays claimed (design D17). */
+    outcome: z.enum(['approved', 'denied', 'handled', 'come_here']),
     denyReason: ScanHelpDenyReasonSchema.optional(),
     pin: ScanPinSchema.optional(),
     /** A step-up retried with the decision (`APPROVAL_LEVEL`): the personal PIN, or a badge and its PIN. */

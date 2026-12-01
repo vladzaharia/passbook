@@ -41,14 +41,15 @@ export const BADGE_LEVEL: Record<BadgeFactor, AssuranceLevel> = {
 
 /** The staff PIN alone: High while badges are off, Medium once an org turns them on. */
 export const staffPinLevel = (badgesEnabled: boolean): AssuranceLevel =>
-  badgesEnabled ? 'medium' : 'high';
+  badgesEnabled === false ? 'high' : 'medium';
+
+/** Which PIN followed the badge: the personal PIN, or the staff PIN when none is set. */
+export const PIN_KINDS = ['none', 'personal', 'staff'] as const;
+export type PinKind = (typeof PIN_KINDS)[number];
 
 export type LevelFacts = {
   factor: AssuranceFactor;
-  /** The personal PIN followed the badge. */
-  personalPin?: boolean;
-  /** The staff PIN followed the badge (a badge with no personal PIN set). */
-  staffPin?: boolean;
+  pin: PinKind;
   badgesEnabled: boolean;
   /** The Polaris ID session's `amr` carries `phr`. */
   passkey?: boolean;
@@ -56,15 +57,30 @@ export type LevelFacts = {
 
 /**
  * The level of what the server verified. Polaris ID is `top` only with a passkey, else `high`.
- * Badge + personal PIN is `high`; badge + staff PIN is max(badge, staff PIN level).
+ * Badge + personal PIN is `high`; badge + staff PIN is max(badge, staff PIN level). While badges
+ * are off the server refuses badge presentations, so a badge factor then returns its own level.
+ * An unknown factor throws: a level is never guessed.
  */
 export function levelOf(f: LevelFacts): AssuranceLevel {
-  if (f.factor === 'polaris') return f.passkey ? 'top' : 'high';
-  if (f.factor === 'staff-pin') return staffPinLevel(f.badgesEnabled);
-  const base = BADGE_LEVEL[f.factor];
-  if (f.personalPin) return 'high';
-  if (f.staffPin) return maxLevel(base, staffPinLevel(f.badgesEnabled));
-  return base;
+  switch (f.factor) {
+    case 'polaris':
+      return f.passkey ? 'top' : 'high';
+    case 'staff-pin':
+      return staffPinLevel(f.badgesEnabled);
+    case 'static':
+    case 'printed':
+    case 'rolling':
+    case 'basic-nfc':
+    case 'secure-nfc': {
+      const base = BADGE_LEVEL[f.factor];
+      if (f.badgesEnabled === false) return base;
+      if (f.pin === 'personal') return 'high';
+      if (f.pin === 'staff') return maxLevel(base, staffPinLevel(f.badgesEnabled));
+      return base;
+    }
+    default:
+      throw new Error(`Unknown assurance factor: ${String(f.factor)}`);
+  }
 }
 
 /** Actions that carry a minimum level. */
@@ -80,12 +96,12 @@ export const DEFAULT_MINIMUMS: Record<AssuranceAction, AssuranceLevel> = {
   access: 'low',
 };
 /** Setting key per action: a networked approval is held to `approve`. */
-export const MINIMUM_SETTING: Record<AssuranceAction, string> = {
+export const MINIMUM_SETTING = {
   signIn: 'scan.levels.signIn',
   approve: 'scan.levels.approve',
   networkedApprove: 'scan.levels.approve',
   access: 'scan.levels.access',
-};
+} as const satisfies Record<AssuranceAction, `scan.levels.${string}`>;
 
 export const AccessMinimumSchema = z.enum(['low', 'medium']);
 /** `scan.overrideFactor`: `dynamic` needs a rolling code or Secure NFC. */
@@ -95,20 +111,27 @@ export const OverrideFactorSchema = z.enum(['any', 'dynamic']);
 export const effectiveMinimum = (org: AssuranceLevel, session?: AssuranceLevel): AssuranceLevel =>
   session ? maxLevel(org, session) : org;
 
+function lowered(from: unknown, to: unknown): boolean {
+  const a = AssuranceLevelSchema.safeParse(from);
+  const b = AssuranceLevelSchema.safeParse(to);
+  return a.success && b.success && levelRank(b.data) < levelRank(a.data);
+}
 /**
- * Settings that need a fresh Polaris ID step-up: `always` both ways, `lowering` only when the
- * new value is below the old. Enforcement is the settings service's.
+ * Settings that need a fresh Polaris ID step-up, one comparator per key: true when `from` to `to`
+ * weakens the policy (the badge switch counts both ways). Tightening needs none. Enforcement is
+ * the settings service's.
  */
-export const POLICY_STEP_UP: Record<string, 'always' | 'lowering'> = {
-  'scan.badges.enabled': 'always',
-  'scan.levels.signIn': 'lowering',
-  'scan.levels.approve': 'lowering',
-  'scan.levels.access': 'lowering',
+export const POLICY_STEP_UP: Record<string, (from: unknown, to: unknown) => boolean> = {
+  'scan.badges.enabled': (from, to) => from !== to,
+  'scan.levels.signIn': lowered,
+  'scan.levels.approve': lowered,
+  'scan.levels.access': lowered,
+  'scan.overrideFactor': (from, to) => from === 'dynamic' && to === 'any',
+  'scan.overrideBudgetPerHour': (from, to) =>
+    typeof from === 'number' && typeof to === 'number' && to > from,
 };
-export const needsStepUp = (key: string, from: AssuranceLevel, to: AssuranceLevel): boolean => {
-  const rule = POLICY_STEP_UP[key];
-  return rule === 'always' || (rule === 'lowering' && levelRank(to) < levelRank(from));
-};
+export const needsStepUp = (key: string, from: unknown, to: unknown): boolean =>
+  POLICY_STEP_UP[key]?.(from, to) ?? false;
 
 /** `scan.overrideBudgetPerHour`: in-person overrides one Manager may approve an hour. */
 export const OVERRIDE_BUDGET = { min: 1, max: 60, default: 20 } as const;
@@ -121,8 +144,8 @@ export const OverrideBudgetSchema = z
 /** The credential chips on a scan result: what was verified, never what a client said. */
 export const ScanCredentialSchema = z.strictObject({
   factor: AssuranceFactorSchema,
-  /** A PIN followed the badge. */
-  pin: z.boolean(),
+  /** Which PIN followed the badge, null when none. The chip shows "+ PIN" for `personal` only. */
+  pin: z.enum(['personal', 'staff']).nullable(),
   level: AssuranceLevelSchema,
 });
 export type ScanCredential = z.infer<typeof ScanCredentialSchema>;

@@ -15,6 +15,7 @@ import {
   SetBadgePinSchema,
   StaffStepUpSchema,
 } from './scan-badges.ts';
+import { ScanHelpResolveSchema } from './scan-help.ts';
 import { ScanStaffSchema } from './scanners.ts';
 import { OrgSettingsSchema } from './settings.ts';
 
@@ -80,6 +81,12 @@ describe('override', () => {
     };
     expect(OverrideStartSchema.safeParse({ kind: 'act', request: act }).success).toBe(true);
     expect(
+      OverrideStartSchema.safeParse({
+        kind: 'act',
+        request: { ...act, approval: { pin: '123456' } },
+      }).success,
+    ).toBe(false);
+    expect(
       OverrideStartSchema.safeParse({ kind: 'act', request: act, level: 'high' }).success,
     ).toBe(false);
     const summary = {
@@ -98,7 +105,7 @@ describe('override', () => {
 
 describe('credential chip', () => {
   it('is {factor, pin, level} and refuses extras', () => {
-    const chip = { factor: 'rolling', pin: true, level: 'high' };
+    const chip = { factor: 'rolling', pin: 'personal', level: 'high' };
     expect(ScanCredentialSchema.safeParse(chip).success).toBe(true);
     expect(ScanCredentialSchema.safeParse({ ...chip, name: 'x' }).success).toBe(false);
     expect(ScanOutcomeSchema.shape.credential.safeParse(chip).success).toBe(true);
@@ -142,6 +149,12 @@ describe('additions to existing contracts are optional', () => {
     expect(ScanStaffSchema.safeParse({ ...staff, badges: 1, badgePinSet: true }).success).toBe(
       true,
     );
+  });
+
+  it('a help resolve can go to the device', () => {
+    const body = { outcome: 'come_here', version: 1, idempotencyKey: id };
+    expect(ScanHelpResolveSchema.safeParse(body).success).toBe(true);
+    expect(ScanHelpResolveSchema.safeParse({ ...body, denyReason: 'other' }).success).toBe(false);
   });
 
   it('settings default to badges off and Medium minimums', () => {

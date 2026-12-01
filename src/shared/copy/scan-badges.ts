@@ -12,6 +12,7 @@ export const SCAN_BADGE_COPY = {
   codeUsed: 'This code was just scanned. Use a tag or PIN, or wait for the pass to refresh.',
   approveSummary: 'Approve {summary}?',
   needsLevel: 'Needs {level}. Enter your badge PIN.',
+  needsTop: 'Needs Polaris ID.',
   goToDevice: 'Go to device',
   isComing: '{name} is coming',
   needsManagerHere: 'Needs a manager here',

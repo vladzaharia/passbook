@@ -24,7 +24,11 @@ export {
 /** Rolling codes are `PBR1` + channel + handle + value; channel `W` is the portal's live code. */
 export const ROLLING_CODE_PREFIX = 'PBR1';
 export const PORTAL_CHANNEL = 'W';
-/** The portal code lives on the same phone as the mailbox: never a badge factor (review H5). */
+/**
+ * The portal code lives on the same phone as the mailbox: never a badge factor (review H5). The
+ * refusal is the server's rule: `rolling-code.ts` refuses `W` after normalising case, whitespace
+ * and AIM prefixes, on a code and on NDEF text or URI records. This check is only a UI hint.
+ */
 export const isPortalCode = (code: string): boolean =>
   code.startsWith(ROLLING_CODE_PREFIX + PORTAL_CHANNEL);
 
@@ -89,15 +93,24 @@ export const OverrideSummarySchema = z.strictObject({
   holder: z.string().nullable(),
   device: z.string(),
 });
-/** `POST /scan/approvals/override`: the act or the undo to approve. */
+/**
+ * `POST /scan/approvals/override`: the act or the undo to approve. The `approval` arm is omitted,
+ * so no Manager PIN rides in and the request hash is unambiguous at redeem. Override and PIN
+ * routes answer `Cache-Control: no-store`.
+ */
 export const OverrideStartSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('act'), request: ScanActRequestSchema }),
+  z.strictObject({
+    kind: z.literal('act'),
+    request: ScanActRequestSchema.omit({ approval: true }),
+  }),
   z.strictObject({
     kind: z.literal('undo'),
     scanId: IdSchema,
-    request: ScanUndoRequestSchema,
+    request: ScanUndoRequestSchema.omit({ approval: true }),
   }),
 ]);
+/** `POST /me/approvals/{id}/not-me`: a Manager disowns a receipt; it opens a review. */
+export const ApprovalNotMeSchema = z.strictObject({ note: z.string().max(500).optional() });
 export const OverrideChallengeSchema = z.strictObject({
   challenge: IdSchema,
   summary: OverrideSummarySchema,
