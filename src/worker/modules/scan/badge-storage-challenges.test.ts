@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeScanner } from '../../../../test/helpers/index.ts';
 import { all, first } from '../../platform/db.ts';
-import { type BadgeKit, badgeKit } from './badge-storage-test-support.ts';
+import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
 import {
   type BadgeChallengePurpose,
   consumeBadgeChallenge,

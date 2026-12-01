@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { BADGE_END_CAUSES } from '../../../shared/contracts/scan-badges.ts';
 import { run } from '../../platform/db.ts';
-import { type BadgeKit, badgeKit } from './badge-storage-test-support.ts';
+import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
 import { endStaffBadge, linkStaffBadge } from './repo-staff-badges.ts';
 import { staffSessionFixture } from './staff-session-test-fixtures.ts';
 import { startScanCredentialTransfer } from './test-kit.ts';

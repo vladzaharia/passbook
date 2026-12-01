@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
-import { type BadgeKit, badgeKit } from './badge-storage-test-support.ts';
+import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
 import { createBadgeChallenge } from './repo-badge-challenges.ts';
 import { getBadgePin } from './repo-badge-pin.ts';
 import {

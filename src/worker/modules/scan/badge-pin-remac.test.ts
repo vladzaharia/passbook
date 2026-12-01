@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { staffPinsOnRoot } from '../status/repo.ts';
-import { type BadgeKit, badgeKit } from './badge-storage-test-support.ts';
+import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
 
 let t: BadgeKit;
 beforeAll(async () => {

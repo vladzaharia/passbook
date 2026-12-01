@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeUser } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
-import { type BadgeKit, badgeKit } from './badge-storage-test-support.ts';
+import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
 import { startScanCredentialTransfer } from './test-kit.ts';
 
 let t: BadgeKit;
