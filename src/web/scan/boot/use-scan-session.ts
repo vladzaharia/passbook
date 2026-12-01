@@ -167,6 +167,19 @@ export function useScanSession(
     } else phase = session ? 'ready' : 'error';
   }
   if (!query.isError && session) phase = 'ready';
+  // React Query v5 resets a failed query with no data to `pending` for every refetch, so each poll
+  // would read as 'loading' and swap the pair card for the checking card, remounting its input.
+  // A device that was unpaired, blocked or out of scope stays so until a poll answers differently.
+  const settled = useRef<{ phase: SessionPhase; block: ScanSessionHook['block'] } | null>(null);
+  if (query.isPending && !session && settled.current) {
+    phase = settled.current.phase;
+    block = settled.current.block;
+  } else if (!query.isPending) {
+    settled.current =
+      phase === 'unpaired' || phase === 'blocked' || phase === 'scope_required'
+        ? { phase, block }
+        : null;
+  }
   return {
     phase,
     session: phase === 'ready' ? session : null,
