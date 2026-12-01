@@ -89,6 +89,8 @@ export interface PublishOptions {
   extraChecks?: readonly Check[];
   /** Rows that commit in the tenant pass write's batch, when it writes (an unchanged publish does not run it). */
   alsoCommit?: (g: Grant, version: number) => void;
+  /** Rotate only: lets this write change the guest code field, which every other write keeps. */
+  allowGuestCode?: true;
   /** Mints a new scan code in place; the pass keeps its serial, token and holder. */
   rotateScanCode?: boolean;
   /** Refuses (with this error) when a credential transfer is pending; checked in the first read trip. */

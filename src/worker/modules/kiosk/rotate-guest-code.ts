@@ -81,6 +81,7 @@ export async function rotateGuestCode(
       passId,
       orgScope: scope,
       cause: causeOf(actor),
+      allowGuestCode: true,
       actor,
       ...(authority ? { authority } : {}),
       mutate: (current) => ({
@@ -93,7 +94,14 @@ export async function rotateGuestCode(
   }
   const held = await settle(ctx, scope, pass, slot);
   // A publish that threw after its commit leaves the new code on the pass: that is a rotate that worked.
-  if (failure !== undefined && held !== reserved.code) throw failure;
+  if (failure !== undefined) {
+    if (held !== reserved.code) throw failure;
+    ctx.log.warn('guest_code.rotate_publish_error', {
+      code: 'GUEST_CODE_ROTATE_PUBLISH_ERROR',
+      orgId: pass.orgId,
+      passId: pass.id,
+    });
+  }
   await recordAudit(ctx, {
     orgId: pass.orgId,
     actorType: actor.type,
