@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
-import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
+import type { ScanCard, ScanOutcome } from '../../../shared/contracts/scan.ts';
 import type { ScanLookupResultSchema } from '../../../shared/contracts/scan-session.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { errorMessage } from '../../lib/errors.ts';
@@ -19,6 +19,10 @@ export function useLookup(
   onCode: (code: string) => void,
   /** Assign mode: a picked person is the pass for the tag; nothing is checked in. */
   onPass?: (passId: string) => void,
+  /** Handheld: a result checks in on one tap, with no confirm view. */
+  onCheckIn?: (card: ScanCard, actionId: string) => void,
+  /** At the door: a result goes to the scan path by pass id, one request, no resolve. */
+  onGo?: (passId: string) => void,
 ) {
   const [q, setQ] = useState('');
   const [result, setResult] = useState<Results | null>(null);
@@ -26,6 +30,7 @@ export function useLookup(
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [selecting, setSelecting] = useState(false);
+  const [target, setTarget] = useState<string | null>(null);
   const [retryAt, setRetryAt] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const request = useRef<AbortController | null>(null);
@@ -59,6 +64,7 @@ export function useLookup(
         if (request.current === ac) {
           setBusy(false);
           setSelecting(false);
+          setTarget(null);
         }
       }
     },
@@ -101,6 +107,21 @@ export function useLookup(
       { idempotencyKey: scanId(), input: { ...input, method: 'manual' }, clientTs: Date.now() },
       { signal },
     );
+  /** Resolve a pass and check it in at once; anything that cannot be checked in opens the confirm view. */
+  const resolveAndGo = async (passId: string, signal: AbortSignal) => {
+    if (onGo && !onPass) {
+      onGo(passId);
+      return;
+    }
+    const selected = await resolve({ passId }, signal);
+    if (signal.aborted) return;
+    const action =
+      selected.kind === 'ready'
+        ? selected.card?.actions.find((a) => a.kind === 'check_in' && a.available && !a.lock)
+        : undefined;
+    if (onCheckIn && !onPass && selected.card && action) onCheckIn(selected.card, action.id);
+    else setPicked(selected);
+  };
   function submit() {
     const query = q.trim();
     if (!query || retryAt || selecting) return;
@@ -131,8 +152,7 @@ export function useLookup(
         if (row && onPass) {
           onPass(row.passId);
         } else if (row) {
-          const selected = await resolve({ passId: row.passId }, signal);
-          if (!signal.aborted) setPicked(selected);
+          await resolveAndGo(row.passId, signal);
         }
       }
     }, true);
@@ -154,6 +174,12 @@ export function useLookup(
       setBusy(false);
       setSelecting(false);
     },
+    checkIn(passId: string) {
+      if (retryAt || selecting || !(onCheckIn || onGo) || onPass) return;
+      setTarget(passId);
+      void run((signal) => resolveAndGo(passId, signal), true);
+    },
+    target,
     pick(passId: string) {
       if (retryAt || selecting) return;
       if (onPass) {
