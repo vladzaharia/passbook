@@ -2,6 +2,7 @@
  * The layout engine (01 2.5): a design, a pass's content and a size in, a Scene out. Pure: no clock,
  * no randomness, no I/O. The worker's PDF pen and the web's SVG pen both draw what this returns.
  */
+import type { FitEvent } from './blocks/fit.ts';
 import { stockClass } from './check-types.ts';
 import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
@@ -21,6 +22,7 @@ import { testWatermark } from './layout-mark.ts';
 import { drawArt, drawFill, drawLogo, drawPhoto } from './layout-media.ts';
 import { drawMotif } from './layout-motif.ts';
 import { drawPerf } from './layout-perf.ts';
+import { drawRegion } from './layout-region.ts';
 import { drawRule } from './layout-rule.ts';
 import { drawSeat } from './layout-seat.ts';
 import { stackDraw } from './layout-stack.ts';
@@ -66,6 +68,7 @@ const DRAW: Record<SlotType, Draw> = {
   grid: drawGrid,
   chips: drawChips,
   back: drawBack,
+  region: drawRegion,
   rule: drawRule,
   perf: drawPerf,
   fold: drawFold,
@@ -92,6 +95,7 @@ interface Faces<D> {
   lossy: boolean;
   blanked: string[];
   undrawn: string[];
+  fit: FitEvent[];
 }
 
 function facesToDraw(input: LayoutInput): { face: Face; twoSided: boolean }[] {
@@ -139,6 +143,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   const page = pageRect(turn ? 'tabloid' : input.size);
   const blanked = new Set<string>();
   const undrawn = new Set<string>();
+  const fit: FitEvent[] = [];
   let lossy = false;
   const faces: FaceOut<D>[] = [];
   for (const { face, twoSided } of facesToDraw(input)) {
@@ -171,6 +176,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       slots: new Map(shown.map((p) => [p.slot.id, p])),
       blank: (id) => blanked.add(id),
       undraw: (what) => undrawn.add(what),
+      fit: (e) => fit.push(e),
       lossy: (flag) => {
         lossy ||= flag;
       },
@@ -201,16 +207,17 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       slots,
     });
   }
-  return { faces, lossy, blanked: [...blanked], undrawn: [...undrawn] };
+  return { faces, lossy, blanked: [...blanked], undrawn: [...undrawn], fit };
 }
 
 /** The Scene for one print: card `both` is front then back; card `front` and paper are one page. */
 export function layoutScene<D>(input: LayoutInput<D>): Scene<D> {
-  const { faces, lossy, blanked, undrawn } = layoutFaces(input);
+  const { faces, lossy, blanked, undrawn, fit } = layoutFaces(input);
   return {
     pages: faces.map((f) => f.page),
     lossy,
     ...(blanked.length ? { blanked } : {}),
     ...(undrawn.length ? { undrawn } : {}),
+    ...(fit.length ? { fit } : {}),
   };
 }

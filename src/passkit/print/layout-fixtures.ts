@@ -187,6 +187,17 @@ const withExtras = (): PrintDesign => {
           slots: [
             ...(card?.back?.slots ?? []),
             { id: 'org', type: 'back', box: { l: 6, t: 32, w: 40, h: 12 } },
+            {
+              id: 'more',
+              type: 'region',
+              region: 'details',
+              box: { r: 6, t: 16, w: 36, h: 24 },
+              baseline: [
+                { id: 'rule', kind: 'divider' },
+                { id: 'sect', kind: 'field', label: 'Section', text: '{{fields.section}}' },
+                { id: 'note', kind: 'note', title: 'Entry', text: 'One entry per card.' },
+              ],
+            },
             buddy('ready', { r: 6, b: 10, w: 14, h: 12 }),
           ],
         },
@@ -195,7 +206,20 @@ const withExtras = (): PrintDesign => {
         ...half,
         front: {
           ...half?.front,
-          slots: [...(half?.front?.slots ?? []), buddy('happy', { l: 100, t: 100, w: 14, h: 12 })],
+          slots: [
+            ...(half?.front?.slots ?? []),
+            buddy('happy', { l: 100, t: 100, w: 14, h: 12 }),
+            {
+              id: 'info',
+              type: 'region',
+              region: 'info',
+              box: { l: 10, t: 108, w: 90, h: 40 },
+              baseline: [
+                { id: 'head', kind: 'heading', text: 'Before you go' },
+                { id: 'note', kind: 'note', text: 'Doors open at 7 pm.' },
+              ],
+            },
+          ],
         },
       },
     },

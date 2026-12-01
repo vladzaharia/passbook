@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { layoutScene } from '../layout.ts';
+import { EXTRAS, inputFor } from '../layout-fixtures.ts';
+import type { SceneItem, SceneText } from '../scene.ts';
+import type { Block } from './schema.ts';
+
+const words = (items: SceneItem[]): string[] =>
+  items.flatMap((i) =>
+    i.type === 'text'
+      ? [(i as SceneText).runs.map((r) => r.text).join('')]
+      : i.type === 'group' || i.type === 'clip'
+        ? words(i.items)
+        : [],
+  );
+
+/** The same list on both regions, drawn at the card back and at the half sheet. */
+function draw(blocks?: Block[], size: 'cr80' | 'half' = 'cr80') {
+  const scene = layoutScene(
+    inputFor(EXTRAS, size, blocks ? { blocks: { details: blocks, info: blocks } } : {}),
+  );
+  return { scene, text: scene.pages.flatMap((p) => words(p.items)).join('|') };
+}
+
+const note = (id: string, text: string, extra: object = {}): Block =>
+  ({
+    id,
+    kind: 'note',
+    text,
+    size: 's',
+    emphasis: 'plain',
+    align: 'start',
+    lines: 4,
+    ...extra,
+  }) as unknown as Block;
+
+describe('region slot', () => {
+  it('draws the design baseline when no list is saved', () => {
+    expect(draw().text).toContain('One entry per card');
+  });
+  it('replaces the baseline with a saved list', () => {
+    const { text } = draw([note('x', 'Bring a coat')]);
+    expect(text).toContain('Bring a coat');
+    expect(text).not.toContain('One entry per card');
+  });
+  it('draws the list on a paper size too', () => {
+    expect(draw([note('x', 'Bring a coat')], 'half').text).toContain('Bring a coat');
+    expect(draw(undefined, 'half').text).toContain('Doors open at 7 pm');
+  });
+  it('draws every kind and never clips', () => {
+    const { scene, text } = draw([
+      { id: 'h', kind: 'heading', text: 'Doors', size: 'l', align: 'start' } as unknown as Block,
+      {
+        id: 'f',
+        kind: 'field',
+        label: 'Seat',
+        text: '{{fields.section}}',
+        size: 's',
+        emphasis: 'strong',
+      } as unknown as Block,
+      { id: 'd', kind: 'divider', weight: 1 } as unknown as Block,
+      note('n', 'Plain note'),
+    ]);
+    expect(text).toContain('Doors');
+    expect(text).toContain('Block C');
+    expect(text).toContain('Plain note');
+    expect((scene.fit ?? []).filter((e) => e.event === 'overflow')).toEqual([]);
+  });
+  it('hides a block whose binding is empty', () => {
+    expect(draw([note('m', 'Hello {{holder.name}}')]).text).not.toContain('Hello');
+  });
+  it('shrinks then drops from the end, keeping `keep`', () => {
+    const long = 'word '.repeat(80);
+    const { scene, text } = draw([
+      note('a', long),
+      note('b', long),
+      note('c', long),
+      note('k', 'Keep me', { keep: true }),
+      note('z', long),
+    ]);
+    expect(text).toContain('Keep me');
+    const events = scene.fit ?? [];
+    expect(events.some((e) => e.event === 'dropped' && e.block === 'z')).toBe(true);
+    expect(events.some((e) => e.block === 'k' && e.event === 'dropped')).toBe(false);
+  });
+  it('is deterministic', () => {
+    const a = draw([note('x', 'Same')]).scene;
+    const b = draw([note('x', 'Same')]).scene;
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+  });
+});

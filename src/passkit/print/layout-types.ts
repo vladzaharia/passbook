@@ -1,5 +1,7 @@
 /** Inputs and the per-face context of the layout engine (01 2.5). */
 import type { PaperSize } from '../template/paper-sizes.ts';
+import type { FitEvent } from './blocks/fit.ts';
+import type { BlockLists } from './blocks/schema.ts';
 import type { Rect } from './box.ts';
 import type { StockClass } from './check-types.ts';
 import type { Placed } from './frames.ts';
@@ -71,6 +73,8 @@ export interface LayoutInput<D = unknown> {
   links?: { orgSite?: string; claimBase?: string };
   /** Copy overrides by key; the rest come from `PRINT_LABELS`. */
   labels?: Readonly<Record<string, string>>;
+  /** The org's saved block lists by region; a region without one draws the design's own (03 3.7). */
+  blocks?: BlockLists;
 }
 
 export interface FaceCtx<D = unknown> {
@@ -91,6 +95,8 @@ export interface FaceCtx<D = unknown> {
   undraw: (what: string) => void;
   /** Records a character set as `?` or its base letter. */
   lossy: (flag: boolean) => void;
+  /** Records a block fitted: shrunk, dropped, cut short or still too tall. */
+  fit: (event: FitEvent) => void;
 }
 
 /** One slot's output: its items and the height it used from the top of its rect. */

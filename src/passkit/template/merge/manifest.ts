@@ -1,5 +1,5 @@
 import type { Json } from '../../types.ts';
-import { listOf, orderedMapOf } from './list.ts';
+import { byId, listOf, orderedMapOf } from './list.ts';
 import {
   canon,
   container,
@@ -70,7 +70,7 @@ const MANIFEST: Record<string, Rule> = {
 };
 
 // One unit: a design, its slot edits, its faces, punch and back make sense only together.
-const DESIGN_GROUP = ['design', 'custom', 'faces', 'punch', 'back'];
+const DESIGN_GROUP = ['design', 'custom', 'faces', 'punch'];
 const count = (n: number, noun: string) => (n === 1 ? `1 ${noun}` : `${n} ${noun}s`);
 /** A design group in a few words, for a conflict row: `ticket-stub, 2 slot edits, punch`. */
 function designText(v: V): string {
@@ -81,7 +81,6 @@ function designText(v: V): string {
     ...(slots ? [count(slots, 'slot edit')] : []),
     ...(typeof v.faces === 'string' ? [`${v.faces} only`] : []),
     ...(v.punch ? ['punch'] : []),
-    ...(Array.isArray(v.back) && v.back.length ? [count(v.back.length, 'back block')] : []),
   ];
   return parts.join(', ');
 }
@@ -90,7 +89,21 @@ MANIFEST.paper = part(
   'paper',
   c(
     mapOf(
-      { fields: set, [DESIGN_GROUP.join('+')]: labeled('Print design', designText) },
+      {
+        fields: set,
+        [DESIGN_GROUP.join('+')]: labeled('Print design', designText),
+        // Per region: blocks by id, the removed ids as a set, `base` the design's own list it was cut from.
+        blocks: c(
+          mapOf({
+            regions: c(
+              mapOf(
+                {},
+                c(mapOf({ blocks: c(listOf(byId, mapOf()), []), removed: set, base: leaf })),
+              ),
+            ),
+          }),
+        ),
+      },
       undefined,
       [DESIGN_GROUP],
     ),

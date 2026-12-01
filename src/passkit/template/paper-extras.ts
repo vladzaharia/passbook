@@ -4,6 +4,7 @@
  * sending the whole block back to the A4 default.
  */
 import { z } from 'zod';
+import { BlocksExtra } from '../print/blocks/schema.ts';
 import { DesignId, Id, RESERVED, RoleName } from '../print/schema-base.ts';
 
 export const MAX_CUSTOM_SLOTS = 16;
@@ -11,7 +12,7 @@ export const MAX_BACK_BLOCKS = 6;
 export const MAX_BACK_FIELDS = 6;
 export const MAX_BACK_TEXT = 500;
 /** The whole `paper` block, as stored. */
-export const MAX_PAPER_BYTES = 8192;
+export const MAX_PAPER_BYTES = 16384;
 
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
 const FIELD = z
@@ -72,6 +73,7 @@ export const EXTRA_SCHEMAS = {
   add: z.boolean(),
   custom: Custom,
   back: z.array(Block).max(MAX_BACK_BLOCKS),
+  blocks: BlocksExtra,
 } as const;
 export const EXTRA_KEYS = Object.keys(EXTRA_SCHEMAS) as ExtraKey[];
 export type ExtraKey = keyof typeof EXTRA_SCHEMAS;
@@ -87,6 +89,7 @@ export interface PaperExtras {
   add?: boolean;
   custom?: { slots: ReadonlyMap<string, SlotEdit>; options: ReadonlyMap<string, string> };
   back?: BackBlock[];
+  blocks?: BlocksExtra;
 }
 
 export interface BadKey {

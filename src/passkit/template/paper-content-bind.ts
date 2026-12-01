@@ -11,6 +11,7 @@ import { roleKind } from '../print/roles.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
 import { ExprError } from './expr.ts';
+import { blockListsOf, fieldKeysIn } from './paper-blocks.ts';
 import { arrayRoles, type PaperArrays, type PaperDay } from './paper-content-arrays.ts';
 import type { PaperExtras, SlotEdit } from './paper-extras.ts';
 
@@ -238,7 +239,7 @@ export function withBindings<T extends RoleSource>(
     orgZone?: string | null | undefined;
     /** The resolved design's slots; the org's edits apply to these and to no other id. */
     slots?: Iterable<{ id: string; bind?: Binding }>;
-    design: Pick<PaperExtras, 'custom' | 'back'>;
+    design: Pick<PaperExtras, 'custom' | 'back' | 'blocks'>;
   },
 ): T & PaperArrays & { bound?: Record<string, PaperBound>; back?: PaperBackBlock[] } {
   const isCredential = credentialGuard(o.credentials);
@@ -267,6 +268,12 @@ export function withBindings<T extends RoleSource>(
     cx,
   );
   const back = resolveBack(o.design.back ?? [], cx);
+  // Block text reads template fields by key; bind the ones no slot already did.
+  for (const key of fieldKeysIn(blockListsOf(o.design))) {
+    const value = o.field(key);
+    if (value !== undefined && !(`field:${key}` in bound) && !isCredential(value))
+      bound[`field:${key}`] = value;
+  }
   return {
     ...content,
     ...arrays,
