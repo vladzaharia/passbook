@@ -7,6 +7,7 @@ import { pinInsert } from './authority-pin.ts';
 import type { GrantScope } from './authority-principal.ts';
 import { keyedInsert, restrictRow } from './authority-restrict.ts';
 import {
+  assertPlatformTable,
   type BuiltStatement,
   conditions,
   override,
@@ -36,14 +37,15 @@ function checkInsertColumns(
   allowEmpty = false,
 ): TableScope {
   const t = tableScope(table);
-  if (t.org === null)
+  if (t.org === null && t.platform?.rows) assertPlatformTable(t, table, scope);
+  else if (t.org === null)
     throw new AuthorityError(
       'GRANT_NO_EDGE',
       `${table} has no org column: write it with insertJoined().`,
     );
   if (columns.length !== values.length || (columns.length === 0 && !allowEmpty))
     throw new AuthorityError('GRANT_BAD_PURPOSE', 'An insert needs matching columns and values.');
-  rejectOwned(table, scope, columns, 'insert');
+  rejectOwned(table, scope, columns, 'insert', true, true);
   return t;
 }
 
@@ -73,23 +75,26 @@ function sourceJoin(
   keyed: boolean,
 ): { targets: string[]; sources: string[]; join: string } {
   const st = tableScope(from.table);
-  if (st.org === null)
+  const rows = st.org === null && st.platform?.rows === true && tableScope(table).platform?.rows;
+  if (st.org === null && !rows)
     throw new AuthorityError('GRANT_NO_EDGE', `${from.table} has no org column to copy from.`);
   const targets = Object.keys(from.copy);
   const sources = Object.values(from.copy).map(identifier);
   if (targets.length === 0 || Object.keys(from.where).length === 0)
     throw new AuthorityError('GRANT_BAD_PURPOSE', 'from needs copy columns and a where clause.');
-  rejectOwned(table, scope, targets, 'insert from');
+  rejectOwned(table, scope, targets, 'insert from', true, true);
   if (targets.some((c) => columns.includes(c)))
     throw new AuthorityError('GRANT_BAD_PURPOSE', 'from.copy targets a column already inserted.');
-  const owned = new Set([...ownedColumns(st, 'org_mode'), st.org]);
+  const owned = new Set<string>(st.org === null ? [] : [...ownedColumns(st, 'org_mode'), st.org]);
   for (const c of sources)
     if (owned.has(c)) throw override(`from.copy cannot read ${c}: the grant supplies it.`);
   rejectOwned(from.table, scope, Object.keys(from.where), 'from.where', false);
   return {
     targets,
     sources,
-    join: ` JOIN ${from.table} s ON ${tenantMatch(from.table, 's', scope, 'g')}${keyed ? restrictRow(from.table, 's', 'g.limit_key') : ''}`,
+    join: rows
+      ? ` JOIN ${from.table} s ON 1 = 1`
+      : ` JOIN ${from.table} s ON ${tenantMatch(from.table, 's', scope, 'g')}${keyed ? restrictRow(from.table, 's', 'g.limit_key') : ''}`,
   };
 }
 

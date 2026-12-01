@@ -43,6 +43,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scanning_sessions'),
   inOrg('scan_zones'),
   inOrg('webhook_endpoints'),
+  // Connection events have no pass to cascade from.
+  inOrg('event_feed'),
   inOrg('webhook_capture_hours'),
   // Before the keys and the org invitations they point at. A claim points at both kinds of invitation, and a
   // rule ends with its org.
@@ -72,6 +74,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('connection_webhook_arrivals'),
   // Files first: connection_files has no cascade to the connection.
   inOrg('connection_files'),
+  inOrg('connection_ops'),
+  inOrg('connection_outbound'),
   inOrg('connections'),
   inOrg('bundles'),
   inOrg('broadcasts'),
@@ -118,6 +122,9 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('org_entitlement_overrides'),
   inOrg('branding_gc_queue'),
   inOrg('org_reply_to'),
+  inOrg('billing_purchases'),
+  inOrg('billing_subscriptions'),
+  inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('retention_floors'),
   // After the overrides: removing one writes an epoch.
@@ -190,6 +197,15 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 /** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   apns_keys: 'platform push key',
+  catalog_versions: 'platform billing catalog, no org',
+  catalog_plans: 'platform billing catalog, no org',
+  catalog_plan_values: 'platform billing catalog, no org',
+  catalog_meters: 'platform billing catalog, no org',
+  catalog_addons: 'platform billing catalog, no org',
+  catalog_addon_plans: 'platform billing catalog, no org',
+  catalog_event_passes: 'platform billing catalog, no org',
+  catalog_rows: 'platform billing catalog, no org',
+  catalog_switches: 'platform billing catalog, no org',
   device_pass_blocks: 'a platform control on one developer, removed with the user',
   wallet_sa_keys: 'platform service-account key inventory',
   ai_budget_alerts: 'platform assistant budget alerts, no org',

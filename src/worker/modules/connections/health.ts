@@ -4,6 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { syncKeysetCurrent } from './keyset-current.ts';
+import { needsReconnect, OAUTH_RECONNECT } from './oauth-reconnect.ts';
 import type { ReleaseBlockCode, Totals } from './records.ts';
 import { type ConnectionRow, getConnection, type PatchGuard, patchConnection } from './repo.ts';
 import { validCredentialKeysetCommitment } from './repo-passes.ts';
@@ -185,6 +186,7 @@ export async function closeRun(
     return true;
   };
 
+  const oauthConn = !!conn && !!connectors.get(conn.connectorType)?.oauth;
   const reschedule = options.reschedule ?? true;
   const intervalMs = conn
     ? (conn.intervalSeconds ??
@@ -217,6 +219,8 @@ export async function closeRun(
     const open = failures >= BREAKER_THRESHOLD;
     const breakerOpenUntil = open ? now + breakerDelayMs(failures) : null;
     const retryAt = now + Math.max(intervalMs, failure.retryAfterMs ?? 0);
+    // A refused refresh token is not retried on a schedule: the mark stays until the person signs in again.
+    const reconnect = failure.code === 'AUTH' && oauthConn && (await needsReconnect(sctx, conn));
     const updated = await patchConnection(
       sctx,
       connectionId,
@@ -225,10 +229,13 @@ export async function closeRun(
         health: open ? 'failing' : 'degraded',
         breakerOpenUntil,
         lastRunAt: now,
-        lastErrorCode: failure.code,
+        lastErrorCode: reconnect ? OAUTH_RECONNECT : failure.code,
         lastErrorAt: now,
         ...(reschedule
-          ? { nextRunAt: schedules(conn) ? Math.max(retryAt, breakerOpenUntil ?? 0) : null }
+          ? {
+              nextRunAt:
+                schedules(conn) && !reconnect ? Math.max(retryAt, breakerOpenUntil ?? 0) : null,
+            }
           : {}),
         updatedAt: now,
       },
@@ -248,6 +255,8 @@ export async function closeRun(
     return updated === 0 ? markStaleRace() : false;
   }
 
+  // A refused refresh token outranks a run that still finished on the old access token.
+  const reconnect = oauthConn && (await needsReconnect(sctx, conn));
   const partial = totals.errors > 0;
   const updated = await patchConnection(
     sctx,
@@ -255,11 +264,15 @@ export async function closeRun(
     {
       consecutiveFailures: 0,
       breakerOpenUntil: null,
-      health: partial ? 'degraded' : 'healthy',
+      health: reconnect ? 'failing' : partial ? 'degraded' : 'healthy',
       lastRunAt: now,
       lastSuccessAt: now,
-      ...(partial ? { lastErrorCode: 'RECORD_ERRORS', lastErrorAt: now } : { lastErrorCode: null }),
-      ...(reschedule ? { nextRunAt: schedules(conn) ? now + intervalMs : null } : {}),
+      ...(reconnect
+        ? { lastErrorCode: OAUTH_RECONNECT, lastErrorAt: now }
+        : partial
+          ? { lastErrorCode: 'RECORD_ERRORS', lastErrorAt: now }
+          : { lastErrorCode: null }),
+      ...(reschedule ? { nextRunAt: schedules(conn) && !reconnect ? now + intervalMs : null } : {}),
       updatedAt: now,
     },
     guardOf(outcome, keysetGuard),

@@ -740,12 +740,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeys",
     "op": "GET /api/v1/api-keys",
     "change": "200.items[].scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeys",
+    "op": "GET /api/v1/api-keys",
+    "change": "200.items[].scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"platform:claims\" added",
@@ -863,12 +903,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysById",
     "op": "GET /api/v1/api-keys/{id}",
     "change": "200.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysById",
+    "op": "GET /api/v1/api-keys/{id}",
+    "change": "200.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"platform:claims\" added",
@@ -903,6 +983,22 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.getApiKeysMe",
@@ -917,6 +1013,30 @@
     "op": "GET /api/v1/api-keys/me",
     "change": "200.scopes[]: enum value \"nfc:keys\" added",
     "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.getApiKeysMe",
+    "op": "GET /api/v1/api-keys/me",
+    "change": "200.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"platform:claims\" added",
@@ -967,6 +1087,70 @@
     "note": "Keys may hold scanning:admin: staff PINs and pairing codes in the one-call setup."
   },
   {
+    "key": "GET /api/v1/assistant/runs/{id} 200.links: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.links: field added",
+    "note": "A run that ends as a question lists links the member must confirm; replying with them as a follow-up confirms them."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseRevision: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.baseRevision: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.baseVersion: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.baseVersion: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.changes: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.changes: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.kind: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.kind: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.ops: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.ops: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.passId: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "GET /api/v1/assistant/runs/{id} 200.proposal.templateId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.getAssistantRunsById",
+    "op": "GET /api/v1/assistant/runs/{id}",
+    "change": "200.proposal.templateId: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
     "key": "GET /api/v1/assistant/runs/{id} new operation",
     "class": "additive",
     "operationId": "assistant.getAssistantRunsById",
@@ -1005,6 +1189,14 @@
     "op": "GET /api/v1/assistant/status",
     "change": "new operation",
     "note": "Reports whether the assistant is available to the organization and its remaining credits."
+  },
+  {
+    "key": "GET /api/v1/assistant/templates/{id}/history new operation",
+    "class": "additive",
+    "operationId": "assistant.getAssistantTemplatesByIdHistory",
+    "op": "GET /api/v1/assistant/templates/{id}/history",
+    "change": "new operation",
+    "note": "Per template version an assistant run saved: run, credits, the caller's own prompt, and a restored mark when the head moved back."
   },
   {
     "key": "GET /api/v1/assistant/threads/{id} new operation",
@@ -1119,6 +1311,14 @@
     "note": "A message can target one template's passes on a given version (or an equivalent build) with target.version."
   },
   {
+    "key": "GET /api/v1/catalog new operation",
+    "class": "additive",
+    "operationId": "catalog.getCatalog",
+    "op": "GET /api/v1/catalog",
+    "change": "new operation",
+    "note": "GET /api/v1/catalog is public and returns the current catalog: sellable plans and add-ons and listed pricing rows."
+  },
+  {
     "key": "GET /api/v1/connections 200.items[].firstVerifiedArrivalAt: field added",
     "class": "additive",
     "operationId": "connections.getConnections",
@@ -1167,6 +1367,30 @@
     "note": "A webhook connection with no verified delivery yet reports health awaiting instead of unknown."
   },
   {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsDead: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsDead: field added",
+    "note": "Ops that failed for good and will not retry."
+  },
+  {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsFailed: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsFailed: field added",
+    "note": "Ops that failed and will retry."
+  },
+  {
+    "key": "GET /api/v1/connections/{id} 200.runs[].opsSent: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsById",
+    "op": "GET /api/v1/connections/{id}",
+    "change": "200.runs[].opsSent: field added",
+    "note": "Ops sent to the destination in this run."
+  },
+  {
     "key": "GET /api/v1/connections/{id} 200.runs[].passesCreated: field added",
     "class": "additive",
     "operationId": "connections.getConnectionsById",
@@ -1213,6 +1437,38 @@
     "op": "GET /api/v1/connections/{id}/links",
     "change": "new operation",
     "note": "List the upstream objects linked to a connection's passes."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/ops new operation",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdOps",
+    "op": "GET /api/v1/connections/{id}/ops",
+    "change": "new operation",
+    "note": "List a connection's outbound operations, filter by status (pending, done, dead)."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsDead: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsDead: field added",
+    "note": "Ops that failed for good and will not retry."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsFailed: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsFailed: field added",
+    "note": "Ops that failed and will retry."
+  },
+  {
+    "key": "GET /api/v1/connections/{id}/runs 200.items[].opsSent: field added",
+    "class": "additive",
+    "operationId": "connections.getConnectionsByIdRuns",
+    "op": "GET /api/v1/connections/{id}/runs",
+    "change": "200.items[].opsSent: field added",
+    "note": "Ops sent to the destination in this run."
   },
   {
     "key": "GET /api/v1/connections/{id}/runs 200.items[].passesCreated: field added",
@@ -1575,6 +1831,22 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "developer.getHome",
@@ -1589,6 +1861,30 @@
     "op": "GET /api/v1/developer/home",
     "change": "200.keys[].scopes[]: enum value \"nfc:keys\" added",
     "note": "New scope for secure tag keysets: live keys of one organization, expiry within 90 days, minted by a signed-in org_admin only."
+  },
+  {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "developer.getHome",
+    "op": "GET /api/v1/developer/home",
+    "change": "200.keys[].scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"platform:claims\" added",
@@ -1743,12 +2039,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "developer.getRail",
     "op": "GET /api/v1/developer/rail",
     "change": "200.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "developer.getRail",
+    "op": "GET /api/v1/developer/rail",
+    "change": "200.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"platform:claims\" added",
@@ -2322,6 +2658,14 @@
     "note": "requestId keeps the events that call caused: the x-request-id the response carried."
   },
   {
+    "key": "GET /api/v1/events param query:apiVersion: enum value \"2026-12-02\" added",
+    "class": "additive",
+    "operationId": "events.getEvents",
+    "op": "GET /api/v1/events",
+    "change": "param query:apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
     "key": "GET /api/v1/events/{id} 200|0.requestId: field added",
     "class": "additive",
     "operationId": "events.getEventsById",
@@ -2664,6 +3008,46 @@
     "op": "GET /api/v1/events/{id}",
     "change": "200|9.simulated: field added",
     "note": "Events from the Workbench simulator carry simulated: true; real events omit it."
+  },
+  {
+    "key": "GET /api/v1/events/{id} param query:apiVersion: enum value \"2026-12-02\" added",
+    "class": "additive",
+    "operationId": "events.getEventsById",
+    "op": "GET /api/v1/events/{id}",
+    "change": "param query:apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "events.getEventsByIdDeliveries",
+    "op": "GET /api/v1/events/{id}/deliveries",
+    "change": "200.items[].type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"pass.replaced\" added",
@@ -3026,6 +3410,14 @@
     "note": "plan names the organization's plan (preset and label); platform directory responses only, null when it has no features row."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/billing new operation",
+    "class": "additive",
+    "operationId": "billing.getOrgsByIdBilling",
+    "op": "GET /api/v1/orgs/{id}/billing",
+    "change": "new operation",
+    "note": "Reads the org billing account, active subscription and purchases, with dates in the org time zone."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/developer-invitations new operation",
     "class": "additive",
     "operationId": "developer-invitations.getOrgsByIdDeveloperInvitations",
@@ -3315,6 +3707,22 @@
     "note": "A member whose Polaris ID access PassBook paused reads accessPaused: true."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/memberships 200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsByIdMemberships",
+    "op": "GET /api/v1/orgs/{id}/memberships",
+    "change": "200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/memberships 200.items[].capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsByIdMemberships",
+    "op": "GET /api/v1/orgs/{id}/memberships",
+    "change": "200.items[].capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/memberships 200.items[].capabilities[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "organization-memberships.getOrgsByIdMemberships",
@@ -3572,6 +3980,14 @@
     "note": "Days scans are kept: a plan limit, 30 to 3650."
   },
   {
+    "key": "GET /api/v1/orgs/{id}/plan 200.meters: field added",
+    "class": "additive",
+    "operationId": "entitlements.getOrgsByIdPlan",
+    "op": "GET /api/v1/orgs/{id}/plan",
+    "change": "200.meters: field added",
+    "note": "Limits counted per usage period, with use and period. limits also count staff, zones, NFC tags, rules, developers and managed identities."
+  },
+  {
     "key": "GET /api/v1/orgs/{id}/plan 200.rateTier: added",
     "class": "notable",
     "operationId": "",
@@ -3594,6 +4010,22 @@
     "op": "GET /api/v1/orgs/{id}/plan",
     "change": "new operation",
     "note": "New: read an organization's plan, with its limits and use, the features it can use now and its PassBook footer rule. Needs org:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/usage new operation",
+    "class": "additive",
+    "operationId": "usage.getOrgsByIdUsage",
+    "op": "GET /api/v1/orgs/{id}/usage",
+    "change": "new operation",
+    "note": "Read an organization's usage for a period (YYYY-MM, org time zone). Needs org:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/{id}/usage/daily new operation",
+    "class": "additive",
+    "operationId": "usage.getOrgsByIdUsageDaily",
+    "op": "GET /api/v1/orgs/{id}/usage/daily",
+    "change": "new operation",
+    "note": "Read one meter per local day of a period, in the org's time zone. Needs org:read."
   },
   {
     "key": "GET /api/v1/orgs/{id}/workspace 200.kind: field added",
@@ -3682,6 +4114,22 @@
     "op": "GET /api/v1/orgs/{orgId}/wallet-health",
     "change": "new operation",
     "note": "wallet:read: each open wallet with last update, queued, failed in 24 h and unknown outcomes. Unreleased or unenrolled wallets are left out."
+  },
+  {
+    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsMembershipsMe",
+    "op": "GET /api/v1/orgs/memberships/me",
+    "change": "200.items[].capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.getOrgsMembershipsMe",
+    "op": "GET /api/v1/orgs/memberships/me",
+    "change": "200.items[].capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
   },
   {
     "key": "GET /api/v1/orgs/memberships/me 200.items[].capabilities[]: enum value \"logs:read\" added",
@@ -4052,6 +4500,30 @@
     "note": "Platform admins read and set the pass assistant's monthly budget."
   },
   {
+    "key": "GET /api/v1/platform/catalog/versions new operation",
+    "class": "additive",
+    "operationId": "catalog.getPlatformCatalogVersions",
+    "op": "GET /api/v1/platform/catalog/versions",
+    "change": "new operation",
+    "note": "Reads the billing catalog versions; needs platform:catalog or platform:read."
+  },
+  {
+    "key": "GET /api/v1/platform/catalog/versions/{id} new operation",
+    "class": "additive",
+    "operationId": "catalog.getPlatformCatalogVersionsById",
+    "op": "GET /api/v1/platform/catalog/versions/{id}",
+    "change": "new operation",
+    "note": "Reads the billing catalog versions; needs platform:catalog or platform:read."
+  },
+  {
+    "key": "GET /api/v1/platform/catalog/versions/{id}/diff new operation",
+    "class": "additive",
+    "operationId": "catalog.getPlatformCatalogVersionsByIdDiff",
+    "op": "GET /api/v1/platform/catalog/versions/{id}/diff",
+    "change": "new operation",
+    "note": "The cells of a catalog version that differ from the current published one. Needs platform:catalog."
+  },
+  {
     "key": "GET /api/v1/platform/entitlement-presets new operation",
     "class": "additive",
     "operationId": "entitlements.getPlatformEntitlementPresets",
@@ -4395,6 +4867,22 @@
     "op": "GET /api/v1/platform/orgs/{id}/entitlements",
     "change": "200.items[].key: enum value \"scans.retentionDays\" added",
     "note": "Days scans are kept: a plan limit, 30 to 3650."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/usage new operation",
+    "class": "additive",
+    "operationId": "usage.getPlatformOrgsByIdUsage",
+    "op": "GET /api/v1/platform/orgs/{id}/usage",
+    "change": "new operation",
+    "note": "Read an organization's usage for a period (YYYY-MM, org time zone). Needs platform:read."
+  },
+  {
+    "key": "GET /api/v1/platform/orgs/{id}/usage/daily new operation",
+    "class": "additive",
+    "operationId": "usage.getPlatformOrgsByIdUsageDaily",
+    "op": "GET /api/v1/platform/orgs/{id}/usage/daily",
+    "change": "new operation",
+    "note": "Read one meter per local day of a period, in the org's time zone. Needs platform:read."
   },
   {
     "key": "GET /api/v1/platform/personal-org-labels new operation",
@@ -5933,6 +6421,46 @@
     "note": "Lists wallet identities across Apple and Google."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].apiVersion: enum value \"2026-12-02\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpoints",
+    "op": "GET /api/v1/webhook-endpoints",
+    "change": "200.items[].eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints 200.items[].eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpoints",
@@ -5941,12 +6469,84 @@
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.apiVersion: enum value \"2026-12-02\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsById",
+    "op": "GET /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsById",
     "op": "GET /api/v1/webhook-endpoints/{id}",
     "change": "200.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "200.items[].type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures 200.items[].type: enum value \"pass.replaced\" added",
@@ -5973,6 +6573,38 @@
     "note": "Capture and delivery lists filter by requestId (the x-request-id of the causing call) and passId."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"connection.conflict\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"connection.health_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"connection.op_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"connection.run_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures",
+    "change": "param query:type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures param query:type: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.getWebhookEndpointsByIdCaptures",
@@ -5981,12 +6613,76 @@
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
+    "change": "200.type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId} 200.type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdCapturesByCaptureId",
     "op": "GET /api/v1/webhook-endpoints/{id}/captures/{captureId}",
     "change": "200.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "200.items[].type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries 200.items[].type: enum value \"pass.replaced\" added",
@@ -6011,6 +6707,38 @@
     "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
     "change": "optional parameter query:requestId added",
     "note": "Capture and delivery lists filter by requestId (the x-request-id of the causing call) and passId."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"connection.conflict\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"connection.health_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"connection.op_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"connection.run_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveries",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries",
+    "change": "param query:type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries param query:type: enum value \"pass.replaced\" added",
@@ -6365,12 +7093,76 @@
     "note": "Events from the Workbench simulator carry simulated: true; real events omit it."
   },
   {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+    "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+    "change": "200.type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.type: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
     "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
     "change": "200.type: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.getWebhookEndpointsByIdTests",
+    "op": "GET /api/v1/webhook-endpoints/{id}/tests",
+    "change": "200.items[].type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "GET /api/v1/webhook-endpoints/{id}/tests 200.items[].type: enum value \"pass.replaced\" added",
@@ -6459,6 +7251,14 @@
     "op": "GET /d/{code}",
     "change": "new operation",
     "note": "The one-time download of a device pass, for the code a QR carries. A used or expired code answers 410."
+  },
+  {
+    "key": "GET /hooks/oauth/{type}/callback new operation",
+    "class": "additive",
+    "operationId": "connections.getHooksOauthByTypeCallback",
+    "op": "GET /hooks/oauth/{type}/callback",
+    "change": "new operation",
+    "note": "The vendor redirects the browser here after sign-in. A state that is unknown, used, expired or from another user, session or org answers 404."
   },
   {
     "key": "Pass input: required issue path",
@@ -6748,6 +7548,22 @@
     "note": "A member whose Polaris ID access PassBook paused reads accessPaused: true."
   },
   {
+    "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} 200.capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
+    "op": "PATCH /api/v1/orgs/{id}/memberships/{membershipId}",
+    "change": "200.capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} 200.capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
+    "op": "PATCH /api/v1/orgs/{id}/memberships/{membershipId}",
+    "change": "200.capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
     "key": "PATCH /api/v1/orgs/{id}/memberships/{membershipId} 200.capabilities[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "organization-memberships.patchOrgsByIdMembershipsByMembershipId",
@@ -6810,6 +7626,14 @@
     "op": "PATCH /api/v1/passes/{id}",
     "change": "200.versions[].source: enum value \"move\" added",
     "note": "A version written by an identity move has source move."
+  },
+  {
+    "key": "PATCH /api/v1/platform/catalog/versions/{id} new operation",
+    "class": "additive",
+    "operationId": "catalog.patchPlatformCatalogVersionsById",
+    "op": "PATCH /api/v1/platform/catalog/versions/{id}",
+    "change": "new operation",
+    "note": "Edits a catalog draft. Send its etag in If-Match; a stale one answers 409 CATALOG_VERSION_CONFLICT. Needs platform:catalog."
   },
   {
     "key": "PATCH /api/v1/platform/idp/groups/{key} new operation",
@@ -7692,12 +8516,92 @@
     "note": "Platform admins read and set custom Polaris ID claims on users and groups. Session only, with a recent sign-in; values are never stored or logged."
   },
   {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.apiVersion: enum value \"2026-12-02\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "200.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "PATCH /api/v1/webhook-endpoints/{id} 200.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.patchWebhookEndpointsById",
     "op": "PATCH /api/v1/webhook-endpoints/{id}",
     "change": "200.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.apiVersion: enum value \"2026-12-02\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.patchWebhookEndpointsById",
+    "op": "PATCH /api/v1/webhook-endpoints/{id}",
+    "change": "body.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "PATCH /api/v1/webhook-endpoints/{id} body.eventTypes[]: enum value \"pass.replaced\" added",
@@ -7799,12 +8703,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeys",
     "op": "POST /api/v1/api-keys",
     "change": "201.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "201.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"platform:claims\" added",
@@ -7871,6 +8815,22 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"billing:read\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"billing:write\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"logs:read\" added",
     "class": "additive",
     "operationId": "api-keys.postApiKeys",
@@ -7917,6 +8877,30 @@
     "op": "POST /api/v1/api-keys",
     "change": "body.scopes[]: enum value \"platform:audit\" added",
     "note": "Platform keys may hold platform:audit: read the ledger of calls to Polaris ID."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:billing\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:catalog\" added",
+    "class": "additive",
+    "operationId": "api-keys.postApiKeys",
+    "op": "POST /api/v1/api-keys",
+    "change": "body.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys body.scopes[]: enum value \"platform:claims\" added",
@@ -8130,12 +9114,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|0.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"platform:claims\" added",
@@ -8253,12 +9277,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.key|1.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"platform:claims\" added",
@@ -8376,12 +9440,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysByIdRotate",
     "op": "POST /api/v1/api-keys/{id}/rotate",
     "change": "201.previous.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysByIdRotate",
+    "op": "POST /api/v1/api-keys/{id}/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"platform:claims\" added",
@@ -8499,12 +9603,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|0.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|0.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"platform:claims\" added",
@@ -8622,12 +9766,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.key|1.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.key|1.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"platform:claims\" added",
@@ -8745,12 +9929,52 @@
     "note": "Keys can hold the assistant:run scope: a Test key with it and templates:write starts, reads, cancels and applies pass assistant runs."
   },
   {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:read\" added",
+    "note": "billing:read lets an org key read its plan, subscription and purchases."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"billing:write\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"billing:write\" added",
+    "note": "billing:write lets an org key commit money. It is in no role preset: name it when minting the key."
+  },
+  {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"logs:read\" added",
     "class": "notable",
     "operationId": "api-keys.postApiKeysMeRotate",
     "op": "POST /api/v1/api-keys/me/rotate",
     "change": "201.previous.scopes[]: enum value \"logs:read\" added",
     "note": "A new scope, logs:read, reads the Test request log. Test keys only; a member with integrations:read holds it through the same roles."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing.money\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:billing\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:billing\" added",
+    "note": "Platform keys name platform:billing to start billing changes and platform:billing.money to commit money. Neither is in any preset."
+  },
+  {
+    "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "class": "notable",
+    "operationId": "api-keys.postApiKeysMeRotate",
+    "op": "POST /api/v1/api-keys/me/rotate",
+    "change": "201.previous.scopes[]: enum value \"platform:catalog\" added",
+    "note": "A new Platform key scope, platform:catalog, reads the billing catalog versions."
   },
   {
     "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"platform:claims\" added",
@@ -8793,12 +10017,108 @@
     "note": "Starts a pass assistant run that creates a template or proposes edits. imageAssetIds takes up to two images added with POST /assistant/images."
   },
   {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.passId: field added",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal; the other fields are absent."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.revision: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.revision: field added",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal; the other fields are absent."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.templateId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.templateId: field removed",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/apply 200.version: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdApply",
+    "op": "POST /api/v1/assistant/runs/{id}/apply",
+    "change": "200.version: field removed",
+    "note": "Apply answers {templateId, version} for a template proposal and {passId, revision} for a pass proposal."
+  },
+  {
     "key": "POST /api/v1/assistant/runs/{id}/apply new operation",
     "class": "additive",
     "operationId": "assistant.postAssistantRunsByIdApply",
     "op": "POST /api/v1/assistant/runs/{id}/apply",
     "change": "new operation",
     "note": "Saves a run's proposal as a version, as the member or the key that started it; never a release or pass. 409 AI_PROPOSAL_STALE if the template moved."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.links: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.links: field added",
+    "note": "A run that ends as a question lists links the member must confirm; replying with them as a follow-up confirms them."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseRevision: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.baseRevision: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.baseVersion: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.baseVersion: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.changes: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.changes: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.kind: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.kind: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.ops: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.ops: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.passId: field added",
+    "class": "additive",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.passId: field added",
+    "note": "The proposal carries kind (template or pass). A pass proposal has passId, baseRevision and changes; a template proposal keeps templateId, baseVersion and ops."
+  },
+  {
+    "key": "POST /api/v1/assistant/runs/{id}/cancel 200.proposal.templateId: field removed",
+    "class": "breaking",
+    "operationId": "assistant.postAssistantRunsByIdCancel",
+    "op": "POST /api/v1/assistant/runs/{id}/cancel",
+    "change": "200.proposal.templateId: field removed",
+    "note": "The proposal is a union on kind: template keeps templateId, baseVersion and ops; pass carries passId, baseRevision and changes."
   },
   {
     "key": "POST /api/v1/assistant/runs/{id}/cancel new operation",
@@ -9351,6 +10671,30 @@
     "note": "Link a pass to an upstream object of a connection."
   },
   {
+    "key": "POST /api/v1/connections/{id}/oauth/revoke new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOauthRevoke",
+    "op": "POST /api/v1/connections/{id}/oauth/revoke",
+    "change": "new operation",
+    "note": "Disconnect an OAuth connection: revokes at the vendor and deletes the stored tokens."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/oauth/start new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOauthStart",
+    "op": "POST /api/v1/connections/{id}/oauth/start",
+    "change": "new operation",
+    "note": "Returns the vendor sign-in URL for an OAuth connection. The redirect URI is fixed by the server. Needs a signed-in person, not a key."
+  },
+  {
+    "key": "POST /api/v1/connections/{id}/ops/{opId}/retry new operation",
+    "class": "additive",
+    "operationId": "connections.postConnectionsByIdOpsByOpIdRetry",
+    "op": "POST /api/v1/connections/{id}/ops/{opId}/retry",
+    "change": "new operation",
+    "note": "Put a dead outbound operation back in its lane; a replay changes nothing. Operations die after 9 attempts."
+  },
+  {
     "key": "POST /api/v1/connections/{id}/preview new operation",
     "class": "additive",
     "operationId": "connections.postConnectionsByIdPreview",
@@ -9768,6 +11112,22 @@
     "op": "POST /api/v1/invitations/accept",
     "change": "200.kind: enum value \"platform\" added",
     "note": "Platform invitations: the preview names the groups, and the kind can be platform."
+  },
+  {
+    "key": "POST /api/v1/invitations/accept 200.membership.capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "invitations.postInvitationsAccept",
+    "op": "POST /api/v1/invitations/accept",
+    "change": "200.membership.capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "POST /api/v1/invitations/accept 200.membership.capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "invitations.postInvitationsAccept",
+    "op": "POST /api/v1/invitations/accept",
+    "change": "200.membership.capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
   },
   {
     "key": "POST /api/v1/invitations/accept 200.membership.capabilities[]: enum value \"logs:read\" added",
@@ -10248,6 +11608,22 @@
     "op": "POST /api/v1/orgs/{orgId}/wallet-health/{provider}/recheck",
     "change": "new operation",
     "note": "passes:write: sends uncertain updates past the 10 minute window to settle; answers due and waiting."
+  },
+  {
+    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"billing:manage\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.capabilities[]: enum value \"billing:manage\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
+  },
+  {
+    "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"billing:read\" added",
+    "class": "notable",
+    "operationId": "organization-memberships.postOrgsInvitationsAccept",
+    "op": "POST /api/v1/orgs/invitations/accept",
+    "change": "200.capabilities[]: enum value \"billing:read\" added",
+    "note": "Org roles carry billing:read, and the billing:manage capability exists; only org_admin and read_only hold billing:read."
   },
   {
     "key": "POST /api/v1/orgs/invitations/accept 200.capabilities[]: enum value \"logs:read\" added",
@@ -10738,6 +12114,22 @@
     "note": "Starts one move row's 24 hours now. Session only, with a recent sign-in, CSRF and an Idempotency-Key."
   },
   {
+    "key": "POST /api/v1/platform/catalog/versions new operation",
+    "class": "additive",
+    "operationId": "catalog.postPlatformCatalogVersions",
+    "op": "POST /api/v1/platform/catalog/versions",
+    "change": "new operation",
+    "note": "Starts a catalog draft as a copy of the current published version. Needs platform:catalog."
+  },
+  {
+    "key": "POST /api/v1/platform/catalog/versions/{id}/validate new operation",
+    "class": "additive",
+    "operationId": "catalog.postPlatformCatalogVersionsByIdValidate",
+    "op": "POST /api/v1/platform/catalog/versions/{id}/validate",
+    "change": "new operation",
+    "note": "Checks a catalog version against the catalog rules and returns each violation. Needs platform:catalog."
+  },
+  {
     "key": "POST /api/v1/platform/cli-tokens/revoke new operation",
     "class": "additive",
     "operationId": "platform.postCliTokensRevoke",
@@ -10864,6 +12256,14 @@
     "op": "POST /api/v1/platform/invitations/{id}/resend",
     "change": "new operation",
     "note": "Platform invitations: invite a person to Polaris ID groups, with a link shown once."
+  },
+  {
+    "key": "POST /api/v1/platform/orgs/{id}/billing/plan new operation",
+    "class": "additive",
+    "operationId": "billing.postPlatformOrgsByIdBillingPlan",
+    "op": "POST /api/v1/platform/orgs/{id}/billing/plan",
+    "change": "new operation",
+    "note": "Moves an org to a plan. Needs platform:billing.money on a key, or a fresh sign-in on a session."
   },
   {
     "key": "POST /api/v1/platform/orgs/{orgId}/wallet-accounts/google/managed new operation",
@@ -14930,6 +16330,46 @@
     "note": "POST /wallet-providers/reissue sends every active Google or Samsung copy of an org's passes again. A key needs passes:write."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.apiVersion: enum value \"2026-12-02\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints 201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpoints",
@@ -14938,12 +16378,76 @@
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpoints",
+    "op": "POST /api/v1/webhook-endpoints",
+    "change": "body.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints body.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.postWebhookEndpoints",
     "op": "POST /api/v1/webhook-endpoints",
     "change": "body.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsByIdCapturesByCaptureIdReplay",
+    "op": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay",
+    "change": "201.type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "POST /api/v1/webhook-endpoints/{id}/captures/{captureId}/replay 201.type: enum value \"pass.replaced\" added",
@@ -14962,6 +16466,38 @@
     "note": "The old signing secret may now stay valid for 1 hour or 7 days (168) as well as 0, 24 or 72 hours."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"connection.conflict\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"connection.health_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"connection.op_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"connection.run_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsByIdTest",
+    "op": "POST /api/v1/webhook-endpoints/{id}/test",
+    "change": "body.type: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/{id}/test body.type: enum value \"pass.replaced\" added",
     "class": "additive",
     "operationId": "webhooks.postWebhookEndpointsByIdTest",
@@ -14970,12 +16506,84 @@
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
   },
   {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.apiVersion: enum value \"2026-12-02\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.apiVersion: enum value \"2026-12-02\" added",
+    "note": "Webhook endpoints accept apiVersion 2026-12-02: events then carry links[] to the connected records of the pass."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "notable",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "201.endpoint.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
+  },
+  {
     "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "class": "notable",
     "operationId": "webhooks.postWebhookEndpointsCapture",
     "op": "POST /api/v1/webhook-endpoints/capture",
     "change": "201.endpoint.eventTypes[]: enum value \"pass.replaced\" added",
     "note": "New event pass.replaced: an identity move replaced a pass. The payload names the replacement."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.conflict\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"connection.conflict\" added",
+    "note": "Webhook event connection.conflict: both sides changed a field, with the winner. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.health_changed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"connection.health_changed\" added",
+    "note": "Webhook event connection.health_changed: a connection health moved, with from, to and errorCode. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.op_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"connection.op_failed\" added",
+    "note": "Webhook event connection.op_failed: an outbound write ran out of retries. Live only."
+  },
+  {
+    "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"connection.run_failed\" added",
+    "class": "additive",
+    "operationId": "webhooks.postWebhookEndpointsCapture",
+    "op": "POST /api/v1/webhook-endpoints/capture",
+    "change": "body.eventTypes[]: enum value \"connection.run_failed\" added",
+    "note": "Webhook event connection.run_failed: a connection run ended in error. Live only."
   },
   {
     "key": "POST /api/v1/webhook-endpoints/capture body.eventTypes[]: enum value \"pass.replaced\" added",
@@ -15008,6 +16616,14 @@
     "op": "PUT /api/v1/brand/web-logo",
     "change": "200.personal: field added",
     "note": "Organizations carry personal: true for a personal org."
+  },
+  {
+    "key": "PUT /api/v1/connections/{id}/outbound new operation",
+    "class": "additive",
+    "operationId": "connections.putConnectionsByIdOutbound",
+    "op": "PUT /api/v1/connections/{id}/outbound",
+    "change": "new operation",
+    "note": "Turn outbound sync on or off for a connection."
   },
   {
     "key": "PUT /api/v1/identities/{id}/push-key 200.handle: field added",

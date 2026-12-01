@@ -44,5 +44,14 @@ describe('every org-insert path writes an entitlements row', () => {
     );
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) expect(r.preset, r.slug).toBe('legacy');
+    const billing = await all<{ slug: string; accounts: number; active: number }>(
+      env.DB,
+      `SELECT o.slug,
+         (SELECT COUNT(*) FROM billing_accounts a WHERE a.org_id = o.id AND a.billable = 0) AS accounts,
+         (SELECT COUNT(*) FROM billing_subscriptions b WHERE b.org_id = o.id AND b.status = 'active' AND b.plan_id = 'legacy') AS active
+       FROM orgs o WHERE o.id IN (SELECT org_id FROM templates WHERE origin = ?)`,
+      ['baked'],
+    );
+    for (const r of billing) expect([r.accounts, r.active], r.slug).toEqual([1, 1]);
   });
 });

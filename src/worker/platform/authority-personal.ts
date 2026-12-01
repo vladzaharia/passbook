@@ -15,6 +15,8 @@ export const PERSONAL_ORG_TABLES = [
   'org_entitlements',
   'org_invitations',
   'org_memberships',
+  'billing_accounts',
+  'billing_subscriptions',
 ] as const;
 /** Unlimited: the plan id `legacy`. A personal org never changes plan. */
 const PERSONAL_PRESET = 'legacy';

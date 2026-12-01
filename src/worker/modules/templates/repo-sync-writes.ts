@@ -3,6 +3,7 @@ import { tenantSql } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { readPart, writePart } from '../../platform/authority-include.ts';
 import { addOrgEntitlements } from '../../platform/entitlements.ts';
+import type { Ids } from '../../platform/ids.ts';
 import { RACE_TEMPLATE_VERSION_INSERT } from '../scan/race-tags.ts';
 import type { NewVersion } from './repo.ts';
 import { versionStatementSql } from './repo.ts';
@@ -43,13 +44,17 @@ const TEMPLATE_COLUMNS = [
 ];
 
 /** Creates a baked org (and its `legacy` entitlements row) on first sight (the caller read that the slug was free). */
-export function addBakedOrg(g: Grant, o: { id: string; slug: string; name: string; now: number }) {
+export function addBakedOrg(
+  g: Grant,
+  ids: Ids,
+  o: { id: string; slug: string; name: string; now: number },
+) {
   g.insertSelect(
     'orgs',
     ['id', 'slug', 'name', 'created_at', 'updated_at'],
     [o.id, o.slug, o.name, o.now, o.now],
   );
-  addOrgEntitlements(g, o.id, 'legacy', o.now);
+  addOrgEntitlements(g, ids, o.id, 'legacy', o.now);
 }
 
 /** The adoption marker moves only from the value this build read; the hash follows it. */

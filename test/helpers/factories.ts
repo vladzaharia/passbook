@@ -77,6 +77,17 @@ export async function makeOrg(
     'INSERT INTO org_entitlements (org_id, preset, updated_at) VALUES (?, ?, ?)',
     [row.id, preset, now],
   );
+  await run(
+    f.env.DB,
+    'INSERT INTO billing_accounts (org_id, payer_org_id, billable, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+    [row.id, row.id, preset === 'legacy' || preset === 'developer' ? 0 : 1, now, now],
+  );
+  await run(
+    f.env.DB,
+    `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
+     VALUES (?, ?, 1, ?, 'month', 'active', ?, 'new')`,
+    [f.ids.id(), row.id, preset, now],
+  );
   return row;
 }
 

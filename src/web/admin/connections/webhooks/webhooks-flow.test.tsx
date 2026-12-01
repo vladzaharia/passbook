@@ -87,7 +87,7 @@ describe('add endpoint (the outbound path of the wizard)', () => {
     await typeUrl(user, 'https://hooks.example.com/x');
     await next(user);
     const picks = await screen.findByRole('group', { name: 'Quick picks' });
-    expect(within(picks).getAllByRole('button')).toHaveLength(6);
+    expect(within(picks).getAllByRole('button')).toHaveLength(7);
     await user.click(within(picks).getByRole('button', { name: 'Scans' }));
     expect(within(picks).getByRole('button', { name: 'Scans' })).toHaveAttribute(
       'aria-pressed',

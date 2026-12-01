@@ -13,7 +13,7 @@ import type { QueuedMark } from '../../roll-call/roll-call-model.ts';
 import { useRollCall } from '../../roll-call/use-roll-call.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { isDeskRole } from '../../ui/place.ts';
-import { useDevices, useShift } from './use-floor-data.ts';
+import { useDevices } from './use-floor-data.ts';
 import type { Hub } from './use-hub.ts';
 
 const ROLL = ACCESS_COPY.roll;
@@ -32,7 +32,6 @@ export function useFloor({
   tracks,
   wide,
   view,
-  shiftStart,
   onBlocked,
 }: {
   api: ScanApi;
@@ -45,7 +44,6 @@ export function useFloor({
   /** The floor column is showing. */
   wide: boolean;
   view: string;
-  shiftStart: number;
   onBlocked: (info: FailInfo) => void;
 }) {
   const desk = isDeskRole(session);
@@ -88,9 +86,8 @@ export function useFloor({
     setRollView(open);
   }, [open]);
   const gate = { online, kick: hub.pulses * 2 + Number(hub.up) };
-  // Presence and shift totals do not move with a scan: their own timers carry them.
+  // Presence does not move with a scan: its own timer carries it.
   const devices = useDevices(api, { ...gate, kick: 0, active: desk && wide });
-  const shift = useShift(api, shiftStart, { ...gate, kick: 0, active: wide });
-  return { desk, tracks, hub, inside, roll, devices, shift };
+  return { desk, tracks, hub, inside, roll, devices };
 }
 export type Floor = ReturnType<typeof useFloor>;

@@ -107,7 +107,7 @@ describe('payload allowlist', () => {
     expect(event).toMatchObject({
       id: r.eventId,
       type,
-      apiVersion: '2026-11-20',
+      apiVersion: '2026-12-02',
       createdAt: r.at,
       orgId: 'org1',
       mode: 'live',
