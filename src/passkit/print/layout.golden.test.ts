@@ -16,8 +16,8 @@ describe('golden scenes', () => {
     ['every-card', inputFor(EVERY, 'cr80')],
     ['every-solo', inputFor(EVERY, 'cr80', { faces: 'front' })],
     ['every-half', inputFor(EVERY, 'half')],
-    ['every-half-mono', inputFor(EVERY, 'half', { mode: 'mono' })],
-    ['every-card-mono', inputFor(EVERY, 'cr80', { mode: 'mono' })],
+    ['every-half-mono', inputFor(EVERY, 'half', { ink: 'mono' })],
+    ['every-card-mono', inputFor(EVERY, 'cr80', { ink: 'mono' })],
   ] as const)('%s', async (name, input) => {
     await golden(name, layoutScene(input));
   });

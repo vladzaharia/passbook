@@ -109,7 +109,7 @@ export const LABEL_PT: Record<StockClass, number> = { card: 6, strip: 7, half: 7
 export const LABEL_GAP: Record<StockClass, number> = { card: 0.6, strip: 0.8, half: 0.8, page: 1 };
 
 /** The role a label takes: `fg` over a coloured fill, `accent` on paper (02 1.2). */
-function labelRole(ctx: FaceCtx, rect: Rect): 'fg' | 'accent' {
+export function labelRole(ctx: FaceCtx, rect: Rect): 'fg' | 'accent' {
   const x = rect.x + rect.w / 2;
   const y = rect.y + rect.h / 2;
   let under: Placed | undefined;

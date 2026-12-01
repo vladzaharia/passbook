@@ -49,6 +49,14 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
       at: at(face),
       detail: 'no door face, need 1 door code',
     });
+  for (const face of faces)
+    for (const p of face.placed)
+      if ((p.slot.type === 'code' || p.slot.type === 'typed') && p.slot.when)
+        issues.push({
+          code: 'PRINT_CODE_WHEN',
+          at: at(face, p.slot.id),
+          detail: `a ${p.slot.type} slot that an option can hide`,
+        });
   for (const face of faces) {
     const codes = face.placed.filter((p) => p.slot.type === 'code');
     if (!isDoorFace(design, face)) {

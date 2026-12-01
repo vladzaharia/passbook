@@ -75,7 +75,23 @@ describe('registry', () => {
 
   it('builds the check context from the generated motifs and parts', () => {
     const ctx = printContext();
-    expect([...ctx.motifs].sort()).toEqual(['phone-frame', 'rosette']);
+    expect([...ctx.motifs].sort()).toEqual([
+      'aurora',
+      'bar',
+      'beams',
+      'calendar-rings',
+      'entrance-plan',
+      'guilloche',
+      'linked-rings',
+      'phone-frame',
+      'rosette',
+      'route-arc',
+      'seat-map',
+      'site-plan',
+      'street-map',
+      'sunburst',
+      'towers',
+    ]);
     expect(ctx.parts.size).toBe(0);
   });
 });

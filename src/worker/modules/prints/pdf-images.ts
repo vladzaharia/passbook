@@ -111,6 +111,21 @@ export async function loadPhoto(
   return { id: `photo:${row.sha1}`, bytes };
 }
 
+/** The template's print art, each file under the print-art cap; a missing one is left out and logged. */
+async function loadPrint(
+  ctx: ServiceContext,
+  pass: Pass,
+  files: PaperFiles,
+  cache: ImageCache,
+): Promise<Record<string, ImageSource>> {
+  const out: Record<string, ImageSource> = {};
+  for (const [slot, name] of Object.entries(files.print ?? {})) {
+    const source = await load(ctx, pass, name, cache, PRINT_ART_MAX_BYTES);
+    if (source) out[slot] = source;
+  }
+  return out;
+}
+
 /** The logo, art and photo files of a print, as PNG bytes. A missing file is left out and logged. */
 export async function loadImages(
   ctx: ServiceContext,
@@ -118,13 +133,25 @@ export async function loadImages(
   files: PaperFiles,
   cache: ImageCache = new Map(),
   audience: 'holder' | 'staff' = 'staff',
-): Promise<{ logo?: ImageSource; art?: ImageSource; photo?: ImageSource }> {
-  const [logo, art, photo] = await Promise.all([
+  withPrint = false,
+): Promise<{
+  logo?: ImageSource;
+  art?: ImageSource;
+  photo?: ImageSource;
+  print?: Record<string, ImageSource>;
+}> {
+  const [logo, art, photo, print] = await Promise.all([
     files.logo ? load(ctx, pass, files.logo, cache) : undefined,
     files.art ? load(ctx, pass, files.art, cache, PRINT_ART_MAX_BYTES) : undefined,
     files.photo ? loadPhoto(ctx, pass, audience) : undefined,
+    withPrint ? loadPrint(ctx, pass, files, cache) : undefined,
   ]);
-  return { ...(logo ? { logo } : {}), ...(art ? { art } : {}), ...(photo ? { photo } : {}) };
+  return {
+    ...(logo ? { logo } : {}),
+    ...(art ? { art } : {}),
+    ...(photo ? { photo } : {}),
+    ...(print && Object.keys(print).length > 0 ? { print } : {}),
+  };
 }
 
 /** The `onImageError` that logs a refused image with a stable code. */
@@ -144,7 +171,8 @@ export async function imageIds(
   pass: Pass,
   files: PaperFiles,
   audience: 'holder' | 'staff' = 'staff',
-): Promise<{ logo?: string; art?: string; photo?: string }> {
+  withPrint = false,
+): Promise<{ logo?: string; art?: string; photo?: string; print?: Record<string, string> }> {
   const id = async (name: string | undefined): Promise<string | undefined> => {
     if (!name) return undefined;
     try {
@@ -156,12 +184,26 @@ export async function imageIds(
       return 'missing';
     }
   };
-  const [logo, art, photo] = await Promise.all([
+  const printIds = async (): Promise<Record<string, string>> => {
+    const entries = await Promise.all(
+      Object.entries(files.print ?? {}).map(
+        async ([slot, name]) => [slot, await id(name)] as const,
+      ),
+    );
+    return Object.fromEntries(entries.filter((e): e is [string, string] => e[1] !== undefined));
+  };
+  const [logo, art, photo, print] = await Promise.all([
     id(files.logo),
     id(files.art),
     files.photo
       ? photoRow(ctx, pass, audience).then((r) => (r ? `photo:${r.sha1}` : 'none'))
       : undefined,
+    withPrint ? printIds() : undefined,
   ]);
-  return { ...(logo ? { logo } : {}), ...(art ? { art } : {}), ...(photo ? { photo } : {}) };
+  return {
+    ...(logo ? { logo } : {}),
+    ...(art ? { art } : {}),
+    ...(photo ? { photo } : {}),
+    ...(print && Object.keys(print).length > 0 ? { print } : {}),
+  };
 }
