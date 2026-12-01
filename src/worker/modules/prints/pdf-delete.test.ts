@@ -12,7 +12,7 @@ import {
 } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { dropPrintPdfs } from './pdf-drop.ts';
-import { bulkKey, pdfKey } from './pdf-store.ts';
+import { bulkPartKey, pdfKey } from './pdf-store.ts';
 import { sweepPrintPdfs } from './pdf-sweep.ts';
 import { pdfKit } from './pdf-test-fixtures.ts';
 
@@ -50,13 +50,13 @@ describe('PDF deletion hooks', () => {
       [gone.id],
     );
     await put(bucket, pdfKey(kit.org.id, 'purged-pass', 'no-such-print'));
-    await put(bucket, bulkKey(kit.org.id, 'job-recent-0123456789', 'pdf'));
+    await put(bucket, bulkPartKey(kit.org.id, 'job-recent-0123456789', 1));
     const ctx = jobCtxOf(kit);
     await sweepPrintPdfs(ctx);
     expect(await keys(bucket)).toEqual(
       [
         pdfKey(kit.org.id, live.id, kept.id),
-        bulkKey(kit.org.id, 'job-recent-0123456789', 'pdf'),
+        bulkPartKey(kit.org.id, 'job-recent-0123456789', 1),
       ].sort(),
     );
     await sweepPrintPdfs({ ...ctx, clock: { now: () => Date.now() + 8 * DAY } });

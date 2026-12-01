@@ -54,7 +54,7 @@ describe('designer lazy boundaries', () => {
     'web/admin/templates/designer/scan/scan-mode.tsx',
     'web/admin/templates/designer/wallets/wallets-mode.tsx',
     'web/admin/templates/designer/paper-preview.tsx',
-    'web/admin/templates/designer/paper-editor.tsx',
+    'web/admin/templates/designer/print-section.tsx',
     'web/admin/templates/designer/section-stamps.tsx',
     'web/admin/templates/designer/section-inputs.tsx',
     'web/admin/templates/designer/section-fields.tsx',
