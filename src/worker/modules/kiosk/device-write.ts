@@ -36,6 +36,8 @@ import { requireKioskGates, validateKioskSettings } from './settings.ts';
 type KioskCreate = Extract<z.infer<typeof CreateSessionDeviceSchema>, { deviceRole: 'kiosk' }>;
 type KioskUpdate = Extract<z.infer<typeof UpdateSessionDeviceSchema>, { kiosk: unknown }>;
 
+// The setup types list the creatable roles; a kiosk is stored as one by this module only.
+const kioskRole = 'kiosk' as unknown as 'scan';
 const CHANGED = 'This device changed. Reload its settings and try again.';
 const CODES = {
   config: 'SCANNING_DEVICE_CHANGED',
@@ -89,7 +91,7 @@ export async function createKioskDevice(
   const made = scanningDeviceStatements(
     g,
     ctx,
-    { ...plan, settings: stored, input: { ...plan.input, deviceRole: 'kiosk' } },
+    { ...plan, settings: stored, input: { ...plan.input, deviceRole: kioskRole } },
     capture,
   );
   g.add(
