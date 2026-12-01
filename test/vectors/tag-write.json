@@ -4135,7 +4135,8 @@
       "lock": "permanent",
       "input": {
         "permanentAllowed": true,
-        "cc": [225, 16, 18, 0]
+        "cc": [225, 16, 18, 0],
+        "auth0": [48, 0, 0, 0]
       },
       "tag": "lock-permanent",
       "frames": ["A2030000000F", "A228FFFF0000", "A2020000FFFF"],

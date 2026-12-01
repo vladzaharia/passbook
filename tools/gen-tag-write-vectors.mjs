@@ -207,7 +207,7 @@ for (const chip of Object.keys(TYPE2_CHIPS)) {
       `${chip} lock permanent`,
       chip,
       'permanent',
-      { permanentAllowed: true, cc, ...(cfg ? { cfg } : {}) },
+      { permanentAllowed: true, cc, ...(cfg ? { cfg } : { auth0: [0x30, 0, 0, 0] }) },
       'lock-permanent',
     ),
   );

@@ -45,7 +45,7 @@ export function type2Sim(chip: Type2Chip, seed: Record<number, string> = {}): Ty
     if (p < 2 || p > last) return false;
     // AUTH0: pages from it up need the password (no PROT-only reads modelled).
     const auth0 = cfg ? (mem.get(cfg.cfg0)?.[3] ?? 0xff) : 0xff;
-    if (cfg && !authed && p >= 4 && p >= auth0) return false;
+    if (cfg && !authed && p >= auth0) return false;
     if (p === 2)
       mem.set(2, [
         old[0] ?? 0,

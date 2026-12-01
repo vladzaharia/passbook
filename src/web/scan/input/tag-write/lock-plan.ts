@@ -60,7 +60,12 @@ export interface Type2LockInput {
   cfg?: { cfg0: number[]; cfg1: number[] };
   /** `permanent` only: page 3 as read; it must hold a valid CC. */
   cc?: number[];
-  /** `password` only: the caller already ran PWD_AUTH with the tag's current password. */
+  /** Ultralight C `permanent` only: page 2Ah (AUTH0 in byte 0) as read. */
+  auth0?: number[];
+  /**
+   * The caller already authenticated with the tag's current password (`1B`). Without it, a tag whose AUTH0
+   * covers the pages the plan writes is refused as `ALREADY_PROTECTED`, for `password` and `permanent`.
+   */
   authenticated?: boolean;
 }
 
@@ -116,7 +121,7 @@ export function planType2Lock(input: Type2LockInput): Type2LockResult {
     if (input.cfg?.cfg0.length !== 4 || input.cfg.cfg1.length !== 4)
       return { ok: false, reason: 'CONFIG_REQUIRED' };
     if (((input.cfg.cfg1[0] ?? 0) & CFGLCK) !== 0) return { ok: false, reason: 'CONFIG_LOCKED' };
-    const protectedNow = (input.cfg.cfg0[3] ?? 0xff) <= cfg.pwd;
+    const protectedNow = (input.cfg.cfg0[3] ?? 0xff) <= cfg.pack;
     if (protectedNow && !input.authenticated) return { ok: false, reason: 'ALREADY_PROTECTED' };
     const cfg1 = [(input.cfg.cfg1[0] ?? 0) & ACCESS_KEEP, ...input.cfg.cfg1.slice(1)];
     const cfg0 = [...input.cfg.cfg0.slice(0, 3), AUTH0_FIRST_PAGE];
@@ -153,6 +158,11 @@ export function planType2Lock(input: Type2LockInput): Type2LockResult {
     if (((input.cfg.cfg1[0] ?? 0) & CFGLCK) !== 0) return { ok: false, reason: 'CONFIG_LOCKED' };
     // AUTH0 at or below the CFG1 page protects every page this plan writes after page 3.
     if ((input.cfg.cfg0[3] ?? 0xff) <= cfg.cfg1 && !input.authenticated)
+      return { ok: false, reason: 'ALREADY_PROTECTED' };
+  } else if (row.lock !== undefined) {
+    // Ultralight C: AUTH0 (page 2Ah, byte 0) covers pages from it up, the dynamic lock page included.
+    if (input.auth0?.length !== 4) return { ok: false, reason: 'CONFIG_REQUIRED' };
+    if ((input.auth0[0] ?? 0x30) <= row.lock && !input.authenticated)
       return { ok: false, reason: 'ALREADY_PROTECTED' };
   }
   const cc3 = [cc[0], cc[1] ?? 0, cc[2] ?? 0, (cc[3] ?? 0) | 0x0f];

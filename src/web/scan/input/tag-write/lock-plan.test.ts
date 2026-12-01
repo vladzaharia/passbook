@@ -21,7 +21,7 @@ const permanent = (chip: KnownType2Chip) =>
     lock: 'permanent',
     permanentAllowed: true,
     cc: CC,
-    ...(rowOf(chip).cfg ? { cfg: CFG } : {}),
+    ...(rowOf(chip).cfg ? { cfg: CFG } : { auth0: [0x30, 0, 0, 0] }),
   });
 
 describe('password plan', () => {
@@ -62,12 +62,13 @@ describe('password plan', () => {
       reason: 'ALREADY_PROTECTED',
     });
     expect(planType2Lock({ ...base, cfg: prot, authenticated: true })).toMatchObject({ ok: true });
-    expect(planType2Lock({ ...base, cfg: { ...prot, cfg0: [0, 0, 0, 0x2c] } })).toMatchObject({
+    expect(planType2Lock({ ...base, cfg: { ...prot, cfg0: [0, 0, 0, 0x2d] } })).toMatchObject({
       ok: true,
     });
-    expect(planType2Lock({ ...base, cfg: { ...prot, cfg0: [0, 0, 0, 0x2b] } })).toMatchObject({
-      reason: 'ALREADY_PROTECTED',
-    });
+    for (const auth0 of [0x2b, 0x2c])
+      expect(planType2Lock({ ...base, cfg: { ...prot, cfg0: [0, 0, 0, auth0] } })).toMatchObject({
+        reason: 'ALREADY_PROTECTED',
+      });
   });
 
   it('refuses a password on Ultralight C, and needs the password and config as read', () => {
@@ -207,6 +208,10 @@ describe('permanent plan', () => {
     expect(planType2Lock({ ...base, cfg: { ...prot, cfg0: [0, 0, 0, 0x2b] } })).toMatchObject({
       ok: true,
     });
+    expect(planType2Lock({ ...base, cfg: { ...prot, cfg0: [0, 0, 0, 0x2a] } })).toEqual({
+      ok: false,
+      reason: 'ALREADY_PROTECTED',
+    });
     expect(planType2Lock({ ...base, cfg: { cfg0: CFG.cfg0, cfg1: [0x40, 0, 0, 0] } })).toEqual({
       ok: false,
       reason: 'CONFIG_LOCKED',
@@ -239,6 +244,26 @@ describe('permanent plan', () => {
     expect(r.plan.frames.some((f) => !isType2FrameAllowed(f, { chip: 'ntag213' }, false))).toBe(
       true,
     );
+  });
+
+  it('on Ultralight C needs AUTH0 (page 2Ah) and refuses when it covers the lock page', () => {
+    const base = {
+      chip: 'mf0ulc' as const,
+      lock: 'permanent' as const,
+      permanentAllowed: true,
+      cc: CC,
+    };
+    expect(planType2Lock(base)).toEqual({ ok: false, reason: 'CONFIG_REQUIRED' });
+    expect(planType2Lock({ ...base, auth0: [0x30, 0, 0, 0] })).toMatchObject({ ok: true });
+    expect(planType2Lock({ ...base, auth0: [0x29, 0, 0, 0] })).toMatchObject({ ok: true });
+    for (const a of [0x28, 0x03, 0x00])
+      expect(planType2Lock({ ...base, auth0: [a, 0, 0, 0] })).toEqual({
+        ok: false,
+        reason: 'ALREADY_PROTECTED',
+      });
+    expect(planType2Lock({ ...base, auth0: [0x28, 0, 0, 0], authenticated: true })).toMatchObject({
+      ok: true,
+    });
   });
 
   it('needs CFG1 on a chip with a config page', () => {
