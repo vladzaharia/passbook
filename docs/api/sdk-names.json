@@ -2415,6 +2415,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanDeviceDiagnostics": {
+    "resource": "terminal.diagnostics",
+    "method": "report",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanDevicesByIdSignOut": {
     "resource": "terminal.devices",
     "method": "signOut",

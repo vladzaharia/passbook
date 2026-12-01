@@ -13,6 +13,7 @@ import { listMyOrgMemberships } from '../orgs/access.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { orgIdOf, tenantAuthorityOf } from '../passes/http.ts';
 import type { ScanActor } from './actor.ts';
+import { allowedSurfacesFor } from './allowed-surfaces.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { scannerHasTemplates } from './repo-device.ts';
 import type { GuardReads } from './repo-guard.ts';
@@ -225,13 +226,16 @@ export async function scanWorkspace(
     session: current
       ? session
       : { ...session, accepts: null, settings: { ...session.settings, acceptAllTemplates: false } },
-    device: withoutFollows(
-      deviceDto(
-        observed.device,
-        ctx.clock.now(),
-        current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
+    device: {
+      ...withoutFollows(
+        deviceDto(
+          observed.device,
+          ctx.clock.now(),
+          current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
+        ),
       ),
-    ),
+      allowedSurfaces: await allowedSurfacesFor(ctx, actor.orgId, actor.mode),
+    },
   };
 }
 export async function reportScanDevice(

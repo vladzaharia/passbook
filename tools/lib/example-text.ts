@@ -69,6 +69,8 @@ export function familyOf(op: string): Family {
  */
 export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
   scan: {
+    // contracts/native-shell.ts: a crash's code, never prose.
+    'report.detail': ['EXC_BAD_ACCESS SIGSEGV'],
     'event.note': [
       'Doors open 30 minutes early for members.',
       'Youth league night: no outside shoes past the mat line.',

@@ -549,6 +549,7 @@
   "scan.postScanActions",
   "scan.postScanBatch",
   "scan.postScanDevice",
+  "scan.postScanDeviceDiagnostics",
   "scan.postScanDevicesByIdPause",
   "scan.postScanDevicesByIdResume",
   "scan.postScanDevicesByIdSignOut",
