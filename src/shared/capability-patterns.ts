@@ -13,6 +13,8 @@ export const CAPABILITY_SHAPES: [RegExp, string][] = [
   [new RegExp(`(\\/(?:preview|join|invite|p|b|d|j|t|w\\/i|w)\\/)${TOKEN}`, 'gi'), '$1[redacted]'],
   // The print claim link: /a#<token> (the print code rides in the fragment).
   [/(\/a#)[A-Za-z0-9_.~-]{6,}/gi, '$1[redacted]'],
+  // The claim grant: /print-claims/<grant>/pass.pkpass and /google.
+  [/(\/print-claims\/)[A-Za-z0-9_.~-]{12,}/gi, '$1[redacted]'],
   // ?t=, ?sig=, ?code= and the other query tokens.
   [/([?&](?:t|token|code|key|state|sig|exp|p|m)=)[^&\s"]+/gi, '$1[redacted]'],
   // The scanner pairing fragment.

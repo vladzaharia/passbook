@@ -10,6 +10,7 @@ import { handleMessageRuleCheck } from '../modules/message-rules/jobs.ts';
 import { handleLentWindow } from '../modules/nfc/lent-window.ts';
 import { handleOperationRun } from '../modules/operations/jobs.ts';
 import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
+import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePrintsBulk } from '../modules/prints/jobs.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
 import { handleForkUpdate } from '../modules/templates/fork-updates-job.ts';
@@ -61,6 +62,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'channel.entitlement': handleEntitlementApply,
   'channel.replace_code': handleReplaceCode,
   'prints.bulk': handlePrintsBulk,
+  'prints.claimed_rotate': handleClaimedRotate,
   'operation.run': handleOperationRun,
 };
 
@@ -122,6 +124,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'prints.bulk':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'catalog.publish_move':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'prints.claimed_rotate':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'operation.run':
       return JOB_HANDLERS[job.kind](job, ctx);

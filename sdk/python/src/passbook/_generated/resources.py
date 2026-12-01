@@ -2915,7 +2915,7 @@ class PrintDesignsResource:
         *,
         template_id: str | None = None,
         kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | None = None,
-        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
+        size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | None = None,
         blueprint: str | None = None,
         has: str | None = None,
         **opts: _Unpack[RequestOptions],
@@ -2928,7 +2928,7 @@ class PrintDesignsResource:
         org_id: str,
         id: str,
         *,
-        size: _Literal["a4", "letter", "half", "cr80", "cr80p", "stub", "atb", "a6", "dl", "half-letter"] | None = None,
+        size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintDesignsRetrieveResult:
         """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
@@ -3305,6 +3305,15 @@ class PassesPrintsResource:
         """Print a ticket; an earlier print of the pass is voided `POST /api/v1/passes/{id}/prints`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/prints", result=m.PassesPrintsCreateResult, **opts)
 
+    def download_art(
+        self,
+        id: str,
+        name: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """A print-art image of the print page, for staff `GET /api/v1/passes/{id}/print/art/{name}`"""
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/print/art/{_p(name)}", raw=True, **opts)
+
     def download_asset(
         self,
         id: str,
@@ -3585,16 +3594,19 @@ class PrintJobsResource:
         body: m.PrintJobsCreateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintJobsCreateResult:
-        """Print up to 50 passes of one org into one PDF; a job renders it `POST /api/v1/passes/bulk-print`"""
+        """Print up to 50 passes of one org into PDFs by size and face; a job renders them `POST /api/v1/passes/bulk-print`"""
         return self._core.request("POST", "/api/v1/passes/bulk-print", body=body, result=m.PrintJobsCreateResult, **opts)
 
     def download_pdf(
         self,
         job_id: str,
+        *,
+        part: int | None = None,
+        order: _Literal["same", "reverse"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> httpx.Response:
-        """The combined PDF of a finished bulk Print job `GET /api/v1/passes/bulk-print/{jobId}/pdf`"""
-        return self._core.request("GET", f"/api/v1/passes/bulk-print/{_p(job_id)}/pdf", raw=True, **opts)
+        """A finished bulk Print job as a PDF: one part, or every part when `part` is left out `GET /api/v1/passes/bulk-print/{jobId}/pdf`"""
+        return self._core.request("GET", f"/api/v1/passes/bulk-print/{_p(job_id)}/pdf", query={"part": part, "order": order}, raw=True, **opts)
 
     def retrieve(
         self,

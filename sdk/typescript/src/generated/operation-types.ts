@@ -1060,7 +1060,7 @@ export type OrgsUpdatePassSetupResult = PassSetupResult;
 export type PrintDesignsListQuery = {
   templateId?: string;
   kind?: "admission" | "membership" | "permit" | "coupon" | "pickup" | "journey" | "booking" | "stay" | "badge" | "credential";
-  size?: "a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter";
+  size?: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
   blueprint?: string;
   has?: string;
 };
@@ -1078,7 +1078,7 @@ export type PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfP
 
 /** Query of `printDesigns.retrieve`. */
 export type PrintDesignsRetrieveQuery = {
-  size?: "a4" | "letter" | "half" | "cr80" | "cr80p" | "stub" | "atb" | "a6" | "dl" | "half-letter";
+  size?: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
 };
 
 /** Response of `printDesigns.retrieve`. */
@@ -1209,6 +1209,12 @@ export type PrintJobsCreateResult = PrintJobsCreateResponse;
 
 /** Response of `printJobs.retrieve`. */
 export type PrintJobsRetrieveResult = PrintJobsRetrieveResponse;
+
+/** Query of `printJobs.downloadPdf`. */
+export type PrintJobsDownloadPdfQuery = {
+  part?: number;
+  order?: "same" | "reverse";
+};
 
 /** Request body of `passes.bulkReissue`. */
 export type PassesBulkReissueBody = PassesBulkReissueParams;

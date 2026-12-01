@@ -28150,16 +28150,21 @@
                   "items": {
                     "type": "string",
                     "enum": [
-                      "a4",
                       "letter",
-                      "half",
+                      "legal",
+                      "tabloid",
+                      "ledger",
+                      "half-letter",
+                      "third-letter",
+                      "postcard",
                       "cr80",
                       "cr80p",
                       "stub",
                       "atb",
+                      "a4",
+                      "half",
                       "a6",
-                      "dl",
-                      "half-letter"
+                      "dl"
                     ]
                   },
                   "description": "Sizes it has a frame for."
@@ -28247,16 +28252,21 @@
           "size": {
             "type": "string",
             "enum": [
-              "a4",
               "letter",
-              "half",
+              "legal",
+              "tabloid",
+              "ledger",
+              "half-letter",
+              "third-letter",
+              "postcard",
               "cr80",
               "cr80p",
               "stub",
               "atb",
+              "a4",
+              "half",
               "a6",
-              "dl",
-              "half-letter"
+              "dl"
             ]
           },
           "faces": {
@@ -28311,6 +28321,87 @@
           "mono": {
             "type": "boolean",
             "description": "One ink: the card printer K panel."
+          },
+          "edits": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "hide": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "bind": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "pattern": "^[a-z][A-Za-z0-9.]{0,31}$"
+                        }
+                      },
+                      "required": [
+                        "role"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                        }
+                      },
+                      "required": [
+                        "field"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Slot edits by slot id. The door code and its typed form take none."
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "maxItems": 8
+                }
+              ]
+            },
+            "description": "Values for the template fields the edits bind."
+          },
+          "back": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 550
+            },
+            "maxItems": 6,
+            "description": "Back blocks, one string each."
           }
         },
         "required": [
@@ -28389,16 +28480,21 @@
             "items": {
               "type": "string",
               "enum": [
-                "a4",
                 "letter",
-                "half",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
                 "cr80",
                 "cr80p",
                 "stub",
                 "atb",
+                "a4",
+                "half",
                 "a6",
-                "dl",
-                "half-letter"
+                "dl"
               ]
             },
             "description": "Sizes it has a frame for."
@@ -53800,6 +53896,15 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "face": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back",
+              "all"
+            ],
+            "default": "all"
           }
         },
         "required": [
@@ -53878,13 +53983,54 @@
           },
           "lossy": {
             "type": "boolean"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "part": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "face": {
+                  "type": "string",
+                  "enum": [
+                    "front",
+                    "back",
+                    "all"
+                  ]
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "pages": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "part",
+                "label",
+                "size",
+                "face",
+                "count",
+                "pages"
+              ]
+            }
           }
         },
         "required": [
           "state",
           "count",
           "skipped",
-          "lossy"
+          "lossy",
+          "parts"
         ]
       },
       "PassesPrintsCreateResponse": {
@@ -53939,6 +54085,13 @@
               "null"
             ]
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "size": {
             "type": "string"
           },
@@ -53956,6 +54109,7 @@
           "createdAt",
           "voidedAt",
           "voidCause",
+          "claimedAt",
           "code"
         ]
       },
@@ -54016,6 +54170,13 @@
                     "null"
                   ]
                 },
+                "claimedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
                 "size": {
                   "type": "string"
                 }
@@ -54029,7 +54190,8 @@
                 "stale",
                 "createdAt",
                 "voidedAt",
-                "voidCause"
+                "voidCause",
+                "claimedAt"
               ]
             }
           },
@@ -54093,6 +54255,13 @@
               "null"
             ]
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "size": {
             "type": "string"
           }
@@ -54106,7 +54275,8 @@
           "stale",
           "createdAt",
           "voidedAt",
-          "voidCause"
+          "voidCause",
+          "claimedAt"
         ]
       },
       "PassesPrintsMarkDrawnResponse": {
@@ -54161,6 +54331,13 @@
               "null"
             ]
           },
+          "claimedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "size": {
             "type": "string"
           }
@@ -54174,7 +54351,8 @@
           "stale",
           "createdAt",
           "voidedAt",
-          "voidCause"
+          "voidCause",
+          "claimedAt"
         ]
       },
       "PassesActivityListResponse": {
@@ -54215,6 +54393,7 @@
                     "pass.channels_changed",
                     "pass.printed",
                     "pass.print_voided",
+                    "print.claimed",
                     "pass.replaced",
                     "email.queued",
                     "email.sent",
@@ -115058,6 +115237,7 @@
         "x-codes": [
           "ADDON_REQUIRED",
           "API_KEY_MISSING",
+          "BILLING_CHANGED",
           "CATALOG_NOT_FOUND",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -116187,16 +116367,21 @@
             "schema": {
               "type": "string",
               "enum": [
-                "a4",
                 "letter",
-                "half",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
                 "cr80",
                 "cr80p",
                 "stub",
                 "atb",
+                "a4",
+                "half",
                 "a6",
-                "dl",
-                "half-letter"
+                "dl"
               ],
               "description": "The paper or card size. Required without `templateId`."
             },
@@ -116256,7 +116441,7 @@
                         "photo"
                       ],
                       "sizes": [
-                        "a4"
+                        "letter"
                       ],
                       "offers": [
                         "daypass-photo"
@@ -116361,7 +116546,7 @@
               },
               "example": {
                 "design": "daypass-bold",
-                "size": "a4",
+                "size": "letter",
                 "faces": "both",
                 "face": "all",
                 "options": {
@@ -116413,6 +116598,7 @@
           "PRINT_DESIGN_FACE",
           "PRINT_DESIGN_NOT_FOUND",
           "PRINT_DESIGN_SIZE",
+          "PRINT_SLOT_LOCKED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
@@ -116474,16 +116660,21 @@
             "schema": {
               "type": "string",
               "enum": [
-                "a4",
                 "letter",
-                "half",
+                "legal",
+                "tabloid",
+                "ledger",
+                "half-letter",
+                "third-letter",
+                "postcard",
                 "cr80",
                 "cr80p",
                 "stub",
                 "atb",
+                "a4",
+                "half",
                 "a6",
-                "dl",
-                "half-letter"
+                "dl"
               ],
               "description": "Adds the slots of each face at this size."
             },
@@ -116519,7 +116710,7 @@
                     "photo"
                   ],
                   "sizes": [
-                    "a4"
+                    "letter"
                   ],
                   "offers": [
                     "daypass-photo"
@@ -120563,6 +120754,10 @@
           "method": "delete"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "BILLING_CHANGED",
           "CATALOG_NOT_FOUND",
@@ -120574,6 +120769,7 @@
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -136651,6 +136847,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CHANNEL_CLAIMED_ROTATE",
           "CHANNEL_REPLACE_ALL_OFF",
           "CHANNEL_REPLACE_WINDOW_OPEN",
           "DELIVERY_STALE",
@@ -136677,6 +136874,8 @@
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -136684,6 +136883,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -144350,6 +144550,8 @@
           "PASS_INVALID",
           "PASS_NOT_ACTIVE",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -144357,6 +144559,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -146499,6 +146702,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CHANNEL_CLAIMED_ROTATE",
           "CHANNEL_REPLACE_ALL_OFF",
           "CHANNEL_REPLACE_WINDOW_OPEN",
           "DELIVERY_STALE",
@@ -146529,6 +146733,8 @@
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -146536,6 +146742,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -147125,6 +147332,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "CHANNEL_CLAIMED_ROTATE",
           "CHANNEL_REPLACE_ALL_OFF",
           "CHANNEL_REPLACE_WINDOW_OPEN",
           "DELIVERY_STALE",
@@ -147153,6 +147361,8 @@
           "PASS_INPUT_INVALID",
           "PASS_INVALID",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -147160,6 +147370,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STAMPS_ABOVE_MAX",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -147178,7 +147389,7 @@
     },
     "/api/v1/passes/bulk-print": {
       "post": {
-        "summary": "Print up to 50 passes of one org into one PDF; a job renders it",
+        "summary": "Print up to 50 passes of one org into PDFs by size and face; a job renders them",
         "tags": [
           "passes"
         ],
@@ -147193,7 +147404,8 @@
                 "ids": [
                   "0193a1b2-7c00-7000-8000-7df1a6663d89"
                 ],
-                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "face": "front"
               }
             }
           }
@@ -147250,7 +147462,17 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
           "IDENTITY_EXPIRED",
@@ -147259,20 +147481,42 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
+          "MODE_MISMATCH",
           "NOT_FOUND",
           "OPERATION_RUNNING",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
           "PASS_NOT_ACTIVE",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
           "PRINTING_OFF",
+          "PRINT_CLAIMED",
           "PRINT_CODE_UNAVAILABLE",
           "PRINT_CONFLICT",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STAMPS_ABOVE_MAX",
+          "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -147328,7 +147572,17 @@
                   "count": 12,
                   "skipped": 7,
                   "engine": "pdf-lib",
-                  "lossy": false
+                  "lossy": false,
+                  "parts": [
+                    {
+                      "part": 38,
+                      "label": "Day pass",
+                      "size": "cr80",
+                      "face": "front",
+                      "count": 12,
+                      "pages": 16
+                    }
+                  ]
                 }
               }
             }
@@ -147381,7 +147635,7 @@
             "session": []
           }
         ],
-        "summary": "The combined PDF of a finished bulk Print job",
+        "summary": "A finished bulk Print job as a PDF: one part, or every part when `part` is left out",
         "tags": [
           "passes"
         ],
@@ -147405,6 +147659,28 @@
             "name": "orgId",
             "in": "query",
             "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": false,
+            "name": "part",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "same",
+                "reverse"
+              ],
+              "default": "same"
+            },
+            "required": false,
+            "name": "order",
+            "in": "query"
           }
         ],
         "responses": {
@@ -147487,6 +147763,7 @@
                   "createdAt": 1795572000000,
                   "voidedAt": null,
                   "voidCause": null,
+                  "claimedAt": 1795570500000,
                   "code": "P7QK2XJ4MZ3TBWHN5RVC6DLE4A"
                 }
               }
@@ -147521,7 +147798,17 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -147529,20 +147816,41 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
           "PASS_NOT_ACTIVE",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
           "PRINTING_OFF",
+          "PRINT_CLAIMED",
           "PRINT_CODE_UNAVAILABLE",
           "PRINT_CONFLICT",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STAMPS_ABOVE_MAX",
+          "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
       },
@@ -147583,10 +147891,11 @@
                       "createdAt": 1794362400000,
                       "voidedAt": null,
                       "voidCause": "refund",
-                      "size": "a4"
+                      "claimedAt": 1795570500000,
+                      "size": "letter"
                     }
                   ],
-                  "size": "a4"
+                  "size": "letter"
                 }
               }
             }
@@ -147685,7 +147994,8 @@
                   "stale": false,
                   "createdAt": 1795399200000,
                   "voidedAt": 1795572000000,
-                  "voidCause": "manual"
+                  "voidCause": "manual",
+                  "claimedAt": 1795570500000
                 }
               }
             }
@@ -147719,21 +148029,57 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
           "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "PRINT_CLAIMED",
           "PRINT_NOT_ACTIVE",
           "PRINT_NOT_FOUND",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STAMPS_ABOVE_MAX",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -147950,7 +148296,8 @@
                   "stale": false,
                   "createdAt": 1795399200000,
                   "voidedAt": null,
-                  "voidCause": null
+                  "voidCause": null,
+                  "claimedAt": 1795570500000
                 }
               }
             }
@@ -148055,6 +148402,89 @@
           "method": "downloadAsset"
         },
         "description": "A template image used by the print page, for staff.",
+        "security": [
+          {
+            "apiKey": [
+              "passes:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "FORBIDDEN",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MODE_MISMATCH",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/passes/{id}/print/art/{name}": {
+      "get": {
+        "summary": "A print-art image of the print page, for staff",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.getPassesByIdPrintArtByName",
+        "x-sdk": {
+          "resource": "passes.prints",
+          "method": "downloadArt"
+        },
+        "description": "A print-art image used by the print page, for staff.",
         "security": [
           {
             "apiKey": [
@@ -210445,6 +210875,70 @@
         ]
       }
     },
+    "/preview/{token}/art/{name}": {
+      "get": {
+        "summary": "Print art for the TEST preview page",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPreviewByTokenArtByName",
+        "x-sdk": {
+          "resource": "public.testPreviews",
+          "method": "downloadArt",
+          "sdk": false,
+          "reason": "Public page or capability link; the signed link in the URL is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "ASSET_NOT_FOUND",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
     "/b/{token}": {
       "get": {
         "summary": "Bundle page (server-rendered HTML)",
@@ -211227,6 +211721,280 @@
           "TEMPLATE_PROVIDER_UNSUPPORTED",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/a": {
+      "get": {
+        "summary": "Add to phone page for a printed ticket (HTML)",
+        "tags": [
+          "public"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getA",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "retrieveClaimPage",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "RATE_LIMITED"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims": {
+      "post": {
+        "summary": "Claim a printed ticket for a phone",
+        "tags": [
+          "public"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "code": "NW7K2Q"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "buttons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "provider": {
+                            "type": "string",
+                            "enum": [
+                              "apple",
+                              "google"
+                            ]
+                          },
+                          "href": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider",
+                          "href"
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "buttons",
+                    "expiresAt"
+                  ]
+                },
+                "example": {
+                  "buttons": [
+                    {
+                      "provider": "apple",
+                      "href": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                    }
+                  ],
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.postPublicPrintClaims",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "createClaim",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "PASS_NOT_FOUND",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "TOKEN_SEAL_MISMATCH",
+          "VALIDATION",
+          "WALLET_ART_MISMATCH",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims/{grant}/pass.pkpass": {
+      "get": {
+        "summary": "Download the pass for a claim",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            },
+            "required": true,
+            "name": "grant",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPublicPrintClaimsByGrantPassPkpass",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "downloadPass",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "CHANNEL_OFF",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "NOT_FOUND",
+          "PASS_FILE_MISSING",
+          "PASS_NOT_FOUND",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/public/print-claims/{grant}/google": {
+      "get": {
+        "summary": "Save the pass for a claim to Google Wallet",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,128}$"
+            },
+            "required": true,
+            "name": "grant",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPublicPrintClaimsByGrantGoogle",
+        "x-sdk": {
+          "resource": "public.printClaims",
+          "method": "saveToGoogle",
+          "sdk": false,
+          "reason": "Public page or capability link; the printed code or the single-use grant is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "LINK_NOT_FOUND",
+          "NOT_FOUND",
+          "PASS_NOT_FOUND",
+          "PRINT_CLAIM_REFUSED",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "TOKEN_SEAL_MISMATCH",
+          "VALIDATION",
+          "WALLET_ART_MISMATCH",
+          "WALLET_OFFER_NOT_FOUND",
           "WALLET_PROJECTION_UNSUPPORTED"
         ]
       }

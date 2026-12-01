@@ -11,9 +11,21 @@ import {
 } from './paper.ts';
 import { overlaps, paperBoxes, QR_QUIET_MODULES, sheetLayout } from './paper-geometry.ts';
 import { halfFit } from './paper-geometry-sizes.ts';
-import { forAudience, regionSheet, usesLetter, withRegionSize } from './paper-region.ts';
+import { forAudience, regionSheet, withRegionSize } from './paper-region.ts';
 
-const NEW: PaperSize[] = ['cr80p', 'stub', 'atb', 'a6', 'dl', 'half-letter'];
+const NEW: PaperSize[] = [
+  'cr80p',
+  'stub',
+  'atb',
+  'a6',
+  'dl',
+  'half-letter',
+  'legal',
+  'tabloid',
+  'ledger',
+  'third-letter',
+  'postcard',
+];
 const inside = (inner: { x: number; y: number; w: number; h: number }, outer: typeof inner) =>
   inner.x >= outer.x - 0.001 &&
   inner.y >= outer.y - 0.001 &&
@@ -29,6 +41,35 @@ describe('new sizes', () => {
     expect(dims('a6')).toEqual([148, 105]);
     expect(dims('dl')).toEqual([210, 99]);
     expect(dims('half-letter')).toEqual([215.9, 139.7]);
+    expect(dims('legal')).toEqual([215.9, 355.6]);
+    expect(dims('tabloid')).toEqual([279.4, 431.8]);
+    expect(dims('ledger')).toEqual([431.8, 279.4]);
+    expect(dims('third-letter')).toEqual([215.9, 93.1]);
+    expect(dims('postcard')).toEqual([152.4, 101.6]);
+  });
+
+  it('lists US sizes first, A sizes last, and defaults to Letter', () => {
+    expect(PAPER_SIZES.slice(0, 7)).toEqual([
+      'letter',
+      'legal',
+      'tabloid',
+      'ledger',
+      'half-letter',
+      'third-letter',
+      'postcard',
+    ]);
+    expect(PAPER_SIZES.slice(-4)).toEqual(['a4', 'half', 'a6', 'dl']);
+    expect(resolvePaper(undefined).size).toBe('letter');
+    expect(resolvePaper({ schema: 1, size: 'a4', barcode: 'qr' }).size).toBe('a4');
+  });
+
+  it('keeps a Letter slip off every sheet: no room for cut marks', () => {
+    expect(
+      resolvePaper({ schema: 1, size: 'third-letter', barcode: 'qr', sheet: 'a4' }).sheet,
+    ).toBe(undefined);
+    expect(
+      resolvePaper({ schema: 1, size: 'third-letter', barcode: 'qr', sheet: 'letter' }).sheet,
+    ).toBe(undefined);
   });
 
   it.each(PAPER_SIZES)(
@@ -208,15 +249,14 @@ describe('schema', () => {
 });
 
 describe('region default', () => {
-  it('prints derived designs on Letter for US and Canadian zones, A4 elsewhere', () => {
+  it('prints derived designs on Letter in every zone', () => {
     const derived = resolvePaper(undefined);
     expect(withRegionSize(derived, 'America/Chicago').size).toBe('letter');
     expect(withRegionSize(derived, 'America/Indiana/Knox').size).toBe('letter');
     expect(withRegionSize(derived, 'America/Toronto').size).toBe('letter');
-    expect(withRegionSize(derived, 'Europe/Berlin').size).toBe('a4');
-    expect(withRegionSize(derived, 'America/Sao_Paulo').size).toBe('a4');
-    expect(withRegionSize(derived, undefined).size).toBe('a4');
-    expect(usesLetter('Pacific/Honolulu')).toBe(true);
+    expect(withRegionSize(derived, 'Europe/Berlin').size).toBe('letter');
+    expect(withRegionSize(derived, 'America/Sao_Paulo').size).toBe('letter');
+    expect(withRegionSize(derived, undefined).size).toBe('letter');
   });
 
   it('never overrides a size the template chose', () => {
@@ -243,25 +283,30 @@ describe('region aliases and audience', () => {
     'america/new_york',
     'AMERICA/CHICAGO',
   ])('%s is a Letter zone', (zone) => {
-    expect(usesLetter(zone)).toBe(true);
     expect(regionSheet(zone)).toBe('letter');
   });
 
   it.each(['Europe/London', 'Pacific/Auckland', 'America/Mexico_City', 'Not/AZone', ''])(
     '%s is not',
     (zone) => {
-      expect(usesLetter(zone)).toBe(false);
-      expect(regionSheet(zone)).toBe('a4');
+      expect(regionSheet(zone)).toBe('letter');
     },
   );
 
   it('a holder gets every card and strip on the region sheet, staff the exact page', () => {
-    for (const size of ['cr80', 'cr80p', 'stub', 'atb', 'a6', 'dl'] as const) {
+    for (const size of ['cr80', 'cr80p', 'stub', 'atb', 'a6'] as const) {
       const d = resolvePaper({ schema: 1, size, barcode: 'qr' });
       expect(forAudience(d, 'holder', 'America/Denver').sheet).toBe('letter');
-      expect(forAudience(d, 'holder', 'Europe/Berlin').sheet).toBe('a4');
+      expect(forAudience(d, 'holder', 'Europe/Berlin').sheet).toBe('letter');
       expect(forAudience(d, 'staff', 'America/Denver').sheet).toBeUndefined();
     }
+  });
+
+  it('a strip too wide for the sheet prints at its own size', () => {
+    const d = resolvePaper({ schema: 1, size: 'third-letter', barcode: 'qr' });
+    expect(forAudience(d, 'holder', 'America/Denver').sheet).toBeUndefined();
+    const dl = resolvePaper({ schema: 1, size: 'dl', barcode: 'qr' });
+    expect(forAudience(dl, 'holder', 'Europe/Berlin').sheet).toBeUndefined();
   });
 
   it('an explicit sheet overrides the region for the holder; staff still print exact', () => {

@@ -202,12 +202,19 @@ export const JobSchema = z.discriminatedUnion('kind', [
     operationId: z.string().min(1).max(64).optional(),
     attempt: z.number().int().positive().optional(),
   }),
+  /** A claim delivered after its print ended: rotates the pass's credential so the copy stops admitting. */
+  z.object({
+    kind: z.literal('prints.claimed_rotate'),
+    passId: z.string().min(1),
+    printId: z.string().min(1),
+  }),
   /** One combined PDF of staff prints (bulk Print). The prints already exist; the job only renders. */
   z.object({
     kind: z.literal('prints.bulk'),
     orgId: z.string().min(1),
     jobId: z.string().min(1),
     passIds: z.array(z.string().min(1)).min(1).max(50),
+    face: z.enum(['front', 'back', 'all']).default('all'),
     /** The operation that shows this job, and its attempt. */
     operationId: z.string().min(1).max(64).optional(),
     attempt: z.number().int().positive().optional(),

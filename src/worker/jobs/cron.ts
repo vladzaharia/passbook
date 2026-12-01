@@ -42,6 +42,7 @@ import { sweepPassObjects } from '../modules/passes/orphan-gc.ts';
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
+import { purgeClaimGrants } from '../modules/prints/claims.ts';
 import { sweepPrintPdfs } from '../modules/prints/pdf-sweep.ts';
 import { dailyGuestPasses } from '../modules/retention/guest-passes.ts';
 import { dailyPhotos, dailyReceipts } from '../modules/retention/jobs.ts';
@@ -146,6 +147,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'idempotency.sweep', run: sweepIdempotency },
     { name: 'operations.sweep', run: sweepOperations },
     { name: 'prints.pdf_sweep', run: sweepPrintPdfs },
+    { name: 'prints.claim_grants', run: purgeClaimGrants },
     { name: 'passes.import_retention', run: dailyImports },
     { name: 'connections.retention', run: dailyConnections },
     { name: 'delivery.retention', run: dailyDelivery },

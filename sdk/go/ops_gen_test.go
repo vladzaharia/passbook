@@ -1528,7 +1528,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"printDesigns.list", "GET", "/api/v1/orgs/id1/print-designs", false,
-		"", `{"designs":[{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["a4"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0}],"total":0}`,
+		"", `{"designs":[{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["letter"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0}],"total":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PrintDesigns.List(ctx, "id1", nil)
 		},
@@ -1542,7 +1542,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"printDesigns.downloadPreviewPdf", "POST", "/api/v1/orgs/id1/print-designs/preview", false,
-		`{"design":"x","size":"a4"}`, "",
+		`{"design":"x","size":"letter"}`, "",
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PrintDesignsDownloadPreviewPdfBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -1553,7 +1553,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"printDesigns.retrieve", "GET", "/api/v1/orgs/id1/print-designs/id2", false,
-		"", `{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["a4"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0,"defaultFor":[{"kind":"admission","format":"x"}],"slots":[{"id":"x","type":"x","face":"front","bind":{},"editable":false}]}`,
+		"", `{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["letter"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0,"defaultFor":[{"kind":"admission","format":"x"}],"slots":[{"id":"x","type":"x","face":"front","bind":{},"editable":false}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PrintDesigns.Retrieve(ctx, "id1", "id2", nil)
 		},
@@ -1736,7 +1736,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"printJobs.retrieve", "GET", "/api/v1/passes/bulk-print/id1", false,
-		"", `{"state":"pending","count":0,"skipped":0,"lossy":false}`,
+		"", `{"state":"pending","count":0,"skipped":0,"lossy":false,"parts":[{"part":0,"label":"x","size":"x","face":"front","count":0,"pages":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PrintJobs.Retrieve(ctx, "id1")
 		},
@@ -1745,7 +1745,7 @@ var generatedOps = []opCase{
 		"printJobs.downloadPdf", "GET", "/api/v1/passes/bulk-print/id1/pdf", false,
 		"", "",
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return downloaded(c.PrintJobs.DownloadPDF(ctx, "id1"))
+			return downloaded(c.PrintJobs.DownloadPDF(ctx, "id1", nil))
 		},
 	},
 	{
@@ -2003,6 +2003,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.prints.downloadArt", "GET", "/api/v1/passes/id1/print/art/id2", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return downloaded(c.Passes.Prints.DownloadArt(ctx, "id1", "id2"))
+		},
+	},
+	{
 		"passes.prints.downloadAsset", "GET", "/api/v1/passes/id1/print/assets/id2", false,
 		"", "",
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2011,7 +2018,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"passes.prints.markDrawn", "POST", "/api/v1/passes/id1/print/drawn", false,
-		"", `{"id":"x","passId":"x","generation":0,"status":"active","passVersion":0,"stale":false,"createdAt":0,"voidedAt":0,"voidCause":"x"}`,
+		"", `{"id":"x","passId":"x","generation":0,"status":"active","passVersion":0,"stale":false,"createdAt":0,"voidedAt":0,"voidCause":"x","claimedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Passes.Prints.MarkDrawn(ctx, "id1")
 		},
@@ -2025,21 +2032,21 @@ var generatedOps = []opCase{
 	},
 	{
 		"passes.prints.list", "GET", "/api/v1/passes/id1/prints", false,
-		"", `{"prints":[{"id":"x","passId":"x","generation":0,"status":"active","passVersion":0,"stale":false,"createdAt":0,"voidedAt":0,"voidCause":"x"}]}`,
+		"", `{"prints":[{"id":"x","passId":"x","generation":0,"status":"active","passVersion":0,"stale":false,"createdAt":0,"voidedAt":0,"voidCause":"x","claimedAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Passes.Prints.List(ctx, "id1")
 		},
 	},
 	{
 		"passes.prints.create", "POST", "/api/v1/passes/id1/prints", false,
-		"", `{"id":"x","passId":"x","generation":0,"status":"active","passVersion":0,"stale":false,"createdAt":0,"voidedAt":0,"voidCause":"x","code":"x"}`,
+		"", `{"id":"x","passId":"x","generation":0,"status":"active","passVersion":0,"stale":false,"createdAt":0,"voidedAt":0,"voidCause":"x","claimedAt":0,"code":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Passes.Prints.Create(ctx, "id1")
 		},
 	},
 	{
 		"passes.prints.void", "POST", "/api/v1/passes/id1/prints/id2/void", false,
-		"", `{"id":"x","passId":"x","generation":0,"status":"active","passVersion":0,"stale":false,"createdAt":0,"voidedAt":0,"voidCause":"x"}`,
+		"", `{"id":"x","passId":"x","generation":0,"status":"active","passVersion":0,"stale":false,"createdAt":0,"voidedAt":0,"voidCause":"x","claimedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Passes.Prints.Void(ctx, "id1", "id2")
 		},

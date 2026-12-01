@@ -738,6 +738,7 @@
       "modules": [
         "join",
         "passes",
+        "prints",
         "public",
         "scan",
         "templates"
@@ -1404,6 +1405,15 @@
     },
     {
       "code": "CHANNEL_APPLY_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "channels"
+      ]
+    },
+    {
+      "code": "CHANNEL_CLAIMED_ROTATE",
       "statuses": [
         409
       ],
@@ -5366,6 +5376,24 @@
       ]
     },
     {
+      "code": "PRINT_CLAIMED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
+      "code": "PRINT_CLAIM_REFUSED",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
       "code": "PRINT_CODE_UNAVAILABLE",
       "statuses": [
         409
@@ -5439,6 +5467,15 @@
     },
     {
       "code": "PRINT_QUERY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "print-designs"
+      ]
+    },
+    {
+      "code": "PRINT_SLOT_LOCKED",
       "statuses": [
         422
       ],
