@@ -14394,6 +14394,18 @@
                   null
                 ]
               },
+              "input": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "auto",
+                  "touch",
+                  "keys",
+                  null
+                ]
+              },
               "ownership": {
                 "type": "string",
                 "enum": [
@@ -24024,6 +24036,18 @@
               null
             ]
           },
+          "input": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "auto",
+              "touch",
+              "keys",
+              null
+            ]
+          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -24250,6 +24274,18 @@
             "enum": [
               "phone",
               "operator",
+              null
+            ]
+          },
+          "input": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "auto",
+              "touch",
+              "keys",
               null
             ]
           },
@@ -87795,6 +87831,14 @@
               "auto",
               "phone",
               "operator"
+            ]
+          },
+          "input": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "touch",
+              "keys"
             ]
           },
           "ownership": {

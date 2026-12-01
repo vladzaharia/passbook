@@ -2680,6 +2680,7 @@ export type CreatedScanningDevice = {
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
+  input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -13517,6 +13518,7 @@ export type ScanWorkspace = {
     deviceRole: "scan" | "customer" | "monitor" | "kiosk";
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
+    input?: "auto" | "touch" | "keys" | null;
     ownership?: "shared" | "personal";
     personalStaffId?: string | null;
     signInCeiling?: "door" | "desk" | "manager";
@@ -13977,6 +13979,7 @@ export type ScanningDevice = {
   deviceRole: "scan" | "customer" | "monitor" | "kiosk";
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
+  input?: "auto" | "touch" | "keys" | null;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -14294,6 +14297,7 @@ export type ScanningSessionsDevicesCreateParams = {
 export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
   surface?: "auto" | "phone" | "operator";
+  input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";

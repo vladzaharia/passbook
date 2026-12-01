@@ -15,6 +15,7 @@ export interface ScanningDeviceRow {
   surface: StoredSurface;
   effective_surface: StoredEffectiveSurface;
   overrides: string;
+  input_mode: 'auto' | 'touch' | 'keys';
   capabilities: string | null;
   reported_at: number | null;
   admin_user_id: string | null;
@@ -98,9 +99,15 @@ export const addScanningDeviceUpdate = (
   surface: string,
   effective: string,
   overrides: unknown,
+  inputMode?: string,
 ): GrantedStatement =>
   g.update('scanning_devices', {
-    set: { surface, effective_surface: effective, overrides: JSON.stringify(overrides) },
+    set: {
+      surface,
+      effective_surface: effective,
+      overrides: JSON.stringify(overrides),
+      ...(inputMode === undefined ? {} : { input_mode: inputMode }),
+    },
     where: { scanner_id: scannerId },
     require: 'one',
   });

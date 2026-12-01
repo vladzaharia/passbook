@@ -1,6 +1,7 @@
 import { QrCode, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
-import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { type StoredSurface, surfaceFor, wireSurface } from '@/shared/scan-surfaces.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { DiscardDialog } from '@/web/ui/alert-dialog.tsx';
@@ -11,6 +12,7 @@ import {
   Form,
   FormField,
   Input,
+  Select,
   Sheet,
   SheetContent,
   useFormErrors,
@@ -43,6 +45,8 @@ export function DeviceSheet({
   const stored: StoredSurface =
     device.surface ?? (device.deviceRole === 'monitor' ? 'desk' : 'customer');
   const [surface, setSurface] = useState(stored);
+  const storedInput: ScanInputPin = device.input ?? 'auto';
+  const [input, setInput] = useState(storedInput);
   const [overrides, setOverrides] = useState(device.overrides);
   const [revision, setRevision] = useState(device.configRevision);
   const [error, setError] = useState('');
@@ -51,6 +55,7 @@ export function DeviceSheet({
   const dirty =
     name !== device.name ||
     surface !== stored ||
+    input !== storedInput ||
     JSON.stringify(overrides) !== JSON.stringify(device.overrides);
   // The surface the server will resolve for this choice and these capabilities.
   const choice = wireSurface(surface);
@@ -65,6 +70,7 @@ export function DeviceSheet({
       await save.mutateAsync({
         name: name.trim(),
         ...(choice ? { surface: choice } : {}),
+        ...(input !== storedInput ? { input } : {}),
         overrides: layout === 'customer' ? overrides : scanOverrides,
         revision,
       });
@@ -200,6 +206,7 @@ export function DeviceSheet({
                   onClick={() => {
                     setName(device.name);
                     setSurface(stored);
+                    setInput(storedInput);
                     setOverrides(device.overrides);
                     setRevision(device.configRevision);
                     setError('');
@@ -228,6 +235,21 @@ export function DeviceSheet({
                   capabilities={device.capabilities}
                   staffOnly
                 />
+              ) : null}
+              {device.deviceRole === 'scan' ? (
+                <FormField label={SCAN_HELP_COPY.input.label}>
+                  {(p) => (
+                    <Select
+                      {...p}
+                      value={input}
+                      onValueChange={(v) => setInput(v as ScanInputPin)}
+                      options={(['auto', 'touch', 'keys'] as const).map((value) => ({
+                        value,
+                        label: SCAN_HELP_COPY.input[value],
+                      }))}
+                    />
+                  )}
+                </FormField>
               ) : null}
               {layout !== 'customer' ? (
                 <section className="grid gap-4 border-t border-border pt-4">
