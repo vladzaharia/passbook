@@ -1,0 +1,7 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="settings" android:enabled="true" android:icon="@drawable/ic_reader"
+        android:shortcutShortLabel="@string/shortcut_settings" android:shortcutLongLabel="@string/shortcut_settings">
+        <intent android:action="im.plrs.passbook.reader.OPEN_SETTINGS"
+            android:targetPackage="im.plrs.passbook.reader" android:targetClass="im.plrs.passbook.reader.MainActivity" />
+    </shortcut>
+</shortcuts>

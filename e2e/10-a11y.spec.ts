@@ -3,6 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { apiAs, createPass } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
+import { gotoVisual } from './helpers/visual.ts';
 
 async function seriousViolations(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -111,7 +112,7 @@ test.describe('scan VerdictCard', () => {
     for (const [name, query] of cards) {
       test(`${name} card has no serious or critical violations (${scheme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-        await page.goto(`/scan?visual=1&surface=scanner&pass=identity${query}`);
+        await gotoVisual(page, `/scan?visual=1&surface=scanner&pass=identity${query}`);
         await settle(page, () => expect(page.getByTestId('scan-result')).toBeVisible());
         expect(await seriousViolations(page)).toEqual([]);
       });
@@ -120,7 +121,7 @@ test.describe('scan VerdictCard', () => {
       page,
     }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-      await page.goto('/scan?visual=1&surface=duo&status=rejected');
+      await gotoVisual(page, '/scan?visual=1&surface=duo&status=rejected');
       await settle(page, () => expect(page.getByTestId('duo-customer-display')).toBeVisible());
       expect(await seriousViolations(page)).toEqual([]);
     });

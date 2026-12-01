@@ -1,0 +1,6 @@
+{
+  "images": [
+    { "idiom": "universal", "filename": "LaunchMark.png", "scale": "3x" }
+  ],
+  "info": { "author": "xcode", "version": 1 }
+}
