@@ -1,6 +1,11 @@
+import { PDFDocument } from 'pdf-lib';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { BulkPrintStarted, BulkPrintStatus } from '../../../shared/contracts/prints.ts';
+import type {
+  BulkPrintStarted,
+  BulkPrintStatus,
+  PrintFace,
+} from '../../../shared/contracts/prints.ts';
 import { printLabel } from '../../../shared/copy/print-stock.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -13,8 +18,9 @@ import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import { getTemplate } from '../templates/repo.ts';
-import { readBulkStatus, writeBulkStatus } from './bulk-status.ts';
-import { bulkKey, bulkMarkerKey } from './pdf-store.ts';
+import { reverseTickets } from './bulk-render.ts';
+import { readBulkStatus, readOwnBulk, writeBulkStatus } from './bulk-status.ts';
+import { bulkMarkerKey, bulkPartKey } from './pdf-store.ts';
 import { manifestOf } from './repo.ts';
 import { adminWriter } from './repo-write.ts';
 import { ADMIN_PRINTS_PER_HOUR, mintPrint } from './service.ts';
@@ -37,6 +43,7 @@ export async function startBulkPrint(
   caller: BulkCaller,
   scope: ScopeArg,
   ids: string[],
+  face: PrintFace = 'all',
 ): Promise<BulkPrintStarted> {
   const { authority } = caller;
   const unique = [...new Set(ids)];
@@ -74,6 +81,8 @@ export async function startBulkPrint(
     count: printed.length,
     skipped: 0,
     lossy: false,
+    parts: [],
+    face,
     at: ctx.clock.now(),
     userId: caller.userId,
     mode: caller.mode,
@@ -101,6 +110,7 @@ export async function startBulkPrint(
       orgId,
       jobId,
       passIds: printed,
+      face,
       ...(op ? { operationId: op.id, attempt: op.attempt } : {}),
     });
   } catch (error) {
@@ -132,17 +142,40 @@ export async function bulkPrintStatus(
   return status;
 }
 
-/** The finished PDF, under the same rule as the status. */
+/**
+ * The finished job as a PDF, under the same rule as the status: one part, or every part in order when
+ * none is asked for. `reverse` turns the tickets of each part last to first.
+ */
 export async function bulkPrintPdf(
   ctx: ServiceContext,
   who: Who,
   jobId: string,
-): Promise<R2ObjectBody> {
-  const status = await readBulkStatus(ctx.env.BUCKET, who, jobId, ctx.clock.now());
-  const object =
-    status?.state === 'ready' ? await ctx.env.BUCKET.get(bulkKey(who.orgId, jobId, 'pdf')) : null;
-  if (!object) throw new NotFoundError('Print job not found.', 'PRINT_JOB_NOT_FOUND');
-  return object;
+  pick: { part?: number | undefined; order: 'same' | 'reverse' },
+): Promise<Uint8Array | ReadableStream> {
+  const stored = await readOwnBulk(ctx.env.BUCKET, who, jobId, ctx.clock.now());
+  const all = stored?.state === 'ready' ? (stored.parts ?? []) : [];
+  const wanted = pick.part === undefined ? all : all.filter((p) => p.part === pick.part);
+  const objects = await Promise.all(
+    wanted.map((p) => ctx.env.BUCKET.get(bulkPartKey(who.orgId, jobId, p.part))),
+  );
+  const [first] = wanted;
+  const [object] = objects;
+  if (!first || objects.some((o) => !o)) {
+    throw new NotFoundError('Print job not found.', 'PRINT_JOB_NOT_FOUND');
+  }
+  if (wanted.length === 1 && object) {
+    if (pick.order === 'same') return object.body;
+    return reverseTickets(new Uint8Array(await object.arrayBuffer()), first.perTicket);
+  }
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  for (const [i, o] of objects.entries()) {
+    let bytes: Uint8Array = new Uint8Array(await (o as R2ObjectBody).arrayBuffer());
+    const perTicket = wanted[i]?.perTicket ?? [];
+    if (pick.order === 'reverse') bytes = await reverseTickets(bytes, perTicket);
+    const src = await PDFDocument.load(bytes, { updateMetadata: false });
+    for (const page of await doc.copyPages(src, src.getPageIndices())) doc.addPage(page);
+  }
+  return doc.save();
 }
 
 /** Card or Paper, by the size the pass's template prints at. */

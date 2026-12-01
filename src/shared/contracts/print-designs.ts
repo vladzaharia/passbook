@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { PRINT_NEEDS } from '../../passkit/print/roles.ts';
-import { Id } from '../../passkit/print/schema-base.ts';
+import { Binding, Id } from '../../passkit/print/schema-base.ts';
+import {
+  MAX_BACK_BLOCKS,
+  MAX_BACK_TEXT,
+  MAX_CUSTOM_SLOTS,
+} from '../../passkit/template/paper-extras.ts';
 import { PAPER_KINDS } from '../../passkit/template/paper-schema.ts';
 import { PAPER_SIZES } from '../../passkit/template/paper-sizes.ts';
 import { IdSchema } from './common.ts';
@@ -129,5 +134,35 @@ export const PrintDesignPreviewSchema = z.strictObject({
     .optional()
     .describe('Pass colors. Default a dark blue.'),
   mono: z.boolean().optional().describe('One ink: the card printer K panel.'),
+  edits: z
+    .record(
+      Id,
+      z.strictObject({
+        hide: z.literal(true).optional(),
+        bind: Binding.optional(),
+        label: z.string().trim().min(1).max(40).optional(),
+      }),
+    )
+    .refine((e) => Object.keys(e).length <= MAX_CUSTOM_SLOTS, 'Too many slot edits.')
+    .optional()
+    .describe('Slot edits by slot id. The door code and its typed form take none.'),
+  fields: z
+    .record(
+      z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/),
+      z.union([z.string().max(MAX_BACK_TEXT), z.array(z.string().max(MAX_BACK_TEXT)).max(8)]),
+    )
+    .refine((f) => Object.keys(f).length <= MAX_CUSTOM_SLOTS * 2, 'Too many fields.')
+    .optional()
+    .describe('Values for the template fields the edits bind.'),
+  back: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .max(MAX_BACK_TEXT + 50),
+    )
+    .max(MAX_BACK_BLOCKS)
+    .optional()
+    .describe('Back blocks, one string each.'),
 });
 export type PrintDesignPreview = z.infer<typeof PrintDesignPreviewSchema>;

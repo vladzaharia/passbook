@@ -322,7 +322,7 @@
   },
   "paper": {
     "schema": 1,
-    "size": "a4",
+    "size": "letter",
     "barcode": "qr",
     "kind": "pickup",
     "ink": "mono"

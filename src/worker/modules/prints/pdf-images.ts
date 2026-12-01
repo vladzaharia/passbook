@@ -2,10 +2,11 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { memberPhoto } from '../passes/repo-member-photo.ts';
-import { openPublicAsset } from '../public/service.ts';
+import { openPublicAsset, type PublicAsset } from '../public/service.ts';
 import type { PaperFiles } from './paper.ts';
 import { MAX_IMAGE_BYTES, PRINT_ART_MAX_BYTES } from './pdf-png.ts';
 import { type ImageSource, MAX_DISTINCT_IMAGES, type RenderOptions } from './pdf-render.ts';
+import { openPrintArt } from './print-art.ts';
 
 /** PNGs by etag, so a bulk job reads a template's logo and art once, not once per pass. `null`: refused. */
 export type ImageCache = Map<string, ImageSource | null>;
@@ -37,15 +38,20 @@ async function readCapped(
   return bytes;
 }
 
+/** Opens one file of the pass's template. Print art opens only through `openPrintArt`, never the public opener. */
+type Opener = (ctx: ServiceContext, pass: Pass, name: string) => Promise<PublicAsset>;
+
 async function load(
   ctx: ServiceContext,
   pass: Pass,
   name: string,
   cache: ImageCache,
   maxBytes = MAX_IMAGE_BYTES,
+  cap = MAX_DISTINCT_IMAGES,
+  open: Opener = openPublicAsset,
 ): Promise<ImageSource | undefined> {
   try {
-    const asset = await openPublicAsset(ctx, pass, name);
+    const asset = await open(ctx, pass, name);
     // A member's photo is not the template's art; paper never prints it.
     const known = asset.memberPhoto ? null : cache.get(asset.etag);
     if (asset.memberPhoto || known !== undefined) {
@@ -53,7 +59,7 @@ async function load(
       return known ?? undefined;
     }
     // Past the cap no further image is read: the PDF would leave it out anyway.
-    if (cache.size >= MAX_DISTINCT_IMAGES) {
+    if (cache.size >= cap) {
       await asset.body.cancel();
       cache.set(asset.etag, null);
       ctx.log.warn('prints.pdf_image_refused', { code: 'PRINT_PDF_IMAGE_LIMIT', passId: pass.id });
@@ -117,10 +123,11 @@ async function loadPrint(
   pass: Pass,
   files: PaperFiles,
   cache: ImageCache,
+  cap: number,
 ): Promise<Record<string, ImageSource>> {
   const out: Record<string, ImageSource> = {};
   for (const [slot, name] of Object.entries(files.print ?? {})) {
-    const source = await load(ctx, pass, name, cache, PRINT_ART_MAX_BYTES);
+    const source = await load(ctx, pass, name, cache, PRINT_ART_MAX_BYTES, cap, openPrintArt);
     if (source) out[slot] = source;
   }
   return out;
@@ -134,6 +141,8 @@ export async function loadImages(
   cache: ImageCache = new Map(),
   audience: 'holder' | 'staff' = 'staff',
   withPrint = false,
+  /** Distinct images the cache may hold; a bulk job lifts it and splits its parts by the budget instead. */
+  cap = MAX_DISTINCT_IMAGES,
 ): Promise<{
   logo?: ImageSource;
   art?: ImageSource;
@@ -141,10 +150,10 @@ export async function loadImages(
   print?: Record<string, ImageSource>;
 }> {
   const [logo, art, photo, print] = await Promise.all([
-    files.logo ? load(ctx, pass, files.logo, cache) : undefined,
-    files.art ? load(ctx, pass, files.art, cache, PRINT_ART_MAX_BYTES) : undefined,
+    files.logo ? load(ctx, pass, files.logo, cache, MAX_IMAGE_BYTES, cap) : undefined,
+    files.art ? load(ctx, pass, files.art, cache, PRINT_ART_MAX_BYTES, cap) : undefined,
     files.photo ? loadPhoto(ctx, pass, audience) : undefined,
-    withPrint ? loadPrint(ctx, pass, files, cache) : undefined,
+    withPrint ? loadPrint(ctx, pass, files, cache, cap) : undefined,
   ]);
   return {
     ...(logo ? { logo } : {}),
@@ -173,10 +182,13 @@ export async function imageIds(
   audience: 'holder' | 'staff' = 'staff',
   withPrint = false,
 ): Promise<{ logo?: string; art?: string; photo?: string; print?: Record<string, string> }> {
-  const id = async (name: string | undefined): Promise<string | undefined> => {
+  const id = async (
+    name: string | undefined,
+    open: Opener = openPublicAsset,
+  ): Promise<string | undefined> => {
     if (!name) return undefined;
     try {
-      const asset = await openPublicAsset(ctx, pass, name);
+      const asset = await open(ctx, pass, name);
       await asset.body.cancel();
       return asset.memberPhoto ? 'member-photo' : asset.etag;
     } catch (error) {
@@ -187,7 +199,7 @@ export async function imageIds(
   const printIds = async (): Promise<Record<string, string>> => {
     const entries = await Promise.all(
       Object.entries(files.print ?? {}).map(
-        async ([slot, name]) => [slot, await id(name)] as const,
+        async ([slot, name]) => [slot, await id(name, openPrintArt)] as const,
       ),
     );
     return Object.fromEntries(entries.filter((e): e is [string, string] => e[1] !== undefined));

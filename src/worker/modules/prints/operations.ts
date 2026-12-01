@@ -50,6 +50,7 @@ const run: NonNullable<OperationRunner['run']> = async (ctx, op, lease) => {
     orgId,
     jobId,
     passIds: stored.passIds,
+    face: stored.face ?? 'all',
     operationId: op.id,
     attempt: op.attempt,
   });
