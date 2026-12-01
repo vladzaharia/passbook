@@ -110,7 +110,18 @@ export const tileKey = (type: string | undefined, recipe: string | undefined): s
 /** One tile per connector and per sender the plan allows, grouped and ordered. */
 export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
   const out: (ConnectorTile & { order: number })[] = [];
+  // A vendor's own connector (Shopify) lists the recipes Custom webhook lists: the guided sender
+  // tiles cover them, so the vendor connector adds no second row for the same events.
+  const guided = new Set(
+    connectors.find((c) => c.type === 'webhook-push')?.recipes.map((r) => r.id) ?? [],
+  );
   for (const c of connectors) {
+    if (
+      c.type !== 'webhook-push' &&
+      c.recipes.length > 0 &&
+      c.recipes.every((r) => guided.has(r.id))
+    )
+      continue;
     if (c.entitled !== false) {
       out.push({
         key: c.type,
