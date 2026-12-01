@@ -127,7 +127,7 @@ async function assertScope(ctx: ServiceContext, scope: string): Promise<void> {
 }
 
 /** Stored values over registry defaults; no platform inheritance applied. */
-async function listStored(ctx: ServiceContext, scope: string): Promise<SettingEntry[]> {
+export async function listStored(ctx: ServiceContext, scope: string): Promise<SettingEntry[]> {
   await assertScope(ctx, scope);
   const stored = new Map((await readScopeRows(ctx.env.DB, scope)).map((row) => [row.key, row]));
   const registry = registryFor(scope);
