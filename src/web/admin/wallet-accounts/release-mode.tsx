@@ -9,9 +9,6 @@ import { ReleaseApply } from './release-apply.tsx';
 import { RELEASE_COPY, STATE_TONE, STATE_WORDS, stateLine, templateRows } from './release-copy.ts';
 import { ReleaseOrgs } from './release-orgs.tsx';
 
-/** Every mode renders these rows in this order, so Live and Test line up side by side. */
-export const RELEASE_ROWS = 6;
-
 const RAIL = {
   neutral: 'border-border-strong',
   warning: 'border-warning',
