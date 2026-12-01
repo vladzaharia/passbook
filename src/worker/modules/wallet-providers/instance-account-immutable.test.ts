@@ -43,9 +43,9 @@ async function active() {
     { accountId: google.id, revision: google.revision },
     null,
   );
-  // Only the replace guard comes back: the other insert guards judge issuance, not the account.
+  // Only the existing-id guard comes back: the other insert guards judge issuance, not the account.
   for (const { name, sql } of dropped)
-    if (name === 'wallet_provider_instances_account_replace') await run(env.DB, sql);
+    if (name === 'wallet_provider_instance_no_replace') await run(env.DB, sql);
   // A real second account of the org, so a missing row is not what refuses.
   const other = (await accountOf(f.pass.orgId, 'samsung')).id;
   return { f, google, seeded, other };
@@ -107,20 +107,50 @@ describe('instance account_id', () => {
     expect(await accountIdOf(w.seeded.instanceId)).toBe(w.google.id);
   });
 
+  // The existing-id guard (0114 wallet_provider_instance_no_replace) is the only one; drop it and these pass.
+  const COLUMNS = `id, pass_id, org_id, mode, provider, account_id, identity_projection_release_id,
+    credential_generation, lifecycle, desired_version, desired_operation_id, created_at, updated_at,
+    credential_keyset_commitment`;
+  const copy = (account: string, release: string) =>
+    `SELECT id, pass_id, org_id, mode, provider, ${account}, ${release}, credential_generation, lifecycle,
+      desired_version, desired_operation_id, created_at, updated_at, credential_keyset_commitment
+     FROM wallet_provider_instances WHERE id = ?`;
+  const GUARD = 'provider instance identity is immutable';
+
   it('refuses a replace that would put the row on another account', async () => {
     const w = await active();
     await expect(
       run(
         env.DB,
-        `INSERT OR REPLACE INTO wallet_provider_instances (id, pass_id, org_id, mode, provider, account_id,
-          identity_projection_release_id, credential_generation, lifecycle, desired_version,
-          desired_operation_id, created_at, updated_at, credential_keyset_commitment)
-         SELECT id, pass_id, org_id, mode, provider, ?, identity_projection_release_id, credential_generation,
-          lifecycle, desired_version, desired_operation_id, created_at, updated_at, credential_keyset_commitment
-         FROM wallet_provider_instances WHERE id = ?`,
+        `INSERT OR REPLACE INTO wallet_provider_instances (${COLUMNS}) ${copy('?', 'identity_projection_release_id')}`,
         [w.other, w.seeded.instanceId],
       ),
-    ).rejects.toThrow(/immutable/);
+    ).rejects.toThrow(GUARD);
+    expect(await accountIdOf(w.seeded.instanceId)).toBe(w.google.id);
+  });
+
+  it('refuses an upsert onto another account', async () => {
+    const w = await active();
+    await expect(
+      run(
+        env.DB,
+        `INSERT INTO wallet_provider_instances (${COLUMNS}) ${copy('?', 'identity_projection_release_id')}
+         ON CONFLICT (id) DO UPDATE SET account_id = excluded.account_id`,
+        [w.other, w.seeded.instanceId],
+      ),
+    ).rejects.toThrow(GUARD);
+    expect(await accountIdOf(w.seeded.instanceId)).toBe(w.google.id);
+  });
+
+  it('refuses a replace that changes only the release', async () => {
+    const w = await active();
+    await expect(
+      run(
+        env.DB,
+        `INSERT OR REPLACE INTO wallet_provider_instances (${COLUMNS}) ${copy('account_id', 'NULL')}`,
+        [w.seeded.instanceId],
+      ),
+    ).rejects.toThrow(GUARD);
     expect(await accountIdOf(w.seeded.instanceId)).toBe(w.google.id);
   });
 });
