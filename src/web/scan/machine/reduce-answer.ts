@@ -114,6 +114,7 @@ function block(s: MachineState, kind: NonNullable<MachineState['block']>, env: E
       ...s,
       ...tuck.patch,
       block: kind,
+      pipe: null,
       loop: { s: 'ready', since: env.now, hint: 0 },
       undo: null,
     },

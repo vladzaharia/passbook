@@ -2,6 +2,7 @@
 import { settleShown } from './ignore.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
+import { leaveToPipe } from './pipeline.ts';
 import { begin } from './reduce-read.ts';
 import type { Cmd, Draft, ScanEvent } from './types.ts';
 import { recentRow, tuckCard } from './verdict.ts';
@@ -52,12 +53,16 @@ export function settle(s: MachineState, env: Env): Out {
 export function closeVerdict(s: MachineState, env: Env): Out {
   const l = s.loop;
   if (l.s !== 'verdict') return same(s);
+  const piped = leaveToPipe(s, env);
+  if (piped) return piped;
   return l.next ? begin(s, l.next, env) : toReady(s, env);
 }
 
 export function dismiss(s: MachineState, env: Env): Out {
   const l = s.loop;
   if (l.s === 'verdict') {
+    const piped = leaveToPipe(s, env);
+    if (piped) return piped;
     if (l.next) return begin(s, l.next, env);
     if (l.settleAt !== null && l.card) return settle(s, env);
     return toReady(s, env);

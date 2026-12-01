@@ -101,6 +101,7 @@ export type ReadFate = 'begin' | 'park' | 'duplicate' | 'assign';
 export function readFate(s: MachineState, input: ScanInput, now: number): ReadFate {
   if (s.block) return 'duplicate';
   if (s.assign) return 'assign';
+  if (s.pipe?.input.sig === input.sig) return 'duplicate';
   const l = s.loop;
   const hit = findIgnore(s.ignore, input.sig, now);
   const isSame = inputOf(l)?.sig === input.sig;
@@ -118,7 +119,7 @@ export function readFate(s: MachineState, input: ScanInput, now: number): ReadFa
     case 'verdict':
       if (isSame) return l.outcome.kind === 'system' ? 'begin' : 'duplicate';
       if (hit) return 'duplicate';
-      return now < l.openFrom ? 'park' : 'begin';
+      return s.pipe || now < l.openFrom ? 'park' : 'begin';
   }
 }
 
