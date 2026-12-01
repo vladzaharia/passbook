@@ -36,7 +36,9 @@ describe('ScanApp while unpaired', () => {
     );
     const stage = await screen.findByTestId('scan-pair');
     const field = screen.getByTestId('pair-code');
-    const input = (field.matches('input') ? field : field.querySelector('input')) as HTMLInputElement;
+    const input = (
+      field.matches('input') ? field : field.querySelector('input')
+    ) as HTMLInputElement;
     input.focus();
     fireEvent.change(input, { target: { value: 'ABCDE' } });
     expect(input.value).toBe('ABCDE');
