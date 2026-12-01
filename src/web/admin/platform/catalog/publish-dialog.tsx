@@ -45,11 +45,14 @@ export function PublishDialog({
   plans,
   open,
   onOpenChange,
+  resume = false,
 }: {
   version: number;
   plans: readonly MatrixPlan[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Opens on the run's progress: the run started before this page loaded or the dialog closed. */
+  resume?: boolean;
 }) {
   const client = useQueryClient();
   const [options, setOptions] = useState<{
@@ -61,7 +64,7 @@ export function PublishDialog({
     Number.isInteger(options.noticeDays) &&
     options.noticeDays >= 0 &&
     options.noticeDays <= 365;
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(resume);
   const [stale, setStale] = useState(false);
   const [changed, setChanged] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -126,7 +129,7 @@ export function PublishDialog({
   const settle = () => void client.invalidateQueries({ queryKey: catalogKeys.all });
   const close = (next: boolean) => {
     if (!next && run?.status === 'done') settle();
-    if (!next) setStarted(false);
+    if (!next) setStarted(resume);
     onOpenChange(next);
   };
   const reload = () => {

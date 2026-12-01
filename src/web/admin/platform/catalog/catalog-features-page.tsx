@@ -6,7 +6,7 @@ import { Badge, Button, detailError, PageHeader, QueryFailed, toast } from '@/we
 import { MatrixEditor } from './matrix-editor.tsx';
 import { matrixPlans } from './matrix-model.ts';
 import { MatrixSkeleton } from './matrix-states.tsx';
-import { PublishSlot } from './publish-slot.tsx';
+import { PublishSlot, ResumeSlot } from './publish-slot.tsx';
 import { STATUS_LABEL, useCatalogVersion, useCatalogVersions, useCreateDraft } from './queries.ts';
 
 const NO_SUCH_VERSION = new ApiError({
@@ -69,23 +69,28 @@ export function CatalogFeaturesPage({ versionId }: { versionId: number }) {
               blocked={blocked}
               dirty={dirty}
             />
-          ) : hasDraft ? undefined : (
-            <Button
-              iconStart={<Plus aria-hidden />}
-              loading={create.isPending}
-              onClick={() =>
-                create.mutate(undefined, {
-                  onSuccess: (d) =>
-                    void navigate({
-                      to: '/admin/platform/catalog/$versionId',
-                      params: { versionId: String(d.version) },
-                    }),
-                  onError: (cause) => toast.error(cause, 'Could not start a draft'),
-                })
-              }
-            >
-              New draft
-            </Button>
+          ) : (
+            <>
+              <ResumeSlot version={draft.version} plans={matrixPlans(draft)} />
+              {hasDraft ? null : (
+                <Button
+                  iconStart={<Plus aria-hidden />}
+                  loading={create.isPending}
+                  onClick={() =>
+                    create.mutate(undefined, {
+                      onSuccess: (d) =>
+                        void navigate({
+                          to: '/admin/platform/catalog/$versionId',
+                          params: { versionId: String(d.version) },
+                        }),
+                      onError: (cause) => toast.error(cause, 'Could not start a draft'),
+                    })
+                  }
+                >
+                  New draft
+                </Button>
+              )}
+            </>
           )
         }
       />
