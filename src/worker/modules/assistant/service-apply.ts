@@ -3,7 +3,6 @@ import type { ApplyRunResponse } from '../../../shared/contracts/assistant.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import { capabilityState, verifiedScopes } from '../../platform/auth-capability.ts';
 import { actorOf } from '../../platform/context.ts';
-import { first } from '../../platform/db.ts';
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { AiProposalStaleError } from '../../platform/errors-ai.ts';
 import { PreconditionFailedError } from '../../platform/errors-core.ts';
@@ -14,6 +13,7 @@ import { updatePass } from '../passes/service.ts';
 import { applyTemplateOps } from '../templates/ops-service.ts';
 import { getTemplate } from '../templates/repo.ts';
 import { ownerOfRun, proveRunCapability } from './owner.ts';
+import { passVersionWrittenByRun } from './repo-runs.ts';
 import { loadOwnRun, proposalOf } from './service-run.ts';
 import { loadDraft, saveDraft } from './tools/repo-draft.ts';
 
@@ -120,12 +120,8 @@ async function applyPassProposal(
     principal: 'api_key',
   });
   // The write stamps the run id, so a retry after a failed draft save finds its own write and returns it.
-  const own = await first<{ version: number }>(
-    ctx.env.DB,
-    'SELECT version FROM passes WHERE id = ? AND write_ref = ?',
-    [pass.id, runId],
-  );
-  if (own) return { passId: pass.id, revision: own.version };
+  const own = await passVersionWrittenByRun(ctx.env.DB, pass.id, runId);
+  if (own !== null) return { passId: pass.id, revision: own };
   if (pass.version !== proposal.baseRevision) throw new AiProposalStaleError();
   const input = Object.fromEntries(
     proposal.changes.map((c) => [c.field, c.after]),

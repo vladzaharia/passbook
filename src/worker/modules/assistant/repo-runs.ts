@@ -197,3 +197,17 @@ export async function startRun(
   );
   return changes === 1;
 }
+
+/** The pass version the run's apply wrote, while that is still the pass's last write. */
+export async function passVersionWrittenByRun(
+  db: D1Database,
+  passId: string,
+  runId: string,
+): Promise<number | null> {
+  const row = await first<{ version: number }>(
+    db,
+    'SELECT version FROM passes WHERE id = ? AND write_ref = ?',
+    [passId, runId],
+  );
+  return row?.version ?? null;
+}
