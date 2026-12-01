@@ -1,4 +1,6 @@
 /** Test inputs for the layout engine: the fixture designs and one design with every drawn slot. */
+
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import type { PaperSize } from '../template/paper-sizes.ts';
 import alternate from './fixtures/designs/fixture-alternate/design.json' with { type: 'json' };
 import signature from './fixtures/designs/fixture-signature/design.json' with { type: 'json' };
@@ -203,7 +205,7 @@ const withExtras = (): PrintDesign => {
 };
 export const EXTRAS = withExtras();
 
-export const CODE = 'PK7QM3XRTWA2D5HJN6BV4CEYLZG';
+export const CODE = DEMO_PRINT_CODE;
 export const LOOKUP = 'LK-77219';
 export const CAP_URL = 'https://passbook.mobile/p/abcdefgh12';
 export const SCAN = 'SCAN-9F3K2';
