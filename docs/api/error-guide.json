@@ -4660,5 +4660,65 @@
     "when": "The developer plan is for developer organizations only, and they take no other plan.",
     "fix": "Choose a plan for this organization type.",
     "retryable": false
+  },
+  "ADDON_NOT_KEEPABLE": {
+    "title": "Add-on cannot be kept",
+    "when": "A keepAddonIds entry is not an add-on the lower plan sells, or it is not in use.",
+    "fix": "Send only add-on ids that the preview lists under keep.",
+    "retryable": false
+  },
+  "ADDON_REQUIRED": {
+    "title": "Add-on needs another",
+    "when": "A kept add-on needs a parent add-on that is not kept.",
+    "fix": "Keep the add-on it requires too, or untick this one, then send the request again.",
+    "retryable": false
+  },
+  "AI_PASS_FORBIDDEN": {
+    "title": "Passes not allowed",
+    "when": "The member who started the run cannot change passes in this organization.",
+    "fix": "Ask an organization admin for the passes operate role, or run it as a member who has it.",
+    "retryable": false
+  },
+  "OVER_NEW_LIMIT": {
+    "title": "Over the new plan's limit",
+    "when": "The organization has more objects than the new plan allows.",
+    "fix": "Archive or remove the objects listed in the error, then send the request again.",
+    "retryable": false
+  },
+  "PLAN_HOLD": {
+    "title": "Plan on hold",
+    "when": "A downgrade is not allowed until the 3-month hold of the last change ends.",
+    "fix": "Retry after the holdEnds date in the preview.",
+    "retryable": false
+  },
+  "PLAN_NOT_AVAILABLE": {
+    "title": "Plan not available",
+    "when": "The plan is not in the catalog for this organization.",
+    "fix": "List the plans with GET /api/v1/catalog and pick one of them.",
+    "retryable": false
+  },
+  "PLAN_NOT_CHANGEABLE": {
+    "title": "Plan cannot be changed here",
+    "when": "The organization's plan is not changed by this route, for example an enterprise or platform-set plan.",
+    "fix": "Ask the platform admin to change the plan.",
+    "retryable": false
+  },
+  "PLAN_UNCHANGED": {
+    "title": "Plan unchanged",
+    "when": "The organization is already on this plan and interval.",
+    "fix": "Choose a different plan or interval.",
+    "retryable": false
+  },
+  "STUB_TOO_MANY_LIVE": {
+    "title": "Too many live passes for Stub",
+    "when": "Stub holds fewer live passes than the organization has.",
+    "fix": "Remove or archive passes, then send the request again.",
+    "retryable": false
+  },
+  "UNDO_NOT_ALLOWED": {
+    "title": "Undo not allowed",
+    "when": "The change is older than 7 days, the period has closed, or it was not a manual upgrade.",
+    "fix": "Change the plan again instead.",
+    "retryable": false
   }
 }
