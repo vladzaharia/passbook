@@ -44,11 +44,16 @@ export const ScanBrandingSchema = z.strictObject({
 });
 export type ScanBranding = z.infer<typeof ScanBrandingSchema>;
 
+export const PausedByRoleSchema = z.enum([...ScanRoleSchema.options, 'admin']);
+export type PausedByRole = z.infer<typeof PausedByRoleSchema>;
+
 export const ScanSessionSchema = z.object({
   workspace: ScanWorkspaceSchema.nullable().optional(),
   principal: z.enum(['scanner', 'admin']),
   state: z.enum(['ready', 'staff_required', 'not_open', 'closed', 'unassigned']),
   branding: ScanBrandingSchema.optional(),
+  /** Who paused this device, by role; null or absent when unknown or not paused. */
+  pausedBy: PausedByRoleSchema.nullable().optional(),
   scanner: z
     .object({
       id: IdSchema,
