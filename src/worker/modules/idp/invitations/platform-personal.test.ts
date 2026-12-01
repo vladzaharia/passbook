@@ -2,8 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../../test/helpers/denial.ts';
 import { makeApiKey } from '../../../../../test/helpers/index.ts';
 import { CreatePlatformInvitationSchema } from '../../../../shared/contracts/platform-invitations.ts';
+import { run } from '../../../platform/db.ts';
 import { f } from '../../api-keys/test-kit.ts';
 import {
+  challenge,
+  DAY,
   oneOf,
   person,
   post,
@@ -32,17 +35,10 @@ const grants = (userId: string) =>
     [userId],
   );
 const signUp = async (secret: string, subject: string, email: string) => {
-  expect((await post(r, '/setup', { token: secret, ...(await challengeOf(secret)) })).status).toBe(
-    200,
-  );
+  expect((await post(r, '/setup', challenge(secret))).status).toBe(200);
   const id = [...r.idp.signups.keys()].at(-1) as string;
   r.idp.completeSignup(id, subject, { email, emailVerified: true });
 };
-async function challengeOf(secret: string) {
-  const { challenge } = await import('./invitations-test-fixtures.ts');
-  return challenge(secret);
-}
-
 describe('the create contract', () => {
   const base = { email: 'a@b.test', groups: [] as string[] };
   it('accepts personal only with developer, and defaults to false', () => {
@@ -81,23 +77,35 @@ describe('POST /platform/invitations with personal', () => {
     expect(listed.items.find((i) => i.id === body.id)?.personal).toBe(true);
   });
 
-  it('is refused without developer, and for a platform key (a person only)', async () => {
+  it('is refused without developer', async () => {
     const who = await admin();
     await expectProblem(
       await create(who.headers, { email: r.addr('a@agency.test'), groups: [], personal: true }),
       422,
       'VALIDATION',
     );
-    const keyed = await makeApiKey(f());
-    await expectProblem(
-      await create(keyed.headers, {
-        email: r.addr('b@agency.test'),
-        developer: true,
-        personal: true,
-      }),
-      403,
-      'PERSON_REQUIRED',
-    );
+  });
+
+  it('creating any platform invitation is person-only: a platform key holding platform:users gets PERSON_REQUIRED, personal or not', async () => {
+    const key = await makeApiKey(f(), {
+      orgId: null,
+      kind: 'platform',
+      scopes: ['platform:users'],
+      expiresAt: r.h.clock.now() + 30 * DAY,
+      ipAllow: ['198.51.100.0/24'],
+    });
+    const headers = { ...key.headers, 'cf-connecting-ip': '198.51.100.7' };
+    for (const personal of [true, false])
+      await expectProblem(
+        await create(headers, { email: r.addr('b@agency.test'), developer: true, personal }),
+        403,
+        'PERSON_REQUIRED',
+      );
+    expect(
+      await rowsOf(r, 'SELECT id FROM platform_invitations WHERE email = ?', [
+        r.addr('b@agency.test'),
+      ]),
+    ).toEqual([]);
   });
 
   it('replays an Idempotency-Key as for developer', async () => {
@@ -141,6 +149,37 @@ describe('accepting a personal invitation', () => {
     expect(await grants(p.user.id)).toEqual([{ role: 'developer' }, { role: 'personal' }]);
     await accept(invite.secret, p.session.headers);
     expect(await grants(p.user.id)).toEqual([{ role: 'developer' }, { role: 'personal' }]);
+  });
+
+  it('a user who already holds a live personal grant ends with exactly one', async () => {
+    const invite = await platformInvite(r, 'guest@agency.test', {
+      developer: true,
+      personal: true,
+    });
+    const p = await person(r, 'guest@agency.test', ['user', 'developer']);
+    await run(
+      r.h.env.DB,
+      `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
+       VALUES (?, ?, 'personal', ?, ?)`,
+      [f().ids.id(), p.user.id, p.user.id, r.h.clock.now()],
+    );
+    await signUp(invite.secret, p.subject, invite.email);
+    expect((await accept(invite.secret, p.session.headers)).status).toBe(200);
+    expect(await grants(p.user.id)).toEqual([{ role: 'developer' }, { role: 'personal' }]);
+  });
+
+  it('the signup token carries developer at most, never the personal group', async () => {
+    const invite = await platformInvite(r, 'guest@agency.test', {
+      developer: true,
+      personal: true,
+    });
+    expect((await post(r, '/setup', challenge(invite.secret))).status).toBe(200);
+    const tokens = [...r.idp.signups.values()];
+    expect(tokens).toHaveLength(1);
+    for (const token of tokens) {
+      expect(token.targets.filter((t) => t !== 'developer')).toEqual([]);
+      expect(JSON.stringify(token)).not.toMatch(/personal/);
+    }
   });
 
   it('a developer-only invitation writes no personal grant', async () => {
