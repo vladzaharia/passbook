@@ -22,6 +22,7 @@ import {
   SessionActivitySchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { markGuardDone } from '../../platform/request-timing.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { approvalOf } from './approval.ts';
@@ -206,6 +207,7 @@ register(
   },
   async (c) => {
     // The request and the actor are frozen once, here: nothing below changes either.
+    markGuardDone(c, scanActorOf(c).orgId);
     const ctx = capturingContext(serviceContext(c)),
       actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
       body = c.req.valid('json'),
@@ -289,7 +291,11 @@ register(
     body: ScanLookupRequestSchema,
     response: ScanLookupResultSchema,
   },
-  async (c) => c.json(await lookup(serviceContext(c), scanActorOf(c), c.req.valid('json').q)),
+  async (c) => {
+    const actor = scanActorOf(c);
+    markGuardDone(c, actor.orgId);
+    return c.json(await lookup(serviceContext(c), actor, c.req.valid('json').q));
+  },
 );
 register(
   scanRoutes,
