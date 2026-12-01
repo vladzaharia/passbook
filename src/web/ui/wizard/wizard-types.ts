@@ -112,6 +112,12 @@ export interface WizardModel<Id extends string = string> {
   reset(): void;
 }
 
+/** What the page frame reads from a page whose steps follow its own state (a run's phases): no form, no Back and Next. */
+export type WizardStaged<Id extends string = string> = Pick<
+  WizardModel<Id>,
+  'steps' | 'index' | 'mode' | 'go' | 'id' | 'last' | 'finishing' | 'motion' | 'formError'
+>;
+
 /** What the rail reads: the page `Wizard` builds this from its props. */
 export type WizardRail = Pick<WizardModel, 'steps' | 'index' | 'mode' | 'go'> & {
   lockedReason?: string | undefined;

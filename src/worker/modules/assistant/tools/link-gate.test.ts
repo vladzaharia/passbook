@@ -58,6 +58,24 @@ async function started(message: string, link = EVIL) {
 }
 
 describe('introducedTargets', () => {
+  it('reports a suffix appended to the literal host of a URL key', () => {
+    expect(
+      introducedTargets(
+        { directionsInformationURL: 'https://acme.example/m' },
+        { directionsInformationURL: 'https://acme.example.evil.com/m' },
+        '',
+      ),
+    ).toEqual(['https://acme.example.evil.com/m']);
+  });
+  it('reports a static email and phone number the model sets', () => {
+    expect(
+      introducedTargets(
+        {},
+        { contactVenueEmail: 'x@evil.example', contactVenuePhoneNumber: '+15550100199' },
+        '',
+      ).sort(),
+    ).toEqual(['mailto:x@evil.example', 'tel:+15550100199']);
+  });
   const base = { generic: { backFields: [{ key: 'a', value: 'https://acme.example/menu/' }] } };
   const pass = (v: string) => ({
     generic: {

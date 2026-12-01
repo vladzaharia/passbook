@@ -1,5 +1,6 @@
 import type { Personalization } from '../../../passkit/types.ts';
 import type { PassSource } from '../../../shared/contracts/passes.ts';
+import type { Grant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import type { HolderPrincipal } from '../../platform/authority-principal.ts';
 import { ConflictError } from '../../platform/errors.ts';
@@ -85,6 +86,8 @@ export interface PublishOptions {
   commit?: PublishCommit;
   /** Extra grant checks for deferred work (a bulk rebuild's starter must still hold the right). */
   extraChecks?: readonly Check[];
+  /** Rows that commit in the tenant pass write's batch, when it writes (an unchanged publish does not run it). */
+  alsoCommit?: (g: Grant, version: number) => void;
   /** Mints a new scan code in place; the pass keeps its serial, token and holder. */
   rotateScanCode?: boolean;
   /** Refuses (with this error) when a credential transfer is pending; checked in the first read trip. */

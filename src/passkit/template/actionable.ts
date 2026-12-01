@@ -1,7 +1,9 @@
+import { AIRLINE_URL_KEYS, EVENT_URL_KEYS } from '../schema/constants.ts';
 import { bindingTargets } from './actionable-bindings.ts';
 import {
   canonicalTargets,
   isRec,
+  OPAQUE,
   type Slot,
   type SlotTarget,
   strictTargets,
@@ -16,6 +18,22 @@ export {
   UNSAFE,
 } from './actionable-canon.ts';
 
+/**
+ * Keys that hold a link, email or phone number outside the named slots: an action. Properties of the
+ * schema types marked `@tappable` must all be here (`url` is handled in `walk`, by its parent); the test
+ * beside this file reads the marks, so a new link-type field fails it until it is classified.
+ */
+export const LINK_KEYS: ReadonlySet<string> = new Set([
+  ...EVENT_URL_KEYS,
+  ...AIRLINE_URL_KEYS,
+  'appLaunchURL',
+  'webServiceURL',
+  'captiveTokenAuthURL',
+  'venuePhoneNumber',
+  // A remote image: Wallet fetches it, so a model-chosen host is a tracking pixel.
+  'URL',
+]);
+
 function walk(node: unknown, out: SlotTarget[]): void {
   if (Array.isArray(node)) {
     for (const n of node) walk(n, out);
@@ -25,6 +43,11 @@ function walk(node: unknown, out: SlotTarget[]): void {
   const push = (targets: string[], slot: Slot) => {
     for (const target of targets) out.push({ target, slot });
   };
+  // An id a tap opens (a Messages for Business chat, a place): no URL, so it gates as opaque.
+  const opaque = (id: unknown) => {
+    if (typeof id === 'string' && id.trim())
+      out.push({ target: `${OPAQUE}${id.trim()}`, slot: 'action' });
+  };
   for (const [k, v] of Object.entries(node)) {
     if ((k === 'value' || k === 'attributedValue') && typeof v === 'string')
       push(canonicalTargets(v), 'text');
@@ -32,8 +55,17 @@ function walk(node: unknown, out: SlotTarget[]): void {
       for (const b of Array.isArray(v) ? v : [v])
         push(strictTargets(isRec(b) ? b.message : null), 'barcode');
     } else if (k === 'featuredActions' && Array.isArray(v)) {
-      for (const a of v) push(strictTargets(isRec(a) ? a.url : null), 'action');
-    } else walk(v, out);
+      for (const a of v) {
+        push(strictTargets(isRec(a) ? a.url : null), 'action');
+        opaque(isRec(a) ? a.placeIdentifier : null);
+      }
+    } else if (k === 'sharing' && isRec(v)) {
+      push(strictTargets(v.url), 'action');
+      // The message sent with the pass: the recipient's Messages or Mail links anything in it.
+      if (typeof v.text === 'string') push(canonicalTargets(v.text), 'action');
+    } else if (k === 'businessChatIdentifier') opaque(v);
+    else if (LINK_KEYS.has(k) && typeof v === 'string') push(strictTargets(v), 'action');
+    else walk(v, out);
   }
 }
 

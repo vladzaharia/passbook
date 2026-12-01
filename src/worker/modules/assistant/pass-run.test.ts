@@ -218,6 +218,75 @@ describe('pass run to proposal, apply and stale', () => {
     expect(audits[0]?.detail).not.toContain('Sam Rivera');
   });
 
+  it('rolls the pass write back when the audit row cannot be written', async () => {
+    const { pass, runId } = await proposeRename();
+    await kit.env.DB.exec(
+      "CREATE TRIGGER test_no_apply_audit BEFORE INSERT ON audit_log WHEN NEW.action = 'assistant.apply' BEGIN SELECT RAISE(ABORT, 'audit down'); END",
+    );
+    try {
+      const res = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
+      expect(res.status).toBeGreaterThanOrEqual(500);
+    } finally {
+      await kit.env.DB.exec('DROP TRIGGER test_no_apply_audit');
+    }
+    const row = await first<{ version: number }>(
+      kit.env.DB,
+      'SELECT version FROM passes WHERE id = ?',
+      [pass.id],
+    );
+    expect(row?.version).toBe(pass.version);
+  });
+
+  it('returns the committed revision when the draft save was lost', async () => {
+    const { pass, runId } = await proposeRename();
+    const done = await json(
+      await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' })),
+    );
+    const stored = await first<{ draft: string }>(
+      kit.env.DB,
+      'SELECT draft FROM ai_runs WHERE id = ?',
+      [runId],
+    );
+    const draft = JSON.parse(stored?.draft ?? '{}');
+    delete draft.applied;
+    await run(kit.env.DB, 'UPDATE ai_runs SET draft = ? WHERE id = ?', [
+      JSON.stringify(draft),
+      runId,
+    ]);
+    const again = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
+    expect(again.status).toBe(200);
+    expect(await json(again)).toEqual(done);
+    const audits = await all<{ id: string }>(
+      kit.env.DB,
+      "SELECT id FROM audit_log WHERE action = 'assistant.apply' AND target_id = ?",
+      [pass.id],
+    );
+    expect(audits).toHaveLength(1);
+  });
+
+  it("does not return another writer's revision as the run's own on a retry", async () => {
+    const { pass, runId } = await proposeRename();
+    const done = await json(
+      await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' })),
+    );
+    const stored = await first<{ draft: string }>(
+      kit.env.DB,
+      'SELECT draft FROM ai_runs WHERE id = ?',
+      [runId],
+    );
+    const draft = JSON.parse(stored?.draft ?? '{}');
+    delete draft.applied;
+    await run(kit.env.DB, 'UPDATE ai_runs SET draft = ? WHERE id = ?', [
+      JSON.stringify(draft),
+      runId,
+    ]);
+    // A second writer edits the pass after the run's write.
+    await run(kit.env.DB, 'UPDATE passes SET version = version + 1 WHERE id = ?', [pass.id]);
+    const again = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));
+    expect(again.status).toBe(200);
+    expect((await json(again)).revision).toBe(done.revision);
+  });
+
   it('returns the same result for a retried apply and writes nothing twice', async () => {
     const { pass, runId } = await proposeRename();
     const first1 = await post(`/runs/${runId}/apply?${q()}`, {}, auth.admin({ mode: 'test' }));

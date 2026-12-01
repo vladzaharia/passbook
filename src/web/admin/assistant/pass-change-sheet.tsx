@@ -161,7 +161,7 @@ export function PassChangeSheet({
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent title={AI_CHANGE.title} size="md" footer={footer}>
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-w-0 flex-col gap-4 p-4">
             {!runId ? (
               <>
                 {st ? <GateNote status={st} orgId={orgId} /> : null}
