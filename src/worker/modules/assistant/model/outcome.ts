@@ -14,7 +14,8 @@ export type Outcome =
   | { kind: 'refusal'; category: string | null }
   | { kind: 'continue' }
   | { kind: 'truncated' }
-  | { kind: 'question'; text: string };
+  | { kind: 'question'; text: string }
+  | { kind: 'stopped'; reason: string };
 
 const textOf = (message: Response) =>
   message.content
@@ -24,7 +25,8 @@ const textOf = (message: Response) =>
 
 /**
  * `refusal` ends the run. `max_tokens` asks for one continuation, then stops. Text with no tool
- * call (`end_turn`) is the model asking the member something. Tool calls cut off by `max_tokens`
+ * call (`end_turn`) is the model asking the member something. Any other stop, or an empty `end_turn`,
+ * ends the run: it is not a question to show. Tool calls cut off by `max_tokens`
  * are never run.
  */
 export function classify(message: Response, opts: { continued: boolean }): Outcome {
@@ -38,5 +40,7 @@ export function classify(message: Response, opts: { continued: boolean }): Outco
     b.type === 'tool_use' ? [{ id: b.id, name: b.name, input: b.input }] : [],
   );
   if (calls.length > 0) return { kind: 'tools', calls };
-  return { kind: 'question', text: textOf(message) };
+  const text = textOf(message);
+  if (message.stop_reason === 'end_turn' && text) return { kind: 'question', text };
+  return { kind: 'stopped', reason: message.stop_reason ?? 'none' };
 }
