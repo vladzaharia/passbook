@@ -155,7 +155,7 @@ export function ChangeSheet({
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent title={AI_CHANGE.title} size="md" footer={footer}>
-          <Tabs value={tab} onValueChange={setTab} className="min-w-0">
+          <Tabs value={tab} onValueChange={setTab} className="min-w-0 p-4">
             <TabsList aria-label={AI_CHANGE.title}>
               <TabsTrigger value="change">{AI_CHANGE.tabs.change}</TabsTrigger>
               <TabsTrigger value="history">{AI_CHANGE.tabs.history}</TabsTrigger>
