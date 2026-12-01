@@ -37,7 +37,8 @@ export function createScannerStore(env: AppEnv, clock: Clock = systemClock): Sca
       // The guard's whole read rides on this one: nothing in it is used unless the hash matches.
       const reads = await readGuard(env.DB, 'token_prefix', token.slice(4, 12));
       const row = reads?.scanner;
-      if (!reads || !row?.tokenHash || !(await safeEqual(await sha256Hex(token), row.tokenHash))) return null;
+      if (!reads || !row?.tokenHash || !(await safeEqual(await sha256Hex(token), row.tokenHash)))
+        return null;
       if (transport === 'bearer' ? row.kind !== 'terminal' : row.kind === 'terminal') return null;
       const now = clock.now();
       if (row.revokedAt !== null)

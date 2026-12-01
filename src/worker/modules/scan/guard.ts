@@ -46,8 +46,8 @@ import {
 import { managedAdminActor } from './admin-setup.ts';
 import { resolvedRowOf } from './auth-store.ts';
 import { captureScanEpochs } from './authority-checks.ts';
-import { admit } from './guard-admit.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
+import { admit } from './guard-admit.ts';
 import { API_KEY_TOKEN, type KeyTerminal, keyActor, keyTerminalOf } from './guard-api-key.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { assertSessionAdmits } from './guard-session-admits.ts';

@@ -1,6 +1,11 @@
 import { IdSchema } from '../../../shared/contracts/common.ts';
 import type { GuardReads } from './repo-guard.ts';
-import { countOrgTemplates, type EventScope, eventScopeOf, readValidEventScope } from './repo-scope.ts';
+import {
+  countOrgTemplates,
+  type EventScope,
+  eventScopeOf,
+  readValidEventScope,
+} from './repo-scope.ts';
 import { readValidEventScopes } from './repo-scope-events.ts';
 
 /** The reads `resolveSessionScope` makes: from D1, or from the guard's batch. */
@@ -31,7 +36,8 @@ export function guardScopeReads(reads: GuardReads): SessionScopeReads {
       return reads.events.has(id) ? one(mode, id) : readValidEventScope(db, orgId, mode, id);
     },
     readValidEventScopes: async (db, orgId, mode, ids) => {
-      if (ids.some((id) => !reads.events.has(id))) return readValidEventScopes(db, orgId, mode, ids);
+      if (ids.some((id) => !reads.events.has(id)))
+        return readValidEventScopes(db, orgId, mode, ids);
       if (ids.some((id) => !IdSchema.safeParse(id).success)) return null;
       const scopes: EventScope[] = [];
       for (const id of ids) {

@@ -1,7 +1,7 @@
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ScanActor } from './actor.ts';
-import type { GuardReads } from './repo-guard.ts';
 import { eventEpochStmt, sessionEpochStmt, staffEpochStmt } from './repo-authority-capture.ts';
+import type { GuardReads } from './repo-guard.ts';
 import { type ScanAuthorityEpochs, setScanEpochs } from './scan-epochs.ts';
 import { observedScanningSession } from './scanning-workspace-observation.ts';
 

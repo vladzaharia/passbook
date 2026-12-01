@@ -9,7 +9,7 @@ import {
   toRow,
 } from './repo-device.ts';
 import { SELECT as DEVICE_SELECT, type ScanningDeviceRow } from './repo-scanning-devices.ts';
-import { SELECT as SESSION_SELECT, type ScanningSessionRow } from './repo-scanning-sessions.ts';
+import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 import {
   type Raw as EventRaw,
   type ScannerScope,
@@ -17,6 +17,7 @@ import {
   scannerScopeOf,
 } from './repo-scope.ts';
 import { usableScanTemplateSql } from './repo-scope-releases.ts';
+import { SESSION_SELECT } from './repo-session-select.ts';
 import { COLUMNS as STAFF_COLUMNS, type StaffRaw } from './repo-staff.ts';
 
 /** An event row as the guard reads it: the scope columns plus what `captureScanEpochs` compares. */
@@ -45,7 +46,12 @@ export interface GuardReads {
 type Key = 'token_prefix' | 'id';
 
 const usable = (templateIdSql: string) =>
-  usableScanTemplateSql({ templateIdSql, orgIdSql: 'k.org_id', modeSql: 'k.mode', providerSql: "'apple'" });
+  usableScanTemplateSql({
+    templateIdSql,
+    orgIdSql: 'k.org_id',
+    modeSql: 'k.mode',
+    providerSql: "'apple'",
+  });
 
 /** Every string the bound session's `accepts` holds: its event and template ids among them. */
 const ADMIT_IDS = `SELECT j.value FROM scanning_devices d
@@ -89,7 +95,11 @@ const statements = (key: Key) => [
 export const guardStatementsSql = statements;
 
 /** Read everything the guard needs for one scanner in one batch; null when no scanner matches. */
-export async function readGuard(db: D1Database, key: Key, value: string): Promise<GuardReads | null> {
+export async function readGuard(
+  db: D1Database,
+  key: Key,
+  value: string,
+): Promise<GuardReads | null> {
   const results = await db.batch(statements(key).map((text) => stmt(db, text, [value])));
   const rows = <T>(i: number): T[] => (results[i]?.results ?? []) as T[];
   const scanner = rows<ScannerRaw & { org_status: string | null }>(0)[0];
@@ -152,7 +162,8 @@ export async function scannerGuardReads(
 export function scannerScopeFrom(reads: GuardReads, staffId: string | null): ScannerScope {
   const { scanner } = reads;
   const staff = staffId && reads.staff?.id === staffId ? reads.staff : undefined;
-  if (scanner.eventId === null) return scannerScopeOf(scanner, staff, reads.scannerTemplates, undefined);
+  if (scanner.eventId === null)
+    return scannerScopeOf(scanner, staff, reads.scannerTemplates, undefined);
   const templates = reads.eventTemplates.get(scanner.eventId) ?? [];
   return scannerScopeOf(scanner, staff, templates, reads.events.get(scanner.eventId));
 }

@@ -33,9 +33,9 @@ import { getConsoleScanner } from './repo-scanners.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import { type ScanningSessionRow, scanningSessionStats } from './repo-scanning-sessions.ts';
 import { type EventScope, readScannerScope, type ScanEventRow } from './repo-scope.ts';
-import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
 import { hash53 } from './scan-epochs.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
+import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
 
 /**
  * What a session read is authorized by: the org and mode, the session a device is bound to, and
