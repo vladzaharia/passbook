@@ -78,18 +78,45 @@ export const branchSlug = (branch: string): string =>
     .replace(/-+$/, '') || 'change';
 
 /**
- * The fragment gen manages: the file the base lacks that is not a backfill. With several, the one
- * named for this branch, else the first.
+ * The fragment gen manages: the one the base lacks that is named for this branch
+ * (`<date>-<slug>.json`). Never another PR's file or a backfill: with none, gen creates its own.
  */
 export function ownFragmentFile(notAtBase: string[], slug: string): string | null {
-  const own = notAtBase.filter((f) => !f.endsWith('-backfill.json')).sort();
-  return own.find((f) => f.endsWith(`-${slug}.json`)) ?? own[0] ?? null;
+  return (
+    notAtBase
+      .filter((f) => !f.endsWith('-backfill.json') && /^\d{4}-\d{2}-\d{2}-/.test(f))
+      .sort()
+      .find((f) => f.slice(11, -'.json'.length) === slug) ?? null
+  );
+}
+
+/** The file name of a fragment of `slug` dated `date`. */
+export const fragmentName = (date: string, slug: string): string => `${date}-${slug}.json`;
+
+/**
+ * The branch's own fragment must be dated no earlier than the newest day the base carries, so a
+ * branch that merged a newer main re-runs gen (which re-dates it to today). Null `newestAtBase`: only the name is checked.
+ */
+export function fragmentDateFailures(
+  own: { file: string; date: string } | null,
+  newestAtBase: string | null,
+): string[] {
+  if (!own) return [];
+  const named = own.file.slice(0, 10);
+  const out: string[] = [];
+  if (named !== own.date)
+    out.push(`${own.file}: its date ${own.date} differs from its name; run npm run gen`);
+  if (newestAtBase && own.date < newestAtBase)
+    out.push(
+      `${own.file}: dated ${own.date}, older than ${newestAtBase} on the base; run npm run gen`,
+    );
+  return out;
 }
 
 /**
  * The branch's fragment from its diff. A change keeps the note and `notice` the fragment has, else the
  * note of `legacy` (a leftover unreleased.json); entries the diff no longer has are dropped. The
- * fragment's `breaking` notices are kept as written.
+ * fragment's `breaking` notices are kept as written. The fragment is dated `today`: the day it lands, not the day of its first gen.
  * Null when nothing changed: no file.
  */
 export function planFragment(args: {
@@ -118,7 +145,7 @@ export function planFragment(args: {
   const changes = [...merged.values()].sort((a, b) => a.key.localeCompare(b.key));
   const breaking = args.existing?.breaking;
   return {
-    date: args.existing?.date ?? args.today,
+    date: args.today,
     changes,
     ...(breaking?.length ? { breaking } : {}),
   };
@@ -214,10 +241,10 @@ export function versionFailures(
   }
   // A date at base may move to aliases but never vanish; an alias never goes away or points older.
   for (const v of base?.versions ?? [])
-    if (!dates.includes(v.date) && !(v.date in aliases))
+    if (!dates.includes(v.date) && !Object.hasOwn(aliases, v.date))
       out.push(`versions.json: ${v.date} was removed`);
   for (const [date, target] of Object.entries(base?.aliases ?? {})) {
-    const now = aliases[date];
+    const now = Object.hasOwn(aliases, date) ? aliases[date] : undefined;
     if (now === undefined && !dates.includes(date))
       out.push(`versions.json: alias ${date} was removed`);
     else if (now !== undefined && now < target)

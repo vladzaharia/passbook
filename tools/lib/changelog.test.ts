@@ -5,6 +5,8 @@ import {
   changelogFailures,
   coveredOps,
   type Fragment,
+  fragmentDateFailures,
+  fragmentName,
   laDate,
   ownFragmentFile,
   type Pending,
@@ -95,14 +97,14 @@ describe('changelog notes', () => {
     ]);
   });
 
-  it('dates a new fragment today, keeps notes on regenerate and drops entries the diff lost', () => {
+  it('dates a fragment today on every run, keeps notes on regenerate and drops entries the diff lost', () => {
     expect(fresh.date).toBe('2026-12-01');
     const noted = {
       date: '2026-11-30',
       changes: [{ ...fresh.changes[0]!, note: 'List a things.' }],
     };
     expect(changelogFailures(noted.changes, [change])).toEqual([]);
-    expect(plan(noted, [change])).toEqual(noted);
+    expect(plan(noted, [change])).toEqual({ ...noted, date: '2026-12-01' });
     expect(plan(noted, [])).toBeNull();
   });
 
@@ -141,13 +143,28 @@ describe('changelog notes', () => {
     expect(branchSlug('')).toBe('change');
   });
 
-  it('manages the fragment the base lacks, never a backfill, preferring the branch slug', () => {
+  it('manages only the fragment named for this branch, never a backfill or a file of another PR', () => {
     expect(ownFragmentFile(['2026-11-25-backfill.json'], 'x')).toBeNull();
-    expect(ownFragmentFile(['2026-11-25-backfill.json', '2026-11-29-b.json'], 'x')).toBe(
-      '2026-11-29-b.json',
-    );
+    expect(ownFragmentFile(['2026-11-25-backfill.json', '2026-11-29-b.json'], 'x')).toBeNull();
     expect(ownFragmentFile(['2026-11-28-a.json', '2026-11-29-x.json'], 'x')).toBe(
       '2026-11-29-x.json',
+    );
+    // A slug that merely ends the other branch's name is not a match.
+    expect(ownFragmentFile(['2026-11-28-fix-x.json'], 'x')).toBeNull();
+    // Two files of other branches stay as they are; gen then creates this branch's own file.
+    expect(ownFragmentFile(['2026-11-28-a.json', '2026-11-29-b.json'], 'c')).toBeNull();
+    expect(fragmentName('2026-12-01', 'c')).toBe('2026-12-01-c.json');
+  });
+
+  it('fails an own fragment dated before the newest day on the base, or not as its name says', () => {
+    const own = (file: string, date: string) => ({ file, date });
+    expect(fragmentDateFailures(null, '2026-12-01')).toEqual([]);
+    expect(fragmentDateFailures(own('2026-12-01-x.json', '2026-12-01'), '2026-12-01')).toEqual([]);
+    expect(fragmentDateFailures(own('2026-12-01-x.json', '2026-12-01'), '2026-12-03')[0]).toMatch(
+      /older than 2026-12-03/,
+    );
+    expect(fragmentDateFailures(own('2026-12-05-x.json', '2026-12-01'), null)[0]).toMatch(
+      /differs from its name/,
     );
   });
 
@@ -280,6 +297,15 @@ describe('versions', () => {
     expect(f({ '2026-11-28': '2026-11-22', '2026-11-29': '2026-11-28' })).toEqual([
       'versions.json: alias 2026-11-29 must point at a version, not 2026-11-28',
     ]);
+  });
+  it('alias lookups read own keys only', () => {
+    const base = { versions: [v('toString')] };
+    expect(versionFailures({ versions: [] }, base, null)).toContain(
+      'versions.json: toString was removed',
+    );
+    expect(
+      versionFailures({ versions: [] }, { versions: [], aliases: { constructor: 'x' } }, null),
+    ).toEqual(['versions.json: alias constructor was removed']);
   });
   it('a date at base may become an alias, but never vanish', () => {
     const base = {

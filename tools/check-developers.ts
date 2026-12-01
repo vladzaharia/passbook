@@ -9,12 +9,18 @@ import { readGuideFiles } from '../src/web/developers/guide/load.ts';
 import { guideExamples, loadInputs } from '../src/web/developers/model/load.ts';
 import { buildSite } from '../src/web/developers/model/site.ts';
 import { buildDevelopers } from './build-developers.ts';
-import { changelogFailures, ownFragmentFile, versionFailures } from './lib/changelog.ts';
+import {
+  changelogFailures,
+  fragmentDateFailures,
+  ownFragmentFile,
+  versionFailures,
+} from './lib/changelog.ts';
 import {
   baseVersions,
   currentSlug,
   diffAgainstBase,
   fragmentsNotAtBase,
+  newestDateAtBase,
   readFragments,
   readLegacyPending,
   readVersions,
@@ -82,6 +88,12 @@ failures.push(
     changed ?? [],
     spec,
     added.flatMap((f) => fragments.get(f)?.changes ?? []),
+  ),
+);
+failures.push(
+  ...fragmentDateFailures(
+    own ? { file: own, date: fragments.get(own)?.date ?? '' } : null,
+    newestDateAtBase(root),
   ),
 );
 if (readLegacyPending(root))

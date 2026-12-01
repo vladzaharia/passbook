@@ -7,7 +7,8 @@ import { branchSlug, coveredOps } from './changelog.ts';
 import { showAt } from './git-show.ts';
 import { type Change, changes, type Doc } from './openapi-diff.ts';
 
-export const BASE = process.env.OPENAPI_BASE ?? 'origin/main';
+/** The ref this branch is compared with; read each time so a test can point it elsewhere. */
+export const baseRef = (): string => process.env.OPENAPI_BASE ?? 'origin/main';
 export const CHANGELOG_DIR = 'docs/api/changelog';
 /** The retired single file of pending entries; gen folds a leftover one into the branch's fragment. */
 export const UNRELEASED = `${CHANGELOG_DIR}/unreleased.json`;
@@ -44,10 +45,38 @@ export function readFragments(root: string): Map<string, Fragment> {
   );
 }
 
+let warned = false;
+
+/**
+ * Whether the base ref resolves. In CI an unresolved base is an error: every base-dependent rule would
+ * otherwise skip and pass. Locally it degrades with one printed warning.
+ */
+export function baseResolves(root: string): boolean {
+  try {
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `${baseRef()}^{commit}`], {
+      cwd: root,
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    if (process.env.CI)
+      throw new Error(
+        `the base ref ${baseRef()} is not in this checkout (fetch it, or set OPENAPI_BASE to the base commit); the changelog rules cannot run without it`,
+      );
+    if (!warned)
+      console.warn(
+        `warning: base ${baseRef()} not found; changelog checks that compare with it are skipped`,
+      );
+    warned = true;
+    return false;
+  }
+}
+
 /** The file names of the changelog directory the base ref carries. */
 const namesAtBase = (root: string): string[] => {
+  if (!baseResolves(root)) return [];
   try {
-    return execFileSync('git', ['ls-tree', '--name-only', BASE, `${CHANGELOG_DIR}/`], {
+    return execFileSync('git', ['ls-tree', '--name-only', baseRef(), `${CHANGELOG_DIR}/`], {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -70,7 +99,8 @@ export const readVersions = (root: string): Versions =>
   JSON.parse(readFileSync(resolve(root, VERSIONS), 'utf8')) as Versions;
 
 export const baseVersions = (root: string): Versions | null => {
-  const raw = showAt(root, BASE, VERSIONS);
+  if (!baseResolves(root)) return null;
+  const raw = showAt(root, baseRef(), VERSIONS);
   return raw === null ? null : (JSON.parse(raw) as Versions);
 };
 
@@ -82,13 +112,21 @@ export const readDated = (root: string): DatedFile[] =>
       (f) => JSON.parse(readFileSync(resolve(root, 'docs/api/changelog', f), 'utf8')) as DatedFile,
     );
 
+/** The newest day any changelog file at the base carries (a fragment's or a dated file's date), or null. */
+export const newestDateAtBase = (root: string): string | null =>
+  namesAtBase(root)
+    .flatMap((n) => n.match(/^\d{4}-\d{2}-\d{2}/) ?? [])
+    .sort()
+    .at(-1) ?? null;
+
 /** The dates of the legacy dated files the base ref already carries. */
 const datesAtBase = (root: string): Set<string> =>
   new Set(namesAtBase(root).flatMap((n) => n.match(/^\d{4}-\d{2}-\d{2}(?=\.json$)/) ?? []));
 
 /** The changes from the base ref to this tree that no released entry covers, or null when the base has no snapshot. */
 export function diffAgainstBase(root: string): Change[] | null {
-  const prev = showAt(root, BASE, SNAPSHOT);
+  if (!baseResolves(root)) return null;
+  const prev = showAt(root, baseRef(), SNAPSHOT);
   if (prev === null) return null;
   const next = JSON.parse(readFileSync(resolve(root, SNAPSHOT), 'utf8')) as Doc;
   const covered = coveredOps(readDated(root), datesAtBase(root));
