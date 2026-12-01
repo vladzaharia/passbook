@@ -103,24 +103,25 @@ export type ReadFate = 'begin' | 'park' | 'duplicate' | 'assign';
 export function readFate(s: MachineState, input: ScanInput, now: number): ReadFate {
   if (s.block) return 'duplicate';
   if (s.assign) return 'assign';
+  if (s.pipe?.input.sig === input.sig) return 'duplicate';
   const l = s.loop;
   const hit = findIgnore(s.ignore, input.sig, now);
   const isSame = inputOf(l)?.sig === input.sig;
   switch (l.s) {
     case 'ready':
     case 'paused':
-      return hit ? 'duplicate' : 'begin';
+      return hit ? 'duplicate' : s.pipe ? 'park' : 'begin';
     case 'checking':
     case 'applying':
       return isSame || hit ? 'duplicate' : 'park';
     case 'member':
     case 'reviewing':
       if (isSame || hit) return 'duplicate';
-      return l.s === 'reviewing' || l.picker !== null ? 'park' : 'begin';
+      return l.s === 'reviewing' || l.picker !== null || s.pipe ? 'park' : 'begin';
     case 'verdict':
-      if (isSame) return l.outcome.kind === 'system' ? 'begin' : 'duplicate';
+      if (isSame) return l.outcome.kind === 'system' ? (s.pipe ? 'park' : 'begin') : 'duplicate';
       if (hit) return 'duplicate';
-      return now < l.openFrom ? 'park' : 'begin';
+      return s.pipe || now < l.openFrom ? 'park' : 'begin';
   }
 }
 
@@ -155,10 +156,18 @@ export function read(s: MachineState, input: ScanInput, env: Env): Out {
     if (l.s === 'member' || l.s === 'reviewing')
       return {
         state: { ...s, loop: { ...l, held: input } },
-        cmds: [{ c: 'sound', tone: 'heads_up' }],
+        cmds: [
+          { c: 'sound', tone: 'heads_up' },
+          ...(l.held && l.held.sig !== input.sig
+            ? [{ c: 'log', code: 'scan.read.dropped' } as const]
+            : []),
+        ],
       };
     if (l.s === 'checking' || l.s === 'applying' || l.s === 'verdict')
-      return { state: { ...s, loop: { ...l, next: input } }, cmds: [] };
+      return {
+        state: { ...s, loop: { ...l, next: input } },
+        cmds: l.next && l.next.sig !== input.sig ? [{ c: 'log', code: 'scan.read.dropped' }] : [],
+      };
     return same(s);
   }
   switch (l.s) {

@@ -3,6 +3,7 @@ import { UNKNOWN_CONFIRM_WINDOW } from '../camera/single-read.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { ASSIGN_TIMING } from './assign-state.ts';
 import type { MachineState } from './internal.ts';
+import { pipeGate } from './pipeline.ts';
 
 export type DeadlineKind =
   | 'card'
@@ -21,7 +22,9 @@ export type DeadlineKind =
   | 'request'
   | 'note'
   | 'strip'
-  | 'unknown';
+  | 'unknown'
+  | 'pipe'
+  | 'pipeout';
 
 export interface Deadline {
   kind: DeadlineKind;
@@ -61,6 +64,10 @@ export function deadlines(s: MachineState, now: number): Deadline[] {
     out.push({ kind: 'request', at: s.tagRequest.request.expiresAt });
   if (s.unknownWait) out.push({ kind: 'unknown', at: s.unknownWait.at + UNKNOWN_CONFIRM_WINDOW });
   if (s.block) return out;
+  const p = s.pipe;
+  if (p && !p.reply) out.push({ kind: 'pipeout', at: p.since + SCAN_TIMING.LOOKUP_TIMEOUT });
+  const gate = p?.reply ? pipeGate(s) : null;
+  if (gate !== null) out.push({ kind: 'pipe', at: gate });
 
   switch (l.s) {
     case 'ready': {
@@ -90,7 +97,7 @@ export function deadlines(s: MachineState, now: number): Deadline[] {
     case 'verdict':
       if (l.settleAt !== null) out.push({ kind: 'settle', at: l.settleAt });
       if (l.closeAt !== null) out.push({ kind: 'close', at: l.closeAt });
-      if (l.next) out.push({ kind: 'open', at: l.openFrom });
+      if (l.next && !s.pipe) out.push({ kind: 'open', at: l.openFrom });
       break;
     case 'member':
       if (!l.picker && !s.prefs.holdResults)

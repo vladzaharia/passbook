@@ -39,14 +39,15 @@ function enterMember(s: MachineState, ev: Answer, env: Env): Out {
       since: now,
       band: null,
       picker: null,
-      held: null,
+      held: s.pipe ? l.next : null,
       locked: false,
       key: l.key,
     },
     counts: ev.outcome.counts.asOf >= (s.counts?.asOf ?? 0) ? ev.outcome.counts : s.counts,
     lastActivity: now,
   };
-  if (!l.next) return out(opened, cmds);
+  // A pipelined request is behind this card: the parked read waits for it too.
+  if (s.pipe || !l.next) return out(opened, cmds);
   const next = begin(opened, l.next, env);
   return out(next.state, [...cmds, ...next.cmds]);
 }
@@ -78,7 +79,8 @@ const holdsUnknown = (l: MachineState['loop'], o: ScanOutcome): boolean =>
   o.kind === 'refused' &&
   o.reason === 'not_found';
 
-export function answer(s: MachineState, ev: Answer, env: Env): Out {
+/** `sent` is the draft a pipelined request went out with; a plain answer reads the live one. */
+export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'auto'): Out {
   const l = s.loop;
   if ((l.s !== 'checking' && l.s !== 'applying') || l.key !== ev.key) return late(s, ev, env);
   const dropped = s.unsure.some((u) => u.key === ev.key);
@@ -116,7 +118,7 @@ export function answer(s: MachineState, ev: Answer, env: Env): Out {
       ...(l.s === 'checking' &&
       ev.outcome.reason === 'needs_approval' &&
       (s.posture === 'door' || s.armed !== null)
-        ? { draft: asDraft(doorDraft(s)) }
+        ? { draft: asDraft(sent ?? doorDraft(s)) }
         : {}),
     },
     env,
@@ -137,6 +139,7 @@ function block(s: MachineState, kind: NonNullable<MachineState['block']>, env: E
       ...s,
       ...tuck.patch,
       block: kind,
+      pipe: null,
       loop: { s: 'ready', since: env.now, hint: 0 },
       undo: null,
     },

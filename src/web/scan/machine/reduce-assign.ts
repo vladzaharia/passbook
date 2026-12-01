@@ -83,7 +83,7 @@ const send = (cmd: AssignCmd): Cmd => asCmd(cmd);
 /** Opens the assign card. The loop returns to ready first; a result card is tucked away. */
 export function open(s: MachineState, ev: Of<'assign.open'>, env: Env): Out {
   const l = s.loop;
-  if (s.block || !s.started || l.s === 'checking' || l.s === 'applying') return same(s);
+  if (s.block || !s.started || l.s === 'checking' || l.s === 'applying' || s.pipe) return same(s);
   if (!s.online)
     return out(s, [{ c: 'announce', text: SCAN_TAG_COPY.needsConnection, polite: false }]);
   const ready = l.s === 'ready' ? out(s) : l.s === 'paused' ? out(s) : toReady(s, env);
