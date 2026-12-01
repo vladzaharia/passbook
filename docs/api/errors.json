@@ -29,6 +29,42 @@
       ]
     },
     {
+      "code": "ADDON_INCLUDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_NOT_SOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "ADDON_REQUIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "ADMITS_TOO_MANY",
       "statuses": [
         422
@@ -754,6 +790,24 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "AUTOUP_INSTEAD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "AUTOUP_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -1962,6 +2016,42 @@
       ]
     },
     {
+      "code": "EVENT_PASS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_NOT_SOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "EVENT_PASS_STARTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "EVENT_TEMPLATE_NO_CHECK_IN",
       "statuses": [
         422
@@ -2494,6 +2584,7 @@
         400
       ],
       "modules": [
+        "billing",
         "identities",
         "passes",
         "templates",
@@ -5032,6 +5123,15 @@
       ]
     },
     {
+      "code": "PLAN_HOLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PLAN_NOT_FOUND",
       "statuses": [
         422
@@ -5092,6 +5192,15 @@
       ],
       "modules": [
         "orgs"
+      ]
+    },
+    {
+      "code": "PREVIEW_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -5183,6 +5292,15 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PURCHASE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -7529,6 +7647,7 @@
       ],
       "modules": [
         "assistant",
+        "billing",
         "broadcasts",
         "channels",
         "connections",
